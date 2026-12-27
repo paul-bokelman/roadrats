@@ -30,6 +30,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
+| `menu/` | The start menu on the parked truck, what everybody wears, the end of a run and its group photo |
 | `radio/` | All music in a run: the truck's radio, the music of the stops, the rare pieces |
 | `audio/` | Sound and music. The files are in `assets/audio/` |
 | `tests/` | The test runner, pictures and films (tests themselves sit next to the code they test) |
@@ -84,17 +85,18 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 |---|---|
 | `TripWay` | The road's slots as the rules' route; `metres(position)`. The rules count from the start stop, the road from its own beginning |
 | `TripLink` | The host's `Run` and its copies. Ten times a second `advance()` from the real truck, sent on when it changed. At the buyer it counts once the truck stands |
-| `TripEngine` | Empty or boiled, the pedal does nothing. Tells the host the engine's **load** (the pedal, less what its speed leaves none of) and blows |
-| `TripPush`, `TripHood` | Pushing from behind; pouring gas and water in, and steam |
+| `TripJoins` | Where other systems join a run: called once at the end, on every machine. Their owners add their lines there, and nowhere else in `game/` |
+| `TripStart` | What the truck carries when it sets off, put at the marks of its look |
+| `TripEngine` | Empty or boiled, the engine stops. Tells the host of blows |
+| `TripHood` | The filler and the radiator as `Socket`s: part of a can poured is part of a can to the rules. Steam |
 | `TripUses` | `offer(under, thing, does)`: something to use, checked by the host; with a hand out it means the other thing (steal) |
-| `TripHands` | **Stand-in:** one named thing each. Real hands and `Thing`s replace it |
-| `TripShops` | Goods, prices, theft, what is gone from the shelves, keepers who stare (**stand-ins**). Beer, pills and food aren't handed out yet |
+| `TripShops` | Goods, prices, theft and what is gone from the shelves; what is bought is a `Thing` in his hand. Food is eaten at once; beer and pills count when they are used up. A jug beside each water barrel |
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
-| `TripCargo` | The crew's side of the tiger's `Cargo`, and throwing meat |
+| `TripCargo` | The crew's side of the tiger's `Cargo`: whom it may hunt, what people are told |
 | `TripEnding`, `ResultsBoard` | The end, the board, another go |
-| `TripHud` | Tells the HUD all of it |
+| `TripHud`, `TripPrompt` | Tells the HUD all of it; what he looks at, in words |
 
-- **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line, and `nose` in `trip_tuning.tres`.
+- **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
 - **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=22] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`.
 
@@ -426,12 +428,20 @@ Everything audible except voice goes through `Audio`. What there is and when it 
 
 ## Music (`radio/`, `audio/music/`)
 What plays when, and why: [MUSIC.md](MUSIC.md). `TripMusic` (`game/trip/`) joins it to the run: `place.music.radio`, `.rare`, `.places`, `.clock`.
-- **One clock:** `MusicClock` counts seconds since the place began, the host's on every machine. A `Programme` (a station, a jukebox) works out from it and the run's seed what plays at which second. So only the radio's knobs travel, and whoever tunes in, walks up or joins late hears the same bar (about 130 ms apart over a bad line).
-- **`TruckRadio`:** its state is `power`, `station`, `turns`. The knobs are `Interactable`s; `LocalPlayer.at_hand` is the one looked at from a seat, and then use turns it instead of getting out. It takes `radio_knob_L` and `_R` from the truck's look, or adds a stand-in. `play_quietly()` (host) is for the menu. `RadioSound` mixes station and static; `Reception.at()` says how good it is.
+- **One clock:** `MusicClock` counts seconds since the place began, the host's on every machine. A `Programme` (a station, a jukebox) works out from it and the run's seed what plays at which second. So only the radio's knobs travel, and whoever tunes in, walks up or joins late hears the same bar (about 100 ms apart over a bad line).
+- **`TruckRadio`:** its state is `power`, `station`, `turns`. Whoever turns a knob is seen to reach for it (`PlayerFigure.touch`). The knobs are `Interactable`s; `LocalPlayer.at_hand` is the one looked at from a seat, and then use turns it instead of getting out. It takes `radio_knob_L` and `_R` from the truck's look, or adds a stand-in. `play_quietly()` (host) is for the menu. `RadioSound` mixes station and static; `Reception.at()` says how good it is.
 - **`MusicSource`** is music that comes from a thing: how far it carries and what walls take away is a `MusicReach`. It has a bus of its own under Music. `MusicAir` is music from nowhere.
 - **`RarePieces`:** the host waits for the moment and tells everybody; `make_way()` when a hero sound starts.
 - **The owner's tracks** (`audio/music/own/`): Godot ignores the folder, so no build has them; `OwnMusic` reads them from the disk. Friends hear static there.
 - **To add music:** `audio/music/tracks.py` makes `<group>_<n>.ogg`; the credit goes into `audio/CREDITS.md`. For a stop: a line in `TripMusic`.
+
+## The menu, the outfit and the photo (`menu/`)
+Parts of the run's place, not places of their own, so nothing loads between them and the run.
+- **`StartMenu`** (not joined to the game yet: the game still starts straight in a run): `setup(place, wardrobe)` on every machine. `MenuCrew` shows a `Figure` for everybody who is here, in his slot's place on the parked rig; their `Player`s stand ready unseen. The host's Play (`ask_begin`) puts the players where they sat and tells everybody `begin()`: `MenuCamera` swings into his own eyes. It is early light, and midday comes on over the first 40 seconds. Numbers, seen from the truck: `menu_tuning.tres`.
+- **`Wardrobe`** is in every run: `choose(id)` dresses this machine's player and saves it (`outfit.json` beside the settings; tests save nothing). The host gives a colour that is taken to nobody else: the later one gets the next free one, and his own back once it is free. Dress players through it, not with `player.wear()`.
+- **`RunEnd`** (not joined yet: a run still ends with `ResultsBoard`): `begin(place, ending)` on every machine shows `ResultsScreen` and, after a delivery, a `GroupPhoto`: the host parks the rig on the buyer's mark, the crew stand on the crosses as they are (out cold, a ghost; whoever was left behind is missing), and a `Snapshot` of it falls onto the screen.
+- **The credits** name every CC BY track in `audio/CREDITS.md`; a test compares them.
+- **To look at them:** `res://menu/menu_film.tscn`, `res://menu/end_film.tscn` (options at the top of the scripts). **Two copies:** `tools/net_smoke.sh menu`.
 
 ## The look (`look/`)
 What things should look like is in [ART.md](ART.md); this is how it works.
@@ -506,7 +516,7 @@ Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --onl
 Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`, `QuietText`, `SmallText`, `KeyText`, `GoodText`, `WarningText`, `BadText`; panels `Shade`, `Cover`, `ScreenPanel`, `HudPanel`, `Row`, `RowLit`, `KeyCap`, `Dot`; spacing `TightColumn`, `WideColumn`, `WideLine`, `ScreenEdge`.
 
 - `UiScreen.any_open()` says when the player's movement and looking should wait.
-- **Screens there are:** pause, settings, join, invite. No start menu and no results yet.
+- **Screens there are:** start, outfit, pause, settings, credits, join, invite, results.
 - **Adding a screen:** a scene in `ui/screens/` that inherits `ui/kit/ui_screen.tscn`, with a script that extends `UiScreen`; kit parts under `Content`; always a way back for the mouse. `tools/test.sh --only=ui` opens it, walks it with the keys and tries every control; its longest words get a line in `ui/test_fit.gd`.
 - **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `say`, `set_member`, `remove_member`, `set_talking`. See it all in `hud_sample.tscn`. `LoadingCover` hides the game while a place loads.
 - What a button does is one verb, a line each (`UiKeyLine.make("Drop", &"throw")`), always under each other.
