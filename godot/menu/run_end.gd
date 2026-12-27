@@ -24,6 +24,7 @@ func begin(place: TripPlace, ending: RunEnding) -> void:
 		return
 	await get_tree().create_timer(HOLDS_STILL, true, true).timeout
 	var picture := await photo.take()
+	photo.flinch()
 	var snapshot := SNAPSHOT.instantiate() as Snapshot
 	results.get_node(^"Root").add_child(snapshot)
 	snapshot.show_picture(picture, ending.rank)

@@ -8,11 +8,16 @@ const GHOSTLY := 0.55                 ## how much of a ghost isn't there
 const HOVERS := 0.25                  ## metres
 const TOPPLES := 2.2                 ## metres a second he goes down with
 const FOV := 58.0
+const CLOSER := 0.15                  ## metres each: the crosses are further apart than an arm round somebody reaches
+const POSES: Array[FigureLounge.Pose] = [FigureLounge.Pose.ARM_ROUND, FigureLounge.Pose.THUMBS_UP,
+		FigureLounge.Pose.ARMS_CROSSED, FigureLounge.Pose.CROUCHES]
 
 var figures: Array[Figure] = []
 
 var _place: TripPlace
 var _marks: Dictionary[Figure, Transform3D] = {}
+var _poses: Dictionary[Figure, FigureLounge.Pose] = {}      ## who can stand
+var _side := Figure.Hand.RIGHT        ## of the first: where his friend is
 var _camera := Camera3D.new()
 
 
@@ -41,6 +46,7 @@ func _setup(place: TripPlace) -> void:
 		var along := i + (crosses.size() - here.size()) * 0.5
 		var at := crosses[floori(along)].global_transform.interpolate_with(crosses[ceili(along)].global_transform, fposmod(along, 1.0))
 		_stand(here[i], place.person(here[i]), at)
+	_strike_poses()
 	add_child(_camera)
 	_camera.fov = FOV
 	_camera.far = Desert.SIGHT
@@ -75,9 +81,37 @@ func _stand(player: Player, person: RunPerson, at: Transform3D) -> void:
 		figure.fall(at.basis.z * TOPPLES + Vector3.UP)      # (on his back, feet to the camera)
 
 
+## Who can stand does something; the first has his arm round the second, if there is one to have it round.
+func _strike_poses() -> void:
+	for i in figures.size():
+		var figure := figures[i]
+		if figure.floating or figure.flop != null:
+			continue
+		_poses[figure] = POSES[i]
+	if figures.is_empty() or not _poses.has(figures[0]):
+		return
+	if figures.size() < 2 or not _poses.has(figures[1]):
+		_poses[figures[0]] = FigureLounge.Pose.THUMBS_UP if figures.size() == 1 else FigureLounge.Pose.ARMS_CROSSED
+		return
+	var one := _marks[figures[0]]
+	var other := _marks[figures[1]]
+	var way := one.origin.direction_to(other.origin)
+	_side = Figure.Hand.RIGHT if way.dot(one.basis.x) > 0.0 else Figure.Hand.LEFT
+	_marks[figures[0]] = one.translated(way * CLOSER)
+	_marks[figures[1]] = other.translated(-way * CLOSER)
+
+
+## The flash: hands before their faces. After the picture is taken.
+func flinch() -> void:
+	for figure: Figure in _poses:
+		figure.flinch()
+
+
 func _process(delta: float) -> void:
 	for figure: Figure in _marks:
 		var at := _marks[figure]
+		if _poses.has(figure):
+			figure.lounge(_poses[figure], -1.0, _side)
 		figure.pose(at.origin, at.basis.get_euler().y, Vector3.ZERO, delta)
 
 

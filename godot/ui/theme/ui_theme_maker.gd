@@ -45,6 +45,7 @@ static func make(in_play: bool) -> Theme:
 	_lettering()
 	_panels()
 	_button()
+	_big_button()
 	_tab()
 	_unseen()
 	_field()
@@ -91,6 +92,7 @@ static func make_board(colours: Dictionary[StringName, Color]) -> Theme:
 static func _lettering() -> void:
 	_theme.set_color(&"font_color", &"Label", _look.text)
 	_label(&"TitleText", _look.title_size, _look.text, _look.big_font)
+	_label(&"LogoText", UiLook.LOGO, _look.text, _look.big_font)
 	_label(&"HeadingText", _look.button_size, _look.text, _look.big_font)
 	_label(&"CountText", UiLook.COUNT, _look.accent, _look.big_font)
 	_label(&"QuietText", _look.body_size, _look.quiet)
@@ -108,6 +110,13 @@ static func _stand_alone() -> void:
 		_theme.set_constant(&"outline_size", kind, _look.text_edge)
 		_theme.set_color(&"font_outline_color", kind, Color(_look.under, 0.85))
 	_theme.set_constant(&"outline_size", &"KeyText", 0)
+	_theme.set_constant(&"outline_size", &"LogoText", UiLook.LOGO_EDGE)
+	_theme.set_color(&"font_outline_color", &"LogoText", _look.under)
+	_theme.set_color(&"font_shadow_color", &"LogoText", _look.accent)
+	_theme.set_constant(&"shadow_outline_size", &"LogoText", UiLook.LOGO_EDGE)
+	for way: StringName in [&"shadow_offset_x", &"shadow_offset_y"]:
+		_theme.set_constant(way, &"LogoText", UiLook.LOGO_DROP)
+	_theme.set_constant(&"line_spacing", &"LogoText", -UiLook.LOGO / 4)
 	for kind: StringName in [&"QuietText", &"SmallText"]:
 		_theme.set_color(&"font_color", kind, _look.quiet.lerp(_look.text, 0.4))     # (it has more to stand out from)
 
@@ -147,6 +156,12 @@ static func _button() -> void:
 		_theme.set_stylebox(state, &"Button", here)
 	for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		_theme.set_color(state, &"Button", _look.accent_text)
+
+
+## The one big thing on a screen.
+static func _big_button() -> void:
+	_theme.set_type_variation(&"BigButton", &"Button")
+	_theme.set_font_size(&"font_size", &"BigButton", UiLook.BIG_BUTTON)
 
 
 ## The page you are on is cream; the others only words. Yellow stays for the control you are on.

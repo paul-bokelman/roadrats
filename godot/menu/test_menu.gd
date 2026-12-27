@@ -9,13 +9,10 @@ var wardrobe: Wardrobe
 func _open() -> void:
 	App.begin()
 	App.game.next_seed = 1
-	App.play_solo()
+	App.to_menu()
 	place = App.game.here as TripPlace
 	wardrobe = place.get_node(^"Wardrobe") as Wardrobe
-	menu = StartMenu.new()
-	menu.name = "Menu"
-	place.add_child(menu)
-	menu.setup(place, wardrobe)
+	menu = place.get_node(^"Menu") as StartMenu
 	await steps(2)
 
 
@@ -33,8 +30,8 @@ func test_he_sits_on_the_truck_until_play() -> void:
 	await seconds(menu.tuning.swings + 0.3)
 	check(menu.screen == null and not UiScreen.any_open(), "the menu is gone")
 	check(me.local.view.is_current() and me.look.visible, "he looks out of his own eyes")
-	eq(me.ride, place.truck as Ride, "on the truck")
-	check(me.on_floor and me.in_frame().origin.y > 2.3, "on its roof: %s" % me.in_frame().origin)
+	var now := place.truck.global_transform.affine_inverse() * me.global_position
+	check(me.on_floor and now.distance_to(menu.tuning.stands[0]) < 0.4, "beside the cage: %s" % now)
 	check(place.hud.hud.visible, "and has his HUD")
 	Net.player_left.emit(NetPlayer.make(2, 1, "Friend"))
 	check(not is_instance_valid(menu.crew), "a friend who leaves now finds nobody sitting there, and nothing breaks")
@@ -99,6 +96,43 @@ func test_no_two_have_one_colour() -> void:
 	check(place.players.me().outfit.ids[WearDef.Place.COLOUR] != his, "a friend's colour isn't given")
 	check(his in wardrobe.taken(), "and is known to be taken")
 	Net.players.erase(2)
+
+
+## On his own screen everybody sits nearest to the camera; he gets up where the host puts him.
+func test_the_nearest_place_is_his_own() -> void:
+	await _open()
+	var friend := NetPlayer.make(2, 1, "Friend")
+	Net.players[2] = friend
+	Net.player_joined.emit(friend)
+	eq(menu.crew.place_of(Net.HOST), menu.tuning.place(0), "mine")
+	eq(menu.crew.place_of(2), menu.tuning.place(1), "a friend's")
+	Net.players.erase(2)
+
+
+func test_friends_come_in_where_he_is() -> void:
+	await _open()
+	Net.host(false, 47613)
+	check(Net.is_online() and App.game.here == place and menu.screen.is_waiting(), "the same place, the same menu")
+	Net.leave()
+
+
+func test_drive_again_has_no_menu() -> void:
+	await _open()
+	App.drive_again()
+	check(App.game.here != place and App.game.here.get_node_or_null(^"Menu") == null, "straight off")
+
+
+func test_a_colour_that_is_taken_is_stepped_over() -> void:
+	var row := (load("res://ui/kit/ui_swatches.tscn") as PackedScene).instantiate() as UiSwatches
+	add_child(row)
+	row.colours = PackedColorArray([Color.RED, Color.GREEN, Color.BLUE])
+	row.taken = PackedInt32Array([1])
+	row.value = 0
+	row._step(1)
+	eq(row.value, 2, "over the second")
+	row._step(1)
+	eq(row.value, 0, "round to the first")
+	row.queue_free()
 
 
 func test_the_outfit_is_kept() -> void:

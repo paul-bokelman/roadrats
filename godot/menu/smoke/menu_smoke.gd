@@ -17,15 +17,16 @@ func _ready() -> void:
 	App.begin()
 	App.game.next_seed = 1
 	if _role == "host":
+		App.to_menu()
+		check(await until(func() -> bool: return App.game.here != null, FIRST_WAIT), "alone in the menu")
+		(App.game.here.get_node(^"Wardrobe") as Wardrobe).choose(&"red")
 		Net.host(false, option("port").to_int())
 	else:
 		await pause(0.5)
 		App.join("127.0.0.1:%d" % option("port").to_int())
 	check(await until(_here, FIRST_WAIT), "hosting" if _role == "host" else "joined over the bad line")
-	menu = StartMenu.new()
-	menu.name = "Menu"
-	place.add_child(menu)
-	menu.setup(place, place.get_node(^"Wardrobe") as Wardrobe)
+	menu = place.get_node(^"Menu") as StartMenu
+	check(menu != null, "in the menu")
 	if _role == "host":
 		await _host()
 	else:
@@ -54,7 +55,6 @@ func _friend() -> int:
 
 
 func _host() -> void:
-	menu.wardrobe.choose(&"red")
 	check(await until(func() -> bool: return "sits" in _parts, FIRST_WAIT), "the client sits there")
 	check(menu.crew.figures.size() == 2, "two on the truck")
 	_tell("same colour")

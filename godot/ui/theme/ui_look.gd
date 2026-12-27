@@ -19,6 +19,10 @@ const SMALL := 16
 const BODY := 20
 const HEADING := 24
 const TITLE := 38
+const LOGO := 124                       ## the name of the game, on the start menu
+const LOGO_EDGE := 16                   ## dark round it
+const LOGO_DROP := 7                    ## its shadow, down and to the side
+const BIG_BUTTON := 50                  ## the one thing to press: Play
 const COUNT := 84                       ## in play: the seconds of a countdown: read from the corner of an eye
 
 # Spacing and shape

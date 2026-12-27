@@ -4,7 +4,11 @@ extends UiScreen
 
 const KEY_ROW := preload("res://ui/kit/ui_key_row.tscn")
 const CREDITS := preload("res://ui/screens/credits_screen.tscn")
+const JOIN := preload("res://ui/screens/join_screen.tscn")
 const BINDINGS := &"key_bindings"
+
+
+var _from_menu := false
 
 
 func _ready() -> void:
@@ -26,8 +30,15 @@ func _ready() -> void:
 	Settings.changed.connect(_setting_changed)
 	(%Reset as UiButton).pressed.connect(_ask_reset)
 	(%Credits as UiButton).pressed.connect(push.bind(CREDITS))
+	(%Join as UiButton).pressed.connect(push.bind(JOIN))
 	(%Back as UiButton).pressed.connect(close)
 	_make_pages()
+
+
+## Opened from the start menu: nobody is in the middle of anything, so he can go to a friend's game, or start the game again.
+func is_from_menu() -> void:
+	_from_menu = true
+	(%Join as Control).show()
 
 
 ## A page for every heading of the list, and the heading goes on its tab.
@@ -92,7 +103,7 @@ func offer_restart(running: String) -> void:
 		return
 	if running not in RendererChoice.METHODS:
 		say("This computer can't run either: its graphics driver is too old.")
-	elif App.place == App.MENU and Net.is_alone():
+	elif (App.place == App.MENU or _from_menu) and Net.is_alone():
 		UiConfirm.ask(self, "Restart now?", "Restart now", _restart,
 				"The renderer changes when the game starts. Cancel to keep playing: it changes next time.")
 	else:

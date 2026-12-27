@@ -37,3 +37,6 @@ static func join(place: TripPlace) -> void:
 	Wardrobe.open(place.players)
 	# keepers (player)
 	place.add_child(Keepers.create(place))
+	# menu: the start menu, when the run begins with it
+	if App.game != null and App.game.opens_menu:
+		StartMenu.open(place, place.get_node(^"Wardrobe") as Wardrobe)

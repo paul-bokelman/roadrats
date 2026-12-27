@@ -1,7 +1,7 @@
 class_name MenuCrew
 extends Node3D
-## The crew sitting about on the parked truck: one Figure for everybody who is here, each in his slot's place, dressed like
-## his Player. Friends who come appear in the free places.
+## The crew lounging on the parked rig: one Figure for everybody who is here, dressed like his Player. Each has his slot's place,
+## but on his own screen everybody has the nearest one, and who would sit there has his.
 
 var figures: Dictionary[int, Figure] = {}     ## by NetPlayer.id
 
@@ -40,14 +40,26 @@ func remove(id: int) -> void:
 
 ## Where somebody's feet are, seen from the truck.
 func place_of(id: int) -> Transform3D:
-	return _tuning.place(_slots[id])
+	return _tuning.place(_which(id))
+
+
+## How high he sits over that; -1: he stands.
+func cushion_of(id: int) -> float:
+	return _tuning.cushion[_which(id)]
+
+
+func _which(id: int) -> int:
+	var mine := Net.me().slot
+	if id == Net.my_id():
+		return 0
+	return mine if _slots[id] == 0 else _slots[id]
 
 
 ## They get up, each to where his player stands (seen from the truck), and are there after these seconds.
 func stand_up(seconds: float) -> void:
 	_up_in = seconds
 	for id: int in figures:
-		figures[id].stand()
+		figures[id].lounge(FigureLounge.Pose.NONE)
 
 
 func _dress(id: int) -> void:
@@ -64,12 +76,11 @@ func _process(delta: float) -> void:
 
 func _show(id: int, delta: float) -> void:
 	var figure := figures[id]
-	var slot := _slots[id]
-	var place := _tuning.place(slot)
+	var place := place_of(id)
 	figure.stand_on(_truck.shown_transform(), Transform3D(Basis.IDENTITY, Deck.origin_of(_truck)))
-	place.origin = place.origin.lerp(_tuning.stands[slot], smoothstep(0.0, 1.0, _up))
-	if _tuning.cushion[slot] >= 0.0 and _up_in == 0.0:
-		figure.sit(_tuning.cushion[slot])
-	figure.lean = Vector2(0.0, _tuning.leans[slot] * (1.0 - _up))
+	if _up_in == 0.0:
+		figure.lounge(_tuning.poses[_which(id)], cushion_of(id))
+	else:
+		place.origin = place.origin.lerp(_tuning.stands[_slots[id]], smoothstep(0.0, 1.0, _up)) + Vector3.UP * _tuning.hops * sin(PI * _up)
 	figure.loudness = Net.voice.loudness_of(id)
 	figure.pose(place.origin, place.basis.get_euler().y, Vector3.ZERO, delta)

@@ -2,16 +2,19 @@ class_name MenuTuning
 extends Resource
 ## The numbers of the start menu: menu_tuning.tres. Places are seen from the truck: metres, +X its left, +Z ahead.
 
-@export_group("Where they sit, by slot")
+@export_group("Where they lounge, by place")
+## Place 0 is the nearest to the camera: on his own screen that is everybody himself.
 @export var feet: PackedVector3Array = []           ## what is under his feet; for who sits, under his dangling feet
 @export var turned: PackedFloat32Array = []         ## degrees; 0 looks to the back, -90 to the truck's left
 @export var cushion: PackedFloat32Array = []        ## how high he sits over his feet's place; -1: he stands
-@export var leans: PackedFloat32Array = []          ## radians forward; minus is back against something
+@export var poses: Array[FigureLounge.Pose] = []
 
+@export_group("Where they get up to, by slot")
 @export var stands: PackedVector3Array = []         ## his feet once he has got up. At 0 high he is on the ground
 @export var looks: PackedFloat32Array = []          ## degrees, as turned: where he looks then
 @export var looks_down := 0.12                      ## radians
-@export var gets_up := 0.45                         ## seconds
+@export var gets_up := 0.6                          ## seconds
+@export var hops := 0.7                             ## metres up, on his way there
 
 @export_group("The first view")
 @export var from := Vector3.ZERO
@@ -37,5 +40,5 @@ static func standard() -> MenuTuning:
 	return load("res://menu/menu_tuning.tres") as MenuTuning
 
 
-func place(slot: int) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(turned[slot])), feet[slot])
+func place(which: int) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(turned[which])), feet[which])

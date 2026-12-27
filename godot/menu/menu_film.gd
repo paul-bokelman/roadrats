@@ -1,6 +1,7 @@
 extends Node
 ## The start menu to look at, with friends who aren't there.
-##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--from=.. --at=..] --frames=90
+##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
+## --eye, --look: another first view, seen from the truck.
 
 const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Mo"]
 
@@ -15,7 +16,7 @@ func _ready() -> void:
 		_args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	App.begin()
 	App.game.next_seed = _args.get("seed", "1").to_int()
-	App.play_solo()
+	App.to_menu()
 	if App.game.here == null:
 		await Net.place_started
 	place = App.game.here as TripPlace
@@ -24,16 +25,17 @@ func _ready() -> void:
 		var friend := NetPlayer.make(slot + 1, slot, NAMES[slot])
 		Net.players[friend.id] = friend
 		Net.player_joined.emit(friend)
-	menu = StartMenu.new()
-	menu.name = "Menu"
-	place.add_child(menu)
+	menu = place.get_node(^"Menu") as StartMenu
+	if _args.has("eye"):
+		menu.tuning.from = _point("eye")
+		menu.tuning.at = _point("look")
+		menu.tuning.fov = _args.get("wide", str(menu.tuning.fov)).to_float()
 	var wardrobe := place.get_node(^"Wardrobe") as Wardrobe
-	menu.setup(place, wardrobe)
 	if _args.has("bare"):
 		menu.screen.hide()
 	if _args.has("outfit"):
 		if _args.has("slot"):                  # (as that friend sees it)
-			menu.camera.show_one(menu.tuning.place(_args["slot"].to_int()), menu.tuning.cushion[_args["slot"].to_int()])
+			menu.camera.show_one(menu.crew.place_of(_args["slot"].to_int() + 1), menu.crew.cushion_of(_args["slot"].to_int() + 1))
 			menu.screen.hide()
 			return
 		(menu.screen.get_node(^"%Outfit") as UiButton).pressed.emit()
@@ -50,3 +52,8 @@ func _ready() -> void:
 					player.put_on(place.truck, Transform3D(Basis.IDENTITY, feet))
 				else:
 					player.put_at(Transform3D(Basis.IDENTITY, place.truck.global_transform * feet))
+
+
+func _point(option: String) -> Vector3:
+	var numbers := _args[option].split_floats(",")
+	return Vector3(numbers[0], numbers[1], numbers[2])

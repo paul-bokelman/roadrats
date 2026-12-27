@@ -7,4 +7,4 @@ func _ready() -> void:
 		return
 	App.begin()
 	if not Net.start_from_launch():
-		App.play_solo()
+		App.to_menu()             # menu: the start menu

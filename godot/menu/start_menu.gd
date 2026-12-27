@@ -4,6 +4,7 @@ extends Node3D
 ## everybody: they get up, and everybody's view swings down into his own eyes. It is part of the run's place, so nothing loads.
 
 const SCREEN := preload("res://ui/screens/start_screen.tscn")
+const INVITE := preload("res://ui/screens/invite_screen.tscn")
 
 var tuning := MenuTuning.standard()
 var crew := MenuCrew.new()
@@ -14,6 +15,15 @@ var wardrobe: Wardrobe
 
 var _place: TripPlace
 var _air: DesertAir
+
+
+## On every machine, once the run's place stands. It is called "Menu" on all of them: the host tells it when to begin.
+static func open(place: TripPlace, clothes: Wardrobe) -> StartMenu:
+	var menu := StartMenu.new()
+	menu.name = "Menu"
+	place.add_child(menu)
+	menu.setup(place, clothes)
+	return menu
 
 
 func setup(place: TripPlace, clothes: Wardrobe) -> void:
@@ -32,7 +42,10 @@ func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	add_child(screen)
 	screen.play.connect(Net.ask_host.bind(self, &"ask_begin"))
 	screen.dresses.connect(_dress)
+	screen.invites.connect(_invite)
 	place.hud.hud.hide()
+	if Net.is_host():
+		place.music.radio.play_quietly.call_deferred()      # (once: it tells whoever comes later by itself)
 
 
 ## Host: only he starts the run.
@@ -75,6 +88,20 @@ func _on_arrived() -> void:
 	_place.hud.hud.show()
 
 
+## The game opens to friends with the first look at who could come. They come in here, onto the truck.
+func _invite() -> void:
+	if Net.is_online():
+		screen.push(INVITE)
+	elif Net.state == NetSession.State.SOLO:
+		Net.session_started.connect(_opened, CONNECT_ONE_SHOT)
+		Net.host(Game.may_use_steam())
+
+
+func _opened() -> void:
+	if screen != null and screen.is_waiting():
+		screen.push(INVITE)
+
+
 ## Close to him, and what he picks is on him at once.
 func _dress(outfits: OutfitScreen) -> void:
 	var offer := func() -> void: outfits.offer(_place.players.me().outfit, wardrobe.taken())
@@ -83,7 +110,7 @@ func _dress(outfits: OutfitScreen) -> void:
 	outfits.picked.connect(wardrobe.choose)
 	outfits.tree_exiting.connect(func() -> void: wardrobe.changed.disconnect(offer))
 	outfits.closed.connect(camera.show_all)
-	camera.show_one(crew.place_of(Net.my_id()), tuning.cushion[_place.players.me().slot])
+	camera.show_one(crew.place_of(Net.my_id()), crew.cushion_of(Net.my_id()))
 
 
 func _on_joined(who: NetPlayer) -> void:

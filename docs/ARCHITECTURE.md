@@ -75,9 +75,9 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 ## Game flow
 - `App` holds where the game is (`App.place`) and passes requests on (`play_solo`, `join`, `to_menu`); `Game` (`game/game.gd`) does the work. Boot and tests call `App.begin()`. A scene started on its own has no `Game`, and then the `App` calls do nothing.
 - `Game.PLACES` lists the places by id. The host calls `Game.go(id)`; every machine builds the same scene, named `Place`, and says it is ready.
-- Boot goes straight into a run (`Game.FIRST`, the place `trip`), alone, unless the command line hosts or joins. `empty_place` is for trying things out and for tests.
+- Boot opens the start menu (`App.to_menu()`): the place `trip` (`Game.FIRST`), alone, with the run waiting (`Game.opens_menu`, sent with the place). `play_solo()`, `drive_again()` and a command line that hosts go straight into a run. `empty_place` is for trying things out and for tests.
 - The host picks the seed and sends it with the place; `--seed=7` or `Game.next_seed` forces one. `App.run` is the run being played, or null. `App.drive_again()` (host): everybody back to the start, with another road.
-- **To plug in a start menu:** `to_menu()` and boot.
+- Opening his game to friends (`Net.host()`) keeps whoever is somewhere already where he is; friends are brought to him.
 
 ## A run, joined up (`game/trip/`)
 `TripPlace` is one run as a place: every machine builds the desert, the six stops, the rig, the cage and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
@@ -94,7 +94,7 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 | `TripShops` | Goods, prices, theft and what is gone from the shelves; what is bought is a `Thing` in his hand. Food is eaten at once; beer and pills count when they are used up. A jug beside each water barrel |
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
 | `TripCargo` | The crew's side of the tiger's `Cargo`: whom it may hunt, what people are told |
-| `TripEnding`, `ResultsBoard` | The end, the board, another go |
+| `TripEnding` | The end: hands over to `RunEnd` (`menu/`); another go |
 | `TripHud`, `TripPrompt` | Tells the HUD all of it; what he looks at, in words |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
@@ -453,9 +453,9 @@ What plays when, and why: [MUSIC.md](MUSIC.md). `TripMusic` (`game/trip/`) joins
 
 ## The menu, the outfit and the photo (`menu/`)
 Parts of the run's place, not places of their own, so nothing loads between them and the run.
-- **`StartMenu`** (not joined to the game yet: the game still starts straight in a run): `setup(place, wardrobe)` on every machine. `MenuCrew` shows a `Figure` for everybody who is here, in his slot's place on the parked rig; their `Player`s stand ready unseen. The host's Play (`ask_begin`) puts the players where they sat and tells everybody `begin()`: `MenuCamera` swings into his own eyes. It is early light, and midday comes on over the first 40 seconds. Numbers, seen from the truck: `menu_tuning.tres`.
+- **`StartMenu`**: `TripJoins` opens it on every machine when the place comes with the menu. `MenuCrew` shows a `Figure` lounging on the parked rig for everybody who is here; on his own screen everybody has the place beside the cage, nearest to the camera; their `Player`s stand ready unseen. The host's Play (`ask_begin`) puts the players where their slots get up to and tells everybody `begin()`: `MenuCamera` swings into his own eyes. It is early light, and midday comes on over the first 40 seconds. Invite opens the game to friends there and then. Join is in Settings. Numbers, seen from the truck: `menu_tuning.tres`.
 - **`Wardrobe`** is in every run: `choose(id)` dresses this machine's player and saves it (`outfit.json` beside the settings; tests save nothing). The host gives a colour that is taken to nobody else: the later one gets the next free one, until he changes something and his own is free again. Dress players through it, not with `player.wear()`.
-- **`RunEnd`** (not joined yet: a run still ends with `ResultsBoard`): `begin(place, ending)` on every machine shows `ResultsScreen` and, after a delivery, a `GroupPhoto`: the host parks the rig on the buyer's mark, the crew stand on the crosses as they are (out cold, a ghost; whoever was left behind is missing), and a `Snapshot` of it falls onto the screen.
+- **`RunEnd`** (from `TripEnding`): `begin(place, ending)` on every machine shows `ResultsScreen` and, after a delivery, a `GroupPhoto`: the host parks the rig on the buyer's mark, the crew stand on the crosses as they are (out cold, a ghost; whoever was left behind is missing), and a `Snapshot` of it falls onto the screen.
 - **The credits** name every CC BY track in `audio/CREDITS.md`; a test compares them.
 - **To look at them:** `res://menu/menu_film.tscn`, `res://menu/end_film.tscn` (options at the top of the scripts). **Two copies:** `tools/net_smoke.sh menu`.
 
@@ -525,6 +525,7 @@ Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --onl
 | `UiConfirm` | `UiConfirm.ask(screen, question, yes_text, yes, more)`. Starts on Cancel |
 | `UiMenu`, `UiButton` | A list of choices: `items` is {id: text}, `chosen(id)`; one button |
 | `UiSlider`, `UiToggle`, `UiChoice`, `UiKeyRow` | Rows of a settings list: `text`, `value`, `changed(value)` |
+| `UiSwatches` | Such a row for a colour: all of them seen at once, the `taken` ones crossed out |
 | `UiTextField`, `UiPanel`, `UiTabs` | A line to type in; what content sits in; pages of a long list |
 | `UiHints`, `UiKey`, `UiKeyList` | What the buttons do, drawn for the device in use |
 | `UiNotice`, `UiFade`, `UiLively`, `UiText` | Short messages, showing for a moment, how parts move, how values are written |
