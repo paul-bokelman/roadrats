@@ -98,8 +98,10 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 | `TripHud`, `TripPrompt` | Tells the HUD all of it; what he looks at, in words |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
-- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=22] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
+- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
+- **What it comes to** (at up to 25 m/s, a minute at every stop, all three events): seeds 1, 3 and 7 deliver in 14:27, 15:45 and 15:48, each with three fills and one or two rests. `rules/test_run_balance.gd` plays recordings of these drives.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`; `FRIENDS=3` before it makes them four (one grabs the wheel, one is left behind).
+- **Not proven:** once, in one of the runs with three copies (2026-12-27), a client had the cage and the tiger at the world's origin just after everybody had joined: `[measured] start: the cargo is 331659.1 cm apart`, `the tiger is 331659.0 cm apart`, while the truck and the trailer were 0.0 cm apart, the rules agreed on everything, and the other client had all four right. So that copy had never shown a state of the cage, about 3 s after joining. Files were being committed while the copies started one after the other; it was not seen again in later runs with two, three and four copies. No cause was found.
 
 ## Run rules (`rules/`)
 `Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. `game/trip/` joins it to the world.
