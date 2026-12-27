@@ -12,3 +12,11 @@ list_steam_plugin() {
 	mkdir -p godot/.godot
 	grep -qs "$plugin" "$list" || echo "$plugin" >> "$list"
 }
+
+# True when a run's log shows code that did not compile. With many agents in one checkout that is usually somebody's
+# edit in flight (a class used before its file was saved and imported), gone a moment later: the tools run once more.
+did_not_compile() { grep -qE "Parse Error|Compile Error" "$1"; }
+say_it_did_not_compile() {
+	echo "[the code did not compile: $(grep -m1 -A1 -E 'Parse Error' "$1" | tr '\n' ' ' | cut -c1-220)]" >&2
+	echo "[somebody's edit in flight, or your own: running once more in 45 s]" >&2
+}

@@ -23,8 +23,12 @@ if [ "$SIZE" != 1280x720 ]; then
 	awk -v w="${SIZE%x*}" -v h="${SIZE#*x}" '{ print } $0 == "[display]" { print "\nwindow/size/window_width_override=" w "\nwindow/size/window_height_override=" h }' \
 		godot/project.godot >"$PROJECT/project.godot"
 fi
-tools/godot.sh --path "$PROJECT" --resolution "$SIZE" --write-movie "$WORK/film.avi" --fixed-fps 60 --disable-vsync \
-	res://tests/shot.tscn -- "$@" --scene="$SCENE" --seconds="$SECONDS_" >"$WORK/log" 2>&1; CODE=$?
+for attempt in 1 2; do
+	tools/godot.sh --path "$PROJECT" --resolution "$SIZE" --write-movie "$WORK/film.avi" --fixed-fps 60 --disable-vsync \
+		res://tests/shot.tscn -- "$@" --scene="$SCENE" --seconds="$SECONDS_" >"$WORK/log" 2>&1; CODE=$?
+	if [ $attempt = 1 ] && did_not_compile "$WORK/log"; then say_it_did_not_compile "$WORK/log"; sleep 45; continue; fi
+	break
+done
 grep -E "SCRIPT ERROR|^ERROR" -A2 "$WORK/log" | without_noise | head -20
 [ $CODE -eq 0 ] && [ -s "$WORK/film.avi" ] || { echo "no film"; exit 1; }
 ffmpeg -y -loglevel error -i "$WORK/film.avi" -c:v libx264 -crf 18 -pix_fmt yuv420p -vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" -c:a aac -movflags +faststart "$OUT" || exit 1
