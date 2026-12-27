@@ -13,7 +13,7 @@ static func add(pose: TigerPose, act: Tiger.Act, t: float, s: float, body: Tiger
 		Tiger.Act.LUNGE: _lunge(pose, t, s)
 		Tiger.Act.RAM: _ram(pose, t)
 		Tiger.Act.ROAR: _roar(pose, t)
-		Tiger.Act.SWIPE: _swipe(pose, t, s)
+		Tiger.Act.SWIPE: _swipe(pose, t, s, smoothstep(1.9, 2.8, body.from_floor(body.watches).y))
 		Tiger.Act.CROUCH: _crouch(pose, t)
 		Tiger.Act.LEAP: _leap(pose, t / Tiger.TUNING.leap_seconds)
 		Tiger.Act.LAND: _land(pose, t)
@@ -124,23 +124,28 @@ static func _roar(pose: TigerPose, t: float) -> void:
 
 
 ## One fore paw across in front of it. It hits at Tiger.TUNING.swipe_hits. s: the side of the paw, and it goes to the other.
-static func _swipe(pose: TigerPose, t: float, s: float) -> void:
+## high: 1 if he stands on something over it. Then it rears up.
+static func _swipe(pose: TigerPose, t: float, s: float, high_up: float) -> void:
 	var leg := FORE_L if s > 0.0 else FORE_L + 1
 	var winds := over(t, 0.0, 0.3, 0.34, 0.46)
 	var strikes := over(t, 0.34, 0.47, 0.56, 0.95)
 	pose.move = Vector3(-s * 0.05 * winds, -0.05 * winds + 0.02 * strikes, -0.10 * winds + 0.14 * strikes)
 	pose.chest_pitch = -0.32 * winds - 0.10 * strikes
+	var rears := high_up * over(t, 0.0, 0.3, 0.6, 0.95)
+	pose.move += Vector3(0.0, 0.22, -0.05) * rears
+	pose.chest_pitch -= 0.55 * rears
 	pose.chest_yaw = s * (0.42 * winds - 0.55 * strikes)
 	pose.chest_roll = s * (-0.16 * winds + 0.2 * strikes)
 	pose.hips_yaw = s * (0.1 * winds - 0.15 * strikes)
 	pose.head = Vector3(0.0, -s * 0.2 * winds, s * 0.15 * strikes)
-	var high := Vector3(s * 0.44, 0.60, 0.40)
-	var across := Vector3(-s * 0.22, 0.36, 0.86)
+	var high := Vector3(s * 0.44, 0.60 + 0.7 * high_up, 0.40)
+	var across := Vector3(-s * 0.22, 0.36 + 0.95 * high_up, 0.86 - 0.1 * high_up)
 	var where := Vector3(s * 0.15, 0.0, 0.385).lerp(high, smoothstep(0.0, 0.28, t))
 	var goes := smoothstep(0.34, 0.5, t)
 	where = where.lerp(across, goes) + Vector3(0.0, 0.0, 0.22 * sin(PI * goes))
 	where = where.lerp(Vector3(-s * 0.05, 0.06, 0.55), smoothstep(0.56, 0.85, t))
 	pose.hold(leg, where, over(t, 0.02, 0.1, 0.78, 0.95), -0.7 * winds + 0.6 * strikes)
+	pose.hold(FORE_L + 1 if s > 0.0 else FORE_L, Vector3(-s * 0.2, 0.62, 0.6), rears, 0.4)
 	pose.snarl = maxf(winds, strikes)
 	pose.jaw = 0.35 * winds + 0.75 * strikes
 	pose.ears = maxf(winds, strikes)

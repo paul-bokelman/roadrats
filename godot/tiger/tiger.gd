@@ -60,6 +60,7 @@ var _floor := 0                         ## as the look knows it
 var _lay := Quaternion.IDENTITY         ## which side of the cage is its floor, seen from the cage
 var _lay_to := Quaternion.IDENTITY
 var _news: Array = []
+var _sight := TigerSight.new(self)
 
 @onready var _rear: AnimatableBody3D = $Rear
 
@@ -76,6 +77,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	everyone.erase(self)
+	_sight.leave()
 
 
 func _ready() -> void:
@@ -360,6 +362,7 @@ func _mind_solid() -> void:
 
 
 func _process(delta: float) -> void:
+	_sight.find()
 	var number := _on_number()
 	look.stand_on(shown_frame(), number != _floor)
 	_floor = number

@@ -75,6 +75,9 @@ extends Resource
 @export var thinks_every := 0.2
 @export var swipe_reach := 1.3          ## metres from its chest
 @export var stands_off := 1.0           ## nearer than this it backs away, or its head would be in him
+@export var finds_within := 1.8         ## metres from him to where it can stand: on a wall he is no safer
+@export var swipe_low := 1.15           ## metres his feet may be under its own
+@export var swipe_high := 1.5           ## and over them: it rears up
 @export var swipe_wide := 1.1           ## radians to each side
 @export var swipe_hits := 0.44
 @export var swipe_every := 1.9          ## seconds
@@ -90,6 +93,7 @@ extends Resource
 @export var pounce_every := 4.0
 @export var kills_within := 0.85        ## metres from where it lands
 @export var maul_downs := 6.0           ## seconds, for whoever it kills
+@export var maul_kills := 1.3           ## seconds after it lands on him
 @export var misses_seconds := 1.1       ## it stands there and has to think
 @export var feasts_seconds := 3.5       ## after a kill it leaves the others alone
 @export var remembers_hit := 8.0        ## seconds it is after whoever hit it
@@ -100,3 +104,10 @@ extends Resource
 @export var snack_seconds := 4.0        ## a piece of meat outside the cage
 @export var chases_from := 2.4          ## nearer than this it prowls, further off it bounds
 @export var runs := 11.0                ## behind the truck, when it was thrown off
+@export_group("In his eyes", "sees_")
+@export var sees_within := 2.2          ## metres: it is this near when all he sees is its face
+@export var sees_over := Vector2(0.85, 1.2) ## or stands this near over him, from its middle line: from, until
+@export var sees_in := 0.14             ## seconds until then
+@export var sees_out := 0.5
+@export var sees_at := Vector3(0.0, 0.0, 0.16)     ## what he looks at, from its head bone
+@export var sees_from := Vector3(0.1, -0.2, 0.62)  ## and from where, from there

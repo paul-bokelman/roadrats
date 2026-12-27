@@ -85,6 +85,15 @@ func _play(what: String) -> void:
 			yard.let_out()
 			await _wait(1.0)
 			yard.me.knock_down(12.0)
+		"wall":
+			yard.make_hungry(0.75)
+			yard.let_out()
+			yard.track.ride(yard.people[0], 0.4, 1.0, 0.0, truck)
+			for i in 20:
+				yard.me.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(truck.deck.outline.end.x - 0.1, 2.4, -2.6)))
+				await _wait(0.5)
+				if yard.swiped.size() > 0:
+					return
 		"roofs":
 			yard.track.ride(yard.me, 0.0, -1.5, 0.0, truck)
 			yard.track.ride(yard.people[0], 0.4, -2.4, 0.0, truck)
@@ -120,7 +129,7 @@ func _until_in() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	if _view == "player":
-		_camera.global_transform = Transform3D(yard.me.looks(), yard.me.eyes())
+		yard.me.local.view.make_current()
 	elif _view == "eyes":
 		var he := yard.people[0]
 		he.look.visible = false

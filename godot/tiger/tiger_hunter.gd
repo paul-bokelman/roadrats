@@ -205,7 +205,7 @@ func _hunt(delta: float) -> void:
 		_turn_to(Job.POUNCE)
 		_tiger.does(Tiger.Act.CROUCH)
 		return
-	if far < _tuning.swipe_reach and absf(off.y) < 0.9:
+	if far < _tuning.swipe_reach and off.y > -_tuning.swipe_low and off.y < _tuning.swipe_high:
 		_tiger.low = move_toward(_tiger.low, 0.0, delta * 3.0)
 		_tiger.moves.stand(delta, him, 1.6, _backs_off())
 		var round_to := _tiger.moves.off_from(him)
@@ -215,7 +215,7 @@ func _hunt(delta: float) -> void:
 			_tiger.does(Tiger.Act.SWIPE, 1.0 if round_to > 0.0 else -1.0)
 		return
 	if not _way.is_gathering() and (_way.is_none() or fmod(_since, 0.4) < delta):
-		_way.plan(_prey.place().origin, 1.3)
+		_way.plan(_prey.place().origin, _tuning.finds_within)
 	if _way.is_none():
 		_prowl(delta)
 		return
@@ -244,7 +244,7 @@ func _strike() -> void:
 			continue
 		var him := _tiger.in_frame().affine_inverse() * _place_of(who)
 		var far := Vector2(him.x, him.z).length()
-		if far > _tuning.swipe_reach + 0.25 or absf(him.y) > 1.1 or absf(atan2(him.x, him.z)) > _tuning.swipe_wide:
+		if far > _tuning.swipe_reach + 0.25 or him.y < -_tuning.swipe_low - 0.15 or him.y > _tuning.swipe_high + 0.15 or absf(atan2(him.x, him.z)) > _tuning.swipe_wide:
 			continue
 		var away := (Vector3(him.x, 0.0, him.z).normalized() + Vector3(-_tiger.act_side * 0.7, 0.0, 0.0)).normalized()
 		var push := _tiger.global_basis.orthonormalized() * (away * _tuning.swipe_push.x + Vector3.UP * _tuning.swipe_push.y)
@@ -299,7 +299,6 @@ func _lands_on_him() -> void:
 	if is_instance_valid(_prey) and _prey.ride == _tiger.ride and _prey.in_frame().origin.distance_to(paws) < _tuning.kills_within:
 		_tiger.knock.call(_prey, _tuning.maul_downs, Vector3.ZERO)
 		_tiger.does(Tiger.Act.MAUL)
-		_tiger.killed.emit(_prey)
 		_turn_to(Job.FEAST)
 		return
 	_rests = _tuning.misses_seconds
@@ -310,6 +309,10 @@ func _lands_on_him() -> void:
 func _feast(delta: float) -> void:
 	_tiger.low = move_toward(_tiger.low, 0.0, delta * 2.0)
 	_tiger.moves.stand(delta)
+	if _prey != null and _tiger.acted >= _tuning.maul_kills:       # (he has seen its teeth by then)
+		if is_instance_valid(_prey):
+			_tiger.killed.emit(_prey)
+		_prey = null
 	if _tiger.act == Tiger.Act.MAUL:
 		return
 	_prey = null

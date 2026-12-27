@@ -74,6 +74,36 @@ func test_a_swipe_sends_the_near_one_flying() -> void:
 	check(me.true_velocity().length() > 2.0, "and he flies: %.1f m/s" % me.true_velocity().length())
 
 
+func test_nobody_is_safe_on_a_wall() -> void:
+	var wall := Vector3(truck.deck.outline.end.x - 0.1, 2.4, -2.4)
+	yard.track.ride(me, 0.0, -2.4, 0.0, truck)
+	await let_out()
+	var hit := false
+	for i in 120 * 20:
+		if i % 20 == 0 and not me.down:
+			me.put_on(truck, Transform3D(Basis.IDENTITY, wall))
+		await get_tree().physics_frame
+		if yard.swiped.size() > 0:
+			hit = true
+			break
+	check(hit, "it rears up and swipes at him")
+
+
+func test_who_lies_under_it_sees_its_face() -> void:
+	yard.track.ride(me, 0.0, -2.4, 0.0, truck)
+	await let_out()
+	yard.track.ride(me, 0.0, -1.2, 0.0, truck)
+	me.knock_down(20.0)
+	check(await until(func() -> bool: return tiger.act == Tiger.Act.MAUL, 14.0), "it has him")
+	await seconds(0.6)
+	eq(yard.killed.size(), 0, "not dead yet")
+	var face := tiger.look.global_transform * tiger.look.bones.at[TigerBones.HEAD]
+	var to := me.local.view.global_transform.affine_inverse() * face
+	near(to.length(), 0.75, "its face is right before his eyes", 0.3)
+	check(-to.z > to.length() * 0.8, "and he looks at it")
+	check(await until(func() -> bool: return yard.killed.size() == 1, 2.0), "then he is")
+
+
 func test_it_pounces_on_whoever_lies_there() -> void:
 	yard.track.ride(me, 0.0, -2.4, 0.0, truck)
 	await let_out()
