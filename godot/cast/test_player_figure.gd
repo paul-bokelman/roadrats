@@ -52,3 +52,14 @@ func test_a_ghost_leaves_no_loose_body() -> void:
 	me.become_ghost()
 	await seconds(0.2)
 	check(not look.figure.is_limp() and look.find_children("*", "RigidBody3D", true, false).is_empty(), "nothing of him is left")
+
+
+func test_thrown_as_he_lies_there_his_body_flies_at_once() -> void:
+	var look := _as_a_guy(me)
+	me.knock_down(6.0, Vector3(0, 1, 0))
+	await seconds(1.5)
+	var from := look.figure.palm(Figure.Hand.LEFT).origin
+	me.knock_down(6.0, Vector3(7, 3, 0))
+	await seconds(0.15)
+	var gone := look.figure.palm(Figure.Hand.LEFT).origin.distance_to(from)
+	check(gone > 0.5, "%.2f m in 0.15 s" % gone)

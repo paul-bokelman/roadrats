@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WearDef" format=3]
+
+[ext_resource type="Script" path="res://cast/wear_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"welding_mask"
+title = "Welding mask"
+place = 1
+order = 21
+mesh = &"Hat_mask"
+keepers = true
+on_head = true

@@ -57,6 +57,8 @@ func _speak() -> void:
 	var open := lerpf(1.0, clampf(_voice * 1.6, 0.0, 1.25), _speaks)
 	if _figure.is_limp():
 		open = maxf(open, 1.15)
+	elif _figure.drinks > 0.0:
+		open = lerpf(open, 1.1, _figure.drinks)
 	elif _voice > 0.02:
 		_bones.turn[FigureBones.HEAD] *= Quaternion(Vector3.RIGHT, 0.1 * _voice)
 	_bones.shift[_jaw_bone] = _bones.offset[_jaw_bone] + Vector3(0.0, 1.0, 0.15) * _tuning.jaw_travel * (1.0 - open)

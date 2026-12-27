@@ -319,6 +319,8 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
 | He sits, on a cushion this high over his feet's place (his legs dangle if the ground is far below) | `sit(height, eyes_at)`, `stand()` |
 | His hands on a steering wheel, every picture: both the driver's, or the near one of whoever sits beside him, who leans over to it | `drive(wheel, radius)`, `grab_wheel(wheel, radius)`, `leave_wheel()`. A hand told something else (`reach`: the handbrake) does that, then goes back |
+| A pill or a bottle to his mouth, every picture; his head goes back | `to_mouth(hand, thickness)`, `drinks` (0 to 1) |
+| A broom in both hands: he sweeps, holds it up, strikes (it says where the broom is); wiping a counter | `hold_broom(ready, swing)` with `twist`, `wipe(height)` |
 | His fingertips on a knob, or his hand round a jar, every picture | `touch(hand, at, thickness)`. In the cab, once: `PlayerFigure.touch(node, thickness)`, there and back with his free hand |
 | What he stands on pushes him about: he braces himself, knees and all | `pushed` (`Ride.felt`) |
 | He floats helplessly, legs dangling, arms flailing; he hiccups | `floating`, `hiccup(much)` |
@@ -339,6 +341,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - His feet find the ground under them, one ray each while it moves: slopes and steps up to 0.4 m. Four of them walking cost 0.2 ms of script a frame, 0.4 on a Mac busy with other work.
 - The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
+- **The keepers at the stops** are the same guy: `Outfit.for_keeper(&"gas_station")` (also `scrapyard`, `diner`, `stall`, `buyer`). What only they wear has `keepers = true` in its def, so no player can choose it or send it, and lies in `keepers.glb` (`art/characters/cast/keepers.py`), loaded with the first of them. Picture: `docs/pictures/cast/keepers.jpg`.
 
 ## Beer and pills (`effects/`)
 The rules say who has drunk or swallowed what, and until when (`RunPerson`); `Effects` shows it on every machine: his sight and controls on his own, his body and voice on all.

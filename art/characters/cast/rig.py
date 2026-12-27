@@ -63,7 +63,7 @@ class Rig:
     def weights(s, name, P):
         I = s.index; z = P[:, 2]
         if name.startswith('eye'): return s.only(P, 'eyes')
-        if name.startswith(('hat', 'glasses')): return s.only(P, 'head')
+        if name.startswith(('hat', 'glasses', 'tash')): return s.only(P, 'head')
         if name.startswith('tag'): return s.only(P, 'tag')
         if name == 'tongue': return s.only(P, 'jaw')
         if name == 'mouth': return s.blend(P, 'head', 'jaw', S(1.0, .91, z))

@@ -372,10 +372,10 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	var bow := _tilt.at
 	var trails := (_lag.at - _tilt.at) * 1.1
 	_turn(FigureBones.PELVIS, pitch * 0.5 - drunk.y * 0.5, twist, bow * 0.7 - drunk.x * 0.5)
-	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5 - drunk.y * 0.3, -twist * 1.1, trails * 0.5 - drunk.x * 0.3)
-	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5 - drunk.y * 0.2, -twist * 0.7 + aim * 0.16, trails * 0.5 - bow * 0.15 - drunk.x * 0.2)
+	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5 - drunk.y * 0.3, -twist * 1.1 + _figure.twist * 0.5, trails * 0.5 - drunk.x * 0.3)
+	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5 - drunk.y * 0.2, -twist * 0.7 + aim * 0.16 + _figure.twist * 0.5, trails * 0.5 - bow * 0.15 - drunk.x * 0.2)
 	trunk_pitch = pitch + hunch
-	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42) if not is_own else 0.0      # (his chin would come over his collar, before his own eyes)
+	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42) + _figure.drinks * 0.3 if not is_own else 0.0      # (his chin would come over his collar, before his own eyes)
 	_turn(FigureBones.NECK, nod, twist * 0.4 + aim * 0.4, trails * 0.3 - bow * 0.2)
 	_turn(FigureBones.HEAD, nod, twist * 0.4 + aim * 0.42, trails * 0.3 - bow * 0.1)
 	_bones.shift[FigureBones.PELVIS] = _bones.offset[FigureBones.PELVIS] + sway

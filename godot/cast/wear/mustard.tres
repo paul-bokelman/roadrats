@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WearDef" format=3]
+
+[ext_resource type="Script" path="res://cast/wear_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mustard"
+title = "Mustard"
+order = 22
+keepers = true
+colour = Color(0.68, 0.50, 0.14, 1)

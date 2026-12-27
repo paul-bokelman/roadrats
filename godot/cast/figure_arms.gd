@@ -9,6 +9,11 @@ const HANDS_AT := 0.35              ## radians over the middle of a steering whe
 const ON_WHEEL := 1.0               ## and this far they go with it
 const AROUND := 1.28                ## to a wheel his arms go round his belly: this much longer than straight there
 const WHEEL_THICK := 0.045           ## metres across the rim he grips
+const MOUTH := Vector3(0.0, 0.93, -0.30)            ## between his lips, in the model
+const BROOM_THICK := 0.035
+const BROOM_APART := 0.17           ## from the middle of his grip to each hand
+const SWING_AT: Array[Vector3] = [Vector3(0.26, 0.86, 0.02), Vector3(0.02, 0.84, -0.20), Vector3(-0.22, 0.70, -0.10)]       ## before his belly: drawn back, half way, through
+const SWING_ALONG: Array[Vector3] = [Vector3(0.6, 0.75, 0.3), Vector3(0.1, 0.5, -0.9), Vector3(-0.75, -0.1, -0.65)]        ## and where the bristles are from there
 const HELD_OUT := 0.08               ## and what he holds out, if nobody says
 
 var _figure: Figure
@@ -97,6 +102,47 @@ func hold_out(side: int, height: float) -> void:
 		height = _bones.rest[FigureBones.UPPER_L].y - 0.02
 	_put(side, Vector3(out * 0.13, height, -_tuning.belly - 0.3), Vector3(-out * 0.25, 0.1, -1.0), Vector3(out, 0.25, 0.0))
 	fingers.close_round(side, HELD_OUT)
+
+
+## Seen from his head, so that it goes along as that tips back. His own eyes get to see it: there it stays before his face.
+func to_mouth(side: int, thickness: float) -> void:
+	var out := -1.0 if side == 0 else 1.0
+	var head := _bones.pose_of(FigureBones.HEAD)
+	var lips := head * (MOUTH - _bones.rest[FigureBones.HEAD]) + (Vector3(0.0, 0.0, -0.14) if _figure.gait.is_own else Vector3.ZERO)
+	lips.y -= _figure.gait.rise
+	if thickness > 0.0:
+		_put(side, lips + Vector3(out * thickness * 0.5, 0.05, -0.15), Vector3(-out * 0.5, 0.25, -0.8), Vector3(out, 0.3, -0.2))
+		fingers.close_round(side, thickness)
+	else:
+		var hand := Basis.looking_at(Vector3(-out * 0.75, 0.35, 0.55), Vector3(out * 0.3, 0.5, -0.8))
+		_put(side, lips - hand * (Figure.PINCHES * Vector3(out, 1.0, 1.0)), -hand.z, hand.y)
+		fingers.shape(side, HandPoses.Pose.RELAXED, HandPoses.Pose.PINCH, 1.0)
+
+
+## In the skeleton's space: the middle of his grip, the bristles along -Y.
+func hold_broom(ready: float, swing: float) -> Transform3D:
+	var sweeps := sin(_time * 3.2)
+	var middle := Vector3(0.03 + sweeps * 0.06, 0.74, -_tuning.belly - 0.14)
+	var along := Vector3(-0.30 + sweeps * 0.28, -0.90, -0.30).normalized()
+	var strikes := SWING_ALONG[1].normalized().slerp(SWING_ALONG[0 if swing < 0.0 else 2].normalized(), absf(swing))
+	var there := SWING_AT[1].lerp(SWING_AT[0 if swing < 0.0 else 2], absf(swing))
+	middle = middle.lerp(there + Vector3(0.0, 0.0, -_tuning.belly), ready)
+	along = along.slerp(strikes, ready)
+	for side in SIDES:
+		var out := -1.0 if side == 0 else 1.0
+		var back := Vector3(out, 0.45, 0.35)
+		back = (back - along * back.dot(along)).normalized()
+		var goes := back.cross(along)
+		_put(side, middle - along * out * BROOM_APART + back * BROOM_THICK * 0.5, goes if goes.z < 0.0 else -goes, back)
+		fingers.close_round(side, BROOM_THICK)
+	middle.y += _figure.gait.rise
+	return Transform3D(Basis(Quaternion(Vector3.DOWN, along)), middle)
+
+
+func wipe(height: float) -> void:
+	var at := Vector3(0.12 + 0.13 * cos(_time * 5.0), height + 0.03, -_tuning.belly - 0.20 + 0.06 * sin(_time * 5.0))
+	_put(1, at, Vector3(-0.35, 0.0, -1.0), Vector3.UP)
+	fingers.shape(1, HandPoses.Pose.RELAXED, HandPoses.Pose.FLAT, 1.0)
 
 
 func reach(side: int, palm_at: Transform3D) -> void:

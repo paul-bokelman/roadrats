@@ -1,6 +1,7 @@
 # The guy as a game model
 `tools/make_cast.sh` turns his shapes into `godot/cast/guy.glb`. He is variant B of `../concepts`, with the mouth taken round his face.
 - `shapes.py`: his body and everything he can wear. The clothes are the other concepts', cut to him.
+- `keepers.py`: what only the keepers at the stops wear; it becomes `keepers.glb` (`tools/make_cast.sh keepers`: only that).
 - `hand.py`: his hand, its bones and every pose it takes (it also writes `godot/cast/hand_poses.tres`). `look_hands.py` draws it alone, large.
 - `rig.py`: where the joints are, and which bone moves what.
 - `build.py`: each part meshed finely, thinned out, put back onto its exact shape. `COUNT` is the triangle budget (under 12,000 with everything on). Skin that every top hides is left out.

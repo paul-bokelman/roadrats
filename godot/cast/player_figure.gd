@@ -4,6 +4,7 @@ extends PlayerLook
 
 const CUSHION := 0.42               ## metres over the floor of a seat in the cab
 const RIM := 0.025                  ## half as thick as the rim of a steering wheel
+const THROWN := 3.0                 ## metres a second he gets all at once: then his limp body is thrown again
 const TOUCHES := 0.7                ## seconds his hand is on a knob, the way there with it
 const LEVER := 0.035                ## metres across the handbrake's grip
 
@@ -14,6 +15,7 @@ var _wheel := 0.0                   ## metres from the middle of its steering wh
 var _lever: Node3D = null           ## its handbrake, if that can be seen
 var _lever_top := Vector3.ZERO
 var _pulls := false
+var _went := Vector3.ZERO           ## his velocity in the last picture
 var _touched: Node3D = null         ## in the cab: what his free hand goes to
 var _touches := 0.0                 ## for so many seconds more
 var _thick := 0.0
@@ -71,6 +73,9 @@ func pose(at: Transform3D, delta: float) -> void:
 			figure.fall(_player.velocity)
 		else:
 			figure.get_up()
+	elif limp and _player.velocity.length() > THROWN and _player.velocity.distance_to(_went) > THROWN:
+		figure.fall(_player.velocity)       # (hit again as he lies there, or thrown by a friend)
+	_went = _player.velocity
 	var velocity := Vector3.ZERO if _player.seat != null else _player.velocity
 	figure.pose(frame.affine_inverse() * at.origin, _player.yaw, velocity, delta)
 

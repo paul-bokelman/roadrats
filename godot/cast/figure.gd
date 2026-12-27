@@ -16,6 +16,7 @@ const OWN_BODY := 1 << 1            ## the render layer that his own eyes don't 
 
 const PINCHES := Vector3(-0.04, -0.03, -0.046)      ## from the palm: between his thumb and finger, in the right hand
 const MODEL := preload("res://cast/guy.glb")
+const KEEPERS := "res://cast/keepers.glb"           ## what only the people at the stops wear, loaded with the first of them
 const ON_HEAD: Array[StringName] = [&"Head", &"Face"]
 
 static var TUNING: FigureTuning = preload("res://cast/figure_tuning.tres")
@@ -32,6 +33,8 @@ var lean := Vector2.ZERO            ## radians he leans to his right and forward
 var treads := 0.0                   ## metres a second: his legs run this fast when he goes slower
 var held := false                   ## limp, and a friend has hold of him
 var floating := false               ## he hangs in the air, legs dangling, arms flailing
+var drinks := 0.0                   ## 0 to 1: his head goes back and his mouth opens, for a bottle or a pill
+var twist := 0.0                    ## radians his trunk is turned to his left, as in a swing
 var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
 var bones: FigureBones
@@ -62,6 +65,8 @@ func wear(what: Outfit) -> void:
 	var hidden := ON_HEAD.duplicate()
 	for place: WearDef.Place in WearDef.Place.values():
 		var def := outfit.worn(place)
+		if def.keepers and def.mesh != &"" and not _parts.has(def.mesh):
+			_add_parts(load(KEEPERS) as PackedScene)
 		var fitted := StringName("%s_on_%s" % [def.mesh, String(outfit.worn(WearDef.Place.TOP).mesh).trim_prefix("Top_")])
 		var shown := fitted if _parts.has(fitted) else def.mesh     # (what lies over a top may have a mesh for each)
 		on.append(StringName(shown + "_near") if _own and _parts.has(StringName(shown + "_near")) else shown)
@@ -89,14 +94,28 @@ func _build() -> void:
 	var model := MODEL.instantiate() as Node3D
 	add_child(model)
 	for part: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var shown := part as MeshInstance3D
-		shown.extra_cull_margin = 0.8       # (arms and legs go further than at rest)
-		_parts[StringName(part.name)] = shown
+		_add_part(part as MeshInstance3D)
 	_parts[&"Lap"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bones = FigureBones.new(model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	gait = FigureGait.new(self)
 	arms = FigureArms.new(self)
 	face = FigureFace.new(self)
+
+
+func _add_part(part: MeshInstance3D) -> void:
+	part.extra_cull_margin = 0.8            # (arms and legs go further than at rest)
+	_parts[StringName(part.name)] = part
+
+
+## Clothes from another file, made for the same bones.
+func _add_parts(from: PackedScene) -> void:
+	var file := from.instantiate()
+	for part: Node in file.find_children("*", "MeshInstance3D", true, false):
+		part.owner = null
+		part.reparent(bones.skeleton, false)
+		(part as MeshInstance3D).skeleton = NodePath("..")
+		_add_part(part as MeshInstance3D)
+	file.free()
 
 
 # --- Every picture ------------------------------------------------------------------------------------------------------------
@@ -227,6 +246,22 @@ func touch(side: Hand, at: Vector3, thickness := 0.0) -> void:
 		var hand := Basis.looking_at(ahead, up + out * 0.4)
 		arms.reach(side, Transform3D(hand, at - hand * (PINCHES * Vector3(1.0 if side == Hand.RIGHT else -1.0, 1.0, 1.0)) * size))
 		shape_hand(side, HandPoses.Pose.PINCH)
+
+
+## What he has between his fingers goes to his mouth, or a bottle this wide does: every picture while it lasts. `drinks` tips his head back.
+func to_mouth(side: Hand, thickness := 0.0) -> void:
+	arms.to_mouth(side, thickness)
+
+
+## Both hands on a broom, every picture. ready: 0 he sweeps, 1 he holds it up to strike; then swing: -1 drawn back over his right
+## shoulder, 1 all the way through to his left. Where the broom is, in the world as drawn: the middle of his grip, bristles along -Y.
+func hold_broom(ready: float, swing := 0.0) -> Transform3D:
+	return bones.skeleton.global_transform * arms.hold_broom(ready, swing)
+
+
+## His right hand wipes a counter this high over his feet, every picture.
+func wipe(height: float) -> void:
+	arms.wipe(height / size)
 
 
 ## The arm drops again. Without a side: both.

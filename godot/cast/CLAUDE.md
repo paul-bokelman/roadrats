@@ -1,6 +1,6 @@
 # cast: rules for Claude
 The one guy everybody plays, what he can wear, and the `Figure` that moves him. Details: `docs/ARCHITECTURE.md` (The cast).
-- **His look is the owner's decision.** One body: no second one, no other guys. Players differ by a colour, a hat, a top and at most one extra, nothing more. The model is made: change `art/characters/cast`, run `tools/make_cast.sh`, never edit `guy.glb`.
+- **His look is the owner's decision.** One body: no second one, no other guys. Players differ by a colour, a hat, a top and at most one extra, nothing more; the keepers at the stops too, in clothes of their own (`Outfit.KEEPERS`). The model is made: change `art/characters/cast`, run `tools/make_cast.sh`, never edit `guy.glb`.
 - **`Figure` is the only door.** Other systems call what is in `figure.gd`; the rest (`FigureGait`, `FigureArms`, `FigureFingers`, `FigureFace`, `FigureFlop`) is its own business.
 - He moves by code, not by clips. A foot on the ground goes back exactly as fast as he goes: never move it by a clock.
 - Everything is seen from what he stands on, so a moving truck needs nothing special.
