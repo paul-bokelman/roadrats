@@ -281,3 +281,16 @@ func test_a_tyre_sent_rolling_comes_to_rest() -> void:
 	var far := tyre.global_position.distance_to(from)
 	print("    things: a tyre sent off at 12 m/s rolls %.0f m in %.0f s" % [far, time])
 	check(tyre.solid.sleeping and far > 8.0 and far < 80.0, "it rolls %.0f m and lies still" % far)
+
+
+func test_what_is_round_does_not_creep_on_for_ever() -> void:
+	var all: Array[Thing] = []
+	for i in 3:
+		var kind := [&"lantern", &"bottle_neck", &"beer"][i] as StringName
+		var thing := put(kind, Vector3(6.0 + i, 0.1, 10))
+		thing.put_at(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(6.0 + i, 0.1, 10)))
+		thing.fly(Vector3(1.0, 0, 0), Vector3(0, 0, -8), null)
+		all.append(thing)
+	await seconds(12.0)
+	for thing: Thing in all:
+		check(thing.solid.sleeping, "%s lies still, not %.2f m/s" % [thing.kind, thing.solid.linear_velocity.length()])

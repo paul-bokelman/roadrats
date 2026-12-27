@@ -5,6 +5,8 @@ extends Resource
 @export_group("Rolling and lying")
 @export var turns_least := 0.8              ## angular damping of what rolls (rolling, it loses about a third of that a second)
 @export var turns_most := 0.9               ## and of what doesn't
+@export var creeps := 0.2                   ## metres a second: round things roll on at 0.12 for ever by themselves, so slower than this
+@export var creeps_for := 1.0               ## for so many seconds, on the ground, is lying still
 @export var kick := 0.75                    ## of his speed, for what he walks into
 @export var kick_from := 1.2                ## slower than this he steps over it
 @export var kick_up := 1.1

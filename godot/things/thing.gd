@@ -29,6 +29,7 @@ var parts: ThingParts                 ## of its model, that come and go
 var _speed := Vector3.ZERO            ## one step ago, seen from what it rides on
 var _unheard := 0.0
 var _calm := 0.0
+var _creeps := 0.0                    ## seconds it has hardly moved
 var _spared: Dictionary[int, float] = {}       ## seconds, by player
 var _layer := 0
 var _mask := 0
@@ -308,6 +309,7 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if not is_mine:
 		return
+	_come_to_rest(delta)
 	if def.drag > 0.0 or def.blows > 0.0:
 		_blow(delta)
 	if contents != null:
@@ -316,6 +318,19 @@ func _physics_process(delta: float) -> void:
 	_speed = solid.linear_velocity
 	if not def.food_for == ThingDef.Food.NOBODY or thrown_by != null:
 		Socket.catch(self)
+
+
+## On the ground only: on a Ride everything it does is felt.
+func _come_to_rest(delta: float) -> void:
+	if ride != null or not holders.is_empty() or solid.linear_velocity.length_squared() > TUNING.creeps * TUNING.creeps:
+		_creeps = 0.0
+		return
+	_creeps += delta
+	if _creeps > TUNING.creeps_for:
+		_creeps = 0.0
+		solid.linear_velocity = Vector3.ZERO
+		solid.angular_velocity = Vector3.ZERO
+		solid.sleeping = true
 
 
 ## At rest on what goes: no physics, only where it is.
