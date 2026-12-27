@@ -13,7 +13,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | Folder | Holds |
 |---|---|
 | `core/` | `App`, settings, saves, content registry, building blocks |
-| `game/` | Joins the systems into the game: the session, going from place to place. For now one empty place |
+| `game/` | Joins the systems into the game: the session, going from place to place, and a whole run (`trip/`) |
 | `rules/` | A run's rules: the way, the crew, the truck, the tiger, money, the score. No scenes |
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
 | `kit/` | Models and ready-made pieces |
@@ -68,11 +68,34 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 ## Game flow
 - `App` holds where the game is (`App.place`) and passes requests on (`play_solo`, `join`, `to_menu`); `Game` (`game/game.gd`) does the work. Boot and tests call `App.begin()`. A scene started on its own has no `Game`, and then the `App` calls do nothing.
 - `Game.PLACES` lists the places by id. The host calls `Game.go(id)`; every machine builds the same scene, named `Place`, and says it is ready.
-- **To plug in the real flow:** a start menu in `to_menu()` and boot; players in or after `_on_place_requested`; news in `_tell` (now the log, unless a screen is open) goes to the HUD.
-- Boot goes straight into `empty_place`, alone, unless the command line hosts or joins.
+- Boot goes straight into a run (`Game.FIRST`, the place `trip`), alone, unless the command line hosts or joins. `empty_place` is for trying things out and for tests.
+- The host picks the seed and sends it with the place; `--seed=7` or `Game.next_seed` forces one. `App.run` is the run being played, or null. `App.drive_again()` (host): everybody back to the start, with another road.
+- **To plug in a start menu:** `to_menu()` and boot.
+
+## A run, joined up (`game/trip/`)
+`TripPlace` is one run as a place: every machine builds the desert, the six stops, the rig, the cage and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
+
+| Script | Does |
+|---|---|
+| `TripWay` | The road's slots as the rules' route; `metres(position)`. The rules count from the start stop, the road from its own beginning |
+| `TripLink` | The host's `Run` and its copies. Ten times a second `advance()` from the real truck, sent on when it changed. At the buyer it counts once the truck stands |
+| `TripEngine` | Empty or boiled, the pedal does nothing. Tells the host the engine's **load** (the pedal, less what its speed leaves none of) and blows |
+| `TripPush`, `TripHood` | Pushing from behind; pouring gas and water in, and steam |
+| `TripUses` | `offer(under, thing, does)`: something to use, checked by the host; with a hand out it means the other thing (steal) |
+| `TripHands` | **Stand-in:** one named thing each. Real hands and `Thing`s replace it |
+| `TripShops` | Goods, prices, theft, what is gone from the shelves, keepers who stare (**stand-ins**). Beer, pills and food aren't handed out yet |
+| `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
+| `TripCargo` | The crew's side of the tiger's `Cargo`, and throwing meat |
+| `TripEnding`, `ResultsBoard` | The end, the board, another go |
+| `TripHud` | Tells the HUD all of it |
+
+- **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line, and `nose` in `trip_tuning.tres`.
+- **What isn't there:** the road's events. They get a script here that listens to the route's events and calls `TripPeople`, `run.truck_in_ravine()` and the like.
+- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=22] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
+- **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`.
 
 ## Run rules (`rules/`)
-`Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. It isn't wired into `App` yet.
+`Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. `game/trip/` joins it to the world.
 - **Start:** `Run.start(route, ids, seed, RunTuning.standard())`. The road makes the `RunRoute`: a list of `RunRoute.Place.stop(kind, title, metres)` and `.event(...)`, in order, from the start stop at 0 to the buyer.
 - **Only the host changes it**, by its calls. One the rules don't allow returns false and changes nothing. On `changed` the host sends `to_data()`; the others `apply_data()` it. Every signal comes on both: listen there, never compare states yourself.
 - **Read** `stage`, `cash`, `last_stop`, `run.truck` (`gas`, `heat`, `engine_runs()`, `lost_parts()`), `run.tiger` (`mood()`, `door_open`, `straps`, `cage`), `run.person(id)` (`state`, `is_left`, `toughness()`, `drunk()`, `pill`) on any machine. Never change them.
@@ -351,7 +374,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `UiScreen.any_open()` says when the player's movement and looking should wait.
 - **Screens there are:** pause, settings, join, invite. No start menu and no results yet.
 - **Adding a screen:** a scene in `ui/screens/` that inherits `ui/kit/ui_screen.tscn`, with a script that extends `UiScreen`; kit parts under `Content`; always a way back for the mouse. `tools/test.sh --only=ui` opens it, walks it with the keys and tries every control; its longest words get a line in `ui/test_fit.gd`.
-- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `say`, `set_member`, `remove_member`, `set_talking`. See it all in `hud_sample.tscn`. `LoadingCover` hides the game while a place loads.
+- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `say`, `set_member`, `remove_member`, `set_talking`. See it all in `hud_sample.tscn`. `LoadingCover` hides the game while a place loads.
 - What a button does is one verb, a line each (`UiKeyLine.make("Drop", &"throw")`), always under each other.
 
 ## Tests and tools
