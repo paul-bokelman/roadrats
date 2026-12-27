@@ -5,6 +5,7 @@ extends Node3D
 ##   --view=two      two carry the spare tyre                   --view=punch   a shove, a punch, and he is out
 ##   --view=drag     knocks a friend out, drags him and throws him   --view=brake   things on the deck as the truck brakes
 ##   --view=pills   the jar: one out, down it goes; then the jar breaks    --view=float   a friend floats off, and is caught by the legs
+##   --view=cab     the jar on the dashboard: he takes a pill at the wheel (--eyes=me)
 ##   --view=all      one of everything in his hands, a moment each (--kind=beer: only that)
 ## --eyes=me: through his own eyes (else from beside; brake is always from beside).
 
@@ -58,6 +59,7 @@ func _ready() -> void:
 		"all": await _all()
 		"pills": await _pills()
 		"float": await _float()
+		"cab": await _cab()
 
 
 func _stand(player: Player, at: Vector3, yaw: float) -> void:
@@ -235,6 +237,25 @@ func _pills() -> void:
 	_wants.move = Vector2(0, -1)
 	await _wait(0.8)
 	_wants.move = Vector2.ZERO
+
+
+func _cab() -> void:
+	var truck := lab.track.truck
+	await _wait(0.1)
+	var model := truck.look as Node3D
+	var mark := model.find_child("spot_pills", true, false) as Node3D
+	var jar := lab.things.put_out(&"fun_pills", (model.global_transform.affine_inverse() * mark.global_transform).orthonormalized().rotated_local(Vector3.UP, PI), Vector3.ZERO, truck)     # (its writing to those in the cab)
+	truck.seats.sit(0, me)
+	_look = Vector2(PI, -0.15)
+	await _wait(1.2)
+	var way := truck.global_basis.inverse() * (jar.middle() - me.eyes())
+	_look = Vector2(atan2(-way.x, -way.z), asin(way.normalized().y))
+	await _wait(0.9)
+	_wants.use = true
+	await _wait(0.1)
+	_wants.use = false
+	await _wait(0.9)
+	await _press("punch", 0.8)
 
 
 func _float() -> void:
