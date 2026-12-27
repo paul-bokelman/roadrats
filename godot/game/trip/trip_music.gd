@@ -5,11 +5,8 @@ extends Node
 
 const LOOKS_EVERY := 0.25               ## seconds
 const VOICE_NEAR := 15.0                ## metres
-const JUKEBOX := "Jukebox"              ## in the diner
-const ROOM := "DinerBox"
+const ROOM := "DinerBox"                 ## around the jukebox
 const DOOR := Vector3(2.25, 1.2, 3.0)   ## in the room
-const TABLE := "FoldingTable"           ## at the stall, the stop with the
-const STALL := "Parasol"
 const POCKET_RADIO := preload("res://radio/pocket_radio.tscn")
 
 var clock := MusicClock.new()
@@ -24,6 +21,7 @@ var _since := 0.0
 
 func setup(place: TripPlace) -> void:
 	_place = place
+	process_physics_priority = Traveller.PRIORITY + 1      # (after truck and player have moved: at speed a step is a hand's breadth)
 	_air = place.get_node("Air") as DesertAir
 	clock.name = "Clock"
 	radio.name = "Radio"
@@ -34,22 +32,22 @@ func setup(place: TripPlace) -> void:
 	Audio.hero_started.connect(func(_id: StringName) -> void: rare.make_way())
 	var tuning := RadioTuning.standard()
 	for stop: Stop in place.stops:
-		var jukebox := stop.get_node_or_null(JUKEBOX) as Node3D
-		var table := stop.get_node_or_null(TABLE) as Node3D
+		var jukebox := stop.spot(StopSpot.JUKEBOX)
+		var table := stop.spot(StopSpot.RADIO)
 		if jukebox != null:
-			var music := _put(stop, jukebox.transform * Vector3(0.0, 0.8, 0.3), &"diner", tuning.jukebox, tuning.jukebox_waits)
+			var music := _put(stop, jukebox.global_transform * Vector3(0.0, 0.8, -0.3), &"diner", tuning.jukebox, tuning.jukebox_waits)
 			var room := stop.get_node(ROOM) as Node3D
 			music.stand_in(room.transform * AABB(Vector3(-5.1, 0.0, -3.0), Vector3(10.2, 3.1, 6.0)), room.transform * DOOR)
-		elif table != null and stop.has_node(STALL):
+		elif table != null:
 			var prop := POCKET_RADIO.instantiate() as Node3D
 			table.add_child(prop)
-			_put(stop, table.transform * prop.position, &"stall", tuning.pocket, tuning.pocket_waits)
+			_put(stop, prop.global_position, &"stall", tuning.pocket, tuning.pocket_waits)
 
 
 func _put(stop: Stop, at: Vector3, group: StringName, reach: MusicReach, waits: Vector2) -> PlaceMusic:
 	var music := PlaceMusic.create(group, reach, waits, clock, _place.the_seed, RadioTuning.standard())
-	music.position = at
 	stop.add_child(music)
+	music.global_position = at
 	places.append(music)
 	return music
 

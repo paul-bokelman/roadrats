@@ -24,16 +24,16 @@ height = 0.28
 radial_segments = 6
 
 [node name="PocketRadio" type="Node3D"]
-position = Vector3(0.14, 0.875, -0.24)
 
 [node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.065, 0)
 mesh = SubResource("body")
 
 [node name="Front" type="MeshInstance3D" parent="."]
-position = Vector3(-0.03, 0, 0.032)
+position = Vector3(0.03, 0.065, -0.032)
 mesh = SubResource("front")
 
 [node name="Aerial" type="MeshInstance3D" parent="."]
-position = Vector3(0.13, 0.17, 0)
-rotation = Vector3(0, 0, -0.4)
+position = Vector3(-0.13, 0.235, 0)
+rotation = Vector3(0, 0, 0.4)
 mesh = SubResource("aerial")

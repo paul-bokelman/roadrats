@@ -47,7 +47,7 @@ func setup(truck: Truck, clock: MusicClock, draw: int) -> void:
 	uses[0].used.connect(func(by: Node) -> void: _turn(by as Player, 0))
 	uses[1].used.connect(func(by: Node) -> void: _turn(by as Player, 1))
 	if Net.is_host():
-		Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"hear", [power, station, turns, on_dial, true]))
+		Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"hear", [power, station, turns, on_dial, null]))
 	_show()
 
 
@@ -57,7 +57,7 @@ func is_on() -> bool:
 
 ## Host: it plays quietly by itself, as in the menu. Whoever likes turns it off.
 func play_quietly() -> void:
-	Net.tell_all(self, &"hear", [Power.QUIET, station, turns, on_dial, true])
+	Net.tell_all(self, &"hear", [Power.QUIET, station, turns, on_dial, null])
 
 
 ## The knob he looks at from his seat, or null.
@@ -80,19 +80,23 @@ func _turn(by: Player, knob: int) -> void:
 	if by == null or by.seat == null or Truck.here(by) != _truck:
 		return
 	if knob == 0:
-		Net.tell_all(self, &"hear", [(power + 1) % Power.size(), station, turns, on_dial, false])
+		Net.tell_all(self, &"hear", [(power + 1) % Power.size(), station, turns, on_dial, by])
 	elif is_on():
-		Net.tell_all(self, &"hear", [power, (station + 1) % on_dial, turns + 1, on_dial, false])
+		Net.tell_all(self, &"hear", [power, (station + 1) % on_dial, turns + 1, on_dial, by])
 
 
 # --- On every machine ---------------------------------------------------------------------------------------------------------
 
-func hear(the_power: int, the_station: int, the_turns: int, how_many: int, quietly: bool) -> void:
+## by: whose hand it was. null: nobody's, it has been like that (he came late, or it is the menu).
+func hear(the_power: int, the_station: int, the_turns: int, how_many: int, by: Player) -> void:
+	var quietly := by == null
 	on_dial = how_many
 	if the_station != station or the_turns != turns:
 		sound.retune(the_station, the_turns, quietly)
 	if the_power != power:
 		sound.switch_on(the_power != Power.OFF, quietly)
+	if not quietly:
+		(by.look as PlayerFigure).touch(_knobs[0 if the_power != power else 1])
 	power = the_power as Power
 	station = the_station
 	turns = the_turns

@@ -59,6 +59,7 @@ func _host() -> void:
 	_compare("joining late")
 	_tell("turn")
 	check(await until(func() -> bool: return radio.station == 2), "he changes the station from his seat")
+	check(_friends_hand() == radio._knobs[1], "and his hand is seen going to the dial")
 	await _ask("after retuning")
 	_tell("quiet")
 	check(await until(func() -> bool: return radio.power == TruckRadio.Power.QUIET), "he turns it down")
@@ -73,6 +74,13 @@ func _host() -> void:
 	check(await until(func() -> bool: return "gone" in _parts), "and it leaves for him too")
 	_tell("done")
 	await pause(0.5)
+
+
+func _friends_hand() -> Node3D:
+	for id: int in place.players.of_id:
+		if id != Net.my_id():
+			return (place.players.of_id[id].look as PlayerFigure)._touched
+	return null
 
 
 func _ask(what: String) -> void:

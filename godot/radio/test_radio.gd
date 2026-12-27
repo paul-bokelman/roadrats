@@ -41,11 +41,13 @@ func test_the_knobs_from_both_seats() -> void:
 		eq(me.local.at_hand, radio.uses[0], "the left knob")
 		await _press()
 		eq(radio.power, TruckRadio.Power.ON, "on")
+		eq((me.look as PlayerFigure)._touched, radio._knobs[0], "his hand goes to it")
 		await _look_at(1)
 		eq(me.local.at_hand, radio.uses[1], "the right one")
 		var was := radio.station
 		await _press()
 		eq(radio.station, (was + 1) % radio.on_dial, "another station")
+		eq((me.look as PlayerFigure)._touched, radio._knobs[1], "his hand on the dial")
 		await _look_at(0)
 		await _press()
 		eq(radio.power, TruckRadio.Power.QUIET, "turned down")
@@ -61,6 +63,19 @@ func test_the_knobs_from_both_seats() -> void:
 		await steps(60)
 
 
+func test_the_knobs_at_full_speed() -> void:
+	await _sit(1)
+	place.put_rig(400.0)
+	place.truck.handbrake_on = false
+	for ride: Ride in [place.truck, place.trailer] as Array[Ride]:
+		ride.set_off(place.truck.global_basis.z * 20.0)
+	await _look_at(0)
+	for i in 30:
+		await steps(1)
+		eq(me.local.at_hand, radio.uses[0], "still the left knob")
+	check(place.truck.forward_speed() > 12.0, "it goes: %.1f" % place.truck.forward_speed())
+
+
 func test_only_from_the_cab() -> void:
 	radio.uses[0].use(me)
 	await steps(2)
@@ -69,7 +84,7 @@ func test_only_from_the_cab() -> void:
 
 func test_retuning() -> void:
 	await _sit(1)
-	radio.hear(TruckRadio.Power.ON, 0, 0, radio.on_dial, false)
+	radio.hear(TruckRadio.Power.ON, 0, 0, radio.on_dial, me)
 	var sound := radio.sound
 	await seconds(0.7)
 	eq(sound._tune, 0.0, "switched on, first there is only static")
@@ -77,12 +92,12 @@ func test_retuning() -> void:
 	await seconds(1.6)
 	eq(sound._tune, 1.0, "then the station")
 	near(sound.source.noise_level, -14.0, "with a little static", 1.0)
-	radio.hear(TruckRadio.Power.ON, 1, 1, radio.on_dial, false)
+	radio.hear(TruckRadio.Power.ON, 1, 1, radio.on_dial, me)
 	await seconds(0.3)
 	eq([sound._tune, sound._playing], [0.0, 1], "the old one is gone at once")
 	await seconds(2.2)
 	eq(sound._tune, 1.0, "and the next is there")
-	radio.hear(TruckRadio.Power.OFF, 1, 1, radio.on_dial, false)
+	radio.hear(TruckRadio.Power.OFF, 1, 1, radio.on_dial, me)
 	await steps(3)
 	check(not sound.source._tune.playing and not sound.source._noise.playing, "off is silent at once")
 
@@ -107,7 +122,7 @@ func test_the_stations_go_on_without_anybody() -> void:
 ## What a copy that joins late is told is all it needs.
 func test_who_comes_late_hears_the_same_bar() -> void:
 	clock.seconds = 300.0
-	radio.hear(TruckRadio.Power.ON, 2, 5, radio.on_dial, false)
+	radio.hear(TruckRadio.Power.ON, 2, 5, radio.on_dial, me)
 	await seconds(3.0)
 	var late_clock := MusicClock.new()
 	add_child(late_clock)
@@ -126,7 +141,7 @@ func test_who_comes_late_hears_the_same_bar() -> void:
 
 
 func test_a_station_only_the_host_has() -> void:
-	radio.hear(TruckRadio.Power.ON, radio.stations.size(), 1, radio.stations.size() + 1, false)
+	radio.hear(TruckRadio.Power.ON, radio.stations.size(), 1, radio.stations.size() + 1, me)
 	await seconds(3.0)
 	check(not radio.sound.source._tune.playing and radio.sound.source.noise_level > 0.0, "is static for a friend")
 
@@ -150,6 +165,7 @@ func test_the_places() -> void:
 	eq(place.music.places.size(), 2, "the jukebox and the pocket radio")
 	var diner := place.music.places[0]
 	var stop := place.stops[3]
+	check(place.music.places[1].get_parent() == place.stops[4], "the pocket radio is at the stall, not at the buyer's")
 	diner.silent = false
 	diner._programme.starts_at = -clock.seconds         # (its first piece begins)
 	var room := stop.get_node("DinerBox") as Node3D
@@ -200,7 +216,7 @@ func test_reception() -> void:
 
 
 func test_a_crash_does_not_stop_it() -> void:
-	radio.hear(TruckRadio.Power.ON, 1, 1, radio.on_dial, false)
+	radio.hear(TruckRadio.Power.ON, 1, 1, radio.on_dial, me)
 	place.run.tiger.open_door(place.run.now)
 	place.people.knock_down(me, 3.0, Vector3.RIGHT)
 	await seconds(2.5)

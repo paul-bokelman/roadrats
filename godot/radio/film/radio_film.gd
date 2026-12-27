@@ -23,6 +23,7 @@ func _ready() -> void:
 	place = App.game.here as TripPlace
 	me = place.players.me()
 	me.local.input.script_intent = wants
+	process_physics_priority = Traveller.PRIORITY + 1
 	if only == "diner":
 		await _diner()
 	else:
@@ -59,7 +60,7 @@ func _turn(knob: int) -> void:
 	_look_at = func() -> Vector3: return place.truck.now * place.music.radio._marks[knob].position
 	await _seconds(0.7)
 	wants.use = true
-	await _seconds(0.5)
+	await _seconds(0.9)
 
 
 func _ahead(seconds: float) -> void:
