@@ -15,6 +15,12 @@ var _ran := 0.0                            ## seconds it has driven since the en
 var _horn: SoundLoop
 var _honks := false
 var _rests := false                       ## parked for the start menu: whatever the rules say, nobody has started it yet
+var _was_driven := false
+var _left := 0.0                           ## seconds it has stood since with nobody at the wheel
+var _is_off := false                       ## so he took the key out. (The rules know nothing of it: whoever takes the wheel just drives)
+var _try_in := 0.0
+var _hunt := FastNoiseLite.new()
+var _time := randf() * 100.0
 var _front := Vector3(0.0, 1.0, 1.9)
 
 
@@ -55,7 +61,7 @@ func _process(delta: float) -> void:
 	var speed := _truck.forward_speed()
 	_slows = lerpf(_slows, (absf(_speed) - absf(speed)) / delta, 1.0 - exp(-8.0 * delta))
 	_speed = speed
-	var on := _truck.engine_on and not _rests
+	var on := _runs()
 	var pedal := _truck.load > 0.0 or _slows < _truck.tuning.engine_brake * 0.4 and absf(speed) > _truck.tuning.top_speed * 0.6
 	revs.step(delta, speed, _truck.load, pedal and on, _truck.tuning.top_speed)
 	if revs.changed and on:
@@ -64,8 +70,10 @@ func _process(delta: float) -> void:
 	var level := lerpf(T.outside, 1.0, Audio.room.cab) if on else 0.0
 	var pulling := lerpf(T.unloaded, 1.0, revs.pull)
 	var idles := clampf(inverse_lerp(T.gears[0] * 2.6, T.idle_hz, revs.hz), 0.0, 1.0)
-	_engine.to(revs.hz, level * lerpf(pulling, 1.0, idles), 0.06 if on else 0.35)
-	_coast.pitch = revs.hz / 85.0
+	_time += delta
+	var hz := revs.hz * (1.0 + T.hunts * _hunt.get_noise_1d(_time * 40.0))
+	_engine.to(hz, level * lerpf(pulling, 1.0, idles), 0.06 if on else 0.35)
+	_coast.pitch = hz / 85.0
 	_coast.to(level * sqrt(1.0 - revs.pull) * smoothstep(T.coast_from.x, T.coast_from.y, revs.hz), 0.06)
 	_ran = _ran + delta if on and absf(speed) > 1.0 else _ran
 
@@ -74,11 +82,33 @@ func rest(on: bool) -> void:
 	_rests = on
 	if on:
 		_tick(0.0)
-	elif _truck.engine_on:
+	elif _runs():
 		_turned(true)
 
 
+func _runs() -> bool:
+	return _truck.engine_on and not _rests and not _is_off
+
+
+## At a stop it falls silent once its driver is out, so that the place can be heard; it starts when somebody takes the wheel.
+func _mind_the_key(delta: float) -> void:
+	var driver := _truck.seats.driver()
+	_was_driven = _was_driven or driver != null
+	var stands := _was_driven and driver == null and _truck.script_controls == null and absf(_speed) < 0.3
+	_left = _left + delta if stands else 0.0
+	if _truck.engine_on and not _rests and (_left > T.left_for) != _is_off:
+		_is_off = not _is_off
+		_turned(not _is_off)
+	# No gas, or too hot: the starter turns and turns. (Only his own machine knows that he tries.)
+	_try_in -= delta
+	if not _truck.engine_on and driver != null and driver.is_mine and driver.controls.go > 0.5 and _try_in < 0.0:
+		_try_in = T.tries_every
+		Audio.play(&"engine_fail", at_engine())
+
+
 func _turned(on: bool) -> void:
+	if _rests or on and _is_off:
+		return
 	if on:
 		_ran = 0.0
 		Audio.play(&"engine_start", at_engine())
@@ -90,7 +120,7 @@ func _turned(on: bool) -> void:
 
 ## Hot metal, slower and slower.
 func _tick(gone: float) -> void:
-	if _truck.engine_on and not _rests or gone > T.cools:
+	if _runs() or gone > T.cools:
 		return
 	Audio.play(&"metal_tick", near_ears(at_engine()) if _rests else at_engine(), randf_range(0.4, 1.0))
 	var wait := lerpf(T.ticks.x, T.ticks.y, gone / T.cools) * randf_range(0.5, 1.5)
@@ -102,9 +132,10 @@ func coughs() -> void:
 	Audio.play(&"engine_cough", at_engine())
 
 
-func look(_delta: float) -> void:
+func look(delta: float) -> void:
 	if _truck == null:
 		return
+	_mind_the_key(delta)
 	var fast := absf(_speed)
 	var brakes := _slows > T.squeals_from and fast < T.squeals_below and fast > 0.8
 	if brakes and not _squealed:

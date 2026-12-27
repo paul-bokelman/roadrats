@@ -18,6 +18,9 @@ extends Resource
 @export var outside := 0.0                 ## level of the truck's own loops for whoever isn't in its cab (there: 1)
 @export var cools := 0.0                   ## seconds it ticks after a drive
 @export var ticks := Vector2.ZERO          ## seconds between two, at first and at the end
+@export var left_for := 0.0                ## seconds it stands with nobody at the wheel until it is heard to be switched off
+@export var hunts := 0.0                   ## how much the revs wander at a steady speed, as a share
+@export var tries_every := 0.0             ## seconds between two turns of the key when it won't start
 
 @export_group("Rolling")
 @export var made_at := 0.0                 ## metres a second that the rolling loops were made at
@@ -52,6 +55,10 @@ extends Resource
 @export var small := 0.0                   ## smaller than this, he pads
 @export var falls_after := 0.0             ## seconds until the body is on the ground
 @export var burps := 0.0                   ## share of the bottles
+@export var bites_every := Vector2.ZERO
+@export var strains_after := 0.0           ## seconds he heaves, drags or pushes until he groans
+@export var strains_every := Vector2.ZERO
+@export var own_strain := 0.0              ## his own groans, in his own ears
 
 @export_group("World")
 @export var winds: Dictionary[int, StringName] = {}        ## by RoadStretch.Kind

@@ -32,11 +32,11 @@ func test_steps_sound_like_what_is_underfoot() -> void:
 	me.put_at(Transform3D(Basis.IDENTITY, place.stops[0].global_position + Vector3(0.0, 0.3, 0.0)))
 	await seconds(0.3)
 	CleanSlate.silence()
-	Audio.play(&"footstep", me.global_position, 0.7)
+	Audio.play(&"step_ground", me.global_position, 0.7)
 	eq(Audio._world.playing(&"step_ground"), 1, "ground")
 	me.put_on(place.trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, place.trailer.deck_height, -1.6)))
 	await steps(2)
-	Audio.play(&"footstep", me.global_position, 0.7)
+	Audio.play(&"step_ground", me.global_position, 0.7)
 	eq(Audio._world.playing(&"step_wood"), 1, "planks")
 
 
@@ -148,6 +148,49 @@ func test_the_truck_is_heard_and_stops_being() -> void:
 	place.truck.set_engine(false)
 	await seconds(1.0)
 	check(sounds.truck._engine.loops.all(func(sound: SoundLoop) -> bool: return sound.level == 0.0), "off")
+
+
+func test_it_falls_silent_at_a_stop_once_nobody_is_at_the_wheel() -> void:
+	_wire()
+	var part := sounds.truck
+	await seconds(3.5)
+	check(part._runs(), "before the first drive it waits for them, running")
+	var door := (place.truck.seats._seats[0] as Seat).door
+	door.use(me)
+	await seconds(0.6)
+	place.truck.seats.empty(me)
+	await seconds(1.5)
+	check(part._runs(), "just out of the cab: still running")
+	await seconds(3.0)
+	check(not part._runs() and place.truck.engine_on, "silent, though the rules know nothing of it")
+	check(Audio._world._last_start.has(&"engine_stop"), "switched off")
+	door.use(me)
+	await seconds(0.6)
+	check(part._runs(), "somebody takes the wheel: it runs")
+	place.truck.set_engine(false)
+	me.controls.go = 1.0
+	me.local.input.script_intent.move = Vector2(0.0, -1.0)
+	await seconds(1.0)
+	check(Audio._world._last_start.has(&"engine_fail"), "without gas the starter only turns")
+
+
+func test_hands_at_work_are_heard() -> void:
+	_wire()
+	var hands := Hands.of(me)
+	var can := place.get_node(^"Things").call(&"put_out", &"gas_can", me.global_transform.translated(Vector3.UP * 0.5)) as Thing
+	await steps(2)
+	hands.took(can, 1)
+	check(Audio._world._last_start.has(&"jerry_slosh"), "what is in it sloshes")
+	can.contents.show_running(true)
+	sounds.hands.look(0.25)
+	check(sounds.hands._pours.has(can), "it runs out")
+	can.contents.show_running(false)
+	sounds.hands.look(0.25)
+	check(sounds.hands._pours.is_empty(), "and stops")
+	me.pushing = true
+	for i in 4:
+		sounds.hands._heaves(me, hands, 0.25)
+	check(Audio._world._last_start.has(&"grunt_effort"), "he groans as he heaves")
 
 
 func test_the_road_events_are_heard() -> void:

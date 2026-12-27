@@ -1,7 +1,7 @@
 extends Node
 ## Autoload `Audio`: every sound and all music goes through here. Owner: audio.
-## A sound is a file found by its id: audio/sounds/<group>/<id>.ogg (or <id>_1.ogg, <id>_2.ogg: takes), the interface's in
-## assets/audio/sfx. How far, how important, how many of each: audio_tuning.tres. Who plays what when: audio/wiring/.
+## A sound is a file found by its id: audio/sounds/<group>/<id>.ogg (or <id>_1.ogg, <id>_2.ogg: takes).
+## How far, how important, how many of each: audio_tuning.tres. Who plays what when: audio/wiring/.
 ## Only this machine hears them: play a sound where the event reaches every machine.
 
 signal hero_started(id: StringName)         ## the music makes way
@@ -13,7 +13,7 @@ const MUSIC := "res://audio/music"
 
 var room: SoundRoom                         ## where the ears are: in the cab, in a canyon, beside a voice
 
-var _sounds := SoundLibrary.new(["res://audio/sounds", "res://assets/audio/sfx"])
+var _sounds := SoundLibrary.new(["res://audio/sounds"])
 var _flat: SoundPool
 var _world: SoundPool
 var _loops: Array[SoundLoop] = []

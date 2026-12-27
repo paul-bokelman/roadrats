@@ -208,6 +208,7 @@
  "R_Foley_Props_3_R26_10_Shaking_Heavy_Cloth.wav": [
   "climb",
   "drag_out",
+  "jump",
   "outfit_change",
   "shove",
   "strap_off"
@@ -239,6 +240,7 @@
   "tyres_dirt"
  ],
  "R_Footsteps_3_R11_22_Uneven_Footsteps_on_Dirt.wav": [
+  "jump",
   "land",
   "step_ground",
   "step_small"

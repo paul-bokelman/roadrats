@@ -110,11 +110,8 @@ func _on_truck_changed() -> void:
 func _mind_gas() -> void:
 	if _run.truck.gas > _gas + 1.0:
 		var stop := _run.stop_here()
-		if stop > 0:
+		if stop > 0:                       # (a can is heard where it runs: HandSounds)
 			_stops[stop].pumps(_truck)
-		else:
-			var pours := Audio.loop(&"water_pour", _truck, 1.0)
-			after(2.0, func() -> void: pours.end(0.3))
 	_gas = _run.truck.gas
 
 

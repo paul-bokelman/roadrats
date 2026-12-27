@@ -89,6 +89,7 @@ func look(delta: float) -> void:
 		return
 	_time += delta
 	var calm := _run.tiger.mood() == RunTiger.Mood.CALM and _tiger.act == Tiger.Act.NONE
+	_breath.pitch = 1.0 + 0.09 * sin(_time * 0.21) * sin(_time * 0.057 + 1.0)      # (no two breaths quite alike)
 	_breath.to(T.breath if calm else 0.0, 0.6)
 	var at := _tiger.in_frame().origin
 	_walked += minf(at.distance_to(_at), 2.0)

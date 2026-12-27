@@ -35,9 +35,9 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 |---|---|---|---|---|
 | **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them | loop | far | 3 |
 | engine_coast | Fades in as the foot comes off; the pulling loops drop 9 dB | loop | middle | 2 |
-| **engine_start** | The key, when it catches | 3 | far | 3 |
-| engine_fail | The key, no gas or too hot | 3 | middle | 3 |
-| engine_stop, engine_cough | Switched off; running dry | 1, 3 | middle | 3 |
+| **engine_start** | The key, when it catches: on Play, and when somebody takes the wheel of a truck left standing | 3 | far | 3 |
+| engine_fail | The key, no gas or too hot: every 4.5 s while he keeps his foot down (only he hears it) | 3 | middle | 3 |
+| engine_stop, engine_cough | Switched off, also 2.5 s after the driver has got out at a stop (the rules know nothing of it): so a stop is quiet enough to hear; running dry | 1, 3 | middle | 3 |
 | gear_shift, gear_grind | A change; a change under load, 1 in 8 | 4, 3 | near | 1 |
 | handbrake_on, handbrake_off | The lever | 2, 2 | near | 2 |
 | brake_squeal | Braking hard below 6 m/s | 3 | middle | 1 |
@@ -47,7 +47,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **body_knock** | A wheel hits a bump; level by how hard | 8 | near | 1 |
 | load_slide | A big thing slides on the bed | 4 | near | 1 |
 | radiator_hiss, radiator_burst | Too hot; it blows | loop, 1 | middle, far | 2, 3 |
-| water_pour | Water or gas going in | loop | near | 1 |
+| water_pour | Whatever runs out of a can, a jug or a bottle | loop | near | 1 |
 | metal_tick | Engine off after a drive: fast, then slower for 40 s | 7 | near | 0 |
 | **truck_crash** | A hard hit | 3 | far | 3 |
 
@@ -93,9 +93,9 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **step_ground, step_wood**, step_floor | By what is underfoot; your own 4 dB down | 8, 7, 4 | near | 0 |
 | land, land_wood | A jump ends | 3, 3 | near | 1 |
 | **fall_ground, fall_wood** | A body hits; level by speed | 4, 5 | middle | 2 |
-| grunt_effort, grunt_hurt | Heaving; hit hard, 1 in 2 | 5, 5 | near, middle | 1, 2 |
-| climb, drag_out | Up the side; a friend pulled in | 4, 1 | near | 1 |
-| jump | A jump. One of the first four sounds, still in `godot/assets/audio/sfx/` (`tools/make_audio.py`); the other three there (`footstep`, `land`, `land_hard`) are heard only where no run is joined up, in labs and films | 1 | near | 0 |
+| grunt_effort, grunt_hurt | Dragging, lifting or pushing something heavy, every 3.5 to 7 s; hit hard, 1 in 2 | 5, 5 | near, middle | 1, 2 |
+| climb, drag_out | Up the side; taking hold of a friend who is out | 4, 1 | near | 1 |
+| jump | He pushes off: a scuff and his clothes | 4 | near | 0 |
 | **keeper_gas, keeper_mechanic, keeper_diner, keeper_stall, keeper_buyer** | A keeper speaks | 5 each | near | 2 |
 | keeper_gas_angry and the same for the other four | He shouts: stolen from, or while he is after somebody. The same voice, higher and strained | 4 each | middle | 2 |
 | broom_swing, broom_hit | He swings his broom; it lands on somebody (over the punch) | 3 each | middle | 2 |
@@ -107,7 +107,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | wood_break, egg_break, pill_scatter | It breaks: a crate or a bridge plank, an egg, the jar of pills | 3 each | middle, near, near | 2, 1, 1 |
 | glass_clink, glass_break | Jars, bottles | 4, 3 | near, middle | 0, 2 |
 | soft_hit, meat_slap, hay_drop | Sacks and seats; meat; bales | 4, 3, 2 | near | 0 |
-| jerry_slosh | A jerry can moved | 3 | near | 0 |
+| jerry_slosh | A gas can or a water jug with something in it, picked up or pouring | 3 | near | 0 |
 
 ### Hands
 | Id | When | Takes | Heard to | Priority |
@@ -129,7 +129,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Stops
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| shop_bell, shop_door | The door | 3, 3 | near | 1 |
+| shop_bell, shop_door | Not used: the shops have doorways, no doors | 3, 3 | near | 1 |
 | fridge_hum, neon_buzz, sign_squeak | The rooms, the signs in the wind | loop, loop, 3 | near | 0 |
 | tin_creak, spanner_chime | The scrapyard: every 8 to 25 s, more in a gust; no music there | 3, 5 | middle | 0 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 | near | 1 |
@@ -139,7 +139,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Beer and pills
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| bottle_open, gulp | Opened; drunk | 3, 3 | near | 1 |
+| bottle_open, gulp | He starts on a bottle; it is empty | 3, 3 | near | 1 |
 | burp, hiccup | 1 in 3 after a bottle; drunk, on `beer`'s own moments | 3, 3 | middle | 1 |
 | pill_rattle, pill_swallow, bite | The jar; one goes down; eating | 3, 3, 4 | near | 1 |
 | pill_small_on, pill_small_off | He shrinks; he grows back | 1, 1 | near | 2 |

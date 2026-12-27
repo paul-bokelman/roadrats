@@ -1,19 +1,6 @@
 extends TestSuite
 
-const OLD := "res://assets/audio"
 const SOUNDS := "res://audio/sounds"
-## Those that come before the library: found in assets/audio/sfx.
-const OLD_SOUNDS: Array[StringName] = [
-	&"footstep", &"jump", &"land", &"land_hard",
-]
-
-
-func test_the_old_folder_holds_only_what_is_listed() -> void:
-	var library := SoundLibrary.new([OLD.path_join("sfx")])
-	for id: StringName in OLD_SOUNDS:
-		check(library.has(id), "%s has no sound" % id)
-	for id: StringName in library.ids():
-		check(id in OLD_SOUNDS, "sfx/%s is not on the list" % id)
 
 
 func test_every_sound_loads() -> void:
@@ -26,22 +13,20 @@ func test_the_numbers_name_real_sounds() -> void:
 	var tuning := Audio.TUNING
 	for numbers: Dictionary[StringName, float] in [tuning.heard_to, tuning.priority, tuning.most, tuning.gap, tuning.wobble]:
 		for id: StringName in numbers:
-			check(id == &"" or Audio._sounds.has(id) or DirAccess.dir_exists_absolute(SOUNDS.path_join(id)) or id == &"sfx", "no sound is called %s" % id)
+			check(id == &"" or Audio._sounds.has(id) or DirAccess.dir_exists_absolute(SOUNDS.path_join(id)), "no sound is called %s" % id)
 	for made_of: StringName in tuning.knocks:
 		eq(tuning.knocks[made_of].size(), 3, "%s: soft, hard, broken" % made_of)
 		for id: String in tuning.knocks[made_of]:
 			check(id == "" or Audio._sounds.has(id), "%s: no sound is called %s" % [made_of, id])
 	for id: StringName in Audio._sounds.ids():
-		if not Audio.group_of(id) == &"sfx":
-			check(tuning.heard_to.has(id) and tuning.priority.has(id), "%s: how far, how important?" % id)
+		check(tuning.heard_to.has(id) and tuning.priority.has(id), "%s: how far, how important?" % id)
 
 
 func test_takes_share_an_id() -> void:
 	eq(SoundLibrary.id_of("impact_soft_2.ogg"), &"impact_soft", "a numbered take")
 	eq(SoundLibrary.id_of("land_hard.ogg"), &"land_hard", "a single sound")
-	eq(SoundLibrary.new([OLD.path_join("sfx")]).takes(&"footstep").size(), 4, "takes of footstep")
-	eq(Audio.group_of(&"land"), &"people", "the library's own comes first")
-	eq(Audio._sounds.takes(&"land").size(), 3, "and alone")
+	eq(Audio.group_of(&"land"), &"people", "the folder is its group")
+	eq(Audio._sounds.takes(&"land").size(), 3, "takes of land")
 
 
 func test_no_take_twice_running() -> void:
@@ -121,9 +106,9 @@ func test_things_sound_like_what_they_are_made_of() -> void:
 func test_somebody_else_can_answer() -> void:
 	CleanSlate.silence()
 	var heard: Array[float] = []
-	Audio.answer(&"footstep", func(_at: Variant, volume: float) -> void: heard.append(volume))
-	Audio.play(&"footstep", Vector3.ZERO, 0.5)
-	Audio.answer(&"footstep", Callable())
+	Audio.answer(&"step_ground", func(_at: Variant, volume: float) -> void: heard.append(volume))
+	Audio.play(&"step_ground", Vector3.ZERO, 0.5)
+	Audio.answer(&"step_ground", Callable())
 	eq(heard, [0.5] as Array[float], "asked")
 	eq(Audio._world.playing(), 0, "and not played")
 

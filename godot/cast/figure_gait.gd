@@ -335,7 +335,7 @@ func hips_on_seat() -> float:
 
 func _sound(volume := 0.7) -> void:
 	if not _figure.is_limp():
-		Audio.play(&"footstep", _figure.global_position, volume)
+		Audio.play(&"step_ground", _figure.global_position, volume)
 
 
 # --- Trunk ------------------------------------------------------------------------------------------------------------------------------

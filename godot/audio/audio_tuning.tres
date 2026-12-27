@@ -69,6 +69,7 @@ heard_to = Dictionary[StringName, float]({
 &"step_wood": 15.0,
 &"step_floor": 15.0,
 &"step_small": 15.0,
+&"jump": 15.0,
 &"land": 15.0,
 &"land_wood": 15.0,
 &"climb": 15.0,
@@ -167,8 +168,7 @@ heard_to = Dictionary[StringName, float]({
 &"hero_wrong": 0.0,
 &"hero_delivered": 0.0,
 &"hero_lost": 0.0,
-&"hero_ghost": 0.0,
-&"sfx": 55.0
+&"hero_ghost": 0.0
 })
 priority = Dictionary[StringName, float]({
 &"": 1.0,
@@ -233,6 +233,7 @@ priority = Dictionary[StringName, float]({
 &"step_wood": 0.0,
 &"step_floor": 0.0,
 &"step_small": 0.0,
+&"jump": 0.0,
 &"land": 1.0,
 &"land_wood": 1.0,
 &"climb": 1.0,
@@ -354,7 +355,8 @@ gap = Dictionary[StringName, float]({
 &"truck_crash": 0.6,
 &"tiger_growl": 1.5,
 &"load_slide": 0.5,
-&"gravel_spit": 0.4
+&"gravel_spit": 0.4,
+&"jerry_slosh": 1.1
 })
 wobble = Dictionary[StringName, float]({
 &"": 0.06,

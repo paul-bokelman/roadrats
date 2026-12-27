@@ -26,6 +26,18 @@ def scatter(sec, clips, per_second, seed, lo=-14, hi=0, spread=.12):
         c = pitch(clips[r.integers(len(clips))], 1 + r.uniform(-spread, spread)) * db(r.uniform(lo, hi)); k = r.integers(n)
         idx = (k + np.arange(len(c))) % n; y[idx] += c
     return y
+def strewn(x, sec, seed, piece=(.9, 2.1), xf=.12):
+    """A long loop out of a short recording: pieces from anywhere in it, a little higher or lower, never two from the same spot running."""
+    n, f = int(sec * SR), int(xf * SR); y = np.zeros(n); r = rng(seed); k = 0; last = -9 * SR
+    while k < n:
+        m = min(int(r.uniform(*piece) * SR), n - k); m = n - k if n - k - m < int(piece[0] * SR) else m
+        while True:
+            a = int(r.integers(0, len(x) - int((m + f) * 1.08) - 1))
+            if abs(a - last) > .8 * SR: break
+        last = a; c = pitch(x[a:a + int((m + f) * 1.08)], r.uniform(.94, 1.06))[:m + f]
+        w = np.ones(len(c)); w[:f] = np.sin(np.linspace(0, np.pi / 2, f)); w[-f:] = np.cos(np.linspace(0, np.pi / 2, f))
+        y[(k + np.arange(len(c))) % n] += c * w; k += m
+    return y
 def ring_noise(sec, seed, tilt, *shape):
     """Noise that joins up with itself, shaped by (Hz, dB) points."""
     n = int(sec * SR); X = np.fft.rfft(rng(seed).standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR); f[0] = f[1]
@@ -156,7 +168,8 @@ def hitch_off(): k = ev("Hitting_chain", 5, 8); m = ev("R26_14", 1, 24); return 
 @sound("trailer", -20)
 def hitch_on(): m = ev("R26_14", 9)[0]; j = ev("R16_35", 1)[0]; return [mix(peak(lp(pitch(j, .8), 4000)), (peak(lp(m, 4500)), .13, -4), (thump(85, 45, .22), .13, -3))]
 @sound("trailer", -38, loop=True)
-def trailer_rattle(): x = raw("R21_63")[int(3.9 * SR):int(12.7 * SR)]; return loop(lp(steady(x, .8), 6500), 7, .8)
+def trailer_rattle():                              # it is heard for the whole drive: laid out anew, so that nobody learns it by heart
+    return strewn(lp(steady(raw("R21_63")[int(3.9 * SR):int(12.7 * SR)], .8), 6500), 31, 17)
 @sound("trailer", -26)
 def trailer_creak(): return each(ev("G52_16", 5, 9) + ev("R22_45", 24, 28, 36), lambda x: lp(pitch(x, .8), 4500))
 @sound("trailer", -31)
@@ -268,6 +281,10 @@ def step_wood():                                   # the hollow bed of the truck
 def step_floor(): return each(ev("R10_24", 0, 2, 3, 4, tail=.06), lambda x: lp(short(x, .3, .1), 6000))
 @sound("people", -25)
 def land(): s = ev("R11_22", 3, 8, 4); return [mix(peak(lp(x, 4500)), (thump(88, 50, .18), 0, -2)) for x in s]
+@sound("people", -31)
+def jump():                                        # he pushes off: a scuff and his clothes
+    scuff = ev("R11_22", 9, 1, 7, 2, tail=.08); cloth = ev("R26_10", 5, 8, 4, 11)
+    return [mix(peak(lp(short(pitch(x, .9), .16, .08), 4000)), (peak(lp(short(pitch(c, 1.15), .26, .16), 3800)), .02, -4)) for x, c in zip(scuff, cloth)]
 @sound("people", -23)
 def land_wood(): s = ev("R28_55", 0, 1, 5); return [mix(peak(lp(x, 2800)), (thump(92, 55, .18), 0, -4)) for x in s]
 @sound("people", -16)

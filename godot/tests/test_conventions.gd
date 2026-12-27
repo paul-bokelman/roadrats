@@ -4,8 +4,6 @@ extends TestSuite
 
 const MAX_LINES := 450                                                        ## "about 400"
 static var _TAKE := RegEx.create_from_string("_\\d+$")  ## name_1.ogg, name_2.ogg are takes of name
-## Sounds allowed to wait for their use: the player's. Take them off as he plays them, and keep it empty then.
-const UNPLAYED_SOUNDS: Array[String] = []
 const AUTOLOADS := ["App", "Audio", "Net", "Settings"]
 
 
@@ -47,14 +45,10 @@ func test_only_the_agreed_autoloads_exist() -> void:
 	eq(found, AUTOLOADS, "autoloads")
 
 
-## The library is in audio/sounds, by group; a few old ones are in assets/audio.
 func test_every_sound_played_exists() -> void:
 	var known: Dictionary[String, bool] = {}
-	var folders: Array[String] = ["res://assets/audio/sfx"]
 	for group: String in DirAccess.get_directories_at("res://audio/sounds"):
-		folders.append("res://audio/sounds/" + group)
-	for folder: String in folders:
-		for file: String in DirAccess.get_files_at(folder):
+		for file: String in DirAccess.get_files_at("res://audio/sounds/" + group):
 			if file.ends_with(".ogg"):
 				known[_TAKE.sub(file.get_basename(), "")] = true
 	var call := RegEx.create_from_string("Audio\\.(?:play|loop|hero)\\(&\"(\\w+)\"(?: if .+? else &\"(\\w+)\")?")
@@ -63,25 +57,7 @@ func test_every_sound_played_exists() -> void:
 			continue
 		for found: RegExMatch in call.search_all(FileAccess.get_file_as_string(file)):
 			for id: String in [found.get_string(1), found.get_string(2)]:
-				check(id == "" or known.has(id), "%s plays '%s', which is in neither assets/audio nor audio/sounds" % [file, id])
-
-
-## The other way round, for assets/audio (the library in audio/sounds is made ahead of what plays it). Takes count as one sound.
-func test_every_sound_is_played() -> void:
-	var named := RegEx.create_from_string("&\"(\\w+)\"")
-	var played: Dictionary[String, bool] = {}
-	for file: String in SourceFiles.ending([".gd", ".tres"]):
-		if file.get_file().begins_with("test_"):
-			continue
-		for line: String in FileAccess.get_file_as_string(file).split("\n"):
-			if file.ends_with(".tres") or line.contains("Audio.") or line.begins_with("@export var"):  # (a thing's own sound)
-				for found: RegExMatch in named.search_all(line):
-					played[found.get_string(1)] = true
-	for file: String in DirAccess.get_files_at("res://assets/audio/sfx"):
-		var id := _TAKE.sub(file.get_basename(), "")
-		check(not file.ends_with(".ogg") or played.has(id) or id in UNPLAYED_SOUNDS, "nothing plays %s: play it or delete it" % file)
-	for id: String in UNPLAYED_SOUNDS:
-		check(not played.has(id), "'%s' is played now: take it off UNPLAYED_SOUNDS" % id)
+				check(id == "" or known.has(id), "%s plays '%s', which is not in audio/sounds" % [file, id])
 
 
 func test_sound_goes_through_audio() -> void:

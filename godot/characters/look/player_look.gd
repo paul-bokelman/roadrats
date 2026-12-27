@@ -33,4 +33,4 @@ func pose(at: Transform3D, _delta: float) -> void:
 
 func land(speed: float) -> void:
 	if speed > 1.5:
-		Audio.play(&"land_hard" if speed > _player.tuning.falls_from * 0.6 else &"land", global_position)
+		Audio.play(&"land", global_position, 1.4 if speed > _player.tuning.falls_from * 0.6 else 1.0)

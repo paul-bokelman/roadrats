@@ -18,6 +18,9 @@ coast_from = Vector2(45, 70)
 outside = 1.35
 cools = 40.0
 ticks = Vector2(0.7, 6)
+left_for = 2.5
+hunts = 0.02
+tries_every = 4.5
 made_at = 15.0
 rolls_from = 0.4
 tyres = 1.0
@@ -46,6 +49,10 @@ step_as_given = 0.7
 small = 0.75
 falls_after = 0.3
 burps = 0.34
+bites_every = Vector2(0.45, 0.7)
+strains_after = 0.6
+strains_every = Vector2(3.5, 7)
+own_strain = 0.6
 winds = Dictionary[int, StringName]({
 0: &"wind_flats",
 1: &"wind_canyon",

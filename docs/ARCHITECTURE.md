@@ -358,7 +358,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()`. A friend has hold of him: `held`, and he hangs by his chest from where the player is. His own eyes see nothing of him while he is down |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
-| The shape of that hand: a pose, or part of the way to it (`OPEN RELAXED POINT PINCH JAR BOTTLE RAIL FLAT FIST`) | `shape_hand(hand, HandPoses.Pose.PINCH, amount)` |
+| The shape of that hand: a pose, or part of the way to it (`OPEN RELAXED POINT PINCH JAR BOTTLE RAIL FLAT FIST THUMB_UP`) | `shape_hand(hand, HandPoses.Pose.PINCH, amount)` |
 | His fingers round something this many metres across, his palm on its skin | `grip(hand, thickness)` |
 | Just shut: 0 open, 0.35 loose, 0.7 round a rail, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
 | Where to put what he holds; where his eyes are, also while he tumbles | `palm(hand)`, `eyes()` |

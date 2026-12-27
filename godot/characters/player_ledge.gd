@@ -84,7 +84,7 @@ func _try(part: float) -> bool:
 		_player.on_floor = false
 		_seconds = maxf(0.2, higher * _tuning.mantle_seconds)
 		_mover.velocity = Vector3.ZERO
-		Audio.play(&"land", _player.global_position, 0.5)
+		Audio.play(&"climb", _player.global_position)
 		return true
 	return false
 

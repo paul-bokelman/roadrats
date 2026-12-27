@@ -16,7 +16,7 @@ Copied in December 2026 from another game of the same owner (`~/code/ratz`, **re
 3. **Put things where they belong:** numbers in a `*_tuning.tres`, content in a `Def` file, models in the kit, UI from the UI kit, sound through `Audio`, messages through `Net`.
 4. **Online and fast from the start:** the host decides and clients ask; nothing runs every frame that can run on an event.
 5. **Done means:** `tools/check.sh` is clean; the tests of what you touched pass, then the whole `tools/test.sh`; anything two players share passes `tools/net_smoke.sh 2`; **anything that can be seen was looked at, in pictures (`tools/shot.sh`) and on film (`tools/film.sh`)**; the docs you made untrue are fixed. Say plainly what you could not check (feel, Steam, another computer).
-6. `godot/tests/test_conventions.gd` and `test_boundaries.gd` fail when code drifts from these rules. Fix the code, not the test; when a new rule can be checked by a machine, add it there. Three lists in them name what nothing uses yet (`UNREAD`, `UNLISTENED`, `UNPLAYED_SOUNDS`): take entries off as they are used.
+6. `godot/tests/test_conventions.gd` and `test_boundaries.gd` fail when code drifts from these rules. Fix the code, not the test; when a new rule can be checked by a machine, add it there. Two lists in them name what nothing uses yet (`UNREAD`, `UNLISTENED`): take entries off as they are used.
 
 ## Rules
 - Original content only. Don't reuse another game's names, content or look.

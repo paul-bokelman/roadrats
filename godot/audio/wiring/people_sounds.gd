@@ -26,14 +26,13 @@ func setup(run: Run, body_of: Callable) -> void:
 	for each: RunPerson in run.crew:
 		_was[each.who] = [each.state, each.beers, each.pill]
 	run.person_changed.connect(_on_person_changed)
-	Audio.answer(&"footstep", _step)
+	Audio.answer(&"step_ground", _step)
 	Audio.answer(&"land", _land)
-	Audio.answer(&"land_hard", func(at: Variant, volume: float) -> void: _land(at, volume * 1.4))
 	Net.voice.talking_changed.connect(func(_id: int, _on: bool) -> void: _mind_voices())
 
 
 func _exit_tree() -> void:
-	for id: StringName in [&"footstep", &"land", &"land_hard"] as Array[StringName]:
+	for id: StringName in [&"step_ground", &"land"] as Array[StringName]:
 		Audio.answer(id, Callable())
 	Audio.room.voice_near(false)
 
