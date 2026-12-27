@@ -8,6 +8,8 @@ extends SmokeTest
 const STARTS := 960.0               ## on the track: the hill, the bumps and the tight corner are ahead
 const WALKS := 66.0                 ## seconds: past all that, and fast on the straight again
 const DRIVES := 14.0
+const BUILDING := preload("res://kit/stops/diner_box.tscn")
+const BUILT := 520.0                ## metres on from where the client sets off: he gets there after his part is over
 const FOLDS := 7.0
 const WAITS_FOR_A_SLOT := 900.0     ## seconds: only four copies of Godot run at once on this Mac, for everybody
 enum { TIME, MY_RIDE, MY_PLACE, HIS_RIDE, HIS_PLACE, TRUCK, TRUCK_SPEED, HE_IS_AT, BOX, BOX_RIDE, MY_YAW, HIS_YAW, HE_IS_DOWN, TRAILER, TRAILER_SPEED, HITCH }
@@ -17,6 +19,7 @@ const WAYS: Array[Array] = [[2, 0.7, -0.2], [2, -0.7, -0.2], [2, -0.7, 1.2], [2,
 var track: TestTrack
 var me: Player
 var friend: Player
+var _building: Node3D
 var wants := PlayerIntent.new()
 
 var _role := option("role")
@@ -110,6 +113,7 @@ func _host() -> void:
 	track.truck.handbrake_on = true
 	track.ride(me, 0.6, 0.4, PI, track.trailer)
 	track.load_box(track.trailer, 0.0, -1.2)
+	Net.tell_all(self, &"build", [_along() + BUILT])
 	_tell("drive")
 	check(await until(func() -> bool: return track.truck.seats.driver() == friend), "the client takes the wheel")
 	check(not track.truck.synced.is_mine() and not track.trailer.synced.is_mine(), "and the truck is his, with the trailer")
@@ -125,9 +129,14 @@ func _host() -> void:
 	await pause(3.0)
 	check(me.ride == track.trailer and not track.trailer.is_tipped(), "and rolls on by itself")
 	_tell("out")
-	check(await until(func() -> bool: return _events.any(func(what: String) -> bool: return what.begins_with("crashed")), 10.0), "he runs into a wall, and the host hears of it")
+	check(not _has_crashed(), "nobody has run into anything yet")
+	check(await until(_has_crashed, 25.0), "he runs into a building, and the host hears of it")
 	check(await until(func() -> bool: return track.truck.synced.is_mine()), "the client gets out: the truck is the host's again")
 	await pause(2.5)
+	var left := track.truck.global_position.distance_to(_building.global_position)
+	_say("a building: %s, the truck stands %.1f m from its middle" % [_events, left])
+	check(left < 15.0 and track.truck.velocity.length() < 1.0, "it stopped him, also when he gets out at once")
+	check(_events.filter(func(what: String) -> bool: return what.begins_with("crashed")).size() == 1, "one crash, not one from each machine")
 	_tell("")
 	check(await until(func() -> bool: return FileAccess.file_exists(_file("client"))), "the client wrote down what he saw")
 	await pause(0.3)
@@ -189,10 +198,8 @@ func _client() -> void:
 	await pause(0.4)
 	track.truck.script_controls.horn = false
 	check(await until(func() -> bool: return _part == "out", 60.0), "time to get out")
+	check(await until(func() -> bool: return track.truck.velocity.length() < 3.0, 25.0), "into the building")
 	track.driver.let_go()
-	_wall_ahead()
-	check(await until(func() -> bool: return track.truck.velocity.length() < 1.0, 9.0), "into a wall")
-	await pause(1.0)                     # (out at once, the host would drive on from the last it heard: there is no wall in its world)
 	wants.use = true
 	check(await until(func() -> bool: return me.seat == null), "out")
 	check(await until(func() -> bool: return _part == ""), "done")
@@ -200,17 +207,15 @@ func _client() -> void:
 	check(await until(func() -> bool: return "ended" in _events, 30.0), "the host has compared")
 
 
-## Only here: the truck is mine, so only my machine needs it.
-func _wall_ahead() -> void:
-	var wall := StaticBody3D.new()
-	wall.collision_layer = Layers.WORLD
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(12.0, 8.0, 1.0)
-	shape.shape = box
-	wall.add_child(shape)
-	track.add_child(wall)
-	wall.global_transform = track.truck.global_transform.translated_local(Vector3(0.0, 1.0, 12.0))
+## On both machines, before the client takes the wheel: a building of the game across the road.
+func build(along: float) -> void:
+	_building = BUILDING.instantiate() as Node3D
+	track.add_child(_building)
+	_building.global_transform = track.road.spot(along)
+
+
+func _has_crashed() -> bool:
+	return _events.any(func(what: String) -> bool: return what.begins_with("crashed"))
 
 
 ## From place to place on the trailer, over to the truck and back again.
@@ -256,11 +261,12 @@ func begin(part: String) -> void:
 
 # --- Writing down ------------------------------------------------------------------------------------------------------------------
 
+## (his place as he is seen to be: up a step he follows his body, Player.lag)
 func _physics_process(_delta: float) -> void:
 	if _part == "" or friend == null:
 		return
 	var hitch := (track.truck.now * track.truck.hitch.position).distance_to(track.trailer.now * track.trailer.eye.position) if track.trailer.truck != null else 0.0
-	(_seen[_part] as Array).append([Net.sync.clock() + _clock_off, _number(me.ride), me.in_frame().origin, _number(friend.ride), friend.in_frame().origin,
+	(_seen[_part] as Array).append([Net.sync.clock() + _clock_off, _number(me.ride), me.net_state()[1], _number(friend.ride), friend.in_frame().origin,
 			track.truck.now, track.truck.velocity, friend.global_position, track.box.in_frame(), _number(track.box.ride), me.yaw, friend.yaw, friend.down,
 			track.trailer.now, track.trailer.velocity, hitch])
 

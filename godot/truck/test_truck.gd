@@ -216,13 +216,10 @@ func test_the_box_asleep_is_not_looked_at_until_it_is_put_elsewhere() -> void:
 	check(not synced.is_idle(), "put elsewhere, it is told")
 
 
-func test_a_wall_also_stops_it_once_it_has_changed_hands() -> void:
+func test_a_blow_counts_also_when_he_gets_out_at_once() -> void:
+	box_away()
 	var hits: Array[float] = []
 	truck.crashed.connect(func(speed: float) -> void: hits.append(speed))
-	truck.synced.hand_over(99)
-	await seconds(1.0)
-	truck.synced.hand_over(Net.HOST)
-	await seconds(0.2)
 	var wall := StaticBody3D.new()
 	wall.collision_layer = Layers.WORLD
 	var shape := CollisionShape3D.new()
@@ -231,7 +228,9 @@ func test_a_wall_also_stops_it_once_it_has_changed_hands() -> void:
 	wall.add_child(shape)
 	add_child(wall)
 	wall.global_transform = truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 12.0))
-	truck.set_off(truck.global_basis.z * 22.0)
-	await seconds(2.0)
-	print("    a wall after it has changed hands: crashed %s, %.1f m on" % [hits, truck.global_position.distance_to(wall.global_position)])
-	check(hits.size() >= 1, "it is stopped")
+	truck.set_off(truck.global_basis.z * 18.0)
+	check(await until(func() -> bool: return truck.velocity.length() < 5.0, 3.0), "into the wall")
+	eq(hits.size(), 0, "the blow isn't over yet")
+	truck.synced.hand_over(99)
+	await seconds(0.3)
+	eq(hits.size(), 1, "and it counts, once")

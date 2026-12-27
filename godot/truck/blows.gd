@@ -12,6 +12,13 @@ func _init(numbers: RideNumbers) -> void:
 	_numbers = numbers
 
 
+## Somebody else moves it from now on: the blow that isn't over yet, or 0.
+func cut_short() -> float:
+	var hit := _worst
+	forget()
+	return hit
+
+
 ## It was put somewhere, or another machine has moved it: that was no blow.
 func forget() -> void:
 	_speeds.clear()

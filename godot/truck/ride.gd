@@ -12,6 +12,7 @@ extends RigidBody3D
 signal crashed(speed: float)         ## it ran into something, or fell: metres a second lost at once. On every machine
 
 const CRASH_MOST := 40.0             ## metres a second that the host believes
+const CRASH_LATE := 1.0              ## seconds that he may still tell of one after he has let go of the wheel
 
 static var all: Array[Ride] = []
 
@@ -39,6 +40,10 @@ var _slip := Slip.new()
 var _really := Transform3D.IDENTITY  ## on the other machines: without the slip
 var _was_mine := true
 var push := RidePush.new()
+var _owner := 0                      ## who moves it, and who did until when (seconds)
+var _owner_was := 0
+var _owned_until := 0.0
+var _crashed_at := -INF              ## host
 var _righting := Righting.new()
 var _blows: Blows
 
@@ -92,6 +97,7 @@ func _ready() -> void:
 	push.setup(self)
 	_was_mine = synced.is_mine()
 	freeze = not _was_mine
+	_owner = synced.owned_by()
 	now = global_transform
 	before = now
 
@@ -152,6 +158,10 @@ func is_tipped() -> bool:
 # --- Moving ----------------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if synced.owned_by() != _owner:
+		_owner_was = _owner
+		_owner = synced.owned_by()
+		_owned_until = _seconds()
 	if synced.is_mine() != _was_mine:
 		_change_hands()
 	if _was_mine:
@@ -175,8 +185,18 @@ func _lead(delta: float) -> void:
 
 
 func ask_crashed(speed: float) -> void:
-	if Net.asking == synced.owned_by() and is_finite(speed):
-		Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])
+	var time := _seconds()
+	var had_it := Net.asking == _owner_was and time - _owned_until < CRASH_LATE
+	if not (Net.asking == synced.owned_by() or had_it) or not is_finite(speed):
+		return
+	if time - _crashed_at < numbers.crash_wait:        # (it changed hands meanwhile: both felt the same blow)
+		return
+	_crashed_at = time
+	Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])
+
+
+func _seconds() -> float:
+	return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
 
 
 func crash(speed: float) -> void:
@@ -222,7 +242,9 @@ func _follow(delta: float) -> void:
 ## Whoever has it now goes on from where it is seen here.
 func _change_hands() -> void:
 	_was_mine = synced.is_mine()
-	_blows.forget()
+	var hit := _blows.cut_short()
+	if hit > 0.0 and not _was_mine:
+		Net.ask_host(self, &"ask_crashed", [hit])
 	_news = []
 	_slip.stop()
 	_really = global_transform

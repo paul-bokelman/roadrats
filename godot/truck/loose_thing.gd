@@ -151,7 +151,7 @@ func _sound(delta: float) -> void:
 	_was = velocity
 	if knock > tuning.heard_from and _heard <= 0.0:
 		_heard = 0.25
-		Audio.play(&"impact_hard" if knock > tuning.heard_from * 2.5 else &"impact_soft", global_position)
+		Audio.knock(&"wood", global_position, clampf(knock / tuning.loud, 0.1, 1.0))      # (a box. What is made of something else says so itself)
 
 
 func _process(_delta: float) -> void:

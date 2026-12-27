@@ -9,6 +9,7 @@ extends Resource
 @export var push_force := 1500.0     ## of somebody walking into it, newtons
 @export var push_speed := 1.1        ## and how fast it goes then, at most
 @export var heard_from := 1.6        ## a change of speed in one step that is heard
+@export var loud := 9.0              ## and this is as loud as it gets
 @export var hits_from := 1.0         ## slower than this the ride brushes it past nothing (metres a second)
 @export var bounces := 0.15          ## off what knocks it off
 @export var pops_up := 3.0           ## metres a second
