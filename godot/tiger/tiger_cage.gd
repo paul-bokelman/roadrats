@@ -12,6 +12,7 @@ const FLOOR := 0.115
 const MIDDLE_UP := 0.63
 const DOOR_AT := 0.97                           ## its door, along +Z
 const DOOR_MIDDLE := 0.52                       ## from its hinge
+const OPEN_SOLID := 1.5              ## radians: open, what is solid of it stands straight ahead, or nobody would fit past it
 const HATCH_AT := Vector3(0.0, 1.21, 0.42)
 
 var numbers: CageTuning                         ## tuning, as what it is
@@ -365,6 +366,7 @@ func _move_parts(delta: float) -> void:
 		for part: MeshInstance3D in _bends:
 			part.set_blend_shape_value(part.find_blend_shape_by_name(&"Rack"), _racked)
 	if _door != was:
-		_door_shape.position = _door_part.position + Basis(Vector3.UP, _door_part.rotation.y) * Vector3(-DOOR_MIDDLE, 0.64, 0.0)
-		_door_shape.rotation.y = _door_part.rotation.y
+		var open_to := clampf(_door_part.rotation.y, -OPEN_SOLID, OPEN_SOLID)
+		_door_shape.position = _door_part.position + Basis(Vector3.UP, open_to) * Vector3(-DOOR_MIDDLE, 0.64, 0.0)
+		_door_shape.rotation.y = open_to
 		_door_shape.disabled = _door > 0.02 and _door < 0.98

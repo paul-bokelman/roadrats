@@ -22,6 +22,8 @@ var _angry_for := 0.0               ## seconds more at him
 var _way: TigerWay
 var _swipes := 0.0                  ## seconds until it may again
 var _pounces := 0.0
+var _spared: Player = null           ## it has just hit him: he can get up, and away
+var _spares := 0.0
 var _struck := true
 var _rests := 0.0                   ## it stands and looks
 var _falls := 0.0                   ## how fast, on the road
@@ -48,6 +50,7 @@ func step(delta: float) -> void:
 	_since += delta
 	_swipes -= delta
 	_pounces -= delta
+	_spares -= delta
 	_angry_for -= delta
 	_rests -= delta
 	_tiger.temper = move_toward(_tiger.temper, 0.5 if _job == Job.MEAT and _tiger.act == Tiger.Act.EAT else 1.0, delta)
@@ -209,7 +212,7 @@ func _hunt(delta: float) -> void:
 		_tiger.low = move_toward(_tiger.low, 0.0, delta * 3.0)
 		_tiger.moves.stand(delta, him, 1.6, _backs_off())
 		var round_to := _tiger.moves.off_from(him)
-		if _swipes <= 0.0 and absf(round_to) < _tuning.swipe_wide * 0.7 and not _prey.down:
+		if _swipes <= 0.0 and absf(round_to) < _tuning.swipe_wide * 0.7 and not _prey.down and not _is_spared(_prey):
 			_swipes = _tuning.swipe_every
 			_struck = false
 			_tiger.does(Tiger.Act.SWIPE, 1.0 if round_to > 0.0 else -1.0)
@@ -250,13 +253,19 @@ func _strike() -> void:
 		var push := _tiger.global_basis.orthonormalized() * (away * _tuning.swipe_push.x + Vector3.UP * _tuning.swipe_push.y)
 		_tiger.knock.call(who, _tuning.swipe_downs, push)
 		_rests = _tuning.pleased_seconds
+		_spared = who
+		_spares = _tuning.swipe_downs + _tuning.swipe_spares
 		_tiger.swiped.emit(who)
 
 
 # --- Pouncing ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
+func _is_spared(who: Player) -> bool:
+	return who == _spared and _spares > 0.0
+
+
 func _can_pounce(him: Vector3, off: Vector3, far: float) -> bool:
-	if _pounces > 0.0 or _prey.ride == null or far < _tuning.pounce_near * 0.6 or far > _tuning.pounce_far or absf(off.y) > 1.6:
+	if _pounces > 0.0 or _is_spared(_prey) or _prey.ride == null or far < _tuning.pounce_near * 0.6 or far > _tuning.pounce_far or absf(off.y) > 1.6:
 		return false
 	if absf(_tiger.moves.off_from(him)) > 0.6:
 		return false

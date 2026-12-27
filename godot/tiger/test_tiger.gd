@@ -72,6 +72,20 @@ func test_a_swipe_sends_the_near_one_flying() -> void:
 	check(me.down, "he is down")
 	check(not other.down, "the other one isn't")
 	check(me.true_velocity().length() > 2.0, "and he flies: %.1f m/s" % me.true_velocity().length())
+	var lay := 0.0
+	while me.down and lay < 8.0:
+		await get_tree().physics_frame
+		lay += 1.0 / 120.0
+	near(lay, 2.5, "and is up again", 0.8)
+	check(tiger.act != Tiger.Act.CROUCH and yard.killed.is_empty(), "before it leaps on him")
+
+
+func test_beside_the_open_door_he_gets_up_too() -> void:
+	yard.track.ride(me, 0.0, -2.4, 0.0, truck)
+	await let_out()
+	yard.track.ride(me, 0.86, 0.5, 0.0, trailer)
+	me.fall(1.0)
+	check(await until(func() -> bool: return not me.down, 2.0), "nothing wedges him between the door and the side")
 
 
 func test_nobody_is_safe_on_a_wall() -> void:
