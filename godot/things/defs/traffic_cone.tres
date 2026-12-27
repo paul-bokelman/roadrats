@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/things/traffic_cone.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 1
+stuff = 6
+mass = 2.0
+friction = 0.7
+bounce = 0.35
+worth = 3.0
+drag = 0.03
+id = &"traffic_cone"
+title = "Traffic cone"

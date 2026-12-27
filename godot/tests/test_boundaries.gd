@@ -5,16 +5,18 @@ extends TestSuite
 ## Signals that wait for a listener: the building blocks', the network's and the voice's, for the player and the game flow
 ## to come. Take them off as somebody listens (the test asks for it), and keep it empty then.
 const UNLISTENED: Array[StringName] = [&"punched", &"dropped", &"taken",
-	&"stage_changed", &"cash_changed"]   # (Run's)
+	&"stage_changed", &"cash_changed",   # (Run's)
+	&"impact", &"used_up", &"broke", &"filled", &"poured", &"floored"]   # (Thing's, Things', Socket's, Hands': for the rules, the sound and the tiger)
 ## Actions nothing reads yet: they wait for the player. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = [
-	&"punch", &"throw", &"pause", &"mute_mic",
+	&"pause", &"mute_mic",
 ]
 ## Where the player's buttons are read. The player's own reader gets a line here; everybody else asks him.
 const READS_INPUT: Array[String] = [
 	"res://ui/",                            # the interface's own ui_ actions
 	"res://net/voice/voice_chat.gd",        # the talk key works without a body
 	"res://characters/player_input.gd",     # the player's
+	"res://hands/hand_buttons.gd",          # punch and throw, until PlayerIntent has them
 ]
 ## Everything else is a model from the kit. (sets/ is not checked: it draws with SetKit.)
 const BUILDS_MESHES: Array[String] = [

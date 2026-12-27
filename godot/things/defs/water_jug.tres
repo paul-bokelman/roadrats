@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/things/water_jug.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 1
+stuff = 8
+mass = 11.0
+friction = 0.5
+bounce = 0.2
+worth = 6.0
+work = 5
+holds = &"water"
+amount = 10.0
+pours = 1.5
+spills = 0.8
+rolls = true
+id = &"water_jug"
+title = "Water jug"

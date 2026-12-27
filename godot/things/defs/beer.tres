@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+stuff = 2
+mass = 0.7
+friction = 0.4
+bounce = 0.2
+worth = 2.0
+food_for = 1
+work = 2
+holds = &"beer"
+amount = 0.5
+rolls = true
+hits_like = 2.2
+breaks_at = 6.2
+breaks_into = Array[StringName]([&"bottle_neck"])
+id = &"beer"
+title = "Beer"

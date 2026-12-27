@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://things/thing_stream.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+vertex_color_use_as_albedo = true
+roughness = 0.2
+
+[sub_resource type="SphereMesh" id="drop"]
+material = SubResource("paint")
+radius = 0.014
+height = 0.05
+radial_segments = 6
+rings = 3
+
+[node name="ThingStream" type="CPUParticles3D"]
+emitting = false
+amount = 40
+lifetime = 0.55
+local_coords = false
+mesh = SubResource("drop")
+direction = Vector3(0, 1, 0)
+spread = 5.0
+gravity = Vector3(0, -14, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 0.9
+particle_flag_align_y = true
+script = ExtResource("1")

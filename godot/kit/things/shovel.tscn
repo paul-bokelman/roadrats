@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/things/shovel.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(1.06, 0.042, 0.042)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(0.32, 0.034, 0.24)
+
+[node name="Shovel" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(-0.11, 0.03, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0.58, 0.023, 0)
+shape = SubResource("solid2")

@@ -1,0 +1,214 @@
+class_name HandsMotion
+extends RefCounted
+## Where his arms are, every picture, on every machine: his palms on what he holds, his fists, a hand held out. It tells the
+## Figure (reach, close_hand, let_go), whose arms do the rest; what nobody asks of them hangs and swings by itself.
+## The poses are seen from his eyes: x to his right, y up, z towards him, for the right hand; the left one is its mirror.
+
+enum Move { NONE, SHOVE, PUNCH, SWING, FLING }
+
+const SECONDS: Dictionary[Move, float] = {Move.NONE: 0.0, Move.SHOVE: 0.34, Move.PUNCH: 0.42, Move.SWING: 0.5, Move.FLING: 0.34}
+const GUARD_SECONDS := 0.8          ## his fists stay up for so long after a punch
+const TAKES := 0.12                 ## seconds from one pose to the next
+const OUT := 0.34                   ## of a punch: his fist is there
+
+## Each: where the palm is, which way the fingers go, which way the back of the hand faces.
+const GUARD: Array[Vector3] = [Vector3(0.24, -0.28, -0.42), Vector3(-0.45, 0.55, -0.70), Vector3(0.45, 0.55, 0.15)]
+const COCKED: Array[Vector3] = [Vector3(0.34, -0.20, -0.20), Vector3(-0.30, 0.45, -0.85), Vector3(0.60, 0.70, 0.10)]
+const STRUCK: Array[Vector3] = [Vector3(0.05, -0.12, -0.86), Vector3(-0.15, -0.10, -1.00), Vector3(0.25, 0.95, -0.10)]
+const PUSHED: Array[Vector3] = [Vector3(0.13, -0.18, -0.80), Vector3(-0.10, 0.95, -0.20), Vector3(0.05, 0.20, 0.95)]
+const READY: Array[Vector3] = [Vector3(0.18, -0.26, -0.42), Vector3(-0.10, 0.90, -0.35), Vector3(0.10, 0.35, 0.90)]
+const REACHING: Array[Vector3] = [Vector3(0.18, -0.20, -0.68), Vector3(-0.12, 0.25, -0.95), Vector3(0.45, 0.85, 0.20)]
+const FLUNG: Array[Vector3] = [Vector3(0.16, -0.12, -0.72), Vector3(-0.12, 0.30, -0.95), Vector3(0.20, 0.95, 0.25)]
+
+const SPRING := 150.0
+const DAMP := 16.0
+const SWAY_MOST := 0.05             ## metres what he holds stays behind his view
+const SHAKE := 0.006
+
+var from_outside := false           ## a film looks at the local player as his friends do
+
+var _hands: Hands
+var _move := Move.NONE
+var _since := INF
+var _power := 0.0
+var _side := 1                      ## which hand did it
+var _time := 0.0
+var _off := Vector3.ZERO            ## how far what he holds is behind his view
+var _off_speed := Vector3.ZERO
+var _turn_was := Vector2.ZERO
+var _speed_was := Vector3.ZERO
+var _doing: Array[StringName] = [&"", &""]
+var _doing_for: Array[float] = [0.0, 0.0]
+var _was: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]     ## in view
+var _now: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
+
+
+func _init(hands: Hands) -> void:
+	_hands = hands
+
+
+func start(move: Move, power: float, side: int) -> void:
+	_move = move
+	_power = power
+	_side = side
+	_since = 0.0
+
+
+static func figure_of(player: Player) -> Figure:
+	var look := player.look as PlayerFigure if is_instance_valid(player) else null
+	return look.figure if look != null else null
+
+
+func figure() -> Figure:
+	return figure_of(_hands.player)
+
+
+# --- Every picture --------------------------------------------------------------------------------------------------------
+
+func step(delta: float) -> void:
+	_time += delta
+	_since += delta
+	if _move != Move.NONE and _since > SECONDS[_move] + (GUARD_SECONDS if _move == Move.PUNCH else 0.0):
+		_move = Move.NONE
+	var view := _hands.view_shown()
+	var sway := _sway(delta)
+	var main := _hands.main()
+	if main != null:
+		main.swung = _swing(main.thing)
+	var shown: Dictionary[HandsHold, Transform3D] = {}
+	for hold: HandsHold in _hands.holds:
+		if hold.thing != null:
+			shown[hold] = hold.show(view, sway)
+	var body := figure()
+	if body == null:
+		return
+	for side in 2:
+		_place(body, side, view, shown, delta)
+
+
+func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsHold, Transform3D], delta: float) -> void:
+	var out := 1.0 if side == Hands.RIGHT else -1.0
+	var doing := &""
+	var to := Transform3D.IDENTITY
+	var closed := 0.3
+	var palm: HoldPose.Palm = null
+	if _hands.player.down:
+		body.let_go(side)
+		_doing[side] = &""
+		return
+	for hold: HandsHold in shown:
+		var mine := hold.grip.palm(out)
+		if mine != null and (not hold.grip.one or hold.side == out):
+			doing = &"hold"
+			palm = mine.seen_from(shown[hold])
+			closed = hold.grip.closes(out)
+	if doing == &"" and _hands.heavy.thing != null:
+		palm = _hands.heavy.palm(side)
+		doing = &"heavy" if palm != null else &""
+	if doing == &"" and _hands.haul.friend != null and (side == Hands.RIGHT or _hands.haul.friend.down):
+		var at := _hands.haul.grip() + view.basis.x * out * (0.17 if _hands.haul.friend.down else 0.0)
+		var way := (at - view * Vector3(0.3 * out, -0.4, 0.0)).normalized()
+		palm = HoldPose.Palm.new(at, way, view.basis * Vector3(0.35 * out, 0.9, 0.2))
+		doing = &"haul"
+		closed = 0.75
+	if doing == &"" and _hands.rail != null and side == _free_hand():
+		var frame := _hands.rail.shown_transform()
+		palm = HoldPose.Palm.new(frame * _hands.rail_at, view.basis * Vector3(-0.2 * out, -0.1, -1.0), frame.basis.y)
+		doing = &"rail"
+		closed = 0.7
+	if palm != null:
+		to = view.affine_inverse() * palm.pose()
+	else:
+		var free := _free(side)
+		if free.is_empty():
+			body.let_go(side)
+			_doing[side] = &""
+			return
+		doing = free[0]
+		closed = free[2]
+		to = _posed(free[1] as Array[Vector3], out)
+	if doing != _doing[side]:
+		_was[side] = _now[side] if _doing[side] != &"" else to
+		_doing[side] = doing
+		_doing_for[side] = 0.0
+	_doing_for[side] += delta
+	_now[side] = to if _doing_for[side] >= TAKES else _was[side].interpolate_with(to, smoothstep(0.0, 1.0, _doing_for[side] / TAKES))
+	body.reach(side as Figure.Hand, view * _now[side])
+	body.close_hand(side as Figure.Hand, closed)
+
+
+func _free_hand() -> int:
+	return Hands.RIGHT if _hands.holds[Hands.RIGHT].thing == null else Hands.LEFT
+
+
+## A hand with nothing in it: [what it does, its pose, how far it is shut]. Empty: it hangs.
+func _free(side: int) -> Array:
+	var wind := _hands.wind
+	var part := _since / SECONDS[_move] if _move != Move.NONE else 1.0
+	if _move == Move.FLING and (side == _side or _hands.main() == null and _power > 1.0):
+		return [&"fling", _between(READY, FLUNG, 1.0 - smoothstep(0.5, 1.0, part)), 0.1]
+	if _move == Move.SHOVE:
+		return [&"shove", _between(READY, PUSHED, _there_and_back(part)), 0.05]
+	if _hands.main() != null or _hands.heavy.thing != null or _hands.haul.friend != null:
+		return []
+	if _move == Move.PUNCH:
+		if side == _side and part < 1.0:
+			return [&"punch", _between(_between(GUARD, COCKED, _power if part < OUT else 0.0), STRUCK, _there_and_back(part)), 1.0]
+		return [&"guard", GUARD, 1.0]
+	if wind > 0.0:
+		return [&"guard", _between(GUARD, COCKED, smoothstep(0.0, 1.0, wind)) if side == Hands.RIGHT else GUARD, 1.0]
+	if _hands.reaching and side == Hands.RIGHT:
+		return [&"reach", REACHING, 0.1]
+	return []
+
+
+static func _between(from: Array[Vector3], to: Array[Vector3], much: float) -> Array[Vector3]:
+	return [from[0].lerp(to[0], much), from[1].lerp(to[1], clampf(much, 0.0, 1.0)), from[2].lerp(to[2], clampf(much, 0.0, 1.0))]
+
+
+## 0..1: there at once, then slowly back.
+static func _there_and_back(part: float) -> float:
+	if part < OUT:
+		return pow(part / OUT, 2.0) * 1.08
+	return 1.08 * (1.0 - smoothstep(OUT, 1.0, part))
+
+
+func _posed(pose: Array[Vector3], out: float) -> Transform3D:
+	var over := Vector3(out, 1.0, 1.0)
+	return Transform3D(Basis.looking_at(pose[1] * over, pose[2] * over), pose[0] * over + _tremble())
+
+
+## What he swings: drawn back as he winds up, all the way through as he strikes, and back.
+func _swing(thing: Thing) -> float:
+	if thing.def.work != ThingDef.Work.SWING:
+		return 0.0
+	if _move != Move.SWING:
+		return -smoothstep(0.0, 1.0, _hands.wind)
+	var part := _since / SECONDS[Move.SWING]
+	if part < 0.4:
+		return lerpf(-lerpf(0.4, 1.0, _power), 1.0, pow(part / 0.4, 1.6))
+	return 1.0 - smoothstep(0.4, 1.0, part)
+
+
+# --- Springs --------------------------------------------------------------------------------------------------------------------
+
+func _tremble() -> Vector3:
+	return Vector3(sin(_time * 47.0), sin(_time * 61.0 + 1.0), sin(_time * 53.0 + 2.0) * 0.5) * SHAKE * smoothstep(0.5, 1.0, _hands.wind)
+
+
+## What he holds lags behind his view a little, the heavier the more.
+func _sway(delta: float) -> Transform3D:
+	var player := _hands.player
+	var look := Vector2(angle_difference(_turn_was.x, player.yaw), player.pitch - _turn_was.y)
+	_turn_was = Vector2(player.yaw, player.pitch)
+	var change := Basis(Vector3.UP, player.yaw).inverse() * (player.velocity - _speed_was)
+	_speed_was = player.velocity
+	if player.local == null or change.length() > 6.0 or delta <= 0.0:
+		return Transform3D(Basis.IDENTITY, _tremble())
+	delta = minf(delta, 0.033)
+	var main := _hands.main()
+	var heavy := clampf(sqrt(main.thing.def.mass / 4.0), 0.5, 1.6) if main != null else 1.0
+	_off_speed += Vector3(look.x, -look.y, 0.0) * 2.0 * heavy - change * 0.08 * heavy
+	_off_speed += (-_off * SPRING / heavy - _off_speed * DAMP) * delta
+	_off = (_off + _off_speed * delta).limit_length(SWAY_MOST)
+	return Transform3D(Basis.from_euler(Vector3(_off.y * 1.4, -_off.x * 1.4, -_off.x * 1.8)), _off + _tremble())

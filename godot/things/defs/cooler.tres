@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/things/cooler_box.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/things/cooler_lid.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+lid = ExtResource("3")
+size = 1
+stuff = 8
+mass = 7.5
+friction = 0.3
+bounce = 0.15
+worth = 20.0
+hinge = Vector3(0, 0.345, -0.215)
+id = &"cooler"
+title = "Cooler"

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/things/cash.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(0.2, 0.08, 0.095)
+
+[node name="Cash" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+cast_shadow = 0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.04, 0)
+shape = SubResource("solid1")

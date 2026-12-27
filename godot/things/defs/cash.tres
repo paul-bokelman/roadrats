@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/things/cash.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+stuff = 9
+mass = 0.6
+friction = 0.7
+bounce = 0.0
+burns = true
+holds = &"notes"
+amount = 100.0
+blows_from = 7.0
+blows = 12.0
+id = &"cash"
+title = "The cash"
