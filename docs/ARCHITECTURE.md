@@ -493,6 +493,26 @@ Of Medium in Forward+: the sun's shadow 1.0, contact shade 0.4, bloom 0.35.
 
 Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past 45 m, and draws at 720 lines. The sun's shadow, the colours, sky and haze are the same everywhere.
 
+## Performance
+`tools/perf.sh [seed] [--basic]` measures the game at its heaviest: at the diner, then 65 s of road through the stampede, with four on the rig, the tiger out, twenty loose things and the radio on; and what each part costs. Judged at the 99th percentile. Run it alone: other runs double the numbers. `--pictures=/abs/dir` shows what is measured.
+
+| Measure | Budget | Forward+, Medium | Basic, Low |
+|---|---|---|---|
+| Graphics card, and the whole picture | 16.6 ms | 6.9 and 7.4 | 2.3 and 3.1 |
+| Processor, at 60 pictures a second | 8 ms | 4.6 | 3.2 |
+| A physics step (two a picture) | 1.5 ms | **1.8, over** (1.2 on average) | 1.5 |
+| Scripts of a picture | 3 ms | 1.8 | 1.0 |
+| Draw calls | 1,000 | 759 | 516 |
+| Triangles | 2.5 million | 1.33 | 1.10 |
+| Memory, and the graphics card's | not set | 253 and 925 MB | 250 and 605 MB |
+
+(The road, seed 1, 1920x1080, Apple M5, 2026-12-27; the stop is cheaper. Low draws 720 lines and enlarges them.)
+
+- **Not known:** a basic laptop. Its card and processor are several times slower than an M5's, so measure on a real one before promising anything.
+- **What costs most** (the card, at the stop, Forward+): the ground, the road and the scenery 1.9 ms, the sun's shadows 0.9, contact shading 0.45 (the stops and bloom are close behind). On the processor three friends are the dearest: 0.25 ms of scripts a picture. All four players are this machine's own there; a friend over the network was not measured.
+- On Basic one picture takes about 80 ms, once, at about the moment the herd sets off. Not explained yet: probably shaders seen for the first time.
+- The budget is the first one, taken from what a similar game on this machine holds; its numbers are the constants in `tests/perf_run.gd`: keep the two the same.
+
 ## Models and the kit
 Every model is a file made by a script, never drawn by game code. (The exception is `sets/`, drawn with `SetKit`.)
 - **Source:** `tools/kit/<group>.py`, one `@piece("group")` function per model, built with `look.py` (shapes, bevels) and `palette.py` (colours); `m.solid(...)` adds collision. Blender writes the `.glb` and its piece `kit/<group>/<name>.tscn`, which is overwritten on every build: change the script. A piece that does something is declared with `scene=None` and its scene made by hand.
@@ -547,6 +567,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/net_smoke.sh [1-3 clients]`: real copies of the game play together over ENet.
 - `tools/shot.sh /abs/out.png <scene>`: a picture of a scene. One without a camera is framed and lit; `--from=x,y,z --at=x,y,z` places the camera.
 - `tools/film.sh /abs/out.mp4 <scene> [--seconds=4]`: the same as a film, 60 pictures a second of game time, with sound; beside it `/abs/out.png` shows eight moments of it, in order. For a closer look: `ffmpeg -ss 1.5 -i out.mp4 -frames:v 1 frame.png`.
+- `tools/perf.sh [seed] [--basic]`: the game at its heaviest against the budget (Performance).
 - `tools/make_cast.sh`, `tools/make_kit.sh`, `tools/make_audio.py`, `tools/check_audio.py`: models and sounds.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
