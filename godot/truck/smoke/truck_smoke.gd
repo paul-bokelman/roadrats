@@ -2,8 +2,8 @@ extends SmokeTest
 ## Two copies ride the same truck and trailer over a bad line: tools/net_smoke.sh truck. Each writes down what it had where
 ## and when (both run on this computer, so they share a clock), and the host compares at the end. In this order: the host's
 ## script drives while the client walks about on the trailer and crosses to the truck and back; the client stands still on
-## the trailer; he jumps off at speed; the truck folds up the trailer in reverse with both on it; the client takes the wheel
-## and drives while the host rides on the trailer; the host undoes the hitch at speed; the client gets out while it rolls.
+## the trailer; he jumps off at speed; the truck folds up the trailer in reverse with both on it; the engine is off and
+## the client pushes; he takes the wheel and drives while the host rides on the trailer; the host undoes the hitch at speed; the client gets out while it rolls.
 
 const STARTS := 960.0               ## on the track: the hill, the bumps and the tight corner are ahead
 const WALKS := 66.0                 ## seconds: past all that, and fast on the straight again
@@ -21,7 +21,7 @@ var wants := PlayerIntent.new()
 
 var _role := option("role")
 var _events: Array[String] = []
-var _seen := {"walk": [], "idle": [], "off": [], "fold": [], "drive": [], "undone": [], "out": []}     ## of each part: rows as in the enum above
+var _seen := {"walk": [], "idle": [], "off": [], "fold": [], "push": [], "drive": [], "undone": [], "out": []}     ## of each part: rows as in the enum above
 var _part := ""
 var _corner := 0
 var _crossed := 0
@@ -98,12 +98,19 @@ func _host() -> void:
 	track.truck.script_controls = null
 	track.truck.handbrake_on = true
 	check(await until(func() -> bool: return track.truck.velocity.length() < 0.2), "forwards it straightens, and stops")
+	track.truck.set_engine(false)
+	_tell("push")
+	check(await until(func() -> bool: return track.truck.forward_speed() > 0.6, 15.0), "the engine is off, and the client pushes the rig")
+	_say("push: one alone gets it to %.2f m/s" % track.truck.forward_speed())
+	track.truck.set_engine(true)
+	check(await until(func() -> bool: return track.truck.velocity.length() < 0.2), "with the engine on again it stops")
 	track.ride(me, 0.6, 0.4, PI, track.trailer)
 	track.load_box(track.trailer, 0.0, -1.2)
 	_tell("drive")
 	check(await until(func() -> bool: return track.truck.seats.driver() == friend), "the client takes the wheel")
 	check(not track.truck.synced.is_mine() and not track.trailer.synced.is_mine(), "and the truck is his, with the trailer")
 	check(await until(func() -> bool: return track.truck.forward_speed() > 5.0, 10.0), "it drives off")
+	check(await until(func() -> bool: return track.truck.load > 0.2, 5.0), "the host hears how hard the engine works")
 	await pause(DRIVES)
 	check(me.ride == track.trailer, "the host still rides on the trailer")
 	_tell("undone")
@@ -159,7 +166,12 @@ func _client() -> void:
 	wants.run = false
 	check(await until(func() -> bool: return _part == "fold", 30.0), "it stopped for me")
 	track.ride(me, -0.6, 0.0, PI, track.trailer)
-	check(await until(func() -> bool: return _part == "drive", 30.0), "my turn")
+	check(await until(func() -> bool: return _part == "push", 30.0), "the engine is off")
+	me.put_at(track.trailer.now * Transform3D(Basis.IDENTITY, Vector3(0.6, 0.1, -2.6)))
+	me.yaw = track.trailer.global_rotation.y + PI
+	wants.move = Vector2(0, -1)
+	check(await until(func() -> bool: return _part == "drive", 40.0), "my turn")
+	wants.move = Vector2.ZERO
 	me.put_at(track.truck.now * Transform3D(Basis.IDENTITY, Vector3(1.9, 0.3, 1.7)))
 	me.yaw = track.truck.global_rotation.y + PI * 0.5
 	await pause(0.8)

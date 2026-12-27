@@ -69,12 +69,14 @@ func holds(at: Vector3, margin: float) -> bool:
 ## The nearest point of anything solid on it to somebody who stands there, this tall. All seen from the ride's origin.
 func nearest_to(feet: Vector3, tall: float) -> Vector3:
 	var best := Vector3.INF
+	var how_far := INF
 	for i in _parts.size():
 		if _parts[i].disabled:
 			continue
 		var into := _parts[i].transform.affine_inverse()
 		var middle := Vector3(feet.x, clampf(_parts[i].position.y, feet.y, feet.y + tall), feet.z)
 		var point := _parts[i].transform * (into * middle).clamp(_boxes[i].position, _boxes[i].end)
-		if point.distance_squared_to(middle) < best.distance_squared_to(middle):
+		if point.distance_squared_to(middle) < how_far:
+			how_far = point.distance_squared_to(middle)
 			best = point
 	return best

@@ -349,6 +349,10 @@ func test_people_push_it_when_the_engine_is_off() -> void:
 	other.put_at(Transform3D(Basis.IDENTITY, Vector3(-20, 0.05, 0)))
 	await seconds(2.0)
 	eq(truck.push.strength, 1, "walking against it counts")
+	for side: float in [-1.0, -0.4, 0.4, 0.8, 1.0]:
+		me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(side, 0.05, -2.3)))
+		await seconds(0.5)
+		eq(truck.push.strength, 1, "also %.1f to the left" % side)
 	truck.handbrake_on = true
 	await seconds(3.0)
 	check(truck.forward_speed() > 0.5, "also one that was left with its handbrake on: %.2f" % truck.forward_speed())
