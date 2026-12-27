@@ -127,6 +127,10 @@ func velocity() -> Vector3:
 	return _velocity
 
 
+func is_swinging(side: int) -> bool:
+	return _swings[side]
+
+
 # --- Feet -------------------------------------------------------------------------------------------------------------------------
 
 func _walk(speed: float, turned: float, delta: float) -> float:

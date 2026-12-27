@@ -3,7 +3,7 @@ extends RefCounted
 ## His arms: they hang and swing loosely, or a hand is somewhere it was asked to be.
 
 const SIDES := 2
-const FITS_ON_KNEES := 0.33         ## a bigger belly than this, and his hands lie beside him on the seat
+const FITS_ON_KNEES := Vector2(0.33, 0.28)      ## a bigger belly or chest than this, and his hands lie beside him on the seat
 
 var _figure: Figure
 var _bones: FigureBones
@@ -110,10 +110,10 @@ func _rest(side: int) -> void:
 	var guy := _figure.guy
 	var knee := _bones.offset[FigureBones.SHIN_L].length()
 	var hips := _figure.gait.seat + guy.girth.x * 0.42
-	if guy.belly < FITS_ON_KNEES:
+	if guy.belly < FITS_ON_KNEES.x and guy.girth.y < FITS_ON_KNEES.y:
 		_put(side, Vector3(out * 0.17, hips + 0.075, -knee - 0.07), Vector3(-out * 0.3, -0.35, -1.0), Vector3(0.0, 1.0, -0.3))
 	else:
-		_put(side, Vector3(out * (guy.girth.x + 0.1), _figure.gait.seat + 0.03, -0.1), Vector3(out * 0.35, -0.1, -1.0), Vector3.UP)
+		_put(side, Vector3(out * (maxf(guy.girth.x, guy.girth.y) + 0.1), _figure.gait.seat + 0.03, -0.1), Vector3(out * 0.35, -0.1, -1.0), Vector3.UP)
 	_place[side].origin.y -= _figure.gait.rise
 	_wanted[side] = 0.0
 

@@ -33,6 +33,7 @@ var flop: FigureFlop
 var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
 var _head_parts: Array[GeometryInstance3D] = []
+var _lap: GeometryInstance3D        ## his trunk as he sees it himself
 
 
 static func create(who: GuyDef) -> Figure:
@@ -56,6 +57,10 @@ func become(who: GuyDef) -> void:
 		shown.extra_cull_margin = 0.8       # (arms and legs go further than at rest)
 		if String(part.name).begins_with("Head"):
 			_head_parts.append(shown)
+		elif String(part.name).begins_with("Lap"):
+			_lap = shown
+			_lap.visible = false
+			_lap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bones = FigureBones.new(model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	gait = FigureGait.new(self)
 	arms = FigureArms.new(self)
@@ -165,10 +170,13 @@ func palm(side: Hand) -> Transform3D:
 
 # --- For his own eyes -----------------------------------------------------------------------------------------------------------------------------
 
-## Whether this machine's player looks out of him: then his head is only seen by the others. His shadow stays whole.
-func set_own(on: bool) -> void:
+## Whether this machine's player looks out of him: then his head and the skin of his trunk are only seen by the others. His shadow stays whole.
+## eyes_at: how high the camera is over his feet, when that isn't his own eye height: his body moves up or down to fit.
+func set_own(on: bool, eyes_at := -1.0) -> void:
 	gait.is_own = on
-	bones.skeleton.position.z = guy.girth.z + 0.05 if on else 0.0      # (he looks out of the front of his face, down along his belly)
+	var up := eyes_at - guy.eye_height if eyes_at > 0.0 else 0.0
+	bones.skeleton.position = Vector3(0.0, up, guy.girth.z + 0.05) if on else Vector3.ZERO     # (he looks out of the front of his face, down along his belly)
+	_lap.visible = on
 	for part: GeometryInstance3D in _head_parts:
 		part.layers = OWN_BODY if on else 1
 

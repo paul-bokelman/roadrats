@@ -10,7 +10,7 @@ src = open(H + '/rig.py').read().split('def _bones')[0] + ''.join(open(f'{H}/../
 # triangles for each part (of what is left once the hidden ones are gone)
 SKIN = dict(A=6900, B=7300, C=7600, D=7000, E=6600, F=6400)
 COUNT = dict(tash=560, hat=1500, hatband=400, sock=330, stripe=300, sandal=560, mouth=130, tongue=130, eye=110, vest=1300, cap=760, button=40, badge=90, bill=560, lid=420, strap=260, bag=330, zip=170, pull=50,
-             chat=800, chatband=180, hair=1500, shorts=1300, waist=300, pocket=150, polo=1300, cuff=230, cuffs=440, collar=520, btn=40, shoe=300, tooth=130, jacket=1600, hem=420, string=60, tag=120, price=30)
+             chat=800, chatband=180, hair=1500, shorts=1300, waist=300, pocket=150, polo=1300, cuff=230, cuffs=440, collar=520, btn=40, shoe=300, tooth=130, jacket=1600, hem=420, string=60, tag=120, price=30, lap=420)
 def count(k, n):
     if n == 'skin': return SKIN[k]
     if k == 'B' and n == 'mouth': return 380
@@ -47,9 +47,12 @@ def thin(X, T, want, keep=None):
 def drop(X, T, gone):
     T = T[~gone[T].all(1)]; u, i = np.unique(T, return_inverse=True); return X[u], i.reshape(-1, 3)
 def build(k):
-    t0 = time.time(); r = Rig(k); fs = {n: f for n, f, _, _ in r.parts}; skin = fs['skin']; col = TINT.get(k, guys.GUYS[k][2]); out = {'Body': {}, 'Head': {}}; total = 0; log = []
+    t0 = time.time(); r = Rig(k); fs = {n: f for n, f, _, _ in r.parts}; skin = fs['skin']; col = TINT.get(k, guys.GUYS[k][2]); out = {'Body': {}, 'Head': {}, 'Lap': {}}; total = 0; log = []
     cloth = [f for n, f, _, l in r.parts if l != 'skin' and not n.startswith(('eye', 'tash', 'tag', 'string', 'price', 'tooth', 'btn', 'zip', 'hair', 'tongue', 'pull', 'lid')) and not (n == 'mouth' and k != 'B')]
-    for n, f, res, look in r.parts:
+    trunk = [i for i, b in enumerate(r.bones) if b[0] in ('pelvis', 'spine', 'chest', 'neck', 'head', 'jaw', 'ear_L', 'ear_R')]
+    # what he sees of himself, looking down: his trunk, closed at the top. Only his own eyes get it, instead of the real one
+    lap = ('lap', sdf.inter(sdf.grow(r.body, -.003), sdf.below(r.head_from + (-.2 if k == 'E' else .01)), k=.05), .012, 'skin')
+    for n, f, res, look in r.parts + [lap]:
         if n == 'hatband': f = (lambda q: lambda P: q(P - np.array([0, 0, .009], np.float32)) - .005)(f)
         if n == 'chatband': f = sdf.grow(f, .0035)
         if n == 'zip' and k == 'F': f = (lambda q: lambda P: q(P + np.array([0, .004, 0], np.float32)))(f)
@@ -73,11 +76,13 @@ def build(k):
         for _ in range(3):
             g = sdf.grad(f, X, res * .35); s = f(X)[:, None] / np.maximum((g * g).sum(1, keepdims=True), .15); X = X - g * np.clip(s, -.004, .004)
         N = sdf.grad(f, X, res * .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
-        W = r.weights(n, X); C = np.tile(rgb(col if look == 'skin' else look[0]), (len(X), 1)); m = material(n, look); total += len(T); log.append(f'{n} {len(T)}')
+        W = r.weights(n, X); C = np.tile(rgb(col if look == 'skin' else look[0]), (len(X), 1)); m = material(n, look); total += len(T) * (n != 'lap'); log.append(f'{n} {len(T)}')
         head = X[T].mean(1)[:, 2] > r.head_from
-        if n not in ('skin', 'vest', 'collar', 'polo', 'jacket'): head[:] = W[:, [i for i, b in enumerate(r.bones) if b[0] in ('head', 'eyes', 'mouth', 'tash_L', 'tash_R', 'jaw', 'lid', 'hair', 'hair_tip')]].sum() > .5 * len(X)
-        elif n != 'skin': head[:] = False
-        for where, pick in (('Head', head), ('Body', ~head)):
+        if n not in ('skin', 'vest', 'collar', 'polo', 'jacket') and not n.startswith('btn'): head[:] = W[:, [i for i, b in enumerate(r.bones) if b[0] in ('head', 'eyes', 'mouth', 'tash_L', 'tash_R', 'jaw', 'lid', 'hair', 'hair_tip')]].sum() > .5 * len(X)
+        elif n == 'skin': head |= (W[:, trunk].sum(1)[T] > .5).all(1)
+        elif k == 'E' and (n in ('collar', 'polo') or n.startswith('btn')): head = (W[:, trunk].sum(1)[T] > .5).all(1) & ((X[T].mean(1)[:, 2] > r.head_from - .26) | (n[:3] == 'btn'))      # (it would hide his hands from him)
+        else: head[:] = False
+        for where, pick in ((('Lap', head | True),) if n == 'lap' else (('Head', head), ('Body', ~head))):
             if pick.any(): u, i = np.unique(T[pick], return_inverse=True); out[where].setdefault(m, []).append((X[u], N[u], C[u], W[u], i.reshape(-1, 3)))
     for w in out:
         for m, ps in out[w].items():

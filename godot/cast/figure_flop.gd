@@ -11,6 +11,8 @@ const LIMP: Array[int] = [
 const HANGS_ON: Array[int] = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9]     ## index in LIMP
 const SWINGS: Array[float] = [0.0, 42.0, 38.0, 85.0, 75.0, 85.0, 75.0, 75.0, 65.0, 75.0, 65.0]   ## degrees
 const TOUCHES := Layers.WORLD | Layers.TRUCK | Layers.DECK | Layers.THINGS
+const STILL := 0.3                  ## metres a second: slower than this for a while, and he lies where he lies
+const STILL_SECONDS := 0.5
 const LOST := 5.0                   ## metres from the player: it is put back
 
 var _figure: Figure
@@ -21,6 +23,8 @@ var _joints: Array[Joint3D] = []
 var _up := -1.0                     ## 0 to 1 while he gets up
 var _lay_turn: Array[Quaternion] = []
 var _lay_at := Vector3.ZERO
+var _calm := 0.0                    ## seconds that he has hardly moved
+var _rests_by := Vector3.ZERO       ## where the player was then
 var _joins := false                 ## he has just left the truck, or got on it: he flies on as fast as the player does
 
 
@@ -41,6 +45,7 @@ func throw(velocity: Vector3) -> void:
 	var tall := _figure.guy.eye_height + 0.2
 	var over := Vector3.UP.cross(velocity) * _tuning.topple / tall
 	var spin := Vector3(randf_range(-1.0, 1.0), randf_range(-2.5, 2.5), randf_range(-1.0, 1.0)) * minf(velocity.length() * 0.35, 2.0)
+	_calm = 0.0
 	for i in _bodies.size():
 		var part := clampf(_bones.rest[LIMP[i]].y / tall, 0.0, 1.0)
 		var speed := velocity * (1.0 - _tuning.topple * 0.5 + _tuning.topple * part)
@@ -61,7 +66,8 @@ func step(at: Vector3, delta: float) -> bool:
 		for body: RigidBody3D in _bodies:
 			body.global_position += off + Vector3.UP * 0.4
 	off.y = 0.0
-	if off.length() > _tuning.tether:
+	_settle(place, delta)
+	if _calm < STILL_SECONDS and off.length() > _tuning.tether:
 		var pull := off.normalized() * (off.length() - _tuning.tether) * _tuning.tether_pull
 		for i in 3:
 			_bodies[i].linear_velocity += (pull - _bodies[i].linear_velocity * Vector3(2.0, 0.0, 2.0)) * delta
@@ -72,6 +78,23 @@ func step(at: Vector3, delta: float) -> bool:
 			body.linear_velocity += change
 	_follow()
 	return false
+
+
+## Nearly still: physics may forget him, until something touches him or the player moves away.
+func _settle(place: Vector3, delta: float) -> void:
+	if _calm >= STILL_SECONDS:
+		if place.distance_to(_rests_by) > _tuning.tether or awake() > 0:
+			_calm = 0.0
+		return
+	for i in 3:                         # (his trunk: an arm he lies on may twitch for ever)
+		if _bodies[i].linear_velocity.length() > STILL:
+			_calm = 0.0
+			return
+	_calm += delta
+	if _calm >= STILL_SECONDS:
+		_rests_by = place
+		for body: RigidBody3D in _bodies:
+			body.sleeping = true
 
 
 func change_floor(between: Transform3D, old: Transform3D, new: Transform3D) -> void:

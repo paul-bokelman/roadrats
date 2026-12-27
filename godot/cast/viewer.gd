@@ -132,7 +132,7 @@ func _act(i: int, what: String, delta: float) -> void:
 	if what == "fall":
 		var beat := fmod(_time + (0.0 if _do == "fall" else 1.0), 4.0)
 		if beat > 0.6 and beat < 0.7 and not fell:
-			_speed[i] = Vector3(sin(i * 2.0) * 1.5, 0.0, 5.0 if i % 2 == 0 else -4.5).rotated(Vector3.UP, _yaw)
+			_speed[i] = Vector3(sin(i * 2.0) * 1.5, 0.0, 1.8 if i % 2 == 0 else -3.4).rotated(Vector3.UP, _yaw)
 			_up[i] = 3.4
 			figure.on_floor = false
 			figure.fall(_speed[i] + Vector3.UP * _up[i])

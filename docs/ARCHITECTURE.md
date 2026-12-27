@@ -18,9 +18,11 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
 | `kit/` | Models and ready-made pieces |
 | `look/` | The look: light, sky, haze, materials, palette, and the lab to judge them in |
+| `world/` | The road and the desert of a run |
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `truck/` | The truck, whatever rides on it, and a test track |
 | `characters/` | The players |
+| `cast/` | The six guys a player can be, and how their bodies move |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `audio/` | Sound and music. The files are in `assets/audio/` |
@@ -92,6 +94,30 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 - `keeper_angered(stop)` and `is_angry(stop)`: what the keeper does about it is his own system's work. The same goes for what a pill looks like.
 - Numbers: `rules/run_tuning.tres`. `test_run_balance.gd` plays a whole run on them.
 
+## The road and the desert (`world/`)
+One seed makes one road, about 11.4 km, and the land round it, the same on every machine: only the seed is sent. `Desert` is the node, `Road` the route (data only, no scene needed).
+
+| To know or do | Use |
+|---|---|
+| Build a run's desert (behind a loading screen) | `desert.build(seed)`, then `desert.road` |
+| Only the route, for rules and tests | `Road.make(seed)` |
+| The road at a distance from the start (-Z ahead) | `road.at(metres)`, `road.length` |
+| How far along something is, and how far off the road | `road.nearest(position)`, `road.distance(position)` |
+| What kind of road it is | `road.kind_at(metres)`, `road.stretch_at(metres)` (`RoadStretch`: kind, `paved`, `event`, `slot`) |
+| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, +Z towards the road |
+| Where an event happens | `road.slot(&"stampede")`, `&"dust_devil"`, `&"ravine"`: `from`, `to`, `place` (-Z ahead) |
+| The next stop | `road.next_stop(metres)` |
+| Height of the ground or road | `desert.height(x, z)` |
+| Keep the ground solid round something that moves | `desert.follow(node)`: every player and the truck |
+| Put somebody down far from everyone | `desert.prepare_solid(place)` first; `prepare(place)` if the camera goes too |
+| Has it fallen into the ravine or the gorge | `Drop`, an `Area3D` in group `drops` |
+
+- **The order** of stretches differs by seed: flats, canyon, climb (switchbacks, then a ledge over a gorge), hills, ravine, with quiet road past stops and through events. Stops and events never share a stretch.
+- **The ravine's deck** (`RavineDeck`, 3 m wide, group `ravine_decks`) is a stand-in for the bridge event: remove the node and put your own there.
+- **Falls between two switchback legs** (about 14 m) are not a `Drop`: they hurt, they don't have to kill.
+- **Loading:** the ground is squares that get coarser with distance, seen to the horizon; it follows the camera. What is solid follows whatever is `follow`ed, 96 m round each. Everything is made in threads and shown when ready. The camera's `far` must be `Desert.SIGHT`.
+- **Budget** (tests hold the first two): built in 6 s at most (1.1 to 1.6 s on an M5), 330 squares of ground at most; about 230 draw calls and 1 million triangles in the canyon, the densest place.
+
 ## Stops (`stops/`)
 Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.
 
@@ -150,6 +176,32 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. What rides on the 
 - `player.knock_down(seconds, push)` from the host. Landing fast, or being hit by the truck, does it too, longer the faster.
 - Players don't collide with each other.
 - **To plug in:** hands and carrying read `local.intent` and `local.reach`; the HUD shows `local.reach.usable().prompt`; the real model replaces the scene at `Player.LOOK`.
+
+## The cast (`cast/`)
+A `Figure` is the body of any of the six guys (`Content.all(&"guy")`, a `GuyDef` each). Whoever drives it says plain things; how he moves is worked out from them. **No clips, no second model for first person.**
+
+```gdscript
+var figure := Figure.create(Content.find(&"guy", &"gary") as GuyDef)    # become(def) changes who he is
+figure.stand_on(truck.shown_transform(), Transform3D(Basis.IDENTITY, Deck.ORIGIN))    # every picture while he rides; stand_on() for the world
+figure.pose(at, yaw, velocity, delta)                                   # every picture, seen from what he stands on
+```
+
+| To say | Use |
+|---|---|
+| In the air, crouched, where he looks, how loud he talks, the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
+| He sits, on a cushion this high over his feet's place | `sit(height)`, `stand()` |
+| Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()` |
+| Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
+| A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
+| Fingers: 0 open, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
+| Where to put what he holds; where his eyes are, also while he tumbles | `palm(hand)`, `eyes()` |
+| This machine's player looks out of him | `set_own(true, eyes_at)` |
+
+- **He plays his own footsteps**, when a foot lands.
+- `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
+- A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
+- Feet assume a flat floor. Four of them walking cost about 0.2 ms of a frame.
+- Models: `art/characters/cast`, `tools/make_cast.sh`. Look at them: `res://cast/viewer.tscn`.
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
@@ -257,7 +309,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/net_smoke.sh [1-3 clients]`: real copies of the game play together over ENet.
 - `tools/shot.sh /abs/out.png <scene>`: a picture of a scene. One without a camera is framed and lit; `--from=x,y,z --at=x,y,z` places the camera.
 - `tools/film.sh /abs/out.mp4 <scene> [--seconds=4]`: the same as a film, 60 pictures a second of game time, with sound; beside it `/abs/out.png` shows eight moments of it, in order. For a closer look: `ffmpeg -ss 1.5 -i out.mp4 -frames:v 1 frame.png`.
-- `tools/make_kit.sh`, `tools/make_audio.py`, `tools/check_audio.py`: models and sounds.
+- `tools/make_cast.sh`, `tools/make_kit.sh`, `tools/make_audio.py`, `tools/check_audio.py`: models and sounds.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
 - `sets/` is skipped by the convention tests, and tests in it aren't run: they go in `tests/`.
