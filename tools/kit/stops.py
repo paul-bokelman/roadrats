@@ -660,7 +660,7 @@ def _loft(m, rows, color, mat, sides):
 def tarmac(m):
     """The buyer's piece of runway: 0 is the middle of the box where the trailer comes to stand; in front of it (+z) the
     marks for the photo. The truck goes on to -x."""
-    m.box((21.0, 0.04, 9.4), (-3.5, 0, 0.6), (0.50, 0.46, 0.50), "plaster", bevel=0.01, wob=0)
+    m.box((21.0, 0.04, 7.2), (-3.5, 0, 0), (0.50, 0.46, 0.50), "plaster", bevel=0.01, wob=0)
     with m.moved((0, 0.045, 0)):
         for x in (-2.9, 2.9):
             m.box((0.14, 0.006, 3.6), (x, 0, 0), YELLOW, "paint", bevel=0, wob=0)
@@ -668,10 +668,10 @@ def tarmac(m):
             m.box((5.94, 0.006, 0.14), (0, 0, z), YELLOW, "paint", bevel=0, wob=0)
         for k in range(3):
             m.box((1.1, 0.006, 0.14), (-5.6 - k * 2.4, 0, 0), YELLOW, "paint", bevel=0, wob=0)
-        words(m, "GOODS HERE", 0.62, (0, 0, 2.35), YELLOW, (-90, 0, 0), thick=0.006)
+        words(m, "GOODS HERE", 0.62, (0, 0, 3.0), YELLOW, (-90, 0, 0), thick=0.006)
         for k in range(4):
-            words(m, "X", 0.42, (-2.1 + k * 1.4, 0, 3.7), WHITE, (-90, 0, 0), thick=0.006)
-    m.solid((21.0, 0.04, 9.4), (-3.5, 0, 0.6))
+            words(m, "X", 0.42, (-1.65 + k * 1.1, 0, 2.2), WHITE, (-90, 0, 0), thick=0.006)
+    m.solid((21.0, 0.04, 7.2), (-3.5, 0, 0))
 
 
 # --- The start: Scenic View ----------------------------------------------------------------------

@@ -62,6 +62,10 @@ func test_marks_are_there() -> void:
 			check(stop.spot(StopSpot.CAMERA) != null, "no view for the photo")
 		if def.kind == &"gas_station":
 			check(stop.spot(StopSpot.HOSE) != null, "the hose comes from nowhere")
+		if def.kind == &"diner":
+			check(stop.spot(StopSpot.JUKEBOX) != null, "no place for the jukebox's music")
+		if def.kind == &"stall":
+			check(stop.spot(StopSpot.RADIO) != null, "no place for the radio")
 		stop.free()
 
 
@@ -122,6 +126,34 @@ func test_the_rig_drives_through() -> void:
 		stop.free()
 
 
+## Whoever turns round in front of a stop has the ground before it to himself, as high as the rig is.
+func test_the_ground_in_front_is_free() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		add_child(stop)
+		await steps(2)
+		var what: Array[String] = [""]
+		var free := RigWay.room(stop, stop.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, (RigWay.LOW + RigWay.HIGH) * 0.5, 9.25 + FRONT * 0.5)),
+				Vector3(40.0, RigWay.HIGH - RigWay.LOW, 18.5 - FRONT), 0.05, what)
+		check(free >= 0.0, "%s: %s stands where the rig turns round" % [def.id, what[0]])
+		stop.free()
+
+
+func test_the_way_is_laid_for_the_real_rig() -> void:
+	var truck := (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
+	var trailer := (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
+	var axle := truck.wheel_middles[-1].z
+	var eye := (trailer.get_node("Eye") as Node3D).position.z
+	var deck := trailer.get_node("Deck") as CollisionShape3D
+	near(RigWay.nose_of(truck) - axle, RigWay.NOSE, "the truck's front", 0.06)
+	near(axle - (truck.get_node("Hitch") as Node3D).position.z, RigWay.HITCH, "the hitch", 0.06)
+	near(eye - (trailer.wheel_middles[0].z + trailer.wheel_middles[-1].z) * 0.5, RigWay.DRAWBAR, "the trailer's axles", 0.06)
+	near(eye - deck.position.z + (deck.shape as BoxShape3D).size.z * 0.5, RigWay.TRAILER_TO, "the trailer's back", 0.1)
+	truck.free()
+	trailer.free()
+
+
+const FRONT := 3.6                   ## metres from the stop's middle towards the road: from here on nothing solid
 const CELL := 0.25
 
 

@@ -64,10 +64,12 @@ func _along(points: PackedVector3Array, i: int, share: float) -> Vector3:
 
 ## The rig is only its looks here: nothing drives or falls.
 func _stand_in(stop: Stop) -> void:
-	var truck := stop.parked(RigDriver.NOSE)
-	_rig("res://truck/truck.tscn", truck)
-	var hitch := truck * Vector3(0.0, 0.0, -3.5)
-	_rig("res://truck/trailer.tscn", Transform3D(truck.basis, hitch - truck.basis.z * 3.15))
+	var whole := (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
+	var behind := (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
+	var truck := stop.parked(RigWay.nose_of(whole))
+	var hitch := (whole.get_node("Hitch") as Node3D).position - (behind.get_node("Eye") as Node3D).position
+	_look_of(whole, truck)
+	_look_of(behind, truck.translated_local(hitch))
 	var keeper := stop.spot(StopSpot.KEEPER)
 	var spots := stop.spots(StopSpot.CREW) + stop.spots(StopSpot.PHOTO)
 	for i in 4:
@@ -80,8 +82,7 @@ func _stand_in(stop: Stop) -> void:
 		_tint($Crew/Keeper as Node3D, Color(0.86, 0.62, 0.48))
 
 
-func _rig(scene: String, at: Transform3D) -> void:
-	var whole := (load(scene) as PackedScene).instantiate()
+func _look_of(whole: Node3D, at: Transform3D) -> void:
 	var look := whole.get_node("Look") as Node3D
 	whole.remove_child(look)
 	whole.free()

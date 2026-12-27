@@ -2,6 +2,7 @@ extends Node3D
 ## Truck and trailer drive through stops on the real road by themselves.
 ##   tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3,7,11
 ##       every stop on every seed, a line each, then it quits (code 1 when one went wrong)
+##       and one more: turning round in front of it at three places (--turns)
 ##   tools/film.sh /abs/out.mp4 res://stops/rig_trial.tscn --stop=gas_station --view=above|seat [--seeds=3] [--evening=1] --seconds=40
 
 const BETWEEN: Array[StringName] = [&"gas_station", &"scrapyard", &"diner", &"stall"]
@@ -34,16 +35,28 @@ func _ready() -> void:
 	for i: int in seeds.size():
 		_lay(seeds[i].to_int())
 		for id: StringName in [&"pit_stop", &"gas_station", &"scrapyard", &"diner", &"stall", &"buyer"]:
+			for turn: float in [-8.0, 4.0, 14.0] if _args.has("turns") else []:
+				_go(id, i, turn)
+				await _drive()
+				var clear: bool = _driver.leg == RigDriver.Leg.DONE and _driver.room.min() > 0.0
+				wrong += 0 if clear else 1
+				print("seed %s %-12s turns round at %3.0f: %s; room %.2f m (%s), %.2f m (%s); strayed %.2f m" % [seeds[i], id, turn, "ok" if clear else "WRONG",
+						_driver.room[0], _driver.beside[0], _driver.room[1], _driver.beside[1], _driver.strayed])
 			_go(id, i)
 			var began := Engine.get_physics_frames()
-			while _driver.leg != RigDriver.Leg.DONE and not _driver.tipped and Engine.get_physics_frames() - began < 120 * 90:
-				await get_tree().physics_frame
+			await _drive()
 			var good: bool = _driver.leg == RigDriver.Leg.DONE and not _driver.reversed and _driver.room.min() > 0.0
 			wrong += 0 if good else 1
-			print("seed %s %-12s %s of the road, %-5s room: truck %.2f m (%s), trailer %.2f m (%s); nose %+.2f m past, %+.2f m beside its mark, trailer %.2f m off; tilt %.1f at (%.0f, %.0f); strayed %.2f m; %.0f s" % [
+			print("seed %s %-12s %s of the road, %-5s room: truck %.2f m (%s), trailer %.2f m (%s); nose %+.2f m past, %+.2f m beside its mark, trailer %.2f m off; hose %+.2f m from the gas cap; tilt %.1f at (%.0f, %.0f); strayed %.2f m; %.0f s" % [
 					seeds[i], id, _side(), "ok" if good else "WRONG", _driver.room[0], _driver.beside[0], _driver.room[1], _driver.beside[1], _driver.past_mark, _driver.off_mark,
-					_driver.trailer_off, _driver.tilt, _driver.tilt_at.x, _driver.tilt_at.z, _driver.strayed, (Engine.get_physics_frames() - began) / 120.0])
+					_driver.trailer_off, _driver.gas_off, _driver.tilt, _driver.tilt_at.x, _driver.tilt_at.z, _driver.strayed, (Engine.get_physics_frames() - began) / 120.0])
 	get_tree().quit(1 if wrong > 0 else 0)
+
+
+func _drive() -> void:
+	var began := Engine.get_physics_frames()
+	while _driver.leg != RigDriver.Leg.DONE and not _driver.tipped and Engine.get_physics_frames() - began < 120 * 90:
+		await get_tree().physics_frame
 
 
 func _side() -> String:
@@ -60,7 +73,7 @@ func _lay(seed_to_use: int) -> void:
 
 
 ## (another of the four places between start and buyer for each seed)
-func _go(id: StringName, nth: int) -> void:
+func _go(id: StringName, nth: int, turn_at := INF) -> void:
 	if _stop != null:
 		_stop.free()
 		_driver.free()
@@ -73,7 +86,7 @@ func _go(id: StringName, nth: int) -> void:
 		_desert.prepare_solid(_stop.transform * Vector3(x, 0.0, 15.0))
 	_driver = RigDriver.new()
 	add_child(_driver)
-	_driver.setup(_truck, _trailer, _stop)
+	_driver.setup(_truck, _trailer, _stop, turn_at)
 	_desert.follow(_truck)
 	_desert.follow(_trailer)
 	if not _args.has("check"):
@@ -86,7 +99,7 @@ func _process(_delta: float) -> void:
 	if _args.get("view", "above") == "seat":
 		var frame := _truck.shown_transform()
 		_camera.fov = 75.0
-		_camera.global_transform = frame * Transform3D(Basis(Vector3.UP, PI + _driver_looks()), Vector3(0.42, 1.98, 1.25))
+		_camera.global_transform = frame * Transform3D(Basis(Vector3.UP, PI + _driver_looks()), Vector3(0.42, 1.95, 1.5))
 	else:
 		_camera.fov = 50.0
 		_camera.look_at_from_position(_stop.global_transform * Vector3(0, 46, 34), _stop.global_transform * Vector3(0, 0, 6))

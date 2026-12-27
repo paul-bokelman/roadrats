@@ -18,7 +18,7 @@ script = ExtResource("stop")
 [node name="Spots" type="Node3D" parent="."]
 
 [node name="SignStart" parent="." instance=ExtResource("sign_start")]
-position = Vector3(4, 0, 11.3)
+position = Vector3(13, 0, -3.4)
 rotation_degrees = Vector3(0, 80, 0)
 
 [node name="PicnicShelter" parent="." instance=ExtResource("picnic_shelter")]

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://kit/models/stops/tarmac.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(21, 0.04, 9.4)
+size = Vector3(21, 0.04, 7.2)
 
 [node name="Tarmac" type="StaticBody3D"]
 
@@ -11,5 +11,5 @@ size = Vector3(21, 0.04, 9.4)
 cast_shadow = 0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(-3.5, 0.02, 0.6)
+position = Vector3(-3.5, 0.02, 0)
 shape = SubResource("solid1")

@@ -6,20 +6,22 @@ extends RefCounted
 
 const ROAD := 22.5                   ## the middle of the road, in front of the stop's middle
 const BEND := 14.0                   ## radius of its bends
+const TIGHT := 7.6                   ## metres: the rear axle's circle with the wheel held over
 const TURN := 0.96                   ## radians it turns away from the road (55 degrees)
 const STEP := 0.25                   ## metres between two of its points
 const STRAIGHT_BEFORE := 12.0        ## the rear axle runs straight from here to the mark, so that the trailer comes in line
 const STRAIGHT_AFTER := 2.0          ## and starts to turn away here: both measured back from the nose's mark
 const ON_ROAD := 20.0                ## metres of road before and after
 
-# The rig at its largest: metres from the truck's rear axle to the front, or from the hitch to the back.
-const NOSE := 5.75
-const TAIL := 2.2
+# The rig at its largest: metres from the truck's rear axle to the front, or from the hitch to the back. A test compares
+# them with the truck and the trailer.
+const NOSE := 5.8
+const TAIL := 2.25
 const HITCH := 1.8
-const DRAWBAR := 4.2                 ## hitch to the trailer's axle: the longer, the more it cuts a bend
-const TRAILER_FROM := 1.1
-const TRAILER_TO := 5.4
-const WIDE := 2.6
+const DRAWBAR := 3.55                ## hitch to the middle of the trailer's axles
+const TRAILER_FROM := 1.3
+const TRAILER_TO := 5.1
+const WIDE := 2.74                   ## at the mirrors
 const LOW := 0.1
 const HIGH := 3.4
 
@@ -34,6 +36,16 @@ static func through(stop: Stop) -> PackedVector2Array:
 		out.append(Vector2(mark.x + STRAIGHT_BEFORE + leaves[i].x, mark.z + leaves[i].y))
 	for point: Vector2 in leaves:
 		out.append(Vector2(mark.x + STRAIGHT_AFTER - point.x, mark.z + point.y))
+	return _even(out)
+
+
+## Round to the right in front of the stop, from the middle of the road at x, and back to where it came from.
+static func turn_round(x: float) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(x + 25.0, ROAD), Vector2(x, ROAD)])
+	for i in range(1, 25):
+		out.append(Vector2(x - TIGHT * sin(PI * i / 24.0), ROAD - TIGHT + TIGHT * cos(PI * i / 24.0)))
+	for point: Vector2 in _bend(TIGHT * 2.0):
+		out.append(Vector2(x + 2.0 + point.x, ROAD - TIGHT * 2.0 + point.y))
 	return _even(out)
 
 
@@ -79,6 +91,15 @@ static func rig_along(way: PackedVector2Array) -> Array[Transform3D]:
 static func _box(at: Vector2, ahead: Vector2, middle: float) -> Transform3D:
 	var place := at + ahead * middle
 	return Transform3D(Basis.looking_at(Vector3(ahead.x, 0.0, ahead.y)), Vector3(place.x, (LOW + HIGH) * 0.5, place.y))
+
+
+## From the truck's origin to its front, by what is solid of it: for Stop.parked.
+static func nose_of(truck: Node3D) -> float:
+	var most := 0.0
+	for part: Node in truck.get_children():
+		if part is CollisionShape3D and (part as CollisionShape3D).shape is BoxShape3D:
+			most = maxf(most, (part as CollisionShape3D).position.z + ((part as CollisionShape3D).shape as BoxShape3D).size.z * 0.5)
+	return most
 
 
 static func size_of(trailer: bool) -> Vector3:

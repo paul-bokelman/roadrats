@@ -9,5 +9,7 @@ const CREW := &"crew"             ## the start: where the four begin
 const CAMERA := &"camera"         ## the start: the menu's view. The buyer: the group photo's
 const PHOTO := &"photo"           ## the buyer: where each of the four stands for the photo
 const HOSE := &"hose"             ## the gas station: where the hose comes out of the pump
+const JUKEBOX := &"jukebox"       ## the diner: its foot; it plays to -Z
+const RADIO := &"radio"           ## the stall: a free place on the table for a pocket radio, on the table's top
 
 @export var role: StringName

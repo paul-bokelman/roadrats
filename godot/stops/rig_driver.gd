@@ -4,10 +4,9 @@ extends Node
 ## trials and films. It writes down how it went.
 
 const CRUISE := 9.0                  ## on the road
-const CAREFUL := 5.0                 ## off it: metres a second
+const CAREFUL := 4.5                 ## off it: metres a second
 const BRAKES := 2.2
 const AHEAD := 3.6                   ## metres: what it steers for
-const NOSE := 3.3                    ## the truck's origin to its front
 
 enum Leg { IN, PARKED, OUT, DONE }
 
@@ -19,11 +18,13 @@ var tilt := 0.0                      ## degrees, the most of either
 var tilt_at := Vector3.ZERO          ## and where, in the stop's own metres
 var past_mark := 0.0                 ## where the nose stopped, metres beyond the mark
 var off_mark := 0.0                  ## and beside it
+var gas_off := 0.0                  ## metres along the truck from its gas cap to the pump's hose then, where there is one
 var trailer_off := 0.0               ## how far the trailer's middle is from its mark then
 var strayed := 0.0                   ## metres from the way, at most
 var tipped := false
 var reversed := false
 
+var _nose := 0.0
 var _truck: Truck
 var _trailer: Trailer
 var _stop: Stop
@@ -34,15 +35,18 @@ var _controls := TruckControls.new()
 var _steps := 0
 
 
-## Puts the rig on the road before the stop, straight.
-func setup(truck: Truck, trailer: Trailer, stop: Stop) -> void:
+## Puts the rig on the road before the stop, straight. turn_at: it only turns round in front of it, from this x.
+func setup(truck: Truck, trailer: Trailer, stop: Stop, turn_at := INF) -> void:
+	_nose = RigWay.nose_of(truck)
 	_truck = truck
 	_trailer = trailer
 	_stop = stop
-	_way = RigWay.through(stop)
+	_way = RigWay.through(stop) if turn_at == INF else RigWay.turn_round(turn_at)
 	_at = int(2.0 / RigWay.STEP)
 	var nose := stop.global_transform.affine_inverse() * stop.spot(StopSpot.PARKING).global_position
-	_mark = _nearest(Vector2(nose.x + NOSE - _axle(), nose.z), 0, _way.size())
+	_mark = _nearest(Vector2(nose.x + _nose - _axle(), nose.z), 0, _way.size())
+	if turn_at != INF:
+		leg = Leg.OUT
 	truck.script_controls = _controls
 	truck.handbrake_on = false
 	var ahead := (_way[_at + 1] - _way[_at]).normalized()
@@ -117,9 +121,14 @@ func _nearest(to: Vector2, from: int, count: int) -> int:
 
 func _parked(here: Transform3D) -> void:
 	var out := _stop.global_transform.affine_inverse()
-	var nose := (out * _stop.spot(StopSpot.PARKING).global_transform).affine_inverse() * (here * Vector3(0.0, 0.0, NOSE))
+	var nose := (out * _stop.spot(StopSpot.PARKING).global_transform).affine_inverse() * (here * Vector3(0.0, 0.0, _nose))
 	past_mark = -nose.z
 	off_mark = nose.x
+	var hose := _stop.spot(StopSpot.HOSE)
+	var cap := _truck.find_child("fuel_filler", true, false) as Node3D
+	if hose != null and cap != null:
+		var there := _truck.global_transform.affine_inverse()
+		gas_off = (there * hose.global_position).z - (there * cap.global_position).z
 	var trailer := _stop.spot(StopSpot.TRAILER).global_position - _trailer.global_position
 	trailer_off = Vector2(trailer.x, trailer.z).length()
 

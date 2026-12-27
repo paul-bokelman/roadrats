@@ -28,11 +28,11 @@ script = ExtResource("stop")
 [node name="Goods" type="Node3D" parent="."]
 
 [node name="SignScrap" parent="." instance=ExtResource("sign_scrap")]
-position = Vector3(3, 0, 11.3)
+position = Vector3(13, 0, -7.4)
 rotation_degrees = Vector3(0, 80, 0)
 
 [node name="WreckCar" parent="." instance=ExtResource("wreck_car")]
-position = Vector3(3, 8.62, 11.3)
+position = Vector3(13, 8.62, -7.4)
 rotation_degrees = Vector3(0, 80, 7)
 
 [node name="TinShed" parent="." instance=ExtResource("tin_shed")]
