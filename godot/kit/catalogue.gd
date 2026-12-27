@@ -1,6 +1,8 @@
 extends Node3D
 ## Lays out every piece of the kit in rows, for one picture: tools/shot.sh /abs/out.png res://kit/catalogue.tscn
 
+const NEAREST := 4.0                 ## metres: few pieces, and the camera still keeps its distance
+
 @export var row_width := 34.0       ## metres
 @export var gap := 0.8
 @export var steepness := 32.0       ## degrees the camera looks down
@@ -24,7 +26,7 @@ func _ready() -> void:
 	var camera := $Camera as Camera3D
 	var back := Vector3.BACK.rotated(Vector3.RIGHT, -deg_to_rad(steepness))
 	var middle := all.get_center() * Vector3(1.0, 0.5, 1.0)
-	camera.look_at_from_position(middle + back * all.size.x * closeness, middle)
+	camera.look_at_from_position(middle + back * maxf(all.size.x, NEAREST) * closeness, middle)
 
 
 func _tallest_first() -> Array[Node3D]:

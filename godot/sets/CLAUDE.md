@@ -1,18 +1,10 @@
 # sets: rules for Claude
-A set is a place built by hand in code: geometry, paint, light and what moves. No game rules.
-- **`kit/`** is what sets are drawn with: `SetKit` (shapes and marks), its shaders, its lettering. The code conventions don't apply to `sets/` (`tests/source_files.gd` skips it), its style does:
-  - chunky, soft-edged, a bit wonky; flat tones, worn edges, muck from below; nothing painted black (darks are plum; only shade is black), nothing shiny; fog only past the fence; ambient shadow only on High.
-  - Vertex colour alpha carries material and wear, UV and UV2 carry metres: build with `SetKit`, never by hand.
-  - `SetKit`'s dice are thrown in order: a shape added in the middle of a part shifts the wobble of everything after it. Add at the end of a part, or make a new part.
-  - Far things: `block()` is a cheap box; `solid_to` sends a part's shapes to a bucket of its own, and `use()` says what that bucket is drawn with. The depot's city is drawn so (`city.gdshader` paints its street lamps itself, so it costs no engine lamp; it takes 16, and `DepotCity.LAMPS` is full: to add one, take one out).
-  - A set plays no sound: it says what happens (a signal, such as `DepotStreet.car_passing`) and the game plays it (`Lobby`).
-- **`depot/`**, the hideout: `depot.gd` (measures, colours, air, lamps, the gate, the fire), `depot_building.gd` (the shell, outside and in), `depot_inside.gd` (what is built into it), `depot_yard.gd` (tarmac, fence, oil drum), `depot_scrap.gd` (the wreck, the heap, the shed, the mended front), `depot_grime.gd` (damp, litter), `depot_city*.gd` (what stands still past the fence), `depot_street.gd` (what moves there), `depot_things.gd` (what lies about). The van, the boards and the things themselves are the game's (`hideout/`).
-- Its look (the owner's choice, December 2026): a dark alley. Deep blacks, strong colours, never flat: the moon is the main light, blue and hard, on the depot's front, in at the door and through the dead panes; between it lie real shadows, with small warm islands round the lamps and the fire. The van and the way to it stay easy to see. Squatters live here: oil, damp and rubbish, no graffiti. What sets it: `Depot._air` (exposure, ambient, contrast, saturation), the moon and the lamps in `_light`, `Depot.ROOFS` (roofs nobody sees, whose shadows darken the yard by the street), and `DepotCity.DIM` and `WINDOWS` for the street. Neon is an accent: the cheese in the corner (`DepotInside._neon`), the noodle place and ROOMS (`DepotCity._neon`), each with a small light of its own colour. Every thing in the room has a reason: the freight depot, the crew, or the van. No upstairs, no roof to get onto.
-- Nobody can get out, on foot or by throwing. There is a way round the van for the broadest of the crew. `levels/hideout/test_hideout.gd` checks both.
-- A lamp under a shade hangs just below the rim of it, and the shade is shut on top, or light leaks through and draws a ring on the roof.
-- Paper and litter go through `DepotGrime.thin()`: no shadow, few meshes.
-- Solid things are one mesh per 3 m square (`Depot.CELL`), so lamps and eyes leave out what they can't see. Marks stay one mesh per part: they are drawn over each other in order.
-- The Basic renderer lights a mesh with eight lamps at most: spots and round lamps are counted apart. The depot has seven round ones (one is the fire) and two spots, the van one (and five spots while it is about to go), the arrow sign one: no mesh is reached by more than eight of a kind (`tools/perf.sh hideout` counts). Keep their reach short.
-- A level's plan places a set with `place_set()` and puts markers and boards into it. A set brings its own light and sky, so its look has no `surroundings`.
-- `gfx.gd` turns a set's glow, ambient shadow and lamp shadows on and off with the graphics level. Rooms go on its `INDOORS` layer: without shadows the sun would shine through their walls.
-- After a change: `tools/check.sh --import`, `tools/level_build.sh hideout`, `tools/set_shots.sh /abs/dir depot` before and after, side by side.
+A set is a place or a thing drawn by hand in code: geometry, paint, light and what moves. No game rules. There are none yet, only what they are drawn with.
+- **`kit/`**: `SetKit` (shapes and marks), its shaders, its lettering. The code conventions don't apply to `sets/` (`tests/source_files.gd` skips it); its style does: chunky, soft-edged, a bit wonky; flat tones, worn edges; nothing painted black (darks are plum), nothing shiny.
+- Vertex colour alpha carries material and wear, UV and UV2 carry metres: build with `SetKit`, never by hand.
+- `SetKit`'s dice are thrown in order: a shape added in the middle of a part shifts the wobble of everything after it. Add at the end of a part, or make a new part.
+- `solid_to` sends a part's shapes to a bucket of its own, and `use()` says what that bucket is drawn with. `block()` is a cheap box for far things.
+- The Basic renderer lights a mesh with eight lamps of a kind at most: keep their reach short, and set `cell` so a big set is several meshes.
+- `gfx.gd` turns a set's glow, ambient shadow and lamp shadows on and off with the graphics level.
+- A set plays no sound: it says what happens (a signal) and the game plays it.
+- Check: `tools/test.sh --only=set_kit`, and look at it: `tools/shot.sh`, `tools/film.sh`.
