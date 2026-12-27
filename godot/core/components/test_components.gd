@@ -12,7 +12,7 @@ func test_a_block_is_found_from_anywhere_inside_its_thing() -> void:
 	thing.add_child(block)
 	eq(Component.of(deep, Interactable), block, "from a grandchild")
 	eq(Component.of(thing, Interactable), block, "from the thing itself")
-	eq(Component.of(deep, Carryable), null, "a block it doesn't have")
+	eq(Component.of(deep, Punchable), null, "a block it doesn't have")
 	thing.queue_free()
 
 
@@ -45,13 +45,3 @@ func test_using_only_works_when_enabled() -> void:
 	block.use(self)
 	eq(count[0], 1, "times used")
 	block.queue_free()
-
-
-func test_a_two_person_thing_needs_two_holders() -> void:
-	var block := Carryable.new()
-	block.hands_needed = 2
-	block.holders = [self]
-	check(not block.is_lifted(), "one holder doesn't lift it")
-	block.holders = [self, self]
-	check(block.is_lifted(), "two holders lift it")
-	block.free()

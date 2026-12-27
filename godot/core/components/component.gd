@@ -1,5 +1,5 @@
 class_name Component
-## Building blocks are small nodes added as children of the thing they describe (Interactable, Carryable...).
+## Building blocks are small nodes added as children of the thing they describe (Interactable, Punchable...).
 ## Component.of(what_the_ray_hit, Interactable) finds the block on that thing, wherever in it the ray landed.
 
 const MAX_STEPS := 6  ## how far up from the hit node the thing's root may be

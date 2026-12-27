@@ -33,7 +33,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `menu/` | The start menu on the parked truck, what everybody wears, the end of a run and its group photo |
 | `radio/` | All music in a run: the truck's radio, the music of the stops, the rare pieces |
-| `audio/` | Sound and music, and their files (`sounds/`, `music/`); four of the first sounds are still in `assets/audio/sfx/` |
+| `audio/` | Sound and music, and their files (`sounds/`, `music/`) |
 | `tests/` | The test runner, pictures, films and the performance run (tests themselves sit next to the code they test) |
 
 Outside the game: `tools/` (scripts), `art/` (sources of models), `docs/`.
@@ -65,7 +65,6 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 | Block | Means |
 |---|---|
 | `Interactable` | A player can use it (door, switch, wheel) |
-| `Carryable` | Nothing uses it any more: what can be carried is a `Thing` (`things/`) |
 | `Punchable` | A player with empty hands can hit it |
 | `Ladder` | It can be climbed: where its foot is, how high, how wide |
 | `Synced` | Its parent's state is sent to the other machines (`net/`) |
@@ -568,7 +567,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/shot.sh /abs/out.png <scene>`: a picture of a scene. One without a camera is framed and lit; `--from=x,y,z --at=x,y,z` places the camera.
 - `tools/film.sh /abs/out.mp4 <scene> [--seconds=4]`: the same as a film, 60 pictures a second of game time, with sound; beside it `/abs/out.png` shows eight moments of it, in order. For a closer look: `ffmpeg -ss 1.5 -i out.mp4 -frames:v 1 frame.png`.
 - `tools/perf.sh [seed] [--basic]`: the game at its heaviest against the budget (Performance).
-- Models: `tools/make_kit.sh`, and from `art/` `tools/make_cast.sh`, `make_truck.sh`, `make_props.sh`, `make_events.sh`, `art/tiger/bring.sh`. Sounds: `audio/tools/build.py`, `audio/music/tracks.py` (`tools/make_audio.py` made only the four in `assets/audio/sfx/`).
+- Models: `tools/make_kit.sh`, and from `art/` `tools/make_cast.sh`, `make_truck.sh`, `make_props.sh`, `make_events.sh`, `art/tiger/bring.sh`. Sounds: `audio/tools/build.py`, `audio/music/tracks.py`.
 - `tools/heartbeat.sh`: what every Godot run on this Mac is doing, for whoever watches over several agents.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
