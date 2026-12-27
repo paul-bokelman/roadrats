@@ -23,6 +23,7 @@ var _pictures := PackedFloat32Array() ## ms
 var _began := 0
 var _load_sum := 0.0
 var _load_time := 0.0
+var _clock := Time.get_ticks_usec()
 var _heat_most := 0.0
 var _gas_used: Array[float] = []
 var _gas_before := 100.0
@@ -70,7 +71,9 @@ func _physics_process(delta: float) -> void:
 	if _run == null or _began == 0 or _run.is_over():
 		return
 	var metres := _place.way.metres(_place.truck.global_position)
-	_steps.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+	var clock := Time.get_ticks_usec()
+	_steps.append((clock - _clock) * 0.001)
+	_clock = clock
 	_load_sum += _place.engine.load_now * delta
 	_load_time += delta
 	_heat_most = maxf(_heat_most, _run.truck.heat)
@@ -164,7 +167,7 @@ func _finish(how: String) -> void:
 			_place.the_seed, how, _run.truck.metres, _run.route.buyer().metres, RunEnding.clock(_run.road_seconds()), _counts,
 			_load_sum / maxf(_load_time, 0.01), _heat_most, _gas_used.map(func(litres: float) -> int: return roundi(litres)), _driver.strayed])
 	print("[run] stops at %s" % [_run.route.stops.map(func(stop: RunRoute.Place) -> int: return roundi(stop.metres))])
-	print("[run] physics ms: %s; pictures ms: %s; it took %d s" % [_spread(_steps), _spread(_pictures), (Time.get_ticks_msec() - _began) / 1000])
+	print("[run] ms from one step to the next: %s; pictures ms: %s; it took %d s" % [_spread(_steps), _spread(_pictures), (Time.get_ticks_msec() - _began) / 1000])
 	get_tree().quit()
 
 

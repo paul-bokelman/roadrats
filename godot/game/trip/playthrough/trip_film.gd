@@ -21,6 +21,8 @@ func _ready() -> void:
 	App.begin()
 	App.game.next_seed = _args.get("seed", "1").to_int()
 	App.play_solo()
+	if App.game.here == null:
+		await Net.place_started
 	place = App.game.here as TripPlace
 	me = place.players.me()
 	me.local.input.script_intent = wants
@@ -41,7 +43,7 @@ func _start() -> void:
 	await _seconds(2.0)
 	var seat := place.truck.seats._seats[0] as Seat
 	var beside := place.truck.global_transform * (seat.way_out + Vector3(0.0, 0.2, 0.3))
-	await _walk(beside, seat.door)
+	await _walk(beside)
 	seat.door.use(me)
 	await _seconds(1.0)
 	_drive(place.stops[0], true)
@@ -79,7 +81,10 @@ func _shop() -> void:
 	for item: StringName in [&"gas", &"meat"]:
 		var goods := _goods(item)
 		var spot := place.shops.goods_of(goods)
-		await _walk(_before(spot, item), goods)
+		var to := _before(spot, item)
+		var from := to + place.stops[STOP].global_basis * (Vector3(3.0, 0.0, 0.0) if item == &"gas" else Vector3(1.5, 0.0, -0.8))
+		me.put_at(Transform3D(Basis.IDENTITY, from))     # (cut)
+		await _walk(to)
 		_look(spot.global_position + Vector3.UP * 0.1)
 		await _seconds(1.0)
 		wants.reach_held = item == &"meat"
@@ -148,7 +153,7 @@ func _goods(item: StringName) -> Interactable:
 
 
 ## On his feet if it is near; round a corner he is put there.
-func _walk(to: Vector3, _what: Interactable) -> void:
+func _walk(to: Vector3) -> void:
 	for i in 480:
 		var way := to - me.global_position
 		way.y = 0.0
