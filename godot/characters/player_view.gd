@@ -1,0 +1,63 @@
+class_name PlayerView
+extends Camera3D
+## What the local player sees. It is placed for every picture, from the same truck that is drawn in it: on the deck, the deck
+## stands still in his eyes and the world goes past.
+
+const LEAN_SECONDS := 0.12          ## his head takes the truck's tilt this fast
+const DOWN_EYES := 0.35             ## metres over the ground, on his back
+const DOWN_ROLL := 0.9              ## radians
+
+var _player: Player
+var _tuning: PlayerTuning
+var _lean := Quaternion.IDENTITY    ## the tilt of what he stands on, seen from its heading
+var _height := 0.0
+var _low := 0.0                     ## 1: on his back
+var _steps := 0.0
+var _rise := 0.0                    ## a step he just took, that his eyes haven't yet
+var _dip := 0.0
+var _dip_speed := 0.0
+
+
+func setup(player: Player) -> void:
+	_player = player
+	_tuning = player.tuning
+	_height = player.eye_height()
+	top_level = true
+	near = 0.05
+	far = 4000.0
+	cull_mask = 0xFFFFF & ~PlayerLook.OWN_LAYER
+
+
+## His knees give after landing this fast.
+func dip(speed: float) -> void:
+	_dip_speed -= clampf(speed * 0.2, 0.0, 1.4)
+
+
+func stepped(rise: float) -> void:
+	_rise -= rise
+
+
+func _process(delta: float) -> void:
+	var at := _player.shown_transform()
+	var heading := 0.0
+	var lean := Quaternion.IDENTITY
+	if _player.truck != null:
+		var frame := _player.truck.shown_transform().basis
+		heading = frame.get_euler().y
+		lean = (Basis(Vector3.UP, -heading) * frame).get_rotation_quaternion()
+	_lean = _lean.slerp(lean, 1.0 - exp(-delta / LEAN_SECONDS))
+	var up := Basis(Vector3.UP, heading) * (Basis(lean) if _player.truck != null else Basis.IDENTITY) * Vector3.UP
+	_height = lerpf(_height, _player.eye_height(), 1.0 - exp(-14.0 * delta))
+	_low = move_toward(_low, 1.0 if _player.down else 0.0, delta / (0.18 if _player.down else _tuning.up_seconds))
+	_rise *= exp(-14.0 * delta)
+	_dip_speed = (_dip_speed - _dip * 140.0 * delta) * exp(-12.0 * delta)
+	_dip += _dip_speed * delta
+	var speed := Vector2(_player.velocity.x, _player.velocity.z).length() if _player.on_floor and _player.seat == null and not _player.down else 0.0
+	_steps += speed * delta * 1.9
+	var bob := absf(sin(_steps)) * _tuning.bob * clampf(speed / _tuning.walk_speed, 0.0, 1.4)
+	var lies := smoothstep(0.0, 1.0, _low)
+	global_position = at.origin + up * (lerpf(_height, DOWN_EYES, lies) + _rise + _dip - bob)
+	var level := Quaternion.IDENTITY.slerp(_lean, 1.0 - _tuning.level)
+	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch, _player.yaw, DOWN_ROLL * lies))
+	var fast := clampf((speed - _tuning.walk_speed) / (_tuning.run_speed - _tuning.walk_speed), 0.0, 1.0)
+	fov = lerpf(fov, Settings.field_of_view + _tuning.fov_run * fast, 1.0 - exp(-8.0 * delta))

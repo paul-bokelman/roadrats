@@ -5,7 +5,7 @@ extends TestSuite
 const MAX_LINES := 450                                                        ## "about 400"
 static var _TAKE := RegEx.create_from_string("_\\d+$")  ## name_1.ogg, name_2.ogg are takes of name
 ## Sounds allowed to wait for their use: the player's. Take them off as he plays them, and keep it empty then.
-const UNPLAYED_SOUNDS: Array[String] = ["footstep", "jump", "land", "land_hard", "impact_soft", "impact_hard"]
+const UNPLAYED_SOUNDS: Array[String] = []
 const AUTOLOADS := ["App", "Audio", "Net", "Settings"]
 
 

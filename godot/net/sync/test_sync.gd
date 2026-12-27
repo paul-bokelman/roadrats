@@ -85,3 +85,32 @@ func test_things_move_evenly_however_steps_and_frames_fall() -> void:
 	hub._tick(1.0 / 120.0, now + 3.0)
 	near(hub._clock, now + 3.0, "also after a hitch")
 	hub.free()
+
+
+func test_lost_packets_do_not_make_it_wait() -> void:
+	var buffer := StateBuffer.new()
+	buffer.push(1.0, [0.0])
+	buffer.push(1.12, [3.0])
+	near(buffer.at(1.06)[0], 1.5, "two packets lost: still halfway at half time")
+
+
+func test_a_late_packet_is_bridged() -> void:
+	var buffer := StateBuffer.new()
+	buffer.after = func(last: Array, seconds: float) -> Array: return [last[0] + 25.0 * seconds]
+	buffer.push(1.0, [10.0])
+	near(buffer.at(1.1)[0], 12.5, "it goes on")
+	check(not buffer.is_settled(1.1) and buffer.is_settled(1.3), "for a moment")
+	near(buffer.at(9.0)[0], 10.0 + 25.0 * StateBuffer.COAST, "and no further")
+
+
+func test_the_shown_clock_never_jumps() -> void:
+	var clock := RemoteClock.new()
+	clock.hear(100.0, 5.10)
+	clock.follow(1.0 / 120.0)
+	var before := clock.theirs_evenly(5.10)
+	clock.hear(100.1, 5.17)                           # 30 ms quicker than any before
+	clock.follow(1.0 / 120.0)
+	near(clock.theirs_evenly(5.10), before, "hardly moved", 0.001)
+	for i in 120:
+		clock.follow(1.0 / 120.0)
+	near(clock.theirs_evenly(5.17), clock.theirs(5.17), "but gets there")

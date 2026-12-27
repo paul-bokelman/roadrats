@@ -1,0 +1,19 @@
+class_name PlayerIntent
+extends RefCounted
+## What the person at the controls wants this step. Buttons are true only on the step they are pressed, unless "held".
+
+var move := Vector2.ZERO            ## right, back
+var look := Vector2.ZERO            ## radians: to the right, down (scripts; a person's comes with every picture: PlayerInput.take_look)
+var run := false                    ## held
+var crouch := false                 ## held
+var jump := false
+var jump_held := false              ## in the cab: the handbrake
+var use := false
+var reach_held := false             ## a hand out; in the passenger's seat: on the steering wheel
+
+
+## The buttons have been dealt with; what is held stays.
+func spend() -> void:
+	look = Vector2.ZERO
+	jump = false
+	use = false

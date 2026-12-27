@@ -1,20 +1,26 @@
 #!/bin/bash
 # Real copies of the game on this computer play together over ENet: tools/net_smoke.sh [clients, 1 to 3]
+#   tools/net_smoke.sh truck [delay ms, one way] [jitter ms] [loss %]: two copies ride and drive the truck over a bad line
+#   (100 20 5 if not given), measured. KEEP=/abs/folder keeps what they saw, for truck/track/replay.tscn.
 # (a mode in which the copies play the game itself comes with the game)
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 cd "$(dirname "$0")/.." || exit 2
 . tools/lib.sh
 SCENE=res://net/smoke/net_smoke.tscn; CLIENTS=${1:-1}
-PORT=$((25000 + RANDOM % 5000))
-OUT=$(mktemp -d)
-start() { tools/godot.sh --headless --path godot $SCENE -- --port=$PORT --clients=$CLIENTS "$@"; }
+PORT=$((25000 + RANDOM % 5000)); CLIENT_PORT=$PORT
+OUT=$(mktemp -d); LINE=
+if [ "$1" = truck ]; then
+	SCENE=res://truck/smoke/truck_smoke.tscn; CLIENTS=1; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
+	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
+fi
+start() { tools/godot.sh --headless --path godot $SCENE -- --clients=$CLIENTS --seen="$OUT.seen" "$@"; }
 # (a scene whose script doesn't load would never end)
-( while sleep 1; do if grep -qs "Parse Error" "$OUT"/*; then pkill -f -- "--port=$PORT"; exit; fi; done ) & WATCH=$!
-trap 'kill $WATCH 2>/dev/null' EXIT
-start --role=host >"$OUT/host" 2>&1 & JOBS_=($!)
+( while sleep 1; do if grep -qs "Parse Error" "$OUT"/*; then pkill -f -- "--port=($PORT|$CLIENT_PORT)"; exit; fi; done ) & WATCH=$!; disown
+trap 'kill $WATCH $LINE 2>/dev/null; [ -n "$KEEP" ] && mkdir -p "$KEEP" && cp "$OUT.seen"/* "$KEEP"; rm -rf "$OUT.seen"' EXIT
+start --role=host --port=$PORT >"$OUT/host" 2>&1 & JOBS_=($!)
 for i in $(seq 1 "$CLIENTS"); do
 	until grep -q "ok    hosting\|FAIL" "$OUT/host" || ! kill -0 "${JOBS_[0]}" 2>/dev/null; do sleep 0.2; done
-	start --role=client --number="$i" >"$OUT/client$i" 2>&1 & JOBS_+=($!)
+	start --role=client --number="$i" --port=$CLIENT_PORT >"$OUT/client$i" 2>&1 & JOBS_+=($!)
 done
 STATUS=0
 for job in "${JOBS_[@]}"; do wait "$job" || STATUS=1; done
@@ -23,9 +29,10 @@ for log in "$OUT"/*; do
 	if grep -E "SCRIPT ERROR|^ERROR" "$log" | without_noise | grep -q .; then STATUS=1; fi     # (music playing as it quits)
 done
 if [ $STATUS -eq 0 ]; then
+	grep -h "\[measured\]" "$OUT"/*
 	echo "ALL PASSED ($(cat "$OUT"/* | grep -c "\[smoke\] ok") checks, $((CLIENTS + 1)) copies)"; rm -rf "$OUT"
 else
-	for log in "$OUT"/*; do echo "--- $(basename "$log")"; grep -E "\[smoke\]|ERROR|WARNING|^ +at:" "$log" | without_noise; done
+	for log in "$OUT"/*; do echo "--- $(basename "$log")"; grep -E "\[smoke\]|\[measured\]|ERROR|WARNING|^ +at:" "$log" | without_noise; done
 	echo "FAILED (logs in $OUT)"
 fi
 exit $STATUS

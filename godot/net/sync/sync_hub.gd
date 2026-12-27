@@ -4,11 +4,13 @@ extends Node
 ## into unreliable packets; when something stops changing, its last state goes once more, reliably.
 ## Things of others are shown a moment behind (NetTuning.delay_seconds), gliding between what arrived.
 ##
-## Packet: when it was sent (milliseconds, 4 bytes; it doubles as the sequence number: never older than newer),
+## Packet: when it was sent (tenths of a millisecond on the sender's even clock, 4 bytes; it doubles as the sequence
+## number: never older than newer),
 ## then for each thing its number (4), the size of its state (2) and the state (StateCodec).
 
 const HEADER_BYTES := 4
 const ENTRY_BYTES := 6
+const TICKS := 10000.0         ## of a packet's time, a second
 const CLOCK_FOLLOW := 0.02     ## how much of the difference with the real time is made up each step
 const CLOCK_LOST := 0.1        ## seconds off by more than this: a hitch, start again
 
@@ -39,6 +41,19 @@ func remove(thing: Synced) -> void:
 	_moving.erase(thing)
 
 
+## Another machine owns it from now on: what arrived from the last one says nothing about it any more.
+func start_over(thing: Synced) -> void:
+	_moving.erase(thing)
+	thing.past.clear()
+	thing.sent = PackedByteArray()
+	thing.rested = false
+
+
+## This machine's clock, going evenly from step to step: what states are stamped with.
+func clock() -> float:
+	return _clock
+
+
 func forget(player_id: int) -> void:
 	_clocks.erase(player_id)
 
@@ -61,6 +76,8 @@ func _physics_process(delta: float) -> void:
 	if not Net.is_online() or not Net.is_place_ready() or Net.players.size() < 2:
 		return
 	_tick(delta, _now())
+	for clock_of: RemoteClock in _clocks.values():
+		clock_of.follow(delta)
 	_show_others()
 	_send_left -= delta
 	if _send_left <= 0.0:
@@ -92,7 +109,7 @@ func _send_mine() -> void:
 			stopped.append(thing)
 	if changing.is_empty() and stopped.is_empty():
 		return
-	_last_sent = maxi(Time.get_ticks_msec(), _last_sent + 1)
+	_last_sent = maxi(roundi(_clock * TICKS), _last_sent + 1)      # (by the clock on the wall, steps that ran together would lie)
 	for packet: PackedByteArray in _pack(changing):
 		_changing.rpc(Net.place_number, packet)
 	for packet: PackedByteArray in _pack(stopped):
@@ -131,7 +148,7 @@ func _receive(sender: int, place_number: int, packet: PackedByteArray) -> void:
 		return
 	var from := StreamPeerBuffer.new()
 	from.data_array = packet
-	var sent_at := from.get_u32() / 1000.0
+	var sent_at := from.get_u32() / TICKS
 	if not _clocks.has(sender):
 		_clocks[sender] = RemoteClock.new()
 	_clocks[sender].hear(sent_at, _now())
@@ -150,11 +167,11 @@ func _show_others() -> void:
 		if not _clocks.has(_moving[thing]) or thing.past.is_empty():
 			_moving.erase(thing)
 			continue
-		var time := _clocks[_moving[thing]].theirs(_clock) - Net.TUNING.delay_seconds
+		var time := _clocks[_moving[thing]].theirs_evenly(_clock) - Net.TUNING.delay_seconds
 		if thing.past.is_settled(time):
 			_moving.erase(thing)
 		thing.show_state(thing.past.at(time))
 
 
 static func _now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return Time.get_ticks_usec() / 1000000.0

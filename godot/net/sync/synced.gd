@@ -9,6 +9,8 @@ extends Node
 ## physics body should be frozen. Only changes are sent, and a sleeping body costs nothing.
 ## Positions, floats and Quaternions glide between packets; everything else jumps. Send rotations as Quaternion
 ## (angles would glide the wrong way round). Keep states short: about 47 props of a position and a rotation fit a packet.
+## What doesn't glide straight has  func net_between(a, b, amount, seconds) -> Array , and to go on when a packet is late
+##   func net_after(last, seconds) -> Array  (the truck; a rider, who changes between the road and the truck).
 ## The path of this node must be the same on every machine: name whatever is created while playing.
 
 var number := 0                       ## how packets call it: the same on every machine
@@ -30,9 +32,23 @@ func is_mine() -> bool:
 	return is_multiplayer_authority()
 
 
+func owned_by() -> int:
+	return get_multiplayer_authority()
+
+
+## Another machine sends it from now on. Say the same on every machine (Net.tell_all).
+func hand_over(player_id: int) -> void:
+	set_multiplayer_authority(player_id)
+	Net.sync.start_over(self)
+
+
 func _enter_tree() -> void:
 	_body = get_parent() as RigidBody3D
 	past.snap_distance = Net.TUNING.snap_distance
+	if get_parent().has_method(&"net_between"):
+		past.between = Callable(get_parent(), &"net_between")
+	if get_parent().has_method(&"net_after"):
+		past.after = Callable(get_parent(), &"net_after")
 	past.longest_gap = 2.0 / Net.TUNING.sends_per_second
 	Net.sync.add(self)
 

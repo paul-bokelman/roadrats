@@ -27,7 +27,7 @@ const READ := "\\bInput\\.(?:is_action|get_vector|get_axis|get_action)|\\.is_act
 func test_groups_belong_to_one_class() -> void:
 	_only_in("&?\"ui_screens\"", ["res://ui/kit/ui_screen.gd"], "use UiScreen.SCREENS")
 	_only_in("&?\"ladders\"", ["res://core/components/ladder.gd"], "ask Ladder.near()")
-	_only_in("&?\"truck\"", ["res://truck/truck.gd"], "ask Truck.here()")
+	_only_in("&?\"the_truck\"", ["res://truck/truck.gd"], "ask Truck.here()")
 
 
 func test_systems_call_each_other_by_type() -> void:
