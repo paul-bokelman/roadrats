@@ -4,6 +4,7 @@ extends RideWheels
 
 var braking := 0.0                  ## what its brakes do now, at most (metres per second per second): the trailer's work with them
 
+var is_parked := false              ## its handbrake holds it, standing: then the trailer holds itself too, or it would push it along
 var works := 0.0                    ## the share of its pull that the engine gives now
 
 var _truck: Truck
@@ -47,6 +48,7 @@ func step(delta: float, controls: TruckControls) -> void:
 	var speed := _truck.forward_speed()
 	var stopping := _stop(controls, speed)
 	braking = maxf(0.0, stopping - _tuning.engine_brake)
+	is_parked = controls.handbrake and absf(speed) < _tuning.hold_speed
 	var engine := _pull(controls.go, speed) if _truck.engine_on else 0.0
 	works = absf(engine) / _tuning.pull
 	var by_hand := _by_hand(controls, speed)

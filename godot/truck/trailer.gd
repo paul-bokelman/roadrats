@@ -178,7 +178,7 @@ func _roll(delta: float) -> void:
 	wheels.feel(delta)
 	var stopping := tuning.drag_alone
 	if truck != null:
-		stopping = tuning.drag + truck.drive.braking * tuning.brakes_with
+		stopping = tuning.parked_brake if truck.drive.is_parked else tuning.drag + truck.drive.braking * tuning.brakes_with
 	elif velocity.length() < tuning.hold_speed:
 		stopping = tuning.parked_brake
 	var by_hand := push.gives(forward_speed())

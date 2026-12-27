@@ -242,3 +242,24 @@ func test_no_turn_of_the_wheel_rolls_the_rig_over() -> void:
 
 static func _rolls(ride: Ride) -> float:
 	return absf(rad_to_deg(asin(clampf(ride.global_basis.x.y, -1.0, 1.0))))
+
+
+func test_parked_on_a_slope_the_rig_stays_where_it_is() -> void:
+	var slope := StaticBody3D.new()
+	slope.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(20.0, 1.0, 60.0)
+	shape.position.y = -0.5
+	slope.add_child(shape)
+	add_child(slope)
+	truck.script_controls = TruckControls.new()
+	truck.script_controls.handbrake = true
+	for degrees: float in [10.0, -10.0]:
+		slope.global_transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(degrees)), Vector3(0.0, 60.0, 0.0))
+		truck.put_at(slope.global_transform.translated_local(Vector3(0.0, 0.05, 4.0)))
+		trailer.put_behind(truck)
+		await seconds(1.5)
+		var from := truck.global_position
+		await seconds(5.0)
+		check(truck.global_position.distance_to(from) < 0.02, "on %.0f degrees it crept %.3f m in 5 s" % [degrees, truck.global_position.distance_to(from)])

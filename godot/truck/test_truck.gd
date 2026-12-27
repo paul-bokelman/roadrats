@@ -234,3 +234,25 @@ func test_a_blow_counts_also_when_he_gets_out_at_once() -> void:
 	truck.synced.hand_over(99)
 	await seconds(0.3)
 	eq(hits.size(), 1, "and it counts, once")
+
+
+func test_after_a_gap_in_the_news_it_glides_to_where_it_is() -> void:
+	truck.synced.hand_over(99)               # (somebody else's machine moves it: his states come from here)
+	await steps(2)
+	var from := truck.global_position
+	var turned := truck.global_basis.get_rotation_quaternion()
+	var says := func(metres: float, speed: float) -> void:
+		truck.net_apply([from + Vector3.BACK * metres, turned, Vector3.BACK * speed, Vector3.ZERO, Vector3.ZERO, 0.0, 0.0, 0])
+	for i in 60:
+		says.call(i * 0.1, 12.0)
+		await steps(1)
+	await steps(240)                         # (nothing for two seconds)
+	var most := 0.0
+	var was := truck.global_position
+	for i in 120:
+		says.call(7.2, 0.0)                  # (it has stopped 1.3 m further on)
+		await steps(1)
+		most = maxf(most, truck.global_position.distance_to(was))
+		was = truck.global_position
+	check(most < 0.13, "%.3f m at once" % most)
+	near(truck.global_position.distance_to(from), 7.2, "and it gets there", 0.02)

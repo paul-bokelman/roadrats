@@ -4,6 +4,7 @@ extends Traveller
 ## can be pushed by walking into it. The host moves it; everybody sees it. Its scene has a RigidBody3D "Body" with the
 ## shapes, and a "Look" with what is seen.
 
+const SKIN := 0.03                    ## metres
 const PLAIN := 4                      ## parts of a state that says no more than where it is
 
 @export var tuning: LooseTuning = preload("res://truck/loose_tuning.tres")
@@ -13,6 +14,7 @@ var _heard := 0.0                     ## seconds until it may be heard again
 var _was := Vector3.ZERO
 var _loose_left := 0.0                ## seconds that no ride touches it: something has just knocked it off
 var _shapes: Array[CollisionShape3D] = []
+var _box := AABB()                    ## round all of them, seen from the body
 var _around := PhysicsShapeQueryParameters3D.new()
 
 @onready var solid: RigidBody3D = $Body
@@ -31,7 +33,10 @@ func _ready() -> void:
 	_around.collision_mask = Layers.WORLD
 	for child: Node in solid.get_children():
 		if child is CollisionShape3D:
-			_shapes.append(child as CollisionShape3D)
+			var shape := child as CollisionShape3D
+			var box := shape.transform * shape.shape.get_debug_mesh().get_aabb()
+			_box = _box.merge(box) if not _shapes.is_empty() else box
+			_shapes.append(shape)
 	super()
 	_synced = Synced.make()
 	add_child(_synced)
@@ -119,6 +124,8 @@ func _mind_the_world(delta: float) -> void:
 			for one: Ride in Ride.all:
 				solid.remove_collision_exception_with(one)
 	if ride == null or ride.velocity.length_squared() < tuning.hits_from * tuning.hits_from:
+		return
+	if ride.open_air(delta).encloses((_now * _box).grow(_own_velocity().length() * delta + SKIN)):
 		return
 	var goes := true_velocity()
 	var at := place()

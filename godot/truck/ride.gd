@@ -12,6 +12,8 @@ extends RigidBody3D
 signal crashed(speed: float)         ## it ran into something, or fell: metres a second lost at once. On every machine
 
 const CRASH_MOST := 40.0             ## metres a second that the host believes
+const AROUND := 0.6                  ## metres round it, and over it, that open_air() looks at
+const JUMPS := 0.1                   ## metres in one step beside the way it went: nothing drives like that, it was a gap in the news
 const CRASH_LATE := 1.0              ## seconds that he may still tell of one after he has let go of the wheel
 
 static var all: Array[Ride] = []
@@ -38,6 +40,7 @@ var _news: Array = []
 var _coasting := false               ## another machine has it now, and nothing has come from there yet
 var _slip := Slip.new()
 var _really := Transform3D.IDENTITY  ## on the other machines: without the slip
+var _heard := false                  ## and whether anything has come yet
 var _was_mine := true
 var push := RidePush.new()
 var _owner := 0                      ## who moves it, and who did until when (seconds)
@@ -46,6 +49,10 @@ var _owned_until := 0.0
 var _crashed_at := -INF              ## host
 var _righting := Righting.new()
 var _blows: Blows
+var _air := AABB()                   ## open_air(), and the step it was looked at in
+var _air_at := -1
+var _air_shape := BoxShape3D.new()
+var _air_looks := PhysicsShapeQueryParameters3D.new()
 
 @onready var look: RideLook = $Look
 
@@ -124,6 +131,8 @@ func put_at(at: Transform3D) -> void:
 	felt = Vector3.ZERO
 	now = at
 	before = now
+	_really = at
+	_slip.stop()
 	_blows.forget()
 
 
@@ -149,6 +158,24 @@ func forward_speed() -> float:
 ## Where it is drawn in this frame: between its last two physics steps. Only for what is drawn.
 func shown_transform() -> Transform3D:
 	return before.interpolate_with(now, Engine.get_physics_interpolation_fraction())
+
+
+## The room over its planks and a little round it, seen from its origin, if nothing of the world is in it in this step; or an
+## empty box. Whatever lies in there needs not look for a low sign or a rock wall itself: one look does for all of them.
+func open_air(delta: float) -> AABB:
+	var step := Engine.get_physics_frames()
+	if step == _air_at:
+		return _air
+	_air_at = step
+	var room := deck.outline.grow(AROUND)
+	room.size.y = room.end.y - deck_height + 0.1
+	room.position.y = deck_height - 0.1
+	_air_shape.size = room.size
+	_air_looks.shape = _air_shape
+	_air_looks.collision_mask = Layers.WORLD
+	_air_looks.transform = global_transform.translated(velocity * delta) * Transform3D(Basis.IDENTITY, room.get_center())
+	_air = room if get_world_3d().direct_space_state.intersect_shape(_air_looks, 1).is_empty() else AABB()
+	return _air
 
 
 func is_tipped() -> bool:
@@ -227,6 +254,9 @@ func _follow(delta: float) -> void:
 		if _coasting:
 			_coasting = false
 			_slip.begin(global_transform.translated(velocity * delta), at)
+		elif _heard and _really.origin.distance_to(at.origin - velocity * delta) > JUMPS:
+			_slip.begin(global_transform.translated(velocity * delta), at)
+		_heard = true
 		_really = at
 		velocity = _news[2]
 		turning = _news[3]
