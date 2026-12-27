@@ -104,7 +104,7 @@ func _come_along(delta: float) -> void:
 		return
 	var goes := friend.true_velocity() - player.true_velocity()
 	if friend.can_be_carried():             # (out, or so small that one picks him up)
-		var to := _before_him() + Vector3.UP * (_tuning.haul_lift if friend.down else _tuning.haul_small)
+		var to := _held_up() if friend.down else _before_him() + Vector3.UP * _tuning.haul_small
 		var hangs := to.y - friend.place().origin.y >= 0.05 or not friend.on_floor
 		_pull(friend, player, to, delta, hangs)
 		return
@@ -118,6 +118,17 @@ func _come_along(delta: float) -> void:
 	if gap.y > 0.35:
 		want.y = maxf(want.y, 3.4)
 	friend.pull((want - goes).limit_length(_tuning.haul_force * delta))
+
+
+## Where he holds one who is out: lower if there is no room for him so high (in at the door of the cage).
+func _held_up() -> Vector3:
+	var back := friend.frame().basis.inverse()
+	for lift: float in [_tuning.haul_lift, _tuning.haul_under]:
+		var to := _before_him() + Vector3.UP * lift
+		var feet := friend.mover.global_position + back * (to - friend.place().origin)
+		if friend.local.sizing.fits(feet, friend.size, false, 1.0, Layers.THINGS):      # (the cage is a loose thing)
+			return to
+	return _before_him() + Vector3.UP * _tuning.haul_lift
 
 
 ## On his own machine: he floats, and hangs on to somebody who doesn't, like a balloon.

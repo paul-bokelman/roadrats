@@ -2,7 +2,7 @@ extends Node
 ## Music as a player hears it, to listen to: the radio while driving into a canyon, and walking up to the diner.
 ##   tools/film.sh /abs/out.mp4 res://radio/film/radio_film.tscn --seconds=28 --only=radio
 ##   tools/film.sh /abs/out.mp4 res://radio/film/radio_film.tscn --seconds=26 --only=diner [--seed=1]
-## or stall, rare (a rare piece comes and makes way), level (engine alone, radio, radio turned down).
+## or stall, rare (a rare piece comes and makes way), level (engine alone, radio, radio turned down), knobs (his hand on them, 12 s).
 
 const DINER := 3
 const STALL := 4
@@ -31,6 +31,7 @@ func _ready() -> void:
 		"stall": await _stall()
 		"rare": await _rare()
 		"level": await _level()
+		"knobs": await _knobs()
 		_: await _radio()
 
 
@@ -58,6 +59,16 @@ func _level() -> void:
 	await _ahead(6.4)
 	await _turn(0)
 	await _ahead(10.0)
+
+
+func _knobs() -> void:
+	_drive(_on_the_flats(0.0))
+	await _ahead(1.5)
+	await _turn(0)
+	await _ahead(3.0)
+	await _turn(1)
+	await _turn(1)
+	await _ahead(5.0)
 
 
 ## All a rare piece waits for has come; then a hero sound makes it leave.

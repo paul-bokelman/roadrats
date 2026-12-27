@@ -315,7 +315,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - **Whatever happens to him:** put somewhere (`move_to`), his own things come along and he lets go of what is heavy, of a friend, and is let go of. Smaller than `too_small`, he keeps only what fits in one hand. One who floats is held by the legs and towed; floating himself, he hangs over whoever he has hold of. All pulling goes through `player.pull`.
 - What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand, and use gives it to who sits beside him or stands at the window behind (`HandReceive`).
 - **Something to hold on to in the world** is any body on `Layers.PEOPLE_ONLY` or `WORLD` in the group `HandRail.GROUP`: `body.add_to_group(HandRail.GROUP)`. It may move, and he goes along; of a box he holds the upper edge; with no floor under him he hangs from it by one long arm (`rail_hangs`). Name the body: its path is the same on every machine.
-- One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along. He comes round when his time is up, held or not.
+- One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along. He comes round when his time is up, held or not. He is held lower where he doesn't fit: so he goes in at the cage's door.
 
 ## Blows and knockouts (`hands/hits.gd`)
 - **`Hits.strike(target, impulse, by)`**, on the host, is the one call for anything that hits a player, a thing or a `Punchable`. A blow is kilos times metres a second, in the world: a full punch 62, a rock thrown hard about 50, a tiger 150.

@@ -178,3 +178,30 @@ func test_somebody_on_the_trailer_can_reach_it() -> void:
 	wants.use = true
 	await steps(4)
 	check(not cage.latched, "and draws it")
+
+
+func test_a_friend_who_is_out_goes_in_at_the_door() -> void:
+	tiger.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0.0, truck.deck_height, 0.0)))
+	tiger.hunts = func(_who: Player) -> bool: return false
+	run.set_latch(false)
+	run.open_door()
+	var other := Player.create(1)
+	other.name = "Friend"
+	add_child(other)
+	Hands.give(other)
+	other.local.input.script_intent = PlayerIntent.new()
+	var at := cage.in_frame().origin
+	other.move_to(trailer, at + Vector3(0.0, 0.05, 1.9), 0.0)
+	me.move_to(trailer, at + Vector3(0.0, 0.05, 2.7), 0.0)
+	await seconds(0.4)
+	other.knock_down(8.0)
+	await seconds(0.3)
+	var hands := Hands.of(me)
+	Net.tell_all(hands, &"has_friend", [other])
+	wants.reach_held = true
+	wants.move = Vector2.UP
+	await seconds(2.0)
+	wants.move = Vector2.ZERO
+	wants.reach_held = false
+	await seconds(0.5)
+	check(cage.holds(other.global_position), "he lies in the cage: %s" % (cage.global_transform.affine_inverse() * other.global_position))

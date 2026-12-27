@@ -65,9 +65,11 @@ func put(onto_ride: bool) -> void:
 		settling = SETTLES
 
 
-## Whether somebody this big can be there (his feet, where physics has him): crouching at least, or standing.
-func fits(feet: Vector3, size: float, stands := false, wide := SLIM) -> bool:
+## Whether somebody this big can be there (his feet, where physics has him): crouching at least, or standing. also: layers that
+## are in his way besides what stands still and the truck.
+func fits(feet: Vector3, size: float, stands := false, wide := SLIM, also := 0) -> bool:
 	var base := Player.TUNING
+	_shape.collision_mask = _ray.collision_mask | also
 	_capsule.radius = base.radius * size * wide
 	_capsule.height = maxf((base.height if stands else base.crouch_height) * size - LIFTED, _capsule.radius * 2.0)
 	_shape.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * (LIFTED + _capsule.height * 0.5))

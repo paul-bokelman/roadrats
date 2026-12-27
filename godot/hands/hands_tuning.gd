@@ -47,6 +47,7 @@ extends Resource
 @export var haul_speed := 5.5
 @export var haul_force := 60.0              ## metres a second, per second
 @export var haul_lift := 0.6                ## he holds a limp one this high over his own feet
+@export var haul_under := 0.14              ## or, where he doesn't fit there, this high: in at the door of the cage
 @export var haul_small := 0.75              ## and one who is awake but small
 @export var haul_slow := 0.6
 @export var haul_legs := 0.8                ## one who floats he has by the legs: his feet are this high over his own
