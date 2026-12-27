@@ -388,7 +388,7 @@ func _push(speed: Vector3) -> void:
 
 func _speak() -> void:
 	_talk_in = randf_range(_tuning.talks_every.x, _tuning.talks_every.y)
-	Net.tell_all(_keeper, &"speaks")
+	Net.tell_all(_keeper, &"speaks", [anger > 0.0])
 
 
 func _tell(what: Keeper.Sign, at := Vector3.ZERO) -> void:

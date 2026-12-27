@@ -42,6 +42,10 @@ func _ready() -> void:
 	place.truck.put_at(_stop.parked(RigWay.nose_of(place.truck)).translated_local(Vector3.UP * 0.05))
 	place.trailer.put_behind(place.truck)
 	place.truck.handbrake_on = true
+	for stop: Stop in place.stops:                 # (the shops' stand-ins, while they are still there)
+		var stands_in := stop.get_node_or_null(^"Keeper") as Node3D
+		if stands_in != null:
+			stands_in.hide()
 	add_child(_beside)
 	if "--beside" in OS.get_cmdline_user_args():
 		_beside.make_current()
@@ -83,6 +87,7 @@ func _steal() -> void:
 
 
 func _buyer() -> void:
+	place.ending.queue_free()                      # (no results over the picture)
 	place.run.last_stop = _number - 1
 	_put(Vector3(4.6, 0.1, -5.0))
 	await _look_for(func() -> Vector3: return keeper.mouth(), 20.0)

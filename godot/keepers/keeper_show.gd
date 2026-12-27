@@ -38,7 +38,7 @@ func _init(keeper: Keeper) -> void:
 	if _tuning.stands_up.has(keeper.kind):
 		crate = CRATE.instantiate() as Node3D
 		crate.top_level = true
-		crate.transform = _home
+		crate.transform = _home * Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.15, 0.243, 0.0))      # (on its end)
 
 
 func begin(what: Keeper.Sign, at: Vector3) -> void:

@@ -312,7 +312,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - **`HandsHeavy`:** physics moves it, by the host; two pull each other along, and throw it only together. **`HandsHaul`:** only the friend's own machine moves the friend.
 - **`HandsMotion`** says where his palms are and the `Figure` does the arms, so his own eyes and his friends see the same.
 - **Whatever happens to him:** put somewhere (`move_to`), his own things come along and he lets go of what is heavy, of a friend, and is let go of. Smaller than `too_small`, he keeps only what fits in one hand. One who floats is held by the legs and towed; floating himself, he hangs over whoever he has hold of. All pulling goes through `player.pull`.
-- What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand.
+- What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand, and use gives it to who sits beside him or stands at the window behind (`HandReceive`).
 - **Something to hold on to in the world** is any body on `Layers.PEOPLE_ONLY` or `WORLD` in the group `HandRail.GROUP`: `body.add_to_group(HandRail.GROUP)`. It may move, and he goes along; with no floor under him he hangs from it at arm's length. Name the body: its path is the same on every machine.
 - One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along.
 
@@ -378,7 +378,7 @@ One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `K
 - **Knocked about:** a shove or a punch pushes him; a thrown thing or the truck floors him, and he gets up angrier.
 - **The buyer** walks to the cage when the tiger is delivered, looks at it, nods and goes to stand beside the crew's photo.
 - `KeeperMind` thinks, on the host; `KeeperMap` is the lot as squares, for the way out from behind a counter; `KeeperShow` is what is seen, on every machine.
-- **For sound:** `Keepers.mumbled(keeper)`, `keeper.kind`, `keeper.mouth()`.
+- **For sound:** `Keepers.mumbled(keeper, angry)`, `keeper.kind`, `keeper.mouth()`.
 - Two copies: `tools/net_smoke.sh keepers`. Films: `res://keepers/film/keepers_film.tscn`.
 
 ## Beer and pills (`effects/`)

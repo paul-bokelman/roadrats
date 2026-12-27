@@ -3,7 +3,7 @@ extends Node3D
 ## The keepers of a run: one at every stop with a KEEPER mark, the buyer among them. The host tells them who paid, who stole
 ## and that the tiger is delivered; everybody else only sees them.
 
-signal mumbled(keeper: Keeper)      ## on every machine: he says something (keeper.kind, keeper.mouth())
+signal mumbled(keeper: Keeper, angry: bool)      ## on every machine: he says something (keeper.kind, keeper.mouth())
 
 const PAYS_WITHIN := 25.0           ## metres: also who fills up at the pump
 
@@ -28,7 +28,7 @@ func _ready() -> void:
 		var keeper := Keeper.create(_place.run.route.stops[stop].kind, mark.global_transform)
 		keeper.name = "Keeper%d" % stop
 		add_child(keeper)
-		keeper.mumbled.connect(mumbled.emit.bind(keeper))
+		keeper.mumbled.connect(func(angry: bool) -> void: mumbled.emit(keeper, angry))
 		of_stop[stop] = keeper
 		if Net.is_host():
 			keeper.wake(_place, stop)

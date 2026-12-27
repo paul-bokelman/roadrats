@@ -10,7 +10,7 @@ func test_one_at_every_stop_but_the_start() -> void:
 func test_calm_he_looks_at_whoever_comes_and_talks() -> void:
 	var stop := await come_to(&"stall")
 	var said: Array[Keeper] = []
-	keepers.mumbled.connect(func(who: Keeper) -> void: said.append(who))
+	keepers.mumbled.connect(func(who: Keeper, _angry: bool) -> void: said.append(who))
 	await stand(Vector3(-0.6, 0.1, -1.4), stop)
 	await seconds(3.0)
 	var to := me.global_position - keeper.global_position

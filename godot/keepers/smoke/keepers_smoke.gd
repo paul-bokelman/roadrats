@@ -41,7 +41,7 @@ func _begin() -> void:
 	me = place.players.me()
 	me.local.input.script_intent = PlayerIntent.new()
 	var keepers := place.get_node(^"Keepers") as Keepers
-	keepers.mumbled.connect(func(_who: Keeper) -> void: _said += 1)
+	keepers.mumbled.connect(func(_who: Keeper, _angry: bool) -> void: _said += 1)
 	for stop in place.stops.size():
 		if place.run.route.stops[stop].kind == &"stall":
 			_stall = stop
@@ -96,7 +96,9 @@ func _host() -> void:
 	place.truck.handbrake_on = true
 	check(await until(func() -> bool: return not keeper.is_cross, 5.0), "the truck has left: he gives up")
 	place.run.last_stop = last - 1
-	place.put_rig(place.run.route.stops[last].metres)
+	place.desert.prepare_solid(place.stops[last].global_position)
+	place.truck.put_at(place.stops[last].parked(RigWay.nose_of(place.truck)).translated_local(Vector3.UP * 0.05))
+	place.trailer.put_behind(place.truck)
 	place.truck.handbrake_on = true
 	_tell("buyer")
 	var there := place.stops[last].global_transform * Vector3(4.6, 0.2, -5.0)

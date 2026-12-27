@@ -16,14 +16,14 @@ extends Resource
 @export var looks_from := 7.0               ## he turns to whoever is this near
 @export var talks_from := 3.6
 @export var talks_every := Vector2(7.0, 15.0)
-@export var talks_for := 1.5
+@export var talks_for := 1.4
 @export var glances_every := Vector2(2.5, 6.0)
 @export var glances_by := 0.7               ## radians
 @export var turns := 5.0                    ## how fast he turns, a second
 @export var wipes_every := Vector2(4.0, 9.0)
 @export var wipes_for := 2.6
 @export var counters: Dictionary[StringName, float] = {&"gas_station": 1.0, &"diner": 1.06, &"stall": 0.84}   ## how high the one before him is
-@export var stands_up: Dictionary[StringName, float] = {&"gas_station": 0.3, &"diner": 0.3}    ## on a crate this high, to see over it
+@export var stands_up: Dictionary[StringName, float] = {&"gas_station": 0.48, &"diner": 0.48}    ## on a crate on its end, to see over it
 @export var sweepers: Array[StringName] = [&"scrapyard"]        ## who has no counter sweeps
 
 @export_group("Angry")
