@@ -33,3 +33,9 @@ Every Godot run is logged, and the lead's health check shows what was run how of
 - **A flaky check** (passes sometimes) is written down with what you saw and parked for the end of your round; never looped on.
 - **Films and pictures** only when what they show has changed, as short as shows it (under 20 seconds), at 1280x720 unless the size is the point.
 - **`tools/check.sh`** (seconds) before every commit; `--import` only after adding or renaming a class or an asset.
+
+## Files everybody edits
+`docs/ARCHITECTURE.md`, `godot/tests/test_boundaries.gd`, `godot/tests/test_conventions.gd`, `tools/net_smoke.sh`, `godot/game/trip/trip_joins.gd`: several agents add lines to these. So that nobody's lines sit there uncommitted and get swept into somebody else's commit (or tempt anyone to `git reset`, which stays forbidden):
+- Edit such a file and commit it **in the same minute**: `git commit <that file> -m "..."`. Never leave it changed while you work on something else.
+- Only write lines there that are true and finished now (they compile, the thing they name exists and is committed).
+- If the file already has someone else's uncommitted lines when you commit, commit them along: by this rule they are finished. Say so in one line to the lead.
