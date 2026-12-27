@@ -10,7 +10,7 @@ const COAST := 0.25            ## seconds that `after` is believed
 var snap_distance := 3.0       ## positions further apart than this jump
 var longest_gap := 0.08        ## after a rest, the first move takes this long, not as long as the rest did
 var between := Callable()      ## (a, b, amount, seconds between them) -> Array: how this thing goes from one to the next, if not straight
-var after := Callable()        ## (last, seconds since) -> Array: where it probably is when the next one is late
+var after := Callable()        ## (state, seconds since; before it: less than 0) -> Array: where it probably is when the next one is late
 
 var _times := PackedFloat64Array()
 var _states: Array[Array] = []
@@ -42,7 +42,7 @@ func is_settled(time: float) -> bool:
 	return _times.is_empty() or time >= _times[-1] + (COAST if after.is_valid() else 0.0)
 
 
-## What it looked like at this time. Before the first state: the first; after the last: the last, or what `after` makes of it.
+## What it looked like at this time. Before the first state: the first; after the last: the last; or what `after` makes of them.
 func at(time: float) -> Array:
 	var next := 0
 	while next < _times.size() and _times[next] <= time:
@@ -50,7 +50,7 @@ func at(time: float) -> Array:
 	if next == _times.size():
 		return after.call(_states[-1], minf(time - _times[-1], COAST)) if after.is_valid() else _states[-1]
 	if next == 0:
-		return _states[0]
+		return after.call(_states[0], maxf(time - _times[0], -COAST)) if after.is_valid() else _states[0]
 	var from_time := _times[next - 1]
 	if _times[next] - from_time > longest_gap * RESTED:
 		from_time = _times[next] - longest_gap

@@ -12,7 +12,8 @@ const HEADER_BYTES := 4
 const ENTRY_BYTES := 6
 const TICKS := 10000.0         ## of a packet's time, a second
 const CLOCK_FOLLOW := 0.02     ## how much of the difference with the real time is made up each step
-const CLOCK_LOST := 0.1        ## seconds off by more than this: a hitch, start again
+const CLOCK_HURRY := 0.5       ## but no more than this part of a step: after a hitch it runs faster, it doesn't jump
+const CLOCK_LOST := 1.0        ## seconds off by more than this: start again
 
 var _all: Dictionary[int, Synced] = {}
 var _moving: Dictionary[Synced, int] = {}              ## others' things on their way somewhere, with their sender
@@ -90,7 +91,7 @@ func _physics_process(delta: float) -> void:
 func _tick(delta: float, now: float) -> void:
 	_clock += delta
 	var off := now - _clock
-	_clock = now if absf(off) > CLOCK_LOST else _clock + off * CLOCK_FOLLOW
+	_clock = now if absf(off) > CLOCK_LOST else _clock + clampf(off * CLOCK_FOLLOW, -CLOCK_HURRY * delta, CLOCK_HURRY * delta)
 
 
 func _send_mine() -> void:

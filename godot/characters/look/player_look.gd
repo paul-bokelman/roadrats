@@ -14,6 +14,7 @@ var _player: Player
 var _walked := 0.0
 var _down := 0.0
 var _roll := 0.0
+var _tall := 1.0
 var _tilt := Quaternion.IDENTITY    ## of what he stands on: it changes at once when he gets on or off, he doesn't
 
 
@@ -45,12 +46,15 @@ func pose(at: Transform3D, delta: float) -> void:
 			Audio.play(&"footstep", global_position, 0.7)
 	var phase := _walked / STRIDE * PI
 	var much := clampf(speed / _player.tuning.run_speed, 0.0, 1.0) if walks else 0.0
-	bean.position = Vector3(0.0, absf(sin(phase)) * 0.05 * much + _down * 0.27, 0.0)
 	bean.rotation = Vector3(-_down * PI * 0.5 - much * 0.12 - _roll, 0.0, sin(phase) * 0.09 * much)
 	var tall := 1.0 if _player.seat == null else 0.8
 	if _player.crouching and not _player.down:
 		tall = _player.tuning.crouch_height / _player.tuning.height
-	bean.scale.y = lerpf(bean.scale.y, tall, 1.0 - exp(-14.0 * delta))
+	_tall = lerpf(_tall, tall, 1.0 - exp(-14.0 * delta))
+	bean.scale.y = _tall
+	var middle := _player.tuning.height * 0.5 * _tall      # (he tumbles about his middle, not his feet)
+	bean.position = Vector3.UP * (absf(sin(phase)) * 0.05 * much + lerpf(middle, _player.tuning.radius, _down)) \
+			- Basis.from_euler(bean.rotation) * Vector3.UP * middle
 
 
 func land(speed: float) -> void:

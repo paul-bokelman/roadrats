@@ -56,6 +56,7 @@ func _replay() -> void:
 	_friend = Player.create(1, 98, false)
 	add_child(_friend)
 	track.box.hide()
+	track.players.me().put_at(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, -60)))
 	_camera.make_current()
 
 
@@ -63,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	if not _steps.is_empty():
 		var one: Array = _steps[mini(_step, _steps.size() - 1)]
-		var before: Array = _steps[maxi(_step - 1, 0)]
+		var before: Array = _steps[clampi(_step - 1, 0, _steps.size() - 1)]
 		_step += 1
 		var at := one[5] as Transform3D
 		track.truck.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6], Vector3.ZERO, Vector3.ZERO, 0.0])

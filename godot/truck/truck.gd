@@ -156,7 +156,11 @@ func _change_hands() -> void:
 	_really = global_transform
 	_coasting = not _was_mine
 	freeze = not _was_mine
-	if _was_mine:
+	var a_step := velocity * get_physics_process_delta_time()
+	if not _was_mine:
+		_really.origin -= a_step        # (physics has just moved it, and so will _follow)
+	else:
+		global_position += a_step       # (nothing has)
 		angular_velocity = turning
 		linear_velocity = velocity + turning.cross(global_transform * center_of_mass - global_position)
 

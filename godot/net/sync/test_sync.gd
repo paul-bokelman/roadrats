@@ -83,7 +83,12 @@ func test_things_move_evenly_however_steps_and_frames_fall() -> void:
 	check(least > 0.0075 and most < 0.0095, "steps from %.2f to %.2f ms" % [least * 1000.0, most * 1000.0])
 	near(hub._clock, now, "and it keeps to the real time", 0.02)
 	hub._tick(1.0 / 120.0, now + 3.0)
-	near(hub._clock, now + 3.0, "also after a hitch")
+	near(hub._clock, now + 3.0, "also after a long stop")
+	now = hub._clock + 0.11                          # a hitch: the engine makes it up in one picture
+	for i in 12:
+		var before := hub._clock
+		hub._tick(1.0 / 120.0, now)
+		check(hub._clock > before and hub._clock - before < 0.012, "a hitch is made up evenly")
 	hub.free()
 
 
