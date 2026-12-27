@@ -294,3 +294,21 @@ func test_what_is_round_does_not_creep_on_for_ever() -> void:
 	await seconds(12.0)
 	for thing: Thing in all:
 		check(thing.solid.sleeping, "%s lies still, not %.2f m/s" % [thing.kind, thing.solid.linear_velocity.length()])
+
+
+func test_what_lies_in_the_cab_stays_in_it() -> void:
+	var does := TruckControls.new()
+	truck.script_controls = does
+	var small: Array[Thing] = []
+	for kind: StringName in [&"beer", &"rock", &"pills", &"cash"]:
+		small.append(put(kind, Vector3(-0.45 + 0.3 * small.size(), 0.85, 2.0), Vector3.ZERO, truck))
+	await seconds(0.5)
+	for turn: float in [1.0, -1.0]:
+		does.go = 1.0
+		does.steer = turn * 0.6
+		await seconds(2.5)
+		does.go = -1.0
+		does.steer = 0.0
+		await seconds(2.0)
+	for thing: Thing in small:
+		check(is_instance_valid(thing) and thing.ride == truck, "%s is still in it" % (thing.def.title if is_instance_valid(thing) else "something broken"))

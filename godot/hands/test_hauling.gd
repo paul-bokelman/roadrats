@@ -114,3 +114,25 @@ func test_a_friend_who_is_out_wakes_up_in_my_hands() -> void:
 	await seconds(1.8)
 	check(not other.down, "he comes round when his time is up, held or not")
 	check(other.on_floor and other.global_position.y < YARD.y + 0.15, "and stands on his feet: %.2f" % (other.global_position.y - YARD.y))
+
+
+func test_both_buttons_let_go_at_once_he_throws_him() -> void:
+	var other := friend(YARD + Vector3(0, 0, -1.0), PI)
+	await seconds(0.2)
+	other.knock_down(6.0)
+	await seconds(0.3)
+	Net.tell_all(hands, &"has_friend", [other])
+	wants.reach_held = true
+	me.pitch = 0.2
+	await seconds(1.0)
+	wants.punch_held = true
+	await seconds(1.4)
+	wants.reach_held = false
+	wants.punch_held = false
+	var highest := 0.0
+	for i in 120:
+		await steps(1)
+		highest = maxf(highest, other.global_position.y - YARD.y)
+	check(highest > truck.deck_height, "over the edge of the truck: %.2f m" % highest)
+	check(other.global_position.distance_to(me.global_position) > 3.0, "and away: %.2f m" % other.global_position.distance_to(me.global_position))
+	check(hands.haul.friend == null, "out of his hands")

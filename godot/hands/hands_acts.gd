@@ -127,7 +127,7 @@ func _look_in_the_cab() -> void:
 func _reach_out(held: bool) -> void:
 	var big := _hands.haul.friend != null or _hands.heavy.thing != null
 	if not held:
-		if big and _ask_wait <= 0.0:
+		if big and _winding == &"" and _ask_wait <= 0.0:      # (wound up, he throws it, whichever button goes first)
 			_hands.ask(&"let_go")
 			_ask_wait = ANSWER
 		_grabbing = false

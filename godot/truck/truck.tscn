@@ -81,6 +81,12 @@ size = Vector3(0.09, 1.46, 1.14)
 [sub_resource type="BoxShape3D" id="b23"]
 size = Vector3(0.09, 1.46, 1.14)
 
+[sub_resource type="BoxShape3D" id="b24"]
+size = Vector3(0.09, 0.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="b25"]
+size = Vector3(1.96, 0.5, 0.06)
+
 [node name="Truck" type="RigidBody3D"]
 collision_layer = 8
 collision_mask = 45
@@ -194,6 +200,18 @@ shape = SubResource("b22")
 [node name="DoorRight" type="CollisionShape3D" parent="."]
 position = Vector3(-0.985, 1.57, 1.59)
 shape = SubResource("b23")
+
+[node name="SillLeft" type="CollisionShape3D" parent="."]
+position = Vector3(0.985, 0.8, 1.69)
+shape = SubResource("b24")
+
+[node name="SillRight" type="CollisionShape3D" parent="."]
+position = Vector3(-0.985, 0.8, 1.69)
+shape = SubResource("b24")
+
+[node name="Firewall" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 2.41)
+shape = SubResource("b25")
 
 [node name="Interactable" type="Node" parent="DoorLeft"]
 script = ExtResource("4")
