@@ -129,4 +129,4 @@ func test_the_buyer_peers_at_the_tiger_and_steps_aside() -> void:
 	check(keeper.global_position.distance_to(place.cargo.global_position) < 3.0, "near the cage: %.1f" % keeper.global_position.distance_to(place.cargo.global_position))
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.STANDS and here(stop).z > -1.0, 25.0), "then beside the photo: %s" % here(stop))
 	eq(told.size(), 1, "and said so, once")
-	near(here(stop).x, 4.5, "just beside the last of the crew", 0.5)
+	near(here(stop).x, 5.5, "just beside the last of the crew, who stands at 4.07", 0.5)

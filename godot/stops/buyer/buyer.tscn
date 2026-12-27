@@ -29,7 +29,7 @@ position = Vector3(-13.5, 0, -7)
 position = Vector3(-5.5, 0, -10.2)
 
 [node name="Plane" parent="." instance=ExtResource("plane")]
-position = Vector3(9.2, 0, -8.9)
+position = Vector3(11.4, 0, -8.9)
 rotation_degrees = Vector3(0, -28, 0)
 
 [node name="Tarmac" parent="." instance=ExtResource("tarmac")]
@@ -50,7 +50,7 @@ position = Vector3(-5.5, 0.05, -10.6)
 position = Vector3(-5.5, 4.5, -10.6)
 
 [node name="PhotoCamera" parent="." instance=ExtResource("photo_camera")]
-position = Vector3(1.4, 0, 3.1)
+position = Vector3(2.22, 0, 3.1)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
@@ -72,30 +72,30 @@ script = ExtResource("spot")
 role = &"keeper"
 
 [node name="PhotoCameraSpot" type="Marker3D" parent="Spots"]
-position = Vector3(1.4, 1.45, 2.75)
+position = Vector3(2.22, 1.45, 2.75)
 script = ExtResource("spot")
 role = &"camera"
 
 [node name="PhotoSpot" type="Marker3D" parent="Spots"]
-position = Vector3(-0.25, 0.04, -0.35)
+position = Vector3(0.37, 0.04, -0.1)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("spot")
 role = &"photo"
 
 [node name="PhotoSpot2" type="Marker3D" parent="Spots"]
-position = Vector3(0.85, 0.04, -0.35)
+position = Vector3(1.17, 0.04, -0.1)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("spot")
 role = &"photo"
 
 [node name="PhotoSpot3" type="Marker3D" parent="Spots"]
-position = Vector3(1.95, 0.04, -0.35)
+position = Vector3(3.27, 0.04, -0.1)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("spot")
 role = &"photo"
 
 [node name="PhotoSpot4" type="Marker3D" parent="Spots"]
-position = Vector3(3.05, 0.04, -0.35)
+position = Vector3(4.07, 0.04, -0.1)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("spot")
 role = &"photo"

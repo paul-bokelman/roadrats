@@ -8,7 +8,7 @@ const GHOSTLY := 0.55                 ## how much of a ghost isn't there
 const GHOST := preload("res://look/shaders/ghost.gdshader")
 const HOVERS := 0.25                  ## metres
 const TOPPLES := 2.2                 ## metres a second he goes down with
-const FOV := 60.0
+const FOV := 71.0                    ## (the outer two whole, elbows and all)
 ## How far from the middle each stands along the crosses, metres: the cage shows between them. By how many there are.
 const PLACES: Array[Array] = [[], [-1.05], [-1.1, 1.05], [-1.85, -1.05, 1.1], [-1.85, -1.05, 1.05, 1.85]]
 const POSES: Array[FigureLounge.Pose] = [FigureLounge.Pose.ARM_ROUND, FigureLounge.Pose.THUMBS_UP,

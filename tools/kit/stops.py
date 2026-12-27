@@ -671,8 +671,8 @@ def tarmac(m):
         for k in range(3):
             m.box((1.1, 0.006, 0.14), (-5.6 - k * 2.4, 0, 0), YELLOW, "paint", bevel=0, wob=0)
         words(m, "GOODS HERE", 0.62, (0, 0, 3.0), YELLOW, (-90, 0, 0), thick=0.006)
-        for k in range(4):
-            words(m, "X", 0.42, (-1.65 + k * 1.1, 0, 2.2), WHITE, (-90, 0, 0), thick=0.006)
+        for x in (-1.85, -1.05, 1.05, 1.85):       # (GroupPhoto.PLACES for four, to both sides of the cage: CageTuning.stands_at)
+            words(m, "X", 0.42, (0.82 + x, 0, 2.1), WHITE, (-90, 0, 0), thick=0.006)
     m.solid((21.0, 0.04, 7.2), (-3.5, 0, 0))
 
 
