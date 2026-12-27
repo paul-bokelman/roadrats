@@ -10,6 +10,7 @@ signal trailer_hit(speed: float)            ## host: metres a second that the tr
 const HIT_HIGH := 1.0                       ## metres over the ground
 const COW_HALF := 0.5                       ## of its width
 const SIDE_FACES := 1.37
+const NEAR := 20.0                           ## metres from a ride's middle: farther off it can't matter to one of them
 const FELT_EVERY := 1.2                     ## metres it runs until it feels for the ground again
 const AGAIN := 0.7                          ## seconds
 const FLOORS_IT := 5.5                      ## metres a second between them, and down it goes
@@ -45,6 +46,7 @@ func _start(with_seed: int) -> void:
 		cow.at = Vector3(at.x, desert.height(at.x, at.y), at.y)
 		cow.ground = cow.at.y
 		cow.ground_next = cow.ground
+		cow.felt_at = _metres(cow) - FELT_EVERY * _lost.size() / herd.cattle.size()      # (not all in the same step)
 		centre += cow.at / herd.cattle.size()
 	pace = T.herd_pace
 	if DisplayServer.get_name() != "headless":
@@ -113,7 +115,11 @@ func _run(cow: Herd.Cow, delta: float, blocks: Array[Block]) -> void:
 	var was := cow.at
 	var at := Vector3(home.x + cow.aside.x, was.y, home.y + cow.aside.y)
 	var is_dodging := false
+	var near: Array[Block] = []
 	for block: Block in blocks:
+		if block.ride.global_position.distance_squared_to(at) < NEAR * NEAR:
+			near.append(block)
+	for block: Block in near:
 		var steps := _dodge(cow, block, at, goes)
 		if steps != Vector3.ZERO:
 			is_dodging = true
@@ -121,7 +127,7 @@ func _run(cow: Herd.Cow, delta: float, blocks: Array[Block]) -> void:
 	if not is_dodging:
 		var back := cow.aside.limit_length(BACK_AT * delta)
 		at -= Vector3(back.x, 0.0, back.y)
-	for block: Block in blocks:
+	for block: Block in near:
 		at = _keep_out(cow, block, at, goes)
 	cow.aside = Vector2(at.x - home.x, at.z - home.y)
 	if along - cow.felt_at > FELT_EVERY or along < cow.felt_at:
