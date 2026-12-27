@@ -8,6 +8,7 @@ var id := 1            ## who they are on the network this session (the host is 
 var slot := 0          ## which member of the crew, from 0; NOWHERE: no place
 var name := ""
 var key := ""          ## who they are every time they play: "steam:<id>" or "name:<name>". Only the host knows it
+var outfit := PackedStringArray()     ## what they chose to look like, in every place of this session (Players); empty: nothing yet
 
 
 static func make(the_id: int, the_slot: int, the_name: String, the_key := "") -> NetPlayer:

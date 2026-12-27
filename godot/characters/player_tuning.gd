@@ -22,6 +22,7 @@ extends Resource
 @export var coyote_seconds := 0.12          ## he can still jump this long after the edge
 @export var jump_early_seconds := 0.14      ## and a jump pressed this early counts
 @export var step_height := 0.36
+@export var catches_up := 14.0              ## how fast he is seen to follow his body up a step
 @export var tiptoe := 0.27                  ## to look over a wall in front of him
 @export var mantle_height := 1.75           ## the highest edge he pulls himself over: the deck's rails, from the ground
 @export var mantle_reach := 0.8
@@ -54,6 +55,7 @@ extends Resource
 @export_group("Another size")
 @export var smallest := 0.3
 @export var biggest := 1.5
+@export var carried_under := 0.75           ## smaller, and one friend carries him like a thing
 @export var cushion := 0.42                 ## metres over a seat's floor: he sits on that, however small
 
 @export_group("Floating")

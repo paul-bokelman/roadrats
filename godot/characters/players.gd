@@ -11,6 +11,7 @@ func _ready() -> void:
 		_add(who)
 	Net.player_joined.connect(_add)
 	Net.player_left.connect(_remove)
+	Net.session_started.connect(_remember_mine)
 
 
 ## This machine's own player.
@@ -25,9 +26,25 @@ func _add(who: NetPlayer) -> void:
 	var spots := find_children("*", "Marker3D", false, false)
 	player.transform = (spots[who.slot % spots.size()] as Marker3D).transform if not spots.is_empty() else Transform3D(Basis.IDENTITY, Vector3(who.slot * 1.2, 0.0, 0.0))
 	add_child(player)
+	Hands.give(player)
 	of_id[who.id] = player
+	if not who.outfit.is_empty():
+		player.hear_outfit(who.outfit)
+	player.dressed.connect(_remember.bind(who.id))
 	if not player.is_mine:
 		Net.voice.speak_from(who.id, player)
+
+
+## What he wears goes with him to the next place.
+func _remember(id: int) -> void:
+	if Net.players.has(id):
+		Net.players[id].outfit = of_id[id].outfit.packed()
+
+
+## Whoever opens his game to others is somebody new to Net, and looks as he did.
+func _remember_mine() -> void:
+	if Net.is_host() and of_id.has(Net.my_id()):
+		_remember(Net.my_id())
 
 
 func _remove(who: NetPlayer) -> void:

@@ -215,9 +215,9 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 
 ## The tiger and its cage (`tiger/`)
 - **`Cargo` joins them to a run:** add a `TigerCage`, a `Tiger.create(cage)` and a `Cargo` on every machine, `cage.load_on(trailer)`, then `cargo.setup(run, rules, cage, tiger, metres)`. On the host what people, the road and the tiger do goes to `Run`; on every machine the cage shows what `RunTiger` says. `cargo.throw_meat(from, speed)` throws a piece of meat; `tiger.offer_meat(what)` tells it of any other.
-- **`Tiger`** is a `Traveller` measured from its cage, a `Ride` or the ground. The host decides: `TigerCaptive` in the cage (by `RunTiger.mood()`), `TigerHunter` out of it, over spots it has felt out on the still copies (`TigerGround`, so any truck works). It goes for the nearest, sooner for whoever hit it or stands at the cage's door; swipes whoever is in reach; crouches, then leaps on whoever lies there or has nowhere to go, which kills. `tiger.knock` and `tiger.hunts` say how somebody is knocked over and who may be hunted; `swiped(who)` and `killed(who)` come on the host.
+- **`Tiger`** is a `Traveller` measured from its cage, a `Ride` or the ground. The host decides: `TigerCaptive` in the cage (by `RunTiger.mood()`), `TigerHunter` out of it, over spots it has felt out on the still copies (`TigerGround`, so any truck works). Coming out it bowls over whoever stands before the door. It goes for the nearest, sooner for whoever hit it or stands at the cage's door; swipes whoever is in reach; crouches, then leaps on whoever lies there or has nowhere to go, which kills. `tiger.knock` and `tiger.hunts` say how somebody is knocked over and who may be hunted; `swiped(who)` and `killed(who)` come on the host.
 - **How it moves is worked out on each machine** from its place, its speed, what it watches and which act it does: `TigerGait` (planted paws, walk and bound), `TigerActs` (lunge, swipe, leap...), `TigerHead`, `TigerTail`. No clips, and no poses in the network.
-- **`TigerCage`** is a `LooseThing` held in place while a strap is done up. Loose it slides, tips, can be pushed, and heaved back up from beside the trailer. Door, bolt, hatch and straps are `Interactable`s. The rules count straps; the cage shows them on the two it has.
+- **`TigerCage`** is a `LooseThing` held in place while a strap is done up. Loose it slides, tips and can be pushed; a hard stop throws it over the hitch onto the truck. It is heaved back from near the trailer. Door, bolt, hatch and straps are `Interactable`s. The rules count straps; the cage shows them on the two it has.
 - **An `Interactable` on something that rides** needs `seen_at`: its shapes are on a still copy high above the world, and the reach is measured to that node.
 - Try it: `tiger/viewer.tscn` (`--show=`, `--view=`), `tools/net_smoke.sh tiger`. A new act is a function in `TigerActs` and its length in `Tiger.LENGTHS`. Cost: about 0.2 ms a frame.
 
@@ -227,6 +227,7 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 - His look is the cast's guy (`Player.LOOK`). His eyes are at 1.135 m; close to a wall he looks at, he stretches to see over it (up to `tiptoe` higher).
 - Players are soft to each other: whoever walks into one shoves him along. Every machine moves only its own.
 - Coming down faster than `falls_from` is a blow: his machine tells the host, which calls `Hits.strike`.
+- Up a step (`PlayerLedge.step_up`) his body is there at once; he is seen, by himself and by friends, to follow (`Player.lag`): draw him at `shown_transform()`.
 - `player.tuning` is his own copy of the numbers, as big as he is; `Player.TUNING` is everybody's.
 
 **What the host does to a player:**
@@ -239,14 +240,17 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 | Shrink him, and back | `set_size(0.5, seconds)`; ask `size`. Everything of his goes with it, but not his climbing a truck. He grows only where he fits, or beside it |
 | Make him float up | `lift(speed, seconds)`; `lift(0, 0)` ends it; ask `floating`. The wind takes him once he is over the walls; holding on keeps him there |
 
+One friend can carry him like a thing while `can_be_carried()`: he is out, or small.
+
 **On his own machine:**
 
 | To | Use |
 |---|---|
-| Change his clothes, for everybody | `wear(outfit)`; late joiners are told. It lasts as long as the place |
+| Change his clothes, for everybody | `wear(outfit)`; late joiners are told. It lasts the whole session: `Players` keeps it in `NetPlayer.outfit` and every new place puts it on him |
 | Pull at him, every step (a friend's hands) | `pull(change)`: a change of speed in the world |
 | Bend his controls and sight for a while | a `PlayerModifier`: `steer(intent, delta)`, `aim(turned, delta)`, `see(sight, delta)`; `player.local.add_modifier(it)`, `remove_modifier(it)`. `intent.pace` slows him |
-| Know what he wants | `player.local.intent`; `reach.usable()` for what he could use |
+| Know what he wants | `player.local.intent` (`punch`, `throw`: the step they are pressed; `punch_held`, `throw_held`); `reach.usable()` for what he could use |
+| Have use work a knob in the cab instead of getting out | `player.local.at_hand`: set on every step to what he looks at, or null |
 | Pause | `intent.pause` |
 | **Take it without paying** | reach held and use pressed: `intent.steal` (`use` is true too). Whatever is used hears it on the host: `by.steals` while `used` is emitted |
 
@@ -378,14 +382,17 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 - Test: `tools/net_smoke.sh [clients]`; `tools/net_smoke.sh truck` rides the truck and trailer over a bad line (100 ms, jitter, 5% lost; `IDLE=300` stands still for five minutes). With a friend: [Playing together](PLAYING_TOGETHER.md).
 
 ## Audio
-Everything audible except voice goes through `Audio`.
-- A sound is a file in `assets/audio/`, found by id (its file name): `sfx/` plays on the Effects bus, `ambience/` on Ambience, `music/` on Music. `name_1.ogg`, `name_2.ogg` are takes of `name`, picked at random.
-- `Audio.play(&"land", position)` plays once; without a position it is flat. `Audio.loop(&"engine", truck)` repeats until its parent is freed: a loop needs a file of its own, which nothing else plays once.
-- `Audio.music(&"road")` crossfades. A track with `_sus` and `_chase` files beside it has layers, brought in by `Audio.music_tension(0..2)`.
-- Only this machine hears a call: in co-op, play the sound where the event reaches everyone.
-- Numbers: `audio/audio_tuning.tres`; mix: `audio/bus_layout.tres`.
-- There are only steps, landings, impacts and the interface's sounds; no music and no ambience.
-- **To add a sound:** a builder and a table line in `tools/make_audio.py` or `audio_sfx.py` (loops also in `LOOPS`), `python3 tools/make_audio.py <name>`, `python3 tools/check_audio.py <name>`, `tools/check.sh --import`, then its id in `audio/test_audio.gd`. A test fails for a sound no code plays, and for an id played that doesn't exist.
+Everything audible except voice goes through `Audio`. What there is and when it sounds: `docs/SOUND.md`.
+- A sound is a file found by its id: `audio/sounds/<group>/<id>.ogg`, or `<id>_1.ogg`, `<id>_2.ogg`... for takes (never the same one twice running). The interface's are in `assets/audio/sfx/`. Files carry their own level: volume 1 is right.
+- `Audio.play(&"land", position)` once; without a position flat. `Audio.knock(&"metal", position, strength)` for something hit, by what it is made of; `Audio.break_up(&"glass", position)`. `Audio.hero(&"hero_arrive")` for the few big moments: rationed, never two at once, and `hero_started` tells the music.
+- `Audio.loop(&"horn", truck)` returns a `SoundLoop`, silent until `to(level, seconds)`; it follows its parent and ends with it, or with `end(seconds)`. `Audio.blend({&"engine_idle": 33.0, ...}, truck)` makes one sound of several loops by a value.
+- For the music: `tracks(group)`, `source(parent, bus)`, `muffle(source)` (walls), `hero_started`.
+- How far, how important, how many of each, how much its pitch varies: `audio/audio_tuning.tres`, by id, or by group, or for all.
+- Buses: `World` is what happens outside (dull and quieter in the cab, echoes in a canyon), `Bed` and `Ambience` go on and on and give way to voices, as `Music` does; `Speaker` sounds like a radio. `SoundRoom` moves them; the player's sliders lie underneath.
+- **`audio/wiring/` joins the sounds to a run**: `SoundWiring` holds one `SoundPart` for each system, which listens to its signals and never changes anything. Numbers: `wiring_tuning.tres`. A system plays a sound itself only where nobody else could know (a step, a knock).
+- Only this machine hears a call: play it where the event reaches every machine.
+- **To add a sound:** a recipe in `audio/tools/build.py`, `check.py`, `tools/check.sh --import`, a line in `docs/SOUND.md` and in `audio_tuning.tres`. The interface's: `tools/make_audio.py`.
+- **To hear the mix in the game:** `tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop --loops`.
 
 ## The look (`look/`)
 What things should look like is in [ART.md](ART.md); this is how it works.

@@ -13,7 +13,6 @@ var _lean := Quaternion.IDENTITY    ## the tilt of what he stands on, seen from 
 var _height := 0.0
 var _low := 0.0                     ## 1: on his back
 var _steps := 0.0
-var _rise := 0.0                    ## a step he just took, that his eyes haven't yet
 var _dip := 0.0
 var _wide := 0.0                    ## degrees, from running
 var _dip_speed := 0.0
@@ -35,10 +34,6 @@ func dip(speed: float) -> void:
 	_dip_speed -= clampf(speed * 0.2, 0.0, 1.4)
 
 
-func stepped(rise: float) -> void:
-	_rise -= rise
-
-
 func _process(delta: float) -> void:
 	var at := _player.shown_transform()
 	var heading := 0.0
@@ -51,14 +46,13 @@ func _process(delta: float) -> void:
 	var up := Basis(Vector3.UP, heading) * (Basis(lean) if _player.ride != null else Basis.IDENTITY) * Vector3.UP
 	_height = lerpf(_height, _player.eye_height(), 1.0 - exp(-14.0 * delta))
 	_low = move_toward(_low, 1.0 if _player.down else 0.0, delta / (0.18 if _player.down else _tuning.up_seconds))
-	_rise *= exp(-14.0 * delta)
 	_dip_speed = (_dip_speed - _dip * 140.0 * delta) * exp(-12.0 * delta)
 	_dip += _dip_speed * delta
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length() if _player.on_floor and _player.seat == null and not _player.down else 0.0
 	_steps += speed * delta * 1.9 / _player.size
 	var bob := absf(sin(_steps)) * _tuning.bob * clampf(speed / _tuning.walk_speed, 0.0, 1.4)
 	var lies := smoothstep(0.0, 1.0, _low)
-	global_position = at.origin + up * (lerpf(_height, DOWN_EYES * _player.size, lies) + _rise + _dip - bob)
+	global_position = at.origin + up * (lerpf(_height, DOWN_EYES * _player.size, lies) + _dip - bob)
 	var level := Quaternion.IDENTITY.slerp(_lean, 1.0 - _tuning.level)
 	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch, _player.yaw, DOWN_ROLL * lies))
 	var fast := clampf((speed - _tuning.walk_speed) / (_tuning.run_speed - _tuning.walk_speed), 0.0, 1.0)

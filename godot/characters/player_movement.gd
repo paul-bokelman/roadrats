@@ -45,6 +45,7 @@ func forget() -> void:
 ## He is somewhere else now: whatever he was in the middle of there is over.
 func leave_off() -> void:
 	_ledge.stop()
+	_player.catch_up()
 	_player.pushing = false
 	tiptoe = 0.0
 	_fall = 0.0
@@ -165,6 +166,9 @@ func _steer(delta: float, grounded: bool, pace: float) -> void:
 	if _player.crouching:
 		speed = _tuning.crouch_speed
 	speed *= pace
+	var hands := Hands.of(_player)
+	if hands != null:                # (what he carries or drags)
+		speed *= hands.pace()
 	var to := _way * speed
 	var flat := Vector3(_mover.velocity.x, 0.0, _mover.velocity.z)
 	if grounded:

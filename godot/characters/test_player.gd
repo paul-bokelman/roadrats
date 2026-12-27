@@ -116,6 +116,7 @@ func test_he_is_the_guy_at_his_height() -> void:
 	me.wear(wanted)
 	eq(me.outfit.packed(), wanted.packed(), "the outfit everybody was told")
 	eq((me.look as PlayerFigure).figure.outfit.packed(), wanted.packed(), "and he wears it")
+	Net.me().outfit = PackedStringArray()
 
 
 func test_use_with_a_hand_out_is_stealing() -> void:
@@ -129,3 +130,79 @@ func test_use_with_a_hand_out_is_stealing() -> void:
 	await seconds(0.2)
 	eq(heard, [true] as Array[bool], "whoever is used hears it")
 	check(not me.steals, "and it is over at once")
+
+
+func test_use_turns_the_knob_he_looks_at() -> void:
+	var knob := Interactable.new()
+	var heard: Array[Node] = []
+	knob.used.connect(func(by: Node) -> void: heard.append(by))
+	truck.find_child("DoorLeft").add_child(knob)
+	truck.seats.sit(0, me)
+	await steps(3)
+	me.local.at_hand = knob
+	wants.use = true
+	await steps(5)
+	eq(heard, [me] as Array[Node], "the knob hears it")
+	check(me.seat != null, "and he still sits")
+	me.local.at_hand = null
+	wants.use = true
+	await seconds(0.3)
+	check(heard.size() == 1 and me.seat == null, "with nothing at hand he gets out")
+
+
+func test_punch_is_pressed_once_and_held_on() -> void:
+	var pressed := 0
+	wants.punch_held = true
+	wants.throw_held = true
+	for i in 12:
+		await steps(1)
+		pressed += int(me.local.intent.punch) + int(me.local.intent.throw)
+	eq([pressed, me.local.intent.punch_held, me.local.intent.throw_held], [2, true, true], "one press each, and held")
+	wants.punch_held = false
+	await steps(2)
+	check(not me.local.intent.punch_held and me.local.intent.throw_held, "each by itself")
+
+
+func test_he_looks_the_same_in_the_next_place() -> void:
+	var usual := Outfit.for_slot(0).packed()
+	var wanted := Outfit.for_slot(2)
+	me.wear(wanted)
+	await steps(2)
+	check(usual != wanted.packed(), "something else than he had")
+	var next := Players.new()
+	add_child(next)
+	eq(next.me().outfit.packed(), wanted.packed(), "the next place's player wears it")
+	check(Hands.of(next.me()) != null, "and has hands")
+	Net.me().outfit = PackedStringArray()
+
+
+## Seen from beside: from the ground onto a step 30 cm up, at a run.
+func test_he_goes_up_a_step_without_a_jump() -> void:
+	var step := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4, 0.3, 4)
+	shape.shape = box
+	step.add_child(shape)
+	add_child(step)
+	step.global_position = Vector3(6, 0.15, 36)
+	step.collision_layer = Layers.WORLD
+	me.put_at(Transform3D(Basis.IDENTITY, Vector3(6, 0.05, 41.0)))
+	me.yaw = 0.0
+	wants.move = Vector2(0, -1)
+	wants.run = true
+	var most := 0.0
+	var sent := 0.0
+	var seen := me.shown_transform().origin
+	var told := me.net_state()[1] as Vector3
+	for i in 110:
+		await steps(1)
+		var now := me.shown_transform().origin
+		var tells := me.net_state()[1] as Vector3
+		most = maxf(most, now.distance_to(seen))
+		sent = maxf(sent, tells.distance_to(told))
+		seen = now
+		told = tells
+	check(me.global_position.y > 0.28, "he is up: %.2f" % me.global_position.y)
+	print("    a step up at a run: %.3f m at most in one step as he sees it, %.3f as friends do; running is %.3f" % [most, sent, me.tuning.run_speed / 120.0])
+	check(most < 0.09 and sent < 0.09, "no jump")

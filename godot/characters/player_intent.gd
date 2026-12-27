@@ -12,6 +12,10 @@ var use := false
 var steal := false                  ## use, pressed with a hand out: he takes it without paying (use is true as well)
 var pause := false
 var pace := 1.0                     ## of his usual speed (for modifiers)
+var punch := false
+var punch_held := false             ## (his hands wind up, drink, pour)
+var throw := false
+var throw_held := false
 var reach_held := false             ## a hand out; in the passenger's seat: on the steering wheel
 
 
@@ -22,3 +26,5 @@ func spend() -> void:
 	use = false
 	steal = false
 	pause = false
+	punch = false
+	throw = false

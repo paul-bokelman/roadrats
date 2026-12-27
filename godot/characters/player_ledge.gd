@@ -121,5 +121,6 @@ func step_up(way: Vector3, delta: float) -> void:
 		return
 	var rise := _tuning.step_height + _below.get_travel().y
 	if rise >= 0.03:
-		_mover.global_position = at.origin + _below.get_travel()
-		_player.local.view.stepped(rise)
+		var lands := at.origin + _below.get_travel()
+		_player.lag(_mover.global_position - lands)
+		_mover.global_position = lands
