@@ -1,7 +1,7 @@
 class_name PlayerMovement
 extends RefCounted
 ## The local player on his feet, in the air and on his back. It moves his body in whatever frame he is in, and decides when
-## he gets on the truck and off it: he is on it as soon as he stands on it, and off it once he has nothing of it below him.
+## he changes from one frame to another: he is on a Ride as soon as he stands on it, and off once he has nothing of one near.
 
 const FLAT := 0.7                   ## a floor's normal points up at least this much
 const SLOW := 1.0                   ## metres a second: he doesn't get up before he has nearly stopped rolling
@@ -15,6 +15,7 @@ var _coyote := 0.0
 var _jump_wait := 0.0               ## a jump pressed a moment ago
 var _fall := 0.0                    ## how fast he came down
 var _down_left := 0.0
+var _braced := 0.0                  ## 1: he has caught himself, and stands firm however hard it brakes
 var _around := PhysicsShapeQueryParameters3D.new()
 
 
@@ -55,10 +56,10 @@ func step(delta: float, intent: PlayerIntent) -> void:
 		_ledge.step(delta)
 		_fall = 0.0
 		return
-	if _player.truck != null:
+	if _player.ride != null:
 		_mind_the_beams()
 	else:
-		_mind_the_truck()
+		_mind_the_wheels()
 	_way = (Basis(Vector3.UP, _player.yaw) * Vector3(intent.move.x, 0.0, intent.move.y)).limit_length(1.0)
 	var grounded := _player.on_floor
 	if _player.down:
@@ -67,6 +68,8 @@ func step(delta: float, intent: PlayerIntent) -> void:
 		_crouch(intent.crouch)
 		_player.running = intent.run and _way.length() > 0.1 and not _player.crouching
 		_steer(delta, grounded)
+	_bump()
+	if not _player.down:
 		_coyote = _tuning.coyote_seconds if grounded else _coyote - delta
 		_jump_wait = _tuning.jump_early_seconds if intent.jump else _jump_wait - delta
 		if _jump_wait > 0.0 and _jump():
@@ -77,7 +80,6 @@ func step(delta: float, intent: PlayerIntent) -> void:
 		_mover.velocity.y = maxf(_mover.velocity.y - _tuning.gravity * delta, -_tuning.most_fall)
 		_fall = maxf(_fall, -_mover.velocity.y)
 	_move()
-	_change_frame()
 
 
 func _move() -> void:
@@ -92,9 +94,11 @@ func _move() -> void:
 			_player.pushing = true
 	if _player.pushing:              # (what he walks at, for whoever moves the thing: the host)
 		_mover.velocity = Vector3(wanted.x, _mover.velocity.y, wanted.z)
-	if stands and not _player.on_floor:
-		_land(Vector2(wanted.x, wanted.z).length())
+	var lands := stands and not _player.on_floor
 	_player.on_floor = stands
+	_change_frame()                  # (first: how hard he lands depends on what he lands on)
+	if lands:
+		_land(Vector2(_mover.velocity.x, _mover.velocity.z).length())
 	if stands:
 		_mover.velocity.y = 0.0
 		_fall = 0.0
@@ -120,7 +124,7 @@ func _steer(delta: float, grounded: bool) -> void:
 	var to := _way * speed
 	var flat := Vector3(_mover.velocity.x, 0.0, _mover.velocity.z)
 	if grounded:
-		flat = flat.move_toward(to + _staggers(), _tuning.acceleration * delta)
+		flat = flat.move_toward(to + _staggers(delta), _tuning.acceleration * delta)
 	else:
 		flat += _thrown() * delta
 		if _way.length() > 0.1 and flat.dot(_way) < speed:
@@ -129,15 +133,41 @@ func _steer(delta: float, grounded: bool) -> void:
 	_mover.velocity.z = flat.z
 
 
-## On the deck he stands firm, up to a point; braking hard moves him a little.
-func _staggers() -> Vector3:
+## On the deck he stands firm, up to a point. Braking hard makes him stumble a step or two before he catches himself; not if
+## he holds on to something.
+func _staggers(delta: float) -> Vector3:
 	var pull := _thrown()
-	return pull.normalized() * minf(maxf(0.0, pull.length() - _tuning.stands_firm) * _tuning.stagger, _tuning.stagger_most)
+	var over := maxf(0.0, pull.length() - _tuning.stands_firm)
+	_braced = move_toward(_braced, 1.0 if over > 0.0 else 0.0, delta / (_tuning.braces_in if over > 0.0 else _tuning.eases_in))
+	if _player.holds_on:
+		return Vector3.ZERO
+	return pull.normalized() * minf(over * _tuning.stagger, _tuning.stagger_most) * (1.0 - _braced)
 
 
-## In the air nothing holds him: the truck brakes and he flies on.
+## In the air nothing holds him: what he was on brakes, and he flies on.
 func _thrown() -> Vector3:
-	return Vector3(_player.truck.felt.x, 0.0, _player.truck.felt.z) if _player.truck != null else Vector3.ZERO
+	return Vector3(_player.ride.felt.x, 0.0, _player.ride.felt.z) if _player.ride != null else Vector3.ZERO
+
+
+## Others are soft: whoever walks into one shoves him along, and nobody ever stands inside somebody. Every machine moves
+## only its own player, away from where it sees the others, so it works from deck to deck and over a late line.
+func _bump() -> void:
+	var into := _player.frame().affine_inverse()
+	for other: Player in Player.everyone:
+		if other == _player or other.seat != null:
+			continue
+		var from := _mover.global_position - (Deck.origin_of(_player.ride) if _player.ride != null else Vector3.ZERO) - into * other.global_position
+		var apart := Vector3(from.x, 0.0, from.z)
+		if from.y > other.body_height() or from.y < -_player.body_height() or apart.length() > _tuning.radius * 2.0:
+			continue
+		var out := apart.normalized() if apart.length() > 0.01 else Vector3.RIGHT * signf(_player.slot - other.slot + 0.5)
+		var inside := _tuning.radius * 2.0 - apart.length()
+		if _way.dot(out) < -0.3:
+			inside -= _tuning.shoves_run if _player.running else _tuning.shoves_walk
+		var least := minf(inside * _tuning.springs_apart, _tuning.shoved_most)
+		var goes := _mover.velocity.dot(out)
+		if goes < least:
+			_mover.velocity += out * (least - goes)
 
 
 func _crouch(wanted: bool) -> void:
@@ -175,56 +205,62 @@ func _lie(delta: float, grounded: bool) -> void:
 		_player.down = false
 
 
-# --- On the truck and off it ------------------------------------------------------------------------------------------------------
+# --- From Ride to Ride, and off ------------------------------------------------------------------------------------------------------
 
+## He is measured from what he stands on. With a foot on two of them, he stays with his own.
 func _change_frame() -> void:
-	if _player.truck != null:
-		if _player.truck.is_tipped() or (not _player.on_floor and _player.has_left(_tuning.radius)):
-			_player.change_to(null)
+	if _player.ride != null and (_player.ride.is_tipped() or (not _player.on_floor and _player.has_left(_tuning.radius))):
+		_player.change_to(null)
 		return
 	if not _mover.is_on_floor():
 		return
+	var onto: Ride = null
 	for i in _mover.get_slide_collision_count():
 		var hit := _mover.get_slide_collision(i)
-		var onto := hit.get_collider() as Truck
-		if onto != null and hit.get_normal().y > FLAT and not onto.is_tipped():
-			_player.change_to(onto)
-			var speed := Vector2(_mover.velocity.x, _mover.velocity.z).length()
-			if speed > _tuning.tumbles_from:      # (it drove off under him)
-				fall(_seconds_down(speed))
-			return
-
-
-## Riding, he may hit what the truck drives under or past.
-func _mind_the_beams() -> void:
-	var truck := _player.truck
-	if absf(truck.forward_speed()) < _tuning.truck_hits_from or not _in_the_way(_player.global_position):
+		if hit.get_normal().y > FLAT:
+			var under := Ride.of(hit.get_collider())
+			if under == _player.ride:
+				return
+			onto = under
+	if onto == null or onto.is_tipped():
 		return
-	var speed := truck.velocity.length()
+	_player.change_to(onto)
+	var speed := Vector2(_mover.velocity.x, _mover.velocity.z).length()
+	if speed > _tuning.tumbles_from:      # (it drove off under him)
+		fall(_seconds_down(speed))
+
+
+## Riding, he may hit what is driven under or past.
+func _mind_the_beams() -> void:
+	var ride := _player.ride
+	if absf(ride.forward_speed()) < _tuning.truck_hits_from or not _in_the_way(_player.global_position):
+		return
+	var speed := ride.velocity.length()
 	_player.change_to(null)
-	_mover.velocity = Vector3.UP * 1.5 - truck.velocity * 0.1
+	_mover.velocity = Vector3.UP * 1.5 - ride.velocity * 0.1
 	fall(_seconds_down(speed))
 
 
-## On the ground, the truck may hit him.
-func _mind_the_truck() -> void:
-	var truck := Truck.here(_player)
-	if truck == null or truck.velocity.length() < _tuning.truck_hits_from:
+## On the ground, the truck may hit him, and the trailer after it.
+func _mind_the_wheels() -> void:
+	for ride: Ride in Ride.all:
+		if ride.velocity.length() > _tuning.truck_hits_from:
+			_mind(ride)
+
+
+func _mind(ride: Ride) -> void:
+	var at := ride.global_transform.affine_inverse() * _player.global_position
+	if at.y > ride.deck_height or at.y < -_tuning.height or not ride.deck.holds(at, _tuning.radius + 0.1):
 		return
-	var at := truck.global_transform.affine_inverse() * _player.global_position
-	var outline := truck.deck.outline
-	if at.y > truck.deck_height or at.y < -_tuning.height:
-		return
-	var near := Vector3(clampf(at.x, outline.position.x, outline.end.x), at.y, clampf(at.z, outline.position.z, outline.end.z))
-	var away := at - near
+	var away := (at - ride.deck.nearest_to(at, _player.body_height())) * Vector3(1.0, 0.0, 1.0)
 	if away.length() > _tuning.radius + 0.1:
 		return
-	var out := truck.global_basis * (away.normalized() if not away.is_zero_approx() else Vector3(signf(at.x), 0.0, 0.0))
-	var goes := truck.velocity_at(_player.global_position)
+	var out := ride.global_basis * (away.normalized() if not away.is_zero_approx() else Vector3(signf(at.x), 0.0, 0.0))
+	var goes := ride.velocity_at(_player.global_position)
 	var hits := (goes - _mover.velocity).dot(out)
 	if hits < _tuning.truck_hits_from:
 		return
-	var aside := truck.global_basis.x * signf(at.x) * 3.0
+	var aside := ride.global_basis.x * signf(at.x) * 3.0
 	_mover.velocity = goes + aside + Vector3.UP * 3.0
 	_player.on_floor = false
 	fall(_seconds_down(hits))
@@ -232,7 +268,7 @@ func _mind_the_truck() -> void:
 
 ## He gets out of the cab: beside his door, or on the other side, or onto the deck when both are blocked.
 func climb_out(from: Seat) -> void:
-	var truck := _player.truck
+	var truck := _player.ride
 	for side: float in [1.0, -1.0]:
 		for higher: float in [0.15, 0.6]:
 			var at := Vector3(from.way_out.x * side, from.way_out.y + higher, from.way_out.z)

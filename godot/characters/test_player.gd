@@ -58,7 +58,7 @@ func test_he_drives() -> void:
 	wants.jump_held = false
 	wants.use = true
 	await seconds(0.8)
-	check(me.seat == null and me.truck == null and me.on_floor and not me.down, "and he stands beside it")
+	check(me.seat == null and me.ride == null and me.on_floor and not me.down, "and he stands beside it")
 
 
 func test_getting_out_at_speed_hurts() -> void:

@@ -4,21 +4,33 @@ extends TestSuite
 
 var track: TestTrack
 var truck: Truck
+var trailer: Trailer
 var me: Player
 var wants := PlayerIntent.new()     ## what he does
 
 
 func _ready() -> void:
 	track = (load("res://truck/track/test_track.tscn") as PackedScene).instantiate() as TestTrack
+	track.truck_kind = _kind()
+	track.tows = _tows()
 	add_child(track)
 	truck = track.truck
+	trailer = track.trailer
 	me = track.players.me()
 	me.local.input.script_intent = wants
 
 
+func _kind() -> String:
+	return "flat"
+
+
+func _tows() -> bool:
+	return false
+
+
 ## A second player on this machine, moved by his own script.
-func friend(at: Vector3) -> Player:
-	var made := Player.create(1, 2)
+func friend(at: Vector3, slot := 1) -> Player:
+	var made := Player.create(slot, slot + 1)
 	made.position = at
 	add_child(made)
 	made.local.input.script_intent = PlayerIntent.new()

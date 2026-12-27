@@ -32,6 +32,7 @@ func step(delta: float) -> void:
 		movement.step(delta, intent)
 		if _player.can_act():
 			reach.step()
+			_player.holds_on = intent.reach_held and _player.ride != null and reach.touches(_player.ride)
 			if intent.use and reach.usable() != null:
 				Net.ask_host(_player, &"ask_use", [reach.usable()])
 
@@ -54,4 +55,4 @@ func _work_the_cab() -> void:
 	controls.go = -intent.move.y if _player.seat.drives else 0.0
 	controls.holds_wheel = intent.reach_held and not _player.seat.drives
 	if intent.use:
-		Net.ask_host(_player.truck.seats, &"ask_get_out")
+		Net.ask_host(Truck.here(_player).seats, &"ask_get_out")

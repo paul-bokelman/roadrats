@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://truck/trailer.gd" id="1"]
+[ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+[ext_resource type="PackedScene" path="res://truck/look/stand_in_trailer.tscn" id="3"]
+
+[sub_resource type="PhysicsMaterial" id="r1"]
+friction = 0.4
+
+[sub_resource type="BoxShape3D" id="r2"]
+size = Vector3(2.36, 0.2, 4.3)
+
+[sub_resource type="BoxShape3D" id="r3"]
+size = Vector3(1.1, 0.2, 3.9)
+
+[sub_resource type="BoxShape3D" id="r4"]
+size = Vector3(0.5, 0.14, 1)
+
+[sub_resource type="BoxShape3D" id="r5"]
+size = Vector3(0.24, 0.3, 0.14)
+
+[sub_resource type="BoxShape3D" id="r6"]
+size = Vector3(0.12, 0.54, 0.12)
+
+[sub_resource type="BoxShape3D" id="r7"]
+size = Vector3(0.09, 0.3, 4.3)
+
+[sub_resource type="BoxShape3D" id="r8"]
+size = Vector3(0.09, 0.3, 4.3)
+
+[sub_resource type="BoxShape3D" id="r9"]
+size = Vector3(2.2, 0.3, 0.09)
+
+[node name="Trailer" type="RigidBody3D" node_paths=PackedStringArray("coupling")]
+collision_layer = 8
+collision_mask = 45
+mass = 1000.0
+physics_material_override = SubResource("r1")
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.8, 0.1)
+inertia = Vector3(1700, 2000, 480)
+angular_damp = 0.25
+linear_damp_mode = 1
+linear_damp = 0.0
+angular_damp_mode = 1
+can_sleep = false
+script = ExtResource("1")
+number = 2
+wheel_middles = Array[Vector3]([Vector3(0.97, 0.38, 0.05), Vector3(-0.97, 0.38, 0.05), Vector3(0.97, 0.38, -0.95), Vector3(-0.97, 0.38, -0.95)])
+wheel_radius = 0.38
+coupling = NodePath("Head/Interactable")
+
+[node name="Deck" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("r2")
+
+[node name="Frame" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("r3")
+
+[node name="Drawbar" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 2.45)
+shape = SubResource("r4")
+
+[node name="Head" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 3)
+shape = SubResource("r5")
+
+[node name="Leg" type="CollisionShape3D" parent="."]
+position = Vector3(0.4, 0.52, 1.85)
+shape = SubResource("r6")
+
+[node name="RailLeft" type="CollisionShape3D" parent="."]
+position = Vector3(1.135, 1.25, 0)
+shape = SubResource("r7")
+
+[node name="RailRight" type="CollisionShape3D" parent="."]
+position = Vector3(-1.135, 1.25, 0)
+shape = SubResource("r8")
+
+[node name="RailRear" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.25, -2.1)
+shape = SubResource("r9")
+
+[node name="Eye" type="Marker3D" parent="."]
+position = Vector3(0, 0.55, 3.15)
+
+[node name="Interactable" type="Node" parent="Head"]
+script = ExtResource("2")
+prompt = "Uncouple"
+
+[node name="Look" parent="." instance=ExtResource("3")]

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://truck/track/test_track.gd" id="1"]
 [ext_resource type="Script" path="res://truck/track/track_road.gd" id="2"]
-[ext_resource type="PackedScene" path="res://truck/truck.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://truck/heavy_box.tscn" id="4"]
 [ext_resource type="Script" path="res://characters/players.gd" id="5"]
 
@@ -77,8 +76,6 @@ road_paint = SubResource("tar")
 dirt_paint = SubResource("sand")
 line_paint = SubResource("line")
 post = SubResource("post")
-
-[node name="Truck" parent="." instance=ExtResource("3")]
 
 [node name="HeavyBox" parent="." instance=ExtResource("4")]
 

@@ -26,11 +26,19 @@ extends Resource
 @export var mantle_reach := 0.8
 @export var mantle_seconds := 0.36          ## for each metre up
 
-@export_group("On the moving truck")
+@export_group("On what moves")
 @export var stands_firm := 6.5              ## braking and bends he doesn't notice (metres per second per second)
 @export var stagger := 0.32                 ## metres a second he is moved, for each above that
 @export var stagger_most := 1.3
+@export var braces_in := 0.7                ## seconds until he has caught himself
+@export var eases_in := 0.6                 ## seconds of calm until he can be caught out again
 @export var truck_hits_from := 3.5          ## the truck floors whoever stands in its way at this speed
+
+@export_group("Into each other")
+@export var shoves_walk := 0.12             ## metres he gets into somebody he walks at
+@export var shoves_run := 0.2
+@export var springs_apart := 15.0           ## metres a second for every metre they are in each other
+@export var shoved_most := 3.5
 
 @export_group("Falling down")
 @export var tumbles_from := 7.5             ## metres a second over the ground when he lands

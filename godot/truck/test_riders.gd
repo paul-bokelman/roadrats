@@ -12,7 +12,7 @@ func test_an_idle_rider_stays_where_he_is() -> void:
 		await steps(12)
 		worst = maxf(worst, on_deck().distance_to(was))
 	print("    idle rider: %.4f m from where he was, at most, in 5 minutes (%.0f m driven)" % [worst, track.driver.gone])
-	check(me.truck == truck and worst < 0.01, "he drifted %.3f m" % worst)
+	check(me.ride == truck and worst < 0.01, "he drifted %.3f m" % worst)
 
 
 func test_a_walking_rider_never_loses_the_floor() -> void:
@@ -31,7 +31,7 @@ func test_a_walking_rider_never_loses_the_floor() -> void:
 		elif on_deck().z < -2.6:
 			wants.move = Vector2(0, -1)
 		count += 1
-		lost += 0 if me.on_floor and me.truck == truck else 1
+		lost += 0 if me.on_floor and me.ride == truck else 1
 	print("    walking rider: %d of %d steps without a floor, over the hill and the bumps" % [lost, count])
 	eq(lost, 0, "steps without a floor")
 	check(track.driver.along > 1450.0, "the bumps were driven over")
@@ -55,14 +55,14 @@ func test_he_climbs_onto_the_deck_and_off() -> void:
 	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.0, 0.05, -4.2)))
 	me.yaw = PI
 	await seconds(0.3)
-	check(me.truck == null, "on the ground first")
+	check(me.ride == null, "on the ground first")
 	wants.move = Vector2(0, -1)
 	await seconds(0.3)
 	wants.jump = true
-	check(await until(func() -> bool: return me.truck == truck and me.on_floor, 2.0), "over the open end")
+	check(await until(func() -> bool: return me.ride == truck and me.on_floor, 2.0), "over the open end")
 	near(on_deck().y, truck.deck_height, "on the planks", 0.02)
 	wants.move = Vector2(0, 1)
-	check(await until(func() -> bool: return me.truck == null and me.on_floor, 3.0), "and down again")
+	check(await until(func() -> bool: return me.ride == null and me.on_floor, 3.0), "and down again")
 	check(not me.down, "on his feet")
 
 
@@ -73,7 +73,7 @@ func test_he_climbs_over_the_rails() -> void:
 	wants.move = Vector2(0, -1)
 	await seconds(0.6)
 	wants.jump = true
-	check(await until(func() -> bool: return me.truck == truck and me.on_floor, 2.0), "on it")
+	check(await until(func() -> bool: return me.ride == truck and me.on_floor, 2.0), "on it")
 	near(on_deck().y, truck.deck_height, "on the planks", 0.02)
 	check(on_deck().x < 1.05, "inside the rail: %.2f" % on_deck().x)
 
@@ -93,7 +93,7 @@ func test_he_climbs_on_while_it_rolls() -> void:
 		if i % 20 == 0:
 			wants.jump = true
 		await steps(1)
-	check(me.truck == truck, "he caught it at %.1f m/s" % truck.forward_speed())
+	check(me.ride == truck, "he caught it at %.1f m/s" % truck.forward_speed())
 
 
 func test_getting_on_and_off_changes_no_speed() -> void:
@@ -110,14 +110,14 @@ func test_getting_on_and_off_changes_no_speed() -> void:
 	var gap := 0.0
 	for i in 240:
 		await steps(1)
-		if me.truck == null:
+		if me.ride == null:
 			jump = me.true_velocity().distance_to(before)
 			gap = (me.global_position - place).distance_to(before / 120.0)
 			break
 		before = me.true_velocity()
 		place = me.global_position
 	print("    off at %.1f m/s: speed changes by %.3f m/s, place by %.4f m" % [truck.forward_speed(), jump, gap])
-	check(me.truck == null and jump < 0.5 and gap < 0.03, "smoothly off (%.2f m/s, %.3f m)" % [jump, gap])
+	check(me.ride == null and jump < 0.5 and gap < 0.03, "smoothly off (%.2f m/s, %.3f m)" % [jump, gap])
 	check(await until(func() -> bool: return me.down, 2.0), "he tumbles when he lands")
 	var since := 0.0
 	while me.down and since < 8.0:
@@ -137,7 +137,7 @@ func test_landing_on_it_from_the_world() -> void:
 	var jump := INF
 	for i in 120:
 		await steps(1)
-		if me.truck == truck:
+		if me.ride == truck:
 			var now := me.true_velocity()
 			jump = Vector2(now.x - before.x, now.z - before.z).length()
 			break
@@ -151,14 +151,14 @@ func test_the_edge_does_not_flicker() -> void:
 	track.ride(me, 0.0, -3.1)
 	await seconds(4.0)
 	var changes := 0
-	var was := me.truck
+	var was := me.ride
 	wants.crouch = true
 	wants.move = Vector2(0, 0.15)
 	for i in 6 * 120:
 		await steps(1)
-		if me.truck != was:
+		if me.ride != was:
 			changes += 1
-			was = me.truck
+			was = me.ride
 	check(changes <= 1, "he changed %d times" % changes)
 
 
@@ -187,14 +187,14 @@ func test_the_box_slides_when_it_brakes() -> void:
 	await seconds(4.0)
 	var slid := track.box.in_frame().origin.z - was.z
 	print("    braking from speed, the box slid %.2f m towards the cab" % slid)
-	check(slid > 0.5 and track.box.truck == truck, "it slid %.2f m" % slid)
+	check(slid > 0.5 and track.box.ride == truck, "it slid %.2f m" % slid)
 
 
 func test_the_box_falls_off_the_open_end() -> void:
 	track.drive()
 	await seconds(3.0)
 	track.box.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0, truck.deck_height + 0.1, -3.4)))
-	check(await until(func() -> bool: return track.box.truck == null, 4.0), "off")
+	check(await until(func() -> bool: return track.box.ride == null, 4.0), "off")
 	await seconds(4.0)
 	near(track.box.global_position.y, 0.0, "it lies on the road", 0.6)
 	check(track.box.global_position.distance_to(truck.global_position) > 20.0, "left behind")
@@ -218,4 +218,4 @@ func test_nobody_stays_on_a_truck_that_tips_over() -> void:
 	await seconds(0.3)
 	truck.put_at(Transform3D(Basis(Vector3.BACK, 2.0), Vector3(0, 2, 30)))
 	await steps(3)
-	check(me.truck == null and track.box.truck == null, "both are off")
+	check(me.ride == null and track.box.ride == null, "both are off")

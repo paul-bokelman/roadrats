@@ -3,10 +3,10 @@ extends Traveller
 ## Somebody in the crew. Players makes one for everybody, on every machine; Player.create() makes one alone.
 ##   local:   this machine's own player: LocalPlayer reads the controls, moves him and shows his view.
 ##   puppet:  a friend, played on another machine: PuppetPlayer follows the states that arrive.
-## This node is where he really is (his feet), also while he rides on the truck: see Traveller. yaw, velocity and in_frame()
+## This node is where he really is (his feet), also while he rides on something: see Traveller. yaw, velocity and in_frame()
 ## are measured from what he stands on; true_velocity() and facing() are the world's.
 
-enum Flag { ON_TRUCK = 1, CROUCHING = 2, RUNNING = 4, DOWN = 8, IN_AIR = 16, PUSHING = 32, HOLDS_WHEEL = 64, HANDBRAKE = 128 }
+enum Flag { CROUCHING = 1, RUNNING = 2, DOWN = 4, IN_AIR = 8, PUSHING = 16, HOLDS_WHEEL = 32, HANDBRAKE = 64 }
 
 ## What is seen of him: a scene with a PlayerLook. The one place to change it for the real model.
 const LOOK := "res://characters/look/stand_in_look.tscn"
@@ -27,6 +27,7 @@ var crouching := false
 var running := false
 var pushing := false                ## he walks into something loose; velocity is what he would walk
 var down := false                   ## on his back
+var holds_on := false               ## to something of what he rides on: braking doesn't move him
 var seat: Seat = null
 var controls := TruckControls.new() ## what he does with the truck's, in the cab
 
@@ -102,7 +103,7 @@ func _process(delta: float) -> void:
 ## Where he looks, in the world.
 func looks() -> Basis:
 	var own := Basis.from_euler(Vector3(pitch, yaw, 0.0))
-	return own if truck == null else truck.global_basis * own
+	return frame().basis * own
 
 
 func facing() -> Vector3:
@@ -110,14 +111,17 @@ func facing() -> Vector3:
 
 
 func eyes() -> Vector3:
-	var up := Vector3.UP * eye_height()
-	return global_position + (up if truck == null else truck.global_basis * up)
+	return global_position + frame().basis * Vector3.UP * eye_height()
 
 
 func eye_height() -> float:
 	if seat != null:
 		return tuning.seat_eyes
 	return tuning.crouch_eyes if crouching or down else tuning.eye_height
+
+
+func body_height() -> float:
+	return tuning.crouch_height if crouching or down else tuning.height
 
 
 func can_act() -> bool:
@@ -136,9 +140,9 @@ func fall(seconds: float, push := Vector3.ZERO) -> void:
 	if local == null:
 		return
 	if seat != null:
-		Net.ask_host(truck.seats, &"ask_get_out")
+		Net.ask_host(Truck.here(self).seats, &"ask_get_out")
 		return
-	velocity += push if truck == null else truck.global_basis.inverse() * push
+	velocity += frame().basis.inverse() * push
 	local.movement.fall(seconds)
 
 
@@ -169,7 +173,7 @@ func stand_up() -> void:
 	seat = null
 	_shape.disabled = false
 	controls.clear()
-	if is_mine and truck != null:
+	if is_mine and ride != null:
 		local.movement.climb_out(from)
 
 
@@ -216,7 +220,6 @@ func _push() -> void:
 
 func net_state() -> Array:
 	var flags := 0
-	flags |= Flag.ON_TRUCK if truck != null else 0
 	flags |= Flag.CROUCHING if crouching else 0
 	flags |= Flag.RUNNING if running else 0
 	flags |= Flag.DOWN if down else 0
@@ -225,7 +228,7 @@ func net_state() -> Array:
 	flags |= Flag.HOLDS_WHEEL if controls.holds_wheel else 0
 	flags |= Flag.HANDBRAKE if controls.handbrake else 0
 	var turn := Quaternion.from_euler(Vector3(pitch, yaw, 0.0))
-	return [truck != null, _now.origin, velocity, turn, flags, controls.steer if seat != null else 0.0]
+	return [ride.number if ride != null else 0, _now.origin, velocity, turn, flags, controls.steer if seat != null else 0.0]
 
 
 func net_apply(state: Array) -> void:

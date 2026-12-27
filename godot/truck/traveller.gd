@@ -1,21 +1,24 @@
 class_name Traveller
 extends Node3D
-## Something that can be on the truck or off it: a player, a loose box, later the cage. THIS NODE is where the thing really
-## is, on every machine and wherever it rides: global_position, true_velocity(). Nobody needs to know more than that.
+## Something that can be on a Ride (the truck, the trailer) or off it: a player, a loose box, later the cage. THIS NODE is
+## where the thing really is, on every machine and wherever it rides: global_position, true_velocity(). Nobody needs to know
+## more than that.
 ##
-## Its body, the part that collides, is somewhere else while it rides: on a still copy of the truck high above the world
-## (Deck), where the floor never moves. So walking on the truck is walking on solid ground at any speed. Never ask the body
-## where it is; in_frame() says where it is seen from the truck.
+## Its body, the part that collides, is somewhere else while it rides: on a still copy of the Ride high above the world
+## (Deck), where the floor never moves. So walking on it is walking on solid ground at any speed. Never ask the body where it
+## is; in_frame() says where it is seen from the Ride.
+##
+## From Ride to Ride, onto one and off it is one and the same step, change_to(): whoever stands on something else than what he
+## is measured from is measured from that, and whoever has nothing of any Ride near him any more is in the world.
 ##
 ## To make one: extend this, set `body` before super() in _ready(), give it _own_velocity() and _set_own_velocity(), and in
 ## _physics_process call begin_step(), move the body, end_step(delta). Draw what is seen of it at shown_transform().
 
-const PRIORITY := 2                 ## after the truck has moved
-const BELOW := 0.4                  ## metres under the deck's planks: it has fallen off
+const PRIORITY := 4                 ## after every Ride has moved, and their copies
 const GOES_ON := 0.1                ## seconds that somebody walks on when nothing comes from his machine
-const ABOVE := 6.0                  ## over the ground: it was thrown off
+const ABOVE := 3.0                  ## metres over the top of it: it was thrown off
 
-var truck: Truck = null             ## what it rides on; null: nothing
+var ride: Ride = null               ## what it rides on; null: nothing
 var body: PhysicsBody3D
 var is_mine := true                 ## this machine moves it; the others follow (follow())
 
@@ -34,18 +37,18 @@ func _ready() -> void:
 # --- For everybody ------------------------------------------------------------------------------------------------------
 
 func true_velocity() -> Vector3:
-	return _own_velocity() if truck == null else truck.velocity_at(global_position) + truck.global_basis * _own_velocity()
+	return _velocity_at(global_position)
 
 
-## Only its own machine: puts it in the world, off the truck, moving this fast.
+## Only its own machine: puts it in the world, moving this fast.
 func put_at(at: Transform3D, velocity := Vector3.ZERO) -> void:
-	truck = null
+	ride = null
 	_put(at, velocity)
 
 
-## Only its own machine: puts it on the truck. at: seen from the truck's origin, so the planks are at y = deck_height.
-func put_on(onto: Truck, at: Transform3D) -> void:
-	truck = onto
+## Only its own machine: puts it on a Ride. at: seen from its origin, so the planks are at y = deck_height.
+func put_on(onto: Ride, at: Transform3D) -> void:
+	ride = onto
 	_put(at, Vector3.ZERO)
 
 
@@ -54,10 +57,15 @@ func in_frame() -> Transform3D:
 	return _now
 
 
-## Where it is drawn in this frame, for what is drawn: smooth, and together with the truck.
+## What in_frame(), velocity and yaw are measured from: the Ride as it is now, or the world.
+func frame() -> Transform3D:
+	return ride.global_transform if ride != null else Transform3D.IDENTITY
+
+
+## Where it is drawn in this frame, for what is drawn: smooth, and together with what it rides on.
 func shown_transform() -> Transform3D:
 	var at := _before.interpolate_with(_now, Engine.get_physics_interpolation_fraction())
-	return _slip.on(at if truck == null else truck.shown_transform() * at)
+	return _slip.on(at if ride == null else ride.shown_transform() * at)
 
 
 # --- For whoever extends it ------------------------------------------------------------------------------------------------
@@ -90,47 +98,54 @@ func end_step(delta: float) -> void:
 	global_transform = _slip.on(_really())
 
 
-## Onto the truck where it is now, or off it. Neither where it is nor how fast it goes changes; only what it is measured from.
-func change_to(onto: Truck) -> void:
-	if onto == truck:
+## From what it rides on now to another Ride, or to the world (null). Neither where it is nor how fast it goes changes; only
+## what it is measured from.
+func change_to(onto: Ride) -> void:
+	if onto == ride:
 		return
-	var whole := onto if onto != null else truck
-	var place := _really_at(_body_at())
-	var speed := true_velocity()
-	if onto != null:
-		speed = whole.global_basis.inverse() * (speed - whole.velocity_at(place.origin))
-		place = whole.global_transform.affine_inverse() * place
-		_before = _settled(whole.before.affine_inverse() * _before)
-	else:
-		_before = _settled(whole.before * _before)
-	truck = onto
+	var old := frame()
+	var place := old * _body_at()
+	var speed := _velocity_at(place.origin)
+	var was := _before if ride == null else ride.before * _before
+	ride = onto
+	if ride != null:
+		speed = ride.global_basis.inverse() * (speed - ride.velocity_at(place.origin))
+		place = ride.global_transform.affine_inverse() * place
+		was = ride.before.affine_inverse() * was
+	_before = _settled(was)
 	_set_body(_settled(place))
 	_set_own_velocity(speed)
-	_turned(whole.global_rotation.y * (-1.0 if onto != null else 1.0))
+	_turned(old.basis.get_euler().y - frame().basis.get_euler().y)
 
 
-## Whether it has left the truck: beside it or under its planks with nothing below its feet, or the truck has tipped over.
-func has_left(half_width: float) -> bool:
-	if truck.is_tipped():
+## Whether nothing of any Ride is near it any more: it is past the edge or under everything, or its Ride has tipped over.
+## Over the gap to the next one it still rides, and lands there as solidly as here. margin: metres past the edge.
+func has_left(margin: float) -> bool:
+	if ride.is_tipped():
 		return true
 	var at := _body_at().origin
-	var outline := truck.deck.outline
-	return at.y < truck.deck_height - BELOW or at.y > ABOVE \
-			or at.x < outline.position.x - half_width or at.x > outline.end.x + half_width \
-			or at.z < outline.position.z - half_width or at.z > outline.end.z + half_width
+	var outline := ride.deck.outline
+	if at.y < outline.position.y or at.y > outline.end.y + ABOVE:
+		return true
+	if ride.deck.holds(at, margin):
+		return false
+	for other: Deck in ride.deck.beside:
+		if not other.ride.is_tipped() and other.holds(at, margin):
+			return false
+	return true
 
 
 ## On the other machines: its own says it is there.
-func follow(on_truck: bool, at: Transform3D) -> void:
-	var onto := Truck.here(self) if on_truck else null
-	if _known and onto != truck:
+func follow(on: int, at: Transform3D) -> void:
+	var onto := Ride.numbered(on) if on != 0 else null
+	if _known and onto != ride:
 		var seen := _slip.on(_really())
-		truck = onto
+		ride = onto
 		_before = at
 		_slip.begin(seen, _really_at(at))
 	elif not _known:
 		_known = true
-		truck = onto
+		ride = onto
 		_before = at
 	_set_body(at)
 
@@ -140,19 +155,23 @@ func _really() -> Transform3D:
 
 
 func _really_at(at: Transform3D) -> Transform3D:
-	return at if truck == null else truck.global_transform * at
+	return frame() * at
+
+
+func _velocity_at(place: Vector3) -> Vector3:
+	return _own_velocity() if ride == null else ride.velocity_at(place) + ride.global_basis * _own_velocity()
 
 
 func _body_at() -> Transform3D:
 	var at := body.global_transform
-	if truck != null:
-		at.origin -= Deck.ORIGIN
+	if ride != null:
+		at.origin -= Deck.origin_of(ride)
 	return at
 
 
 func _set_body(at: Transform3D) -> void:
-	if truck != null:
-		at.origin += Deck.ORIGIN
+	if ride != null:
+		at.origin += Deck.origin_of(ride)
 	body.global_transform = at
 
 
@@ -167,7 +186,8 @@ func _put(at: Transform3D, velocity: Vector3) -> void:
 
 # --- The network ---------------------------------------------------------------------------------------------------------------
 
-## A state begins with whether it rides, and a position on the truck says nothing about the world: never glide between them.
+## A state begins with the number of what it rides on (0: the world), and a place on one says nothing about the next: never glide
+## between them.
 func net_between(a: Array, b: Array, amount: float, seconds: float) -> Array:
 	if a[0] != b[0]:
 		return a if amount < 1.0 else b

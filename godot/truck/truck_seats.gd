@@ -91,7 +91,7 @@ func sit(number: int, who: Player) -> void:
 	who.sit_down(_truck, seat)
 	if seat.drives:
 		_truck.handbrake_on = false
-		_truck.synced.hand_over(who.authority)
+		_truck.hand_to(who.authority)
 
 
 func get_out(number: int) -> void:
@@ -102,4 +102,4 @@ func get_out(number: int) -> void:
 		who.stand_up()
 	if seat.drives:
 		_truck.handbrake_on = absf(_truck.forward_speed()) < ROLLS
-		_truck.synced.hand_over(Net.HOST)
+		_truck.hand_to(Net.HOST)

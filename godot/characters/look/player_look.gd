@@ -32,7 +32,7 @@ func hide_from_owner() -> void:
 
 ## Every picture. at: his feet, and how what he stands on is turned.
 func pose(at: Transform3D, delta: float) -> void:
-	_tilt = _tilt.slerp(at.basis.get_rotation_quaternion(), 1.0 - exp(-18.0 * delta)) if _player.truck == null else at.basis.get_rotation_quaternion()
+	_tilt = _tilt.slerp(at.basis.get_rotation_quaternion(), 1.0 - exp(-18.0 * delta)) if _player.ride == null else at.basis.get_rotation_quaternion()
 	global_transform = Transform3D(Basis(_tilt) * Basis(Vector3.UP, _player.yaw), at.origin)
 	var flat := Vector3(_player.velocity.x, 0.0, _player.velocity.z).rotated(Vector3.UP, -_player.yaw)
 	var speed := flat.length()

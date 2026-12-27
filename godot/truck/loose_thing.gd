@@ -1,6 +1,6 @@
 class_name LooseThing
 extends Traveller
-## Something loose with weight, on the truck or on the ground: it slides when the truck brakes or corners, falls off, and
+## Something loose with weight, on a Ride or on the ground: it slides when that brakes or corners, falls off, and
 ## can be pushed by walking into it. The host moves it; everybody sees it. Its scene has a RigidBody3D "Body" with the
 ## shapes, and a "Look" with what is seen.
 
@@ -8,6 +8,9 @@ extends Traveller
 
 var _heard := 0.0                     ## seconds until it may be heard again
 var _was := Vector3.ZERO
+var _loose_left := 0.0                ## seconds that no ride touches it: something has just knocked it off
+var _shapes: Array[CollisionShape3D] = []
+var _around := PhysicsShapeQueryParameters3D.new()
 
 @onready var solid: RigidBody3D = $Body
 @onready var look: Node3D = $Look
@@ -22,6 +25,10 @@ func _ready() -> void:
 	body = solid
 	solid.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	look.top_level = true
+	_around.collision_mask = Layers.WORLD
+	for child: Node in solid.get_children():
+		if child is CollisionShape3D:
+			_shapes.append(child as CollisionShape3D)
 	super()
 	var synced := Synced.make()
 	add_child(synced)
@@ -51,16 +58,17 @@ func _physics_process(delta: float) -> void:
 	begin_step()
 	if is_mine:
 		_shake()
+		_mind_the_world(delta)
 		_change_frame()
 	end_step(delta)
 	_sound(delta)
 
 
-## The deck under it is still; what the truck does to it comes as a force. A small one it wouldn't feel, so it can rest.
+## The deck under it is still; what the ride does to it comes as a force. A small one it wouldn't feel, so it can rest.
 func _shake() -> void:
-	if truck == null:
+	if ride == null:
 		return
-	var push := Vector3(truck.felt.x, clampf(truck.felt.y, -tuning.lifts_most, tuning.lifts_most), truck.felt.z)
+	var push := Vector3(ride.felt.x, clampf(ride.felt.y, -tuning.lifts_most, tuning.lifts_most), ride.felt.z)
 	var sideways := Vector2(push.x, push.z).length()
 	if solid.sleeping and sideways < tuning.wakes_at:
 		return
@@ -68,21 +76,49 @@ func _shake() -> void:
 		solid.apply_central_force(push * solid.mass * tuning.feels)
 
 
+## On whatever it lies on. It stays measured from its own as long as it touches that too.
 func _change_frame() -> void:
-	if truck != null:
-		if has_left(tuning.over_edge):
-			change_to(null)
+	if ride != null and has_left(tuning.over_edge):
+		change_to(null)
 		return
-	if solid.sleeping:
+	if solid.sleeping or _loose_left > 0.0:
 		return
-	var here := Truck.here(self)
-	if here == null or here.is_tipped():
+	var onto: Ride = null
+	for touched: Node3D in solid.get_colliding_bodies():
+		var other := Ride.of(touched)
+		if other == null:
+			continue
+		if other == ride:
+			return
+		var at := other.global_transform.affine_inverse() * global_transform.origin
+		if not other.is_tipped() and other.deck.holds(at, 0.0) and at.y > other.deck.outline.position.y:
+			onto = other
+	if onto != null:
+		change_to(onto)
+
+
+## Riding, its body is far from the world, so it looks whether something solid is where it is about to be: a low sign, a rock
+## wall. That knocks it off, and for a moment what it rode on goes on under it without taking it along again.
+func _mind_the_world(delta: float) -> void:
+	if _loose_left > 0.0:
+		_loose_left -= delta
+		if _loose_left <= 0.0:
+			solid.collision_mask |= Layers.TRUCK
+	if ride == null or ride.velocity.length_squared() < tuning.hits_from * tuning.hits_from:
 		return
-	var at := here.global_transform.affine_inverse() * global_transform
-	var outline := here.deck.outline
-	if at.origin.y > here.deck_height and Rect2(outline.position.x, outline.position.z, outline.size.x, outline.size.z).has_point(Vector2(at.origin.x, at.origin.z)) \
-			and at.origin.y < ABOVE and here in solid.get_colliding_bodies():
-		change_to(here)
+	var goes := true_velocity()
+	for shape: CollisionShape3D in _shapes:
+		_around.shape = shape.shape
+		_around.transform = (global_transform * shape.transform).translated(goes * delta)
+		var hit := get_world_3d().direct_space_state.get_rest_info(_around)
+		if hit.is_empty():
+			continue
+		var out := hit["normal"] as Vector3
+		change_to(null)
+		solid.collision_mask &= ~Layers.TRUCK
+		_loose_left = tuning.loose_seconds
+		solid.linear_velocity = goes - out * minf(goes.dot(out), 0.0) * (1.0 + tuning.bounces) + Vector3.UP * tuning.pops_up
+		return
 
 
 ## Host: somebody walks into it. way: flat, seen from what it rides on, 1 long at most.
@@ -107,7 +143,7 @@ func _process(_delta: float) -> void:
 
 
 func net_state() -> Array:
-	return [truck != null, _now.origin, _own_velocity(), _now.basis.get_rotation_quaternion()]
+	return [ride.number if ride != null else 0, _now.origin, _own_velocity(), _now.basis.get_rotation_quaternion()]
 
 
 func net_apply(state: Array) -> void:

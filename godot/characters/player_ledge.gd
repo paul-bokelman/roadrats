@@ -1,7 +1,7 @@
 class_name PlayerLedge
 extends RefCounted
 ## The local player's feet on small steps, and his hands on an edge: he walks up the first and pulls himself over the second
-## (a rock, the deck, its rails). In the frame he is in: whoever grabs the truck is on it from that moment.
+## (a rock, the deck, its rails). In the frame he is in: whoever grabs a Ride is on it from that moment.
 
 const CLEAR := 0.06                 ## metres his feet pass over an edge
 const PARTS: Array[float] = [1.0, 0.75, 0.5]     ## of his reach: arm's length first, then nearer (a rail is thin)
@@ -71,12 +71,12 @@ func _try(part: float) -> bool:
 		var rise := Vector3.UP * higher
 		if _mover.test_move(at, rise) or _mover.test_move(at.translated(rise), over):
 			continue
-		var truck := hit["collider"] as Truck
+		var onto := Ride.of(hit["collider"] as Object)
 		_from = feet
 		_to = feet + rise + over
-		if truck != null and not truck.is_tipped():
-			_player.change_to(truck)
-			var into := truck.global_transform.affine_inverse()
+		if onto != null and onto != _player.ride and not onto.is_tipped():
+			var into := onto.global_transform.affine_inverse() * _player.frame()
+			_player.change_to(onto)
 			_from = _mover.global_position
 			_to = _from + into.basis * (rise + over)
 		_part = 0.0

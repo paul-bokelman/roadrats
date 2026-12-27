@@ -1,9 +1,9 @@
 class_name PlayerView
 extends Camera3D
-## What the local player sees. It is placed for every picture, from the same truck that is drawn in it: on the deck, the deck
+## What the local player sees. It is placed for every picture, from the same truck and trailer that are drawn in it: on a deck, the deck
 ## stands still in his eyes and the world goes past.
 
-const LEAN_SECONDS := 0.12          ## his head takes the truck's tilt this fast
+const LEAN_SECONDS := 0.12          ## his head takes the ride's tilt this fast
 const DOWN_EYES := 0.35             ## metres over the ground, on his back
 const DOWN_ROLL := 0.9              ## radians
 
@@ -41,12 +41,12 @@ func _process(delta: float) -> void:
 	var at := _player.shown_transform()
 	var heading := 0.0
 	var lean := Quaternion.IDENTITY
-	if _player.truck != null:
-		var frame := _player.truck.shown_transform().basis
+	if _player.ride != null:
+		var frame := _player.ride.shown_transform().basis
 		heading = frame.get_euler().y
 		lean = (Basis(Vector3.UP, -heading) * frame).get_rotation_quaternion()
 	_lean = _lean.slerp(lean, 1.0 - exp(-delta / LEAN_SECONDS))
-	var up := Basis(Vector3.UP, heading) * (Basis(lean) if _player.truck != null else Basis.IDENTITY) * Vector3.UP
+	var up := Basis(Vector3.UP, heading) * (Basis(lean) if _player.ride != null else Basis.IDENTITY) * Vector3.UP
 	_height = lerpf(_height, _player.eye_height(), 1.0 - exp(-14.0 * delta))
 	_low = move_toward(_low, 1.0 if _player.down else 0.0, delta / (0.18 if _player.down else _tuning.up_seconds))
 	_rise *= exp(-14.0 * delta)
