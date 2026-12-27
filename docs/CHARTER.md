@@ -54,3 +54,4 @@ More regions (farm country, deep woods, snow, the border) and cargo (a grand pia
 
 ## Not decided yet
 - The name.
+- What a keeper does when he is stolen from. Being built, for the owner to confirm: he comes out with a broom and chases the thief on his own lot only; a hit is a knock-down; he gives up after about 20 seconds and sells nothing while angry.
