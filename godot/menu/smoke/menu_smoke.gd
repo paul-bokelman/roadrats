@@ -56,11 +56,11 @@ func _friend() -> int:
 func _host() -> void:
 	menu.wardrobe.choose(&"red")
 	check(await until(func() -> bool: return "sits" in _parts, FIRST_WAIT), "the client sits there")
-	eq(menu.crew.figures.size(), 2, "two on the truck")
+	check(menu.crew.figures.size() == 2, "two on the truck")
 	_tell("same colour")
 	check(await until(func() -> bool: return "dressed" in _parts), "he has dressed")
 	check(_colour(_friend()) != _colour(Net.my_id()), "not in one colour: %s and %s" % [_colour(_friend()), _colour(Net.my_id())])
-	eq(menu.crew.figures[_friend()].outfit.ids[WearDef.Place.HAT], &"cowboy_hat", "his hat shows here")
+	check(menu.crew.figures[_friend()].outfit.ids[WearDef.Place.HAT] == &"cowboy_hat", "his hat shows here")
 	_tell("try to play")
 	check(await until(func() -> bool: return "tried" in _parts), "he pressed Play")
 	await pause(0.5)
@@ -81,7 +81,7 @@ func _host() -> void:
 
 
 func _client() -> void:
-	eq(menu.crew.figures.size(), 2, "two on the truck")
+	check(menu.crew.figures.size() == 2, "two on the truck")
 	Net.ask_host(self, &"ask_say", ["sits"])
 	check(await until(func() -> bool: return "same colour" in _parts), "my turn to dress")
 	check(await until(func() -> bool: return _colour(Net.HOST) == &"red"), "the host is red")
@@ -99,7 +99,7 @@ func _client() -> void:
 	check(me.local.view.is_current() and not UiScreen.any_open(), "and I can move")
 	Net.ask_host(self, &"ask_say", ["stands"])
 	check(await until(func() -> bool: return end != null), "the end")
-	eq(end.photo.figures.size(), 2, "both are in the photo")
+	check(end.photo.figures.size() == 2, "both are in the photo")
 	await pause(1.5)
 	var mark := place.stops[-1].parked(RigWay.nose_of(place.truck)).origin
 	check(place.truck.global_position.distance_to(mark) < 0.6, "the truck stands on its mark here too: %.2f m off" % place.truck.global_position.distance_to(mark))
