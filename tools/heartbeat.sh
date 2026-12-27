@@ -17,7 +17,9 @@ for d in "$HOME"/.cache/ratz/godot_slots/*/; do
 		ps -o etime=,time=,command= -p "$child" | sed -E 's#/Users/[^ ]*/MacOS/Godot##; s#--write-movie [^ ]*#(film)#' | cut -c1-150
 	fi
 done
-echo "== waiting for a slot: $(( $(pgrep -f 'tools/godot.sh' | wc -l) - $(ls "$HOME"/.cache/ratz/godot_slots 2>/dev/null | wc -l) ))"
+# (each running wrapper also has a watcher of the same name: count only wrappers whose parent is not one)
+wrappers=$(ps -Ao pid=,ppid=,command= | awk '$0 ~ /tools\/godot\.sh/ && $0 !~ /awk/ { pid[$1] = $2 } END { n = 0; for (p in pid) if (!(pid[p] in pid)) n++; print n }')
+echo "== waiting for a slot: $(( wrappers - $(ls "$HOME"/.cache/ratz/godot_slots 2>/dev/null | wc -l) )) (of $wrappers runs asked for; 7 at once)"
 echo "== drawing pictures: $(ls "$HOME"/.cache/ratz/godot_drawing 2>/dev/null | wc -l | tr -d ' ') of 3"
 echo "== Blender runs: $(pgrep -f 'Blender.app' | wc -l | tr -d ' ')"
 echo "== commits in the last $WIN minutes, by folder"
