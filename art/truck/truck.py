@@ -31,7 +31,7 @@ def materials(p):
     material('cloth_rope', '#e2c78e', .9); material('cloth_strap', '#c8553f', .8); material('cloth_seat', '#8d5246', .8); material('cloth_tape', '#c9c4c8', .7); material('cloth_primer', '#b98a76', .85); material('cloth_rust', '#8e5647', .9)
     material('cloth_hay', '#edc67a', .95); material('cloth_hay_dark', '#cf9f5a', .95); material('toy_cream', '#f2e4c6', .5); material('toy_red', '#c8483b', .45); material('toy_sign', p['sign'], .5); material('toy_mustard', '#d9a63c', .45)
     material('eye_lamp', '#fff0cb', .2, emit=.15); material('eye_amber', '#ff9d2e', .3, emit=.15); material('eye_red', '#d9352f', .3)
-    material('toy_face', '#fbf3dc', .4); material('toy_ink', '#3a3040', .5)
+    material('toy_face', '#fbf3dc', .4); material('toy_ink', '#3a3040', .5); material('toy_sky', '#8cc4cf', .5)
     material('glass', '#d8f1f2', .05, alpha=.14)
 
 # ---------------------------------------------------------------- the front
@@ -253,12 +253,17 @@ def build(palette='turquoise'):
     for s in (1, -1):
         top = Vector((s*(IN+.02), BED1-.02, DECK+1.05)); end = Vector((s*(w/2-.03), g.y+.44, DECK+.06)); add('chain_'+('L' if s > 0 else 'R'), chain([top, end], .105, .015, .036), top)
     # ---- small moving parts
-    ax = Vector((0, .60, .80)).normalized(); sc = cab.big((.40, -1.475, 1.295)); Xb = Vector((1, 0, 0)); Yb = ax.cross(Xb); Bm = Matrix((Xb, -ax, Xb.cross(-ax))).transposed()     # in the game its own Z is the column, towards the driver
+    ax = Vector((0, .60, .80)).normalized(); sc = cab.big((.40, -1.475, 1.295)); Xb = Vector((1, 0, 0)); Yb = ax.cross(Xb); Bm = cab.facing(ax)     # in the game its own Y is up and Z is the column, towards the driver
     S = [tube([sc+(Xb*math.cos(t*math.pi/15)+Yb*math.sin(t*math.pi/15))*.25 for t in range(30)], .027, 'paint_second', 7, True)]
     for t in (90, 210, 330): d = Xb*math.cos(math.radians(t))+Yb*math.sin(math.radians(t)); S.append(tube([sc-ax*.03+d*.03, sc-ax*.02+d*.245], .017, 'chrome', 6))
     S.append(lathe([(0, -.07), (.05, -.07), (.06, -.03), (.06, 0), (.033, .018), (0, .02)], 14, sc, ax, 'paint_odd')); add('steering_wheel', S, sc, basis=Bm)
     p = cab.big((.02, -1.30, .70)); q = lambda *a: cab.big(a); add('handbrake', [tube([p, q(.02, -1.33, 1.02), q(.02, -1.30, 1.18)], .020, 'steel', 6), tube([q(.02, -1.312, 1.14), q(.02, -1.285, 1.27)], .036, 'paint_red', 10), box(q(.02, -1.30, .71), (.11, .17, .08), 'steel_frame', .015)], p)
-    for nm, at in cab.KNOBS.items(): P = cab.knob(at); move(P, cab.GROW); add(nm, P, cab.big(at))
+    face = cab.facing()
+    for nm, at in cab.KNOBS.items(): P = cab.knob(at); move(P, cab.GROW); add(nm, P, cab.big(at), basis=face)
+    for nm in cab.DIALS: P, at = cab.needle(nm); move(P, cab.GROW); add('needle_'+nm, P, cab.big(at), basis=face)
+    for s, nm in ((1, 'L'), (-1, 'R')): P, at = cab.visor(s); move(P, cab.GROW); add('visor_'+nm, P, cab.big(at))
+    P, at = cab.dice(); move(P, cab.GROW); add('dice', P, cab.big(at))
+    at, _, _, _ = dash.ray_cast(cab.big((-.47, -1.72, 1.9)), Vector((0, 0, -1))); P = cab.hen((0, 0, 0)); move(P, Matrix.Translation(at-Vector((0, 0, .002))) @ Matrix.Scale(1.25, 4)); add('dash_hen', P, at)
     fa = Vector((-.175, 0, .04)).normalized(); fc = Vector((-1.222, .06, .764)); add('fuel_cap', [lathe([(.112, 0), (.124, .014), (.124, .052), (.100, .070), (0, .074)], 18, fc, fa, 'paint_red'), box(fc+fa*.086, (.036, .175, .044), 'paint_red', .012, (0, math.atan2(-.175, .04), 0), seg=2)], fc)
     rc = (0, -3.30, 1.295); add('radiator_cap', [lathe([(.055, 0), (.064, .01), (.064, .04), (.05, .055), (0, .06)], 14, rc, (0, 0, 1), 'paint_red'), box((0, -3.30, 1.360), (.11, .028, .030), 'paint_red', .008)], rc)
     h = HITCH; add('hitch_pin', [lathe([(0, -.13), (.026, -.12), (.030, -.10), (.030, .10), (.050, .105), (.050, .130), (0, .135)], 12, h, (0, 0, 1), 'chrome'), tube([h+Vector((.060*math.cos(t), 0, .185+.060*math.sin(t))) for t in [i*math.pi/6 for i in range(12)]], .015, 'paint_red', 6, True)], h)

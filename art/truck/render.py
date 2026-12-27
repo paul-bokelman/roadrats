@@ -3,7 +3,9 @@ import sys, os, math, json; D = os.path.dirname(os.path.abspath(__file__)); sys.
 import bpy; from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index('--')+1:]; pal = A[0]; W = int(A[2]) if len(A) > 2 else 900; S = int(A[3]) if len(A) > 3 else 40; MOODS = A[4] if len(A) > 4 else ''
 bpy.ops.wm.read_factory_settings(use_empty=True); import kit, truck, trailer, things, stage; from stage import guy, shoot, tiger
-root, P = truck.build(pal); troot, T = trailer.build(); TH = things.build(); bpy.context.view_layer.update()
+root, P = truck.build(pal)
+for n, a in (('needle_speed', 0), ('needle_gas', 78), ('needle_heat', 45)): P[n].matrix_world = P[n].matrix_world @ Matrix.Rotation(math.radians(a), 4, 'Y')
+troot, T = trailer.build(); TH = things.build(); bpy.context.view_layer.update()
 for n, d in (('truck', P), ('trailer', T), ('things', TH)): c = truck.tris(d); print('TRIS', n, sum(c.values()), json.dumps(c))
 for n, d in (('truck', P), ('trailer', T)):
     v = [o.matrix_world @ v.co for o in d.values() for v in o.data.vertices]; print('SIZE', n, [(round(min(p[i] for p in v), 2), round(max(p[i] for p in v), 2)) for i in range(3)])
@@ -26,6 +28,7 @@ VIEWS = {  # mood, eye, at, lens, w/h, people, pose, exposure
     'q3': ('noon', (-5.6, 9.6, 3.6), (0, 2.2, 1.2), 42, 1.5, '', {}, 0), 'nose': ('noon', (2.5, -6.6, 1.75), (.05, -2.9, 1.2), 50, 1.5, '', {}, 0), 'door': ('noon', (4.6, -2.7, 1.9), (.9, -1.4, 1.35), 48, 1.5, '', {}, 0),
     'inside': ('golden', (-.20, -.35, 2.62), (0, 6.4, 1.35), 19, 1.6, 'back', {}, .35), 'bed': ('noon', (-2.6, 5.4, 4.3), (0, 1.0, 1.3), 34, 1.6, '', {}, 0), 'bedfwd': ('noon', (.1, 3.4, 2.5), (-.05, -1.4, 1.75), 20, 1.6, '', {}, .1),
     'driver': ('golden', (.42, -1.52, 1.98), (0, 7.0, 1.45), 20, 1.6, 'back', {}, .4), 'cab': ('noon', (.30, -1.08, 2.08), (.12, -2.6, 1.45), 16, 1.6, '', {}, .7),
+    'seat': ('noon', (.42, -1.30, 1.90), (.20, -2.6, 1.72), 15, 1.6, '', {}, .7), 'dials': ('noon', (.30, -1.35, 1.84), (.08, -2.2, 1.50), 30, 1.6, '', {}, .7), 'bench': ('noon', (-.55, -2.00, 2.02), (.10, -1.05, 1.18), 15, 1.6, '', {}, .7), 'visor': ('noon', (.30, -1.02, 1.80), (.22, -2.0, 2.18), 24, 1.6, '', {}, .9),
     'hitch': ('noon', (2.5, 5.3, 1.95), (0, 4.35, .8), 42, 1.6, '', {}, 0), 'cross': ('golden', (4.6, 7.2, 2.5), (0, 4.45, 1.35), 40, 1.6, 'cross', {}, 0), 'gateup': ('noon', (-3.6, 7.0, 2.9), (0, 3.2, 1.1), 38, 1.6, 'nocargo', {'gate': 90}, 0),
     'four': ('noon', (6.2, 9.4, 6.6), (.1, 2.2, 1.0), 38, 1.6, 'four', {}, 0), 'above': ('noon', (0, 2.55, 30), (0, 2.55, 0), 60, 2.2, 'four', {}, 0), 'hood': ('noon', (3.6, -6.2, 3.0), (.2, -2.5, 1.4), 44, 1.6, '', {'hood': 50, 'door_L': 62}, 0),
     'gas': ('noon', (-4.3, -.9, 1.75), (-.9, .15, .95), 42, 1.6, '', {}, 0), 'pills': ('noon', (.36, -1.20, 1.98), (-.12, -2.2, 1.62), 26, 1.6, '', {}, .7),
