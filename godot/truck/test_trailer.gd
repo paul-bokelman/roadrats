@@ -434,3 +434,29 @@ func test_the_nose_wheel_stands_down_and_goes_up() -> void:
 	near(look.nose_leg.position.y, trailer.nose_wheel.position.y, "down, it stands on it", 0.08)
 	check(up > look.nose_leg.position.y + 0.2, "up while it is towed: %.2f" % up)
 	check(not look.safety_chain.visible, "the chain is off")
+
+
+## The tyres let go long before it would tip: whatever he does with the wheel, on the road it slides.
+func test_no_turn_of_the_wheel_rolls_the_rig_over() -> void:
+	var does := TruckControls.new()
+	truck.script_controls = does
+	does.go = 1.0
+	await seconds(12.0)
+	for pulls: bool in [false, true]:
+		var fast := truck.forward_speed()
+		var most := Vector2.ZERO
+		for way: float in [1.0, -1.0, 1.0, -1.0]:
+			does.steer = way
+			does.handbrake = pulls
+			for i in 180:
+				await steps(1)
+				most = most.max(Vector2(_rolls(truck), _rolls(trailer)))
+		does.steer = 0.0
+		does.handbrake = false
+		print("    the wheel from lock to lock at %.0f m/s%s: the truck rolls %.1f degrees, the trailer %.1f" % [fast, ", handbrake pulled" if pulls else "", most.x, most.y])
+		check(most.x < 15.0 and most.y < 15.0, "neither goes over")
+		await seconds(9.0)
+
+
+static func _rolls(ride: Ride) -> float:
+	return absf(rad_to_deg(asin(clampf(ride.global_basis.x.y, -1.0, 1.0))))
