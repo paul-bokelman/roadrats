@@ -63,8 +63,8 @@ class Guy:
 
     def tops(s):
         b, A, L, lr, ar = s.body, s.A, s.L, s.lr, s.ar; arms = sdf.union(*[sdf.ball(a[0], .115) for a in A])
-        neck = sdf.union(sdf.ellipsoid((0, -.3, .845), (.205, .4, .145)), sdf.ellipsoid((0, .3, .82), (.2, .4, .11)))
-        vest = lambda P: sdf.smax(sdf.smax(sdf.slab(.3, .85)(P), -neck(P), .012), -arms(P), .012)
+        neck = sdf.union(sdf.ellipsoid((0, -.3, .875), (.21, .4, .175)), sdf.ellipsoid((0, .3, .885), (.205, .4, .17)))        # (widest over the shirt's top: it opens all the way up)
+        vest = lambda P: sdf.smax(sdf.smax(sdf.slab(.3, .85)(P), -neck(P), .03), -arms(P), .012)
         s.vest = vest                       # (build.py: his skin lies deeper under it)
         o = [('Top_undershirt', 'vest', sdf.shell(sdf.union(b, sdf.union(*[guys.leg_tube(l, lr) for l in L]), k=.07), vest, .016, .014), .006, ('#F7F2E6', .75, 0, .12))]
         for n, f, r, l in guys.polo(b, A, ar, .47, .80, '#F3E9D2', '#2F6E73'):
