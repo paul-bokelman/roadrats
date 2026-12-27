@@ -11,6 +11,10 @@ extends CanvasLayer
 @onready var _trip: HudTrip = %Trip
 
 
+func _ready() -> void:
+	UiDevice.watch(get_tree())            # (a controller is noticed before the first key is drawn)
+
+
 ## What the buttons do to what he looks at: "E Open", a line each.
 func show_prompt(lines: Array[UiKeyLine]) -> void:
 	_prompt.show_lines(lines)

@@ -14,6 +14,10 @@ func host(port: int, _name: String) -> void:
 	opened.emit(peer)
 
 
+func send_now(peer: MultiplayerPeer) -> void:
+	(peer as ENetMultiplayerPeer).host.flush()
+
+
 func join(target: String) -> void:
 	var address := split_address(target, tuning.port)
 	var peer := ENetMultiplayerPeer.new()

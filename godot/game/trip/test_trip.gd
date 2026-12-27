@@ -417,3 +417,25 @@ func _mute_key() -> void:
 		key.physical_keycode = KeyBindings.code_of(&"mute_mic").to_int() as Key
 		key.pressed = down
 		get_viewport().push_input(key)
+
+
+func test_the_screen_says_where_to_and_what_the_buttons_do() -> void:
+	eq(TripHud._where_to(run)[0], "Next: Last Drop", "the first stop")
+	(place.truck.seats._seats[0] as Seat).door.use(me)
+	await steps(10)
+	var says := func() -> Array: return TripHeld.lines(place, me, 0.0).map(func(line: UiKeyLine) -> String: return line.words)
+	check("Drive" in says.call() and "Get out" in says.call(), "at the wheel: %s" % [says.call()])
+	place.truck.seats.empty(me)
+	await steps(4)
+	give(&"beer")
+	eq(says.call(), ["Drink", "Put down"], "with a beer")
+	eq(TripHeld.lines(place, me, 60.0).size(), 0, "not for ever")
+	run.tiger.cage = RunTiger.Cage.OFF
+	eq(TripHud._where_to(run)[0], "Go back for the cage", "before any stop")
+	run.tiger.cage = RunTiger.Cage.ABOARD
+	run.truck.metres = run.route.buyer().metres - 5.0
+	eq(TripHud._where_to(run)[0], "Stop here: the buyer", "there")
+	run.truck.metres = run.route.buyer().metres - 500.0
+	eq(TripHud._where_to(run)[0], "The buyer", "the last leg")
+	place.people.kill(me)
+	eq(says.call(), ["Back in a moment"], "dead, alone")

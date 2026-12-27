@@ -31,6 +31,11 @@ func close() -> void:
 	pass
 
 
+## What was said goes out at once, in a packet of its own.
+func send_now(_peer: MultiplayerPeer) -> void:
+	pass
+
+
 ## Called every frame.
 func poll(_delta: float) -> void:
 	pass

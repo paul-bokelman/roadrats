@@ -50,7 +50,7 @@ func read() -> PlayerIntent:
 	intent.reach_held = Input.is_action_pressed(&"reach")
 	intent.steal = intent.use and intent.reach_held
 	intent.pause = Input.is_action_just_pressed(&"pause")
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and Input.get_connected_joypads().is_empty():
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not UiDevice.on_controller and Input.get_connected_joypads().is_empty():
 		_fresh.clear()
 	else:
 		intent.punch_held = _holds(&"punch", Input.is_action_pressed(&"punch"))

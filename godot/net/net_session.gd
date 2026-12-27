@@ -15,6 +15,8 @@ signal join_requested(target: String)                   ## the player accepted a
 const HOST := 1
 const EVENTS := 0                                       ## channels: events, moving things, voice
 const TUNING: NetTuning = preload("res://net/net_tuning.tres")
+const HOST_LEFT := "The host left, or the connection broke."
+const GOODBYES := 4                                     ## packets
 
 enum State { SOLO, CONNECTING, ONLINE }
 
@@ -49,7 +51,7 @@ func _ready() -> void:
 	_api.peer_connected.connect(_on_peer_connected)
 	_api.peer_disconnected.connect(_on_peer_disconnected)
 	_api.connection_failed.connect(func() -> void: _fail("Couldn't reach that game. Is the address right, and are they hosting?"))
-	_api.server_disconnected.connect(func() -> void: _end("The host left, or the connection broke."))
+	_api.server_disconnected.connect(func() -> void: _end(HOST_LEFT))
 	sync = SyncHub.new()
 	sync.name = "Sync"
 	add_child(sync)
@@ -237,6 +239,7 @@ func _end(reason: String) -> void:
 
 func _close() -> void:
 	var peer := _api.multiplayer_peer
+	_say_goodbye(peer)
 	_api.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if peer != null and not peer is OfflineMultiplayerPeer:
 		peer.close()
@@ -248,6 +251,26 @@ func _close() -> void:
 	_admitted.clear()
 	sync.forget_senders()
 	voice.forget_everyone()
+
+
+## By address the line is closed with one packet. Were it lost, the others would see him stand there, or drive on, until they give
+## up on him half a minute later: so he says it a few times, each in a packet of its own.
+func _say_goodbye(peer: MultiplayerPeer) -> void:
+	if peer == null or _transport == null or state != State.ONLINE or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	for i in GOODBYES:
+		_goodbye.rpc()
+		_transport.send_now(peer)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _goodbye() -> void:
+	var id := _api.get_remote_sender_id()
+	if _hosting and players.has(id):
+		_on_peer_disconnected.call_deferred(id)          # (not while the engine still reads his packets)
+		_api.disconnect_peer.call_deferred(id)
+	elif id == HOST and not _hosting:
+		_end.call_deferred(HOST_LEFT)
 
 
 func _become_solo() -> void:

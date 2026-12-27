@@ -5,6 +5,10 @@ extends PanelContainer
 const LOW := 0.2                        ## a tank this empty is worth a look
 
 
+func _ready() -> void:
+	($Column/Gauges/HeatWord as Label).custom_minimum_size.x = UiLook.GAUGE_WORD
+
+
 ## Shares from 0 to 1. metres: how far; less than 0: not said.
 func show_trip(gas: float, heat: float, steams: bool, cash: int, next: String, metres: float) -> void:
 	(%Cash as Label).text = UiText.money(cash)
