@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://events/dust_devil_look.gd" id="1"]
+[ext_resource type="PackedScene" path="res://events/look/dust_devil.glb" id="2"]
+[ext_resource type="Shader" path="res://events/dust_haze.gdshader" id="3"]
+[ext_resource type="Texture2D" path="res://events/look/dust_devil_dust_bands.png" id="4"]
+
+[sub_resource type="ShaderMaterial" id="sand"]
+render_priority = 100
+shader = ExtResource("3")
+shader_parameter/picture = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="all"]
+material = SubResource("sand")
+
+[node name="Look" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Parts" parent="." instance=ExtResource("2")]
+
+[node name="Haze" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("all")

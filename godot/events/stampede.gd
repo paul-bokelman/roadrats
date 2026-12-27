@@ -1,0 +1,238 @@
+class_name Stampede
+extends RoadEvent
+## A herd comes over the road and runs along it towards the rig: dust and a few strays first, then the mass, and a calf that
+## is late. It flows round whatever stands still; what doesn't slow down is hit, cow by cow. Whoever is on the ground is run
+## over. The cattle are no bodies: each machine runs the same herd, lets it step aside from the rig as it sees it, and pushes
+## the rig if it is its own. The host runs over the people.
+
+signal trailer_hit(speed: float)            ## host: metres a second that the trailer lost or was shoved
+
+const HIT_HIGH := 1.0                       ## metres over the ground
+const COW_HALF := 0.5                       ## of its width
+const SIDE_FACES := 1.37
+const FELT_EVERY := 1.2                     ## metres it runs until it feels for the ground again
+const AGAIN := 0.7                          ## seconds
+const FLOORS_IT := 5.5                      ## metres a second between them, and down it goes
+const DOWN_FOR := 1.9                       ## seconds
+const BACK_AT := 2.6                        ## metres a second that it goes back to its place in the herd
+const SPARED := 2.5                         ## seconds that somebody isn't run over again
+
+var herd: Herd
+var centre := Vector3.ZERO                  ## the middle of the herd, and how fast it runs: for the sound
+var pace := 0.0
+
+var _look: StampedeLook
+var _lost: Dictionary[Herd.Cow, float] = {}      ## metres that it fell behind while it lay there
+var _spared: Dictionary[int, float] = {}         ## seconds, by player
+
+
+## A ride as something in the way: its frame, half its width, and its ends.
+class Block:
+	var ride: Ride
+	var into: Transform3D
+	var speed: Vector3                       ## in its own frame
+	var half: float
+	var back: float
+	var front: float
+
+
+func _start(with_seed: int) -> void:
+	herd = Herd.new(with_seed, desert.road, metres, T)
+	for cow: Herd.Cow in herd.cattle:
+		_lost[cow] = 0.0
+		var at := herd.place(cow, _metres(cow))
+		cow.at = Vector3(at.x, desert.height(at.x, at.y), at.y)
+		cow.ground = cow.at.y
+		cow.ground_next = cow.ground
+	pace = T.herd_pace
+	if DisplayServer.get_name() != "headless":
+		_look = StampedeLook.new()
+		add_child(_look)
+		_look.setup(herd)
+
+
+func _stop() -> void:
+	pace = 0.0
+	if _look != null:
+		_look.queue_free()
+		_look = null
+	herd = null
+	_lost.clear()
+
+
+func _lasts() -> float:
+	return herd.lasts(T.herd_pace) if herd != null else INF
+
+
+func _metres(cow: Herd.Cow) -> float:
+	return Herd.START + seconds * T.herd_pace - cow.lag - _lost[cow]
+
+
+func _step(delta: float) -> void:
+	var blocks: Array[Block] = []
+	for ride: Ride in [truck, trailer]:
+		if ride != null:
+			blocks.append(_block(ride))
+	var sum := Vector3.ZERO
+	for cow: Herd.Cow in herd.cattle:
+		cow.spared -= delta
+		if cow.tumbles > 0.0:
+			_tumble(cow, delta)
+		else:
+			_run(cow, delta, blocks)
+		sum += cow.at
+	centre = sum / herd.cattle.size()
+	if Net.is_host():
+		_run_over(delta)
+
+
+func _process(delta: float) -> void:
+	if _look != null:
+		_look.show_herd(delta)
+
+
+func _block(ride: Ride) -> Block:
+	var out := Block.new()
+	out.ride = ride
+	out.into = ride.global_transform.affine_inverse()
+	out.speed = out.into.basis * ride.velocity
+	out.half = SIDE_FACES
+	out.back = ride.deck.outline.position.z
+	out.front = ride.deck.outline.end.z
+	return out
+
+
+func _run(cow: Herd.Cow, delta: float, blocks: Array[Block]) -> void:
+	var along := _metres(cow)
+	var home := herd.place(cow, along)
+	var next := herd.place(cow, along + 1.0)
+	var way := (next - home) * T.herd_pace
+	var goes := Vector3(way.x, 0.0, way.y)
+	var was := cow.at
+	var at := Vector3(home.x + cow.aside.x, was.y, home.y + cow.aside.y)
+	var is_dodging := false
+	for block: Block in blocks:
+		var steps := _dodge(cow, block, at, goes)
+		if steps != Vector3.ZERO:
+			is_dodging = true
+			at += steps * delta
+	if not is_dodging:
+		var back := cow.aside.limit_length(BACK_AT * delta)
+		at -= Vector3(back.x, 0.0, back.y)
+	for block: Block in blocks:
+		at = _keep_out(cow, block, at, goes)
+	cow.aside = Vector2(at.x - home.x, at.z - home.y)
+	if along - cow.felt_at > FELT_EVERY or along < cow.felt_at:
+		cow.felt_at = along
+		cow.ground = at.y if cow.ground_next == 0.0 else cow.ground_next
+		var ahead := goes * (FELT_EVERY / T.herd_pace)
+		cow.ground_next = desert.height(at.x + ahead.x, at.z + ahead.z)
+	at.y = lerpf(cow.ground, cow.ground_next, clampf((along - cow.felt_at) / FELT_EVERY, 0.0, 1.0))
+	cow.goes = (at - was) / delta
+	cow.at = at
+	var flat := Vector2(cow.goes.x, cow.goes.z)
+	if flat.length() > 1.0:
+		cow.heading = lerp_angle(cow.heading, atan2(flat.x, flat.y), 1.0 - exp(-delta * 9.0))
+
+
+## Which way it steps out of the way of a ride that it would run into soon: metres a second.
+func _dodge(cow: Herd.Cow, block: Block, at: Vector3, goes: Vector3) -> Vector3:
+	var seen := block.into * at
+	if absf(seen.y) > 4.0:
+		return Vector3.ZERO
+	var half := block.half + COW_HALF * cow.size + cow.room
+	var speed := block.into.basis * goes - block.speed
+	var from := block.back - 1.2
+	var to := block.front + 1.2
+	if absf(seen.x) >= half:
+		var closes := -speed.x * signf(seen.x)
+		if closes < 0.5 or (absf(seen.x) - half) / closes > 0.5:
+			return Vector3.ZERO
+	var gap := maxf(seen.z - to, from - seen.z)          # (metres, not seconds: whoever races comes too suddenly)
+	if gap > T.sees_ahead or (gap > 0.0 and speed.z * (seen.z - to) > 0.0):
+		return Vector3.ZERO
+	var side := signf(seen.x) if absf(seen.x) > 0.25 else signf(cow.lane + 0.01)
+	return block.ride.global_basis.x * side * T.steps_aside * (0.15 if cow.is_stubborn else 1.0)
+
+
+## It never runs through a ride: it hits it.
+func _keep_out(cow: Herd.Cow, block: Block, at: Vector3, goes: Vector3) -> Vector3:
+	var seen := block.into * at
+	var half := block.half + COW_HALF * cow.size
+	var from := block.back - 0.9 * cow.size
+	var to := block.front + 0.9 * cow.size
+	if absf(seen.x) >= half or seen.z <= from or seen.z >= to or absf(seen.y) > 2.5:
+		return at
+	var side := half - absf(seen.x)
+	var end := minf(seen.z - from, to - seen.z)
+	var speed := block.into.basis * goes - block.speed
+	var out := Vector3(signf(seen.x), 0.0, 0.0)
+	if end < side or (end < 1.2 and absf(speed.z) > 3.0 and side > 0.3):
+		out = Vector3(0.0, 0.0, 1.0 if to - seen.z < seen.z - from else -1.0)
+	var closes := -speed.dot(out)
+	if closes > 1.2 and cow.spared <= 0.0:
+		cow.spared = AGAIN
+		_hit(cow, block, at, out, closes)
+	return at + block.ride.global_basis * (out * (side if out.x != 0.0 else end))
+
+
+func _hit(cow: Herd.Cow, block: Block, at: Vector3, out: Vector3, closes: float) -> void:
+	var ride := block.ride
+	var weighs := T.cow_mass * cow.size
+	var push := minf(closes * weighs * ride.mass / (weighs + ride.mass), ride.mass * T.cow_slows)
+	var way := ride.global_basis * out
+	if ride.synced.is_mine():
+		ride.apply_impulse(-way * push, at + Vector3.UP * HIT_HIGH - ride.global_position)
+	if ride == trailer and Net.is_host():
+		trailer_hit.emit(push / ride.mass)
+	if closes > FLOORS_IT:
+		cow.tumbles = DOWN_FOR
+		var aside := signf((block.into * at).x + 0.01) * (3.0 + closes * 0.12)       # (out of the way, or it would be driven through)
+		cow.flies = ride.velocity * 0.7 + way * 2.0 + ride.global_basis.x * aside + Vector3.UP * minf(1.5 + closes * 0.2, 6.0)
+		cow.spins = Vector3.UP.cross(way) * minf(2.0 + closes * 0.3, 8.0)
+		cow.rolled = Basis(Vector3.UP, cow.heading)
+		DustPuff.burst(self, at, 0.8)
+
+
+## Head over heels, and up again: it shakes its head and runs after the others.
+func _tumble(cow: Herd.Cow, delta: float) -> void:
+	cow.tumbles -= delta
+	_lost[cow] += T.herd_pace * delta
+	cow.flies.y -= 14.0 * delta
+	cow.at += cow.flies * delta
+	var ground := desert.height(cow.at.x, cow.at.z)
+	if cow.at.y <= ground:
+		cow.at.y = ground
+		cow.flies = Vector3(cow.flies.x, absf(cow.flies.y) * 0.3 if cow.flies.y < -2.0 else 0.0, cow.flies.z) * (1.0 - minf(delta * 3.5, 1.0))
+		cow.spins *= 1.0 - minf(delta * 5.0, 1.0)
+	if cow.spins.length() > 0.05:
+		cow.rolled = Basis(cow.spins.normalized(), cow.spins.length() * delta) * cow.rolled
+	if cow.tumbles < 0.5:
+		cow.rolled = cow.rolled.orthonormalized().slerp(Basis(Vector3.UP, cow.heading), 1.0 - exp(-delta * 10.0))
+	if cow.tumbles <= 0.0:
+		cow.felt_at = -INF
+		cow.ground_next = cow.at.y
+		var home := herd.place(cow, _metres(cow))
+		cow.aside = Vector2(cow.at.x - home.x, cow.at.z - home.y)
+
+
+func _run_over(delta: float) -> void:
+	for id: int in _spared.keys():
+		_spared[id] -= delta
+		if _spared[id] <= 0.0:
+			_spared.erase(id)
+	for player: Player in Player.everyone:
+		if player.ride != null or player.seat != null or _spared.has(player.get_instance_id()):
+			continue
+		var there := player.global_position
+		if there.distance_squared_to(centre) > 90.0 * 90.0:
+			continue
+		for cow: Herd.Cow in herd.cattle:
+			if cow.tumbles > 0.0 or absf(there.y - cow.at.y) > 1.2:
+				continue
+			var ahead := Basis(Vector3.UP, cow.heading).inverse() * (there - cow.at)
+			if absf(ahead.x) < COW_HALF * cow.size + 0.3 and absf(ahead.z) < 1.4 * cow.size:
+				_spared[player.get_instance_id()] = SPARED
+				var way := cow.goes.normalized() + Vector3.UP * 0.35 + Basis(Vector3.UP, cow.heading).x * signf(ahead.x) * 0.4
+				Hits.strike(player, way.normalized() * T.tramples * (0.5 if cow.is_calf else 1.0), null)
+				break

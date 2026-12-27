@@ -1,0 +1,214 @@
+extends TestSuite
+## The road events: each begins when the rig comes near, does what it is there for, ends, and leaves nothing behind.
+
+var stage: EventsStage
+
+
+func _stage(event: StringName, before: float) -> void:
+	stage = EventsStage.make(event, before)
+	add_child(stage)
+	await steps(30)
+
+
+func _is_idle(node: Node) -> bool:
+	return not node.is_physics_processing() and not node.is_processing()
+
+
+# --- All of them -------------------------------------------------------------------------------------------------------------
+
+func test_far_off_they_cost_nothing() -> void:
+	await _stage(&"stampede", 600.0)
+	await seconds(1.0)
+	var events := stage.events
+	check(_is_idle(events.stampede) and _is_idle(events.devil), "neither the herd nor the whirl does anything")
+	check(not events.bridge.is_awake(), "the bridge hangs still")
+	eq(events.stampede.get_child_count() + events.devil.get_child_count(), 0, "nothing of them is there")
+	check(get_tree().get_nodes_in_group(RavineDeck.GROUP).is_empty(), "the plain deck has made way for the bridge")
+
+
+# --- The stampede --------------------------------------------------------------------------------------------------------------------
+
+func test_the_herd_comes_and_goes_and_leaves_a_waiting_rig_alone() -> void:
+	await _stage(&"stampede", 60.0)
+	var herd := stage.events.stampede
+	var bumps := [0.0, 0]
+	stage.truck.handbrake_on = true
+	herd.trailer_hit.connect(func(speed: float) -> void:
+		bumps[0] = maxf(bumps[0], speed)
+		bumps[1] += 1)
+	check(await until(herd.is_running, 2.0), "it begins as the rig comes near")
+	var from := stage.truck.global_position
+	var first := -1.0
+	var last := 0.0
+	while herd.is_running() and herd.seconds < 70.0:
+		await steps(6)
+		if herd.herd == null:
+			break
+		for cow: Herd.Cow in herd.herd.cattle:
+			if stage.desert.road.distance(cow.at) < 3.5:
+				first = herd.seconds if first < 0.0 else first
+				last = herd.seconds
+	check(first > 2.0 and first < 8.0, "the first is on the road after %.1f s" % first)
+	check(last - first > 14.0 and last - first < 29.0, "they are on it for %.1f s" % (last - first))
+	check(herd.is_over and _is_idle(herd) and herd.get_child_count() == 0, "it is over and gone")
+	check(not stage.truck.is_tipped() and not stage.trailer.is_tipped(), "the rig stands")
+	check(stage.truck.global_position.distance_to(from) < 3.0, "pushed %.1f m" % stage.truck.global_position.distance_to(from))
+	check(bumps[0] < 2.0, "the hardest bump on the trailer: %.1f, of %d" % bumps)
+
+
+func test_racing_into_the_herd_costs() -> void:
+	await _stage(&"stampede", 225.0)
+	stage.events.stampede.goes_on(5, 0.0)
+	var slowest := 99.0
+	stage.go(24.0)
+	stage.truck.set_off(stage.truck.global_basis.z * 20.0)
+	stage.trailer.set_off(stage.truck.velocity)
+	for i in 120:
+		await steps(12)
+		slowest = minf(slowest, stage.truck.forward_speed())
+	check(slowest < 19.0, "it is slowed to %.1f m/s" % slowest)
+	check(stage.events.stampede.herd.cattle.any(func(cow: Herd.Cow) -> bool: return cow.aside.length() > 0.5), "they are out of order")
+
+
+func test_whoever_is_on_the_ground_is_run_over() -> void:
+	await _stage(&"stampede", 60.0)
+	var safe := stage.person()
+	stage.ride(safe, 0.0, 0.0, stage.truck)
+	stage.stand(stage.me, 10.0, 0.0)
+	var was_down := [false, false]
+	for i in 220:
+		await steps(12)
+		was_down[0] = was_down[0] or stage.me.down
+		was_down[1] = was_down[1] or safe.down
+	check(was_down[0], "he is run over")
+	check(not was_down[1], "whoever is on the truck is safe")
+
+
+func test_every_machine_has_the_same_herd() -> void:
+	await _stage(&"stampede", 600.0)
+	var road := stage.desert.road
+	var one := Herd.new(77, road, 3000.0, RoadEvent.T)
+	var two := Herd.new(77, road, 3000.0, RoadEvent.T)
+	for i in one.cattle.size():
+		check(one.place(one.cattle[i], 150.0) == two.place(two.cattle[i], 150.0), "number %d" % i)
+	var late := stage.events.stampede
+	late.goes_on(77, 12.0)
+	near(late.seconds, 12.0, "somebody who joins later sees it as far on as it is")
+	check(late.is_running(), "and it goes on there")
+
+
+# --- The dust devil -------------------------------------------------------------------------------------------------------------------
+
+func test_the_devil_lifts_people_and_drops_them() -> void:
+	await _stage(&"dust_devil", 170.0)
+	var devil := stage.events.devil
+	check(await until(devil.is_running, 2.0), "it begins")
+	await seconds(9.0)
+	var from := devil.where(devil.seconds + 0.5)
+	stage.desert.prepare_solid(from)
+	from.y = stage.desert.height(from.x, from.z) + 0.05
+	stage.me.put_at(Transform3D(Basis.IDENTITY, from))
+	var highest := 0.0
+	var fell := false
+	for i in 300:
+		await steps(4)
+		highest = maxf(highest, stage.me.global_position.y - from.y)
+		fell = fell or stage.me.down
+	check(highest > 3.5 and highest < 9.0, "he was %.1f m up" % highest)
+	check(fell, "and it hurt")
+	check(await until(func() -> bool: return devil.is_over, 30.0), "it goes")
+	check(_is_idle(devil) and devil.get_child_count() == 0, "and nothing is left of it")
+
+
+func test_the_devil_takes_what_is_loose_and_twists_the_trailer() -> void:
+	await _stage(&"dust_devil", 30.0)
+	var devil := stage.events.devil
+	stage.truck.handbrake_on = true
+	var loose: Array[Thing] = []
+	for i in 4:
+		loose.append(stage.things.put_out(&"beer", Transform3D(Basis.IDENTITY, Vector3(-0.6 + i * 0.4, stage.truck.deck_height + 0.1, -1.0)), Vector3.ZERO, stage.truck))
+	var holding := stage.person()
+	stage.ride(holding, 0.9, 0.4, stage.trailer)
+	var taken := [0]
+	devil.caught.connect(func(body: Node3D) -> void: taken[0] += 1 if body is Thing else 0)
+	var leans := 0.0
+	while not devil.is_over and devil.seconds < 40.0:
+		await steps(6)
+		leans = maxf(leans, rad_to_deg(stage.trailer.global_basis.y.angle_to(Vector3.UP)))
+	check(taken[0] > 0, "it took %d things" % taken[0])
+	check(leans > 1.5, "the trailer leans %.1f degrees" % leans)
+	check(not stage.truck.is_tipped() and not stage.trailer.is_tipped(), "a rig that stands still is not thrown over")
+
+
+# --- The bridge -----------------------------------------------------------------------------------------------------------------------
+
+func _cross(top: float) -> int:
+	await _stage(&"ravine", 45.0)
+	stage.go(top)
+	var road := stage.desert.road
+	var to := road.slot(&"ravine").metres + 30.0
+	await until(func() -> bool: return road.nearest(stage.truck.global_position) > to or stage.truck.global_position.y < road.at(to).origin.y - 14.0, 60.0)
+	return stage.events.bridge.broken.size()
+
+
+func test_slowly_the_bridge_holds() -> void:
+	var broken := await _cross(3.8)
+	eq(broken, 0, "planks that broke")
+	var road := stage.desert.road
+	check(road.nearest(stage.truck.global_position) > road.slot(&"ravine").metres + 28.0, "the rig is over")
+	check(stage.driver.touched.is_empty(), "and touched nothing: %s" % stage.driver.touched)
+	check(not stage.driver.tipped, "it stayed upright")
+	check(absf(stage.events.bridge.angle) < EventsTuning.new().sway_most, "it sways: %.3f" % stage.events.bridge.angle)
+
+
+func test_racing_over_it_costs_planks() -> void:
+	await _stage(&"ravine", 45.0)
+	var heard := [0]
+	stage.events.bridge.plank_broke.connect(func(_at: Vector3) -> void: heard[0] += 1)
+	var bridge := stage.events.bridge
+	stage.truck.set_off(stage.truck.global_basis.z * 11.0)
+	stage.trailer.set_off(stage.truck.velocity)
+	stage.truck.script_controls = TruckControls.new()
+	stage.truck.script_controls.go = 0.6
+	await seconds(9.0)
+	check(bridge.broken.size() > 8, "%d planks" % bridge.broken.size())
+	check(heard[0] > 5, "and it is heard: %d" % heard[0])
+
+
+func test_walking_over_it_is_safe_and_running_is_not() -> void:
+	await _stage(&"ravine", 60.0)
+	var bridge := stage.events.bridge
+	for runs: bool in [false, true]:
+		stage.stand(stage.me, 19.0, 0.0)
+		var wants := stage.me.local.input.script_intent
+		wants.move = Vector2(0.0, -1.0)
+		wants.run = runs
+		await seconds(14.0 if not runs else 8.0)
+		var along := stage.desert.road.nearest(stage.me.global_position) - stage.desert.road.slot(&"ravine").metres
+		if not runs:
+			eq(bridge.broken.size(), 0, "planks that broke under somebody walking")
+			check(along > 17.0, "he is over: %.1f" % along)
+		else:
+			check(bridge.broken.size() > 0, "a weak one gives under somebody running (he is at %.1f)" % along)
+
+
+func test_the_gate_clears_the_rig_and_not_who_stands_on_it() -> void:
+	await _stage(&"ravine", 45.0)
+	stage.ride(stage.me, 0.0, 0.0, stage.truck)
+	stage.me.put_on(stage.truck, Transform3D(Basis.IDENTITY, Vector3(0.0, 2.75, 1.2)))
+	await steps(60)
+	var hit := [null]
+	stage.events.bridge.gate_hit.connect(func(body: Node) -> void: hit[0] = body)
+	stage.go(4.0)
+	check(await until(func() -> bool: return stage.me.down, 20.0), "the beam gets him")
+	check(hit[0] == stage.me, "and it is told")
+	check(stage.driver.touched.is_empty(), "the rig goes under it: %s" % stage.driver.touched)
+
+
+func test_whoever_comes_later_finds_it_broken() -> void:
+	await _stage(&"ravine", 60.0)
+	var bridge := stage.events.bridge
+	bridge.had_broken([20, 21, 40])
+	await steps(4)
+	check(bridge.broken.has(20) and bridge.broken.has(40), "they are gone")
+	check(bridge._deck.is_open(20) and not bridge._deck.is_open(30), "and nobody can stand there")

@@ -1,6 +1,6 @@
 extends WorldView
 ## The road with the real truck on it, driven by itself. The options of world_view.gd, and:
-##   --alone      without the trailer; --old  the short truck
+##   --alone      without the trailer; --box  the stand-in truck
 ##   --careless wanders over the road and corners too fast, as people do
 ##   --view=deck  from its deck; --view=side  from beside it; otherwise from behind
 ##   --check  drives to the end, says how it went and quits: tools/godot.sh --headless --path godot
@@ -13,7 +13,7 @@ var _last_step := 0.0
 
 
 func _begin() -> void:
-	_truck = (load("res://truck/truck.tscn" if _args.has("old") else "res://truck/box_truck.tscn") as PackedScene).instantiate() as Truck
+	_truck = (load("res://truck/box_truck.tscn" if _args.has("box") else "res://truck/truck.tscn") as PackedScene).instantiate() as Truck
 	add_child(_truck)
 	var trailer: Trailer = null
 	if not _args.has("alone"):

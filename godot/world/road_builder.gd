@@ -205,7 +205,9 @@ func _mark_places() -> void:
 			event.metres = middle
 			var half := 150.0
 			if stretch.event == &"ravine":
-				half = T.ravine_half + 2.5
+				middle = snappedf(middle, Road.STEP)      # (the road's surface ends exactly where the bridge begins)
+				event.metres = middle
+				half = T.ravine_gap
 				event.size = Vector2(T.ravine_deck, half * 2.0)
 				_ravine(middle)
 			event.from = middle - half

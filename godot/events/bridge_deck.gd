@@ -1,0 +1,89 @@
+class_name BridgeDeck
+extends Node3D
+## What is solid of the bridge: a box for every row of planks, in one body for each bay so that it can sway, the low logs
+## along its edges, and the hand ropes, which only stop people. The gates stand still.
+
+const BAYS := 24
+const PER_BAY := BridgePlan.ROWS / BAYS
+const WIDE := 3.5
+const DEEP := 0.3                           ## (more than a plank: nothing gets stuck in it)
+const LOG_X := 1.675
+const ROPE_X := 1.92
+const ROPE_FROM := 0.35
+const ROPE_TO := 1.0
+const SINKS := 0.06                         ## the planks lie level with the road's surface
+const POST_X := 2.12
+const BEAM := Vector3(5.1, 0.72, 0.46)
+const BEAM_AT := Vector3(0.0, 3.98, 16.92)
+
+var _bodies: Array[AnimatableBody3D] = []
+var _ropes: Array[AnimatableBody3D] = []
+var _rows: Array[CollisionShape3D] = []
+
+
+func _init() -> void:
+	name = "Deck"
+	for bay in BAYS:
+		var body := _body(Layers.WORLD)
+		var ropes := _body(Layers.PEOPLE_ONLY)
+		_bodies.append(body)
+		_ropes.append(ropes)
+		for i in PER_BAY:
+			var z := BridgePlan.row_z(bay * PER_BAY + i)
+			_rows.append(_box(body, Vector3(WIDE, DEEP, BridgePlan.PITCH + 0.03), _on_deck(0.0, -DEEP * 0.5, z)))
+		var middle := BridgePlan.row_z(bay * PER_BAY) + BridgePlan.PITCH * (PER_BAY - 1) * 0.5
+		for side: float in [-1.0, 1.0]:
+			_box(body, Vector3(0.2, 0.2, BridgePlan.PITCH * PER_BAY), _on_deck(side * LOG_X, 0.1, middle))
+			_box(ropes, Vector3(0.06, ROPE_TO - ROPE_FROM, BridgePlan.PITCH * PER_BAY), _on_deck(side * ROPE_X, (ROPE_FROM + ROPE_TO) * 0.5, middle))
+	var gates := StaticBody3D.new()
+	gates.name = "Gates"
+	gates.collision_layer = Layers.WORLD
+	gates.collision_mask = 0
+	add_child(gates)
+	for end: float in [-1.0, 1.0]:
+		_box(gates, BEAM, Transform3D(Basis.IDENTITY, BEAM_AT * Vector3(1.0, 1.0, end)))
+		for side: float in [-1.0, 1.0]:
+			_box(gates, Vector3(0.4, 5.0, 0.4), Transform3D(Basis.IDENTITY, Vector3(side * POST_X, 2.4, end * 16.75)))
+			_box(gates, Vector3(1.0, 1.0, 1.0), Transform3D(Basis.IDENTITY, Vector3(side * 2.75, 0.3, end * 22.5)))
+
+
+## It leans over by so many radians in its middle, and less towards its ends.
+func lean(angle: float) -> void:
+	for bay in BAYS:
+		var z := BridgePlan.row_z(bay * PER_BAY) + BridgePlan.PITCH * (PER_BAY - 1) * 0.5
+		var there := Transform3D(Basis(Vector3.BACK, angle * BridgePlan.hang(z)), Vector3.ZERO)
+		_bodies[bay].transform = there
+		_ropes[bay].transform = there
+
+
+func open(row: int) -> void:
+	_rows[row].set_deferred(&"disabled", true)
+
+
+func is_open(row: int) -> bool:
+	return _rows[row].disabled
+
+
+func _on_deck(x: float, over: float, z: float) -> Transform3D:
+	var slope := atan(8.0 * BridgePlan.DIP * z / (BridgePlan.SPAN * BridgePlan.SPAN))
+	var basis := Basis(Vector3.RIGHT, -slope)
+	return Transform3D(basis, Vector3(x, BridgePlan.height(z) + BridgePlan.THICK - SINKS, z) + basis.y * over)
+
+
+func _body(layer: int) -> AnimatableBody3D:
+	var out := AnimatableBody3D.new()
+	out.sync_to_physics = false
+	out.collision_layer = layer
+	out.collision_mask = 0
+	add_child(out)
+	return out
+
+
+func _box(body: Node3D, size: Vector3, at: Transform3D) -> CollisionShape3D:
+	var box := BoxShape3D.new()
+	box.size = size
+	var out := CollisionShape3D.new()
+	out.shape = box
+	out.transform = at
+	body.add_child(out)
+	return out

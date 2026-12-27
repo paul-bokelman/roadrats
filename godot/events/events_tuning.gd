@@ -1,0 +1,49 @@
+class_name EventsTuning
+extends Resource
+## The numbers of the road events. Change them in events_tuning.tres.
+
+@export_group("When")
+@export var stampede_from := 230.0          ## metres before its middle that the truck sets it off
+@export var devil_from := 190.0
+@export var wakes_at := 110.0               ## metres from the bridge's middle: farther off it hangs still and costs nothing
+
+@export_group("Stampede")
+@export var cattle := 28                    ## the mass; the strays before it and the calf behind it come on top
+@export var strays := 3
+@export var herd_pace := 8.0                ## metres a second: what the gallop is drawn for
+@export var herd_long := 62.0               ## metres from the first of the mass to the last
+@export var herd_wide := 3.9                ## metres to each side of its way
+@export var cow_mass := 500.0
+@export var cow_slows := 3.0                ## metres a second that one of them takes from the rig at most
+@export var steps_aside := 3.4              ## metres a second, when something is in its way
+@export var sees_ahead := 9.0               ## metres
+@export var stubborn := 0.2                 ## the part of them that hardly steps aside
+@export var tramples := 95.0                ## a blow (Hits): over a punch, under the tiger
+
+@export_group("Dust devil")
+@export var devil_seconds := 32.0
+@export var devil_reach := 7.0              ## metres from its middle that it pulls
+@export var devil_catches := 2.8            ## metres: somebody who holds on to nothing goes up
+@export var devil_carries := 2.3            ## seconds
+@export var devil_height := 5.8             ## metres up, then it drops him
+@export var devil_shoves := 5200.0          ## newtons on the trailer, at the strongest place
+@export var devil_twists := 7500.0          ## newton metres
+@export var devil_takes := 7                ## things at once
+@export var devil_lifts := 30.0             ## kilos: nothing heavier
+
+@export_group("Bridge")
+@export var plank_sound := Vector2(0.95, 1.5)     ## what a plank bears: from, to
+@export var plank_weak := Vector2(0.62, 0.78)     ## the cracked and the halved
+@export var wheel_strain := 0.34                  ## a wheel at a walk
+@export var speed_strain := 0.0085                ## and this much more by the square of its speed
+@export var brake_strain := 0.08                  ## for each metre per second per second over 2
+@export var fold_strain := 0.6                    ## for each radian the trailer stands across, over 0.3
+@export var run_strain := 0.66                    ## somebody running
+@export var land_strain := 0.9                    ## or coming down on it
+@export var wheel_wait := 0.12                    ## seconds until it gives
+@export var foot_wait := 0.3
+@export var sway_beat := 1.9                      ## radians a second
+@export var sway_calms := 0.16
+@export var sway_lean := 0.03                     ## radians for each metre that the truck stands beside the middle
+@export var sway_speed := 0.013                   ## by how fast it goes
+@export var sway_most := 0.085                    ## radians

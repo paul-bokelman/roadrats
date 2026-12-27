@@ -37,7 +37,8 @@ extends Resource
 @export var canyon_height := 34.0
 @export var canyon_width := 15.0          ## from the centre line to the foot of the wall
 @export var ledge_height := 26.0          ## of the wall over the ledge road
-@export var ravine_half := 14.0           ## half its width
+@export var ravine_half := 15.4           ## half its width, from rim to rim
+@export var ravine_gap := 16.0            ## half the gap in the road: the bridge (events/) is 32.6 long and lies 0.3 on each end
 @export var ravine_deck := 3.6            ## width of what crosses it: the trailer is 2.4
 @export var ravine_depth := 52.0
 @export var gorge_half := 24.0            ## beside the ledge road

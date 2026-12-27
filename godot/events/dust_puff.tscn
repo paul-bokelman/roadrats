@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://events/dust_puff.gd" id="1"]
+[ext_resource type="Shader" path="res://events/dust_puff.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://look/textures/marks.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="dust"]
+shader = ExtResource("2")
+shader_parameter/marks = ExtResource("3")
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("dust")
+
+[sub_resource type="Curve" id="grows"]
+_data = [Vector2(0, 0.35), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="fades"]
+offsets = PackedFloat32Array(0, 0.12, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[node name="DustPuff" type="CPUParticles3D"]
+emitting = false
+amount = 40
+lifetime = 3.4
+mesh = SubResource("quad")
+emission_shape = 3
+emission_box_extents = Vector3(3, 0.3, 3)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, 0.45, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.6
+damping_min = 0.4
+damping_max = 0.8
+scale_amount_min = 1.8
+scale_amount_max = 4.2
+scale_amount_curve = SubResource("grows")
+color = Color(0.90, 0.64, 0.43, 1)
+color_ramp = SubResource("fades")
+script = ExtResource("1")

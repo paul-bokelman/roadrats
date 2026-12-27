@@ -19,6 +19,7 @@ const READS_INPUT: Array[String] = [
 ]
 ## Everything else is a model from the kit. (sets/ is not checked: it draws with SetKit.)
 const BUILDS_MESHES: Array[String] = [
+	"res://events/bridge_look.gd",          # the bridge's kit pieces, many of each: planks leave it one by one
 	"res://world/",                         # the land and the road are made from the run's seed
 	"res://truck/track/",                   # the test track is a road made from numbers
 ]
