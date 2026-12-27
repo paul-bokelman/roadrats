@@ -25,7 +25,7 @@ The copies one run starts count as the same build whatever anybody saves or comm
 
 ## Test what you changed, once
 Every Godot run is logged, and the lead's health check shows what was run how often. A slot is shared by twelve agents: a run that proves nothing new takes it from someone who needs it. This is not less testing: every change is still proved; it is no run twice and no run wider than the change.
-- **Your own tests only, and the narrowest that covers the change:** `tools/test.sh --only=<your folder>` (or one file: `--only=truck/test_push`). While you iterate on one thing, run that file; run your folder once before you commit.
+- **Your own tests only, and the narrowest that covers the change:** `tools/test.sh --only=<your folder>` (or one file: `--only=truck/test_trailer.gd`). While you iterate on one thing, run that file; run your folder once before you commit.
 - **The whole suite (`tools/test.sh` with no `--only`) is the lead's**, run once at a milestone. Don't run it, and don't run other folders' tests "to be sure": their owners do.
 - **Nothing twice without a change.** A check that passed is passed until you change what it covers. Don't rerun it before a report, and don't run the same thing on three seeds or three times in parallel unless the seeds are the point (and then once, at the end of a round).
 - **Two-copy checks (`tools/net_smoke.sh <case>`)** only for your own case and only after a change to what two players share; once per round, not after every edit.
