@@ -8,7 +8,7 @@ First-person co-op game for 1 to 4 players online, in Godot (PC/Steam): an old o
 - Each fact lives in one document. Keep them short. Don't change a decision in them without asking.
 
 ## Where the foundation came from
-Copied in December 2026 from another game of the same owner (`~/code/ratz`, **read-only from here**) and trimmed. Read it for how a thing was solved; never bring over its characters, places, names or look.
+Copied in December 2026 from the owner's earlier game (**read-only from here**) and trimmed. Read it for how a thing was solved; never bring over its characters, places, names or look.
 
 ## How to work
 1. **Before changing a system**, read its section in `ARCHITECTURE.md` and the `CLAUDE.md` in its folder.
