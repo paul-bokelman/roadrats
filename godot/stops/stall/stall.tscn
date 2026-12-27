@@ -85,8 +85,8 @@ script = ExtResource("spot")
 role = &"trailer"
 
 [node name="RadioSpot" type="Marker3D" parent="Spots"]
-position = Vector3(-2.78, 0.81, -2.56)
-rotation_degrees = Vector3(0, 180, 0)
+position = Vector3(-3.36, 0.81, -2.28)
+rotation_degrees = Vector3(0, 192, 0)
 script = ExtResource("spot")
 role = &"radio"
 
@@ -97,14 +97,14 @@ script = ExtResource("spot")
 role = &"keeper"
 
 [node name="Pills" type="Marker3D" parent="Goods"]
-position = Vector3(-3.25, 0.81, -2.2)
+position = Vector3(-3.04, 0.81, -2.22)
 script = ExtResource("goods")
 item = &"pills"
 
 [node name="Model" parent="Goods/Pills" instance=ExtResource("pill_jar")]
 
 [node name="Pills2" type="Marker3D" parent="Goods"]
-position = Vector3(-2.92, 0.81, -2.23)
+position = Vector3(-2.78, 0.81, -2.24)
 rotation_degrees = Vector3(0, 50, 0)
 script = ExtResource("goods")
 item = &"pills"
@@ -112,7 +112,7 @@ item = &"pills"
 [node name="Model" parent="Goods/Pills2" instance=ExtResource("pill_jar")]
 
 [node name="Pills3" type="Marker3D" parent="Goods"]
-position = Vector3(-2.59, 0.81, -2.26)
+position = Vector3(-2.52, 0.81, -2.27)
 rotation_degrees = Vector3(0, 100, 0)
 script = ExtResource("goods")
 item = &"pills"

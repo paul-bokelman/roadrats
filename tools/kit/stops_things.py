@@ -14,6 +14,16 @@ AMBER = (0.62, 0.32, 0.12)
 GREEN = (0.32, 0.58, 0.34)
 
 
+def rounded(outline, steps=3):
+    """The same outline, as a smooth curve through its points."""
+    n, out = len(outline), []
+    for i in range(n):
+        a, b, c, d = (outline[(i + k) % n] for k in (-1, 0, 1, 2))
+        for t in (k / steps for k in range(steps)):
+            out.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3) for p, q, r, s in zip(a, b, c, d)))
+    return out
+
+
 # --- Goods: the handful of things somebody carries off -------------------------------------------
 
 @piece("stops", shadow=False)
@@ -21,6 +31,7 @@ def meat(m):
     """A steak with a bone, as big as a head. Lies flat."""
     m.rounds = 2
     out = [(-0.24, -0.02), (-0.20, 0.13), (-0.05, 0.19), (0.12, 0.17), (0.24, 0.06), (0.25, -0.08), (0.13, -0.16), (-0.03, -0.12), (-0.14, -0.15)]
+    out = rounded(out)
     m.extrude(out, 0.09, (0, 0, 0), FAT, "toy", bevel=0.03, along="y")
     m.extrude([(x * 0.84, z * 0.80) for x, z in out], 0.105, (0.004, 0, 0.002), MEAT, "eye", bevel=0.012, along="y")
     m.cyl(0.045, 0.118, (0.10, 0, 0.0), FAT, "toy", sides=12, bevel=0.01)
@@ -81,7 +92,7 @@ def pill_jar(m):
         a = k * 2.4
         r = 0.082 * math.sqrt((k % 7 + 0.4) / 7)
         m.rounds = 1
-        ball(m, 0.034, (math.cos(a) * r, 0.036 + (k // 7) * 0.052 + m.rnd.uniform(0, 0.012), math.sin(a) * r), tones[k % 5], "toy", 8, 4, squash=0.72)
+        ball(m, 0.034, (math.cos(a) * r, 0.036 + (k // 7) * 0.052 + m.rnd.uniform(0, 0.012), math.sin(a) * r), tones[k % 5], "toy", 12, 7, squash=0.66)
     m.solid_round(0.115, 0.3)
 
 
@@ -387,6 +398,34 @@ def mug(m):
     m.cyl(0.036, 0.004, (0, 0.089, 0), BROWN, "eye", sides=12, bevel=0)
     m.tube([(0.042, 0.072, 0), (0.078, 0.068, 0), (0.078, 0.028, 0), (0.042, 0.022, 0)], 0.008, WHITE, "eye", sides=5)
     m.solid_round(0.045, 0.09)
+
+
+@piece("stops", shadow=False)
+def pocket_radio(m):
+    """A little transistor radio with its aerial out: it plays on the stall's table. Its face is +z."""
+    m.rounds = 3
+    m.box((0.24, 0.155, 0.075), (0, 0.006, 0), RED, "paint", bevel=0.022)
+    m.box((0.218, 0.133, 0.012), (0, 0.017, 0.034), CREAM, "toy", bevel=0.012)
+    m.rounds = 2
+    m.cyl(0.050, 0.010, (-0.048, 0.082, 0.040), RED, "toy", sides=20, lie="z", bevel=0.004)
+    m.cyl(0.042, 0.012, (-0.048, 0.082, 0.041), PLUM, "toy", sides=20, lie="z", bevel=0)
+    for k in range(5):
+        y = -0.028 + k * 0.014
+        m.box((2 * math.sqrt(0.040 ** 2 - y ** 2), 0.006, 0.006), (-0.048, 0.079 + y, 0.046), CREAM, "toy", bevel=0.002)
+    m.box((0.078, 0.036, 0.008), (0.056, 0.098, 0.040), PLUM, "eye", bevel=0.004)
+    m.box((0.066, 0.008, 0.004), (0.056, 0.112, 0.043), CREAM, "toy", bevel=0)
+    m.box((0.006, 0.026, 0.005), (0.068, 0.103, 0.043), ORANGE, "toy", bevel=0)
+    for x in (0.034, 0.078):
+        m.cyl(0.017, 0.020, (x, 0.056, 0.047), TEAL, "toy", sides=14, lie="z", bevel=0.005)
+        m.box((0.004, 0.012, 0.004), (x, 0.058, 0.0575), CREAM, "toy", bevel=0)
+    for x in (-0.085, 0.085):
+        m.box((0.035, 0.012, 0.055), (x, 0, 0), PLUM, "toy", bevel=0.004)
+    # a handle folded back, and the aerial, long and a bit bent
+    m.tube([(-0.095, 0.15, -0.012), (-0.088, 0.186, -0.022), (-0.06, 0.196, -0.024), (0.03, 0.196, -0.024), (0.058, 0.186, -0.022), (0.065, 0.15, -0.012)], 0.008, STEEL, "steel", sides=8)
+    m.cyl(0.013, 0.020, (0.100, 0.154, -0.010), STEEL, "steel", sides=12, bevel=0.004)
+    m.tube([(0.100, 0.165, -0.010), (0.150, 0.300, -0.020), (0.188, 0.425, -0.024)], 0.006, STEEL, "steel", sides=8)
+    ball(m, 0.012, (0.188, 0.428, -0.024), STEEL, "steel", 10, 6)
+    m.solid((0.24, 0.16, 0.075))
 
 
 # --- The yard ------------------------------------------------------------------------------------

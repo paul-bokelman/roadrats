@@ -7,7 +7,7 @@ const LOOKS_EVERY := 0.25               ## seconds
 const VOICE_NEAR := 15.0                ## metres
 const ROOM := "DinerBox"                 ## around the jukebox
 const DOOR := Vector3(2.25, 1.2, 3.0)   ## in the room
-const POCKET_RADIO := preload("res://radio/pocket_radio.tscn")
+const POCKET_RADIO := preload("res://kit/stops/pocket_radio.tscn")
 
 var clock := MusicClock.new()
 var radio := TruckRadio.new()
@@ -40,6 +40,7 @@ func setup(place: TripPlace) -> void:
 			music.stand_in(room.transform * AABB(Vector3(-5.1, 0.0, -3.0), Vector3(10.2, 3.1, 6.0)), room.transform * DOOR)
 		elif table != null:
 			var prop := POCKET_RADIO.instantiate() as Node3D
+			prop.rotation.y = PI            # (a mark looks along -Z, a kit piece's front is +Z)
 			table.add_child(prop)
 			_put(stop, prop.global_position, &"stall", tuning.pocket, tuning.pocket_waits)
 
