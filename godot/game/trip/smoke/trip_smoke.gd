@@ -8,6 +8,7 @@ extends SmokeTest
 
 const SEED := 1
 const DRIVES := 300.0
+const LIES := 6.0                     ## seconds: he must still lie there when the last copy has said what it sees
 
 var place: TripPlace
 var me: Player
@@ -108,9 +109,10 @@ func _host() -> void:
 	check(await until(func() -> bool: return run.truck.gas > gas + 5.0), "and pours it in")
 	await pause(4.5)                                  # (until he lets go: it is compared while nothing flows)
 	await _both("poured")
-	place.people.knock_down(friend, 2.0, Vector3.RIGHT * 3.0)
+	place.people.knock_down(friend, LIES, Vector3.RIGHT * 3.0)
 	check(await until(func() -> bool: return friend.down, 3.0), "knocked down, seen here")
 	await _both("down")
+	check(friend.down and _person(1).state == RunPerson.State.DOWN, "he lay there all the while")
 	place.people.kill(friend)
 	await _both("dead")
 	_put_rig(2)

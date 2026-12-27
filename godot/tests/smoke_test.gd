@@ -42,7 +42,10 @@ func so_far() -> String:
 	return "nothing noted"
 
 
+## After a failure it never comes back: the game is quitting, and what the script holds on to is going with it.
 func until(done: Callable, at_most := WAIT) -> bool:
+	if failed:
+		await pause(3600.0)
 	var end := Time.get_ticks_msec() + at_most * 1000.0
 	while not done.call():
 		if Time.get_ticks_msec() > end or failed:
