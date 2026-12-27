@@ -10,6 +10,7 @@
 #   tools/net_smoke.sh effects [delay] [jitter] [loss]: two copies see each other drunk and on every pill, over the same bad line.
 #   tools/net_smoke.sh events [delay] [jitter] [loss]: two copies live through the herd, the dust devil and the bridge's planks, over the same bad line.
 #   tools/net_smoke.sh sound [delay] [jitter] [loss]: two copies talk near and far; the music and the beds make way, over the same bad line.
+#   tools/net_smoke.sh menu [delay] [jitter] [loss]: two copies sit in the start menu, dress, play and end up in one photo, over the same bad line.
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 cd "$(dirname "$0")/.." || exit 2
 . tools/lib.sh
@@ -23,8 +24,8 @@ fi
 SCENE=res://net/smoke/net_smoke.tscn; CLIENTS=${1:-1}
 PORT=$((25000 + RANDOM % 5000)); CLIENT_PORT=$PORT
 OUT=$(mktemp -d); LINE=
-if [ "$1" = truck ] || [ "$1" = game ] || [ "$1" = tiger ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ] || [ "$1" = events ] || [ "$1" = effects ] || [ "$1" = sound ]; then
-	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn; [ "$1" = events ] && SCENE=res://events/smoke/events_smoke.tscn; [ "$1" = effects ] && SCENE=res://effects/smoke/effects_smoke.tscn; [ "$1" = sound ] && SCENE=res://audio/smoke/sound_smoke.tscn
+if [ "$1" = truck ] || [ "$1" = game ] || [ "$1" = tiger ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ] || [ "$1" = events ] || [ "$1" = effects ] || [ "$1" = sound ] || [ "$1" = menu ]; then
+	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn; [ "$1" = events ] && SCENE=res://events/smoke/events_smoke.tscn; [ "$1" = effects ] && SCENE=res://effects/smoke/effects_smoke.tscn; [ "$1" = sound ] && SCENE=res://audio/smoke/sound_smoke.tscn; [ "$1" = menu ] && SCENE=res://menu/smoke/menu_smoke.tscn
 	CLIENTS=1; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
 	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
 fi
