@@ -4,7 +4,9 @@ extends TestSuite
 
 ## Signals that wait for a listener: the building blocks', the network's and the voice's, for the player and the game flow
 ## to come. Take them off as somebody listens (the test asks for it), and keep it empty then.
-const UNLISTENED: Array[StringName] = [&"used", &"punched", &"dropped", &"taken", &"place_started", &"player_ready", &"talking_changed"]
+const UNLISTENED: Array[StringName] = [&"used", &"punched", &"dropped", &"taken", &"place_started", &"player_ready", &"talking_changed",
+	&"stage_changed", &"stop_reached", &"truck_changed", &"mood_changed", &"cage_changed", &"cash_changed",   # (Run's)
+	&"keeper_angered", &"person_changed", &"turned_up", &"ended"]
 ## Actions nothing reads yet: they wait for the player. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = [
 	&"move_left", &"move_right", &"move_forward", &"move_back", &"look_left", &"look_right", &"look_up", &"look_down",

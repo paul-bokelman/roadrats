@@ -30,6 +30,15 @@ func amount(key: String) -> int:
 	return whole(key, 0, 1 << 53)
 
 
+## Any number that is one, such as a time or a distance.
+func number(key: String, least := -1e12, most := 1e12) -> float:
+	var value: Variant = _data.get(key)
+	if (value is int or value is float) and is_finite(value as float) and value >= least and value <= most:
+		return value
+	ok = false
+	return clampf(0.0, least, most)
+
+
 func flag(key: String) -> bool:
 	var value: Variant = _data.get(key)
 	if value is bool:
@@ -52,6 +61,15 @@ func list(key: String) -> Array:
 		return value
 	ok = false
 	return []
+
+
+## Plain data within the data, to be read by a reader of its own.
+func dictionary(key: String) -> Dictionary:
+	var value: Variant = _data.get(key)
+	if value is Dictionary:
+		return value
+	ok = false
+	return {}
 
 
 func ids(key: String) -> Array[StringName]:

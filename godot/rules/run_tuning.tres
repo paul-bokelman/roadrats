@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="RunTuning" format=3]
+
+[ext_resource type="Script" path="res://rules/run_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stop_reach = 40.0
+event_near = 80.0
+tell_seconds = 0.5
+max_crew = 4
+left_metres = 80.0
+caught_up_metres = 30.0
+all_dead_seconds = 8.0
+tank = 100.0
+gas_per_metre = 0.025
+gas_per_second = 0.5
+can_litres = 50.0
+pump_litres = 10.0
+heat_per_second = 0.0108
+day_heat = 1.5
+day_seconds = 600.0
+cool_driving = 0.0035
+cool_resting = 0.008
+steams_at = 0.7
+restarts_at = 0.6
+water_cools = 0.6
+hit_free = 4.0
+hit_damage = 0.02
+repair_share = 0.25
+parts = Array[StringName]([&"mirror", &"front_bumper", &"left_door", &"tailgate", &"hood", &"right_door"])
+hunger_at_start = 0.2
+hunger_per_second = 0.0024
+meat_feeds = 0.7
+restless_at = 0.4
+angry_at = 0.7
+stays_seconds = 12.0
+notices_seconds = 4.0
+straps = 4
+strap_seconds = 25.0
+cage_hit_free = 3.0
+cage_hit_damage = 0.03
+break_damage = 0.3
+damage_weakens = 0.25
+cargo_left_metres = 300.0
+cash = 240
+prices = Dictionary[StringName, int]({
+&"beer": 5,
+&"can": 25,
+&"food": 12,
+&"gas": 4,
+&"meat": 15,
+&"pills": 10,
+&"repair": 30
+})
+sells = Dictionary[StringName, PackedStringArray]({
+&"diner": PackedStringArray("meat", "food", "beer", "can"),
+&"gas_station": PackedStringArray("gas", "can", "meat", "beer"),
+&"scrapyard": PackedStringArray("repair", "can"),
+&"stall": PackedStringArray("pills", "beer", "meat", "can")
+})
+beers_most = 4
+beer_seconds = 60.0
+beer_tough = 0.25
+pill_seconds = 60.0
+pills = Array[StringName]([&"huge_head", &"tiny_voice", &"deep_voice", &"upside_down", &"moon_jumps", &"cactus_friends"])
+points_mood = Array[int]([400, 250, 100, 25])
+points_cage = 200
+points_crew = 300
+points_truck = 200
+points_time = 300
+fast_seconds = 720.0
+slow_seconds = 1200.0
+ranks = Array[int]([0, 400, 700, 950, 1200])

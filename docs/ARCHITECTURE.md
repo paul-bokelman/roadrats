@@ -14,6 +14,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 |---|---|
 | `core/` | `App`, settings, saves, content registry, building blocks |
 | `game/` | Joins the systems into the game: the session, going from place to place. For now one empty place |
+| `rules/` | A run's rules: the way, the crew, the truck, the tiger, money, the score. No scenes |
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
 | `kit/` | Models, their materials and ready-made pieces. Empty of models for now |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
@@ -62,6 +63,30 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 - `Game.PLACES` lists the places by id. The host calls `Game.go(id)`; every machine builds the same scene, named `Place`, and says it is ready.
 - **To plug in the real flow:** a start menu in `to_menu()` and boot; players in or after `_on_place_requested`; news in `_tell` (now the log, unless a screen is open) goes to the HUD.
 - Boot goes straight into `empty_place`, alone, unless the command line hosts or joins.
+
+## Run rules (`rules/`)
+`Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. It isn't wired into `App` yet.
+- **Start:** `Run.start(route, ids, seed, RunTuning.standard())`. The road makes the `RunRoute`: a list of `RunRoute.Place.stop(kind, title, metres)` and `.event(...)`, in order, from the start stop at 0 to the buyer.
+- **Only the host changes it**, by its calls. One the rules don't allow returns false and changes nothing. On `changed` the host sends `to_data()`; the others `apply_data()` it. Every signal comes on both: listen there, never compare states yourself.
+- **Read** `stage`, `cash`, `last_stop`, `run.truck` (`gas`, `heat`, `engine_runs()`, `lost_parts()`), `run.tiger` (`mood()`, `door_open`, `straps`, `cage`), `run.person(id)` (`state`, `is_left`, `toughness()`, `drunk()`, `pill`) on any machine. Never change them.
+- **Report**, about ten times a second: `advance(delta, throttle, metres, on_foot)`. `metres` is where the truck is along the route; `on_foot` is {id: metres} for everybody not on the truck. From this come gas, heat, hunger, the stops, who is left behind, and the delivery.
+
+| What happened | Call |
+|---|---|
+| Somebody is floored, dies | `knock_down(id, seconds)`, `die(id)` |
+| Somebody comes, goes | `join(id)`, `leave(id)`. The record belongs to the id: the dead come back dead |
+| The truck crashes, is poured into, falls | `hit_truck(speed)`, `pour_can()`, `pour_water()`, `truck_in_ravine()` |
+| Meat lands in the cage | `throw_meat()`: feeds it, or lures it back in through an open door |
+| Hands on the cage | `set_latch(on)`, `open_door()`, `shut_door()`, `undo_strap()`, `fasten_strap()` |
+| The cage is knocked, slides off, is loaded, falls | `hit_cage(speed)`, `drop_cage(metres)`, `load_cage()`, `cage_in_ravine()`; the tiger alone: `tiger_in_ravine()` |
+| Shopping | `buy(stop, item)`, `steal(stop, item)`: `gas` and `repair` work on the truck at once, the rest is a thing to hand over |
+| Something is used up | `drink_beer(id)`, `swallow_pill(id)`, `eat(id)` |
+
+- **Not kept here:** the things people carry. Whoever hands them out makes them, and takes one away when its call returns true.
+- `turned_up(id)`: put his body beside the truck, before the next `advance`. It comes for somebody new, at the next stop, and when the whole crew was dead.
+- `ended(ending)`: `RunEnding` has the `lines` (label, value, points), `total` and `rank`; after a failed run `loss` and lines without points.
+- `keeper_angered(stop)` and `is_angry(stop)`: what the keeper does about it is his own system's work. The same goes for what a pill looks like.
+- Numbers: `rules/run_tuning.tres`. `test_run_balance.gd` plays a whole run on them.
 
 ## Settings and saves
 - `Settings` holds typed values that apply when they change. To add one: a variable with a setter, its name in `KEYS`, how it applies in `_apply`, and a row in the settings screen whose `key` is that name.
