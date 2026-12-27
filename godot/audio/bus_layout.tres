@@ -1,7 +1,28 @@
-[gd_resource type="AudioBusLayout" load_steps=2 format=3]
+[gd_resource type="AudioBusLayout" format=3]
 
 [sub_resource type="AudioEffectHardLimiter" id="limiter"]
-ceiling_db = -0.5
+ceiling_db = -1.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="ambience_cab"]
+cutoff_hz = 20500.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="world_cab"]
+cutoff_hz = 20500.0
+
+[sub_resource type="AudioEffectReverb" id="world_echo"]
+wet = 0.0
+hipass = 0.15
+
+[sub_resource type="AudioEffectHighPassFilter" id="speaker_low"]
+cutoff_hz = 220.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="speaker_top"]
+cutoff_hz = 4500.0
+
+[sub_resource type="AudioEffectDistortion" id="speaker_drive"]
+mode = 3
+drive = 0.12
+post_gain = -1.0
 
 [resource]
 bus/0/name = &"Master"
@@ -16,13 +37,13 @@ bus/1/name = &"Music"
 bus/1/solo = false
 bus/1/mute = false
 bus/1/bypass_fx = false
-bus/1/volume_db = -7.0
+bus/1/volume_db = 0.0
 bus/1/send = &"Master"
 bus/2/name = &"Effects"
 bus/2/solo = false
 bus/2/mute = false
 bus/2/bypass_fx = false
-bus/2/volume_db = -1.0
+bus/2/volume_db = 0.0
 bus/2/send = &"Master"
 bus/3/name = &"Voice"
 bus/3/solo = false
@@ -34,5 +55,35 @@ bus/4/name = &"Ambience"
 bus/4/solo = false
 bus/4/mute = false
 bus/4/bypass_fx = false
-bus/4/volume_db = -1.0
+bus/4/volume_db = 0.0
 bus/4/send = &"Master"
+bus/4/effect/0/effect = SubResource("ambience_cab")
+bus/4/effect/0/enabled = false
+bus/5/name = &"World"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"Effects"
+bus/5/effect/0/effect = SubResource("world_cab")
+bus/5/effect/0/enabled = false
+bus/5/effect/1/effect = SubResource("world_echo")
+bus/5/effect/1/enabled = false
+bus/6/name = &"Bed"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"Effects"
+bus/7/name = &"Speaker"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Music"
+bus/7/effect/0/effect = SubResource("speaker_low")
+bus/7/effect/0/enabled = true
+bus/7/effect/1/effect = SubResource("speaker_drive")
+bus/7/effect/1/enabled = true
+bus/7/effect/2/effect = SubResource("speaker_top")
+bus/7/effect/2/enabled = true
