@@ -225,7 +225,7 @@ func perform(what: StringName, target: Node, way := Vector3.ZERO) -> void:
 			if haul.friend != null:
 				var flung := haul.friend
 				_let_go_big()
-				flung.knock_down(TUNING.fling_down, player.frame().basis * way.limit_length(TUNING.fling_hard * 1.3))
+				Net.tell(flung.authority, Hands.of(flung), &"be_thrown", [player.frame().basis * way.limit_length(TUNING.fling_hard * 1.3)])
 				Net.tell_all(self, &"swung", [HandsMotion.Move.FLING, HandsMotion.BOTH, RIGHT])
 		&"hit":
 			_hit(target, way)
@@ -350,6 +350,13 @@ func forget(thing: Thing) -> void:
 
 func has_heavy(thing: Thing) -> void:
 	heavy.take(thing)
+
+
+## On his own machine: a friend throws him. Right before the edge of a truck he is swung up over it, and lands there.
+func be_thrown(push: Vector3) -> void:
+	if player.seat == null and not player.ghost:
+		push = player.local.movement.swing_over(push)
+	player.fall(TUNING.fling_down, push)
 
 
 func has_friend(friend: Player) -> void:

@@ -1,6 +1,6 @@
 class_name EventsRehearsal
 extends Node3D
-## Draws once, while the place loads, what the road events will show: dust, the dust devil, the haze inside it. The graphics
+## Draws once, while the place loads, what the road events will show: dust, the dust devil, the haze inside it; and a friend who turns see-through. The graphics
 ## card prepares each kind of surface the first time it is drawn, and that would be felt as a jerk in the middle of the drive.
 ## A few millimetres large, before the camera, for a few pictures; then it is gone.
 
@@ -19,6 +19,7 @@ static func hold(on: Node) -> void:
 func _ready() -> void:
 	name = "Rehearsal"
 	add_child(DustDevilLook.sample())
+	add_child(FigureVeil.sample())          # (a friend right before the camera)
 	var dust := DustPuff.trail(self, 8, Vector3.ONE, 1.0)
 	dust.local_coords = true
 	dust.preprocess = 1.0

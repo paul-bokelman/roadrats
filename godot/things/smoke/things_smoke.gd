@@ -1,6 +1,6 @@
 extends SmokeTest
 ## Two copies use their hands on the same things over a bad line: tools/net_smoke.sh things. In this order: the client picks
-## up a rock and hands it to the host; the host throws it at him and he is out; the host drags him; both lift the spare
+## up a rock and hands it to the host; the host throws it at him and he is out; the host drags him, and throws him by letting go of both buttons at once; both lift the spare
 ## tyre; a crate rides on the truck; he takes a pill out of the jar and swallows it; he floats, and the host has him by the
 ## legs; at the end everything lies in the same place in both copies.
 
@@ -130,7 +130,15 @@ func _host() -> void:
 	await pause(1.0)
 	wants.move = Vector2.ZERO
 	check(friend.place().origin.distance_to(from) > 0.6, "and drag him: %.2f m" % friend.place().origin.distance_to(from))
+	friend.knock_down(8.0)
+	from = friend.place().origin
+	me.pitch = 0.1
+	wants.punch_held = true
+	await pause(1.4)
+	wants.punch_held = false                                # (both at once: thrown, not dropped)
 	wants.reach_held = false
+	check(await until(func() -> bool: return friend.place().origin.distance_to(from) > 3.0, 2.0), "both buttons let go at once, he flies: %.2f m" % friend.place().origin.distance_to(from))
+	check(Hands.of(me).haul.friend == null, "out of my hands")
 	check(await until(func() -> bool: return not friend.down), "he gets up")
 	var tyre := lab.things.put_out(&"spare_tyre", Transform3D(Basis.IDENTITY, Vector3(9, 0.05, 20)))
 	var crate := lab.things.put_out(&"crate", Transform3D(Basis.IDENTITY, Vector3(0, lab.track.truck.deck_height + 0.05, -1.0)), Vector3.ZERO, lab.track.truck)
@@ -209,6 +217,7 @@ func _client() -> void:
 	check(await until(func() -> bool: return me.down, 8.0), "it hit me")
 	check(rock.held_by == null, "and it has left his hand here too")
 	check(await until(func() -> bool: return Hands.of(friend).haul.friend == me, 5.0), "he has hold of me")
+	check(await until(func() -> bool: return Hands.of(friend).haul.friend == null and me.velocity.length() > 4.0, 8.0), "he throws me")
 	check(await until(func() -> bool: return not me.down), "I get up")
 	check(await _comes("lift"), "now the tyre")
 	_stand(Vector3(9, 0.03, 20.95), 0.0, -0.8)

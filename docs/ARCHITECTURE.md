@@ -92,13 +92,15 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
 | `TripCargo` | The crew's side of the tiger's `Cargo`: whom it may hunt, what people are told |
 | `TripEnding` | The end: hands over to `RunEnd` (`menu/`); another go |
-| `TripHud`, `TripPrompt` | Tells the HUD all of it; what he looks at, in words |
+| `TripHud`, `TripPrompt`, `TripHeld` | Tells the HUD all of it; what he looks at, in words; what the buttons do with what he holds or at his seat, for a moment |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
 - **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
 - **What it comes to** (at up to 25 m/s, a minute at every stop, all three events): seeds 1, 3 and 7 deliver in 14:27, 15:45 and 15:48, each with three fills and one or two rests. `rules/test_run_balance.gd` plays recordings of these drives.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`; `FRIENDS=3` before it makes them four (one grabs the wheel, one is left behind).
-- **Not proven:** once, in one of the runs with three copies (2026-12-27), a client had the cage and the tiger at the world's origin just after everybody had joined: `[measured] start: the cargo is 331659.1 cm apart`, `the tiger is 331659.0 cm apart`, while the truck and the trailer were 0.0 cm apart, the rules agreed on everything, and the other client had all four right. So that copy had never shown a state of the cage, about 3 s after joining. Files were being committed while the copies started one after the other; it was not seen again in later runs with two, three and four copies. No cause was found.
+- **The edges of a shared run:** `tools/net_smoke.sh edges` (three copies): Invite from the pause menu in the middle of a drive, friends leaving at the wheel, with the meat, knocked out and as a ghost and coming back, the cage loose or on the ground meanwhile, everybody dead, both failed endings, driving again.
+- **Who comes in late** stands far behind until his own machine has heard where he belongs: `TripPeople` gives him `arrives_seconds` before he counts as left behind.
+- **Until a copy hears where the cage is** it shows it in its place on the trailer (`TigerCage.load_on`). Once (2026-12-27) a copy had it at the world's origin about 3 s after joining: a state of something at rest is sent once, reliably, and on a bad line that can take seconds. That this was the cause is likely, not proven.
 
 ## Run rules (`rules/`)
 `Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. `game/trip/` joins it to the world.
@@ -315,7 +317,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - **Whatever happens to him:** put somewhere (`move_to`), his own things come along and he lets go of what is heavy, of a friend, and is let go of. Smaller than `too_small`, he keeps only what fits in one hand. One who floats is held by the legs and towed; floating himself, he hangs over whoever he has hold of. All pulling goes through `player.pull`.
 - What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand, and use gives it to who sits beside him or stands at the window behind (`HandReceive`).
 - **Something to hold on to in the world** is any body on `Layers.PEOPLE_ONLY` or `WORLD` in the group `HandRail.GROUP`: `body.add_to_group(HandRail.GROUP)`. It may move, and he goes along; of a box he holds the upper edge; with no floor under him he hangs from it by one long arm (`rail_hangs`). Name the body: its path is the same on every machine.
-- One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along. He comes round when his time is up, held or not. He is held lower where he doesn't fit: so he goes in at the cage's door.
+- One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along. He comes round when his time is up, held or not. He is held lower where he doesn't fit: so he goes in at the cage's door. Thrown from right before a deck, he is swung up over its edge and lands on it (`PlayerMovement.swing_over`).
 
 ## Blows and knockouts (`hands/hits.gd`)
 - **`Hits.strike(target, impulse, by)`**, on the host, is the one call for anything that hits a player, a thing or a `Punchable`. A blow is kilos times metres a second, in the world: a full punch 62, a rock thrown hard about 50, a tiger 150.
@@ -353,7 +355,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | What he stands on pushes him about: he braces himself, knees and all | `pushed` (`Ride.felt`) |
 | He floats helplessly, legs dangling, arms flailing; he hiccups | `floating`, `hiccup(much)` |
 | Smaller or bigger; leaning (radians to his right, forward) with his feet planted; legs that run faster than he goes | `size`, `lean`, `treads` |
-| Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()`. A friend has hold of him: `held`, and he hangs by his chest from where the player is. His own eyes see nothing of him while he is down |
+| Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()`. A friend has hold of him: `held`, and he hangs by his chest from where the player is. His own eyes see nothing of him while he is down. Whoever's camera he comes over sees through him (`FigureVeil`), nobody else |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
 | The shape of that hand: a pose, or part of the way to it (`OPEN RELAXED POINT PINCH JAR BOTTLE RAIL FLAT FIST THUMB_UP`) | `shape_hand(hand, HandPoses.Pose.PINCH, amount)` |
@@ -423,6 +425,7 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 - What doesn't glide in a straight line adds `net_between()` and `net_after()` beside `net_state()` (see `Synced`). `synced.hand_over(id)`, said on every machine, gives a thing to another machine.
 - States are stamped with the sender's even clock (`Net.sync.clock()`), not the wall's: at 25 m/s a few milliseconds are 20 cm.
 - `Net.go_to(place, data, joinable)` → each machine builds the place and calls `Net.place_ready()` → `place_started`. On `player_ready(id)`, tell a late joiner what has changed.
+- Whoever leaves says so in several packets (`_goodbye`): a single lost one left him standing there, or driving, for half a minute.
 - A different build is refused before play: the commit and the uncommitted changes must match.
 - Slots count from 0. `NetPlayer.key` says who somebody is each time they play (Steam id, or name).
 - Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus. M switches your own microphone off and on (`muted`); the HUD says so for as long as it is off.

@@ -60,7 +60,12 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.crouching = _player.crouching
 	figure.look_pitch = _player.pitch
 	figure.floating = _player.floating
-	figure.held = _player.down and _player.is_held()
+	figure.held = false
+	for other: Player in (Player.everyone if _player.down else ([] as Array[Player])):
+		if _player.is_held_by(other):
+			var eyes := other.shown_transform()
+			figure.held = true
+			figure.held_from = frame.affine_inverse() * (eyes.origin + eyes.basis.y.normalized() * other.eye_height())
 	figure.pushed = ride.felt if ride != null else Vector3.ZERO
 	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:

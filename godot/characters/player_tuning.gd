@@ -48,6 +48,9 @@ extends Resource
 @export var down_least := 0.7               ## seconds
 @export var down_each := 0.13               ## and more for each metre a second
 @export var down_most := 8.0                ## (Hits says how long a blow lasts)
+@export var swung_up := 0.8                 ## metres a friend who throws him gets him up at most, over an edge
+@export var swung_ahead := 0.55             ## that is this near
+@export var swung_speed := 3.6              ## metres a second he then has at most
 @export var tumble_drag := 7.0              ## how fast rolling slows him
 @export var up_seconds := 0.45              ## to get up again
 @export var landing_weight := 5.0           ## kilos: coming down hard is a blow of so much for each metre a second

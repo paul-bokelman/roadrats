@@ -130,3 +130,22 @@ func test_his_palms_are_on_the_end_of_what_he_pushes() -> void:
 		check(palm.y - me.global_position.y > 0.5, "a hand is up on it: %.2f" % (palm.y - me.global_position.y))
 	wants.move = Vector2(0.0, 1.0)
 	check(await until(func() -> bool: return not look.figure.arms.is_told(0) and not look.figure.arms.is_told(1), 2.0), "and he lets go when he leaves")
+
+
+func test_nobody_looks_out_of_the_middle_of_him() -> void:
+	var figure := Figure.create(Outfit.for_slot(1))
+	add_child(figure)
+	var camera := Camera3D.new()
+	add_child(camera)
+	var was := get_viewport().get_camera_3d()
+	camera.make_current()
+	for side: Vector3 in [Vector3(0, 1.0, 2.0), Vector3(0, 1.0, 0.05), Vector3(0, 0.5, 0.1), Vector3(0, 1.0, 2.0)]:
+		camera.global_position = side
+		for i in 30:
+			figure.pose(Vector3.ZERO, 0.0, Vector3.ZERO, 1.0 / 60.0)
+		eq(figure.veil.there, 1.0 if side.z > 1.0 else 0.0, "seen from %s, %.2f m from him" % [side, figure.veil.away(side)])
+		var skin := figure.find_child("Body", true, false) as MeshInstance3D
+		eq(skin.get_surface_override_material(0) == null, side.z > 1.0, "his own material")
+	was.make_current()
+	figure.queue_free()
+	camera.queue_free()

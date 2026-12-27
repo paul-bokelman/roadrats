@@ -185,6 +185,8 @@ func _stand_leg(leg: int) -> void:
 	var upper: int = [TigerBones.UPARM_L, TigerBones.UPARM_R, TigerBones.THIGH_L, TigerBones.THIGH_R][leg]
 	var on := asks.free[leg]
 	var ball := gait.ball[leg].lerp(asks.paw[leg], on)
+	if on > 0.0 and not hind:
+		ball = _off_its_face(ball)
 	var pitched := lerpf(gait.heel[leg], asks.toes[leg], on)
 	var yaw := lerpf(wrapf(gait.facing[leg] - _heading(), -PI, PI), 0.0, on)
 	var paw := Quaternion.from_euler(Vector3(pitched, yaw, 0.0))
@@ -203,6 +205,14 @@ func _stand_leg(leg: int) -> void:
 	bones.shift[upper] += bones.face[TigerBones.CHEST].inverse() * blade
 	bones.bend(upper, ball + paw * WRIST, Vector3(TigerGait.SIDES[leg] * 0.12, 0.0, -1.0), TUNING.stretches)
 	bones.face_to(upper + 2, paw)
+
+
+## A paw it lifts goes round its own head, never through it.
+func _off_its_face(ball: Vector3) -> Vector3:
+	var middle := bones.at[TigerBones.HEAD] + bones.face[TigerBones.HEAD] * HEAD_MIDDLE
+	var off := ball - middle
+	var least := HEAD_ROUND + PAW
+	return ball if off.length() >= least or off.is_zero_approx() else middle + off.normalized() * least
 
 
 func _heading() -> float:

@@ -205,3 +205,33 @@ func test_a_friend_who_is_out_goes_in_at_the_door() -> void:
 	wants.reach_held = false
 	await seconds(0.5)
 	check(cage.holds(other.global_position), "he lies in the cage: %s" % (cage.global_transform.affine_inverse() * other.global_position))
+
+
+func test_thrown_from_right_behind_the_trailer_he_lands_on_it() -> void:
+	tiger.hunts = func(_who: Player) -> bool: return false
+	var other := Player.create(1)
+	other.name = "Friend"
+	add_child(other)
+	Hands.give(other)
+	other.local.input.script_intent = PlayerIntent.new()
+	for pitch: float in [-0.3, 0.0, 0.35]:
+		me.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.03, -4.0)))
+		me.yaw = PI
+		me.pitch = pitch
+		other.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.03, -3.2)))
+		await seconds(0.3)
+		other.knock_down(8.0)
+		await seconds(0.3)
+		Net.tell_all(Hands.of(me), &"has_friend", [other])
+		wants.reach_held = true
+		wants.move = Vector2.UP
+		await seconds(2.0)
+		wants.punch_held = true
+		await seconds(0.8)
+		wants.move = Vector2.ZERO
+		wants.punch_held = false
+		wants.reach_held = false
+		await seconds(1.5)
+		var at := trailer.global_transform.affine_inverse() * other.global_position
+		check(other.ride == trailer and at.y > trailer.deck_height - 0.05, "thrown at %.2f he lies on the trailer: %s" % [pitch, at])
+		other.change_to(null)

@@ -121,6 +121,23 @@ func _hang(place: Vector3, delta: float) -> void:
 	var want := goes.limit_length(_tuning.held_most) + (place - _bodies[1].global_position) * _tuning.held_pull
 	_bodies[1].linear_velocity = want.limit_length(_tuning.held_most)
 	_bodies[1].sleeping = false
+	_keep_clear(_figure.solid() * _figure.held_from)
+
+
+## Neither his hips nor his head swing into the eyes of whoever holds him.
+func _keep_clear(eyes: Vector3) -> void:
+	for i: int in [0, 2]:                   # (his chest is where the friend holds it)
+		var shape := _bodies[i].get_child(0) as CollisionShape3D
+		var capsule := shape.shape as CapsuleShape3D
+		var half := shape.global_basis.y * (capsule.height * 0.5 - capsule.radius)
+		var middle := shape.global_position
+		var off := Geometry3D.get_closest_point_to_segment(eyes, middle - half, middle + half) - eyes
+		var gap := capsule.radius + _tuning.held_clear * _figure.size - off.length()
+		if gap <= 0.0 or off.is_zero_approx():
+			continue
+		var way := off.normalized()
+		var push := gap * _tuning.held_push
+		_bodies[i].linear_velocity += way * maxf(0.0, push - _bodies[i].linear_velocity.dot(way))
 
 
 ## Nearly still: physics may forget him, until something touches him or the player moves away.

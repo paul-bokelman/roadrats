@@ -2,7 +2,8 @@ extends SmokeTest
 ## Two copies watch the same tiger over a bad line: tools/net_smoke.sh tiger. The truck drives; the host's rules make the tiger
 ## hungry and let it out; the client rides on the trailer, is swiped, goes back, throws himself down and is pounced on; meat
 ## brings it back, and the client shuts the door behind it. The cage has one strap undone and shifts. Each writes down what it
-## saw and when, and the host compares. FRIENDS=3 tools/net_smoke.sh tiger: with more of them, who stand on the truck and watch.
+## saw and when, and the host compares. Then the host puts the client, who is out, in the empty cage and shuts it; he draws the bolt
+## from inside and walks out. FRIENDS=3 tools/net_smoke.sh tiger: with more of them, who stand on the truck and watch.
 
 const WAITS_FOR_A_SLOT := 900.0     ## seconds: only four copies of Godot run at once on this Mac, for everybody
 const ALONG := 1300.0               ## on the track: the long straight
@@ -101,6 +102,71 @@ func _host() -> void:
 	await pause(0.3)
 	for i in range(1, _friends + 1):
 		_compare(str_to_var(FileAccess.get_file_as_string(_file(i))) as Dictionary, i)
+	if _friends == 1:
+		await _put_him_in()
+
+
+func _put_him_in() -> void:
+	var cage := yard.cage
+	var trailer := yard.track.trailer
+	yard.tiger.hunts = func(_who: Player) -> bool: return false
+	yard.tiger.put_on(yard.track.truck, Transform3D(Basis.IDENTITY, Vector3(0.0, yard.track.truck.deck_height, 0.0)))
+	yard.run.set_latch(false)
+	yard.run.open_door()
+	_tell("lie")
+	check(await until(func() -> bool: return friend.down and friend.ride == trailer, 8.0), "he lies before the cage")
+	me.move_to(trailer, cage.in_frame().origin + Vector3(0.0, 0.05, 2.7), 0.0)
+	me.pitch = -0.7
+	await pause(0.5)
+	var wants := me.local.input.script_intent
+	wants.reach_held = true
+	check(await until(func() -> bool: return Hands.of(me).haul.friend == friend, 4.0), "I have him")
+	wants.move = Vector2.UP
+	await pause(2.2)
+	wants.move = Vector2.ZERO
+	wants.reach_held = false
+	await pause(0.6)
+	check(cage.holds(friend.place().origin), "he is in the cage: %s" % (cage.global_transform.affine_inverse() * friend.place().origin))
+	Net.ask_host(me, &"ask_use", [cage.get_node("Body/Door/Interactable")])
+	await pause(0.8)
+	Net.ask_host(me, &"ask_use", [cage.get_node("Body/Bolt/Interactable")])
+	check(await until(func() -> bool: return not cage.door_open and cage.latched, 3.0), "shut in")
+	_tell("caged")
+	check(await until(func() -> bool: return not cage.latched, 25.0), "he draws the bolt")
+	me.move_to(trailer, cage.in_frame().origin + Vector3(0.8, 0.05, 2.2), 0.0)
+	check(await until(func() -> bool: return not friend.down and not cage.holds(friend.place().origin), 15.0), "and is out")
+	await pause(1.0)
+
+
+func _lie_there() -> void:
+	var cage := yard.cage
+	var wants := me.local.input.script_intent
+	check(await until(func() -> bool: return _part == "lie", 60.0), "now the cage")
+	var there := cage.in_frame().origin
+	yard.track.ride(me, there.x, there.z + 1.9, 0.0, yard.track.trailer)
+	me.fall(8.0)
+	check(await until(func() -> bool: return _part == "caged", 30.0), "he has put me in")
+	check(cage.holds(me.place().origin), "I am in it here too: %s" % (cage.global_transform.affine_inverse() * me.place().origin))
+	check(await until(func() -> bool: return not me.down, 10.0), "I come round")
+	wants.move = Vector2.DOWN
+	await pause(1.5)
+	check(cage.holds(me.place().origin), "the door holds me")
+	wants.move = Vector2.ZERO
+	for what: String in ["Bolt", "Door"]:
+		var to := me.frame().basis.inverse() * ((cage.get_node(what + "Place") as Node3D).global_position - me.eyes())
+		me.yaw = atan2(-to.x, -to.z)
+		me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+		await pause(0.5)
+		var sees := me.local.reach.usable()
+		check(sees != null, "I reach the %s from inside" % what)
+		if what == "Bolt" or not cage.door_open:
+			wants.use = true
+		await pause(0.8)
+	check(cage.door_open, "it is open")
+	me.yaw = PI
+	wants.move = Vector2.UP
+	check(await until(func() -> bool: return not cage.holds(me.place().origin), 5.0), "and out I go")
+	wants.move = Vector2.ZERO
 
 
 func _client() -> void:
@@ -143,6 +209,8 @@ func _write_down() -> void:
 	file.store_string(var_to_str({"seen": _seen, "falls": _falls}))
 	file.close()
 	DirAccess.rename_absolute(_file(_number) + ".part", _file(_number))
+	if _friends == 1:
+		await _lie_there()
 	check(await until(func() -> bool: return "ended" in _events, 30.0), "the host has compared")
 
 

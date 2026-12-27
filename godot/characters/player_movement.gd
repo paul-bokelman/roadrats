@@ -3,6 +3,7 @@ extends RefCounted
 ## The local player on his feet, in the air and on his back. It moves his body in whatever frame he is in, and decides when
 ## he changes from one frame to another: he is on a Ride as soon as he stands on it, and off once he has nothing of one near.
 
+const SWINGS := 4                   ## heights that are tried
 const FLAT := 0.7                   ## a floor's normal points up at least this much
 const HANGS := 0.02                 ## metres: in the air, and for so many steps no higher or lower than this, he is wedged
 const WEDGED := 30                  ## (at the top of a jump it is 13)
@@ -63,6 +64,25 @@ func fall(seconds: float) -> void:
 	_player.pushing = false
 	_ledge.stop()
 	_player.set_crouching(true)      # (a low shape)
+
+
+## Thrown that way with something as low as a deck before him, he starts over its edge, and no faster than that he lands on it.
+## He is seen to follow. Gives back how fast he goes.
+func swing_over(push: Vector3) -> Vector3:
+	var feet := _mover.global_position
+	var way := _player.frame().basis.inverse() * push
+	var ahead := Vector3(way.x, 0.0, way.z).limit_length(_tuning.swung_ahead)
+	var sizing := _player.local.sizing
+	if sizing.fits(feet + ahead, _player.size):
+		return push
+	for i in range(1, SWINGS + 1):
+		var up := Vector3.UP * _tuning.swung_up * i / SWINGS
+		if sizing.fits(feet + up, _player.size) and sizing.fits(feet + up + ahead - Vector3.UP * PlayerSize.LIFTED, _player.size):      # (his feet clear it)
+			_player.shift_to(feet + up)
+			_player.lag.add(-up, _tuning.swung_up)
+			_player.velocity = Vector3.ZERO
+			return (push + Vector3.UP * maxf(0.0, 1.0 - push.y)).limit_length(_tuning.swung_speed)
+	return push
 
 
 func step(delta: float, intent: PlayerIntent) -> void:
@@ -209,9 +229,11 @@ func _thrown() -> Vector3:
 ## Others are soft: whoever walks into one shoves him along, and nobody ever stands inside somebody. Every machine moves
 ## only its own player, away from where it sees the others, so it works from deck to deck and over a late line.
 func _bump() -> void:
+	if _flies(_player):
+		return
 	var into := _player.frame().basis.inverse()
 	for other: Player in Player.everyone:
-		if other == _player or other.seat != null or _player.is_held_by(other) or other.is_held_by(_player):
+		if other == _player or other.seat != null or _player.is_held_by(other) or other.is_held_by(_player) or _flies(other):
 			continue
 		var from := into * (_player.place().origin - other.place().origin)
 		var apart := Vector3(from.x, 0.0, from.z)
@@ -225,6 +247,11 @@ func _bump() -> void:
 		var goes := _mover.velocity.dot(out)
 		if goes < least:
 			_mover.velocity += out * (least - goes)
+
+
+## Out, and in the air: thrown out of somebody's arms he goes where he is thrown, not aside.
+func _flies(who: Player) -> bool:
+	return who.down and not who.on_floor
 
 
 func _crouch(wanted: bool) -> void:

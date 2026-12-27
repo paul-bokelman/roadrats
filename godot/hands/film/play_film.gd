@@ -1,9 +1,9 @@
 extends Node
 ## The little things a player does every minute, through his own eyes and with what the game says, in a real run:
-##   tools/film.sh /abs/out.mp4 res://hands/film/play_film.tscn --seconds=12 --do=out|cab|bed|cage
+##   tools/film.sh /abs/out.mp4 res://hands/film/play_film.tscn --seconds=12 --do=out|cab|bed|cage|edge
 ## out: he looks at a friend who is out, picks him up, carries him and throws him on the truck. cab: at the wheel with a beer in his
 ## hand he puts it down, and drives. bed: what lies on the truck as it sets off, bends and brakes (from behind). cage: he puts a
-## friend who is out in the tiger's open cage. --outside: seen from beside.
+## friend who is out in the tiger's open cage. edge: he throws him from right behind the trailer. --outside: seen from beside.
 
 const ALONG := 250.0
 
@@ -16,7 +16,8 @@ var _look := Callable()
 var _driver: RoadDriver = null
 var _camera := Camera3D.new()
 var _beside := "--outside" in OS.get_cmdline_user_args()
-var _from := Vector3(3.0, 2.0, -3.0)
+var _off := Vector3.ZERO
+var _from := Vector3(3.2, 1.9, -1.2)
 
 
 func _ready() -> void:
@@ -34,6 +35,10 @@ func _ready() -> void:
 		"cab": await _cab()
 		"bed": await _bed()
 		"cage": await _cage()
+		"edge":
+			_off = Vector3(0.0, 0.0, -3.2)
+			_from = Vector3(4.6, 2.0, 0.0)
+			await _out(true)
 		_: await _out()
 
 
@@ -65,26 +70,31 @@ func _watch(what: Node3D) -> void:
 		add_child(_camera)
 		_camera.fov = 55.0
 		_camera.make_current()
-		_camera.look_at_from_position(what.global_transform * _from, what.global_transform * Vector3(0, 0.8, 0))
+		_camera.look_at_from_position(what.global_transform * (_from + _off), what.global_transform * (Vector3(0, 0.8, 0) + _off))
 
 
 func _towards(at: Callable) -> void:
 	_look = at
 
 
-func _out() -> void:
+func _out(near := false) -> void:
 	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(0.0, -12.0)))
 	_friend(_by_the_truck(0.0, -9.9))
 	_towards(func() -> Vector3: return him.global_position + Vector3.UP * 0.3)
 	await _wait(0.6)
 	him.knock_down(8.0)
+	_watch(me)
 	await _wait(1.5)
 	wants.reach_held = true
 	await _wait(1.2)
 	_towards(func() -> Vector3: return place.truck.global_transform * Vector3(0.0, 3.6, 0.0))
 	await _wait(0.4)
+	if near:
+		wants.move = Vector2(0, -1)
+		await _wait(2.2)
 	wants.punch_held = true
 	await _wait(1.3)
+	wants.move = Vector2.ZERO
 	wants.punch_held = false
 	wants.reach_held = false
 	var highest := -INF
@@ -151,6 +161,7 @@ func _cage() -> void:
 	_towards(func() -> Vector3: return him.global_position + Vector3.UP * 0.4)
 	await _wait(0.4)
 	him.knock_down(8.0)
+	_watch(me)
 	await _wait(1.0)
 	wants.reach_held = true
 	await _wait(0.8)

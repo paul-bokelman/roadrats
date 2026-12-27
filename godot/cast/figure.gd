@@ -32,6 +32,7 @@ var size := 1.0                     ## 0.5: half as big, all of him
 var lean := Vector2.ZERO            ## radians he leans to his right and forward, from his ankles and hips: his feet stay
 var treads := 0.0                   ## metres a second: his legs run this fast when he goes slower; sitting, his feet drum
 var held := false                   ## limp, and a friend has hold of him
+var held_from := Vector3.ZERO       ## that friend's eyes, seen from what he is on: he doesn't hang into them
 var floating := false               ## he hangs in the air, legs dangling, arms flailing
 var drinks := 0.0                   ## 0 to 1: his head goes back and his mouth opens, for a bottle or a pill
 var twist := 0.0                    ## radians his trunk is turned to his left, as in a swing
@@ -44,6 +45,7 @@ var arms: FigureArms
 var face: FigureFace
 var lounging: FigureLounge
 var flop: FigureFlop
+var veil: FigureVeil
 
 var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
@@ -62,6 +64,7 @@ static func create(wears: Outfit) -> Figure:
 
 ## Changes his colour and clothes, at any time.
 func wear(what: Outfit) -> void:
+	veil.drop(_parts)
 	outfit = what
 	var on: Array[StringName] = [&"Head", &"Body_near" if _own else &"Body", &"Face"]
 	var hidden := ON_HEAD.duplicate()
@@ -103,6 +106,7 @@ func _build() -> void:
 	arms = FigureArms.new(self)
 	face = FigureFace.new(self)
 	lounging = FigureLounge.new(self)
+	veil = FigureVeil.new(self)
 
 
 func _add_part(part: MeshInstance3D) -> void:
@@ -141,6 +145,8 @@ func pose(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 		_hide_from_himself()
 	face.step(delta)
 	bones.write()
+	if not _own:
+		veil.step(_parts, delta)
 
 
 # --- What he stands on ------------------------------------------------------------------------------------------------------------
