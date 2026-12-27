@@ -31,6 +31,12 @@ static func arrive(parts: Array[Control]) -> void:
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * look.stagger)
 
 
+## Unseen, in its place, until it arrives.
+static func hold_back(parts: Array[Control]) -> void:
+	for part: Control in parts:
+		part.modulate.a = 0.0
+
+
 static func _land(control: Control, on: bool) -> void:
 	var look := UiLook.STYLE
 	if not control.is_inside_tree():

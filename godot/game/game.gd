@@ -54,6 +54,12 @@ func drive_again() -> void:
 		go(FIRST)
 
 
+## menu: with Steam if it runs, or by address.
+func open_to_friends() -> void:
+	if Net.state == NetSession.State.SOLO:
+		Net.host(may_use_steam())
+
+
 func join(target: String) -> void:
 	_leave()
 	Net.join(target)

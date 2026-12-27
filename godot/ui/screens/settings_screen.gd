@@ -4,7 +4,6 @@ extends UiScreen
 
 const KEY_ROW := preload("res://ui/kit/ui_key_row.tscn")
 const CREDITS := preload("res://ui/screens/credits_screen.tscn")
-const JOIN := preload("res://ui/screens/join_screen.tscn")
 const BINDINGS := &"key_bindings"
 
 
@@ -30,15 +29,13 @@ func _ready() -> void:
 	Settings.changed.connect(_setting_changed)
 	(%Reset as UiButton).pressed.connect(_ask_reset)
 	(%Credits as UiButton).pressed.connect(push.bind(CREDITS))
-	(%Join as UiButton).pressed.connect(push.bind(JOIN))
 	(%Back as UiButton).pressed.connect(close)
 	_make_pages()
 
 
-## Opened from the start menu: nobody is in the middle of anything, so he can go to a friend's game, or start the game again.
+## Opened from the start menu: nobody is in the middle of anything, so he can start the game again.
 func is_from_menu() -> void:
 	_from_menu = true
-	(%Join as Control).show()
 
 
 ## A page for every heading of the list, and the heading goes on its tab.

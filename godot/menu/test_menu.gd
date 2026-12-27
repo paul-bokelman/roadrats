@@ -173,10 +173,10 @@ func test_the_end_shows_the_score_and_the_crew() -> void:
 			place.run.die("0")
 		end.begin(place, ending)
 		await steps(3)
-		eq(end.photo != null, ending.is_delivered(), "a photo only of a delivery")
+		check(end.photo != null, "a photo of them, whatever became of the tiger")
 		var choices := end.results.get_node(^"%Menu") as UiMenu
 		check(choices.button(&"again") != null and choices.button(&"leave") != null, "the host can go on or leave")
-		eq(end.results.get_node(^"%Lines").get_child_count(), ending.lines.size() * 3, "every line")
+		eq(end.results.get_node(^"%Lines").get_child_count(), (ending.lines.size() - (0 if how > 0 else 1)) * 3, "every line; what was lost is the title")
 		if end.photo != null:
 			eq(end.photo.figures.size(), 1, "who is here is in it")
 			eq(end.photo.figures[0].floating, how == 2, "dead, he floats")

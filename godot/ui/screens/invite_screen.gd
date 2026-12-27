@@ -1,7 +1,7 @@
 class_name InviteScreen
 extends UiScreen
 ## Asking friends in. Over Steam: whoever is online, asked by picking them. Without Steam: the address they
-## type in Join a friend. The game flow (game/) fills the list: get_tree().call_group(InviteScreen.GROUP, &"show_friends", {id: name}).
+## type in Join. The game flow (game/) fills the list: get_tree().call_group(InviteScreen.GROUP, &"show_friends", {id: name}).
 
 const GROUP := &"invite_screen"
 const LONG := 8                             ## friends: more than this scroll
@@ -12,11 +12,16 @@ var _asked: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
-	var by_steam := Net.can_invite()
 	super()
 	add_to_group(GROUP)
 	_friends.chosen.connect(_ask)
 	(%Menu as UiMenu).chosen.connect(func(_id: StringName) -> void: close())
+	_show_way()
+	Net.session_started.connect(_show_way)         # (Steam takes a moment to open the game)
+
+
+func _show_way() -> void:
+	var by_steam := Net.can_invite()
 	(%Scroll as Control).visible = by_steam
 	(%Nobody as Label).visible = by_steam
 	(%ByAddress as Control).visible = not by_steam

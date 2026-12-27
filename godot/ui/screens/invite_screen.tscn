@@ -29,7 +29,7 @@ unique_name_in_owner = true
 size_flags_vertical = 3
 
 [node name="Say" type="Label" parent="Root/Edge/Panel/Column/Content/ByAddress"]
-text = "Steam isn't running. Friends on your network open Settings, pick Join a friend and type:"
+text = "Steam isn't running. Friends on your network pick Join and type:"
 theme_type_variation = &"QuietText"
 autowrap_mode = 3
 

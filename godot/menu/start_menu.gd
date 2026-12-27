@@ -3,6 +3,8 @@ extends Node3D
 ## The start of a run as a menu: the crew sits on the parked rig at Scenic View, and the run waits. The host's Play starts it for
 ## everybody: they get up, and everybody's view swings down into his own eyes. It is part of the run's place, so nothing loads.
 
+signal begun                             ## on every machine: Play was pressed
+
 const SCREEN := preload("res://ui/screens/start_screen.tscn")
 const INVITE := preload("res://ui/screens/invite_screen.tscn")
 
@@ -70,6 +72,7 @@ func begin() -> void:
 	if screen == null or not screen.is_waiting():
 		return
 	screen.leave_off()
+	begun.emit()
 	crew.stand_up(tuning.gets_up)
 	_place.players.me().pitch = -tuning.looks_down
 	camera.into(_place.players.me().local.view)
@@ -90,16 +93,8 @@ func _on_arrived() -> void:
 
 ## The game opens to friends with the first look at who could come. They come in here, onto the truck.
 func _invite() -> void:
-	if Net.is_online():
-		screen.push(INVITE)
-	elif Net.state == NetSession.State.SOLO:
-		Net.session_started.connect(_opened, CONNECT_ONE_SHOT)
-		Net.host(Game.may_use_steam())
-
-
-func _opened() -> void:
-	if screen != null and screen.is_waiting():
-		screen.push(INVITE)
+	App.open_to_friends()
+	screen.push(INVITE)
 
 
 ## Close to him, and what he picks is on him at once.

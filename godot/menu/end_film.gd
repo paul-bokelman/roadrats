@@ -1,7 +1,7 @@
 extends Node
 ## The end of a run to look at: the results and the group photo, with friends who aren't there.
-##   tools/film.sh /abs/out.mp4 res://menu/end_film.tscn --seconds=8 [--crew=4] [--down=2] [--dead=3] [--escaped] [--lost]
-## --escaped: the tiger got out. --lost: the truck is gone, nothing was delivered.
+##   tools/film.sh /abs/out.mp4 res://menu/end_film.tscn --seconds=8 [--crew=4] [--down=2] [--dead=3] [--escaped] [--lost=truck|tiger]
+## --escaped: the tiger got out. --lost: nothing was delivered.
 
 const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Mo"]
 
@@ -32,8 +32,13 @@ func _ready() -> void:
 		place.run.die(args["dead"])
 	for i in 60:
 		await get_tree().physics_frame
+	place.run.stage = Run.Stage.STOP              # (as after 12 minutes on the road)
+	place.run.truck.metres = place.run.route.buyer().metres - 700.0
+	place.run.now = place.run.set_off_at + 754.0
+	if args.get("lost", "") == "tiger":
+		place.cargo.put_at(place.way.spot(place.run.route.buyer().metres - 400.0))
 	var end := RunEnd.new()
 	place.add_child(end)
-	var how := RunEnding.failed(place.run, RunEnding.Loss.TRUCK_IN_RAVINE, RunTuning.standard()) if args.has("lost") \
+	var how := RunEnding.failed(place.run, RunEnding.Loss.TIGER_LEFT if args["lost"] == "tiger" else RunEnding.Loss.TRUCK_IN_RAVINE, RunTuning.standard()) if args.has("lost") \
 			else RunEnding.delivered(place.run, RunTuning.standard())
 	end.begin(place, how)

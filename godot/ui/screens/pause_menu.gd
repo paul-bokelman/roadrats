@@ -33,7 +33,9 @@ func _exit_tree() -> void:
 func _chosen(id: StringName) -> void:
 	match id:
 		&"resume": close()
-		&"invite": push(INVITE)
+		&"invite":
+			App.open_to_friends()
+			push(INVITE)
 		&"settings": push(SETTINGS)
 		&"leave":
 			if _ends_it():

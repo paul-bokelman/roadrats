@@ -28,6 +28,12 @@ func join(target: String) -> void:
 		game.join(target)
 
 
+## menu: friends can come in, where he is. Alone until then.
+func open_to_friends() -> void:
+	if game != null:
+		game.open_to_friends()
+
+
 ## The host takes everybody back to the start, for another run.
 func drive_again() -> void:
 	if game != null:
