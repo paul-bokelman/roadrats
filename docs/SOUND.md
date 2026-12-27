@@ -84,7 +84,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **cage_rattle, cage_slam** | It shakes the bars; it throws itself at them | 4, 4 | middle, far | 2, 3 |
 | cage_bolt, cage_door | Worked by hand | 3, 2 | middle | 2 |
 | **cage_burst** | The door gives | 2 | far | 3 |
-| cage_slide | The cage slides on the trailer | loop | middle | 3 |
+| **cage_slide** | The cage goes off its place on the trailer: from the first creep, louder and higher as it speeds up | loop | middle | 3 |
 | strap_on, strap_off | Ratchet; let go or snapped | 2, 2 | middle | 2 |
 
 ### People

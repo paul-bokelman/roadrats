@@ -101,12 +101,17 @@ func look(delta: float) -> void:
 
 # --- Its cage -----------------------------------------------------------------------------------------------------------
 
+## The warning that it is going: heard from the first creep, louder and higher as it speeds up. On its straps it only gives a little.
 func _mind_sliding(delta: float) -> void:
 	var now := _cage.in_frame()
 	var moves := now.origin.distance_to(_cage_at.origin) / delta
 	_cage_at = now
-	var slides := _cage.ride != null and not _cage.is_held() and moves > 0.15 and moves < 8.0
-	_slide.to(clampf(moves / 1.5, 0.3, 1.0) if slides else 0.0, LOOKS_EVERY)
+	var from := T.creeps_from if _run.tiger.straps == 0 else T.gives_from
+	var slides := _cage.ride != null and not _cage.is_held() and moves > from and moves < 8.0
+	var fast := sqrt(clampf(moves / T.slides_fast, 0.0, 1.0))
+	if slides:
+		_slide.pitch = lerpf(0.8, 1.2, fast)
+	_slide.to(lerpf(T.slide.x, T.slide.y, fast) if slides else 0.0, LOOKS_EVERY)
 
 
 func _on_cage_changed() -> void:

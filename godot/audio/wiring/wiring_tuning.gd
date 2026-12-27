@@ -65,6 +65,12 @@ extends Resource
 @export var dusk_from := 0.0               ## DesertAir.evening
 @export var dusk := 0.0
 
+@export_group("The loose cage")
+@export var creeps_from := 0.0            ## metres a second on the deck that it scrapes from, without a strap
+@export var gives_from := 0.0             ## and with one
+@export var slides_fast := 0.0            ## metres a second at which it is loudest
+@export var slide := Vector2.ZERO         ## how loud, from the first creep to then
+
 @export_group("Menu")
 @export var starts_after := 0.0            ## seconds from the door to the starter
 @export var menu_birds := Vector2.ZERO

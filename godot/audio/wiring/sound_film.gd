@@ -1,6 +1,7 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
 ##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop [--seed=1] [--music]
+##   --moment=slide: from the truck's bed, the cage without a strap going off the back on a climb.
 ##   --moment=delivered|lost: the end, by the rules, with its board and photo.
 ##   --moment=leg: from one stop to the next, through the herd (about 150 s). --buses=/abs/folder: what each bus sent, as files.
 ## It is seen and heard through the driver's eyes. With --music he turns the radio on after a while; without it, no music at all.
@@ -43,6 +44,7 @@ func _ready() -> void:
 			_place.run.set_latch(false)
 		"stop": await _stop(1)
 		"leg": await _leg()
+		"slide": _slide()
 		"delivered": await _end(true)
 		"lost": await _end(false)
 
@@ -84,8 +86,9 @@ func _stretch(_kind: StringName) -> float:
 	return 100.0
 
 
-func _drive(from: float) -> RoadDriver:
-	_sit()
+func _drive(from: float, sits := true) -> RoadDriver:
+	if sits:
+		_sit()
 	var driver := RoadDriver.new()
 	add_child(driver)
 	_place.desert.prepare(_place.way.road.at(from).origin)
@@ -108,6 +111,19 @@ func _leg() -> void:
 		await get_tree().physics_frame
 	driver.queue_free()
 	await _stop(next)
+
+
+func _slide() -> void:
+	var road := _place.way.road
+	var metres := 60.0
+	while road.kind_at(metres) != RoadStretch.Kind.CLIMB or road.at(metres + 10.0).origin.y - road.at(metres).origin.y < 0.8:
+		metres += 5.0
+	_drive(metres, false)
+	_place.cargo.load_on(_place.trailer)
+	for i in _place.run.tiger.straps:
+		_place.run.undo_strap()
+	var me := _place.players.me()
+	me.put_on(_place.truck, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0.0, _place.truck.deck_height + 0.05, -1.8)))
 
 
 ## The last metres, or the truck gone for good.

@@ -4,7 +4,7 @@ const OLD := "res://assets/audio"
 const SOUNDS := "res://audio/sounds"
 ## Those that come before the library: found in assets/audio/sfx.
 const OLD_SOUNDS: Array[StringName] = [
-	&"footstep", &"jump", &"land", &"land_hard", &"impact_soft", &"impact_hard",
+	&"footstep", &"jump", &"land", &"land_hard",
 ]
 
 
@@ -39,7 +39,7 @@ func test_the_numbers_name_real_sounds() -> void:
 func test_takes_share_an_id() -> void:
 	eq(SoundLibrary.id_of("impact_soft_2.ogg"), &"impact_soft", "a numbered take")
 	eq(SoundLibrary.id_of("land_hard.ogg"), &"land_hard", "a single sound")
-	eq(SoundLibrary.new([OLD.path_join("sfx")]).takes(&"impact_soft").size(), 3, "takes of impact_soft")
+	eq(SoundLibrary.new([OLD.path_join("sfx")]).takes(&"footstep").size(), 4, "takes of footstep")
 	eq(Audio.group_of(&"land"), &"people", "the library's own comes first")
 	eq(Audio._sounds.takes(&"land").size(), 3, "and alone")
 
@@ -102,8 +102,8 @@ func test_what_matters_more_cuts_what_matters_less() -> void:
 func test_the_same_sound_does_not_stack() -> void:
 	CleanSlate.silence()
 	for i in 10:
-		Audio.play(&"impact_soft", Vector3.ZERO)
-	eq(Audio._world.playing(&"impact_soft"), 1, "ten at the same moment")
+		Audio.play(&"soft_hit", Vector3.ZERO)
+	eq(Audio._world.playing(&"soft_hit"), 1, "ten at the same moment")
 
 
 func test_things_sound_like_what_they_are_made_of() -> void:

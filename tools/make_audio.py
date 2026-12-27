@@ -882,42 +882,10 @@ def sfx_land(hard=False):
     return out
 
 
-def sfx_impact(kind, seed):
-    r = random.Random(seed)
-    if kind == "soft":
-        n = n_of(0.22)
-        f0 = r.uniform(160, 260)
-        body = mul(sine(glide([(0, f0 * 1.4), (0.03, f0)], n), n), env_exp(n, 0.12, 0.001))
-        tok = mul(svf(noise(n, seed), r.uniform(700, 1100), 4.0, "bp"), env_exp(n, 0.05, 0.0005))
-        return add(scale(body, 0.7), scale(tok, 0.8))
-    if kind == "hard":
-        n = n_of(0.45)
-        body = mul(sine(glide([(0, 120), (0.05, 58)], n), n), env_exp(n, 0.3, 0.001))
-        nz = mul(lp1(noise(n, seed), 1200), env_exp(n, 0.15, 0.0005))
-        rattle = zeros(n)
-        for k in range(5):
-            t = r.uniform(0.03, 0.2)
-            m = n_of(0.03)
-            mix_into(rattle, mul(svf(noise(m, seed + k), r.uniform(800, 2400), 5, "bp"), env_exp(m, 0.02, 0.0003)), n_of(t), r.uniform(0.2, 0.5))
-        return add(body, scale(nz, 0.7), rattle)
-    if kind == "metal":
-        n = n_of(0.9)
-        base = r.uniform(380, 560)
-        out = zeros(n)
-        for ratio, amp, t60 in ((1.0, 1.0, 0.7), (2.76, 0.6, 0.45), (5.40, 0.35, 0.3), (8.93, 0.2, 0.2), (13.3, 0.1, 0.12)):
-            mix_into(out, mul(sine(base * ratio * r.uniform(0.98, 1.02), n), env_exp(n, t60, 0.0005)), 0, amp)
-        k = mul(lp1(noise(n_of(0.02), seed), 2000), env_exp(n_of(0.02), 0.02, 0.0003))
-        return add(scale(out, 0.6), k)
-    raise ValueError(kind)
-
-
 SFX = {  # file name: (builder, loudness trim in dB)
     "footstep_1": (lambda: step(1), -12), "footstep_2": (lambda: step(2), -12),
     "footstep_3": (lambda: step(3), -12), "footstep_4": (lambda: step(4), -12),
     "jump": (sfx_jump, -8), "land": (lambda: sfx_land(False), -9), "land_hard": (lambda: sfx_land(True), -5),
-    "impact_soft_1": (lambda: sfx_impact("soft", 1), -6), "impact_soft_2": (lambda: sfx_impact("soft", 2), -6),
-    "impact_soft_3": (lambda: sfx_impact("soft", 3), -6),
-    "impact_hard_1": (lambda: sfx_impact("hard", 11), -3), "impact_hard_2": (lambda: sfx_impact("hard", 12), -3),
 }
 
 # Loops: no fade, trim or reverb, so they wrap cleanly.
@@ -925,7 +893,7 @@ LOOPS = set()
 # Sounds that go in assets/audio/ambience/ (the Ambience bus) instead of sfx/.
 AMBIENCE = set()
 # Sounds that get a touch of room reverb.
-ROOMY = {"impact_hard_1", "impact_hard_2"}
+ROOMY = set()
 # Hissy sounds that get their top rolled off (nothing in the game should be piercing).
 SOFTEN = set()
 
