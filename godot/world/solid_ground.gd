@@ -39,7 +39,7 @@ func surround(places: PackedVector3Array) -> void:
 			for y in range(-out, out + 1):
 				var square := here + Vector2i(x, y)
 				if not _squares.has(square) and not _coming.has(square) and _away(square, place) < reach:
-					_coming[square] = WorkerThreadPool.add_task(_make.bind(square), true, "solid ground")
+					_coming[square] = WorkerThreadPool.add_task(_make.bind(square), false, "solid ground")
 		for x in range(-1, 2):
 			for y in range(-1, 2):
 				var square := here + Vector2i(x, y)

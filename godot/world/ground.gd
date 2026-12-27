@@ -43,7 +43,8 @@ func look_from(eye: Vector3, at_once := false) -> void:
 	var fresh := _wanted.filter(func(square: Vector3) -> bool: return square.y > 0.0)
 	if fresh.is_empty():
 		return
-	_job = WorkerThreadPool.add_group_task(_make.bind(fresh), fresh.size(), -1, false, "ground")
+	# (the physics uses the same threads: while playing, most of them stay free for it)
+	_job = WorkerThreadPool.add_group_task(_make.bind(fresh), fresh.size(), -1 if at_once else 2, at_once, "ground")
 	if at_once:
 		_finish_job()
 		_swap()
@@ -66,7 +67,7 @@ func _split(square: Vector3, eye: Vector3, out: Array[Vector3]) -> void:
 
 func _make(index: int, squares_to_make: Array) -> void:
 	var square: Vector3 = squares_to_make[index]
-	var surface := LandMesh.ground(land, Vector2(square.x, square.z), square.y)
+	var surface := LandMesh.ground(land, Vector2(square.x, square.z), square.y, LandMesh.FAR_CELLS if square.y == TOP else LandMesh.CELLS)
 	_lock.lock()
 	_made[square] = surface
 	_lock.unlock()

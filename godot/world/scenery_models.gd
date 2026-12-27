@@ -10,16 +10,23 @@ const NOT_SOLID: Array[StringName] = [&"bush_a", &"bush_b"]
 static var _models: Dictionary[StringName, Model] = {}
 
 
-## One colouring of a model: its triangles, three corners each, so that weaving is only copying.
+## What of a model one material draws.
 class Part:
 	var material: Material
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
 	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
 
 
 	func add(part: Part, place: Transform3D) -> void:
+		var first := vertices.size()
+		var at := indices.size()
+		indices.resize(at + part.indices.size())
+		for index: int in part.indices:
+			indices[at] = first + index
+			at += 1
 		vertices.append_array(place * part.vertices)
 		normals.append_array(Transform3D(place.basis.orthonormalized(), Vector3.ZERO) * part.normals)
 		colours.append_array(part.colours)
@@ -33,6 +40,7 @@ class Part:
 		out[Mesh.ARRAY_NORMAL] = normals
 		out[Mesh.ARRAY_COLOR] = colours
 		out[Mesh.ARRAY_TEX_UV] = uvs
+		out[Mesh.ARRAY_INDEX] = indices
 		return out
 
 
@@ -72,9 +80,9 @@ static func _taken_apart(mesh: Mesh, surface: int) -> Part:
 	var from := mesh.surface_get_arrays(surface)
 	var part := Part.new()
 	part.material = mesh.surface_get_material(surface)
-	for i: int in from[Mesh.ARRAY_INDEX] as PackedInt32Array:
-		part.vertices.append(from[Mesh.ARRAY_VERTEX][i])
-		part.normals.append(from[Mesh.ARRAY_NORMAL][i])
-		part.colours.append(from[Mesh.ARRAY_COLOR][i])
-		part.uvs.append(from[Mesh.ARRAY_TEX_UV][i])
+	part.vertices = from[Mesh.ARRAY_VERTEX]
+	part.normals = from[Mesh.ARRAY_NORMAL]
+	part.colours = from[Mesh.ARRAY_COLOR]
+	part.uvs = from[Mesh.ARRAY_TEX_UV]
+	part.indices = from[Mesh.ARRAY_INDEX]
 	return part
