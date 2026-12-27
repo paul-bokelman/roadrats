@@ -1,6 +1,7 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
 ##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop [--seed=1] [--music]
+##   --moment=delivered|lost: the end, by the rules, with its board and photo.
 ##   --moment=leg: from one stop to the next, through the herd (about 150 s). --buses=/abs/folder: what each bus sent, as files.
 ## It is seen and heard through the driver's eyes. With --music he turns the radio on after a while; without it, no music at all.
 
@@ -42,6 +43,8 @@ func _ready() -> void:
 			_place.run.set_latch(false)
 		"stop": await _stop(1)
 		"leg": await _leg()
+		"delivered": await _end(true)
+		"lost": await _end(false)
 
 
 func _radio_on() -> void:
@@ -105,6 +108,16 @@ func _leg() -> void:
 		await get_tree().physics_frame
 	driver.queue_free()
 	await _stop(next)
+
+
+## The last metres, or the truck gone for good.
+func _end(well: bool) -> void:
+	_sit()
+	_place.put_rig(_place.run.route.buyer().metres - (6.0 if well else 300.0))
+	_place.truck.handbrake_on = true
+	await _seconds(2.0)
+	if not well:
+		_place.run.hit_truck(200.0)
 
 
 ## Everything a bus sends on, written down until the end: for finding out what hides what.

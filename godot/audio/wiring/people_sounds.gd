@@ -51,6 +51,8 @@ func _gets_in(player: Player) -> void:
 		_seated.append(player.authority)
 	else:
 		_seated.erase(player.authority)
+	if _run.is_over():                     # (he is only being put in line for the photo)
+		return
 	Audio.play(&"truck_door_open", player.eyes())
 	after(0.7, func() -> void:
 		if is_instance_valid(player):
