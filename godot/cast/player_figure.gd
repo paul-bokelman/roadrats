@@ -3,6 +3,8 @@ extends PlayerLook
 ## A player seen as the guy: what Player.LOOK names. It tells his Figure what the player does. wear() changes how he looks.
 
 const RIM := 0.025                  ## half as thick as the rim of a steering wheel
+const CRATE := 0.2                  ## metres of the beer crate under him that his belly hangs over: on top of it his cap would be out of the roof
+const DUCKS := 0.2                  ## metres, in the cab: its rear wall is close behind the seats
 const THROWN := 3.0                 ## metres a second he gets all at once: then his limp body is thrown again
 const TOUCHES := 0.7                ## seconds his hand is on a knob, the way there with it
 const LEVER := 0.035                ## metres across the handbrake's grip
@@ -62,7 +64,8 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.pushed = ride.felt if ride != null else Vector3.ZERO
 	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:
-		figure.sit(_player.tuning.cushion, _player.tuning.seat_eyes)
+		figure.sit(_player.tuning.cushion - CRATE, _player.tuning.seat_eyes)
+		figure.ducks = DUCKS * figure.size
 		_use_cab(ride.look as TruckLook if ride != null else null)
 		_touch(delta)
 	else:

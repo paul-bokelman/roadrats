@@ -35,6 +35,7 @@ var held := false                   ## limp, and a friend has hold of him
 var floating := false               ## he hangs in the air, legs dangling, arms flailing
 var drinks := 0.0                   ## 0 to 1: his head goes back and his mouth opens, for a bottle or a pill
 var twist := 0.0                    ## radians his trunk is turned to his left, as in a swing
+var ducks := 0.0                    ## metres his head is further ahead as he sits: there is a wall behind it. His own eyes stay where they are
 var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
 var bones: FigureBones

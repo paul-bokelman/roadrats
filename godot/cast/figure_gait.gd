@@ -12,6 +12,7 @@ const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
 const BRACES := 0.03                ## radians he leans against what pushes him, for each metre a second per second
 const BRACES_MOST := 0.26
 const SITS_LOOSE := 0.8
+const DUCKS_OVER := 0.7             ## metres from his hips to the back of his head
 const SINKS := 0.28                 ## of his girth his hips are over a seat: he is round, and would hover over it if he only touched it
 const OVER_TO_WHEEL := 0.42         ## radians a passenger leans over to the steering wheel
 const DRUMS := 13.0                 ## radians a second: his feet on the floor, when his legs run away while he sits
@@ -374,10 +375,12 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	var drunk := (_figure.lean + Vector2(_braced.at, _braced_ahead.at)) * (0.3 if is_own else 1.0)            # (from his ankles, and the rest from his hips)
 	sway += Vector3(sin(drunk.x * 0.6), 0.0, -sin(drunk.y * 0.6)) * _bones.rest[FigureBones.PELVIS].y
 
+	var ducks := _figure.ducks if seat >= 0.0 and not is_own else 0.0
+	sway.z -= ducks * 0.5
 	if seat >= 0.0:
 		drunk.x += _over
 	var twist := -ahead * _tuning.twist * lerpf(0.5, 1.0, run)
-	var pitch := _lean.at
+	var pitch := _lean.at - ducks * 0.5 / DUCKS_OVER
 	var hunch := -0.55 * _crouch * quiet + 0.012 * sin(_time * 2.1) + (0.08 if seat >= 0.0 else 0.0)
 	var bow := _tilt.at
 	var trails := (_lag.at - _tilt.at) * 1.1
