@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
 [ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
+[ext_resource type="PackedScene" path="res://kit/stops/beer_crate.tscn" id="beer_crate"]
 
 [node name="Diner" type="Node3D"]
 script = ExtResource("stop")
@@ -88,6 +89,18 @@ rotation_degrees = Vector3(0, 20, 0)
 
 [node name="SodaMachine" parent="." instance=ExtResource("soda_machine")]
 position = Vector3(5, 0, -3.45)
+
+[node name="BeerCrate" parent="." instance=ExtResource("beer_crate")]
+position = Vector3(3.75, 0.05, -9.62)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="BeerCrate2" parent="." instance=ExtResource("beer_crate")]
+position = Vector3(3.72, 0.36, -9.6)
+rotation_degrees = Vector3(0, 9, 0)
+
+[node name="Stool7" parent="." instance=ExtResource("stool")]
+position = Vector3(2.75, 0.05, -9.5)
+rotation_degrees = Vector3(0, 0, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-3.6, 0, 3)

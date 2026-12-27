@@ -246,6 +246,8 @@ def tin_shed(m):
                             tin(m, d / 3 + 0.35, side, (0, 0, 0), tone)
         for z in (d / 2 - 0.35, 0, -d / 2 + 0.35):
             m.box((side - 0.3, 0.14, 0.12), (x * (w / 4), (h + top) / 2 - 0.14, z), WOOD_DARK, "wood", (0, 0, -x * slope), bevel=0.02)
+    fall = 0.32 * math.tan(math.radians(slope))      # (a cap on the ridge: the sun came through between the two sides' waves in a row of dots)
+    m.extrude([(-0.32, top + 0.07 - fall), (0, top + 0.07), (0.32, top + 0.07 - fall), (0.32, top + 0.10 - fall), (0, top + 0.11), (-0.32, top + 0.10 - fall)], d + 0.5, (0, 0, 0), RUST, "steel", bevel=0.008)
     for z in (d / 2 - 0.35, 0, -d / 2 + 0.35):
         m.box((w, 0.16, 0.13), (0, h - 0.10, z), WOOD_DARK, "wood", bevel=0.02)
     m.rounds = 2

@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
 [ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
+[ext_resource type="PackedScene" path="res://kit/stops/tyre_stack.tscn" id="tyre_stack"]
 
 [node name="GasStation" type="Node3D"]
 script = ExtResource("stop")
@@ -114,6 +115,10 @@ position = Vector3(1.7, 2.3, -9.95)
 [node name="SlushMachine" parent="." instance=ExtResource("slush_machine")]
 position = Vector3(3.85, 1.64, -7.7)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="TyreStack" parent="." instance=ExtResource("tyre_stack")]
+position = Vector3(3.65, 0.05, -5.6)
+rotation_degrees = Vector3(0, 20, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-2.7, 0, 3.1)

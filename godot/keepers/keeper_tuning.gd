@@ -24,7 +24,7 @@ extends Resource
 @export var wipes_every := Vector2(4.0, 9.0)
 @export var wipes_for := 2.6
 @export var counters: Dictionary[StringName, float] = {&"gas_station": 1.0, &"diner": 1.06, &"stall": 0.84}   ## how high the one before him is
-@export var stands_up: Dictionary[StringName, float] = {&"gas_station": 0.48, &"diner": 0.48}    ## on a crate on its end, to see over it
+@export var stands_up: Dictionary[StringName, float] = {&"gas_station": 0.48, &"diner": 0.48, &"stall": 0.48}    ## on a crate on its end, to see over it
 @export var sweepers: Array[StringName] = [&"scrapyard"]        ## who has no counter sweeps
 
 @export_group("Angry")
