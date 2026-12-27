@@ -46,6 +46,23 @@ func test_every_thing_sits_in_his_hands() -> void:
 		await steps(3)
 
 
+func test_his_drawn_hands_are_where_the_thing_is() -> void:
+	me.pitch = -0.1
+	for kind: StringName in Content.ids(&"thing"):
+		if (Content.find(&"thing", kind) as ThingDef).is_heavy():
+			continue
+		var thing := hold(me, kind)
+		await seconds(0.6)
+		await get_tree().process_frame
+		for side in 2:
+			var palm := hands.main().grip.palm(-1.0 if side == 0 else 1.0)
+			if palm != null:
+				var off := HandsMotion.figure_of(me).palm(side as Figure.Hand).origin.distance_to(thing.look.global_transform * palm.at)
+				check(off < 0.03, "%s: hand %d is %.3f m off it" % [kind, side, off])
+		lab.things.take_away(thing)
+		await steps(3)
+
+
 func test_the_longer_he_winds_up_the_farther_it_flies() -> void:
 	me.pitch = 0.2
 	var far: Array[float] = []

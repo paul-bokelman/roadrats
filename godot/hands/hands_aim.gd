@@ -28,12 +28,10 @@ func look() -> void:
 		friend = Player.of(reach.hit.get_parent() if reach.hit is CollisionShape3D else reach.hit)
 	if thing != null and not thing.visible:
 		thing = null
-	if thing != null and thing.def.is_small() or friend != null:
+	if thing != null or friend != null:                    # (straight at it: nothing beside it counts)
 		return
 	friend = _somebody(most, Hands.TUNING.aim_width)
-	if friend != null:
-		thing = null
-	elif thing == null:
+	if friend == null:
 		thing = _beside(most)
 
 

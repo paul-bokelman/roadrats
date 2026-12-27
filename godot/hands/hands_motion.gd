@@ -12,8 +12,8 @@ const TAKES := 0.12                 ## seconds from one pose to the next
 const OUT := 0.34                   ## of a punch: his fist is there
 
 ## Each: where the palm is, which way the fingers go, which way the back of the hand faces.
-const GUARD: Array[Vector3] = [Vector3(0.24, -0.28, -0.42), Vector3(-0.45, 0.55, -0.70), Vector3(0.45, 0.55, 0.15)]
-const COCKED: Array[Vector3] = [Vector3(0.34, -0.20, -0.20), Vector3(-0.30, 0.45, -0.85), Vector3(0.60, 0.70, 0.10)]
+const GUARD: Array[Vector3] = [Vector3(0.24, -0.28, -0.42), Vector3(-0.35, 0.25, -0.90), Vector3(0.35, 0.90, 0.10)]
+const COCKED: Array[Vector3] = [Vector3(0.34, -0.20, -0.20), Vector3(-0.25, 0.30, -0.92), Vector3(0.40, 0.90, 0.15)]
 const STRUCK: Array[Vector3] = [Vector3(0.05, -0.12, -0.86), Vector3(-0.15, -0.10, -1.00), Vector3(0.25, 0.95, -0.10)]
 const PUSHED: Array[Vector3] = [Vector3(0.13, -0.18, -0.80), Vector3(-0.10, 0.95, -0.20), Vector3(0.05, 0.20, 0.95)]
 const READY: Array[Vector3] = [Vector3(0.18, -0.26, -0.42), Vector3(-0.10, 0.90, -0.35), Vector3(0.10, 0.35, 0.90)]
@@ -106,7 +106,7 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		palm = _hands.heavy.palm(side)
 		doing = &"heavy" if palm != null else &""
 	if doing == &"" and _hands.haul.friend != null and (side == Hands.RIGHT or _hands.haul.friend.down):
-		var at := _hands.haul.grip() + view.basis.x * out * (0.17 if _hands.haul.friend.down else 0.0)
+		var at := _hands.haul.grip(view.origin) + view.basis.x * out * (0.17 if _hands.haul.friend.down else 0.0)
 		var way := (at - view * Vector3(0.3 * out, -0.4, 0.0)).normalized()
 		palm = HoldPose.Palm.new(at, way, view.basis * Vector3(0.35 * out, 0.9, 0.2))
 		doing = &"haul"

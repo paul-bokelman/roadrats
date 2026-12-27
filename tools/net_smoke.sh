@@ -4,14 +4,15 @@
 #   (100 20 5 if not given), measured. IDLE=300: how many seconds the client stands still on the trailer (10 if not given). KEEP=/abs/folder keeps what they saw, for truck/track/replay.tscn.
 #   tools/net_smoke.sh game [delay] [jitter] [loss]: two copies play a short run, from the start to the buyer, over the same bad line.
 #   tools/net_smoke.sh tiger [delay] [jitter] [loss]: two copies watch the same tiger, are swiped and shut it in again, over the same bad line.
+#   tools/net_smoke.sh things [delay] [jitter] [loss]: two copies pick up, hand over, throw, knock out, drag and lift, over the same bad line.
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 cd "$(dirname "$0")/.." || exit 2
 . tools/lib.sh
 SCENE=res://net/smoke/net_smoke.tscn; CLIENTS=${1:-1}
 PORT=$((25000 + RANDOM % 5000)); CLIENT_PORT=$PORT
 OUT=$(mktemp -d); LINE=
-if [ "$1" = truck ] || [ "$1" = game ] || [ "$1" = tiger ]; then
-	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn
+if [ "$1" = truck ] || [ "$1" = game ] || [ "$1" = tiger ] || [ "$1" = things ]; then
+	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn
 	CLIENTS=1; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
 	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
 fi

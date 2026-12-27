@@ -19,11 +19,15 @@ func pace() -> float:
 	return _tuning.haul_slow if friend.down else 0.8
 
 
-## Where his hand is on him, in the world as drawn: at the scruff of his neck.
-func grip() -> Vector3:
+## Where his hand is on him, in the world as drawn: at his chest, or on whichever end of him lies nearer.
+func grip(eyes: Vector3) -> Vector3:
 	var figure := HandsMotion.figure_of(friend)
 	if figure != null:
-		return figure.bones.skeleton.global_transform * (figure.bones.pose_of(FigureBones.CHEST) * Vector3(0.0, 0.16, 0.0))
+		var body := figure.bones.skeleton.global_transform
+		var chest := body * figure.bones.pose_of(FigureBones.CHEST).origin
+		var hips := body * figure.bones.pose_of(FigureBones.PELVIS).origin
+		var at := hips if friend.down and eyes.distance_to(hips) + 0.15 < eyes.distance_to(chest) else chest
+		return at.move_toward(eyes, Figure.TUNING.girth.y * 0.8)
 	return friend.shown_transform() * (Vector3.UP * friend.body_height() * 0.6)
 
 

@@ -19,8 +19,8 @@ const FIST_AT := Vector3(0.23, -0.235, -0.52)
 const FIST_LEAN := Vector3(-0.30, 0.10, 0.10)    ## radians: the top of it leans away from him, and in
 const HANG_AT := Vector3(0.27, -0.26, -0.50)
 const CUP_AT := Vector3(0.24, -0.24, -0.54)
-const LANCE_AT := Vector3(0.20, -0.32, -0.20)
-const NEAREST := 0.42               ## metres from his eyes to the near side of it
+const LANCE_AT := Vector3(0.11, -0.30, -0.19)
+const NEAREST := 0.39               ## metres from his eyes to the near side of it
 const TOP := 0.22                   ## its top is at least so far under his eyes
 const LOWEST := 0.62                ## and its middle no farther
 const PALMS_LOW := 0.40             ## and his palms about so far, if it reaches down there
@@ -73,7 +73,7 @@ func palm(side: float) -> HoldPose.Palm:
 ## How far his fingers are closed on it.
 func closes(side: float) -> float:
 	var mine := palm(side)
-	return 0.72 if mine != null and mine.wraps else 0.22
+	return 0.72 if mine != null and mine.wraps else 0.35
 
 
 ## Where it is in view. All from 0 to 1 but swung (-1 drawn back, 1 all the way through): he has wound up, has it at his
@@ -243,7 +243,7 @@ func _lance(body: RigidBody3D) -> void:
 	var way := Basis.from_euler(Vector3(0.10, 0.16, 0.0)) * Vector3.FORWARD
 	on = Transform3D(turn, LANCE_AT + way * (half - 0.32) - turn * all.get_center())
 	for side: float in [-1.0, 1.0]:
-		var at := LANCE_AT + way * (0.14 if side > 0.0 else 0.56)
+		var at := LANCE_AT + way * (0.05 if side > 0.0 else 0.27)
 		var out := Vector3(side * 0.75, -0.62 if side < 0.0 else 0.62, 0.10)
 		var made := HoldPose.Palm.new(on * HoldPose.skin(body, Transform3D.IDENTITY, on.affine_inverse() * (at + out * 0.2)), Vector3(-side * 0.5, 0.15, -0.85), out, true).seen_from(on.affine_inverse())
 		if side < 0.0:
@@ -263,13 +263,13 @@ func _between(body: RigidBody3D) -> void:
 	var tilted := Transform3D(Basis(Vector3.RIGHT, 0.10), middle)
 	var back := on.affine_inverse()
 	for side: float in [-1.0, 1.0]:
-		var at := Vector3(side * half.x, clampf(-PALMS_LOW - middle.y, -half.y * 0.6, maxf(half.y - 0.045, -half.y * 0.2)), half.z * 0.25)
+		var at := Vector3(side * half.x, clampf(-PALMS_LOW - middle.y, -half.y * 0.6, maxf(half.y - 0.045, -half.y * 0.2)), half.z * 0.55)
 		var fingers := Vector3(-side * 0.12, 0.20, -0.95)
 		var out := Vector3(side, -0.20, 0.10)
-		if half.x > WIDE:                   # under its near edge
-			at = Vector3(side * minf(0.36, half.x * 0.75), -half.y, half.z - 0.09)
-			fingers = Vector3(-side * 0.10, 0.10, -1.0)
-			out = Vector3(side * 0.25, -1.0, 0.0)
+		if half.x > WIDE:                   # over its near edge, by the twine
+			at = Vector3(side * minf(0.26, half.x * 0.6), half.y, half.z - 0.07)
+			fingers = Vector3(-side * 0.15, -0.12, -1.0)
+			out = Vector3(side * 0.12, 1.0, 0.0)
 		var made := HoldPose.Palm.new(tilted * at, tilted.basis * fingers, tilted.basis * out)
 		made.at = on * HoldPose.skin(body, Transform3D.IDENTITY, back * made.at)
 		made = made.seen_from(back)

@@ -171,14 +171,17 @@ func _drag() -> void:
 	_friend(me.global_position + Vector3(0, 0, -1.1))
 	_look.y = -0.8
 	await _wait(0.4)
-	Hits.strike(friend, Vector3(0, 0, -100))
+	Hits.strike(friend, Vector3(0, 0, -30))
 	friend.local.movement._down_left = 9.0
 	await _wait(1.2)
 	_wants.move = Vector2(0, -1)
-	await _wait(0.45)
+	while me.global_position.distance_to(friend.global_position) > 1.0:
+		await _wait(0.02)
 	_wants.move = Vector2.ZERO
+	_look.y = -1.0
+	await _wait(0.4)
 	_wants.reach_held = true
-	await _wait(0.6)
+	await _wait(0.8)
 	_look.y = -0.35
 	_wants.move = Vector2(0, 1)
 	await _wait(1.6)

@@ -82,6 +82,7 @@ func add(kind: String, called: String, at: Transform3D, velocity: Vector3, on: i
 		thing.put_on(Ride.numbered(on), at)
 	else:
 		thing.put_at(at)
+	thing.look.global_transform = thing.global_transform      # (whoever takes it at once sees it come from there)
 	if thing.is_mine:
 		thing.fly(velocity, Vector3.ZERO, null)
 
