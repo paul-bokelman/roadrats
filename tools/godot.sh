@@ -43,8 +43,10 @@ take() {  # dir count -> prints the place
 		sleep 1
 	done
 }
+asked=$(date +%s)
 case " $* " in *" --headless "*) ;; *) TOKEN=$(take "$HOME/.cache/ratz/godot_drawing" "$DRAWING") ;; esac
 SLOT=$(take "$DIR" "$SLOTS")
+began=$(date +%s)
 # (the library has to be named on this very line: macOS drops it when it passes through a shell)
 DYLD_INSERT_LIBRARIES="$Q/quiet.dylib" "$Q/GodotQuiet.app/Contents/MacOS/Godot" "$@" <&0 &
 child=$!
@@ -64,4 +66,8 @@ wait "$child"; code=$?
 child=""
 kill "$watch" 2>/dev/null
 [ "$code" -eq 143 ] && code=124
+# One line per run, for tools/heartbeat.sh: when it ended, seconds waited, seconds run, exit code, what it was.
+# (So that runs repeated without need, or far wider than what was changed, can be seen.)
+what=$(echo "$*" | sed -E 's#/var/folders/[^ ]*##g; s#--write-movie [^ ]*#(film)#; s#/private/tmp/[^ ]*##g; s#--seen= *##' | cut -c1-160)
+echo "$(date +%s) $(( began - asked )) $(( $(date +%s) - began )) $code $(basename "$PWD") $what" >> "$HOME/.cache/ratz/godot_runs.log" 2>/dev/null
 exit $code

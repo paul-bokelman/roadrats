@@ -57,3 +57,12 @@ player godot/characters godot/keepers
 cast godot/cast art/characters/cast
 menu godot/menu godot/ui
 OWNERS
+# What the runs of the window were, grouped: how often, minutes of a slot used, minutes spent waiting. The same wide
+# run many times (the whole suite, a whole drive, a smoke) with little changed between is work done twice.
+echo "== runs ended in the last $WIN minutes: times, slot-minutes, minutes waited, what"
+awk -v since=$(( $(date +%s) - WIN * 60 )) '$1 >= since {
+	what = ""; for (i = 6; i <= NF; i++) what = what " " $i
+	gsub(/--headless|--path [^ ]*|--fixed-fps [0-9]+|--disable-vsync|--resolution [^ ]*|--clients=[0-9]+|--port=[0-9]+|--idle=[0-9]+|--seed=[0-9]+|--seconds=[0-9.]+|--out=[^ ]*|--scene=|--quit-after [0-9]+/, "", what)
+	gsub(/  +/, " ", what); what = substr(what, 1, 90)
+	n[what]++; ran[what] += $3; waited[what] += $2 }
+	END { for (w in n) printf "%4d x %6.1f min  waited %5.1f  %s\n", n[w], ran[w] / 60, waited[w] / 60, w }' "$HOME/.cache/ratz/godot_runs.log" 2>/dev/null | sort -k3 -n -r | head -25
