@@ -18,6 +18,9 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
 | `kit/` | Models and ready-made pieces |
 | `look/` | The look: light, sky, haze, materials, palette, and the lab to judge them in |
+| `stops/` | The places along the road: the start, four stops, the buyer |
+| `truck/` | The truck, whatever rides on it, and a test track |
+| `characters/` | The players |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `audio/` | Sound and music. The files are in `assets/audio/` |
@@ -42,7 +45,7 @@ Outside the game: `tools/` (scripts), `art/` (sources of models), `docs/`.
 `Layers` (`core/layers.gd`) names them: `WORLD`, `PEOPLE`, `THINGS`, `TRUCK`, `DECK`, `ANIMALS`, `PEOPLE_ONLY`. Use the names, never a bare number.
 
 ## Content
-Every piece of content is a `Def`: one `.tres` file named after its id, in its kind's `defs/` folder. `Content.all(&"stop")` and `Content.find(&"stop", &"gas_station")` find them by folder; there is nothing to register per piece. **A new kind** is one line in `Content.KINDS` and a class `<Kind>Def` extending `Def` in its own system's folder. There are no kinds yet.
+Every piece of content is a `Def`: one `.tres` file named after its id, in its kind's `defs/` folder. `Content.all(&"stop")` and `Content.find(&"stop", &"gas_station")` find them by folder; there is nothing to register per piece. **A new kind** is one line in `Content.KINDS` and a class `<Kind>Def` extending `Def` in its own system's folder.
 
 **Numbers** that aren't content (speeds, costs, timings) live in a typed `*_tuning.tres` next to the feature that uses them.
 
@@ -89,21 +92,77 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 - `keeper_angered(stop)` and `is_angry(stop)`: what the keeper does about it is his own system's work. The same goes for what a pill looks like.
 - Numbers: `rules/run_tuning.tres`. `test_run_balance.gd` plays a whole run on them.
 
+## Stops (`stops/`)
+Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.
+
+| id | Name | What it is |
+|---|---|---|
+| `pit_stop` | Scenic View | The start and the menu: a picnic shelter, a phone box |
+| `gas_station` | Last Drop | Two pumps under a canopy, one works; a shop |
+| `scrapyard` | Mostly Fixed | A tin shed with a ramp for the truck, a workshop, wrecks |
+| `diner` | Not Bad | A red and white box: counter, stools, booths |
+| `stall` | Totally Legal | A table under a parasol, a pink van |
+| `buyer` | Nothing To See Here | A hangar, a plane, a case of cash |
+
+- **Placing one:** its root is a `Stop`; give it `road.slot(id).place`. 40 x 30 m, +Z to the road, y 0 is the ground. Its tall sign faces both ways along the road.
+- **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (the truck's nose goes to -Z; the `Truck`'s own front is +Z, so turn it round), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `CAMERA` (the menu's view at the start, the photo's at the buyer).
+- **Goods:** `stop.goods()` gives `GoodsSpot`s: `item` as in `RunTuning.prices` (or `GoodsSpot.WATER`, free) and `price()`. What is seen there is the mark's child: hide it when it is taken. `gas` is the nozzle in its holder (`pump_nozzle`); the hanging hose is the node `PumpHose`: hide that too and draw your own from `HOSE`. `repair` is the hammer.
+- **Indoors** a `ReflectionProbe` (drawn once) gives the room its own pale fill instead of the sky's; there are no lamps.
+- **Budget**, held by the tests: 55,000 triangles and 90 surfaces a stop.
+- **To judge one:** `tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=x,y,z --look=x,y,z [--crew] [--evening=1] [--desert=3]`; `--walk` for a film (see `stage.gd`). `--desert` puts it on the real road.
+
 ## Settings and saves
 - `Settings` holds typed values that apply when they change. To add one: a variable with a setter, its name in `KEYS`, how it applies in `_apply`, and a row in the settings screen whose `key` is that name.
 - `Save` writes versioned JSON; when the data changes, bump the version and add an upgrade. Tests use their own files, never the player's.
 - What Low, Medium and High set: `core/graphics_tuning.tres` (a place's sun and air too: `apply_air`). The renderer is Forward+; a new player with integrated graphics that aren't Apple's starts in Godot's Mobile renderer ("Basic") after one restart, and anyone can switch (`core/renderer_choice.gd`). Basic lights a mesh with at most 8 spots and 8 omnis.
 
+## Riding: the world and the truck
+At 25 m/s nobody can stand on a moving floor, so nobody does. What rides on the truck collides with `Deck`, a still, level copy of the truck's shapes 800 m above the world, and is shown on the truck. **No other system needs to know.** Everything that can be on the truck or off it is a `Traveller` (`Player`, `LooseThing`), and its node is where the thing really is:
+
+| To know or do | Use |
+|---|---|
+| Where it is, how fast it goes, in the world | `thing.global_position`, `thing.true_velocity()` |
+| Whether it rides, and where on the truck | `thing.truck` (null: no), `thing.in_frame()` |
+| Put it on the truck, or in the world (its own machine only) | `thing.put_on(truck, at)`, `thing.put_at(at, velocity)` |
+| Draw something with it (every picture) | `thing.shown_transform()` |
+| How fast a point of the truck goes | `truck.velocity_at(place)` |
+| What a player looks at, riding or not | `player.local.reach` (`hit`, `point`, `usable()`) |
+
+- **On the truck** a place is measured from its origin: on the ground, in the middle, +Z ahead, +X to the left, planks at `truck.deck_height`.
+- **Getting on and off** happens by itself: on, when it stands on the truck; off, when nothing of the truck is under it. Place and speed don't change.
+- **What the deck doesn't show** (braking, bends, slopes, bumps) is `truck.felt`. Loose things get it as a force; players stand firm up to `stands_firm`, then stagger, and in the air it takes them along. A thing at rest ignores little pushes, so it sleeps and costs nothing.
+- **A rider hits the world** (a low beam) through one check for this machine's player; loose things pass through it.
+- A truck tipped over 60 degrees throws everything off.
+- **A new loose thing:** a scene like `truck/heavy_box.tscn` (a `RigidBody3D` "Body", a "Look") with `LooseThing`. The host moves it.
+- States say which of the two they are measured from, and never glide from one to the other; where a friend changes, `Slip` hides the difference.
+
+## The truck (`truck/`)
+- `Truck.here(node)` finds it. It is a `RigidBody3D` on four spring rays with tyres of its own (`TruckDrive`); a ground's `PhysicsMaterial` friction is its grip (road 1, dirt about 0.65).
+- **Who moves it:** the machine of whoever sits at the wheel, so steering is instant; otherwise the host. `TruckSeats` decides (host) and hands it over. `truck.velocity`, `turning`, `felt`, `forward_speed()` are true on every machine; `linear_velocity` isn't.
+- **Seats:** a `Seat` with a door (an `Interactable` under one of the truck's shapes). `truck.seats.driver()`, `passenger()`. The passenger steers while holding `reach`, and `jump` is the handbrake for both.
+- `truck.script_controls` lets a script drive. `truck.handbrake_on`: left pulled when somebody got out of it standing.
+- **For engine trouble, gas and pushing:** scale what `TruckDrive._push()` returns; let people push through `Truck` on the machine that has it (`synced.is_mine()`).
+- Numbers: `truck_tuning.tres`, `loose_tuning.tres`. The look: `truck/look/`.
+
+## The player (`characters/`)
+- `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`, `Player.everyone`.
+- `Player` has a `LocalPlayer` (controls, `PlayerMovement`, `PlayerLedge`, `PlayerView`, `PlayerReach`) or a `PuppetPlayer`. The view and the look are placed for every picture from the same truck that is drawn.
+- `player.knock_down(seconds, push)` from the host. Landing fast, or being hit by the truck, does it too, longer the faster.
+- Players don't collide with each other.
+- **To plug in:** hands and carrying read `local.intent` and `local.reach`; the HUD shows `local.reach.usable().prompt`; the real model replaces the scene at `Player.LOOK`.
+
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
 - `Net.ask_host(self, &"ask_open")` runs on the host; the host answers with `Net.tell_all(self, &"open")`. `Net.asking` is who asked. Arguments are plain values, nodes, and arrays of these. Node paths must match on every machine: name whatever is created while playing.
 - Things that move carry a `Synced` child (`Synced.make(player_id)`; without an id the host owns it); the parent has `net_state()` and `net_apply(state)`. Its owner sends changes 25 times a second; the others show them 0.1 s behind, gliding by an even clock: don't ease them again.
+- What doesn't glide in a straight line adds `net_between()` and `net_after()` beside `net_state()` (see `Synced`). `synced.hand_over(id)`, said on every machine, gives a thing to another machine.
+- States are stamped with the sender's even clock (`Net.sync.clock()`), not the wall's: at 25 m/s a few milliseconds are 20 cm.
 - `Net.go_to(place, data, joinable)` → each machine builds the place and calls `Net.place_ready()` → `place_started`. On `player_ready(id)`, tell a late joiner what has changed.
 - A different build is refused before play: the commit and the uncommitted changes must match.
 - Slots count from 0. `NetPlayer.key` says who somebody is each time they play (Steam id, or name).
 - Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus.
 - Lobbies are marked with `steam_key` (`net/net_tuning.gd`), this game's own.
-- Test: `tools/net_smoke.sh [clients]`. With a friend: [Playing together](PLAYING_TOGETHER.md).
+- Test: `tools/net_smoke.sh [clients]`; `tools/net_smoke.sh truck` rides the truck over a bad line (100 ms, jitter, 5% lost). With a friend: [Playing together](PLAYING_TOGETHER.md).
 
 ## Audio
 Everything audible except voice goes through `Audio`.

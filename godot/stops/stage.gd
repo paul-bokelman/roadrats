@@ -2,7 +2,7 @@ extends Node3D
 ## A stop beside a road under the game's air, to judge it in. Places are in the stop's own metres (+z to the road).
 ##   tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=0,1.6,12 --look=0,2,0 [--evening=1] [--crew] [--fov=55]
 ##   tools/film.sh /abs/out.mp4 res://stops/stage.tscn --stop=diner --walk="30,2,16,0,3,0;4,1.6,4,1,1.5,-6" --seconds=8
-## A walk is a list of eye and look, six numbers each. --crew puts stand-ins and a truck there for the size.
+## --desert=7 puts it at its place on the real road of that seed. A walk is a list of eye and look, six numbers each. --crew puts stand-ins and a truck there for the size.
 
 @onready var _camera := $Camera as Camera3D
 @onready var _place := $Place as Node3D
@@ -21,6 +21,8 @@ func _ready() -> void:
 	var def := Content.find(&"stop", StringName(args.get("stop", "gas_station"))) as StopDef
 	var stop := def.scene.instantiate() as Stop
 	_place.add_child(stop)
+	if args.has("desert"):
+		_to_the_desert(args["desert"].to_int(), def.kind)
 	_seconds = args.get("seconds", "8").to_float()
 	for part: String in args.get("walk", "%s,%s" % [args.get("eye", "14,1.6,22"), args.get("look", "0,2,-3")]).split(";"):
 		var n := part.split_floats(",")
@@ -32,6 +34,17 @@ func _ready() -> void:
 		_stand_in(stop)
 	_show(0.0)
 	set_process(_eyes.size() > 1)
+
+
+func _to_the_desert(seed_to_use: int, kind: StringName) -> void:
+	for flat: Node in [$Land, $MesaA, $MesaB]:
+		flat.queue_free()
+	var road := Road.make(seed_to_use)
+	var id: StringName = {&"pit_stop": &"start", &"buyer": &"buyer"}.get(kind, &"stop_2")
+	_place.global_transform = road.slot(id).place
+	var desert := Desert.new()
+	add_child(desert)
+	desert.build(seed_to_use, _place.global_position)
 
 
 func _process(delta: float) -> void:
