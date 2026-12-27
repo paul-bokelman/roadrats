@@ -23,6 +23,7 @@ var _far := _option("far", "1.0").to_float()
 var _me: Player
 var _friend: Player
 var _copy: Player = null            ## him, as a friend's machine has him
+var _shown: Player = null           ## whom the friend's camera follows
 var _wants := PlayerIntent.new()
 var _wheel: TruckControls = null
 var _time := 0.0
@@ -62,7 +63,9 @@ func _ready() -> void:
 	if _do == "places":
 		track.players.of_id[2] = _friend
 		effects._hear()
-	if _seen == "friend":
+	if _seen == "friend" and _where == "drive":
+		_look_in()
+	elif _seen == "friend":
 		_watch()
 	if _option("speech", "") != "":
 		_speech = _read(_option("speech", ""))
@@ -100,6 +103,8 @@ func _place_him() -> void:
 			track.truck.handbrake_on = true
 			_me.put_at(Transform3D(Basis.IDENTITY, POSTS[0]))
 			_me.yaw = 0.3
+			if _do == "float":              # (beside the cab, to see how high he is)
+				_me.put_at(track.truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(-2.6, 0.0, 1.2)))
 	if _do != "":
 		_me.local.input.script_intent = _wants
 	_me.local.view.far = 4000.0
@@ -128,9 +133,21 @@ func _bring_a_friend() -> void:
 		_me.yaw = 1.5
 
 
+## In the cab it is him, not a copy: that wouldn't sit down.
+func _look_in() -> void:
+	(_me.look as PlayerFigure).figure.set_own(false)
+	(effects.screen.get_child(0) as CanvasItem).hide()
+	_shown = _me
+	add_child(_camera)
+	_camera.fov = 50.0
+	_camera.far = 4000.0
+	_camera.make_current()
+
+
 ## The copy, seen from beside it.
 func _watch() -> void:
 	_copy = Player.create(0, 1, false)
+	_shown = _copy
 	add_child(_copy)
 	Player.everyone.erase(_copy)
 	_me.look.hide()
@@ -197,12 +214,23 @@ func _turn_to(way: Vector3, delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if _copy == null:
+	if _shown == null:
 		return
-	var at := _copy.shown_transform().origin
+	var at := _shown.shown_transform().origin
 	_watched = at if _watched == Vector3.INF else _watched.lerp(at, 1.0 - exp(-5.0 * delta))
 	var from := Vector3(-3.6, 1.7, -1.4)
 	var up := 0.75
+	if _do == "float" and _where == "ground":
+		var side := track.truck.shown_transform()
+		_camera.look_at_from_position(side * Vector3(-10.5, 1.9, 5.0), Vector3(at.x, maxf(at.y * 0.8, 0.9), at.z).lerp(side.origin + Vector3.UP * 1.2, 0.3))
+		return
+	if _where == "drive" and _do == "legs":       # (from beside the dashboard, down to his feet)
+		var cab := _me.ride.shown_transform().basis
+		_friend.hide()
+		_camera.fov = 78.0
+		_camera.near = 0.03
+		_camera.look_at_from_position(at + cab * Vector3(-0.85, 0.8, 0.42), at + cab * Vector3(0.05, 0.3, 0.32))
+		return
 	if _where == "drive":
 		_watched = at
 		from = _me.ride.shown_transform().basis * Vector3(3.4, 1.0, 3.2)

@@ -24,6 +24,7 @@ var _players: Players
 var _affected: Dictionary[int, Affected] = {}
 var _now := 0.0
 var _blinked := -INF
+var _flashed := -INF
 
 @onready var screen: EffectScreen = $Screen
 
@@ -72,21 +73,51 @@ func move_tiger(into_cage: bool) -> void:
 	_run.move_tiger(into_cage)
 
 
-## Every machine: two have just been put in each other's place, or nobody was there to do it with.
-func hear_places(who: Player, with: Node3D) -> void:
+## Every machine: two have just been put in each other's place, or nobody was there to do it with. The places: seen from
+## what they are on, so that the dust goes along with the truck.
+func hear_places(who: Player, with: Node3D, on: Ride = null, at := Vector3.ZERO, other_on: Ride = null, other_at := Vector3.ZERO) -> void:
 	if who == null:
 		return
 	changed_places.emit(who, with)
 	if with == null:
 		if who.is_mine:
 			say("Nothing. How sad.")
-	elif who.is_mine or with is Player and (with as Player).is_mine:
+		return
+	var tuned := Effect.TUNING
+	var much := tuned.places_puff.y if with is Tiger else tuned.places_puff.x
+	_puff(on, at, much)
+	_puff(other_on, other_at, much)
+	for id: int in _affected:
+		if _affected[id].player == who or _affected[id].player == with:
+			_affected[id].stagger(much)
+	if who.is_mine:
+		_flashed = _now
+	elif with is Player and (with as Player).is_mine:
 		_blinked = _now
+
+
+## A pop of dust. It rides along on what it is on.
+func _puff(on: Ride, at: Vector3, much: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var puff := DustPuff.trail(on if on != null else self as Node, roundi(18.0 * much), Vector3(0.45, 0.6, 0.45) * much, 0.42 * much, 0.6)
+	puff.one_shot = true
+	puff.explosiveness = 0.95
+	puff.lifetime = 1.1
+	puff.local_coords = on != null
+	puff.transform.origin = at + Vector3.UP * 0.7
+	puff.finished.connect(puff.queue_free)
+	puff.emitting = true
 
 
 ## 0 to 1: how far his eyes are shut, because he has just been put somewhere else.
 func blinks() -> float:
 	return clampf(1.0 - (_now - _blinked) / Effect.TUNING.places_blink, 0.0, 1.0)
+
+
+## 0 to 1: the white he sees as he goes. Less of it for whoever wants a quiet screen.
+func flash() -> float:
+	return clampf(1.0 - (_now - _flashed) / Effect.TUNING.places_flash, 0.0, 1.0) * (0.35 if Settings.steady_screen else 1.0)
 
 
 func of(player: Player) -> Affected:

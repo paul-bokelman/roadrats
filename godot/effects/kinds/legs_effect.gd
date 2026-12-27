@@ -4,6 +4,9 @@ extends Effect
 ## still are over. At the wheel, the foot stays on the gas: only the handbrake is left.
 
 
+var _beat := -1
+
+
 func steer(intent: PlayerIntent, _delta: float) -> void:
 	if not _runs():
 		return
@@ -31,10 +34,20 @@ func show(body: Bends.Body) -> void:
 		return
 	body.treads = player.tuning.run_speed
 	if player.seat != null:
-		body.taller += absf(sin(effects.now() * 13.0)) * 0.05
+		_drum()
 
 
-## His feet drum on the floor of the cab.
+## His feet drum on the floor of the cab: one beat for each, heard by everybody.
+func _drum() -> void:
+	var beat := floori(effects.now() * TUNING.legs_beat / PI)
+	if beat != _beat:
+		_beat = beat
+		Audio.knock(&"wood", player.global_position, TUNING.legs_thump)
+
+
 func see(view: Bends.View, _delta: float) -> void:
 	if player.seat != null and _runs():
-		view.turn.x += sin(effects.now() * 13.0) * TUNING.legs_drum
+		var turn := effects.now() * TUNING.legs_beat
+		view.turn.x += sin(turn * 2.0) * TUNING.legs_drum
+		view.turn.z += sin(turn) * TUNING.legs_drum
+		view.up += absf(sin(turn)) * TUNING.legs_bobs * (TUNING.steady_sway if Settings.steady_screen else 1.0)

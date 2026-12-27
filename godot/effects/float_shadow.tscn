@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/float_shadow.gd" id="1"]
+[ext_resource type="Shader" path="res://effects/float_shadow.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="shade"]
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="disc"]
+material = SubResource("shade")
+size = Vector2(1, 1)
+
+[node name="FloatShadow" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("disc")
+script = ExtResource("1")

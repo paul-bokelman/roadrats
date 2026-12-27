@@ -12,6 +12,7 @@ uniform float flat_ = 0.0;          // how much of the picture is in those steps
 uniform float vivid = 1.0;
 uniform float swims = 0.0;          // of the screen: how far the picture waves
 uniform float wave = 0.0;
+uniform float white = 0.0;          // 1: nothing else
 uniform float lids = 0.0;           // 0 open, 1 shut
 uniform vec3 lid : source_color = vec3(0.16, 0.08, 0.13);
 uniform vec3 lash : source_color = vec3(0.09, 0.04, 0.08);
@@ -39,5 +40,5 @@ void fragment() {
 		vec3 skin = mix(lash, lid, smoothstep(0.0, 0.09, over));
 		seen = mix(seen, skin, smoothstep(-0.018, 0.012, over));
 	}
-	COLOR = vec4(seen, 1.0);
+	COLOR = vec4(mix(seen, vec3(1.0, 0.98, 0.94), white), 1.0);
 }

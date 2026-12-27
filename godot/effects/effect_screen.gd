@@ -9,9 +9,9 @@ var _strange := 0.0
 @onready var _sheet: ColorRect = $Sheet
 
 
-## double: how far the second picture is off, of the screen's width. roll: radians. lids: 0 open, 1 shut.
-func show_bends(double: float, roll: float, lids: float) -> void:
-	var on := double > LEAST or lids > LEAST or _strange > LEAST
+## double: how far the second picture is off, of the screen's width. roll: radians. lids: 0 open, 1 shut. white: 0 to 1.
+func show_bends(double: float, roll: float, lids: float, white := 0.0) -> void:
+	var on := double > LEAST or lids > LEAST or white > LEAST or _strange > LEAST
 	if on != visible:
 		visible = on
 	if not on:
@@ -22,6 +22,7 @@ func show_bends(double: float, roll: float, lids: float) -> void:
 	paint.set_shader_parameter(&"turn", roll * 0.12 + double * 0.5)
 	paint.set_shader_parameter(&"second", Effect.TUNING.second_picture * smoothstep(0.0, full * 0.5, double))
 	paint.set_shader_parameter(&"lids", lids)
+	paint.set_shader_parameter(&"white", white)
 
 
 ## much: 0 to 1. hue: radians round the colour wheel. swims: 0 to 1, how much the picture waves.

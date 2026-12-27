@@ -50,7 +50,10 @@ extends Resource
 @export var legs_warm_up := 2.2             ## seconds in which they twitch
 @export var legs_aside := 0.7               ## how much he can still steer them
 @export var legs_gas := 1.0
-@export var legs_drum := 0.007              ## radians his head nods with his feet, in the cab
+@export var legs_drum := 0.014              ## radians his head nods with his feet, in the cab
+@export var legs_bobs := 0.028              ## metres it goes up with every beat
+@export var legs_beat := 13.0               ## radians a second: half a turn is one foot on the floor
+@export var legs_thump := 0.35              ## how hard, 0 to 1
 @export_group("Small")
 @export var small_size := 0.5
 @export var small_stretch := 0.23           ## metres: in the cab he cranes his neck, and just sees the road over the dashboard
@@ -62,12 +65,19 @@ extends Resource
 @export var float_speed := 0.35             ## metres a second, up
 @export var float_leans := 0.22             ## radians
 @export var float_rolls := 0.05
+@export var shadow_wide := Vector2(1.25, 0.5)         ## metres across the shadow straight under him: at the ground, and high up
+@export var shadow_least_at := 9.0          ## metres up
 @export_group("Places")
 @export var places_after := 4.0             ## seconds
 @export var places_reach := 25.0            ## metres
 @export var places_warns := 1.6             ## seconds he swells before
 @export var places_swells := 0.3            ## of his height
 @export var places_blink := 0.4             ## seconds until they see where they are
+@export var places_flash := 0.25            ## of white, for whoever took the pill
+@export var places_staggers := 0.7          ## seconds both need to find their feet
+@export var places_leans := 0.42            ## radians, at first
+@export var places_step := 0.5              ## of a walk, for the first third of that
+@export var places_puff := Vector2(0.55, 1.0)         ## how big the dust is: a friend's, the tiger's
 @export var places_planks := -1.0           ## metres along the truck: where the tiger stands if he sat in the cab
 @export_group("Strange")
 @export var strange_comes := 9.0            ## seconds until it is at its worst

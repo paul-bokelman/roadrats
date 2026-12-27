@@ -5,6 +5,7 @@ extends Effect
 ## Player.lift does the work, on the host's word.
 
 var _lifted := false
+var _shadow: FloatShadow = null
 
 
 func step(delta: float) -> void:
@@ -18,6 +19,8 @@ func step(delta: float) -> void:
 
 func end() -> void:
 	_let_down()
+	if is_instance_valid(_shadow):
+		_shadow.queue_free()
 
 
 func _let_down() -> void:
@@ -32,7 +35,10 @@ func see(view: Bends.View, _delta: float) -> void:
 		view.turn.x += sin(effects.now() * 0.7 + 1.0) * TUNING.float_rolls * 0.5
 
 
-## He hangs askew.
+## He hangs askew, over a round shadow.
 func show(body: Bends.Body) -> void:
+	if _shadow == null:
+		_shadow = FloatShadow.under(player, effects)
+	_shadow.follow()
 	if player.floating:
 		body.lean += Vector2(sin(effects.now() * 0.9), cos(effects.now() * 0.7)) * TUNING.float_leans

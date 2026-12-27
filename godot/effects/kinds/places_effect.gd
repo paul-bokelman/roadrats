@@ -61,34 +61,34 @@ func _swap() -> void:
 		if not friend.ghost and _is_near(friend) and not (friend.down and player.seat != null):
 			near.append(friend)
 	var tiger := effects.tiger()
-	if tiger != null and _is_near(tiger) and not tiger.is_busy():
+	if tiger != null and _is_near(tiger) and tiger.act != Tiger.Act.MAUL:
 		near.append(tiger)
 	if near.is_empty() or player.ghost:
 		Net.tell_all(effects, &"hear_places", [player, null])
 		return
 	var one := near[floori(chance(&"places", roundi(effects.now() * 10.0)) * near.size())]
-	if one is Player:
-		_with_friend(one as Player)
-	else:
-		_with_tiger(one as Tiger)
-	Net.tell_all(effects, &"hear_places", [player, one])
+	var mine := Spot.of(player)
+	var its := _with_friend(one as Player) if one is Player else _with_tiger(one as Tiger)
+	Net.tell_all(effects, &"hear_places", [player, one, mine.ride, mine.at, its.ride, its.at])
 
 
 func _is_near(one: Node3D) -> bool:
 	return one.global_position.distance_to(player.global_position) < TUNING.places_reach
 
 
-func _with_friend(friend: Player) -> void:
+## Returns where the other was.
+func _with_friend(friend: Player) -> Spot:
 	var mine := Spot.of(player)
 	var his := Spot.of(friend)
 	his.take(player)
 	mine.take(friend)
 	his.sit(player)
 	mine.sit(friend)
+	return his
 
 
 ## Its cage stays shut: whoever sits in there now has to be let out.
-func _with_tiger(tiger: Tiger) -> void:
+func _with_tiger(tiger: Tiger) -> Spot:
 	var mine := Spot.of(player)
 	var was_caged := tiger.cage.holds(player.global_position)
 	var its := Spot.new()
@@ -100,9 +100,8 @@ func _with_tiger(tiger: Tiger) -> void:
 	if was_caged:
 		tiger.put_in_cage()
 		effects.move_tiger(true)
-		return
+		return its
 	if tiger.inside:
-		tiger.change_cage(false)
 		effects.move_tiger(false)
 	var at := Transform3D(Basis(Vector3.UP, mine.yaw), mine.at)
 	if mine.seat != null:                 # (it has no use for a cab: on the planks behind him)
@@ -111,3 +110,4 @@ func _with_tiger(tiger: Tiger) -> void:
 		tiger.put_on(mine.ride, at)
 	else:
 		tiger.put_at(at)
+	return its

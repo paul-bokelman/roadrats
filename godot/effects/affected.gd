@@ -16,6 +16,8 @@ var _beer: BeerEffect = null
 var _pill: Effect = null
 var _pill_id := &""
 var _controls: EffectControls = null
+var _staggered := INF                 ## seconds since
+var _stagger := 0.0
 
 
 func _init(who: Player, of_all: Effects) -> void:
@@ -70,6 +72,17 @@ func _start(effect: Effect, wanted: float, since: float) -> Effect:
 	return effect
 
 
+## He has just been put somewhere else.
+func stagger(much: float) -> void:
+	_staggered = 0.0
+	_stagger = much
+
+
+## 1 at first, 0 once he has found his feet.
+func staggers() -> float:
+	return clampf(1.0 - _staggered / Effect.TUNING.places_staggers, 0.0, 1.0)
+
+
 # --- Every picture -----------------------------------------------------------------------------------------------------------
 
 func step(delta: float) -> void:
@@ -82,10 +95,15 @@ func step(delta: float) -> void:
 			continue
 		effect.show(body)
 		effect.speak(voice)
+	_staggered += delta
+	var left := staggers()
+	if left > 0.0:
+		body.lean += Vector2(cos(_staggered * 11.0), 0.6 * sin(_staggered * 9.0)) * Effect.TUNING.places_leans * _stagger * left
+		body.taller += 0.25 * _stagger * sin(_staggered * 24.0) * left * left
 	_bend_body()
 	if player.local != null:
 		var much := Effect.TUNING.steady_double if Settings.steady_screen else 1.0
-		all.screen.show_bends(view.double * much, view.turn.z * (Effect.TUNING.steady_sway if Settings.steady_screen else 1.0), view.lids)
+		all.screen.show_bends(view.double * much, view.turn.z * (Effect.TUNING.steady_sway if Settings.steady_screen else 1.0), view.lids, all.flash() if player.is_mine else 0.0)
 		all.screen.show_strange(view.strange, view.hue, all.now(), 0.0 if Settings.steady_screen else 1.0)
 
 

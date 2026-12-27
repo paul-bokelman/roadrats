@@ -9,3 +9,5 @@ What beer and the pills do to a player. Details: `docs/ARCHITECTURE.md` (Beer an
 - The screen effect stays crisp: two pictures, no blur (`docs/ART.md`).
 - After a change: film it from both sides, `tools/film.sh /abs/x.mp4 res://effects/lab.tscn --do=beer --since=20 --where=deck --seen=friend` (see `lab.gd`), look at it, then `tools/test.sh --only=effects` and `tools/net_smoke.sh effects`.
 - Voices in films and samples (`docs/pictures/effects/`) come from the public-domain LibriVox readings in `audio/CREDITS.md`, passed with `--speech=`. Never the Mac's own voice: the repository is public.
+- A pill in a real run, through a friend's eyes on the moving truck: `effects/run_film.tscn` (`--do=small|float|places`). The lab's friend is a copy that never sits, so for the cab it shows the driver himself.
+- Dust is `DustPuff` (`events/`), a thump is `Audio.knock`, poses are `cast`'s: ask, don't make a second.
