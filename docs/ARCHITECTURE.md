@@ -284,10 +284,11 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 | Hear every knock, for sound | `thing.impact(strength 0..1, stuff)`, on every machine |
 | Know what is left in it | `thing.contents.left`; null: nothing goes in it |
 | Have small things come out of it, one at a time (pills, beers, eggs) | The def's `gives` and `amount`; `fills` names the parts of the model that show how full it is. Using it takes one, `Hands.take_one(box)`; open and on its side it spills; broken, all of them fly |
+| Have it look another way once it is empty; leave shards or a splat; rattle | The def's `empty_look`, `remains` (`ThingRemains`: only to look at, gone after 40 s), `rattles` |
 | Let something fit somewhere | A **`Socket`** on whatever it belongs to: `takes` (ids) and `filled(thing, by)`; `keeps`: it stays there; `drinks` ("gas") and `poured(litres, by)`. Used by looking at it, or by throwing the thing there |
 
 - **Size:** `ONE_HAND` (people walk through it and kick it), `TWO_HANDS`, `HEAVY` (one drags it, two lift it).
-- **Used where it lies** (`ThingUse`): a lid opens and shuts, a jar gives one; also from a seat in the cab. Those he picks up with the reach button. `lid`, `cap`, `spout` and `mouth` in a model work by their names (`ThingParts`).
+- **Used where it lies** (`ThingUse`): a lid opens and shuts, a jar gives one; also from a seat in the cab, where he also takes whatever small thing he looks straight at. Those with a lid or a jar's he picks up with the reach button. `lid`, `cap`, `spout` and `mouth` in a model work by their names (`ThingParts`).
 - **The jar of fun pills** is `fun_pills`, a pill `pills`: which of the eight looks it has follows from its name and says nothing.
 - **Asleep in the world it has no step at all**, on any machine. Whoever moves one by hand uses `fly`, `knock` or `stir`, which wake it. On a Ride it only goes along.
 - It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground.
