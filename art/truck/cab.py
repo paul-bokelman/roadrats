@@ -89,9 +89,9 @@ def parts():
     v = grid(vis, 'paint_odd');
     if sum(p.normal.z for p in v.data.polygons) < 0: v.data.flip_normals()
     B.append(sub(v, 1, .026))
-    for s in (1, -1):                                                                  # wipers
-        B.append(tube([(s*.14, -2.00, 1.50), (s*.29, -1.945, 1.615), (s*.40, -1.905, 1.70)], .012, 'toy_ink', 6))
-        B.append(tube([(s*.23, -1.932, 1.665), (s*.40, -1.888, 1.71), (s*.57, -1.835, 1.755)], .016, 'toy_ink', 6))
+    for s in (1, -1):                                                                  # wipers, parked along the bottom edge: the road is clear
+        B.append(tube([(s*.14, -2.00, 1.505), (s*.25, -1.997, 1.525), (s*.37, -1.972, 1.553)], .012, 'toy_ink', 6))
+        B.append(tube([(s*.16, -1.968, 1.549), (s*.37, -1.955, 1.549), (s*.57, -1.927, 1.549)], .016, 'toy_ink', 6))
         B.append(lathe([(.03, 0), (.03, .03), (0, .036)], 8, (s*.14, -1.985, 1.50), (0, -1, .7), 'steel'))
     B += bench()
     # the dash: speed behind the wheel; gas and heat beside it, where both of them can read them; the radio; a glovebox
