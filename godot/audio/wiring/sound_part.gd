@@ -1,0 +1,37 @@
+class_name SoundPart
+extends Node
+## One system's sounds: it listens to what that system says, and plays. Four times a second it may look about (look());
+## what must follow smoothly has its own _process.
+
+const T: WiringTuning = preload("res://audio/wiring/wiring_tuning.tres")
+const LOOKS_EVERY := 0.25
+
+var _since := randf() * LOOKS_EVERY
+
+
+func _physics_process(delta: float) -> void:
+	_since += delta
+	if _since >= LOOKS_EVERY:
+		look(_since)
+		_since = 0.0
+
+
+func look(_delta: float) -> void:
+	pass
+
+
+## In a moment, unless it is gone by then.
+func after(seconds: float, what: Callable) -> void:
+	var wait := create_tween()
+	wait.tween_interval(maxf(seconds, 0.001))
+	wait.tween_callback(what)
+
+
+static func any(between: Vector2) -> float:
+	return randf_range(between.x, between.y)
+
+
+## Where this machine's ears are.
+func ears() -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	return camera.global_position if camera != null else Vector3.ZERO

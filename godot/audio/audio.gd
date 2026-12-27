@@ -21,6 +21,7 @@ var _music: MusicPlayer
 var _loops: Array[SoundLoop] = []
 var _unknown: Dictionary[StringName, bool] = {}    ## ids already warned about
 var _instead: Dictionary[StringName, Callable] = {}
+var _answering := false                            ## whoever answers may play the very sound he was asked for
 var _heroes: Array[AudioStreamPlayer] = []         ## the one playing or last played, then the one that makes way
 var _hero_at := -INF
 var _now := 0.0                                    ## seconds of game time
@@ -62,8 +63,10 @@ func _process(delta: float) -> void:
 ## A sound by id, once. With a position (Vector3) it comes from that place in the world; without, it is flat.
 ## volume: 1 is as recorded, which is right in the mix. pitch: 1 as recorded.
 func play(id: StringName, at: Variant = null, volume := 1.0, pitch := 1.0) -> void:
-	if _instead.has(id):
+	if _instead.has(id) and not _answering:
+		_answering = true
 		_instead[id].call(at, volume)
+		_answering = false
 		return
 	if not _known(_sounds, id):
 		return
@@ -77,6 +80,7 @@ func play(id: StringName, at: Variant = null, volume := 1.0, pitch := 1.0) -> vo
 	if player is AudioStreamPlayer3D:
 		var there := player as AudioStreamPlayer3D
 		there.global_position = at
+		volume *= TUNING.world_lift
 		_carry(there, reach, volume)
 		there.bus = &"Effects" if room.cab > 0.5 and _from_ears(at as Vector3) < TUNING.cab_room else &"World"
 	player.set(&"stream", _sounds.pick(id))
@@ -147,6 +151,7 @@ func loop(id: StringName, parent: Node, volume := 0.0, bus := &"World") -> Sound
 		_carry(player as AudioStreamPlayer3D, reach if reach > 0.0 else 150.0, 1.0)
 	player.set(&"stream", stream)
 	var out := SoundLoop.new(player)
+	out.lift = TUNING.world_lift if player is AudioStreamPlayer3D else 1.0
 	out.to(volume)
 	_loops.append(out)
 	return out

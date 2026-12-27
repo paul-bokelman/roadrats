@@ -13,6 +13,7 @@ extends Resource
 @export var most: Dictionary[StringName, float] = {}       ## so many of it at once
 @export var gap: Dictionary[StringName, float] = {}        ## seconds before it may start again
 @export var wobble: Dictionary[StringName, float] = {}     ## each play is up to this much higher or lower (0.05 = 5%)
+@export var world_lift := 0.0               ## a sound in the middle of the world is shared by two speakers: this gives back what it loses
 @export var near_share := 0.0               ## of heard_to: up to there it is as loud as recorded; from there it falls
 
 @export_group("What hits what")

@@ -1,0 +1,107 @@
+extends Node
+## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
+##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop [--seed=1] [--music]
+## It is seen and heard through the driver's eyes. Without --music the radio and the stops' music are off.
+
+var _args: Dictionary[String, String] = {}
+var _place: TripPlace
+var _begun: Array[String] = []
+var _known: Dictionary[StringName, float] = {}
+
+
+func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		_args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
+	App.begin()
+	App.game.next_seed = _args.get("seed", "1").to_int()
+	App.play_solo()
+	if App.game.here == null:
+		await Net.place_started
+	_place = App.game.here as TripPlace
+	if _place.get_node_or_null("Sounds") == null:
+		_place.add_child(SoundWiring.create(_place))
+	if not _args.has("music"):
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true)
+	Audio.hero_started.connect(func(id: StringName) -> void: print("[sound] %s at %.1f" % [id, Audio._now]))
+	if _args.has("loops"):
+		_tell_loops()
+	print("[sound] still waiting for: ", SoundWiring.waiting)
+	match _args.get("moment", "drive"):
+		"drive": _drive(_stretch(&"flats"))
+		"escape":
+			_drive(_stretch(&"flats"))
+			await _seconds(4.0)
+			_place.run.tiger.hunger = 0.72
+			await _seconds(7.0)
+			_place.run.tiger.hunger = 0.95
+			_place.run.set_latch(false)
+		"stop": await _stop()
+
+
+## Every loop that is heard, once in two seconds: with --loops.
+func _tell_loops() -> void:
+	while is_inside_tree():
+		await _seconds(2.0)
+		var line := ""
+		for sound: SoundLoop in Audio._loops:
+			if sound.is_alive() and sound.level > 0.01:
+				line += " %s %.2f x%.2f" % [(sound.player.get(&"stream") as AudioStream).resource_path.get_file().get_basename(), sound.level, sound.pitch]
+		print("[begun] ", ", ".join(_begun))
+		_begun.clear()
+		print("[loops] %.1f m/s, load %.2f:%s" % [_place.truck.forward_speed(), _place.truck.load, line])
+
+
+## Every sound as it begins: with --loops.
+func _process(_delta: float) -> void:
+	if _place == null or not _args.has("loops"):
+		return
+	for pool: SoundPool in [Audio._flat, Audio._world] as Array[SoundPool]:
+		for id: StringName in pool._last_start:
+			if pool._last_start[id] != _known.get(id, -1.0):
+				_known[id] = pool._last_start[id]
+				_begun.append("%s %.1f" % [id, _known[id]])
+
+
+func _stretch(_kind: StringName) -> float:
+	for one: RoadStretch in _place.way.road.stretches:
+		if one.kind == RoadStretch.Kind.FLATS and one.paved:
+			return one.from + 60.0
+	return 100.0
+
+
+func _drive(from: float) -> void:
+	_sit()
+	var driver := RoadDriver.new()
+	add_child(driver)
+	_place.desert.prepare(_place.way.road.at(from).origin)
+	driver.top = 17.0
+	driver.setup(_place.truck, _place.trailer, _place.way.road, from)
+	_place.truck.handbrake_on = false
+	_place.truck.set_off(_place.truck.global_basis.z * 12.0)
+	_place.trailer.set_off(_place.truck.global_basis.z * 12.0)
+
+
+func _stop() -> void:
+	_sit()
+	var stop := _place.stops[1]
+	_place.desert.prepare(stop.global_position)
+	var driver := RigDriver.new()
+	add_child(driver)
+	driver.waits = 60.0
+	driver.setup(_place.truck, _place.trailer, stop)
+	while driver.leg != RigDriver.Leg.PARKED:
+		await get_tree().physics_frame
+	await _seconds(1.0)
+	_place.truck.set_engine(false)
+
+
+func _sit() -> void:
+	var me := _place.players.me()
+	if me.seat == null:
+		(_place.truck.seats._seats[0] as Seat).door.use(me)
+	me.pitch = -0.06
+
+
+func _seconds(many: float) -> void:
+	for i in roundi(many * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame

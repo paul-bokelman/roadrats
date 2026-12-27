@@ -6,6 +6,7 @@ extends RefCounted
 var player: Node                          ## AudioStreamPlayer3D under a Node3D, otherwise an AudioStreamPlayer
 var level := 0.0                          ## as heard now, 0 to 1 (1: as recorded)
 var pitch := 1.0
+var lift := 1.0                           ## in the world: AudioTuning.world_lift
 
 var _to := 0.0
 var _speed := 0.0                         ## of the level, a second
@@ -22,6 +23,8 @@ func is_alive() -> bool:
 
 ## How loud, and how many seconds it takes to get there. 0: at once.
 func to(new_level: float, seconds := 0.0) -> void:
+	if seconds > 0.0 and is_equal_approx(new_level, _to) and _speed > 0.0:
+		return                                # (on its way there)
 	_to = maxf(new_level, 0.0)
 	_speed = INF if seconds <= 0.0 else absf(_to - level) / seconds
 	if seconds <= 0.0:
@@ -45,9 +48,9 @@ func step(delta: float) -> void:
 	if silent and _ends:
 		player.queue_free()
 		return
-	player.set(&"volume_linear", level)
+	player.set(&"volume_linear", level * lift)
 	if player is AudioStreamPlayer3D:
-		(player as AudioStreamPlayer3D).max_db = linear_to_db(maxf(level, 0.0001))      # (near by it is no louder than this)
+		(player as AudioStreamPlayer3D).max_db = linear_to_db(maxf(level * lift, 0.0001))      # (near by it is no louder than this)
 	if player.is_inside_tree() and player.get(&"playing") == silent:       # (starts where it stopped: nobody can tell)
 		if silent:
 			player.call(&"stop")

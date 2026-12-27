@@ -329,6 +329,7 @@ wobble = Dictionary[StringName, float]({
 &"tiger_roar": 0.03,
 &"tiger_growl": 0.04
 })
+world_lift = 1.41
 near_share = 0.15
 knocks = Dictionary[StringName, PackedStringArray]({
 &"": PackedStringArray("soft_hit", "soft_hit", ""),
@@ -346,7 +347,7 @@ knock_least = 0.25
 cab_cutoff = 1500.0
 cab_db = -6.0
 cab_seconds = 0.35
-cab_room = 2.0
+cab_room = 4.5
 echoes = Dictionary[StringName, Vector4]({
 &"canyon": Vector4(0.75, 0.55, 0.16, 110),
 &"room": Vector4(0.22, 0.7, 0.1, 20)
