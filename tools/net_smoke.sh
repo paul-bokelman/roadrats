@@ -1,7 +1,7 @@
 #!/bin/bash
 # Real copies of the game on this computer play together over ENet: tools/net_smoke.sh [clients, 1 to 3]
 #   tools/net_smoke.sh truck [delay ms, one way] [jitter ms] [loss %]: two copies ride and drive the truck over a bad line
-#   (100 20 5 if not given), measured. IDLE=300: how many seconds the client stands still on the trailer (10 if not given). KEEP=/abs/folder keeps what they saw, for truck/track/replay.tscn.
+#   (100 20 5 if not given), measured. IDLE=300: how many seconds the client stands still on the trailer (10 if not given). KEEP=/abs/folder keeps what they saw, for truck/track/track_film.tscn (--view=friend --seen=/abs/folder).
 #   tools/net_smoke.sh game [delay] [jitter] [loss]: two copies play a short run, from the start to the buyer, over the same bad line. FRIENDS=2 or 3: one more grabs the wheel, another is left behind.
 #   tools/net_smoke.sh tiger [delay] [jitter] [loss]: two copies watch the same tiger, are swiped and shut it in again, over the same bad line. FRIENDS=3: four copies.
 #   tools/net_smoke.sh player [delay] [jitter] [loss]: two copies see each other as ghosts, small, floating, put elsewhere and dressed, over the same bad line.

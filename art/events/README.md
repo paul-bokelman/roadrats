@@ -27,7 +27,7 @@ All numbers are in the game's axes: metres, Y up, the cow faces +Z.
 ## Dust devil: `out/dust_devil.glb` (2,912 triangles, 11 parts), pictures in `tex/dust_*.png`
 13 high, 1.6 wide at the waist, 9.4 at the top, the skirt 11 across. Every part's origin is on the axis at its own foot (rings carry a small offset). UVs: u goes round, v goes up; the pictures repeat both ways.
 
-**It needs a material of its own**, which the look doesn't have yet: see-through, both sides drawn, no depth written, hardly shaded (about 0.4 of its colour glows). Colour = picture; alpha = picture's alpha x vertex alpha. The vertex alpha already fades the ends of each ring and the top. `core` also fades towards its outline (alpha x how much the surface faces you). Imported by `look/dress.gd` as it is, it would come out as solid `toy`.
+**It has a material of its own** in the game (`godot/events/dust_devil.gdshader`): see-through, both sides drawn, no depth written, hardly shaded (about 0.4 of its colour glows). Colour = picture; alpha = picture's alpha x vertex alpha. The vertex alpha already fades the ends of each ring and the top. `core` also fades towards its outline (alpha x how much the surface faces you). Imported by `look/dress.gd` as it is, it would come out as solid `toy`.
 
 | Part | Foot | Turns a second | Also |
 |---|---|---|---|

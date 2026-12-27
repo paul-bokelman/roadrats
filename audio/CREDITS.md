@@ -1,5 +1,5 @@
 # Where the sounds come from
-Everything in the game is CC0 or public domain, or made from scratch by `tools/build.py`. No credit is owed; we give it anyway.
+Every sound effect is CC0 or public domain, or made from scratch by `tools/build.py`: no credit is owed, we give it anyway. The [music](#music) is partly CC BY: that credit is owed, and the game shows it (Settings, Credits).
 - **USC film sound archive** (Gold, Red and Sunset Editorial libraries), restored from the tapes by Craig Smith, on the Internet Archive: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 - **LibriVox** short prose collection (`spc280_2610_librivox`): public domain. The keepers' mumbling is cut from its syllables.
 - **Wikimedia Commons**: one burp and one swallow, public domain.

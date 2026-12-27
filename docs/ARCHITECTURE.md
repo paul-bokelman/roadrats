@@ -33,8 +33,8 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `menu/` | The start menu on the parked truck, what everybody wears, the end of a run and its group photo |
 | `radio/` | All music in a run: the truck's radio, the music of the stops, the rare pieces |
-| `audio/` | Sound and music. The files are in `assets/audio/` |
-| `tests/` | The test runner, pictures and films (tests themselves sit next to the code they test) |
+| `audio/` | Sound and music, and their files (`sounds/`, `music/`); four of the first sounds are still in `assets/audio/sfx/` |
+| `tests/` | The test runner, pictures, films and the performance run (tests themselves sit next to the code they test) |
 
 Outside the game: `tools/` (scripts), `art/` (sources of models), `docs/`.
 
@@ -184,7 +184,7 @@ Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `sce
 
 - **Placing one:** its root is a `Stop`; give it `road.slot(id).place`. 40 x 30 m, +Z to the road, y 0 is the ground. Its tall sign faces both ways along the road.
 - **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (where the parked truck's nose stops; `stop.parked(RigWay.nose_of(truck))` gives the place for the `Truck` itself), `TRAILER` (the middle of its trailer then), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `JUKEBOX` (the diner), `RADIO` (the stall: a free place on the table for a pocket radio), `CAMERA` (the menu's view at the start, the photo's at the buyer).
-- **Drive-through:** the rig comes in at the +x end, parks with its nose to -x and leaves at the -x end, never backwards. `RigWay` is that way, the same bends everywhere, with the rig at its largest (13 m, 2.6 m wide); a test wants 0.8 m free beside it. Its numbers are the real rig's (a test compares them). Nothing solid stands nearer to the road than 3.6 m in front of the stop's middle, so the rig can also turn round there; the sign stands beside the building.
+- **Drive-through:** the rig comes in at the +x end, parks with its nose to -x and leaves at the -x end, never backwards. `RigWay` is that way, the same bends everywhere, with the rig at its largest (12.7 m long, 2.74 m wide at the mirrors); a test wants 0.8 m free beside it. Its numbers are the real rig's (a test compares them). Nothing solid stands nearer to the road than 3.6 m in front of the stop's middle, so the rig can also turn round there; the sign stands beside the building.
 - **To drive it with the real truck:** `tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3` (`--turns`: turning round too; one seed at a time, a run may last three minutes); films: see `rig_trial.gd`.
 - **Goods:** `stop.goods()` gives `GoodsSpot`s: `item` as in `RunTuning.prices` (or `GoodsSpot.WATER`, free) and `price()`. What is seen there is the mark's child: hide it when it is taken. `gas` is the nozzle in its holder (`pump_nozzle`); the hanging hose is the node `PumpHose`: hide that too and draw your own from `HOSE`. `repair` is the hammer.
 - **Indoors** a `ReflectionProbe` (drawn once) gives the room its own pale fill instead of the sky's; there are no lamps.
@@ -520,17 +520,17 @@ Every model is a file made by a script, never drawn by game code. (The exception
 - **Sizes:** metres, origin at the bottom centre, +Z is the front.
 - **Budget:** `kit/kit_budget.tres`, held by the tests: triangles per group, at most 4 materials and 12 simple collision shapes, no shadows on small things, nothing per frame.
 
-**To add a piece**, for example in `tools/kit/props.py`:
+**To add a piece**, for example a barrel in `tools/kit/things.py`:
 ```python
 from look import piece
 from palette import ORANGE
 
-@piece("props")
+@piece("things")
 def barrel(m):
     m.cyl(0.3, 0.9, (0, 0, 0), ORANGE)
     m.solid_round(0.3, 0.9)
 ```
-Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --only=kit`, and look: `tools/shot.sh /abs/out.png res://kit/props/barrel.tscn` (all of them: `res://kit/catalogue.tscn`). A new group is a new file there, a name in `Kit.GROUPS` and a line in the budget.
+Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --only=kit`, and look: `tools/shot.sh /abs/out.png res://kit/things/barrel.tscn` (all of them: `res://kit/catalogue.tscn`). A new group is a new file there, a name in `Kit.GROUPS` and a line in the budget.
 
 ## UI (`ui/`)
 1. **One kit.** Every screen is built from the kit's parts. No screen makes its own buttons, lists, sliders or panels.
@@ -564,11 +564,12 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/godot.sh <args>`: **always** start Godot through this. No window, never takes the keyboard, never more than nine at once (three of them drawing pictures; a run that hangs is stopped after three minutes and exits with 124), counted together with the other game on this Mac (`~/.cache/ratz/godot_slots`).
 - `tools/check.sh [--import] [scene]`: prints script errors. Use `--import` after adding a class, a model or any asset. The very first import of a fresh copy complains about files it is about to make: run it twice.
 - `tools/test.sh [--only=part,part]`: runs the tests. `--only` matches file paths.
-- `tools/net_smoke.sh [1-3 clients]`: real copies of the game play together over ENet.
+- `tools/net_smoke.sh [1-3 clients]`, or `<case>`: real copies of the game play together over ENet. The cases (`truck`, `game`, `tiger`, `player`, `things`, `radio`, `effects`, `events`, `sound`, `menu`, `keepers`, over a bad line; `crowd`: four copies) are explained at its top.
 - `tools/shot.sh /abs/out.png <scene>`: a picture of a scene. One without a camera is framed and lit; `--from=x,y,z --at=x,y,z` places the camera.
 - `tools/film.sh /abs/out.mp4 <scene> [--seconds=4]`: the same as a film, 60 pictures a second of game time, with sound; beside it `/abs/out.png` shows eight moments of it, in order. For a closer look: `ffmpeg -ss 1.5 -i out.mp4 -frames:v 1 frame.png`.
 - `tools/perf.sh [seed] [--basic]`: the game at its heaviest against the budget (Performance).
-- `tools/make_cast.sh`, `tools/make_kit.sh`, `tools/make_audio.py`, `tools/check_audio.py`: models and sounds.
+- Models: `tools/make_kit.sh`, and from `art/` `tools/make_cast.sh`, `make_truck.sh`, `make_props.sh`, `make_events.sh`, `art/tiger/bring.sh`. Sounds: `audio/tools/build.py`, `audio/music/tracks.py` (`tools/make_audio.py` made only the four in `assets/audio/sfx/`).
+- `tools/heartbeat.sh`: what every Godot run on this Mac is doing, for whoever watches over several agents.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
 - `sets/` is skipped by the convention tests, and tests in it aren't run: they go in `tests/`.

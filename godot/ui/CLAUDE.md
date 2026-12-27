@@ -7,5 +7,5 @@ The UI kit, the theme, the screens and the HUD. The rules are in `docs/ARCHITECT
 - Words are never trusted to be short: a screen keeps its width, titles and messages wrap, names end in dots, long lists scroll. A new question, message or screen gets its longest case in `test_fit.gd`.
 - Only the `ui_` actions are read here. The game's own buttons belong to the player.
 - Text a player reads is `UiButton.words` or a label's `text`: the style may show it in capitals, so tests never compare a button's `text`.
-- `chalk_theme` and `paper_theme` are for interface shown on boards in the world; nothing uses them yet.
+- `paper_theme` is for the group photo; `chalk_theme`, for a board in the world, is used by nothing yet.
 - Check: `tools/test.sh --only=ui`, and look at it with `tools/shot.sh`.

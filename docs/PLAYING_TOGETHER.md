@@ -34,7 +34,6 @@ Until the game has its own Steam page it borrows Valve's test app, so Steam says
 | Laggy over Tailscale | `tailscale ping <address>`: "via DERP" means a slower detour |
 | The picture is broken, or the game won't start after choosing a renderer | Start it once with `--rendering-method forward_plus` (in Steam: Properties, Launch options), then set Renderer to Full in Settings |
 | Steam isn't ready | Open Steam and log in first |
-| They are on the road | Wait until they stop |
 | Nobody hears you | System Settings, Privacy, Microphone: allow Godot (or the Terminal that started it) |
 
 ## On one computer
@@ -43,14 +42,14 @@ Run `tools/play_host.sh` in one terminal and `tools/play_join.sh 127.0.0.1` in a
 For checks without windows: `tools/net_smoke.sh 2`.
 
 ## Steam: to check together, once
-Nobody can test this part alone, and in this game nobody has tried it yet. In order (some need screens the game doesn't have yet):
+Nobody can test this part alone, and in this game nobody has tried it yet. In order:
 1. Both start with the scripts; Steam shows Spacewar for each.
 2. The friend's game finds the host by itself and gets in, with both Steam names showing.
 3. Again, but with the friend picking the host from the list on the Join screen.
 4. Again, but asked from Pause, Invite. The host's pause ends when the friend comes in.
 5. Again, but accepting the invite in the Steam chat while the game is open.
 6. With different versions: both see why it was refused.
-7. Joining on the road is refused; joining at a stop works.
+7. Joining works at a stop and on the road: the friend turns up with the crew.
 8. Movement is smooth, and both hear each other, for ten minutes.
 9. The friend quits: the host plays on. The host quits: the friend is told within seconds.
 10. The host's Wi-Fi is switched off: the friend is told within half a minute.

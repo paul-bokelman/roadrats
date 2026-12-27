@@ -95,6 +95,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **fall_ground, fall_wood** | A body hits; level by speed | 4, 5 | middle | 2 |
 | grunt_effort, grunt_hurt | Heaving; hit hard, 1 in 2 | 5, 5 | near, middle | 1, 2 |
 | climb, drag_out | Up the side; a friend pulled in | 4, 1 | near | 1 |
+| jump | A jump. One of the first four sounds, still in `godot/assets/audio/sfx/` (`tools/make_audio.py`); the other three there (`footstep`, `land`, `land_hard`) are heard only where no run is joined up, in labs and films | 1 | near | 0 |
 | **keeper_gas, keeper_mechanic, keeper_diner, keeper_stall, keeper_buyer** | A keeper speaks | 5 each | near | 2 |
 | keeper_gas_angry and the same for the other four | He shouts: stolen from, or while he is after somebody. The same voice, higher and strained | 4 each | middle | 2 |
 | broom_swing, broom_hit | He swings his broom; it lands on somebody (over the punch) | 3 each | middle | 2 |

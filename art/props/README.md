@@ -65,4 +65,4 @@ Sizes are x, y, z. Triangles are with all parts.
 The brand (Old Dust), the notes and the handwriting are our own; the letters are drawn stroke by stroke, no font.
 
 **Left out:** a frosted, solid jar was tried and dropped: the pills no longer showed.
-**Not checked:** nothing here has been in Godot yet, neither the materials nor the grips.
+**In the game** these are `godot/things/models/` (`tools/make_props.sh`); what each weighs and how it is held there is its `ThingDef`, which wins over the table above.
