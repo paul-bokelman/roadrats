@@ -12,4 +12,4 @@ page('jar', 'The fun pills', [('dash', 'On the dashboard', 1), ('hold', 'In the 
 page('set', 'Everything on the truck', [('bed', 'The whole set, with him for scale', 1), ('lineup', 'In a row', 1)])
 page('carry', 'Carried', [('hold_meat', 'The tiger\'s dinner takes two hands', 1), ('hold_beer', 'Beer'), ('hold_cash', 'All the money there is'), ('hold_can', 'Gas'), ('hold_bale', 'A bale')])
 page('near', 'Close up: food, drink, money', [('g_food', 'Meat, a cooler of beer, a jug', 1), ('g_beer', 'Full, empty, broken'), ('g_cash', 'The roll and loose notes')])
-page('work', 'Close up: the truck\'s things', [('g_load', 'The truck's own: bale, eggs, gas can, spare wheel', 1), ('g_tools', 'Rope, shovel, plank, lantern'), ('g_road', 'Off the road: cone, skull, rocks')])
+page('work', 'Close up: the truck\'s things', [('g_load', 'His own things: bale, eggs, gas can, spare wheel', 1), ('g_tools', 'Rope, shovel, plank, lantern'), ('g_road', 'Off the road: cone, skull, rocks')])
