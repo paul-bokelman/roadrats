@@ -74,4 +74,4 @@ func _hands(me: Player) -> void:
 		return
 	if aim.thing != null and (main == null or aim.friend == null):
 		names = aim.thing
-		title = aim.thing.def.title
+		title = aim.thing.title()

@@ -25,3 +25,4 @@ empty_look = ExtResource("empty")
 remains = ExtResource("shards")
 id = &"beer"
 title = "Beer"
+empty_title = "Empty bottle"

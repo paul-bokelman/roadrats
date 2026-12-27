@@ -245,7 +245,9 @@ func test_an_empty_bottle_looks_empty_and_leaves_shards() -> void:
 	var beer := put(&"beer", Vector3(5, 0.02, 10))
 	await seconds(0.5)
 	var bottles := beer.look.get_children()
+	eq(beer.title(), "Beer", "full")
 	beer.contents.left = 0.0
+	eq(beer.title(), "Empty bottle", "and drunk")
 	check(not (bottles[0] as Node3D).visible and (bottles[-1] as Node3D).visible, "the other bottle")
 	lab.things.break_up(beer)
 	await steps(3)

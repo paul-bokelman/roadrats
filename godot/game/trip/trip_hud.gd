@@ -151,7 +151,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			hud.show_prompt(_look.lines)
 	var main := Hands.of(me).main()
-	var holds := main.thing.def.title if main != null else ""
+	var holds := main.thing.title() if main != null else ""
 	if holds != _holds:
 		_holds = holds
 		hud.show_carried(holds, 0)

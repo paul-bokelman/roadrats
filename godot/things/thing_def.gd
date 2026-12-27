@@ -40,6 +40,7 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export var gives := &""                  ## this kind of thing comes out of it, one at a time: `amount` of them
 @export var fills: Array[StringName] = [] ## parts of its model that show how full it is, nearly empty first (ThingParts)
 @export var empty_look: PackedScene       ## its model once there is nothing left in it
+@export var empty_title := ""             ## what it is called then. "": as before
 @export var rattles := &""                ## it sounds like this as it is moved about with something in it
 @export var fills_add := false            ## all of them up to there (eggs). Else only that one (a heap)
 

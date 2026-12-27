@@ -122,6 +122,11 @@ func is_free() -> bool:
 	return held_by == null and holders.is_empty() and visible
 
 
+## What it is called now.
+func title() -> String:
+	return def.empty_title if def.empty_title != "" and contents != null and contents.is_empty() else def.title
+
+
 ## What the punch button does with it now: a bottle that is empty is only thrown.
 func work() -> ThingDef.Work:
 	return ThingDef.Work.NOTHING if contents != null and contents.is_empty() else def.work
