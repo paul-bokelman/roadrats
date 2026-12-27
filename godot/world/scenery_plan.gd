@@ -338,10 +338,10 @@ func _edges() -> void:
 		metres += _dice.randf_range(70.0, 150.0)
 		var bend := wrapf(road.headings[mini(i + 12, road.points.size() - 1)] - road.headings[i], -PI, PI)
 		var side := signf(bend) if absf(bend) > 0.12 else (1.0 if _dice.randf() < 0.5 else -1.0)
-		var at := _on_land(i, side * _dice.randf_range(4.7, 5.3))
+		var at := _on_land(i, side * _dice.randf_range(5.0, 5.5))
 		var turn := _dice.randf() * TAU
 		var is_post := _dice.randf() < 0.55
-		if road.paved[i] == 1 or _is_by_a_stop(at):
+		if road.paved[i] == 1 or _is_by_a_stop(at) or road.distance(at) < 4.9:
 			continue
 		if is_post:
 			var post := _put(&"edge_post", at + Vector3.DOWN * 0.1, road.headings[i], 1.0)
