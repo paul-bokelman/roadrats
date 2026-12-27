@@ -1,7 +1,7 @@
 class_name TigerGround
 extends RefCounted
 ## Where the tiger can stand, on the host: spots 15 cm apart on whatever is solid and level on the Rides (planks, a roof, the top
-## of its cage), found by feeling the still copies (Deck) from above, a few spots a step, and again when something has moved.
+## of its cage, a pile of bales), found by feeling the still copies (Deck) from above, a few spots a step, and again when something has moved.
 ## Spots that join are a part; from part to part it leaps. So any shape of truck and trailer works, and nobody marks anything.
 
 const APART := 0.15
@@ -126,6 +126,9 @@ func _what_there_is() -> int:
 		for door: RideDoor in ride.doors:
 			of.append(door.disabled)
 			of.append((door.position / 0.1).round())
+	for thing: Thing in Thing.all:              # (bales piled up before it: a wall, or a step up)
+		if thing.ride != null and thing.held_by == null and not thing.def.is_small():
+			of.append((thing.in_frame().origin / 0.12).round())
 	return hash(of)
 
 
