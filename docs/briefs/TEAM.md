@@ -19,3 +19,6 @@ Everything committed here can be read by anyone. Never commit: pictures, films, 
 
 ## Keep the tree compiling (everybody's tests run on your half-saved work)
 One checkout means a class you reference before it exists on disk and is imported breaks every other agent's run until you finish. So: write the new class file FIRST, run `tools/check.sh --import`, and only then reference it elsewhere; when renaming or splitting a class, do it in one go and run `tools/check.sh` straight after; never walk away (a long film, a long test) from a tree that doesn't compile. If your run fails with "Could not find type", "Nonexistent function ... in base 'GDScript'" or "Failed to compile depended scripts" in a folder that isn't yours, it is somebody's edit in flight: wait a minute and run again before reporting it.
+
+## Two-copy checks (`tools/net_smoke.sh`)
+The copies one run starts count as the same build whatever anybody saves or commits meanwhile, a run whose copy is refused or that goes far over its time is stopped, and at most four such runs go at once (each needs a slot per copy). A private clone is no longer needed for them.
