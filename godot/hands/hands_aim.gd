@@ -82,7 +82,8 @@ func _beside(most: float) -> Thing:
 		var along := to.dot(way)
 		if along < 0.0 or to.length() > most:
 			continue
-		var off := (to - way * along).length() - HoldPose.box(one.solid).size.length() * 0.25
+		var size := HoldPose.box(one.solid).size.length()
+		var off := (to - way * along).length() - maxf(size * 0.25, Hands.TUNING.tiny - size)     # (a pill in the sand is hard to hit)
 		if off < Hands.TUNING.beside and off + along * 0.05 < least and not _is_behind_wall(one.middle()):
 			least = off + along * 0.05
 			best = one

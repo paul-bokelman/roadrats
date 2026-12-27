@@ -392,3 +392,15 @@ func test_a_small_friend_is_carried_awake() -> void:
 	wants.reach_held = false
 	await seconds(1.0)
 	check(other.global_position.y < 0.15, "and down again: %.2f" % other.global_position.y)
+
+
+func test_from_his_seat_he_takes_what_lies_in_the_cab() -> void:
+	var beer := lab.things.put_out(&"beer", spot("spot_pills").translated(Vector3.UP * 0.01), Vector3.ZERO, truck)
+	truck.seats.sit(0, me)
+	await seconds(0.8)
+	look_at_it(me, beer.middle())
+	await steps(6)
+	await use()
+	await seconds(0.3)
+	check(me.seat != null, "he keeps his seat")
+	check(beer.held_by == hands, "and has the bottle")

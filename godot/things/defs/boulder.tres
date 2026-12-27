@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/boulder.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 1
+stuff = 10
+mass = 35.0
+friction = 0.8
+bounce = 0.05
+id = &"boulder"
+title = "Boulder"

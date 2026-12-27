@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://things/pieces/egg.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/models/egg_broken.glb" id="splat"]
 
 [resource]
 script = ExtResource("1")
@@ -15,5 +16,6 @@ food_for = 1
 rolls = true
 hits_like = 0.5
 breaks_at = 2.6
+remains = ExtResource("splat")
 id = &"egg"
 title = "Egg"

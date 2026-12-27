@@ -70,7 +70,7 @@ func break_up(thing: Thing) -> void:
 	if thing.is_queued_for_deletion() or not thing.def.breaks_at > 0.0:
 		return
 	broke.emit(thing, thing.thrown_by)
-	Net.tell_all(self, &"burst", [thing.middle(), int(thing.def.stuff)])
+	Net.tell_all(self, &"burst", [thing.middle(), int(thing.def.stuff), thing])
 	var many := thing.def.breaks_into.size()
 	for i in many:
 		var way := Vector3(cos(TAU * i / many), 0.6, sin(TAU * i / many)) * Thing.TUNING.bursts
@@ -112,7 +112,9 @@ func remove(thing: Thing) -> void:
 	thing.queue_free()
 
 
-func burst(at: Vector3, stuff: int) -> void:
+func burst(at: Vector3, stuff: int, thing: Thing) -> void:
+	if thing != null and thing.def.remains != null:
+		ThingRemains.leave(thing)
 	ThingBurst.at(self, at, stuff as ThingDef.Stuff, 1.0)
 	Audio.break_up(ThingDef.name_of(stuff as ThingDef.Stuff), at)
 

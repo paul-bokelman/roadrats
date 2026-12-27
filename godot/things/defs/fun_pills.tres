@@ -18,5 +18,6 @@ amount = 12.0
 spills = 5.0
 fills = Array[StringName]([&"pills_low", &"pills_half", &"pills_full"])
 hold_on_palm = true
+rattles = &"pill_rattle"
 id = &"fun_pills"
 title = "Fun pills"

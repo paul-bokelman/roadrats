@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://things/models/beer_broken_base.glb" id="base"]
+[ext_resource type="PackedScene" path="res://things/models/beer_shard_1.glb" id="one"]
+[ext_resource type="PackedScene" path="res://things/models/beer_shard_2.glb" id="two"]
+[ext_resource type="PackedScene" path="res://things/models/beer_shard_3.glb" id="three"]
+
+[node name="Shards" type="Node3D"]
+
+[node name="Base" parent="." instance=ExtResource("base")]
+
+[node name="One" parent="." instance=ExtResource("one")]
+position = Vector3(0.13, 0, 0.05)
+rotation = Vector3(0, 0.7, 0)
+
+[node name="Two" parent="." instance=ExtResource("two")]
+position = Vector3(-0.07, 0, 0.12)
+rotation = Vector3(0, 2.1, 0)
+
+[node name="Three" parent="." instance=ExtResource("three")]
+position = Vector3(-0.1, 0, -0.09)
+rotation = Vector3(0, 4.0, 0)

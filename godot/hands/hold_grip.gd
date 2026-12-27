@@ -18,6 +18,7 @@ const WIDE := 0.26                  ## half as wide as this: his palms go over i
 const FIST_AT := Vector3(0.23, -0.235, -0.52)
 const FIST_LEAN := Vector3(-0.30, 0.10, 0.10)    ## radians: the top of it leans away from him, and in
 const HANG_AT := Vector3(0.27, -0.26, -0.50)
+const LIGHT := 3.0                   ## kilos: what hangs from his hand and weighs less he holds up, to see it
 const CUP_AT := Vector3(0.24, -0.24, -0.54)
 const CUP_LOW := 0.035               ## metres from there down to his palm
 const TINY := 0.04                  ## on an open palm lies what is smaller than this: a pill
@@ -61,7 +62,7 @@ func _init(thing: Thing, side: float) -> void:
 		if handle.is_empty() or thing.def.hold_on_palm:
 			_cup(body, -0.42 if thing.def.hold_on_palm else 0.3)       # (what is written on it faces him)
 		elif handle["hangs"]:
-			_hang(handle)
+			_hang(handle, Vector3(0.0, 0.11, 0.04) if thing.def.mass < LIGHT else Vector3.ZERO)
 		else:
 			_fist(body, handle)
 	elif _is_lance(body):
@@ -212,13 +213,13 @@ func _fist(body: RigidBody3D, handle: Dictionary) -> void:
 	_mine(HoldPose.Palm.new(fist + back * (handle["thick"] as float), _sided(Vector3(-0.36, 0.06, -0.93)), back, true))
 
 
-func _hang(handle: Dictionary) -> void:
+func _hang(handle: Dictionary, held_up: Vector3) -> void:
 	thick = (handle["thick"] as float) * 2.0
 	var ahead := handle["up"] as Vector3
 	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
 	var turn := Basis(-ahead.cross(Vector3.UP), Vector3.UP, -ahead).inverse()         # (the handle runs ahead, beside him)
 	turn = turn if turn.determinant() > 0.0 else Basis(ahead.cross(Vector3.UP), Vector3.UP, -ahead).inverse()
-	var hand := _sided(HANG_AT)
+	var hand := _sided(HANG_AT) + held_up
 	on = Transform3D(turn, hand - turn * (handle["at"] as Vector3))
 	var back := _sided(Vector3(0.45, 0.89, 0.05)).normalized()
 	_mine(HoldPose.Palm.new(hand + back * (handle["thick"] as float), _sided(Vector3(-0.80, 0.30, -0.52)), back, true))

@@ -29,6 +29,7 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export_group("Breaking")
 @export var breaks_at := 0.0              ## a knock that changes its speed by so much breaks it (m/s). 0: nothing does
 @export var breaks_into: Array[StringName] = []   ## other things
+@export var remains: PackedScene          ## lies there for a while, only to look at (ThingRemains)
 
 @export_group("Inside")
 @export var holds := &""                  ## what is in it: gas, water, beer, notes
@@ -37,6 +38,8 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export var spills := 0.0                 ## a second, while it lies open on its side
 @export var gives := &""                  ## this kind of thing comes out of it, one at a time: `amount` of them
 @export var fills: Array[StringName] = [] ## parts of its model that show how full it is, nearly empty first (ThingParts)
+@export var empty_look: PackedScene       ## its model once there is nothing left in it
+@export var rattles := &""                ## it sounds like this as it is moved about with something in it
 @export var fills_add := false            ## all of them up to there (eggs). Else only that one (a heap)
 
 @export_group("In the wind")

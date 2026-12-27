@@ -239,3 +239,30 @@ func test_an_egg_breaks_and_a_dropped_crate_of_them_spills() -> void:
 	await seconds(3.0)
 	check(_of(&"egg").size() <= 4, "the first is broken")
 	eq(crate.contents.left, 0.0, "and the crate is empty")
+
+
+func test_an_empty_bottle_looks_empty_and_leaves_shards() -> void:
+	var beer := put(&"beer", Vector3(5, 0.02, 10))
+	await seconds(0.5)
+	var bottles := beer.look.get_children()
+	beer.contents.left = 0.0
+	check(not (bottles[0] as Node3D).visible and (bottles[-1] as Node3D).visible, "the other bottle")
+	lab.things.break_up(beer)
+	await steps(3)
+	var left := get_tree().current_scene.find_children("*", "ThingRemains", false, false)
+	eq(left.size(), 1, "shards")
+	if left.size() == 1:
+		near((left[0] as Node3D).global_position.y, 0.0, "on the ground", 0.03)
+
+
+func test_pills_out_of_a_broken_jar_lie_close_by() -> void:
+	var jar := put(&"fun_pills", Vector3(5, 0.05, 10))
+	await seconds(0.3)
+	lab.things.break_up(jar)
+	await seconds(3.0)
+	var far := 0.0
+	for pill: Thing in _of(&"pills"):
+		far = maxf(far, Vector2(pill.global_position.x - 5.0, pill.global_position.z - 10.0).length())
+	eq(_of(&"pills").size(), 12, "all twelve")
+	check(far < 2.0, "within two metres: %.2f" % far)
+	print("    things: the farthest pill lies %.2f m from the jar" % far)

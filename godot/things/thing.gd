@@ -65,13 +65,15 @@ func _build() -> void:
 	piece.free()
 	if not def.looks.is_empty():
 		look.add_child(def.looks[posmod(String(name).hash(), def.looks.size())].instantiate())
+	parts = ThingParts.new(self)
+	if def.empty_look != null:
+		parts.add_empty(self)
 	var size := HoldPose.box(solid).size
 	for model: GeometryInstance3D in look.find_children("*", "GeometryInstance3D", true, false):
 		if def.is_small():
 			model.visibility_range_end = SMALL_SIGHT
 		if size[size.max_axis_index()] < NO_SHADOW:
 			model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parts = ThingParts.new(self)
 	solid.mass = def.mass
 	solid.angular_damp = TUNING.turns_least if def.rolls else TUNING.turns_most
 	var feel := PhysicsMaterial.new()
@@ -85,7 +87,7 @@ func _build() -> void:
 		lid.name = "Lid"
 		add_child(lid)
 		lid.setup(self)
-	if lid != null or def.gives != &"":
+	if lid != null or def.gives != &"" or def.is_small():
 		var use := ThingUse.new()
 		use.name = "Use"
 		use.setup(self)
@@ -136,6 +138,12 @@ func knock(impulse: Vector3, by: Player = null) -> void:
 		Things.here(self).break_up(self)
 
 
+## What is in it knocks about: heard on this machine, so whoever calls it is on every one.
+func rattle() -> void:
+	if def.rattles != &"" and contents != null and not contents.is_empty():
+		Audio.play(def.rattles, global_position)
+
+
 func let_through(player: Player) -> void:
 	player.mover.add_collision_exception_with(solid)
 
@@ -145,6 +153,7 @@ func let_through(player: Player) -> void:
 func enter_hand(hands: Hands) -> void:
 	leave_socket()
 	held_by = hands
+	rattle()
 	_take_out_of_physics()
 
 
@@ -345,6 +354,7 @@ func _sound(delta: float) -> void:
 	_heard = TUNING.quiet
 	var much := clampf(jolt / TUNING.loud, 0.1, 1.0)
 	Audio.knock(def.made_of(), global_position, much)
+	rattle()
 	impact.emit(much, def.stuff)
 	if jolt > TUNING.sheds_from:
 		ThingBurst.at(self, middle(), def.stuff, much)

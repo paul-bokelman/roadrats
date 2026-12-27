@@ -4,6 +4,8 @@ extends RefCounted
 
 var left := 0.0:
 	set(value):
+		if value < left and _thing.is_node_ready():
+			_thing.rattle()
 		left = value
 		_thing.parts.show_left(left)
 var running := false                 ## it comes out right now (everybody sees it)

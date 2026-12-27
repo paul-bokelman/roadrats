@@ -4,6 +4,7 @@ extends Resource
 
 @export_group("Reaching")
 @export var beside := 0.16                  ## metres beside where he looks that a small thing still counts
+@export var tiny := 0.16                    ## and something smaller than this counts from farther still
 @export var aim_width := 0.32               ## and that a friend does
 @export var takes_from := 2.3               ## metres from his eyes
 @export var slack := 1.5                    ## the host allows this much more: a friend is shown a moment late

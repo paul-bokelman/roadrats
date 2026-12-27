@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://things/pieces/beer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/models/beer_bottle_empty.glb" id="empty"]
+[ext_resource type="PackedScene" path="res://things/pieces/beer_shards.tscn" id="shards"]
 
 [resource]
 script = ExtResource("1")
@@ -19,5 +21,7 @@ rolls = true
 hits_like = 2.2
 breaks_at = 6.2
 breaks_into = Array[StringName]([&"bottle_neck"])
+empty_look = ExtResource("empty")
+remains = ExtResource("shards")
 id = &"beer"
 title = "Beer"

@@ -4,12 +4,15 @@ extends RefCounted
 ##   lid, cap      off as soon as anything has been taken out (a lid that turns stays: ThingLid)
 ##   spout, mouth  while it pours, the spout stands on its mouth
 ##   ThingDef.fills  how full it is
+## and ThingDef.empty_look, instead of all of it, once it is empty.
 
 var _cover: Node3D = null
 var _spout: Node3D = null
 var _carried := Transform3D.IDENTITY      ## the spout, when nothing is poured
 var _mouth := Transform3D.IDENTITY
 var _fills: Array[Node3D] = []
+var _full: Array[Node3D] = []             ## its models, while there is something in it
+var _empty: Node3D = null
 var _adds := false
 var _most := 0.0
 
@@ -28,11 +31,25 @@ func _init(thing: Thing) -> void:
 		_fills.append(thing.look.find_child(called, true, false) as Node3D)
 
 
+## Its other model comes after all that is looked for by name.
+func add_empty(thing: Thing) -> void:
+	for model: Node in thing.look.get_children():
+		if model is Node3D:
+			_full.append(model as Node3D)
+	_empty = thing.def.empty_look.instantiate() as Node3D
+	_empty.hide()
+	thing.look.add_child(_empty)
+
+
 func has_cover() -> bool:
 	return _cover != null
 
 
 func show_left(left: float) -> void:
+	if _empty != null:
+		_empty.visible = left <= 0.0
+		for model: Node3D in _full:
+			model.visible = left > 0.0
 	if _cover != null:
 		_cover.visible = left >= _most
 	var last := ceili(left / maxf(_most, 0.001) * _fills.size()) - 1
