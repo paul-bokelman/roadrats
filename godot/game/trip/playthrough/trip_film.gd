@@ -72,6 +72,7 @@ func _shop() -> void:
 		_sit()
 		place.truck.put_at(place.stops[STOP].parked(RigWay.nose_of(place.truck)).translated_local(Vector3.UP * 0.05))
 		place.trailer.put_behind(place.truck)
+		await _seconds(1.0)                              # (or he is taken for left behind)
 	place.truck.script_controls = null
 	place.truck.handbrake_on = true
 	place.run.truck.gas = minf(place.run.truck.gas, 38.0)

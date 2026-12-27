@@ -52,6 +52,8 @@ func _ready() -> void:
 	_run.ended.connect(_on_ended)
 	_run.mood_changed.connect(func(mood: RunTiger.Mood) -> void: _note("mood %s" % RunTiger.Mood.keys()[mood]))
 	_run.truck_changed.connect(func() -> void: _note("truck: empty %s, steams %s, boiled %s, damage %.2f" % [_run.truck.is_empty(), _run.truck.is_steaming(), _run.truck.boiled, _run.truck.damage]))
+	_run.person_changed.connect(func(who: String) -> void: _note("he: %s, left behind %s, in a seat %s, %.0f m from the truck" % [
+			RunPerson.State.keys()[_run.person(who).state], _run.person(who).is_left, _me.seat != null, _me.global_position.distance_to(_place.truck.global_position)]))
 	_run.cage_changed.connect(func() -> void: _note("cage: straps %d, %s, damage %.2f" % [_run.tiger.straps, RunTiger.Cage.keys()[_run.tiger.cage], _run.tiger.damage]))
 	await get_tree().create_timer(2.0, false, true).timeout
 	_driver.process_physics_priority = -2      # (then this script, then the engine's)
@@ -65,8 +67,7 @@ func _ready() -> void:
 
 
 func _ride_along() -> void:
-	_me.put_on(_place.truck, Transform3D(Basis.IDENTITY, Vector3(0.0, _place.truck.deck_height + 0.02, -1.0)))
-	_me.yaw = PI
+	_place.truck.seats.sit(0, _me)
 
 
 func _physics_process(delta: float) -> void:
