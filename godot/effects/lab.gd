@@ -49,7 +49,6 @@ func _ready() -> void:
 	($Track/Air as Node).queue_free()
 	($Track/Sun as Node).queue_free()
 	_me = track.players.me()
-	_dress(_me)
 	var tuning := RunTuning.standard().duplicate() as RunTuning
 	tuning.pills.assign([StringName(_do)] if Content.find(&"pill", StringName(_do)) != null else [&"legs"])
 	run = Run.start(RunTestKit.route(), ["0", "1"], 7, tuning)
@@ -83,20 +82,6 @@ func _take() -> void:
 		run.swallow_pill("0")
 
 
-## The guy himself, until he is Player.LOOK.
-func _dress(player: Player) -> void:
-	if player.look is PlayerFigure:
-		return
-	var old := player.look
-	player.look = (load("res://cast/player_figure.tscn") as PackedScene).instantiate() as PlayerLook
-	player.look.top_level = true
-	player.add_child(player.look)
-	player.look.setup(player)
-	if player.is_mine:
-		player.look.hide_from_owner()
-	old.queue_free()
-
-
 func _place_him() -> void:
 	track.place(940.0 if _where == "drive" else 20.0, 14.0 if _where == "drive" else 0.0)
 	track.load_box(track.trailer)
@@ -122,7 +107,6 @@ func _bring_a_friend() -> void:
 	_friend = Player.create(1, 2, false)
 	add_child(_friend)
 	Player.everyone.erase(_friend)
-	_dress(_friend)
 	_friend.put_at(Transform3D(Basis.IDENTITY, Vector3(7.6, 0.0, 27.0)))
 	_friend.yaw = PI * 1.1
 	_friend.on_floor = true
@@ -141,12 +125,9 @@ func _watch() -> void:
 	_copy = Player.create(0, 1, false)
 	add_child(_copy)
 	Player.everyone.erase(_copy)
-	_dress(_copy)
 	_me.look.hide()
 	_me.look = PlayerLook.new()           # (his own stays unseen)
-	_me.look.bean = Node3D.new()
 	_me.add_child(_me.look)
-	_me.look.add_child(_me.look.bean)
 	_me.look.setup(_me)
 	(effects.screen.get_child(0) as CanvasItem).hide()      # (his sight, not ours)
 	var seen := Players.new()
@@ -175,6 +156,9 @@ func _physics_process(delta: float) -> void:
 		_act(delta)
 	if _copy != null:
 		_copy.net_apply(_me.net_state())
+		for tiger: Node in effects.get_children():
+			if tiger is TigerBody:
+				(tiger as TigerBody).hide()  # (a friend sees nothing there)
 	if not _speech.is_empty():
 		_say()
 
@@ -206,8 +190,6 @@ func _face_the_tiger(delta: float) -> void:
 	var seen: TigerBody = null
 	for effect: Effect in effects.of(_me).effects:
 		seen = (effect as SecondTigerEffect).body
-	if seen != null and _copy != null:
-		seen.hide()                          # (a friend sees nothing there)
 	_wants.move = Vector2(0.0, 0.22) if seen != null and _time > 6.6 else Vector2.ZERO
 	_turn_to((seen.global_position if seen != null else _friend.global_position) - _me.global_position, delta)
 

@@ -27,7 +27,7 @@ func see(sight: Sight, delta: float) -> void:
 		effect.see(view, delta)
 	var much := Effect.TUNING.steady_sway if Effects.steady else 1.0
 	sight.turn += view.turn * much
-	sight.offset.x += view.aside * much
+	sight.offset += Vector3(view.aside * much, view.up, 0.0)
 
 
 func let_go() -> void:

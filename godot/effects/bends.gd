@@ -6,12 +6,14 @@ class_name Bends
 class View:
 	var turn := Vector3.ZERO        ## radians: up, left, and rolled to the left
 	var aside := 0.0                ## metres to the right
+	var up := 0.0                   ## metres
 	var double := 0.0               ## the second picture: how far off, of the screen's width
 	var lids := 0.0                 ## 0 open, 1 shut
 
 	func clear() -> void:
 		turn = Vector3.ZERO
 		aside = 0.0
+		up = 0.0
 		double = 0.0
 		lids = 0.0
 

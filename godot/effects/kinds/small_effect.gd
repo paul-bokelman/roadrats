@@ -39,6 +39,11 @@ func steer(intent: PlayerIntent, _delta: float) -> void:
 		intent.move *= lerpf(1.0, TUNING.small_speed, strength)
 
 
+func see(view: Bends.View, _delta: float) -> void:
+	if player.seat != null:
+		view.up += TUNING.small_stretch * strength
+
+
 func speak(voice: Bends.Voice) -> void:
 	voice.pitch *= lerpf(1.0, TUNING.small_pitch, strength)
 	voice.others *= lerpf(1.0, TUNING.giants_pitch, strength)
