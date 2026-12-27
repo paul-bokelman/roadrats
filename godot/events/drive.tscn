@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://events/drive.gd" id="1"]
+
+[node name="EventsDrive" type="Node"]
+script = ExtResource("1")

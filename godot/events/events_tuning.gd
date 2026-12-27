@@ -11,12 +11,12 @@ extends Resource
 @export var cattle := 28                    ## the mass; the strays before it and the calf behind it come on top
 @export var strays := 3
 @export var herd_pace := 8.0                ## metres a second: what the gallop is drawn for
-@export var herd_long := 62.0               ## metres from the first of the mass to the last
-@export var herd_wide := 3.9                ## metres to each side of its way
+@export var herd_long := 54.0               ## metres from the first of the mass to the last
+@export var herd_wide := 3.3                ## metres to each side of its way
 @export var cow_mass := 500.0
 @export var cow_slows := 3.0                ## metres a second that one of them takes from the rig at most
 @export var steps_aside := 3.4              ## metres a second, when something is in its way
-@export var sees_ahead := 9.0               ## metres
+@export var sees_ahead := 6.5               ## metres
 @export var stubborn := 0.2                 ## the part of them that hardly steps aside
 @export var tramples := 95.0                ## a blow (Hits): over a punch, under the tiger
 
@@ -36,7 +36,8 @@ extends Resource
 @export var plank_weak := Vector2(0.62, 0.78)     ## the cracked and the halved
 @export var wheel_strain := 0.34                  ## a wheel at a walk
 @export var speed_strain := 0.0085                ## and this much more by the square of its speed
-@export var brake_strain := 0.08                  ## for each metre per second per second over 2
+@export var brakes_from := 3.2                    ## metres per second per second: braking harder than this
+@export var brake_strain := 0.12                  ## strains it so much more for each
 @export var fold_strain := 0.6                    ## for each radian the trailer stands across, over 0.3
 @export var run_strain := 0.66                    ## somebody running
 @export var land_strain := 0.9                    ## or coming down on it

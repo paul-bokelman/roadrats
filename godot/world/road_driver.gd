@@ -4,6 +4,7 @@ extends Node
 ## driven, alone or with the trailer. Careful before bends and over the bridge, and it writes down how it went.
 
 const BRAKES := 3.6
+const OVER_IT := 4.5                      ## metres a second over the bridge
 const SEES := 150.0                       ## metres ahead
 
 var top := 22.0
@@ -107,6 +108,6 @@ func _may_go() -> float:
 		if bend > 0.001:
 			most = minf(most, sqrt(sideways / bend + room))
 		if _road.is_over_ravine(along + metres):
-			most = minf(most, sqrt(25.0 + room))
+			most = minf(most, sqrt(OVER_IT * OVER_IT + maxf(room - 2.0 * BRAKES * 0.85 * 20.0, 0.0)))      # (braked before the gate)
 		metres += 8.0
 	return most

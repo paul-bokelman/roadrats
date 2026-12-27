@@ -32,9 +32,9 @@ func _init(plan: BridgePlan, with_seed: int) -> void:
 func step(delta: float, bridge: Transform3D, truck: Truck, trailer: Trailer) -> PackedInt32Array:
 	var into := bridge.affine_inverse()
 	var speed := truck.forward_speed()
-	_braking = lerpf(_braking, (absf(_was) - absf(speed)) / delta, 1.0 - exp(-delta * 12.0))
+	_braking = lerpf(_braking, (absf(_was) - absf(speed)) / delta, 1.0 - exp(-delta * 5.0))
 	_was = speed
-	var more := maxf(_braking - 2.0, 0.0) * T.brake_strain
+	var more := maxf(_braking - T.brakes_from, 0.0) * T.brake_strain
 	if trailer != null and trailer.truck != null:
 		more += maxf(truck.global_basis.z.angle_to(trailer.global_basis.z) - 0.3, 0.0) * T.fold_strain
 	for ride: Ride in [truck, trailer]:
