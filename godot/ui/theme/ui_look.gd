@@ -41,7 +41,6 @@ const NOTICE_WIDE := 640               ## a message longer than this goes on ano
 const CONTROL_HEIGHT := 44
 const VALUE_WIDTH := 300               ## the right half of a settings row
 const NUMBER_WIDTH := 72
-const GAUGE_WORD := 46                  ## "Gas" and "Heat", before their bars
 const KEY_COLUMN := 34                  ## keys under each other: the narrowest
 const POWER_RADIUS := 66.0              ## the stroke that shows how far a throw is wound up
 const POWER_THIN := 5.0                 ## at its foot

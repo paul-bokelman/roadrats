@@ -18,13 +18,13 @@ func show_share(share: float, bad: bool) -> void:
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(UiLook.SMALL * LONG, UiLook.SMALL)
+	return Vector2(UiLook.GAP + UiLook.SMALL * LONG, UiLook.SMALL)
 
 
 func _draw() -> void:
 	var look := UiLook.STYLE
 	var high := size.y * HIGH
-	var box := Rect2(0.0, (size.y - high) * 0.5, size.x, high)
+	var box := Rect2(UiLook.GAP, (size.y - high) * 0.5, size.x - UiLook.GAP, high)      # (clear of its word)
 	draw_rect(box.grow(UiLook.OUTLINE), look.under)
 	draw_rect(box, look.field)
 	draw_rect(Rect2(box.position, Vector2(box.size.x * _share, high)), look.bad if _bad else look.accent)
