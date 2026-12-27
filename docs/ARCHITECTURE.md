@@ -512,8 +512,9 @@ Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past
 (The road, seed 1, 1920x1080, Apple M5, 2026-12-27; the stop is cheaper. Low draws 720 lines and enlarges them.)
 
 - **Not known:** a basic laptop. Its card and processor are several times slower than an M5's, so measure on a real one before promising anything.
+- **The physics step since then:** the 1.8 is from before the herd and the loose things were made cheaper; the Mac was never quiet enough to read it again. The step's own work through the herd, the same drive five times without drawing and each step's fastest kept, went from 0.93 to 0.86 ms at the 99th percentile (0.73 to 0.66 on average). So expect about 1.65 with drawing: read it again on a quiet Mac. Most of a step is Jolt, the loose things and the players; the herd is about a tenth.
 - **What costs most** (the card, at the stop, Forward+): the ground, the road and the scenery 1.9 ms, the sun's shadows 0.9, contact shading 0.45 (the stops and bloom are close behind). On the processor three friends are the dearest: 0.25 ms of scripts a picture. All four players are this machine's own there; a friend over the network was not measured.
-- The pause of about 80 ms as the herd set off was its dust, prepared by the graphics card at that moment. It is now drawn once while the place loads (`EventsRehearsal`), and nothing is compiled any more when the herd or the dust devil begins, in either renderer.
+- The pause of about 80 ms on Basic as the herd set off was most likely its dust: the only thing the graphics card had to prepare at that moment. It is now drawn once while the place loads (`EventsRehearsal`), and nothing is compiled any more when the herd or the dust devil begins, in either renderer.
 - The budget is the first one, taken from what a similar game on this machine holds; its numbers are the constants in `tests/perf_run.gd`: keep the two the same.
 
 ## Models and the kit
