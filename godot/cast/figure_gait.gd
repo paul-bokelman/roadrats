@@ -16,6 +16,8 @@ const DUCKS_OVER := 0.7             ## metres from his hips to the back of his h
 const SINKS := 0.28                 ## of his girth his hips are over a seat: he is round, and would hover over it if he only touched it
 const OVER_TO_WHEEL := 0.42         ## radians a passenger leans over to the steering wheel
 const DRUMS := 13.0                 ## radians a second: his feet on the floor, when his legs run away while he sits
+const DRUMS_UP := 0.055             ## metres every beat throws him off the seat: through a window nobody sees his feet
+const DRUMS_OVER := 0.15            ## radians he is thrown from side to side meanwhile
 const RUNS_AWAY := 4.0              ## treads from which they do that with all their might
 const DANGLES := 0.12               ## metres over the floor: from here on the feet of somebody who sits hang free
 const FEELS := 0.4                  ## metres above and below where he is: his feet find ground this far
@@ -379,6 +381,10 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	sway.z -= ducks * 0.5
 	if seat >= 0.0:
 		drunk.x += _over
+		if not is_own:                  # (his own eyes nod with the effect)
+			var kick := sin(_time * DRUMS) * _drums
+			sway.y += absf(kick) * DRUMS_UP
+			drunk.x += kick * DRUMS_OVER
 	var twist := -ahead * _tuning.twist * lerpf(0.5, 1.0, run)
 	var pitch := _lean.at - ducks * 0.5 / DUCKS_OVER
 	var hunch := -0.55 * _crouch * quiet + 0.012 * sin(_time * 2.1) + (0.08 if seat >= 0.0 else 0.0)
