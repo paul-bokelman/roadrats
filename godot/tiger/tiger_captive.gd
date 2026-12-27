@@ -176,9 +176,11 @@ func _begin_meal(meal: Node3D) -> void:
 
 
 func _eat(delta: float) -> void:
-	if _meal != null and not is_instance_valid(_meal):
+	if not is_instance_valid(_meal):         # (somebody else took it away. A freed one is == null too)
 		_meal = null
 		_eats = 0.0
+		if _tiger.act == Tiger.Act.EAT:
+			_tiger.does(Tiger.Act.NONE)
 		return
 	var at := _tiger.frame().affine_inverse() * _meal.global_position
 	_tiger.watches = _tiger.watches.lerp(at, 1.0 - exp(-9.0 * delta))

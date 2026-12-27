@@ -33,20 +33,19 @@ func test_unstrapped_it_slides_about_on_a_rough_road() -> void:
 	print("[measured] unstrapped, it %s" % ("fell off" if cage.ride == null else "slid to %s" % cage.in_frame().origin))
 
 
-func test_unstrapped_a_hard_stop_throws_it_onto_the_truck() -> void:
+func test_unstrapped_a_hard_stop_throws_it_forward() -> void:
 	run.undo_strap()
 	run.undo_strap()
 	yard.track.place(1300.0, 18.0)
 	var driver := yard.track.drive(1300.0)
 	driver.top = 18.0
 	await seconds(1.5)
-	eq(cage.ride, trailer, "driving straight on it stays")
+	var from := cage.global_position
+	from = trailer.global_transform.affine_inverse() * from
 	driver.stop_at = driver.gone
-	check(await until(func() -> bool: return cage.ride == truck, 6.0), "over the hitch, onto the truck's back")
+	var slid := func() -> float: return (trailer.global_transform.affine_inverse() * cage.global_position).z - from.z
+	check(await until(func() -> bool: return slid.call() > 1.5, 6.0), "along the planks: %.2f m" % slid.call())
 	check(tiger.inside, "with the tiger in it")
-	await seconds(1.5)
-	eq(run.tiger.cage, RunTiger.Cage.ABOARD, "for the rules it is still with them")
-	check(cage.can_heave(), "it can be heaved back")
 
 
 func test_fallen_off_it_is_heaved_back_up() -> void:

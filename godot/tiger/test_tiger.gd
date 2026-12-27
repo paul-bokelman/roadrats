@@ -164,3 +164,12 @@ func test_beside_the_planks_it_never_sticks() -> void:
 		var gone := from.z - tiger.moves.at().z
 		check(gone > 0.3, "along the rail from %s: %.2f m" % [from.snappedf(0.01), gone])
 	tiger.set_physics_process(true)
+
+
+func test_meat_taken_away_while_it_eats_is_no_trouble() -> void:
+	var meat := yard.cargo.throw_meat(cage.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.4, 0.3)), Vector3.ZERO)
+	check(await until(func() -> bool: return tiger.act == Tiger.Act.EAT, 8.0), "it eats")
+	meat.queue_free()
+	check(await until(func() -> bool: return tiger.act != Tiger.Act.EAT, 1.0), "it stops")
+	await seconds(1.0)
+	check(not tiger.is_busy() or tiger.act != Tiger.Act.EAT, "and goes on with its life")
