@@ -15,6 +15,7 @@ const COLOURS: Dictionary[ThingDef.Stuff, Color] = {
 	ThingDef.Stuff.PLASTIC: Color(0.88, 0.68, 0.50),
 	ThingDef.Stuff.PAPER: Color(0.60, 0.74, 0.52),
 	ThingDef.Stuff.STONE: Color(0.80, 0.49, 0.36),
+	ThingDef.Stuff.EGG: Color(0.98, 0.74, 0.22),
 }
 const PIECES := {ThingDef.Stuff.STRAW: Vector3(0.09, 0.008, 0.008), ThingDef.Stuff.WOOD: Vector3(0.07, 0.012, 0.016), ThingDef.Stuff.PAPER: Vector3(0.15, 0.003, 0.065)}
 const NOTES_EVERY := 50              ## milliseconds

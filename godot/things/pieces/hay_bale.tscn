@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://things/models/hay_bale.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1, 0.42, 0.52)
+
+[node name="HayBale" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.21, 0)
+shape = SubResource("s1")

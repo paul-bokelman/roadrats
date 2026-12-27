@@ -11,6 +11,7 @@ extends Resource
 @export_group("Carrying")
 @export var slow_per_kilo := 0.018          ## of his speed
 @export var slowest := 0.55
+@export var too_small := 0.75               ## of his size: under this he holds only what fits in one hand
 @export var put_down := 1.0                 ## metres a second it leaves his hands when he only lets go
 
 @export_group("Throwing")
@@ -46,6 +47,8 @@ extends Resource
 @export var haul_force := 60.0              ## metres a second, per second
 @export var haul_lift := 0.45               ## he holds a limp one this high over his own feet
 @export var haul_slow := 0.6
+@export var haul_legs := 0.8                ## one who floats he has by the legs: his feet are this high over his own
+@export var haul_tied := 1.3                ## and if he floats himself, he hangs this high over whoever he has hold of
 @export var fling_soft := 3.5               ## metres a second he throws him
 @export var fling_hard := 9.5
 @export var fling_down := 1.2               ## seconds he is down after it, at least
@@ -73,6 +76,7 @@ extends Resource
 @export_group("Using")
 @export var drink_seconds := 1.6
 @export var bites := 1.4
+@export var gulp := 0.55                    ## a pill
 
 @export_group("Holding on")
 @export var rail_reach := 1.25              ## metres from his eyes before his hand slips

@@ -160,9 +160,9 @@ Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `sce
 | `buyer` | Nothing To See Here | A hangar, a plane, a case of cash |
 
 - **Placing one:** its root is a `Stop`; give it `road.slot(id).place`. 40 x 30 m, +Z to the road, y 0 is the ground. Its tall sign faces both ways along the road.
-- **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (where the parked truck's nose stops; `stop.parked(nose)` gives the place for the `Truck` itself), `TRAILER` (the middle of its trailer then), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `CAMERA` (the menu's view at the start, the photo's at the buyer).
-- **Drive-through:** the rig comes in at the +x end, parks with its nose to -x and leaves at the -x end, never backwards. `RigWay` is that way, the same bends everywhere, with the rig at its largest (13 m, 2.6 m wide); a test wants 0.8 m free beside it. The sign stands in the island between the way and the road. It counts on stops being on the right of the road.
-- **To drive it with the real truck:** `tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3,7,11`; films: see `rig_trial.gd`. When the truck's size changes, change `RigWay`'s numbers.
+- **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (where the parked truck's nose stops; `stop.parked(RigWay.nose_of(truck))` gives the place for the `Truck` itself), `TRAILER` (the middle of its trailer then), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `JUKEBOX` (the diner), `RADIO` (the stall: a free place on the table for a pocket radio), `CAMERA` (the menu's view at the start, the photo's at the buyer).
+- **Drive-through:** the rig comes in at the +x end, parks with its nose to -x and leaves at the -x end, never backwards. `RigWay` is that way, the same bends everywhere, with the rig at its largest (13 m, 2.6 m wide); a test wants 0.8 m free beside it. Its numbers are the real rig's (a test compares them). Nothing solid stands nearer to the road than 3.6 m in front of the stop's middle, so the rig can also turn round there; the sign stands beside the building.
+- **To drive it with the real truck:** `tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3` (`--turns`: turning round too; one seed at a time, a run may last three minutes); films: see `rig_trial.gd`.
 - **Goods:** `stop.goods()` gives `GoodsSpot`s: `item` as in `RunTuning.prices` (or `GoodsSpot.WATER`, free) and `price()`. What is seen there is the mark's child: hide it when it is taken. `gas` is the nozzle in its holder (`pump_nozzle`); the hanging hose is the node `PumpHose`: hide that too and draw your own from `HOSE`. `repair` is the hammer.
 - **Indoors** a `ReflectionProbe` (drawn once) gives the room its own pale fill instead of the sky's; there are no lamps.
 - **Budget**, held by the tests: 55,000 triangles and 90 surfaces a stop.
@@ -255,15 +255,18 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 
 | To | Use |
 |---|---|
-| Add one | A kit piece (its shapes become the body), a def. Then `tools/film.sh /abs/out.mp4 res://things/things_film.tscn --view=all --eyes=me --kind=<id> --seconds=2` |
+| Add one | A model from `art/props` (`tools/make_props.sh`), a piece round it (`things/pieces/`: its shapes become the body), a def. Then `tools/film.sh /abs/out.mp4 res://things/things_film.tscn --view=all --eyes=me --kind=<id> --seconds=2` |
 | Have things in a place | A `Things` node there, on every machine |
 | Put one out, take one away (host) | `Things.here(self).put_out(id, at, velocity, ride)`, `.take_away(thing)`. In a scene: `things/thing.tscn` with a `kind` |
 | Hear that somebody drank, ate or swallowed one; that one broke | `Things`: `used_up(thing, by)`, `broke(thing, by)`, on the host |
 | Hear every knock, for sound | `thing.impact(strength 0..1, stuff)`, on every machine |
 | Know what is left in it | `thing.contents.left`; null: nothing goes in it |
+| Have small things come out of it, one at a time (pills, beers, eggs) | The def's `gives` and `amount`; `fills` names the parts of the model that show how full it is. Using it takes one, `Hands.take_one(box)`; open and on its side it spills; broken, all of them fly |
 | Let something fit somewhere | A **`Socket`** on whatever it belongs to: `takes` (ids) and `filled(thing, by)`; `keeps`: it stays there; `drinks` ("gas") and `poured(litres, by)`. Used by looking at it, or by throwing the thing there |
 
 - **Size:** `ONE_HAND` (people walk through it and kick it), `TWO_HANDS`, `HEAVY` (one drags it, two lift it).
+- **Used where it lies** (`ThingUse`): a lid opens and shuts, a jar gives one; also from a seat in the cab. Those he picks up with the reach button. `lid`, `cap`, `spout` and `mouth` in a model work by their names (`ThingParts`).
+- **The jar of fun pills** is `fun_pills`, a pill `pills`: which of the eight looks it has follows from its name and says nothing.
 - **Asleep in the world it has no step at all**, on any machine. Whoever moves one by hand uses `fly`, `knock` or `stir`, which wake it. On a Ride it only goes along.
 - It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground.
 - **Cost** (`things/measure.tscn`, M5): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms.
@@ -275,12 +278,13 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 |---|---|---|
 | Use (E) | Takes it, one in each hand if they are small | Into a socket, or to the friend he looks at |
 | Reach (RMB), held | Grabs something heavy, a friend, or a rail: until he lets go | The same with a free hand |
-| Punch (LMB) | A click shoves; held, a punch | Winds up a throw; or works it: swings, drinks, eats, pours |
+| Punch (LMB) | A click shoves; held, a punch | Winds up a throw; or works it: swings, drinks, eats, pours; with a jar, takes a pill into the other hand, and then swallows that |
 | Throw (Q) | | A tap puts it down; held, throws it whatever it is |
 
 - **`HandsHold`:** what one holds alone is fixed to his view, out of physics. Where his palms go comes from the shape of the thing (`HoldGrip`); a def's `hold_*` corrects it.
 - **`HandsHeavy`:** physics moves it, by the host; two pull each other along, and throw it only together. **`HandsHaul`:** only the friend's own machine moves the friend.
 - **`HandsMotion`** says where his palms are and the `Figure` does the arms, so his own eyes and his friends see the same.
+- **Whatever happens to him:** put somewhere (`move_to`), his own things come along and he lets go of what is heavy, of a friend, and is let go of. Smaller than `too_small`, he keeps only what fits in one hand. One who floats is held by the legs and towed; floating himself, he hangs over whoever he has hold of. All pulling goes through `player.pull`.
 - What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand.
 
 ## Blows and knockouts (`hands/hits.gd`)
@@ -308,15 +312,21 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | To say | Use |
 |---|---|
 | In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
-| He sits, on a cushion this high over his feet's place; and holds this steering wheel, every picture | `sit(height, eyes_at)`, `drive(wheel, radius)`, `stand()` |
+| He sits, on a cushion this high over his feet's place (his legs dangle if the ground is far below) | `sit(height, eyes_at)`, `stand()` |
+| His hands on a steering wheel, every picture: both the driver's, or the near one of whoever sits beside him, who leans over to it | `drive(wheel, radius)`, `grab_wheel(wheel, radius)`, `leave_wheel()`. A hand told something else (`reach`: the handbrake) does that, then goes back |
+| What he stands on pushes him about: he braces himself, knees and all | `pushed` (`Ride.felt`) |
+| He floats helplessly, legs dangling, arms flailing; he hiccups | `floating`, `hiccup(much)` |
 | Smaller or bigger; leaning (radians to his right, forward) with his feet planted; legs that run faster than he goes | `size`, `lean`, `treads` |
 | Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()` |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
-| Fingers: 0 open, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
+| The shape of that hand: a pose, or part of the way to it (`OPEN RELAXED POINT PINCH JAR BOTTLE RAIL FLAT FIST`) | `shape_hand(hand, HandPoses.Pose.PINCH, amount)` |
+| His fingers round something this many metres across, his palm on its skin | `grip(hand, thickness)` |
+| Just shut: 0 open, 0.35 loose, 0.7 round a rail, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
 | Where to put what he holds; where his eyes are, also while he tumbles | `palm(hand)`, `eyes()` |
 | This machine's player looks out of him | `set_own(true)` |
 
+- **His hands** are `art/characters/cast/hand.py`, shapes and poses both: every finger is two round links that share a ball, each with its own bone, so no pose can crease. His own eyes see a finer mesh of the same arms, hands and shirt (`.._near`), nobody else does.
 - **He plays his own footsteps**, when a foot lands.
 - `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
@@ -334,7 +344,7 @@ effects.setup(run, players)
 effects.says = hud.say                              # his words when a pill starts
 effects.road_ahead = func(from: Vector3, metres: float) -> Vector3: return road.at(road.nearest(from) + metres).origin
 effects.voices.place = Net.voice.speak_from         # whose mouth
-effects.voices.tiger_mouth = tiger                  # with only two aboard
+effects.voices.tiger_mouth = tiger                  # the real one: also for swapping places
 ```
 
 | What | He | His friends |
@@ -342,14 +352,16 @@ effects.voices.tiger_mouth = tiger                  # with only two aboard
 | Beer | Two of everything, the horizon rolls; feet, wheel and eyes answer late and go too far; stumbles, hiccups. Four bottles: he passes out, walks on and wakes up elsewhere; at the wheel he nods off | He leans, hiccups, falls; his voice is lower and wobbles |
 | `swapped` | Nothing, until somebody laughs | His voice comes out of a friend, the friend's out of him |
 | `small` | Half his size, looks through the wheel; everybody else rumbles | He is tiny and squeaks |
-| `second_tiger` | A tiger only he sees comes for him, or stands on the road ahead | He throws himself down before nothing |
+| `float` | Goes up slowly for half a minute, then falls; the wind takes him once he is over the walls | He hangs askew, running on air; somebody has to hold on to him |
+| `strange` | Wrong colours that wander, every sound bends, and a tiger only he sees comes for him, or stands on the road ahead | He throws himself down before nothing |
+| `places` | Three times in a minute he and somebody near him, or the tiger, are in each other's place, seat and all | He swells, then he is a friend. The tiger is out, and he is in its cage |
 | `legs` | They run; at the wheel the foot stays on the gas, only the handbrake helps | He runs, on the spot if he must |
 
 - **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
-- **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him.
+- **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him; where the host has to (size, `lift()`, `move_to()`, `Run.move_tiger()`), its copy of the effect asks.
 - `EffectControls` is his `PlayerModifier`; his size is `Player.set_size()`, asked for by the host.
 - `Effects.steady`: about a tenth of the camera's motion is left; the trouble with his hands stays.
-- A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts.
+- A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts. `strange` warps Master.
 - Numbers: `effects_tuning.gd`. Try and film it: `effects/lab.tscn` (its script says how).
 
 ## Network

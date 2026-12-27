@@ -184,3 +184,138 @@ func test_he_holds_on_to_the_rail() -> void:
 	truck.handbrake_on = true
 	await seconds(1.5)
 	check(me.in_frame().origin.distance_to(was) < 0.1, "however hard it brakes: %.2f m" % me.in_frame().origin.distance_to(was))
+
+
+# --- One out of many ----------------------------------------------------------------------------------------------------------------
+
+func test_a_pill_out_of_the_jar_in_his_hand_and_down() -> void:
+	var used: Array[StringName] = []
+	lab.things.used_up.connect(func(thing: Thing, _by: Player) -> void: used.append(thing.kind))
+	var jar := hold(me, &"fun_pills")
+	await seconds(0.4)
+	await press("punch", 0.05)
+	check(hands.holds[Hands.LEFT].thing != null and hands.main().thing.kind == &"pills", "one in his other hand")
+	eq([jar.contents.left, used.size()], [11.0, 0], "eleven are left, none is swallowed")
+	await seconds(0.3)
+	await press("punch", 0.8)
+	eq(used, [&"pills"] as Array[StringName], "swallowed")
+	check(hands.main() != null and hands.main().thing == jar, "the jar is still in his hand")
+
+
+func test_he_takes_one_out_of_what_stands_there() -> void:
+	var jar := put(&"fun_pills", YARD + Vector3(0, 0.02, -0.9))
+	await seconds(0.5)
+	look_at_it(me, jar.middle())
+	await seconds(0.1)
+	await use()
+	check(hands.main() != null and hands.main().thing.kind == &"pills" and jar.contents.left == 11.0, "a pill, not the jar")
+	await seconds(0.3)
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.find(jar) != null, "and the jar with the reach button")
+
+
+func test_he_opens_the_cooler_takes_two_beers_and_shuts_it() -> void:
+	var cooler := put(&"cooler", YARD + Vector3(0, 0.02, -1.0))
+	await seconds(0.5)
+	look_at_it(me, cooler.middle())
+	for i in 4:
+		await seconds(0.4)
+		await use()
+	eq([cooler.lid.is_open, cooler.contents.left], [false, 2.0], "two left in it, and shut")
+	check(hands.holds.all(func(one: HandsHold) -> bool: return one.thing != null and one.thing.kind == &"beer"), "one in each hand")
+
+
+func test_at_the_wheel_he_takes_a_pill_from_the_dash() -> void:
+	var at := spot("spot_pills")
+	var jar := lab.things.put_out(&"fun_pills", at.translated(Vector3.UP * 0.01), Vector3.ZERO, truck)
+	truck.seats.sit(0, me)
+	await seconds(0.8)
+	check(me.seat != null, "he sits")
+	look_at_it(me, jar.middle())
+	await seconds(0.1)
+	await use()
+	check(me.seat != null and hands.main() != null and hands.main().thing.kind == &"pills", "a pill, and he still sits")
+
+
+# --- What pills do to him ---------------------------------------------------------------------------------------------------------------
+
+func test_shrunk_he_keeps_a_bottle_and_drops_a_crate() -> void:
+	var crate := hold(me, &"crate")
+	await seconds(0.3)
+	me.set_size(0.5, 0.2)
+	await seconds(0.6)
+	check(hands.is_empty() and crate.is_free(), "the crate is too big for him now")
+	eq(hands.hand_for(crate), -1, "nor can he take it")
+	var beer := hold(me, &"beer")
+	await seconds(0.6)
+	await get_tree().process_frame
+	var palm := hands.main().grip.palm(1.0)
+	var off := HandsMotion.figure_of(me).palm(Figure.Hand.RIGHT).origin.distance_to(beer.look.global_transform * palm.at)
+	check(off < 0.03, "his little hand is on the bottle: %.3f m off" % off)
+	me.set_size(1.0, 0.2)
+	await seconds(0.6)
+	check(hands.main() != null and hands.main().thing == beer, "big again, he still has it")
+
+
+func test_put_elsewhere_he_keeps_his_own_and_lets_go_of_the_rest() -> void:
+	var beer := hold(me, &"beer")
+	await seconds(0.3)
+	me.move_to(null, YARD + Vector3(12, 0, 6))
+	await seconds(0.2)
+	check(hands.main() != null and beer.global_position.distance_to(me.eyes()) < 1.0, "the bottle is with him")
+	lab.things.take_away(beer)
+	var other := friend(me.global_position + Vector3(0, 0, -1.0), PI)
+	await steps(3)
+	Net.tell_all(Hands.of(other), &"has_friend", [me])
+	me.move_to(truck, Vector3(0, truck.deck_height + 0.02, -2.0))
+	await seconds(0.3)
+	check(Hands.of(other).haul.friend == null and me.ride == truck, "whoever had him has lost him")
+	check(me.in_frame().origin.distance_to(Vector3(0, truck.deck_height, -2.0)) < 0.4, "and he is where he was put")
+
+
+func test_put_elsewhere_he_loses_what_is_heavy() -> void:
+	var tyre := put(&"spare_tyre", YARD + Vector3(0, 0.02, -1.0))
+	await seconds(0.5)
+	Net.tell_all(hands, &"has_heavy", [tyre])
+	wants.reach_held = true
+	await seconds(0.2)
+	me.move_to(null, YARD + Vector3(12, 0, 6))
+	await seconds(0.4)
+	check(hands.heavy.thing == null and tyre.holders.is_empty(), "it stays behind")
+	check(tyre.global_position.distance_to(YARD) < 2.0, "where it was")
+
+
+func test_a_friend_who_floats_is_held_by_the_legs() -> void:
+	var other := friend(YARD + Vector3(0, 0, -1.0), PI)
+	await seconds(0.2)
+	other.lift(1.6, 20.0)
+	await seconds(1.0)
+	var high := other.global_position.y
+	check(high > 0.7, "up he goes: %.2f" % high)
+	look_at_it(me, other.global_position + Vector3.UP * 0.2)
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.haul.friend == other, "I have him")
+	await seconds(1.5)
+	near(other.global_position.y, YARD.y + Hands.TUNING.haul_legs, "and he stays there", 0.25)
+	me.yaw = 0.0
+	wants.move = Vector2(0, 1)
+	await seconds(2.0)
+	check(other.global_position.distance_to(me.global_position) < 1.8 and me.global_position.z > YARD.z + 1.5, "I tow him along: %.2f m" % other.global_position.distance_to(me.global_position))
+	wants.move = Vector2.ZERO
+	wants.reach_held = false
+	await seconds(1.5)
+	check(other.global_position.y > high, "let go, he floats off: %.2f" % other.global_position.y)
+
+
+func test_floating_he_hangs_on_to_a_friend() -> void:
+	var other := friend(YARD + Vector3(0, 0, -1.0), PI)
+	await seconds(0.2)
+	look_at_it(me, other.global_position + Vector3.UP * 0.8)
+	wants.reach_held = true
+	await seconds(0.3)
+	me.lift(1.6, 20.0)
+	await seconds(3.0)
+	check(hands.haul.friend == other and me.global_position.y < 1.8, "tied to him: %.2f" % me.global_position.y)
+	check(other.global_position.y < 0.2, "who stands: %.2f" % other.global_position.y)

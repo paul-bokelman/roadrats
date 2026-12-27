@@ -3,6 +3,7 @@ extends Node
 ## A player's two hands, on every machine: Hands.give(player), and Hands.of(player) finds them. What they do is in the parts:
 ##   HandsHold   one hand's (or both hands') own thing, fixed to his view    HandsHeavy  something heavy, by physics
 ##   HandsHaul   a friend he has hold of                                      HandsMotion where his arms are, every picture
+##   HandsWork   drinking, eating, pouring
 ##   HandsActs   only his own machine: buttons -> what he asks for (HandsAim: what he looks at)
 ## He asks (ask()), the host does it if it is allowed (perform()) and tells everybody who holds what.
 
@@ -23,6 +24,7 @@ var holds: Array[HandsHold] = []          ## left, right. What takes both hands 
 var heavy := HandsHeavy.new(self)
 var haul := HandsHaul.new(self)
 var motion := HandsMotion.new(self)
+var work := HandsWork.new(self)
 var acts: HandsActs = null                ## his own machine's only
 
 # What his own machine says and the others hear (net_state):
@@ -32,7 +34,6 @@ var working := false                      ## he does with it what it is for: dri
 var rail: Ride = null                     ## he holds on to this
 var rail_at := Vector3.ZERO               ## there, seen from it
 
-var _worked := 0.0
 var _swing_left := 0.0                    ## host: his fists aren't back yet
 
 
@@ -89,9 +90,12 @@ func _ready() -> void:
 
 # --- What anybody may ask ---------------------------------------------------------------------------------------------------
 
-## What the buttons work on: the right hand's, or else the left one's. Null: he has nothing of his own in them.
+## What the buttons work on: the right hand's, or else the left one's; with a jar in the right one, the pill he took out of
+## it. Null: he has nothing of his own in them.
 func main() -> HandsHold:
 	if holds[RIGHT].thing != null:
+		if holds[LEFT].thing != null and holds[LEFT].thing.kind == holds[RIGHT].thing.def.gives:
+			return holds[LEFT]
 		return holds[RIGHT]
 	return holds[LEFT] if holds[LEFT].thing != null else null
 
@@ -113,10 +117,24 @@ func find(thing: Thing) -> HandsHold:
 
 ## The hand that would take this, or -1.
 func hand_for(thing: Thing) -> int:
+	return _hand_for(thing.def)
+
+
+## And for one of what is in this.
+func hand_for_one(box: Thing) -> int:
+	return _hand_for(Content.find(&"thing", box.def.gives) as ThingDef) if box.def.gives != &"" else -1
+
+
+## Shrunk, he can't get his arms round what takes two, nor hold what is heavier than he is.
+func is_too_small() -> bool:
+	return player.size < TUNING.too_small
+
+
+func _hand_for(def: ThingDef) -> int:
 	if heavy.thing != null or haul.friend != null or player.down:
 		return -1
-	if not thing.def.is_small():
-		return RIGHT if main() == null else -1
+	if not def.is_small():
+		return RIGHT if main() == null and not is_too_small() else -1
 	if holds[RIGHT].thing == null:
 		return RIGHT
 	return LEFT if holds[LEFT].thing == null and holds[RIGHT].grip.one else -1
@@ -145,7 +163,7 @@ func view_shown() -> Transform3D:
 	var tall := player.eye_height() * (Figure.TUNING.eye_height / player.tuning.eye_height if figure != null else 1.0)
 	var way := Basis(Vector3.UP, player.yaw)
 	var frame := player.ride.shown_transform().basis if player.ride != null else Basis.IDENTITY
-	return Transform3D(frame * way * Basis(Vector3.RIGHT, clampf(player.pitch, -0.7, 0.9)), at.origin + frame * (Vector3.UP * tall + way * Vector3.FORWARD * FORWARD))
+	return Transform3D(frame * way * Basis(Vector3.RIGHT, clampf(player.pitch, -0.7, 0.9)), at.origin + frame * (Vector3.UP * tall + way * Vector3.FORWARD * FORWARD * player.size))
 
 
 # --- Asking ----------------------------------------------------------------------------------------------------------------------
@@ -182,15 +200,18 @@ func perform(what: StringName, target: Node, way := Vector3.ZERO) -> void:
 				var given := main().thing
 				Net.tell_all(self, &"lost", [given, false])
 				Net.tell_all(other, &"took", [given, other.hand_for(given)])
+		&"take_one":
+			if find(thing) != null:
+				take_one(thing)
 		&"put_in":
 			var socket := target as Socket
 			if main() != null and socket != null and socket.fits(main().thing) and player.eyes().distance_to(socket.global_position) < socket.reach + TUNING.slack:
 				socket.fill(main().thing, player)
 		&"grab":
-			if thing != null and thing.def.is_heavy() and is_empty() and thing.held_by == null and thing.holders.size() < 2 and _reaches(thing):
+			if thing != null and thing.def.is_heavy() and is_empty() and not is_too_small() and thing.held_by == null and thing.holders.size() < 2 and _reaches(thing):
 				Net.tell_all(self, &"has_heavy", [thing])
 		&"haul":
-			if friend != null and friend != player and is_empty() and friend.seat == null and _near(friend):
+			if friend != null and friend != player and is_empty() and not is_too_small() and friend.seat == null and _near(friend):
 				Net.tell_all(self, &"has_friend", [friend])
 		&"let_go":
 			_let_go_big()
@@ -204,6 +225,16 @@ func perform(what: StringName, target: Node, way := Vector3.ZERO) -> void:
 				Net.tell_all(self, &"swung", [HandsMotion.Move.FLING, 1.0, RIGHT])
 		&"hit":
 			_hit(target, way)
+
+
+## Host: one of what is in it (a jar, an open cooler; it may be in his other hand) comes into his hand.
+func take_one(box: Thing) -> void:
+	var side := hand_for_one(box)
+	if side < 0 or not player.can_act():
+		return
+	var one := Things.here(self).take_out(box)
+	if one != null:
+		Net.tell_all(self, &"took", [one, side])
 
 
 ## Host: a shove (way is 1 long), or a fist or whatever he swings (up to 2: all he has).
@@ -238,7 +269,9 @@ func _reaches(thing: Thing) -> bool:
 
 
 func _near(other: Player) -> bool:
-	return player.eyes().distance_to(other.place().origin + Vector3.UP * other.body_height() * 0.6) <= TUNING.takes_from + TUNING.slack
+	var up := other.frame().basis * Vector3.UP * other.body_height()
+	var feet := other.place().origin
+	return player.eyes().distance_to(Geometry3D.get_closest_point_to_segment(player.eyes(), feet, feet + up)) <= TUNING.takes_from + TUNING.slack
 
 
 func _ahead() -> Vector3:
@@ -281,8 +314,8 @@ func took(thing: Thing, side: int) -> void:
 	if thing.held_by != null:
 		thing.held_by.forget(thing)
 	holds[side].take(thing)
-	_worked = 0.0
-	Audio.play(&"impact_soft", thing.global_position, 0.25)
+	work.begin()
+	Audio.play(&"grab", thing.global_position)
 
 
 func lost(thing: Thing, thrown: bool) -> void:
@@ -290,6 +323,8 @@ func lost(thing: Thing, thrown: bool) -> void:
 	if hold == null:
 		return
 	var seen := thing.look.global_transform
+	if thrown:
+		Audio.play(&"throw", thing.global_position)
 	if thrown and player.local == null:
 		motion.start(HandsMotion.Move.FLING, 1.0, LEFT if hold.side < 0.0 else RIGHT)
 	hold.clear()
@@ -314,7 +349,7 @@ func has_heavy(thing: Thing) -> void:
 func has_friend(friend: Player) -> void:
 	haul.friend = friend
 	if friend != null:
-		Audio.play(&"impact_soft", friend.global_position, 0.3)
+		Audio.play(&"grab", friend.global_position)
 
 
 func swung(move: int, power: float, side: int) -> void:
@@ -324,14 +359,14 @@ func swung(move: int, power: float, side: int) -> void:
 
 ## Something hit him, not hard enough to floor him, or somebody shoved him. push: metres a second, in the world.
 func stagger(push: Vector3) -> void:
-	Audio.play(&"impact_soft", player.global_position, 0.6)
+	Audio.play(&"shove", player.global_position)
 	if player.local != null and not player.down:
 		player.velocity += player.frame().basis.inverse() * push
 		player.local.view.dip(push.length() * 1.5)
 
 
 func bonk(blow: float) -> void:
-	Audio.play(&"impact_hard", player.global_position, clampf(blow / 100.0, 0.4, 1.0))
+	Audio.play(&"punch", player.global_position, clampf(blow / 100.0, 0.4, 1.0))
 
 
 ## Without a word to anybody: he is gone.
@@ -366,12 +401,14 @@ func _physics_process(delta: float) -> void:
 			let_go_of_everything()
 		elif player.seat != null and (heavy.thing != null or haul.friend != null or not main().grip.one):
 			let_go_of_everything()
+		elif is_too_small() and (heavy.thing != null or haul.friend != null or not main().grip.one):
+			let_go_of_everything()
 	if acts != null:
 		acts.step(delta)
 	for hold: HandsHold in holds:
 		if hold.thing != null:
 			hold.step(delta)
-	_work(delta)
+	work.step(delta)
 	heavy.step(delta)
 	haul.step(delta)
 	if player.local != null:
@@ -390,36 +427,6 @@ func _hold_him_back() -> void:
 		var most := (player.tuning.run_speed if player.running else player.tuning.walk_speed) * part
 		var flat := Vector2(player.velocity.x, player.velocity.z).limit_length(most)
 		player.velocity = Vector3(flat.x, player.velocity.y, flat.y)
-
-
-## Drinking, eating, pouring: his own machine says that he does it, the host what comes of it.
-func _work(delta: float) -> void:
-	var thing := main().thing if main() != null else null
-	var does := thing.work() if thing != null else ThingDef.Work.NOTHING
-	var on := working and does != ThingDef.Work.NOTHING and does != ThingDef.Work.SWING
-	_worked = _worked + delta if on else 0.0
-	for hold: HandsHold in holds:
-		var his := on and hold.thing == thing
-		hold.use(ThingDef.Work.NOTHING if not his else does, delta)
-	if thing == null or thing.contents == null and does == ThingDef.Work.NOTHING:
-		return
-	if does == ThingDef.Work.POUR or thing.contents != null:
-		thing.contents.show_running(on and does == ThingDef.Work.POUR and _worked > 0.35)
-	if not on or not Net.is_host():
-		return
-	if does == ThingDef.Work.POUR:
-		if _worked > 0.35:
-			var out := thing.contents.take(thing.def.pours * delta)
-			var socket := Socket.before(player.eyes(), player.facing(), thing)
-			if socket != null and out > 0.0:
-				socket.poured.emit(out, player)
-	elif _worked >= (TUNING.drink_seconds if does == ThingDef.Work.DRINK else TUNING.bites):
-		_worked = 0.0
-		Things.here(self).used_up.emit(thing, player)
-		if does == ThingDef.Work.DRINK:
-			thing.contents.left = 0.0       # (the bottle stays in his hand)
-		else:
-			Things.here(self).take_away(thing)
 
 
 # --- The network ----------------------------------------------------------------------------------------------------------------------------

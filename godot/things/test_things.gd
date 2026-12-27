@@ -6,7 +6,7 @@ func test_every_kind_lies_still_and_sleeps() -> void:
 	var all: Array[Thing] = []
 	var i := 0
 	for kind: StringName in Content.ids(&"thing"):
-		all.append(put(kind, Vector3(6.0 + (i % 5) * 1.3, 0.4, 14.0 - floorf(i / 5.0) * 1.3)))
+		all.append(put(kind, Vector3(6.0 + (i % 5) * 1.3, 0.12, 14.0 - floorf(i / 5.0) * 1.3)))
 		i += 1
 	await seconds(6.0)
 	for thing: Thing in all:
@@ -33,8 +33,8 @@ func test_put_down_gently_nothing_breaks() -> void:
 
 
 func test_a_tyre_rolls_a_crate_does_not() -> void:
-	var tyre := put(&"spare_tyre", Vector3(5, 0.45, 20))
-	tyre.put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(5, 0.42, 20)))
+	var tyre := put(&"spare_tyre", Vector3(5, 0.55, 20))
+	tyre.put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(5, 0.51, 20)))
 	tyre.fly(Vector3(0, 0, -4), Vector3(-10, 0, 0), null)
 	var crate := put(&"crate", Vector3(7, 0.05, 20), Vector3(0, 0, -4))
 	await seconds(3.0)
@@ -155,3 +155,87 @@ func test_sixty_asleep_cost_nothing() -> void:
 		all.append(put([&"crate", &"rock", &"hay_bale"][i % 3] as StringName, Vector3(6 + (i % 10) * 1.3, 0.1, 30 - floorf(i / 10.0) * 1.3)))
 	await seconds(4.0)
 	eq(all.filter(func(thing: Thing) -> bool: return thing.is_physics_processing() or thing.is_processing()).size(), 0, "still awake")
+
+
+func _of(kind: StringName) -> Array[Thing]:
+	return Thing.all.filter(func(thing: Thing) -> bool: return thing.kind == kind and not thing.is_queued_for_deletion())
+
+
+func test_the_jar_shows_how_full_it_is() -> void:
+	var jar := put(&"fun_pills", Vector3(5, 0.02, 10))
+	var seen := func() -> Array: return ["pills_full", "pills_half", "pills_low", "lid"].filter(func(part: String) -> bool: return (jar.look.find_child(part, true, false) as Node3D).visible)
+	eq(seen.call(), ["pills_full", "lid"], "full, its lid on")
+	jar.contents.take(1.0)
+	eq(seen.call(), ["pills_full"], "one out: the lid is off")
+	jar.contents.left = 6.0
+	eq(seen.call(), ["pills_half"], "half")
+	jar.contents.left = 0.0
+	eq(seen.call(), [], "empty")
+
+
+func test_a_jar_on_its_side_spills_only_when_it_is_open() -> void:
+	var lies := Basis(Vector3.RIGHT, PI * 0.5)
+	var shut := put(&"fun_pills", Vector3(5, 0.1, 10))
+	var open := put(&"fun_pills", Vector3(8, 0.1, 10))
+	open.contents.take(1.0)
+	shut.put_at(Transform3D(lies, Vector3(5, 0.06, 10)))
+	open.put_at(Transform3D(lies, Vector3(8, 0.06, 10)))
+	await seconds(4.0)
+	eq(shut.contents.left, 12.0, "shut")
+	eq(open.contents.left, 0.0, "open")
+	eq(_of(&"pills").size(), 11, "they lie about")
+	for pill: Thing in _of(&"pills"):
+		check(pill.global_position.y > -0.03 and pill.global_position.y < 0.1, "on the ground: %.3f" % pill.global_position.y)
+
+
+func test_a_jar_that_breaks_scatters_them() -> void:
+	put(&"fun_pills", Vector3(5, 1.2, 10), Vector3(0, -6, -10))
+	check(await until(func() -> bool: return _of(&"fun_pills").is_empty(), 1.0), "it breaks")
+	await seconds(2.0)
+	eq(_of(&"pills").size(), 12, "all twelve")
+
+
+func test_pills_do_not_all_look_the_same() -> void:
+	var looks := {}
+	for i in 24:
+		var pill := put(&"pills", Vector3(5 + i * 0.1, 0.02, 10))
+		looks[pill.look.get_child(0).scene_file_path if pill.look.get_child_count() > 0 else ""] = true
+	check(looks.size() > 4 and not looks.has(""), "%d kinds" % looks.size())
+
+
+func test_loose_pills_blow_off_the_truck_but_not_out_of_the_jar() -> void:
+	var pill := put(&"pills", Vector3(0, truck.deck_height + 0.02, -3.0), Vector3.ZERO, truck)
+	var jar := put(&"fun_pills", Vector3(0.3, truck.deck_height + 0.02, -1.0), Vector3.ZERO, truck)
+	await seconds(1.0)
+	truck.handbrake_on = false
+	truck.set_off(truck.global_basis.z * 18.0)
+	await seconds(3.0)
+	check(pill.ride != truck, "gone")
+	check(jar.ride == truck and jar.contents.left == 12.0, "the jar stays")
+
+
+func test_the_jar_stays_on_the_dash_when_it_brakes() -> void:
+	var at := spot("spot_pills")
+	var jar := lab.things.put_out(&"fun_pills", at.translated(Vector3.UP * 0.01), Vector3.ZERO, truck)
+	var does := TruckControls.new()
+	truck.script_controls = does
+	truck.handbrake_on = false
+	does.go = 1.0
+	await seconds(4.0)
+	does.steer = 0.6
+	await seconds(1.0)
+	does.steer = 0.0
+	does.go = -1.0
+	await seconds(1.5)
+	var off := jar.in_frame().origin.distance_to(at.origin)
+	print("    things: the jar slid %.2f m on the dash" % off)
+	check(off < 0.12 and jar.in_frame().basis.y.y > 0.9, "it stands where it stood: %.2f m" % off)
+
+
+func test_an_egg_breaks_and_a_dropped_crate_of_them_spills() -> void:
+	put(&"egg", Vector3(5, 1.0, 10))
+	var crate := put(&"egg_crate", Vector3(8, 0.1, 10))
+	crate.put_at(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(8, 0.3, 10)))
+	await seconds(3.0)
+	check(_of(&"egg").size() <= 4, "the first is broken")
+	eq(crate.contents.left, 0.0, "and the crate is empty")

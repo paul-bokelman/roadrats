@@ -1,7 +1,8 @@
 class_name HandsHaul
 extends RefCounted
 ## He has hold of a friend: he pulls him along, up to where he stands himself (onto the truck, too), and one who is out he
-## holds up before him, to throw him aboard. Only the friend's own machine moves the friend; everybody knows who has whom.
+## holds up before him, to throw him aboard. One who floats he has by the legs, and tows him. Only
+## the friend's own machine moves the friend; everybody knows who has whom.
 
 var friend: Player = null
 
@@ -21,6 +22,8 @@ func pace() -> float:
 
 ## Where his hand is on him, in the world as drawn: at his chest, or on whichever end of him lies nearer.
 func grip(eyes: Vector3) -> Vector3:
+	if friend.floating:                     # (his shins)
+		return friend.shown_transform() * (Vector3.UP * 0.22 * friend.size)
 	var figure := HandsMotion.figure_of(friend)
 	if figure != null:
 		var body := figure.bones.skeleton.global_transform
@@ -40,33 +43,54 @@ func step(delta: float) -> void:
 		elif not is_instance_valid(friend):
 			friend = null
 		return
-	if friend.local != null:
+	if _hands.player.floating and not friend.floating:
+		if _hands.player.local != null:
+			_be_held(delta)
+	elif friend.local != null:
 		_come_along(delta)
+
+
+func _before_him() -> Vector3:
+	var player := _hands.player
+	return player.place().origin + player.frame().basis * (Basis(Vector3.UP, player.yaw) * Vector3.FORWARD) * _tuning.haul_arm
 
 
 ## On the friend's own machine.
 func _come_along(delta: float) -> void:
 	var player := _hands.player
-	var up := Vector3.UP * (_tuning.haul_lift if friend.down else 0.0)
-	var way := player.frame().basis * (Basis(Vector3.UP, player.yaw) * Vector3.FORWARD)
-	var to := player.place().origin + way * _tuning.haul_arm + up - friend.place().origin
+	if friend.floating:                     # (by the legs: down to him, and along)
+		_pull(friend, player, _before_him() + Vector3.UP * _tuning.haul_legs * player.size, delta)
+		return
 	var goes := friend.true_velocity() - player.true_velocity()
-	var want := (to * 8.0).limit_length(_tuning.haul_speed)
-	if not friend.down:                     # (on his feet he comes only as far as he is pulled)
-		var gap := player.place().origin - friend.place().origin
-		var flat := Vector3(gap.x, 0.0, gap.z)
-		var stretched := flat.length() - _tuning.haul_arm
-		want = goes
-		if stretched > 0.0:
-			var towards := flat.normalized()
-			want += towards * maxf(0.0, minf(stretched * 7.0, _tuning.haul_speed) - goes.dot(towards))
-		if gap.y > 0.35:
-			want.y = maxf(want.y, 3.4)
-	elif to.y < 0.05 and friend.on_floor:
+	if friend.down:
+		var to := _before_him() + Vector3.UP * _tuning.haul_lift
+		var hangs := to.y - friend.place().origin.y >= 0.05 or not friend.on_floor
+		_pull(friend, player, to, delta, hangs)
+		return
+	var gap := player.place().origin - friend.place().origin
+	var flat := Vector3(gap.x, 0.0, gap.z)  # (on his feet he comes only as far as he is pulled)
+	var stretched := flat.length() - _tuning.haul_arm
+	var want := goes
+	if stretched > 0.0:
+		var towards := flat.normalized()
+		want += towards * maxf(0.0, minf(stretched * 7.0, _tuning.haul_speed) - goes.dot(towards))
+	if gap.y > 0.35:
+		want.y = maxf(want.y, 3.4)
+	friend.pull((want - goes).limit_length(_tuning.haul_force * delta))
+
+
+## On his own machine: he floats, and hangs on to somebody who doesn't, like a balloon.
+func _be_held(delta: float) -> void:
+	_pull(_hands.player, friend, friend.place().origin + Vector3.UP * _tuning.haul_tied * friend.size, delta)
+
+
+## who comes to that place, as seen from `by`. hangs: his weight is held too.
+func _pull(who: Player, by: Player, to: Vector3, delta: float, hangs := true) -> void:
+	var goes := who.true_velocity() - by.true_velocity()
+	var want := ((to - who.place().origin) * 8.0).limit_length(_tuning.haul_speed)
+	if not hangs:
 		want.y = goes.y
 	var push := (want - goes).limit_length(_tuning.haul_force * delta)
-	if friend.down:
-		push.y += friend.tuning.gravity * delta if want.y > goes.y - 0.5 else 0.0
-	friend.velocity += friend.frame().basis.inverse() * push
-	if push.y > 0.0:
-		friend.on_floor = false
+	if who.down and not who.floating and want.y > goes.y - 0.5:
+		push.y += who.tuning.gravity * delta
+	who.pull(push)

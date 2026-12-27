@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/egg_crate.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 1
+stuff = 0
+mass = 5.0
+friction = 0.5
+bounce = 0.1
+worth = 8.0
+burns = true
+breaks_at = 9.5
+breaks_into = Array[StringName]([&"slat", &"slat", &"slat"])
+gives = &"egg"
+amount = 4.0
+spills = 2.0
+fills = Array[StringName]([&"egg_1", &"egg_2", &"egg_3", &"egg_4"])
+fills_add = true
+id = &"egg_crate"
+title = "Egg crate"

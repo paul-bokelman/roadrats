@@ -59,9 +59,10 @@ func step(delta: float) -> void:
 	else:
 		_hands.rail = null
 		_hands.reaching = false
+	_look_in_the_cab()
 	var works := thing.work() if thing != null else ThingDef.Work.NOTHING
 	var swings := works == ThingDef.Work.SWING
-	_hands.working = works != ThingDef.Work.NOTHING and not swings and buttons.punch_held and _had_for > _tuning.tap and _winding == &""
+	_hands.working = works not in [ThingDef.Work.NOTHING, ThingDef.Work.TAKE] and not swings and buttons.punch_held and _had_for > _tuning.tap and _winding == &""
 	if _hands.haul.friend != null or _hands.heavy.thing != null:
 		_with_big(delta)
 	elif thing != null:
@@ -101,6 +102,17 @@ func _use(thing: Thing) -> void:
 			return
 	if aim.thing != null and not aim.thing.def.is_heavy() and _hands.hand_for(aim.thing) >= 0:
 		_hands.ask(&"pick_up", aim.thing)
+
+
+## The jar on the dashboard: use takes a pill, instead of getting out. (The radio's knobs come first: they are set before this.)
+func _look_in_the_cab() -> void:
+	var local := _player.local
+	if local.at_hand is ThingUse:
+		local.at_hand = null
+	if _player.seat == null or local.at_hand != null:
+		return
+	local.reach.step()
+	local.at_hand = local.reach.usable() as ThingUse
 
 
 func _reach_out(held: bool) -> void:
@@ -169,6 +181,9 @@ func _with_thing(delta: float, thing: Thing, works: ThingDef.Work, swings: bool)
 	elif swings:
 		if _winds(&"punch", delta, _tuning.punch_seconds):
 			_strike(HandsMotion.Move.SWING, _hands.wind)
+	elif works == ThingDef.Work.TAKE:
+		if buttons.punch and _had_for > _tuning.tap and _hands.hand_for_one(thing) >= 0:
+			_hands.ask(&"take_one", thing)
 	elif works == ThingDef.Work.NOTHING and (_had_for > _tuning.tap or _winding != &""):      # (the click that took it doesn't throw it)
 		if _winds(&"punch", delta, _tuning.throw_seconds):
 			_throw(thing)

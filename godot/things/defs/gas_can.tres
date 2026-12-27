@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ThingDef" format=3]
 
 [ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
-[ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/pieces/gas_can.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -18,8 +18,8 @@ amount = 20.0
 pours = 2.5
 spills = 0.4
 hold_hands = 1
-hold_at = Vector3(0, 0.47, 0)
-hold_up = Vector3(1, 0, 0)
+hold_at = Vector3(0, 0.452, 0.01)
+hold_up = Vector3(0, 0, -1)
 hold_hangs = true
 id = &"gas_can"
 title = "Gas can"

@@ -64,10 +64,13 @@ static func skin(body: RigidBody3D, on: Transform3D, at: Vector3) -> Vector3:
 	for part: Array in body.get_meta(&"hold_parts"):
 		var place_ := on * (part[0] as Transform3D)
 		var own := part[1] as AABB
-		var inside := (place_.affine_inverse() * at).clamp(own.position, own.end)
-		if part[4] is CylinderShape3D or part[4] is SphereShape3D:       # (round, not the box round it)
-			var out := Vector2(inside.x, inside.z).limit_length(own.size.x * 0.5)
-			inside = Vector3(out.x, inside.y, out.y) if part[4] is CylinderShape3D else inside.limit_length(own.size.x * 0.5)
+		var there := place_.affine_inverse() * at
+		var inside := there.clamp(own.position, own.end)
+		if part[4] is CylinderShape3D:                       # (round, not the box round it)
+			var out := Vector2(there.x, there.z).limit_length(own.size.x * 0.5)
+			inside = Vector3(out.x, inside.y, out.y)
+		elif part[4] is SphereShape3D:
+			inside = there.limit_length(own.size.x * 0.5)
 		var point := place_ * inside
 		if point.distance_to(at) < nearest:
 			nearest = point.distance_to(at)

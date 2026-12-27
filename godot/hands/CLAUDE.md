@@ -9,3 +9,4 @@ What a player does with his hands, and blows. Details: `docs/ARCHITECTURE.md` (H
 - What is heavy is moved only by the host, reckoned from what the *thing* stands on. A friend is moved only by his own machine.
 - `HandButtons` is a bridge until `PlayerIntent` has punch and throw.
 - Check: `tools/test.sh --only=things,hands`, `tools/net_smoke.sh things`, and look: `things/things_film.tscn`, `--eyes=me` too.
+- He may be put elsewhere, shrunk or floating at any moment: a new hold has to survive all three or let go (`test_hands.gd`, "What pills do to him").

@@ -1,16 +1,19 @@
 [gd_resource type="Resource" script_class="ThingDef" format=3]
 
 [ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
-[ext_resource type="PackedScene" path="res://kit/things/bottle_neck.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/pieces/bottle_neck.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
 piece = ExtResource("2")
 stuff = 2
-mass = 0.3
+mass = 0.15
 friction = 0.5
 bounce = 0.2
 work = 1
 swings = 30.0
+hold_hands = 1
+hold_at = Vector3(0, 0.105, 0)
+hold_up = Vector3(0, -1, 0)
 id = &"bottle_neck"
 title = "Broken bottle"

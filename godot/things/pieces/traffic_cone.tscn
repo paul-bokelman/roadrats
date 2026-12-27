@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://things/models/traffic_cone.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.38, 0.04, 0.38)
+
+[sub_resource type="CylinderShape3D" id="s2"]
+radius = 0.115
+height = 0.18
+
+[sub_resource type="CylinderShape3D" id="s3"]
+radius = 0.062
+height = 0.32
+
+[node name="TrafficCone" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.02, 0)
+shape = SubResource("s1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.13, 0)
+shape = SubResource("s2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.38, 0)
+shape = SubResource("s3")

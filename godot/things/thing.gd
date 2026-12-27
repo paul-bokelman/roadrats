@@ -9,6 +9,7 @@ signal impact(strength: float, stuff: ThingDef.Stuff)    ## on every machine: it
 
 const TUNING: ThingsTuning = preload("res://things/things_tuning.tres")
 const SMALL_SIGHT := 60.0             ## metres: something small is no longer drawn
+const NO_SHADOW := 0.7                ## metres: anything smaller all round casts none
 const CALM := 0.4                     ## seconds without news, on the other machines
 
 static var all: Array[Thing] = []
@@ -22,6 +23,7 @@ var thrown_by: Player = null          ## host: until it lies still, it never hit
 var kept_by: Socket = null            ## it sits in one
 var contents: ThingContents = null    ## null: there is nothing in it
 var lid: ThingLid = null
+var parts: ThingParts                 ## of its model, that come and go
 
 var _speed := Vector3.ZERO            ## one step ago, seen from what it rides on
 var _unheard := 0.0
@@ -52,7 +54,7 @@ func _ready() -> void:
 			let_through(player)
 
 
-## The kit piece is taken apart: its shapes are the body's, its models the look's.
+## The piece is taken apart: its shapes are the body's, its models the look's.
 func _build() -> void:
 	var piece := def.piece.instantiate()
 	for part: Node in piece.get_children():
@@ -60,9 +62,16 @@ func _build() -> void:
 		part.owner = null
 		piece.remove_child(part)
 		(solid if shape != null else look).add_child(part)
-		if part is GeometryInstance3D and def.is_small():
-			(part as GeometryInstance3D).visibility_range_end = SMALL_SIGHT
 	piece.free()
+	if not def.looks.is_empty():
+		look.add_child(def.looks[posmod(String(name).hash(), def.looks.size())].instantiate())
+	var size := HoldPose.box(solid).size
+	for model: GeometryInstance3D in look.find_children("*", "GeometryInstance3D", true, false):
+		if def.is_small():
+			model.visibility_range_end = SMALL_SIGHT
+		if size[size.max_axis_index()] < NO_SHADOW:
+			model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parts = ThingParts.new(self)
 	solid.mass = def.mass
 	solid.angular_damp = TUNING.turns_least if def.rolls else TUNING.turns_most
 	var feel := PhysicsMaterial.new()
@@ -71,11 +80,16 @@ func _build() -> void:
 	solid.physics_material_override = feel
 	if def.amount > 0.0:
 		contents = ThingContents.new(self)
-	if def.lid != null:
+	if def.opens != 0.0:
 		lid = ThingLid.new()
 		lid.name = "Lid"
 		add_child(lid)
 		lid.setup(self)
+	if lid != null or def.gives != &"":
+		var use := ThingUse.new()
+		use.name = "Use"
+		use.setup(self)
+		solid.add_child(use)
 
 
 # --- For everybody ------------------------------------------------------------------------------------------------------
@@ -330,8 +344,7 @@ func _sound(delta: float) -> void:
 		return
 	_heard = TUNING.quiet
 	var much := clampf(jolt / TUNING.loud, 0.1, 1.0)
-	var hard := def.stuff in [ThingDef.Stuff.METAL, ThingDef.Stuff.GLASS, ThingDef.Stuff.STONE]
-	Audio.play(&"impact_hard" if hard else &"impact_soft", global_position, much)
+	Audio.knock(def.made_of(), global_position, much)
 	impact.emit(much, def.stuff)
 	if jolt > TUNING.sheds_from:
 		ThingBurst.at(self, middle(), def.stuff, much)

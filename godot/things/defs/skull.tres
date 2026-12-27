@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="ThingDef" format=3]
 
 [ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
-[ext_resource type="PackedScene" path="res://kit/desert/skull.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/pieces/skull.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
 piece = ExtResource("2")
 stuff = 10
-mass = 2.5
+mass = 4.0
 friction = 0.6
 bounce = 0.1
 worth = 8.0
+size = 1
 id = &"skull"
 title = "Cattle skull"

@@ -175,7 +175,7 @@ static func _there_and_back(part: float) -> float:
 
 func _posed(pose: Array[Vector3], out: float) -> Transform3D:
 	var over := Vector3(out, 1.0, 1.0)
-	return Transform3D(Basis.looking_at(pose[1] * over, pose[2] * over), pose[0] * over + _tremble())
+	return Transform3D(Basis.looking_at(pose[1] * over, pose[2] * over), pose[0] * over * _hands.player.size + _tremble())
 
 
 ## What he swings: drawn back as he winds up, all the way through as he strikes, and back.

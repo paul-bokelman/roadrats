@@ -1,7 +1,8 @@
 extends SmokeTest
 ## Two copies use their hands on the same things over a bad line: tools/net_smoke.sh things. In this order: the client picks
 ## up a rock and hands it to the host; the host throws it at him and he is out; the host drags him; both lift the spare
-## tyre; a crate rides on the truck; at the end everything lies in the same place in both copies.
+## tyre; a crate rides on the truck; he takes a pill out of the jar and swallows it; he floats, and the host has him by the
+## legs; at the end everything lies in the same place in both copies.
 
 const CLOSE := 0.05                 ## metres: what lies still lies in the same place
 
@@ -149,7 +150,24 @@ func _host() -> void:
 	await pause(3.0)
 	check(crate.ride == lab.track.truck, "the crate rides on the truck")
 	lab.track.truck.handbrake_on = true
-	await pause(5.0)
+	var jar := lab.things.put_out(&"fun_pills", Transform3D(Basis.IDENTITY, Vector3(12, 0.03, 20)))
+	var swallowed: Array[Player] = []
+	lab.things.used_up.connect(func(_thing: Thing, by: Player) -> void: swallowed.append(by))
+	await pause(1.0)
+	_tell("pill")
+	check(await until(func() -> bool: return swallowed == [friend], 8.0), "he swallowed one")
+	check(jar.contents.left == 11.0, "eleven are left: %s" % jar.contents.left)
+	_stand(Vector3(12, 0.03, 19.6), PI, 0.0)
+	friend.lift(1.4, 6.0)
+	await pause(1.0)
+	_look_at(friend.place().origin + Vector3.UP * 0.2)
+	wants.reach_held = true
+	check(await until(func() -> bool: return Hands.of(me).haul.friend == friend, 3.0), "he floats, and I have him by the legs")
+	await pause(1.8)
+	var high := friend.place().origin.y
+	check(absf(high - Hands.TUNING.haul_legs) < 0.35, "he goes no higher: %.2f" % high)
+	wants.reach_held = false
+	await pause(6.0)
 	var all: Array = []
 	for thing: Thing in Thing.all:
 		all.append([thing, thing.in_frame().origin, thing.ride.number if thing.ride != null else 0])
@@ -194,6 +212,20 @@ func _client() -> void:
 	check(await until(func() -> bool: return tyre.holders.size() == 2, 5.0), "both have hold of it")
 	check(await _comes("ride"), "down with it")
 	wants.reach_held = false
+	check(await _comes("pill"), "now the jar")
+	var jar := _one(&"fun_pills")
+	_stand(Vector3(12, 0.03, 20.8), 0.0, -0.8)
+	await pause(0.3)
+	_look_at(jar.middle())
+	await pause(0.2)
+	wants.use = true
+	check(await until(func() -> bool: return Hands.of(me).main() != null and Hands.of(me).main().thing.kind == &"pills", 2.0), "a pill in my hand")
+	await pause(0.5)
+	Hands.of(me).acts.buttons.punch_held = true
+	check(await until(func() -> bool: return Hands.of(me).is_empty(), 3.0), "and down")
+	Hands.of(me).acts.buttons.punch_held = false
+	check(await until(func() -> bool: return jar.contents.left == 11.0, 2.0), "eleven are left here too: %s" % jar.contents.left)
+	check(await until(func() -> bool: return Hands.of(friend).haul.friend == me, 6.0), "up I go, and he has me")
 	check(await until(func() -> bool: return "compared" in _events, 30.0), "everything compared")
 	print("[measured] client: went down %d times; the rock in a hand: %.3f m from it at most" % [_floored, Array(_off).max() if not _off.is_empty() else 0.0])
 	await pause(1.5)                    # (the last word has to get there, however bad the line)

@@ -4,6 +4,7 @@ extends Node3D
 ##   --view=carry    picks up a bale and walks with it          --view=throw   winds up and throws a rock at a friend
 ##   --view=two      two carry the spare tyre                   --view=punch   a shove, a punch, and he is out
 ##   --view=drag     knocks a friend out, drags him and throws him   --view=brake   things on the deck as the truck brakes
+##   --view=pills   the jar: one out, down it goes; then the jar breaks    --view=float   a friend floats off, and is caught by the legs
 ##   --view=all      one of everything in his hands, a moment each (--kind=beer: only that)
 ## --eyes=me: through his own eyes (else from beside; brake is always from beside).
 
@@ -55,6 +56,8 @@ func _ready() -> void:
 		"drag": await _drag()
 		"brake": await _brake()
 		"all": await _all()
+		"pills": await _pills()
+		"float": await _float()
 
 
 func _stand(player: Player, at: Vector3, yaw: float) -> void:
@@ -210,6 +213,49 @@ func _brake() -> void:
 	does.go = 0.5
 	await _wait(2.0)
 	does.go = -1.0
+
+
+func _pills() -> void:
+	var jar := _put(&"fun_pills", 0.7)
+	_from = Vector3(1.5, 1.4, -1.6)
+	_at = Vector3(0, 0.8, -0.3)
+	_look.y = -1.0
+	await _wait(0.8)
+	Net.tell_all(hands, &"took", [jar, Hands.RIGHT])
+	_look.y = -0.25
+	await _wait(1.2)
+	await _press("punch", 0.1)
+	await _wait(1.0)
+	await _press("punch", 0.8)
+	await _wait(0.6)
+	_look.y = -0.7
+	await _wait(0.4)
+	await _press("throw", 1.2)
+	await _wait(0.6)
+	_wants.move = Vector2(0, -1)
+	await _wait(0.8)
+	_wants.move = Vector2.ZERO
+
+
+func _float() -> void:
+	_friend(me.global_position + Vector3(0, 0, -1.0))
+	_from = Vector3(4.4, 1.5, -0.4)
+	_at = Vector3(0, 1.1, -0.5)
+	_look.y = -0.1
+	await _wait(0.4)
+	friend.lift(1.4, 30.0)
+	await _wait(1.0)
+	_look.y = 0.15
+	await _wait(0.2)
+	_wants.reach_held = true
+	await _wait(1.2)
+	_wants.move = Vector2(0, 1)
+	await _wait(1.6)
+	_look.x = 1.2
+	await _wait(1.0)
+	_wants.move = Vector2.ZERO
+	await _wait(0.4)
+	_wants.reach_held = false
 
 
 func _all() -> void:

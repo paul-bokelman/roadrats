@@ -55,6 +55,16 @@ func take_away(thing: Thing) -> void:
 	Net.tell_all(self, &"remove", [thing])
 
 
+## Host: one of what is in it, out of its mouth, this much faster than it goes itself. Null: there is none left.
+func take_out(box: Thing, faster := Vector3.ZERO) -> Thing:
+	if box.def.gives == &"" or box.contents.left < 1.0:
+		return null
+	box.contents.take(1.0)
+	var room := HoldPose.box(box.solid)
+	var mouth := Vector3(room.get_center().x, room.end.y + 0.02, room.get_center().z)
+	return put_out(box.def.gives, box.in_frame().translated_local(mouth).orthonormalized(), box.solid.linear_velocity + faster, box.ride)
+
+
 ## Host: in pieces, where it is and as fast as it goes.
 func break_up(thing: Thing) -> void:
 	if thing.is_queued_for_deletion() or not thing.def.breaks_at > 0.0:
@@ -66,6 +76,8 @@ func break_up(thing: Thing) -> void:
 		var way := Vector3(cos(TAU * i / many), 0.6, sin(TAU * i / many)) * Thing.TUNING.bursts
 		var part := put_out(thing.def.breaks_into[i], thing.in_frame().translated(way * 0.06 + Vector3.UP * 0.05), thing.solid.linear_velocity * 0.5 + way, thing.ride)
 		part.solid.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
+	while thing.contents != null and take_out(thing, Vector3(randf_range(-1, 1), randf_range(0.2, 1), randf_range(-1, 1)) * Thing.TUNING.bursts) != null:
+		pass
 	take_away(thing)
 
 
@@ -102,7 +114,7 @@ func remove(thing: Thing) -> void:
 
 func burst(at: Vector3, stuff: int) -> void:
 	ThingBurst.at(self, at, stuff as ThingDef.Stuff, 1.0)
-	Audio.play(&"impact_hard", at)
+	Audio.break_up(ThingDef.name_of(stuff as ThingDef.Stuff), at)
 
 
 func remove_by_path(paths: Array) -> void:

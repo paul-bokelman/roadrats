@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://things/models/rock_small.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.17, 0.13, 0.13)
+
+[node name="Rock" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0.012, 0.065, 0)
+shape = SubResource("s1")

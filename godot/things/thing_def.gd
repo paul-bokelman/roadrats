@@ -5,11 +5,12 @@ extends Def
 
 enum Size { ONE_HAND, TWO_HANDS, HEAVY }                ## HEAVY: two people lift it, one only drags it
 ## What it is made of: how it sounds and what flies off it.
-enum Stuff { WOOD, METAL, GLASS, CLOTH, MEAT, LIQUID, RUBBER, STRAW, PLASTIC, PAPER, STONE }
-enum Work { NOTHING, SWING, DRINK, EAT, SWALLOW, POUR }  ## what the punch button does with it in his hands. NOTHING: it throws it
+enum Stuff { WOOD, METAL, GLASS, CLOTH, MEAT, LIQUID, RUBBER, STRAW, PLASTIC, PAPER, STONE, EGG }
+enum Work { NOTHING, SWING, DRINK, EAT, SWALLOW, POUR, TAKE }  ## what the punch button does with it in his hands. NOTHING: it throws it
 enum Food { NOBODY, PEOPLE, TIGER }
 
-@export var piece: PackedScene
+@export var piece: PackedScene            ## its shapes, and its model (things/pieces)
+@export var looks: Array[PackedScene]     ## models it may have besides: which one follows from its name, and means nothing
 @export var size := Size.ONE_HAND
 @export var stuff := Stuff.WOOD
 @export var mass := 1.0
@@ -33,7 +34,10 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export var holds := &""                  ## what is in it: gas, water, beer, notes
 @export var amount := 0.0                 ## litres, or whatever it counts
 @export var pours := 0.0                  ## a second, poured or drunk
-@export var spills := 0.0                 ## a second, while it lies on its side
+@export var spills := 0.0                 ## a second, while it lies open on its side
+@export var gives := &""                  ## this kind of thing comes out of it, one at a time: `amount` of them
+@export var fills: Array[StringName] = [] ## parts of its model that show how full it is, nearly empty first (ThingParts)
+@export var fills_add := false            ## all of them up to there (eggs). Else only that one (a heap)
 
 @export_group("In the wind")
 @export var drag := 0.0                   ## newtons for each (metre a second) squared of air going past
@@ -41,15 +45,23 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export var blows := 0.0                  ## so much a second
 
 @export_group("Lid")
-@export var lid: PackedScene              ## its origin is its hinge (along x)
-@export var hinge := Vector3.ZERO
-@export var opens := -105.0               ## degrees
+@export var opens := 0.0                  ## degrees the "lid" of its model turns, about its own x. 0: it has none that turns
 
 @export_group("In his hands")             ## only where its shape misleads (HoldGrip works out the rest)
 @export var hold_hands := 0               ## 1 or 2; 0: as its shape says
 @export var hold_at := Vector3.ZERO       ## where the fist goes round it
 @export var hold_up := Vector3.UP         ## and which way of it is up then
 @export var hold_hangs := false           ## it hangs from his hand
+@export var hold_on_palm := false         ## however thin it is: his fist would hide what is written on it
+
+
+## As Audio knows it: "wood".
+func made_of() -> StringName:
+	return name_of(stuff)
+
+
+static func name_of(what: Stuff) -> StringName:
+	return StringName((Stuff.find_key(what) as String).to_lower())
 
 
 func is_heavy() -> bool:

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/egg.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+stuff = 11
+mass = 0.06
+friction = 0.6
+bounce = 0.05
+worth = 1.0
+food_for = 1
+rolls = true
+hits_like = 0.5
+breaks_at = 2.6
+id = &"egg"
+title = "Egg"

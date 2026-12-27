@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://things/models/egg_crate.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.6, 0.26, 0.49)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.6, 0.14, 0.03)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.6, 0.14, 0.03)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(0.03, 0.14, 0.43)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(0.03, 0.14, 0.43)
+
+[node name="EggCrate" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.13, 0)
+shape = SubResource("s1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.33, 0.23)
+shape = SubResource("s2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.33, -0.23)
+shape = SubResource("s3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(0.285, 0.33, 0)
+shape = SubResource("s4")
+
+[node name="Solid5" type="CollisionShape3D" parent="."]
+position = Vector3(-0.285, 0.33, 0)
+shape = SubResource("s5")

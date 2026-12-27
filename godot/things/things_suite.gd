@@ -54,6 +54,12 @@ func hold(player: Player, kind: StringName) -> Thing:
 	return thing
 
 
+## A mark of the truck's model, seen from the truck. (Its look is drawn a moment behind: so not from the truck itself.)
+func spot(mark: String) -> Transform3D:
+	var model := truck.look as Node3D
+	return (model.global_transform.affine_inverse() * (model.find_child(mark, true, false) as Node3D).global_transform).orthonormalized()
+
+
 func look_at_it(player: Player, at: Vector3) -> void:
 	var way := (player.frame().basis.inverse() * (at - player.eyes())).normalized()
 	player.yaw = atan2(-way.x, -way.z)

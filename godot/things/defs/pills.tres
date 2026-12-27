@@ -1,18 +1,28 @@
 [gd_resource type="Resource" script_class="ThingDef" format=3]
 
 [ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
-[ext_resource type="PackedScene" path="res://kit/things/pill_bottle.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/pieces/pill.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/models/pill_1.glb" id="3"]
+[ext_resource type="PackedScene" path="res://things/models/pill_2.glb" id="4"]
+[ext_resource type="PackedScene" path="res://things/models/pill_3.glb" id="5"]
+[ext_resource type="PackedScene" path="res://things/models/pill_4.glb" id="6"]
+[ext_resource type="PackedScene" path="res://things/models/pill_5.glb" id="7"]
+[ext_resource type="PackedScene" path="res://things/models/pill_6.glb" id="8"]
+[ext_resource type="PackedScene" path="res://things/models/pill_7.glb" id="9"]
+[ext_resource type="PackedScene" path="res://things/models/pill_8.glb" id="10"]
 
 [resource]
 script = ExtResource("1")
 piece = ExtResource("2")
+looks = Array[PackedScene]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 stuff = 8
-mass = 0.15
-friction = 0.4
-bounce = 0.35
-worth = 8.0
+mass = 0.02
+friction = 0.5
+bounce = 0.4
+worth = 1.0
 food_for = 1
 work = 4
 rolls = true
+drag = 0.0008
 id = &"pills"
-title = "Pills"
+title = "Pill"

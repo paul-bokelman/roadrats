@@ -19,6 +19,7 @@ const FIST_AT := Vector3(0.23, -0.235, -0.52)
 const FIST_LEAN := Vector3(-0.30, 0.10, 0.10)    ## radians: the top of it leans away from him, and in
 const HANG_AT := Vector3(0.27, -0.26, -0.50)
 const CUP_AT := Vector3(0.24, -0.24, -0.54)
+const CUP_LOW := 0.035               ## metres from there down to his palm
 const LANCE_AT := Vector3(0.11, -0.30, -0.19)
 const NEAREST := 0.39               ## metres from his eyes to the near side of it
 const TOP := 0.22                   ## its top is at least so far under his eyes
@@ -51,8 +52,8 @@ func _init(thing: Thing, side: float) -> void:
 	one = thing.def.is_small()
 	if one:
 		var handle := _handle(thing.def, body)
-		if handle.is_empty():
-			_cup(body)
+		if handle.is_empty() or thing.def.hold_on_palm:
+			_cup(body, -0.42 if thing.def.hold_on_palm else 0.3)       # (what is written on it faces him)
 		elif handle["hangs"]:
 			_hang(handle)
 		else:
@@ -222,12 +223,13 @@ func _hang(handle: Dictionary) -> void:
 
 
 ## Its weight on the palm, his thumb and fingers up round it.
-func _cup(body: RigidBody3D) -> void:
+func _cup(body: RigidBody3D, turned: float) -> void:
 	var all := HoldPose.box(body)
-	var turn := Basis(Vector3.UP, 0.3 * _side)
-	on = Transform3D(turn, _sided(CUP_AT) - turn * all.get_center())
+	var turn := Basis(Vector3.UP, turned * _side)
+	var middle := _sided(CUP_AT) + Vector3.UP * maxf(0.0, all.size.y * 0.5 - CUP_LOW)       # (what is tall stands on his palm)
+	on = Transform3D(turn, middle - turn * all.get_center())
 	var back := _sided(Vector3(0.72, -0.66, 0.20)).normalized()
-	var skin := on * HoldPose.skin(body, Transform3D.IDENTITY, on.affine_inverse() * (_sided(CUP_AT) + back * 0.5))
+	var skin := on * HoldPose.skin(body, Transform3D.IDENTITY, on.affine_inverse() * (middle + back * 0.5))
 	_mine(HoldPose.Palm.new(skin, _sided(Vector3(-0.30, 0.12, -0.95)), back))
 
 

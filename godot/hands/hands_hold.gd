@@ -61,6 +61,8 @@ func step(delta: float) -> void:
 
 func in_view() -> Transform3D:
 	var in_hand := grip.drawn(_hands.wind if _hands.main() == self and thing.def.work != ThingDef.Work.SWING else 0.0, _sip, smoothstep(0.0, 1.0, _tips), swung)
+	if grip.one:                            # (as big as he is: it stays its size, his arm doesn't)
+		in_hand.origin += in_hand * grip.palm(side).at * (_hands.player.size - 1.0)
 	if _near <= 0.001:
 		return in_hand
 	var much := smoothstep(0.0, 1.0, _near)
