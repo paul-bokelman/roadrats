@@ -263,3 +263,33 @@ func test_parked_on_a_slope_the_rig_stays_where_it_is() -> void:
 		var from := truck.global_position
 		await seconds(5.0)
 		check(truck.global_position.distance_to(from) < 0.02, "on %.0f degrees it crept %.3f m in 5 s" % [degrees, truck.global_position.distance_to(from)])
+
+
+func test_parked_across_a_slope_it_does_not_swing_round_its_hitch() -> void:
+	var slope := StaticBody3D.new()
+	slope.collision_layer = Layers.WORLD
+	slope.physics_material_override = PhysicsMaterial.new()
+	slope.physics_material_override.friction = 0.65       # (dirt)
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(60.0, 1.0, 60.0)
+	shape.position.y = -0.5
+	slope.add_child(shape)
+	add_child(slope)
+	slope.global_transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(10.0)), Vector3(0.0, 60.0, 0.0))
+	truck.script_controls = TruckControls.new()
+	truck.script_controls.handbrake = true
+	for stands: Array in [[0.0, 60.0, 0.0, true], [45.0, 30.0, 1.0, true], [90.0, 0.0, 1.0, true], [90.0, 0.0, 0.0, false]]:
+		trailer.uncouple()
+		truck.put_at(slope.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(stands[0] as float)), Vector3(0.0, 0.05, 0.0)))
+		var turned := truck.global_basis * Basis(Vector3.UP, deg_to_rad(stands[1] as float))
+		trailer.put_at(Transform3D(turned, truck.global_transform * truck.hitch.position - turned * trailer.eye.position))
+		if stands[3]:
+			trailer.couple()
+		truck.script_controls.steer = stands[2]
+		await seconds(4.0)
+		var from := [truck.global_position, trailer.global_position]
+		var heading := trailer.global_basis.z
+		await seconds(60.0)
+		var moved := maxf(truck.global_position.distance_to(from[0] as Vector3), trailer.global_position.distance_to(from[1] as Vector3))
+		check(moved < 0.02 and heading.angle_to(trailer.global_basis.z) < 0.01, "%s: %.3f m in a minute, turned %.2f degrees" % [stands, moved, rad_to_deg(heading.angle_to(trailer.global_basis.z))])

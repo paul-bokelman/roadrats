@@ -21,6 +21,7 @@ class Wheel:
 	var ground := Vector3.ZERO
 	var normal := Vector3.UP
 	var friction := 1.0
+	var stands_at := Vector3.INF     ## the spot a braked wheel holds on to; INF: none
 
 var wheels: Array[Wheel] = []
 var steer := 0.0                    ## where the steering wheel is: 1 all the way to the right
@@ -79,6 +80,7 @@ func feel(delta: float) -> void:
 func roll(delta: float, pushing: float, stopping: float, handbrake: bool) -> void:
 	for wheel: Wheel in wheels:
 		if not wheel.on_ground:
+			wheel.stands_at = Vector3.INF
 			continue
 		var load := _spring(wheel)
 		if not wheel.casters:
@@ -123,8 +125,10 @@ func _tyre(delta: float, wheel: Wheel, load: float, pushing: float, stopping: fl
 		pushing = 0.0
 		stopping += _handbrake() * alone
 	var holds := downhill.dot(along) * alone if stopping > _holds_from() and absf(forward) < _numbers.hold_speed else 0.0
-	var go := pushing + clampf(-forward / delta * _numbers.grip_answer - holds, -stopping, stopping)
-	var across := -sideways / delta * _numbers.grip_answer - downhill.dot(side)
+	var back := _back_to_its_spot(wheel, along if stopping <= _holds_from() else Vector3.ZERO, handbrake or stopping > _holds_from(), moves)
+	var answer := _numbers.grip_answer if wheel.stands_at == Vector3.INF else maxf(_numbers.grip_answer, _numbers.stands_answer)
+	var go := pushing + clampf(-forward / delta * answer - holds + back.dot(along), -stopping, stopping)
+	var across := -sideways / delta * answer - downhill.dot(side) + back.dot(side)
 	var most := _numbers.grip * wheel.friction * load
 	if absf(sideways) > _numbers.slides_from:
 		most *= _numbers.grip_sliding
@@ -135,3 +139,18 @@ func _tyre(delta: float, wheel: Wheel, load: float, pushing: float, stopping: fl
 	var at := wheel.ground - _ride.global_position
 	at += _ride.global_basis.y * _ride.center_of_mass.y * _numbers.roll_height
 	_ride.apply_force(along * force.x + side * force.y, at)
+
+
+## Grip alone only slows a drift down: parked across a slope, the trailer would swing slowly round its hitch. So a braked wheel
+## that stands remembers where; so does one that only steers, but it still rolls along (rolls: which way; none: it is braked).
+## What pulls it back there, in metres per second per second.
+func _back_to_its_spot(wheel: Wheel, rolls: Vector3, held: bool, moves: Vector3) -> Vector3:
+	if not held or (wheel.stands_at == Vector3.INF and moves.length() > _numbers.stands_below):
+		wheel.stands_at = Vector3.INF
+		return Vector3.ZERO
+	if wheel.stands_at.distance_squared_to(wheel.ground) > 1.0:      # (none yet, or the ride was put elsewhere)
+		wheel.stands_at = wheel.ground
+	var off := wheel.stands_at - wheel.ground
+	off = (off - rolls * off.dot(rolls)).limit_length(_numbers.stands_most)
+	wheel.stands_at = wheel.ground + off
+	return off * _numbers.stands_spring

@@ -17,6 +17,10 @@ extends Resource
 @export var grip_answer := 0.35             ## how much of its sideways speed a wheel kills in one step
 @export var roll_height := 0.35             ## how far up to its middle the ground pushes: 1 never leans
 @export var hold_speed := 0.6               ## slower than this, brakes hold it on a slope
+@export var stands_below := 0.15            ## and slower than this, a braked wheel holds on to the spot it stands on
+@export var stands_spring := 60.0           ## how hard it pulls back to it, for each metre
+@export var stands_answer := 0.1            ## its grip_answer meanwhile, at least
+@export var stands_most := 0.1              ## metres: pushed further than this, it slides and stands somewhere else
 
 @export_group("Riders")
 @export var felt_seconds := 0.1             ## evens out what is felt on the deck
