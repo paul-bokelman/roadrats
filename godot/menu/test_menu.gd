@@ -60,6 +60,11 @@ func test_only_the_host_plays() -> void:
 	menu.ask_begin()
 	Net.asking = Net.HOST
 	check(menu.screen.is_waiting(), "a friend can't start it")
+	check(_button("Play").visible, "the host has a Play")
+	menu.screen.wait_for("Wolfeschlegelstein")
+	await steps(2)
+	check(not _button("Play").visible and "Wolfeschlegelstein" in (menu.screen.get_node(^"%Waiting") as Label).text, "a friend reads whom he waits for")
+	eq(FitCheck.problems(menu.screen, get_viewport().get_visible_rect()).size(), 0, "and it fits")
 
 
 func test_the_outfit_shows_at_once() -> void:

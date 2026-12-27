@@ -82,6 +82,7 @@ func _host() -> void:
 
 func _client() -> void:
 	check(menu.crew.figures.size() == 2, "two on the truck")
+	check(not (menu.screen.get_node(^"%Play") as Control).visible, "no Play for me: I wait for the host")
 	Net.ask_host(self, &"ask_say", ["sits"])
 	check(await until(func() -> bool: return "same colour" in _parts), "my turn to dress")
 	check(await until(func() -> bool: return _colour(Net.HOST) == &"red"), "the host is red")

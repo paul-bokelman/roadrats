@@ -16,12 +16,22 @@ var _begun := false
 
 func _ready() -> void:
 	super()
+	wait_for("" if Net.is_host() else Net.players[Net.HOST].name if Net.players.has(Net.HOST) else "the host")
 	(%Play as UiButton).pressed.connect(play.emit)
 	(%Invite as UiButton).pressed.connect(push.bind(INVITE))
 	(%Join as UiButton).pressed.connect(push.bind(JOIN))
 	(%Outfit as UiButton).pressed.connect(func() -> void: dresses.emit(push(OUTFIT) as OutfitScreen))
 	(%Settings as UiButton).pressed.connect(push.bind(SETTINGS))
 	(%Quit as UiButton).pressed.connect(func() -> void: get_tree().quit())
+
+
+## Who can press Play. "": this player himself.
+func wait_for(host_name: String) -> void:
+	var decides := host_name.is_empty()
+	(%Play as Control).visible = decides
+	(%Friends as Control).visible = decides
+	(%Waiting as Label).visible = not decides
+	(%Waiting as Label).text = "Waiting for %s to start." % host_name
 
 
 ## Nobody has pressed Play yet.
