@@ -266,3 +266,18 @@ func test_pills_out_of_a_broken_jar_lie_close_by() -> void:
 	eq(_of(&"pills").size(), 12, "all twelve")
 	check(far < 2.0, "within two metres: %.2f" % far)
 	print("    things: the farthest pill lies %.2f m from the jar" % far)
+
+
+func test_a_tyre_sent_rolling_comes_to_rest() -> void:
+	var tyre := put(&"spare_tyre", Vector3(6, 0.1, 0))
+	await steps(5)
+	tyre.put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(6.0, 0.55, 0)))
+	tyre.fly(Vector3(0, 0, -12), Vector3(-24, 0, 0), null)
+	var from := tyre.global_position
+	var time := 0.0
+	while not tyre.solid.sleeping and time < 25.0:
+		await seconds(0.5)
+		time += 0.5
+	var far := tyre.global_position.distance_to(from)
+	print("    things: a tyre sent off at 12 m/s rolls %.0f m in %.0f s" % [far, time])
+	check(tyre.solid.sleeping and far > 8.0 and far < 80.0, "it rolls %.0f m and lies still" % far)

@@ -143,9 +143,11 @@ func _host() -> void:
 	check(tyre.global_position.y > 0.2, "it hangs between us: %.2f" % tyre.global_position.y)
 	wants.reach_held = false
 	_tell("ride")
+	print("[measured] host: let go, the tyre goes at %.2f m/s" % tyre.solid.linear_velocity.length())
 	lab.track.truck.handbrake_on = false
 	lab.track.truck.set_off(lab.track.truck.global_basis.z * 12.0)
 	await pause(3.0)
+	print("[measured] host: the truck has gone by, the tyre goes at %.2f m/s, %.1f m from where it lay" % [tyre.solid.linear_velocity.length(), tyre.global_position.distance_to(Vector3(9, 0, 20))])
 	check(crate.ride == lab.track.truck, "the crate rides on the truck")
 	lab.track.truck.handbrake_on = true
 	var jar := lab.things.put_out(&"fun_pills", Transform3D(Basis.IDENTITY, Vector3(12, 0.03, 20)))
