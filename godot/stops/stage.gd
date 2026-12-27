@@ -2,7 +2,7 @@ extends Node3D
 ## A stop beside a road under the game's air, to judge it in. Places are in the stop's own metres (+z to the road).
 ##   tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=0,1.6,12 --look=0,2,0 [--evening=1] [--crew] [--fov=55]
 ##   tools/film.sh /abs/out.mp4 res://stops/stage.tscn --stop=diner --walk="30,2,16,0,3,0;4,1.6,4,1,1.5,-6" --seconds=8
-## --desert=7 puts it at its place on the real road of that seed. A walk is a list of eye and look, six numbers each. --crew puts stand-ins and a truck there for the size.
+## --desert=7 puts it at its place on the real road of that seed. A walk is a list of eye and look, six numbers each. --crew puts stand-ins, the truck and its trailer there.
 
 @onready var _camera := $Camera as Camera3D
 @onready var _place := $Place as Node3D
@@ -62,19 +62,33 @@ func _along(points: PackedVector3Array, i: int, share: float) -> Vector3:
 	return points[i].cubic_interpolate(points[mini(i + 1, last)], points[maxi(i - 1, 0)], points[mini(i + 2, last)], share)
 
 
+## The rig is only its looks here: nothing drives or falls.
 func _stand_in(stop: Stop) -> void:
-	($Crew/Truck as Node3D).global_transform = stop.spot(StopSpot.PARKING).global_transform.rotated_local(Vector3.UP, PI)   # (its nose is at +z)
+	var truck := stop.parked(RigDriver.NOSE)
+	_rig("res://truck/truck.tscn", truck)
+	var hitch := truck * Vector3(0.0, 0.0, -3.5)
+	_rig("res://truck/trailer.tscn", Transform3D(truck.basis, hitch - truck.basis.z * 3.15))
 	var keeper := stop.spot(StopSpot.KEEPER)
 	var spots := stop.spots(StopSpot.CREW) + stop.spots(StopSpot.PHOTO)
-	var truck := ($Crew/Truck as Node3D).global_transform
 	for i in 4:
 		var person := get_node("Crew/Person%d" % (i + 1)) as Node3D
-		person.global_transform = spots[i].global_transform if i < spots.size() else truck.translated_local(Vector3(2.2, 0, -1.5 + i * 1.1)).rotated_local(Vector3.UP, 1.2)
+		person.global_transform = spots[i].global_transform if i < spots.size() else truck.translated_local(Vector3(2.4, 0, -1.5 + i * 1.1)).rotated_local(Vector3.UP, 1.2)
 		_tint(person, Palette.PLAYERS[i])
 	($Crew/Keeper as Node3D).visible = keeper != null
 	if keeper != null:
 		($Crew/Keeper as Node3D).global_transform = keeper.global_transform
 		_tint($Crew/Keeper as Node3D, Color(0.86, 0.62, 0.48))
+
+
+func _rig(scene: String, at: Transform3D) -> void:
+	var whole := (load(scene) as PackedScene).instantiate()
+	var look := whole.get_node("Look") as Node3D
+	whole.remove_child(look)
+	whole.free()
+	look.owner = null
+	look.set_script(null)
+	$Crew.add_child(look)
+	look.global_transform = at
 
 
 func _tint(person: Node3D, colour: Color) -> void:

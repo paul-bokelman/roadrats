@@ -18,8 +18,8 @@ script = ExtResource("stop")
 [node name="Spots" type="Node3D" parent="."]
 
 [node name="SignStart" parent="." instance=ExtResource("sign_start")]
-position = Vector3(12.5, 0, 9.5)
-rotation_degrees = Vector3(0, 78, 0)
+position = Vector3(4, 0, 11.3)
+rotation_degrees = Vector3(0, 80, 0)
 
 [node name="PicnicShelter" parent="." instance=ExtResource("picnic_shelter")]
 position = Vector3(-3.5, 0, -5.5)
@@ -50,10 +50,16 @@ position = Vector3(-10, 0, -4.8)
 rotation_degrees = Vector3(0, 30, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
-position = Vector3(0, 0, 2)
+position = Vector3(-3.6, 0, 2)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("spot")
 role = &"parking"
+
+[node name="TrailerSpot" type="Marker3D" parent="Spots"]
+position = Vector3(7.2, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"trailer"
 
 [node name="MenuCameraSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-7, 1.35, 8.4)

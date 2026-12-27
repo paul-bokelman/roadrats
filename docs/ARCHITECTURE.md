@@ -125,13 +125,15 @@ Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `sce
 |---|---|---|
 | `pit_stop` | Scenic View | The start and the menu: a picnic shelter, a phone box |
 | `gas_station` | Last Drop | Two pumps under a canopy, one works; a shop |
-| `scrapyard` | Mostly Fixed | A tin shed with a ramp for the truck, a workshop, wrecks |
+| `scrapyard` | Mostly Fixed | A tin roof to drive through, a workshop at its side, wrecks |
 | `diner` | Not Bad | A red and white box: counter, stools, booths |
-| `stall` | Totally Legal | A table under a parasol, a pink van |
+| `stall` | Totally Legal | A table under a parasol, a van that is NOT ICE CREAM |
 | `buyer` | Nothing To See Here | A hangar, a plane, a case of cash |
 
 - **Placing one:** its root is a `Stop`; give it `road.slot(id).place`. 40 x 30 m, +Z to the road, y 0 is the ground. Its tall sign faces both ways along the road.
-- **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (the truck's nose goes to -Z; the `Truck`'s own front is +Z, so turn it round), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `CAMERA` (the menu's view at the start, the photo's at the buyer).
+- **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (where the parked truck's nose stops; `stop.parked(nose)` gives the place for the `Truck` itself), `TRAILER` (the middle of its trailer then), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `CAMERA` (the menu's view at the start, the photo's at the buyer).
+- **Drive-through:** the rig comes in at the +x end, parks with its nose to -x and leaves at the -x end, never backwards. `RigWay` is that way, the same bends everywhere, with the rig at its largest (13 m, 2.6 m wide); a test wants 0.8 m free beside it. The sign stands in the island between the way and the road. It counts on stops being on the right of the road.
+- **To drive it with the real truck:** `tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3,7,11`; films: see `rig_trial.gd`. When the truck's size changes, change `RigWay`'s numbers.
 - **Goods:** `stop.goods()` gives `GoodsSpot`s: `item` as in `RunTuning.prices` (or `GoodsSpot.WATER`, free) and `price()`. What is seen there is the mark's child: hide it when it is taken. `gas` is the nozzle in its holder (`pump_nozzle`); the hanging hose is the node `PumpHose`: hide that too and draw your own from `HOSE`. `repair` is the hammer.
 - **Indoors** a `ReflectionProbe` (drawn once) gives the room its own pale fill instead of the sky's; there are no lamps.
 - **Budget**, held by the tests: 55,000 triangles and 90 surfaces a stop.

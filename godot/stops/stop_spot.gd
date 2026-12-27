@@ -2,7 +2,8 @@ class_name StopSpot
 extends Marker3D
 ## A mark in a stop: where something stands and which way it looks (-Z), for whoever puts it there.
 
-const PARKING := &"parking"       ## the middle of the parked truck, on the ground under it; its nose to -Z
+const PARKING := &"parking"       ## where the parked truck's nose stops, on the ground; it looks to -Z. See Stop.parked
+const TRAILER := &"trailer"       ## where the middle of its trailer's deck is then
 const KEEPER := &"keeper"         ## whoever runs the place
 const CREW := &"crew"             ## the start: where the four begin
 const CAMERA := &"camera"         ## the start: the menu's view. The buyer: the group photo's

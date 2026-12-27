@@ -9,6 +9,7 @@ from stops_parts import (DARK_GLASS, RUST, WHITE, awning, ball, board, both_side
 
 T = 0.2          # a wall's thickness
 FLOOR = 0.05
+LANE = 0.55       # the way through the mechanic's shed runs this far to its back
 
 
 def _shell(m, w, d, h, color, inside, front, sides=((), ()), back=(), floor=CONCRETE):
@@ -87,7 +88,7 @@ def gas_shop(m):
         words(m, text, 0.62, (w / 2 - 0.005, 2.42 - k * 0.78, 0), ink, (0, 90, 0), thick=0.02, gap=1.06)
     wall(m, door[0] - 0.12, door[1] + 0.12, 0, door[3] + 0.12, 0.28, RED, [(door[0], door[1], -1, door[3])], (0, 0, d / 2 - 0.1), mat="paint", bevel=0.02)
     _open_door(m, door[1] + 0.12, d / 2 + 0.06, 2.35, RED, 1.35)
-    words(m, "NO REFUNDS", 0.36, (-2.3, 2.2, -d / 2 + T + 0.03), RED, thick=0.02, gap=1.05)
+    words(m, "NO REFUNDS", 0.36, (-2.3, 2.55, -d / 2 + T + 0.03), RED, thick=0.02, gap=1.05)
     m.rounds = 2
     flat_roof(m, w, d, h, WHITE, YELLOW, over=0.3, tall=0.55, band=0.2)
     m.box((1.0, 0.55, 0.8), (-2.4, h + 0.5, -1.2), STEEL, "steel")       # (the cooler on the roof)
@@ -222,20 +223,19 @@ def roof_name_gas(m):
 
 @piece("stops")
 def tin_shed(m):
-    """Open at the front, tall enough for a loaded truck with people on it."""
+    """A roof to drive through, along z: open at both ends and all along -x. At +x a wall, up to where the workshop joins it.
+    Tall enough for a loaded truck with people on it."""
     w, d, h, top = 7.4, 8.4, 4.0, 5.7
+    closed = 3.4
     slope = math.degrees(math.atan2(top - h, w / 2))
     side = w / 2 / math.cos(math.radians(slope)) + 0.45
     m.box((w, FLOOR, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0)
-    for x in (-w / 2, w / 2):
-        for k in range(3):
-            tone = ((0.60, 0.66, 0.62), (0.55, 0.62, 0.60), RUST)[(k + (x > 0)) % 3]
-            tin(m, d / 3 + 0.05, h, (x, 0, -d / 3 + k * d / 3), tone, (0, 90 if x > 0 else -90, 0))
-    for k in range(3):
-        tone = ((0.60, 0.66, 0.62), RUST, (0.55, 0.62, 0.60))[k]
-        tin(m, w / 3 + 0.05, h, (-w / 3 + k * w / 3, 0, -d / 2), tone, (0, 180, 0))
-    for z in (-d / 2 + 0.02, d / 2 - 0.35):   # (the gables)
-        m.extrude([(-w / 2, h - 0.05), (w / 2, h - 0.05), (0, top - 0.02)], 0.08, (0, 0, z), WOOD if z > 0 else WOOD_DARK, "wood", bevel=0.01)
+    for k, tone in enumerate((RUST, (0.60, 0.66, 0.62), (0.55, 0.62, 0.60))):
+        tin(m, closed / 3 + 0.05, h, (w / 2, 0, -d / 2 + closed * (k + 0.5) / 3), tone, (0, 90, 0))
+    for x in (-1, 1):     # (where the wheels go)
+        m.box((0.14, 0.008, d - 0.6), (LANE + x * 1.55, FLOOR, 0), YELLOW, "paint", bevel=0, wob=0)
+    for z in (-d / 2 + 0.35, d / 2 - 0.35):   # (the gables)
+        m.extrude([(-w / 2, h - 0.05), (w / 2, h - 0.05), (0, top - 0.02)], 0.08, (0, 0, z), WOOD, "wood", bevel=0.01)
     for x in (-1, 1):
         with m.moved((0, top + 0.03, 0), (0, 0, -x * slope)):
             for k in range(3):
@@ -244,24 +244,25 @@ def tin_shed(m):
                     with m.moved((-x * side / 2, 0, 0), (0, -90 if x < 0 else 90, 0)):
                         with m.moved((0, 0, 0), (90, 0, 0)):
                             tin(m, d / 3 + 0.35, side, (0, 0, 0), tone)
-        for z in (d / 2 - 0.35, 0, -d / 2 + 0.2):
+        for z in (d / 2 - 0.35, 0, -d / 2 + 0.35):
             m.box((side - 0.3, 0.14, 0.12), (x * (w / 4), (h + top) / 2 - 0.14, z), WOOD_DARK, "wood", (0, 0, -x * slope), bevel=0.02)
-    for z in (d / 2 - 0.35, 0, -d / 2 + 0.2):
+    for z in (d / 2 - 0.35, 0, -d / 2 + 0.35):
         m.box((w, 0.16, 0.13), (0, h - 0.10, z), WOOD_DARK, "wood", bevel=0.02)
     m.rounds = 2
     for x in (-w / 2 + 0.05, w / 2 - 0.05):
-        m.box((0.24, h, 0.24), (x, 0, d / 2 - 0.3), WOOD_DARK, "wood", bevel=0.04)
+        for z in (-d / 2 + 0.3, d / 2 - 0.3):
+            m.box((0.24, h, 0.24), (x, 0, z), WOOD_DARK, "wood", bevel=0.04)
+            m.solid((0.24, h, 0.24), (x, 0, z))
     m.rounds = 1
     m.solid((w, FLOOR, d))
-    m.solid((w, h, 0.1), (0, 0, -d / 2 + 0.02))
+    m.solid((0.12, h, closed), (w / 2, 0, -d / 2 + closed / 2))
     for x in (-1, 1):
-        m.solid((0.12, h, d), (x * w / 2, 0, 0))
         m.solid((side, 0.1, d + 0.4), (x * w / 4, (h + top) / 2 - 0.05, 0), (0, 0, -x * slope))
 
 
 @piece("stops", shadow=False)
 def name_scrap(m):
-    """MOSTLY FIXED on three boards, for the shed's gable."""
+    """MOSTLY FIXED on three boards, over the shed's front edge."""
     planks(m, 4.3, 1.05, (0, 0, 0), CREAM, 3, ragged=0.12, thick=0.07)
     words(m, "MOSTLY", 0.50, (-1.05, 0.52, 0.035), ORANGE, thick=0.03, wide=1.95, crooked=3)
     words(m, "FIXED", 0.62, (1.07, 0.50, 0.035), PLUM, thick=0.03, wide=1.85, crooked=5)
@@ -289,30 +290,6 @@ def lean_to(m):
     m.solid((w, 0.08, d + 0.6), (0, 2.62, 0.05), (drop, 0, 0))
     for x in (-w / 2 + 0.12, w / 2 - 0.12):
         m.solid((0.18, 2.8, 0.18), (x, 0, d / 2 - 0.12))
-
-
-@piece("stops")
-def truck_ramp(m):
-    """Up, seven metres level, and the mechanic can get at things. The truck comes from +z."""
-    w, high, flat, slope = 3.1, 0.42, 5.4, 2.4
-    z0 = -flat / 2 - slope / 2 + 0.2
-    rise = math.degrees(math.atan2(high, slope))
-    long = math.hypot(high, slope)
-    for x in (-1, 1):
-        with m.moved((x * 0.98, 0, 0)):
-            tone = STEEL
-            m.box((1.0, 0.10, flat), (0, high - 0.10, z0 + flat / 2), tone, "steel", bevel=0.02, wob=0)
-            m.box((1.0, 0.10, long), (0, (high - 0.10) / 2 - 0.02, z0 + flat + slope / 2), tone, "steel", (rise, 0, 0), bevel=0.02, wob=0)
-            for z in (z0 + 0.3, z0 + flat / 2, z0 + flat - 0.3):
-                m.box((0.8, high - 0.1, 0.26), (0, 0, z), WOOD_DARK, "wood", bevel=0.02)
-            for side in (-0.5, 0.5):
-                m.box((0.07, 0.12, flat), (side, high - 0.05, z0 + flat / 2), YELLOW, "paint", bevel=0.02, wob=0)
-            for k in range(5):
-                m.box((0.86, 0.03, 0.07), (0, high * (0.86 - k * 0.18), z0 + flat + slope * (0.14 + k * 0.18)), YELLOW, "paint", (rise, 0, 0), bevel=0.01)
-            m.box((1.0, 0.2, 0.12), (0, high - 0.02, z0 + 0.02), YELLOW, "paint", bevel=0.03)   # (the stop)
-    m.solid((w - 0.1, high, flat), (0, 0, z0 + flat / 2))
-    m.solid((w - 0.1, 0.1, long), (0, high / 2 - 0.10, z0 + flat + slope / 2), (rise, 0, 0))
-    m.solid((w - 0.1, 0.12, 0.12), (0, high, z0 + 0.06))
 
 
 @piece("stops")
@@ -494,6 +471,30 @@ def van(m):
     m.solid((3.0, 0.1, 1.8), (0.7, 2.24, 0))
 
 
+@piece("stops")
+def van_cone(m):
+    """What the van used to sell, on its roof: a cone as tall as a man, and the old sign with one more word. 0: the roof."""
+    m.rounds = 2
+    with m.moved((-0.55, 0.0, 0), (0, 0, 9)):
+        m.lathe([(0.10, 0.0), (0.16, 0.02), (0.47, 1.02), (0.50, 1.10), (0.44, 1.12)], (0, 0, 0), ORANGE, "toy", sides=20)
+        for k in range(4):
+            r = 0.21 + k * 0.083
+            m.lathe([(r + 0.020, 0.14 + k * 0.26), (r + 0.040, 0.17 + k * 0.26), (r + 0.030, 0.20 + k * 0.26)], (0, 0, 0), WOOD, "toy", sides=20)
+        for k, (r, y, tone) in enumerate(((0.62, 1.32, WHITE), (0.50, 1.72, (0.96, 0.62, 0.66)), (0.34, 2.06, WHITE))):
+            ball(m, r, (0.03 * (k % 2), y, 0), tone, "toy", 20, 10, squash=0.66)
+        ball(m, 0.15, (0, 2.36, 0), RED, "toy", 14, 8)
+    with m.moved((1.25, 0.12, 0.62)):
+        board(m, 2.5, 0.80, 0.12, (0, 0.44, 0), CREAM, TEAL, rim=0.07, r=0.16)
+        words(m, "ICE CREAM", 0.42, (0.0, 0.42, 0.085), TEAL, thick=0.03, wide=2.1)
+        with m.moved((-0.95, 0.66, 0.11), (0, 0, 11)):
+            planks(m, 1.05, 0.44, (0, 0, 0), WOOD_PALE, 1, thick=0.05)
+            words(m, "NOT", 0.34, (0, 0.21, 0.025), RED, thick=0.025, crooked=5)
+        for x in (-0.9, 0.9):
+            m.box((0.07, 0.5, 0.07), (x, -0.14, -0.10), WOOD_DARK, "wood", bevel=0.01)
+    m.solid_round(0.45, 2.3, (-0.6, 0, 0))
+    m.solid((2.5, 0.85, 0.15), (1.25, 0.14, 0.62))
+
+
 def _strip(m, path, wide, thick, color, mat="paint", skip=()):
     """A bent sheet along (x, y) points, wide in z, its thickness inwards (to the right of the way)."""
     n = len(path)
@@ -657,17 +658,20 @@ def _loft(m, rows, color, mat, sides):
 
 @piece("stops", shadow=False)
 def tarmac(m):
-    """The buyer's piece of runway: a parking box for the truck and where to stand for the photo."""
-    m.box((15.0, 0.04, 9.0), (0, 0, 0), (0.50, 0.46, 0.50), "plaster", bevel=0.01, wob=0)
+    """The buyer's piece of runway: 0 is the middle of the box where the trailer comes to stand; in front of it (+z) the
+    marks for the photo. The truck goes on to -x."""
+    m.box((21.0, 0.04, 9.4), (-3.5, 0, 0.6), (0.50, 0.46, 0.50), "plaster", bevel=0.01, wob=0)
     with m.moved((0, 0.045, 0)):
-        for a, b, w, h in ((-3.9, 0.7, 0.14, 3.4), (3.9, 0.7, 0.14, 3.4)):
-            m.box((w, 0.006, h), (a, 0, b), YELLOW, "paint", bevel=0, wob=0)
-        for z in (-1.0, 2.4):
-            m.box((7.94, 0.006, 0.14), (0, 0, z), YELLOW, "paint", bevel=0, wob=0)
-        words(m, "GOODS HERE", 0.62, (0, 0, 3.05), YELLOW, (-90, 0, 0), thick=0.006)
+        for x in (-2.9, 2.9):
+            m.box((0.14, 0.006, 3.6), (x, 0, 0), YELLOW, "paint", bevel=0, wob=0)
+        for z in (-1.8, 1.8):
+            m.box((5.94, 0.006, 0.14), (0, 0, z), YELLOW, "paint", bevel=0, wob=0)
+        for k in range(3):
+            m.box((1.1, 0.006, 0.14), (-5.6 - k * 2.4, 0, 0), YELLOW, "paint", bevel=0, wob=0)
+        words(m, "GOODS HERE", 0.62, (0, 0, 2.35), YELLOW, (-90, 0, 0), thick=0.006)
         for k in range(4):
-            words(m, "X", 0.42, (-2.1 + k * 1.4, 0, 4.0), WHITE, (-90, 0, 0), thick=0.006)
-    m.solid((15.0, 0.04, 9.0))
+            words(m, "X", 0.42, (-2.1 + k * 1.4, 0, 3.7), WHITE, (-90, 0, 0), thick=0.006)
+    m.solid((21.0, 0.04, 9.4), (-3.5, 0, 0.6))
 
 
 # --- The start: Scenic View ----------------------------------------------------------------------

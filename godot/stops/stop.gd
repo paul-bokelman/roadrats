@@ -20,6 +20,11 @@ func spots(role: StringName) -> Array[StopSpot]:
 	return out
 
 
+## Where a truck stands when it is parked here, in the world: its front is +Z, `nose` metres from its origin.
+func parked(nose: float) -> Transform3D:
+	return spot(StopSpot.PARKING).global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.0, nose))
+
+
 ## Everything that can be bought or taken here.
 func goods() -> Array[GoodsSpot]:
 	var out: Array[GoodsSpot] = []

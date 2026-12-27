@@ -188,6 +188,37 @@ def shop_counter(m):
     m.solid((0.44, 0.45, 0.4), (-0.72, 1.0, 0))
 
 
+@piece("stops", shadow=False)
+def slush_machine(m):
+    """Two tanks of something bright, for the counter. Front +z."""
+    m.rounds = 2
+    m.box((0.86, 0.34, 0.46), (0, 0, 0), WHITE, "paint", bevel=0.05, wob=0)
+    m.box((0.80, 0.05, 0.20), (0, 0, 0.27), STEEL, "steel", bevel=0.015)
+    for x, tone in ((-0.21, RED), (0.21, TEAL)):
+        m.box((0.36, 0.46, 0.38), (x, 0.34, 0), tone, "toy", bevel=0.10, wob=0)
+        m.box((0.38, 0.10, 0.40), (x, 0.78, 0), WHITE, "paint", bevel=0.04, wob=0)
+        m.box((0.07, 0.13, 0.09), (x, 0.20, 0.25), tone, "toy", bevel=0.02)
+    m.solid((0.86, 0.88, 0.5))
+
+
+@piece("stops", shadow=False)
+def big_fish(m):
+    """On its board on the wall, longer than whoever caught it, in a desert. 0: the wall, the board's middle; front +z."""
+    m.rounds = 2
+    skin, belly = (0.34, 0.60, 0.58), (0.96, 0.84, 0.66)
+    m.extrude([(math.cos(k * math.tau / 24) * 1.30, math.sin(k * math.tau / 24) * 0.50) for k in range(24)], 0.07, (0, 0, 0.035), WOOD, "wood", bevel=0.02)
+    back = [(-1.02, -0.02), (-0.80, 0.20), (-0.30, 0.33), (0.25, 0.28), (0.75, 0.12), (0.98, 0.06), (0.98, -0.08), (0.75, -0.12), (0.25, -0.26), (-0.30, -0.32), (-0.80, -0.20)]
+    m.extrude(back, 0.30, (0, 0, 0.21), skin, "toy", bevel=0.11)
+    m.extrude([(-0.92, -0.09), (-0.30, -0.08), (0.45, -0.08), (0.70, -0.11), (0.25, -0.25), (-0.30, -0.31), (-0.78, -0.20)], 0.32, (0, 0, 0.21), belly, "toy", bevel=0.10)
+    m.extrude([(0.90, 0.05), (1.38, 0.44), (1.24, 0.0), (1.38, -0.42), (0.90, -0.06)], 0.09, (0, 0, 0.21), ORANGE, "toy", bevel=0.03)
+    m.extrude([(-0.35, 0.28), (-0.10, 0.56), (0.42, 0.46), (0.45, 0.20)], 0.07, (0, 0, 0.20), ORANGE, "toy", bevel=0.025)
+    m.extrude([(-0.42, -0.06), (-0.02, -0.22), (0.02, -0.02)], 0.05, (0, 0, 0.40), ORANGE, "toy", (0, -14, 0), bevel=0.02)
+    ball(m, 0.105, (-0.70, 0.07, 0.35), WHITE, "toy", 16, 8)
+    ball(m, 0.052, (-0.715, 0.07, 0.435), PLUM, "eye", 12, 6)
+    ring(m, 0.115, 0.045, (-1.02, -0.05, 0.21), (0.90, 0.52, 0.48), "toy", (0, 0, 68), 14, 6)
+    m.solid((2.6, 0.9, 0.4), (0, -0.45, 0.2))
+
+
 @piece("stops")
 def cooler(m):
     """A chest of cold things with its lid slid open: meat lies in it. The bottom inside is 0.62 up."""

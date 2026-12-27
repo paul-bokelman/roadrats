@@ -7,17 +7,16 @@
 [ext_resource type="PackedScene" path="res://kit/stops/wreck_car.tscn" id="wreck_car"]
 [ext_resource type="PackedScene" path="res://kit/stops/tin_shed.tscn" id="tin_shed"]
 [ext_resource type="PackedScene" path="res://kit/stops/name_scrap.tscn" id="name_scrap"]
-[ext_resource type="PackedScene" path="res://kit/stops/truck_ramp.tscn" id="truck_ramp"]
 [ext_resource type="PackedScene" path="res://kit/stops/lean_to.tscn" id="lean_to"]
 [ext_resource type="PackedScene" path="res://kit/stops/workbench.tscn" id="workbench"]
 [ext_resource type="PackedScene" path="res://kit/stops/shelf.tscn" id="shelf"]
 [ext_resource type="PackedScene" path="res://kit/stops/car_parts.tscn" id="car_parts"]
-[ext_resource type="PackedScene" path="res://kit/stops/tyre_stack.tscn" id="tyre_stack"]
 [ext_resource type="PackedScene" path="res://kit/stops/water_barrel.tscn" id="water_barrel"]
+[ext_resource type="PackedScene" path="res://kit/stops/tyre_stack.tscn" id="tyre_stack"]
 [ext_resource type="PackedScene" path="res://kit/stops/tyre_heap.tscn" id="tyre_heap"]
+[ext_resource type="PackedScene" path="res://kit/stops/drum.tscn" id="drum"]
 [ext_resource type="PackedScene" path="res://kit/stops/wreck_car_open.tscn" id="wreck_car_open"]
 [ext_resource type="PackedScene" path="res://kit/stops/tin_fence.tscn" id="tin_fence"]
-[ext_resource type="PackedScene" path="res://kit/stops/drum.tscn" id="drum"]
 [ext_resource type="PackedScene" path="res://kit/stops/hammer.tscn" id="hammer"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
 
@@ -29,71 +28,72 @@ script = ExtResource("stop")
 [node name="Goods" type="Node3D" parent="."]
 
 [node name="SignScrap" parent="." instance=ExtResource("sign_scrap")]
-position = Vector3(13, 0, 9.5)
+position = Vector3(3, 0, 11.3)
 rotation_degrees = Vector3(0, 80, 0)
 
 [node name="WreckCar" parent="." instance=ExtResource("wreck_car")]
-position = Vector3(13, 8.62, 9.5)
+position = Vector3(3, 8.62, 11.3)
 rotation_degrees = Vector3(0, 80, 7)
 
 [node name="TinShed" parent="." instance=ExtResource("tin_shed")]
-position = Vector3(-2.5, 0, -7.2)
+position = Vector3(-1, 0, -1.2)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="NameScrap" parent="." instance=ExtResource("name_scrap")]
-position = Vector3(-2.5, 4.05, -3.28)
-
-[node name="TruckRamp" parent="." instance=ExtResource("truck_ramp")]
-position = Vector3(-2.5, 0.05, -6.4)
+position = Vector3(-1, 3.95, 2.55)
 
 [node name="LeanTo" parent="." instance=ExtResource("lean_to")]
-position = Vector3(3.7, 0, -9)
+position = Vector3(0.6, 0, -7.2)
 
 [node name="Workbench" parent="." instance=ExtResource("workbench")]
-position = Vector3(2.9, 0.05, -10.7)
+position = Vector3(-0.2, 0.05, -8.9)
 
 [node name="Shelf" parent="." instance=ExtResource("shelf")]
-position = Vector3(5.55, 0.05, -9.2)
+position = Vector3(2.45, 0.05, -7.4)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="CarParts" parent="." instance=ExtResource("car_parts")]
-position = Vector3(5.55, 1.22, -9.2)
+position = Vector3(2.45, 1.22, -7.4)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="CarParts2" parent="." instance=ExtResource("car_parts")]
-position = Vector3(5.55, 0.72, -9.2)
+position = Vector3(2.45, 0.72, -7.4)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="TyreStack" parent="." instance=ExtResource("tyre_stack")]
-position = Vector3(2, 0, -6.2)
-
 [node name="WaterBarrel" parent="." instance=ExtResource("water_barrel")]
-position = Vector3(6.7, 0, -6.4)
+position = Vector3(4.9, 0, -5.6)
 
-[node name="TyreStack2" parent="." instance=ExtResource("tyre_stack")]
-position = Vector3(7.7, 0, -8.2)
+[node name="TyreStack" parent="." instance=ExtResource("tyre_stack")]
+position = Vector3(5.6, 0, -7.2)
 
 [node name="TyreHeap" parent="." instance=ExtResource("tyre_heap")]
-position = Vector3(8.3, 0, -6.9)
+position = Vector3(8.4, 0, -7.4)
 rotation_degrees = Vector3(0, -20, 0)
 
+[node name="TyreStack2" parent="." instance=ExtResource("tyre_stack")]
+position = Vector3(-5.9, 0, -5.8)
+
+[node name="Drum" parent="." instance=ExtResource("drum")]
+position = Vector3(-6.9, 0, -5.2)
+
 [node name="WreckCarOpen" parent="." instance=ExtResource("wreck_car_open")]
-position = Vector3(-10.6, -0.3, -5.2)
+position = Vector3(-11, -0.3, -6.8)
 rotation_degrees = Vector3(0, 62, 0)
 
 [node name="WreckCar2" parent="." instance=ExtResource("wreck_car")]
-position = Vector3(-13.8, -0.1, -9.6)
+position = Vector3(-13.8, -0.1, -10.2)
 rotation_degrees = Vector3(0, 20, 0)
 
 [node name="WreckCarOpen2" parent="." instance=ExtResource("wreck_car_open")]
-position = Vector3(-13.7, 1.16, -9.7)
+position = Vector3(-13.7, 1.16, -10.3)
 rotation_degrees = Vector3(0, 31, -2)
 
 [node name="TinFence" parent="." instance=ExtResource("tin_fence")]
-position = Vector3(-8.7, 0, -12.6)
+position = Vector3(-8.7, 0, -12.9)
 rotation_degrees = Vector3(0, -2, 0)
 
 [node name="TinFence2" parent="." instance=ExtResource("tin_fence")]
-position = Vector3(-13.2, 0, -12.6)
+position = Vector3(-13.2, 0, -12.9)
 rotation_degrees = Vector3(0, 2, 0)
 
 [node name="TinFence3" parent="." instance=ExtResource("tin_fence")]
@@ -103,26 +103,30 @@ position = Vector3(8.5, 0, -11.6)
 position = Vector3(12.9, 0, -11.6)
 rotation_degrees = Vector3(0, 3, 0)
 
-[node name="Drum" parent="." instance=ExtResource("drum")]
-position = Vector3(-7.3, 0, -3.4)
-
 [node name="TyreHeap2" parent="." instance=ExtResource("tyre_heap")]
-position = Vector3(-8.2, 0, -9.8)
+position = Vector3(-7.6, 0, -9.8)
 rotation_degrees = Vector3(0, 80, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
-position = Vector3(-2.5, 0.47, -7.55)
+position = Vector3(-4.6, 0.05, -1.75)
+rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("spot")
 role = &"parking"
 
+[node name="TrailerSpot" type="Marker3D" parent="Spots"]
+position = Vector3(6.2, 0.05, -1.75)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"trailer"
+
 [node name="KeeperSpot" type="Marker3D" parent="Spots"]
-position = Vector3(4, 0.05, -7.6)
+position = Vector3(0.9, 0.05, -6.1)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("spot")
 role = &"keeper"
 
 [node name="Repair" type="Marker3D" parent="Goods"]
-position = Vector3(3, 0.99, -10.55)
+position = Vector3(-0.1, 0.99, -8.75)
 rotation_degrees = Vector3(0, 60, 0)
 script = ExtResource("goods")
 item = &"repair"
@@ -130,7 +134,7 @@ item = &"repair"
 [node name="Model" parent="Goods/Repair" instance=ExtResource("hammer")]
 
 [node name="Can" type="Marker3D" parent="Goods"]
-position = Vector3(5.5, 0.22, -9.6)
+position = Vector3(2.4, 0.22, -7.8)
 rotation_degrees = Vector3(0, -80, 0)
 script = ExtResource("goods")
 item = &"can"
@@ -138,7 +142,7 @@ item = &"can"
 [node name="Model" parent="Goods/Can" instance=ExtResource("gas_can")]
 
 [node name="Can2" type="Marker3D" parent="Goods"]
-position = Vector3(5.5, 0.22, -8.9)
+position = Vector3(2.4, 0.22, -7.1)
 rotation_degrees = Vector3(0, -95, 0)
 script = ExtResource("goods")
 item = &"can"
@@ -146,6 +150,6 @@ item = &"can"
 [node name="Model" parent="Goods/Can2" instance=ExtResource("gas_can")]
 
 [node name="Water" type="Marker3D" parent="Goods"]
-position = Vector3(6.7, 0.9, -6.4)
+position = Vector3(4.9, 0.9, -5.6)
 script = ExtResource("goods")
 item = &"water"

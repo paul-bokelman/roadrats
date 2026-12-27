@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://kit/stops/cooler.tscn" id="cooler"]
 [ext_resource type="PackedScene" path="res://kit/stops/groceries.tscn" id="groceries"]
 [ext_resource type="PackedScene" path="res://kit/stops/beer_crate.tscn" id="beer_crate"]
+[ext_resource type="PackedScene" path="res://kit/stops/big_fish.tscn" id="big_fish"]
+[ext_resource type="PackedScene" path="res://kit/stops/slush_machine.tscn" id="slush_machine"]
 [ext_resource type="PackedScene" path="res://kit/stops/pump_nozzle.tscn" id="pump_nozzle"]
 [ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
@@ -33,8 +35,8 @@ script = ExtResource("stop")
 [node name="Goods" type="Node3D" parent="."]
 
 [node name="SignGas" parent="." instance=ExtResource("sign_gas")]
-position = Vector3(12.5, 0, 9.5)
-rotation_degrees = Vector3(0, 78, 0)
+position = Vector3(4, 0, 11.3)
+rotation_degrees = Vector3(0, 80, 0)
 
 [node name="GasCanopy" parent="." instance=ExtResource("gas_canopy")]
 position = Vector3(0, 0, 0)
@@ -67,7 +69,7 @@ position = Vector3(4.9, 0, -4.4)
 position = Vector3(-3.3, 0, -1.4)
 
 [node name="PricklyPear" parent="." instance=ExtResource("prickly_pear")]
-position = Vector3(10.6, 0, 8.4)
+position = Vector3(1.4, 0, 11.8)
 rotation_degrees = Vector3(0, 30, 0)
 
 [node name="PricklyPear2" parent="." instance=ExtResource("prickly_pear")]
@@ -106,11 +108,23 @@ rotation_degrees = Vector3(0, -90, 0)
 position = Vector3(3.85, 0.22, -7.9)
 rotation_degrees = Vector3(0, -90, 0)
 
+[node name="BigFish" parent="." instance=ExtResource("big_fish")]
+position = Vector3(1.7, 2.3, -9.95)
+
+[node name="SlushMachine" parent="." instance=ExtResource("slush_machine")]
+position = Vector3(-1.65, 1.05, -8.5)
+
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
-position = Vector3(0, 0, 2.75)
+position = Vector3(-3.6, 0, 3.1)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("spot")
 role = &"parking"
+
+[node name="TrailerSpot" type="Marker3D" parent="Spots"]
+position = Vector3(7.2, 0, 3.1)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"trailer"
 
 [node name="KeeperSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-2.3, 0.05, -9.35)

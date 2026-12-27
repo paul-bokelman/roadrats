@@ -51,6 +51,7 @@ func test_marks_are_there() -> void:
 	for def: StopDef in Content.all(&"stop"):
 		var stop := def.scene.instantiate() as Stop
 		check(stop.spot(StopSpot.PARKING) != null, "%s: nowhere for the truck" % def.id)
+		check(stop.spot(StopSpot.TRAILER) != null, "%s: nowhere for the trailer" % def.id)
 		if def.kind == &"pit_stop":
 			eq(stop.spots(StopSpot.CREW).size(), 4, "places for the crew")
 			check(stop.spot(StopSpot.CAMERA) != null, "no view for the menu")
@@ -95,6 +96,29 @@ func test_people_can_get_there() -> void:
 		for goods: GoodsSpot in stop.goods():
 			var near := reached.keys().any(func(cell: Vector2i) -> bool: return _at(cell).distance_to(Vector2(goods.global_position.x, goods.global_position.z)) < REACH)
 			check(near, "%s: nobody can get to %s" % [def.id, goods.name])
+		stop.free()
+
+
+const ROOM := 0.8                    ## metres beside truck and trailer, all the way through
+
+
+## The whole rig, at its largest, drives in, parks and leaves forwards, with room to spare for whoever drives badly.
+func test_the_rig_drives_through() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		add_child(stop)
+		await steps(2)
+		var boxes := RigWay.rig_along(RigWay.through(stop))
+		var least: Array[float] = [2.0, 2.0]
+		var nearest: Array[String] = ["", ""]
+		for i: int in boxes.size():
+			var what: Array[String] = []
+			var free := RigWay.room(stop, stop.global_transform * boxes[i], RigWay.size_of(i % 2 == 1), least[i % 2], what)
+			if free < least[i % 2]:
+				least[i % 2] = free
+				nearest[i % 2] = what[0]
+		print("%s: room beside the truck %.2f m (%s), the trailer %.2f m (%s)" % [def.id, least[0], nearest[0], least[1], nearest[1]])
+		check(least.min() >= ROOM, "%s: too tight for the truck and its trailer" % def.id)
 		stop.free()
 
 

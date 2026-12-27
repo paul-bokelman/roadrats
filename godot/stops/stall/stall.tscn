@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
 [ext_resource type="Script" path="res://stops/goods_spot.gd" id="goods"]
 [ext_resource type="PackedScene" path="res://kit/stops/sign_stall.tscn" id="sign_stall"]
+[ext_resource type="PackedScene" path="res://kit/stops/van_cone.tscn" id="van_cone"]
 [ext_resource type="PackedScene" path="res://kit/stops/van.tscn" id="van"]
 [ext_resource type="PackedScene" path="res://kit/stops/folding_table.tscn" id="folding_table"]
 [ext_resource type="PackedScene" path="res://kit/stops/parasol.tscn" id="parasol"]
@@ -25,8 +26,12 @@ script = ExtResource("stop")
 [node name="Goods" type="Node3D" parent="."]
 
 [node name="SignStall" parent="." instance=ExtResource("sign_stall")]
-position = Vector3(10.5, 0, 9)
-rotation_degrees = Vector3(0, 76, 0)
+position = Vector3(4, 0, 11.3)
+rotation_degrees = Vector3(0, 80, 0)
+
+[node name="VanCone" parent="." instance=ExtResource("van_cone")]
+position = Vector3(2.6, 2.3, -4.6)
+rotation_degrees = Vector3(0, 4, 0)
 
 [node name="Van" parent="." instance=ExtResource("van")]
 position = Vector3(2.6, 0, -4.6)
@@ -68,10 +73,16 @@ position = Vector3(-6.1, 0, -5.3)
 rotation_degrees = Vector3(0, -1, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
-position = Vector3(0, 0, 3.6)
+position = Vector3(-3.6, 0, 3.6)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("spot")
 role = &"parking"
+
+[node name="TrailerSpot" type="Marker3D" parent="Spots"]
+position = Vector3(7.2, 0, 3.6)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"trailer"
 
 [node name="KeeperSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-2.4, 0, -3.3)

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://stops/stage.gd" id="1"]
 [ext_resource type="PackedScene" path="res://look/desert_air.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://kit/models/stops/stage_land.glb" id="land"]
-[ext_resource type="PackedScene" path="res://look/lab_models/real_truck.glb" id="truck"]
 [ext_resource type="PackedScene" path="res://look/lab_models/person.glb" id="person"]
 [ext_resource type="PackedScene" path="res://look/lab_models/mesa_a.glb" id="mesa_a"]
 [ext_resource type="PackedScene" path="res://look/lab_models/mesa_b.glb" id="mesa_b"]
@@ -30,8 +29,6 @@ near = 0.05
 far = 5000.0
 
 [node name="Crew" type="Node3D" parent="."]
-
-[node name="Truck" parent="Crew" instance=ExtResource("truck")]
 
 [node name="Person1" parent="Crew" instance=ExtResource("person")]
 

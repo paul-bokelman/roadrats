@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://tqgqwxve5rnm"
-path="res://.godot/imported/truck_ramp.glb-12754e12d18de2f568e0198dda0ca62c.scn"
+uid="uid://dx0rrfp2sueml"
+path="res://.godot/imported/slush_machine.glb-845d1763ed7e26396761f2d152f2109f.scn"
 
 [deps]
 
-source_file="res://kit/models/stops/truck_ramp.glb"
-dest_files=["res://.godot/imported/truck_ramp.glb-12754e12d18de2f568e0198dda0ca62c.scn"]
+source_file="res://kit/models/stops/slush_machine.glb"
+dest_files=["res://.godot/imported/slush_machine.glb-845d1763ed7e26396761f2d152f2109f.scn"]
 
 [params]
 
