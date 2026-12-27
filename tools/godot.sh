@@ -8,6 +8,7 @@
 # A run that hangs (no processor time for RR_GODOT_STALL seconds, 180 by default) is stopped and exits with 124.
 # Everything that starts Godot for a check, a test, a picture or a measurement goes through here.
 # A person who wants to see and play the game starts `godot` directly instead.
+{ # (read whole before it runs: an edit to this file while a run is under way can't break that run)
 SLOTS=${RATZ_GODOT_SLOTS:-9}
 DRAWING=${RATZ_GODOT_DRAWING:-3}
 DIR="$HOME/.cache/ratz/godot_slots"
@@ -71,3 +72,5 @@ kill "$watch" 2>/dev/null
 what=$(echo "$*" | sed -E 's#/var/folders/[^ ]*##g; s#--write-movie [^ ]*#(film)#; s#/private/tmp/[^ ]*##g; s#--seen= *##' | cut -c1-160)
 echo "$(date +%s) $(( began - asked )) $(( $(date +%s) - began )) $code $(basename "$PWD") $what" >> "$HOME/.cache/ratz/godot_runs.log" 2>/dev/null
 exit $code
+exit
+}

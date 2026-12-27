@@ -3,6 +3,7 @@
 #   tools/shot.sh /abs/out.png res://game/empty_place.tscn [--frames=30] [--size=1280x720] [--from=x,y,z --at=x,y,z]
 # A scene with no camera of its own (a kit piece) is framed and lit automatically; --from/--at place the camera.
 # A scene with its own camera, or a UI screen, is shown as it is.
+{ # (read whole before it runs: an edit to this file while a run is under way can't break that run)
 cd "$(dirname "$0")/.." || exit 2
 . tools/lib.sh
 OUT="$1"; SCENE="$2"; shift 2
@@ -13,3 +14,5 @@ tools/godot.sh --path godot --audio-driver Dummy --resolution "$SIZE" res://test
 grep -E "SCRIPT ERROR|^ERROR" -A2 "$LOG" | without_noise | head -20
 rm -f "$LOG"
 [ -f "$OUT" ] && echo "saved $OUT" || { echo "no picture"; exit 1; }
+exit
+}

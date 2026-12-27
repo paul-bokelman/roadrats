@@ -39,3 +39,4 @@ Every Godot run is logged, and the lead's health check shows what was run how of
 - Edit such a file and commit it **in the same minute**: `git commit <that file> -m "..."`. Never leave it changed while you work on something else.
 - Only write lines there that are true and finished now (they compile, the thing they name exists and is committed).
 - If the file already has someone else's uncommitted lines when you commit, commit them along: by this rule they are finished. Say so in one line to the lead.
+- **The scripts in `tools/`** are read whole before they run (their body sits in `{ ... }`), so editing one no longer breaks runs under way. Keep that brace block when you add a line (a smoke case, a flag), and still commit the file in the same minute.

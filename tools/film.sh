@@ -4,6 +4,7 @@
 # Beside it comes /abs/out.png: eight moments of the film in one picture, in order (left to right, then down), for whoever
 # can't play a film. The film is 60 pictures a second of game time however long they take, with the game's sound.
 # The camera and the light: as in tools/shot.sh. Other --options go to the scene.
+{ # (read whole before it runs: an edit to this file while a run is under way can't break that run)
 cd "$(dirname "$0")/.." || exit 2
 . tools/lib.sh
 [ $# -lt 2 ] && { sed -n 2,7p "$0"; exit 2; }
@@ -35,3 +36,5 @@ ffmpeg -y -loglevel error -i "$WORK/film.avi" -c:v libx264 -crf 18 -pix_fmt yuv4
 EVERY=$(awk "BEGIN { n = int($SECONDS_ * 60 / 8); print (n < 1 ? 1 : n) }")
 ffmpeg -y -loglevel error -i "$OUT" -vf "select=not(mod(n\\,$EVERY)),scale=640:-2,tile=2x4" -fps_mode passthrough -frames:v 1 "$SHEET" || exit 1
 echo "saved $OUT ($(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT") s) and $SHEET"
+exit
+}

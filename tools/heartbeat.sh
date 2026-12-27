@@ -4,6 +4,7 @@
 # commit for a long time is an agent that is stuck or holding others up).
 #   tools/heartbeat.sh [wait_seconds] [window_minutes]
 # With wait_seconds it sleeps first, so it can be started in the background and report when it is time to look.
+{ # (read whole before it runs: an edit to this file while a run is under way can't break that run)
 cd "$(dirname "$0")/.." || exit 1
 [ -n "$1" ] && sleep "$1"
 WIN=${2:-20}
@@ -66,3 +67,5 @@ awk -v since=$(( $(date +%s) - WIN * 60 )) '$1 >= since {
 	gsub(/  +/, " ", what); what = substr(what, 1, 90)
 	n[what]++; ran[what] += $3; waited[what] += $2 }
 	END { for (w in n) printf "%4d x %6.1f min  waited %5.1f  %s\n", n[w], ran[w] / 60, waited[w] / 60, w }' "$HOME/.cache/ratz/godot_runs.log" 2>/dev/null | sort -k3 -n -r | head -25
+exit
+}
