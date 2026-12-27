@@ -22,3 +22,14 @@ One checkout means a class you reference before it exists on disk and is importe
 
 ## Two-copy checks (`tools/net_smoke.sh`)
 The copies one run starts count as the same build whatever anybody saves or commits meanwhile, a run whose copy is refused or that goes far over its time is stopped, and at most four such runs go at once (each needs a slot per copy). A private clone is no longer needed for them.
+
+## Test what you changed, once
+Every Godot run is logged, and the lead's health check shows what was run how often. A slot is shared by twelve agents: a run that proves nothing new takes it from someone who needs it. This is not less testing: every change is still proved; it is no run twice and no run wider than the change.
+- **Your own tests only, and the narrowest that covers the change:** `tools/test.sh --only=<your folder>` (or one file: `--only=truck/test_push`). While you iterate on one thing, run that file; run your folder once before you commit.
+- **The whole suite (`tools/test.sh` with no `--only`) is the lead's**, run once at a milestone. Don't run it, and don't run other folders' tests "to be sure": their owners do.
+- **Nothing twice without a change.** A check that passed is passed until you change what it covers. Don't rerun it before a report, and don't run the same thing on three seeds or three times in parallel unless the seeds are the point (and then once, at the end of a round).
+- **Two-copy checks (`tools/net_smoke.sh <case>`)** only for your own case and only after a change to what two players share; once per round, not after every edit.
+- **Whole drives (`game/trip/playthrough`)** are `flow`'s. If your part must be seen in a whole drive, run ONE seed once after joining it; `flow` runs the three seeds.
+- **A flaky check** (passes sometimes) is written down with what you saw and parked for the end of your round; never looped on.
+- **Films and pictures** only when what they show has changed, as short as shows it (under 20 seconds), at 1280x720 unless the size is the point.
+- **`tools/check.sh`** (seconds) before every commit; `--import` only after adding or renaming a class or an asset.
