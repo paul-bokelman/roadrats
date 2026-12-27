@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GuyDef" format=3]
+
+[ext_resource type="Script" path="res://cast/guy_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://cast/models/kevin.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"kevin"
+title = "Kevin"
+colour = Color(0.4275, 0.6667, 0.3098, 1)
+model = ExtResource("2")
+oddity = 5
+eye_height = 1.255
+girth = Vector3(0.26, 0.29, 0.23)
+belly = 0.28
+arms_out = 30.0

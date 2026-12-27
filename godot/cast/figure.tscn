@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://cast/figure.gd" id="1"]
+
+[node name="Figure" type="Node3D"]
+script = ExtResource("1")
