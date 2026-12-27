@@ -5,6 +5,7 @@ extends RefCounted
 
 const AGAIN := 0.25                 ## seconds between two looks for room
 const SLIM := 0.9                   ## of his girth: touching a wall is not being in it
+const ELBOWS := 1.35                ## of his radius: so much room around who is put somewhere to crouch
 const LIFTED := 0.05                ## metres: the floor he stands on is not in his way
 const HEIGHTS: Array[float] = [0.0, 0.35, 0.8, 1.4]
 const AROUND := 12
@@ -51,20 +52,23 @@ func step(delta: float) -> void:
 
 
 ## Whether somebody this big can be there (his feet, where physics has him): crouching at least, or standing.
-func fits(feet: Vector3, size: float, stands := false) -> bool:
+func fits(feet: Vector3, size: float, stands := false, wide := SLIM) -> bool:
 	var base := Player.TUNING
-	_capsule.radius = base.radius * size * SLIM
+	_capsule.radius = base.radius * size * wide
 	_capsule.height = maxf((base.height if stands else base.crouch_height) * size - LIFTED, _capsule.radius * 2.0)
 	_shape.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * (LIFTED + _capsule.height * 0.5))
 	return _player.get_world_3d().direct_space_state.intersect_shape(_shape, 1).is_empty()
 
 
 ## Puts him on the nearest free spot, if he doesn't fit where he is. False: there is none. He grows where he can crouch, and is
-## never pushed through a wall. Whoever has just been put there needs room to stand (not in the cab, between bench and
-## dashboard), and walls don't matter.
+## never pushed through a wall. Whoever has just been put there needs room to stand, and walls don't matter; under a low roof
+## with room around him (the cage; not the cab, between bench and dashboard) he crouches.
 func make_room(size: float, was_put := false) -> bool:
 	var feet := _player.mover.global_position
 	if fits(feet, size, was_put):
+		return true
+	if was_put and fits(feet, size, false, ELBOWS):
+		_player.set_crouching(true)      # (PlayerMovement lets him up again where he can)
 		return true
 	var middle := Vector3.UP * Player.TUNING.crouch_height * size * 0.5
 	for ring in range(0, 13):

@@ -53,14 +53,14 @@ func read() -> PlayerIntent:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and Input.get_connected_joypads().is_empty():
 		_fresh.clear()
 	else:
-		intent.punch_held = _holds(&"punch")
-		intent.throw_held = _holds(&"throw")
+		intent.punch_held = _holds(&"punch", Input.is_action_pressed(&"punch"))
+		intent.throw_held = _holds(&"throw", Input.is_action_pressed(&"throw"))
 	_press_hands(intent)
 	return intent
 
 
-func _holds(button: StringName) -> bool:
-	if not Input.is_action_pressed(button):
+func _holds(button: StringName, pressed: bool) -> bool:
+	if not pressed:
 		_fresh[button] = true
 		return false
 	return _fresh.has(button)

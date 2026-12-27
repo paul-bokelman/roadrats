@@ -243,3 +243,20 @@ func test_he_looks_over_a_wall_of_the_truck() -> void:
 	me.yaw = PI
 	await seconds(0.3)
 	near(me.eye_height(), 1.135, "and only there", 0.001)
+
+
+func test_put_under_a_low_roof_he_crouches_there() -> void:
+	var roof := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.0, 0.1, 2.0)
+	shape.shape = box
+	roof.collision_layer = Layers.WORLD
+	roof.add_child(shape)
+	track.add_child(roof)
+	roof.global_position = Vector3(8, 1.2, 30)
+	await steps(2)
+	me.move_to(null, Vector3(8, 0.05, 30))
+	await steps(30)
+	check(me.crouching, "he crouches")
+	check(me.global_position.distance_to(Vector3(8, 0.0, 30)) < 0.15, "where he was put: %s" % me.global_position)
