@@ -29,6 +29,8 @@ var _springs := false                           ## the next time the door opens,
 var _lifts := false                             ## it is on its way back up
 var _looks := 0
 var _slack: CageSlack
+var _blow := Vector3.ZERO           ## speed lost in the blow that is going on
+var _blow_steps := 0
 
 var _door := 0.0                                ## 0 shut, 1 open, as seen
 var _door_time := 0.5
@@ -231,6 +233,8 @@ func can_heave() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_looks = (_looks + 1) % 30
+	if _looks == 0 and _door >= 0.98 and _door_shape.disabled:
+		_door_shape.disabled = not _has_room_for_door()
 	if _looks == 0 and _heaves[0].enabled != can_heave():
 		for use: Interactable in _heaves:
 			use.enabled = can_heave()
@@ -286,14 +290,32 @@ func has_left(margin: float) -> bool:
 	return not is_held() and super(margin)
 
 
+## One blow is spread over several steps, now two and now four: it counts as a whole.
 func _feel_knocks(delta: float) -> void:
 	_quiet -= delta
 	var now_speed := solid.linear_velocity
-	var knock := now_speed.distance_to(_speed)
+	var lost := now_speed - _speed
 	_speed = now_speed
-	if knock > numbers.knock_from and _quiet <= 0.0:
+	if _quiet > 0.0:
+		_blow = Vector3.ZERO
+		_blow_steps = 0
+		return
+	var goes_on := lost.length() > numbers.blow_from
+	if goes_on:
+		_blow += lost
+		_blow_steps += 1
+	if _blow_steps == 0 or goes_on and _blow_steps < numbers.blow_steps:
+		return
+	var knock := _blow.length()
+	var lost_ahead := _blow.z < -knock * 0.7
+	_blow = Vector3.ZERO
+	_blow_steps = 0
+	if knock > numbers.knock_from:
 		_quiet = numbers.knock_every
 		knocked.emit(knock)
+		if ride != null and knock >= numbers.bursts_from and lost_ahead and ride.forward_speed() > numbers.vaults_from:
+			solid.linear_velocity += Vector3(0.0, numbers.vaults.x, numbers.vaults.y)      # (over the edge, onto the truck)
+			_speed = solid.linear_velocity
 
 
 func _turned(by: float) -> void:
@@ -343,6 +365,15 @@ func _process(delta: float) -> void:
 	_move_parts(delta)
 
 
+## Solid all at once inside the truck's tailgate, the door would lever the whole cage over it.
+func _has_room_for_door() -> bool:
+	var room := PhysicsShapeQueryParameters3D.new()
+	room.shape = _door_shape.shape
+	room.transform = solid.global_transform * _door_shape.transform
+	room.collision_mask = Layers.DECK | Layers.WORLD
+	return get_world_3d().direct_space_state.intersect_shape(room, 1).is_empty()
+
+
 func _move_parts(delta: float) -> void:
 	var was := _door
 	_door = move_toward(_door, 1.0 if door_open else 0.0, delta / _door_time)
@@ -369,4 +400,4 @@ func _move_parts(delta: float) -> void:
 		var open_to := clampf(_door_part.rotation.y, -OPEN_SOLID, OPEN_SOLID)
 		_door_shape.position = _door_part.position + Basis(Vector3.UP, open_to) * Vector3(-DOOR_MIDDLE, 0.64, 0.0)
 		_door_shape.rotation.y = open_to
-		_door_shape.disabled = _door > 0.02 and _door < 0.98
+		_door_shape.disabled = _door > 0.02 and (_door < 0.98 or not _has_room_for_door())

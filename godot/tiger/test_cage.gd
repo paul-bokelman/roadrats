@@ -65,10 +65,23 @@ func test_unstrapped_a_hard_stop_slams_it_open() -> void:
 	check(not cage.door_open and not cage.can_heave(), "driving straight on it stays")
 	driver.stop_at = driver.gone
 	check(await until(func() -> bool: return cage.door_open, 6.0), "it slides against the truck, and its door flies open")
-	check(cage.ride != null and run.tiger.cage == RunTiger.Cage.ABOARD, "still aboard")
 	await until(func() -> bool: return truck.velocity.length() < 0.1, 6.0)
+	check(cage.ride == trailer and run.tiger.cage == RunTiger.Cage.ABOARD, "and it is jammed there, still on the trailer")
 	check(cage.heave(), "somebody heaves it back")
 	check(await until(func() -> bool: return cage.can_strap() and not cage.solid.freeze, 3.0), "into its place")
+
+
+func test_unstrapped_a_stop_from_top_speed_lands_it_on_the_truck() -> void:
+	run.undo_strap()
+	run.undo_strap()
+	yard.track.place(1300.0, 24.0)
+	var driver := yard.track.drive(1300.0)
+	driver.top = 24.0
+	await seconds(1.5)
+	driver.stop_at = driver.gone
+	check(await until(func() -> bool: return cage.ride == truck, 6.0), "over the edge")
+	await until(func() -> bool: return truck.velocity.length() < 0.1, 6.0)
+	check(cage.ride == truck and cage.door_open, "and there it stays, open")
 
 
 func test_he_undoes_the_strap_he_looks_at() -> void:

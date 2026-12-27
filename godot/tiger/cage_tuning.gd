@@ -20,9 +20,13 @@ extends LooseTuning
 @export var slack_grips := 1.3              ## metres per second per second: gentler than this it stays
 @export var slack_turns := 0.6              ## radians for each metre to the side
 @export_group("Knocks")
+@export var blow_from := 0.3                ## metres a second lost in one step: a blow, or still the same one
+@export var blow_steps := 6                 ## at most
 @export var knock_from := 1.2               ## a change of speed in one step that counts as a knock (metres a second)
 @export var knock_every := 0.4              ## seconds
 @export var bursts_from := 3.0              ## loose and thrown against something that fast, its door flies open
+@export var vaults_from := 15.5             ## metres a second that the truck still does as it slams into its tailgate: then it lands on the bed (a stop from 23 or more)
+@export var vaults := Vector2(2.4, 2.5)     ## metres a second: up, on
 @export var bangs_from := 0.25              ## a change of speed that is heard
 @export var bangs_most := 4.0               ## and as loud as it gets
 @export var strike := 260.0                 ## loose, the tiger's weight against the bars pushes it (newton seconds)
