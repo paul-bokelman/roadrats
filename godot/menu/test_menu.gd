@@ -36,6 +36,8 @@ func test_he_sits_on_the_truck_until_play() -> void:
 	eq(me.ride, place.truck as Ride, "on the truck")
 	check(me.on_floor and me.in_frame().origin.y > 2.3, "on its roof: %s" % me.in_frame().origin)
 	check(place.hud.hud.visible, "and has his HUD")
+	Net.player_left.emit(NetPlayer.make(2, 1, "Friend"))
+	check(not is_instance_valid(menu.crew), "a friend who leaves now finds nobody sitting there, and nothing breaks")
 
 
 func test_every_place_can_be_stood_on() -> void:

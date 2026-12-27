@@ -27,7 +27,7 @@ func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	camera.setup(place.truck, tuning)
 	_show_players(false)
 	Net.player_joined.connect(_on_joined)
-	Net.player_left.connect(func(who: NetPlayer) -> void: crew.remove(who.id))
+	Net.player_left.connect(_on_left)
 	screen = SCREEN.instantiate() as StartScreen
 	add_child(screen)
 	screen.play.connect(Net.ask_host.bind(self, &"ask_begin"))
@@ -90,6 +90,11 @@ func _on_joined(who: NetPlayer) -> void:
 	if screen != null and screen.is_waiting():
 		crew.add(who.id)
 		_show_players(false)
+
+
+func _on_left(who: NetPlayer) -> void:
+	if is_instance_valid(crew):                 # (the run has begun: nobody sits there any more)
+		crew.remove(who.id)
 
 
 func _show_players(on: bool) -> void:
