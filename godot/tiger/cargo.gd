@@ -103,7 +103,7 @@ func _on_came_in() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_steps += 1
-	if run == null or not Net.is_host() or _steps % LOOKS_EVERY != 0 or run.tiger.cage == RunTiger.Cage.GONE:
+	if run == null or not tiger.is_mine or not Net.is_host() or _steps % LOOKS_EVERY != 0 or run.tiger.cage == RunTiger.Cage.GONE:
 		return
 	var says := run.tiger
 	tiger.mood = says.mood()

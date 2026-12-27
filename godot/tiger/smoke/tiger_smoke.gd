@@ -1,0 +1,203 @@
+extends SmokeTest
+## Two copies watch the same tiger over a bad line: tools/net_smoke.sh tiger. The truck drives; the host's rules make the tiger
+## hungry and let it out; the client rides on the trailer, is swiped, goes back, throws himself down and is pounced on; meat
+## brings it back, and the client shuts the door behind it. Each writes down what it saw and when, and the host compares.
+
+const ALONG := 1300.0               ## on the track: the long straight
+enum { TIME, ON, PLACE, ACT, COUNT, DOOR, STRAPS, YAW, TIP }
+
+var yard: TigerYard
+var me: Player
+var friend: Player
+
+var _role := option("role")
+var _events: Array[String] = []
+var _part := ""
+var _clock_off := 0.0
+var _seen: Array = []
+var _falls := 0
+var _was_down := false
+
+
+func _ready() -> void:
+	Net.place_requested.connect(_on_place_requested)
+	Net.session_started.connect(func() -> void: _events.append("started" if _role != "host" else "in"))
+	Net.session_ended.connect(func(_why: String) -> void: _events.append("ended"))
+	Net.player_ready.connect(func(_id: int) -> void: _events.append("ready"))
+	Net.my_name = _role
+	process_physics_priority = 10
+	if _role == "host":
+		await _host()
+	else:
+		await _client()
+	await finish(Net.leave)
+
+
+func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
+	yard = TigerYard.make("flat", ALONG)
+	add_child(yard)
+	me = yard.me
+	me.local.input.script_intent = PlayerIntent.new()
+	Net.place_ready()
+
+
+func _host() -> void:
+	Net.host(false, option("port").to_int())
+	check(await until(func() -> bool: return "in" in _events), "hosting")
+	Net.go_to(&"yard", {}, true)
+	check(await until(func() -> bool: return "ready" in _events, FIRST_WAIT), "the client is here")
+	friend = _other()
+	yard.track.ride(me, 0.0, -0.3, 0.0, yard.track.truck)
+	yard.make_hungry(0.1)
+	await pause(1.5)
+	yard.track.drive(ALONG)
+	_tell("calm")
+	await pause(3.0)
+	yard.make_hungry(0.72)
+	_tell("angry")
+	check(await until(func() -> bool: return friend.ride == yard.track.trailer, 5.0), "he stands beside the cage")
+	await pause(8.0)
+	_tell("out")
+	yard.let_out()
+	check(await until(func() -> bool: return yard.swiped.size() > 0, 15.0), "somebody is swiped")
+	await pause(2.5)
+	_tell("down")
+	check(await until(func() -> bool: return yard.killed.size() > 0, 20.0), "somebody is pounced on")
+	await pause(1.0)
+	_tell("lure")
+	yard.cargo.throw_meat(yard.track.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, yard.track.trailer.deck_height + 0.35, -1.1)), yard.track.trailer.velocity)
+	check(await until(func() -> bool: return yard.tiger.inside, 20.0), "meat brings it back in")
+	check(await until(func() -> bool: return not yard.cage.door_open and yard.cage.latched, 10.0), "the client shuts and bolts the door")
+	await pause(1.5)
+	_tell("")
+	check(await until(func() -> bool: return FileAccess.file_exists(_file("client"))), "the client wrote down what he saw")
+	await pause(0.3)
+	_compare(str_to_var(FileAccess.get_file_as_string(_file("client"))) as Dictionary)
+
+
+func _client() -> void:
+	await pause(0.5)
+	Net.join("127.0.0.1:%d" % option("port").to_int())
+	check(await until(func() -> bool: return "started" in _events), "joined over the bad line")
+	friend = _other()
+	check(await until(func() -> bool: return _part == "angry", 30.0), "it is angry")
+	yard.track.ride(me, 0.95, -0.6, 0.0, yard.track.trailer)
+	check(await until(func() -> bool: return _part == "out", 30.0), "it is out")
+	yard.track.ride(me, 0.2, 1.6, 0.0, yard.track.trailer)
+	check(await until(func() -> bool: return me.down, 15.0), "it hits me")
+	check(await until(func() -> bool: return _part == "down", 30.0), "again")
+	yard.track.ride(me, 0.0, -1.6, 0.0, yard.track.truck)
+	me.fall(30.0)
+	check(await until(func() -> bool: return _part == "lure", 30.0), "it got me")
+	check(await until(func() -> bool: return yard.tiger.inside, 20.0), "in it goes")
+	yard.track.ride(me, -0.2, 0.75, 0.0, yard.track.trailer)
+	await pause(0.6)
+	for what: String in ["Door", "Bolt"]:
+		Net.ask_host(me, &"ask_use", [yard.cage.get_node("Body/%s/Interactable" % what)])
+		await pause(0.8)
+	check(await until(func() -> bool: return yard.cage.latched and not yard.cage.door_open, 5.0), "shut and bolted, here too")
+	check(await until(func() -> bool: return _part == ""), "done")
+	var file := FileAccess.open(_file("client") + ".part", FileAccess.WRITE)
+	file.store_string(var_to_str({"seen": _seen, "falls": _falls}))
+	file.close()
+	DirAccess.rename_absolute(_file("client") + ".part", _file("client"))
+	check(await until(func() -> bool: return "ended" in _events, 30.0), "the host has compared")
+
+
+func _other() -> Player:
+	for id: int in yard.track.players.of_id:
+		if id != Net.my_id():
+			return yard.track.players.of_id[id]
+	return null
+
+
+func _tell(part: String) -> void:
+	Net.tell_all(self, &"begin", [part])
+
+
+func begin(part: String) -> void:
+	_part = part
+	_clock_off = Time.get_unix_time_from_system() - Time.get_ticks_usec() / 1000000.0
+
+
+func _file(who: String) -> String:
+	return option("seen").path_join(who + ".txt")
+
+
+func _physics_process(_delta: float) -> void:
+	if _part == "":
+		return
+	if me.down and not _was_down:
+		_falls += 1
+	_was_down = me.down
+	var tiger := yard.tiger
+	_seen.append([Net.sync.clock() + _clock_off, tiger._on_number(), tiger.in_frame().origin, tiger.act, tiger._acts, yard.cage.door_open, yard.cage.straps,
+			tiger.in_frame().basis.get_euler().y, yard.cage._tip.length()])
+
+
+# --- Comparing ----------------------------------------------------------------------------------------------------------------
+
+func _compare(theirs: Dictionary) -> void:
+	var other := theirs["seen"] as Array
+	var late := _late(other)
+	var off := PackedFloat32Array()
+	var i := 0
+	for row: Array in other:
+		while i < _seen.size() - 1 and _seen[i][TIME] < (row[TIME] as float) - late:
+			i += 1
+		if _seen[i][ON] == row[ON]:
+			off.append((_seen[i][PLACE] as Vector3).distance_to(row[PLACE]) * 100.0)
+	off.sort()
+	say("the tiger, %.0f ms behind the host's: %.1f cm off in half the steps, %.1f in 95 of 100, %.1f at worst" % [late * 1000.0, off[off.size() / 2], off[int(off.size() * 0.95)], off[-1]])
+	check(off[int(off.size() * 0.95)] < 10.0, "the same tiger in the same place")
+	var here := _acts(_seen)
+	var there := _acts(other)
+	var missed := 0
+	var delays := PackedFloat32Array()
+	for count: int in here:
+		if not there.has(count):
+			missed += 1
+			continue
+		check(here[count][0] == there[count][0], "act %d is %s there too" % [count, Tiger.Act.keys()[here[count][0]]])
+		delays.append((there[count][1] as float) - (here[count][1] as float))
+	delays.sort()
+	say("%d acts, %d not seen there; they begin %.0f ms later there (%.0f at worst)" % [here.size(), missed, delays[delays.size() / 2] * 1000.0, delays[-1] * 1000.0])
+	check(missed <= 1, "everything it does is seen")
+	var mine := yard.swiped.count(friend)
+	say("he was swiped %d times and fell %d times; killed %d" % [mine, theirs["falls"], yard.killed.count(friend)])
+	check(theirs["falls"] >= mine, "every swipe that the host decided knocked him down")
+	check(yard.killed.count(friend) <= 1, "killed once")
+
+
+func say(what: String) -> void:
+	print("[measured] %s: %s" % [_role, what])
+
+
+## By their number: which, and when it was first seen.
+func _acts(rows: Array) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for row: Array in rows:
+		if row[ACT] != Tiger.Act.NONE and not out.has(row[COUNT] as int):
+			out[row[COUNT] as int] = [row[ACT], row[TIME]]
+	return out
+
+
+## How far behind the other copy shows it: where the two agree best.
+func _late(other: Array) -> float:
+	var best := INF
+	var out := 0.0
+	for late in range(20, 500, 8):
+		var sum := 0.0
+		var count := 0
+		var i := 0
+		for n in range(0, other.size(), 6):
+			var row := other[n] as Array
+			while i < _seen.size() - 1 and _seen[i][TIME] < (row[TIME] as float) - late / 1000.0:
+				i += 1
+			if _seen[i][ON] == row[ON]:
+				sum += minf((_seen[i][PLACE] as Vector3).distance_to(row[PLACE]), 0.5)
+				count += 1
+		if count > 0 and sum / count < best:
+			best = sum / count
+			out = late / 1000.0
+	return out

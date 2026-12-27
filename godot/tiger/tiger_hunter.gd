@@ -19,9 +19,7 @@ var _prey: Player = null
 var _meat: Node3D = null
 var _hitter: Player = null
 var _angry_for := 0.0               ## seconds more at him
-var _way: PackedVector3Array = []   ## to walk, seen from what it is on
-var _leap := Vector2i(-1, -1)       ## then
-var _gathers := 0.0                 ## how long it has crouched before that leap
+var _way: TigerWay
 var _swipes := 0.0                  ## seconds until it may again
 var _pounces := 0.0
 var _struck := true
@@ -33,6 +31,7 @@ var _land := Vector3.ZERO
 func _init(tiger: Tiger) -> void:
 	_tiger = tiger
 	_tuning = Tiger.TUNING
+	_way = TigerWay.new(tiger)
 
 
 func was_hit(who: Player) -> void:
@@ -78,9 +77,7 @@ func step(delta: float) -> void:
 func _turn_to(job: Job) -> void:
 	_job = job
 	_since = 0.0
-	_way = PackedVector3Array()
-	_leap = Vector2i(-1, -1)
-	_gathers = 0.0
+	_way.clear()
 
 
 ## It has just come out.
@@ -119,7 +116,7 @@ func _best_meat() -> Node3D:
 		if caged and (not _tiger.cage.door_open or _tiger.cage.ride == null):
 			continue
 		var far := each.global_position.distance_to(_tiger.global_position) - (_tuning.meat_smells if caged else 0.0)
-		if far < least and (caged or _spot_near(each.global_position, 1.1) >= 0):
+		if far < least and (caged or _way.spot_near(each.global_position, 1.1) >= 0):
 			least = far
 			best = each
 	return best
@@ -143,19 +140,6 @@ func _best_prey() -> Player:
 	return best
 
 
-## The spot to stand on for something in the world, on whichever Ride that is; -1: none.
-func _spot_near(at: Vector3, within: float) -> int:
-	var best := -1
-	var least := within
-	for ride: Ride in Ride.all:
-		var there := ride.global_transform.affine_inverse() * at
-		var spot := _tiger.ground.nearest(ride, there, within)
-		if spot >= 0 and _tiger.ground.places[spot].distance_to(there) < least:
-			least = _tiger.ground.places[spot].distance_to(there)
-			best = spot
-	return best
-
-
 func _place_of(who: Node3D) -> Vector3:
 	var at := (who as Traveller).place().origin if who is Traveller else who.global_position
 	return _tiger.frame().affine_inverse() * at
@@ -168,66 +152,6 @@ func _watch(delta: float) -> void:
 	elif is_instance_valid(_prey):
 		to = _tiger.frame().affine_inverse() * TigerPeople.face(_prey)
 	_tiger.watches = _tiger.watches.lerp(to, 1.0 - exp(-12.0 * delta))
-
-
-# --- Getting there ----------------------------------------------------------------------------------------------------------------------------------------------
-
-## Plans the way to a place in the world, over leaps if need be. Returns false if there is none.
-func _plan(to: Vector3, within: float) -> bool:
-	var ground := _tiger.ground
-	var here := ground.nearest(_tiger.ride, _tiger.moves.at(), 0.9)
-	var there := _spot_near(to, within)
-	_leap = Vector2i(-1, -1)
-	_way = PackedVector3Array()
-	if here < 0 or there < 0:
-		return false
-	if ground.parts[here] != ground.parts[there]:
-		_leap = ground.leap(ground.parts[here], ground.parts[there])
-		if _leap.x < 0:
-			return false
-		there = _leap.x
-	_way = ground.way(here, there)
-	return true
-
-
-## Along the way. Returns true at its end (after the leap, if there was one, a new plan is needed).
-func _follow(fast: float, delta: float, ends_at := 0.12) -> bool:
-	while _way.size() > 1 and _flat_to(_way[0]) < 0.45:
-		_way.remove_at(0)
-	if _way.is_empty():
-		_tiger.moves.stand(delta)
-		return true
-	if _leap.x >= 0 and _way.size() == 1 and _flat_to(_way[0]) < 0.3:
-		_gather(delta)
-		return false
-	if _way.size() == 1 and _flat_to(_way[0]) < ends_at:
-		_tiger.moves.stand(delta)
-		return true
-	_tiger.moves.go(_way[0], fast, delta)
-	return false
-
-
-## Before a leap: it looks where it goes, and sinks. The other side may have moved, or be out of reach by now.
-func _gather(delta: float) -> void:
-	var ground := _tiger.ground
-	var onto := ground.rides[_leap.y]
-	var to := _tiger.frame().affine_inverse() * ground.in_world(_leap.y)
-	_tiger.moves.stand(delta, to, 2.0)
-	_tiger.low = move_toward(_tiger.low, 1.0, delta * 5.0)
-	if absf(_tiger.moves.off_from(to)) > 0.35:
-		return
-	_gathers += delta
-	if _gathers < _tuning.gathers_seconds:
-		return
-	_gathers = 0.0
-	if Vector2(to.x, to.z).distance_to(Vector2(_tiger.moves.at().x, _tiger.moves.at().z)) < _tuning.leap_far + 0.5 and not onto.is_tipped():
-		_tiger.moves.leap(onto, ground.places[_leap.y])
-	_way = PackedVector3Array()
-	_leap = Vector2i(-1, -1)
-
-
-func _flat_to(to: Vector3) -> float:
-	return Vector2(to.x - _tiger.moves.at().x, to.z - _tiger.moves.at().z).length()
 
 
 func _has_landed() -> void:
@@ -275,33 +199,30 @@ func _hunt(delta: float) -> void:
 		return
 	if far < _tuning.swipe_reach and absf(off.y) < 0.9:
 		_tiger.low = move_toward(_tiger.low, 0.0, delta * 3.0)
-		_tiger.moves.stand(delta, him, 1.6)
+		_tiger.moves.stand(delta, him, 1.6, _tuning.creep_speed if far < _tuning.stands_off else 0.0)
 		var round_to := _tiger.moves.off_from(him)
 		if _swipes <= 0.0 and absf(round_to) < _tuning.swipe_wide * 0.7 and not _prey.down:
 			_swipes = _tuning.swipe_every
 			_struck = false
 			_tiger.does(Tiger.Act.SWIPE, 1.0 if round_to > 0.0 else -1.0)
 		return
-	if _gathers <= 0.0 and (_way.is_empty() or fmod(_since, 0.4) < delta):
-		_plan(_prey.place().origin, 1.3)
-	if _way.is_empty():
+	if not _way.is_gathering() and (_way.is_none() or fmod(_since, 0.4) < delta):
+		_way.plan(_prey.place().origin, 1.3)
+	if _way.is_none():
 		_prowl(delta)
 		return
 	var close := far < _tuning.chases_from
-	if _gathers <= 0.0:
+	if not _way.is_gathering():
 		_tiger.low = move_toward(_tiger.low, 0.75 if close else 0.2, delta * 2.5)
-	_follow(_tuning.prowl_speed if close else _tuning.bound_speed if far > 3.4 else _tuning.trot_speed, delta)
+	_way.follow(_tuning.prowl_speed if close else _tuning.bound_speed if far > 3.4 else _tuning.trot_speed, delta)
 
 
 ## Nobody it can get to: up and down, looking at them.
 func _prowl(delta: float) -> void:
-	if _way.is_empty() and _tiger.ground.places.size() > 0:
-		var here := _tiger.ground.nearest(_tiger.ride, _tiger.moves.at(), 0.9)
-		var to := randi() % _tiger.ground.places.size()
-		if here >= 0 and _tiger.ground.parts[to] == _tiger.ground.parts[here]:
-			_way = _tiger.ground.way(here, to)
-	if _way.is_empty() or _follow(_tuning.prowl_speed, delta):
-		_way = PackedVector3Array()
+	if _way.is_none():
+		_way.wander()
+	if _way.is_none() or _way.follow(_tuning.prowl_speed, delta):
+		_way.clear()
 		_tiger.moves.stand(delta, _tiger.watches)
 
 
@@ -404,23 +325,23 @@ func _go_for_meat(delta: float) -> void:
 	var goal := cage.global_transform * Vector3(0.0, 0.0, OUT_FRONT) if caged else (_meat as Traveller).place().origin if _meat is Traveller else _meat.global_position
 	var there := _tiger.frame().affine_inverse() * goal
 	_tiger.low = move_toward(_tiger.low, 0.35, delta * 3.0)
-	if caged and _tiger.ride == cage.ride and _flat_to(there) < 0.45:
+	if caged and _tiger.ride == cage.ride and _way.flat_to(there) < 0.45:
 		_turn_to(Job.ENTER)
 		return
-	if not caged and _flat_to(there) < 0.95 and absf(there.y - _tiger.moves.at().y) < 0.5:
+	if not caged and _way.flat_to(there) < 0.95 and absf(there.y - _tiger.moves.at().y) < 0.5:
 		_snack(there, delta)
 		return
 	if _tiger.act == Tiger.Act.EAT:
 		_tiger.does(Tiger.Act.NONE)
-	if _gathers <= 0.0 and (_way.is_empty() or fmod(_since, 0.4) < delta):
-		_plan(goal, 1.2)
-	_follow(_tuning.trot_speed, delta, 0.05)
-	if _way.is_empty() and _leap.x < 0:
+	if not _way.is_gathering() and (_way.is_none() or fmod(_since, 0.4) < delta):
+		_way.plan(goal, 1.2)
+	_way.follow(_tuning.trot_speed, delta, 0.05)
+	if _way.is_none():
 		_tiger.moves.go(there, _tuning.creep_speed, delta)
 
 
 func _snack(at: Vector3, delta: float) -> void:
-	if _flat_to(at) < 0.6 and absf(_tiger.moves.off_from(at)) < 0.3:
+	if _way.flat_to(at) < 0.6 and absf(_tiger.moves.off_from(at)) < 0.3:
 		_tiger.moves.put(_tiger.moves.at() - Vector3(sin(_tiger.moves.yaw), 0.0, cos(_tiger.moves.yaw)) * 0.3 * delta, _tiger.moves.yaw, delta)
 	else:
 		_tiger.moves.stand(delta, at)
@@ -474,7 +395,7 @@ func _on_the_road(delta: float) -> void:
 		return
 	var solid := _tiger.body as CharacterBody3D
 	var to := home.global_position
-	var far := _flat_to(to)
+	var far := _way.flat_to(to)
 	_tiger.watches = to + Vector3.UP * 1.5
 	if not home.is_tipped() and far < _tuning.leap_far + 0.6 and home.velocity.length() < _tuning.runs * 0.8 and solid.is_on_floor():
 		var there := home.global_transform.affine_inverse() * _tiger.global_position

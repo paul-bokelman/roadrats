@@ -51,6 +51,12 @@ func _ready() -> void:
 	cargo.name = "Cargo"
 	add_child(cargo)
 	cargo.setup(run, rules, cage, tiger, func(at: Vector3) -> float: return 100.0 + track.truck.global_position.distance_to(at))
+	tiger.knock = func(who: Player, seconds: float, push: Vector3) -> void:
+		if who in people:
+			who.fall(seconds, push)            # (nobody else plays them)
+		else:
+			who.knock_down(seconds, push)
+	tiger.hunts = func(who: Player) -> bool: return who not in killed
 	if Net.is_host():
 		run.changed.connect(_tell)
 		run.advance(0.001, 0.0, 100.0)

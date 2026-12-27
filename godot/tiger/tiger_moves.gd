@@ -50,9 +50,9 @@ func off_from(to: Vector3) -> float:
 	return wrapf(way_to(to) - yaw, -PI, PI)
 
 
-## Stays where it is, and turns to look there, if anywhere.
-func stand(delta: float, to := Vector3.INF, rate := 1.0) -> void:
-	speed = move_toward(speed, 0.0, _tuning.gathers * delta)
+## Stays where it is, and turns to look there, if anywhere. backs: how fast it goes backwards meanwhile.
+func stand(delta: float, to := Vector3.INF, rate := 1.0, backs := 0.0) -> void:
+	speed = move_toward(speed, -backs, _tuning.gathers * delta)
 	var turns := 0.0
 	if to.is_finite() and Vector2(to.x - at().x, to.z - at().z).length() > 0.15:
 		var off := off_from(to)

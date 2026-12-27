@@ -74,10 +74,11 @@ extends Resource
 @export_group("Out of the cage")
 @export var thinks_every := 0.2
 @export var swipe_reach := 1.3          ## metres from its chest
+@export var stands_off := 1.0           ## nearer than this it backs away, or its head would be in him
 @export var swipe_wide := 1.1           ## radians to each side
 @export var swipe_hits := 0.44
 @export var swipe_every := 1.9          ## seconds
-@export var swipe_push := Vector2(7.5, 3.6)      ## metres a second: away, up
+@export var swipe_push := Vector2(6.0, 3.4)      ## metres a second: away, up
 @export var swipe_downs := 1.8          ## seconds on the floor
 @export var pleased_seconds := 1.0      ## it looks after whoever it has just sent flying
 @export var pounce_near := 0.9

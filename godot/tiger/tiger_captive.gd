@@ -41,6 +41,8 @@ func step(delta: float) -> void:
 	_tiger.temper = move_toward(_tiger.temper, mood, delta * 0.8)
 	var who := TigerPeople.nearest(_tiger.cage.global_position, 9.0)
 	_watch(who, delta)
+	if angry or _tiger.cage.door_open:
+		_tiger.ground.step()                      # (it will want to know where to go)
 	if _tiger.wants_out and _meal == null:
 		_leave(delta)
 		return
