@@ -425,7 +425,7 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 - `Net.go_to(place, data, joinable)` → each machine builds the place and calls `Net.place_ready()` → `place_started`. On `player_ready(id)`, tell a late joiner what has changed.
 - A different build is refused before play: the commit and the uncommitted changes must match.
 - Slots count from 0. `NetPlayer.key` says who somebody is each time they play (Steam id, or name).
-- Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus.
+- Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus. M switches your own microphone off and on (`muted`); the HUD says so for as long as it is off.
 - Lobbies are marked with `steam_key` (`net/net_tuning.gd`), this game's own.
 - Test: `tools/net_smoke.sh [clients]`; `tools/net_smoke.sh truck` rides the truck and trailer over a bad line (100 ms, jitter, 5% lost; `IDLE=300` stands still for five minutes). With a friend: [Playing together](PLAYING_TOGETHER.md).
 

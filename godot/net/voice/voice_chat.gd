@@ -3,18 +3,23 @@ extends Node
 ## Talking to the crew: Net.voice. Your voice comes out of your character for the others, and fades with distance.
 ##   speak_from(player_id, head)   every machine, for every character it creates (also your own): where they are
 ##   sound_through(player_id, bus)  a voice through a bus of its own (effects/)
-##   muted                                            the mute key (whoever reads it sets this)
+##   muted, muted_changed                             your own microphone is off: the mute key, read here
 ##   push_to_talk, talk_held                          the player's setting, and the talk key: both read here
 ##   is_talking(player_id), loudness_of(player_id), level, mic.status             what the screen can show
 ## The microphone is only open in a session with somebody else in it, and never while muted. While nobody talks, what it
 ## hears only gets a quick look. How loud voices are is the Voice bus: Audio.set_volume.
 
 signal talking_changed(player_id: int, talking: bool)
+signal muted_changed
 
 const TUNING: VoiceTuning = preload("res://net/voice/voice_tuning.tres")
 const BUS := &"Voice"
 
-var muted := false
+var muted := false:
+	set(value):
+		if value != muted:
+			muted = value
+			muted_changed.emit()
 var push_to_talk := false
 var talk_held := false             ## with push_to_talk: whether the key is down
 var gate := TUNING.gate            ## without it: how loud counts as talking
@@ -38,10 +43,12 @@ func _ready() -> void:
 			push_to_talk = Settings.push_to_talk)
 
 
-## The talk key works without a body too (dead, or taken away), but not while typing: a text field keeps its letters.
+## Both keys work without a body too (dead, or taken away), but not while typing: a text field keeps its letters.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action(&"push_to_talk"):
 		talk_held = event.is_pressed()
+	elif event.is_action_pressed(&"mute_mic"):
+		muted = not muted
 
 
 ## Letting go of the key in another window goes unheard.

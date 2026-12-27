@@ -390,3 +390,30 @@ func test_a_loose_cage_slides_off_on_the_climb_and_the_run_goes_on() -> void:
 	await rig_to(5)
 	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 3.0), "and delivered")
 	check(run.tiger.in_cage and place.cargo.ride == place.trailer, "with the tiger on the trailer")
+
+
+func test_the_mute_key_switches_the_microphone_and_the_screen_says_so() -> void:
+	await steps(2)                      # (the greeting comes first)
+	_mute_key()
+	await steps(TripHud.LOOKS_EVERY + 1)
+	check(Net.voice.muted, "off")
+	eq(place.hud.hud._notice._words.text, "Your microphone is off.", "it is said")
+	place.hud._since = TripHeld.SHOWS + 1.0
+	await steps(TripHud.LOOKS_EVERY + 1)
+	check(_muted_sign(), "and stays in the corner")
+	_mute_key()
+	await steps(TripHud.LOOKS_EVERY + 1)
+	check(not Net.voice.muted and not _muted_sign(), "on again")
+
+
+func _muted_sign() -> bool:
+	var keys := place.hud.hud._carry.get_node("%Keys") as UiKeyList
+	return keys.lines.any(func(line: UiKeyLine) -> bool: return line.action == &"mute_mic")
+
+
+func _mute_key() -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = KeyBindings.code_of(&"mute_mic").to_int() as Key
+		key.pressed = down
+		get_viewport().push_input(key)

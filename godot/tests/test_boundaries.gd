@@ -5,13 +5,11 @@ extends TestSuite
 ## Signals nobody listens to yet. Take them off as somebody does (the test asks for it), and keep it empty then.
 const UNLISTENED: Array[StringName] = [&"broke", &"floored"]     # (Things', Hands')
 ## Actions nothing reads yet. The test asks to take them off once they are read.
-const UNREAD: Array[StringName] = [
-	&"mute_mic",
-]
+const UNREAD: Array[StringName] = []
 ## Where the player's buttons are read. The player's own reader gets a line here; everybody else asks him.
 const READS_INPUT: Array[String] = [
 	"res://ui/",                            # the interface's own ui_ actions
-	"res://net/voice/voice_chat.gd",        # the talk key works without a body
+	"res://net/voice/voice_chat.gd",        # the talk and mute keys work without a body
 	"res://characters/player_input.gd",     # the player's
 ]
 ## Everything else is a model from the kit.

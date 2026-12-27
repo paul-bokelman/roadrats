@@ -36,6 +36,7 @@ func setup(place: TripPlace) -> void:
 		hud.remove_member(member.id)
 		_said.erase(member.id))
 	Net.voice.talking_changed.connect(hud.set_talking)
+	Net.voice.muted_changed.connect(_on_muted)
 	place.run.stage_changed.connect(_on_stage)
 	place.run.cage_changed.connect(_show_run)
 	_show_run()
@@ -116,6 +117,10 @@ func _tell_of(who: String, words: String, mine: bool) -> void:
 		hud.say("They left without you." if mine else "You left %s behind." % who)
 
 
+func _on_muted() -> void:
+	hud.say("Your microphone is off." if Net.voice.muted else "Your microphone is on.")
+
+
 func _on_truck_changed() -> void:
 	var truck := _place.run.truck
 	if truck.is_empty():
@@ -156,7 +161,10 @@ func _physics_process(delta: float) -> void:
 	if has != _has:
 		_has = has
 		_since = 0.0
-	hud.show_held(TripHeld.lines(_place, me, _since))
+	var lines := TripHeld.lines(_place, me, _since)
+	if Net.voice.muted:                                  # (stays, so that nobody talks to himself for ten minutes)
+		lines.append(UiKeyLine.make("Unmute", &"mute_mic"))
+	hud.show_held(lines)
 
 
 func _pause() -> void:
