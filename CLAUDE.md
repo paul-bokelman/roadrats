@@ -24,6 +24,6 @@ Copied in December 2026 from another game of the same owner (`~/code/ratz`, **re
 
 ## Godot (`godot/`)
 - Godot 4.8, GDScript, Jolt physics, 120 physics steps a second: write per-step constants with `delta`. 4.8 is newer than Claude's training: check the docs before using an API you're unsure of.
-- **Always start Godot through `tools/godot.sh`**, never `godot` itself: it runs in the background without taking the keyboard, at most seven at once (three of them drawing pictures) **together with the other game on this Mac** (the Mac crashed at 8-10). Only the game for a person to play is started with `godot`.
+- **Always start Godot through `tools/godot.sh`**, never `godot` itself: it runs in the background without taking the keyboard, at most nine at once (three of them drawing pictures) **together with the other game on this Mac** (the Mac crashed at 8-10). Only the game for a person to play is started with `godot`.
 - Player files (`user://`): tests, checks and pictures never touch them.
 - Commit locally as you reach working states (a net test needs a commit). Never push or add a remote unless asked.

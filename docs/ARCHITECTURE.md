@@ -466,7 +466,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - What a button does is one verb, a line each (`UiKeyLine.make("Drop", &"throw")`), always under each other.
 
 ## Tests and tools
-- `tools/godot.sh <args>`: **always** start Godot through this. No window, never takes the keyboard, never more than seven at once (three of them drawing pictures; a run that hangs is stopped after three minutes and exits with 124), counted together with the other game on this Mac (`~/.cache/ratz/godot_slots`).
+- `tools/godot.sh <args>`: **always** start Godot through this. No window, never takes the keyboard, never more than nine at once (three of them drawing pictures; a run that hangs is stopped after three minutes and exits with 124), counted together with the other game on this Mac (`~/.cache/ratz/godot_slots`).
 - `tools/check.sh [--import] [scene]`: prints script errors. Use `--import` after adding a class, a model or any asset. The very first import of a fresh copy complains about files it is about to make: run it twice.
 - `tools/test.sh [--only=part,part]`: runs the tests. `--only` matches file paths.
 - `tools/net_smoke.sh [1-3 clients]`: real copies of the game play together over ENet.
