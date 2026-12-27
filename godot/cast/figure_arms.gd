@@ -3,7 +3,6 @@ extends RefCounted
 ## His arms: they hang and swing loosely, or a hand is somewhere it was asked to be.
 
 const SIDES := 2
-const FITS_ON_KNEES := Vector2(0.33, 0.28)      ## a bigger belly or chest than this, and his hands lie beside him on the seat
 
 var _figure: Figure
 var _bones: FigureBones
@@ -32,7 +31,7 @@ func _init(figure: Figure) -> void:
 		var arm := side * FigureBones.ARM
 		_swing.append(FigureSpring.new())
 		_out.append(FigureSpring.new())
-		_out[side].at = deg_to_rad(figure.guy.arms_out)
+		_out[side].at = deg_to_rad(Figure.TUNING.arms_out)
 		_elbow.append(FigureSpring.new())
 		var along := _bones.offset[FigureBones.FINGERS_L + arm].normalized()
 		var palm := _bones.offset[FigureBones.PALM_L + arm]
@@ -69,7 +68,7 @@ func carry(width: float, height: float) -> void:
 		var out := -1.0 if side == 0 else 1.0
 		var back := Vector3(out * 0.45, -1.0, 0.0).normalized()
 		var fingers := Vector3(-out * 0.3, 0.0, -1.0)
-		_put(side, Vector3(out * width * 0.42, height - 0.03, -_figure.guy.belly - _tuning.carry_clear), fingers, back)
+		_put(side, Vector3(out * width * 0.42, height - 0.03, -_tuning.belly - _tuning.carry_clear), fingers, back)
 		_set_close[side] = 0.15
 
 
@@ -77,7 +76,7 @@ func hold_out(side: int, height: float) -> void:
 	var out := -1.0 if side == 0 else 1.0
 	if height < 0.0:
 		height = _bones.rest[FigureBones.UPPER_L].y - 0.02
-	_put(side, Vector3(out * 0.13, height, -_figure.guy.belly - 0.3), Vector3(-out * 0.25, 0.1, -1.0), Vector3(out, 0.25, 0.0))
+	_put(side, Vector3(out * 0.13, height, -_tuning.belly - 0.3), Vector3(-out * 0.25, 0.1, -1.0), Vector3(out, 0.25, 0.0))
 	_set_close[side] = 0.55
 
 
@@ -104,16 +103,10 @@ func palm(side: int) -> Transform3D:
 	return Transform3D(hand.basis * Basis(_grip[side]), hand * _palm[side])
 
 
-## Sitting, with nothing to do.
+## Sitting, with nothing to do: his belly leaves no room on his knees, so his hands lie beside him.
 func _rest(side: int) -> void:
 	var out := -1.0 if side == 0 else 1.0
-	var guy := _figure.guy
-	var knee := _bones.offset[FigureBones.SHIN_L].length()
-	var hips := _figure.gait.seat + guy.girth.x * 0.42
-	if guy.belly < FITS_ON_KNEES.x and guy.girth.y < FITS_ON_KNEES.y:
-		_put(side, Vector3(out * 0.17, hips + 0.075, -knee - 0.07), Vector3(-out * 0.3, -0.35, -1.0), Vector3(0.0, 1.0, -0.3))
-	else:
-		_put(side, Vector3(out * (maxf(guy.girth.x, guy.girth.y) + 0.1), _figure.gait.seat + 0.03, -0.1), Vector3(out * 0.35, -0.1, -1.0), Vector3.UP)
+	_put(side, Vector3(out * (_tuning.girth.x + 0.1), _figure.gait.seat + 0.03, -0.1), Vector3(out * 0.35, -0.1, -1.0), Vector3.UP)
 	_place[side].origin.y -= _figure.gait.rise
 	_wanted[side] = 0.0
 
@@ -131,7 +124,7 @@ func _hang(side: int, delta: float) -> void:
 	var arm := side * FigureBones.ARM
 	var mirror := 1.0 if side == 0 else -1.0
 	var beat := -cos(TAU * gait.phase) * mirror * gait.going             # against the legs
-	var wide := deg_to_rad(_figure.guy.arms_out)
+	var wide := deg_to_rad(_tuning.arms_out)
 	var ahead := beat * lerpf(_tuning.swing, _tuning.swing_fast, gait.run) + gait.run * gait.going * 0.25 + clampf(gait.rush.z * 0.03, -0.9, 0.9)
 	var bent := _tuning.elbow + gait.run * gait.going * _tuning.elbow_fast * (0.75 + 0.35 * beat)
 	var wide_now := wide + 0.3 * gait.run * gait.going

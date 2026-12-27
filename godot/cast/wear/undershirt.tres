@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WearDef" format=3]
+
+[ext_resource type="Script" path="res://cast/wear_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"undershirt"
+title = "Undershirt"
+place = 2
+mesh = &"Top_undershirt"

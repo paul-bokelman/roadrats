@@ -228,7 +228,7 @@ func _sit() -> void:
 
 
 func _hips_on_seat() -> float:
-	return seat + _figure.guy.girth.x * 0.42
+	return seat + Figure.TUNING.girth.x * 0.42
 
 
 func _sound(volume := 0.7) -> void:

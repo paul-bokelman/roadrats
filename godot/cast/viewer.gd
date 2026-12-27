@@ -1,7 +1,7 @@
 extends Node3D
-## The six guys doing what they do, for pictures and films:
-##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--guy=gary] [--view=front|side|back|three] [--evening=1]
-## --do=stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
+## The guy doing what he does, for pictures and films:
+##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--wear=red,polo,bum_bag | --row=colour|hat|top|extra|mixed] [--view=front|side|back|three] [--evening=1]
+## Without --wear or --row: four, as players start. --do=stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
 ## --do=cost prints what they take of a frame.
 
 const APART := 1.15
@@ -32,7 +32,9 @@ var _awake: Array[int] = []
 
 
 func _ready() -> void:
-	var only := ""
+	var row: Array[Outfit] = []
+	for slot in 4:
+		row.append(Outfit.for_slot(slot))
 	var ground := ($Ground/Mesh as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial
 	ground.set_shader_parameter(&"base", Palette.SAND)
 	for thing: Node3D in _things:
@@ -43,17 +45,13 @@ func _ready() -> void:
 		var value := arg.get_slice("=", 1)
 		match arg.get_slice("=", 0):
 			"--do": _do = value
-			"--guy": only = value
+			"--wear": row = [_dressed(value.split(","))]
+			"--row": row = _row(value)
 			"--view": _view = VIEWS.get(value, 0.0)
 			"--far": _far = value.to_float()
 			"--evening": ($Air as DesertAir).evening = value.to_float()
-	var ids: Array[StringName] = [&"gary", &"doug", &"neil", &"keith", &"pete", &"kevin"]
-	if _do == "cost":
-		ids.resize(4)
-	for i in ids.size():
-		if only != "" and String(ids[i]) != only:
-			continue
-		var figure := Figure.create(Content.find(&"guy", ids[i]) as GuyDef)
+	for outfit: Outfit in row:
+		var figure := Figure.create(outfit)
 		add_child(figure)
 		_figures.append(figure)
 		_up.append(0.0)
@@ -69,6 +67,26 @@ func _ready() -> void:
 	if _do == "hands":
 		_figures[0].set_own(true)
 	_place_camera()
+
+
+func _dressed(ids: PackedStringArray) -> Outfit:
+	var out := Outfit.for_slot(0)
+	for id: String in ids:
+		out.with(StringName(id))
+	return out
+
+
+## Everything there is for one place, side by side; mixed: eight players who chose.
+func _row(what: String) -> Array[Outfit]:
+	var out: Array[Outfit] = []
+	if what == "mixed":
+		for each: String in ["blue", "red,polo,bucket_hat", "green,cowboy_hat,bum_bag", "yellow,leather_jacket,no_hat,sunglasses", "pink,leather_jacket,cowboy_hat",
+				"purple,polo,no_hat,bum_bag", "teal,bucket_hat,sunglasses", "cream,polo,cowboy_hat,sunglasses"]:
+			out.append(_dressed(each.split(",")))
+		return out
+	for def: WearDef in Outfit.choices(WearDef.Place.keys().find(what.to_upper()) as WearDef.Place):
+		out.append(_dressed([def.id]))
+	return out
 
 
 func _process(delta: float) -> void:
@@ -139,7 +157,7 @@ func _act(i: int, what: String, delta: float) -> void:
 		elif beat > 3.0 and fell:
 			figure.get_up()
 	if what == "carry":
-		figure.carry(0.42, figure.guy.eye_height * 0.52)
+		figure.carry(0.42, Figure.TUNING.eye_height * 0.52)
 	elif what == "give":
 		figure.hold_out(Figure.Hand.RIGHT)
 	elif what == "sit":
@@ -196,7 +214,7 @@ func _show_things(figure: Figure, i: int, what: String) -> void:
 
 func _place_camera() -> void:
 	if _do == "hands":
-		var from := _at[0] + Vector3.UP * _figures[0].guy.eye_height
+		var from := _at[0] + Vector3.UP * Figure.TUNING.eye_height
 		_camera.fov = 75.0
 		_camera.global_transform = Transform3D(Basis.from_euler(Vector3(-0.12 if _time < 3.5 else -1.0, _yaw, 0)), from)
 		return
@@ -208,7 +226,7 @@ func _place_camera() -> void:
 		return
 	var middle := _middle() + Vector3(0, 0.82, 0)
 	if _do == "grip":
-		middle.y = _figures[0].guy.eye_height * 0.72
+		middle.y = Figure.TUNING.eye_height * 0.72
 	var width := maxf(_figures.size() * APART * absf(cos(_view)), 1.9) + 0.5
 	_camera.fov = 28.0
 	var from := middle + Vector3(-sin(_view), 0.14, -cos(_view)).normalized().rotated(Vector3.UP, _yaw) * (width / 1.77 / 0.499 + 1.2) * _far

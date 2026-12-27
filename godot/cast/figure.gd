@@ -1,9 +1,9 @@
 class_name Figure
 extends Node3D
-## The body of any of the six guys. Whoever drives it says plain things: where he is, how fast he goes, where he looks,
+## The body of the guy, whoever plays him. Whoever drives it says plain things: where he is, how fast he goes, where he looks,
 ## what his hands do. How he moves is worked out here, in code, from those: no clips.
 ##
-##   var figure := Figure.create(Content.find(&"guy", &"gary") as GuyDef)
+##   var figure := Figure.create(Outfit.for_slot(0))
 ##   add_child(figure)
 ##   figure.pose(at, yaw, velocity, delta)      every picture; everything else only when it changes
 ##
@@ -14,9 +14,12 @@ enum Hand { LEFT, RIGHT }
 
 const OWN_BODY := 1 << 1            ## the render layer that his own eyes don't see (project.godot: own_body)
 
+const MODEL := preload("res://cast/guy.glb")
+const ON_HEAD: Array[StringName] = [&"Head", &"Face"]
+
 static var TUNING: FigureTuning = preload("res://cast/figure_tuning.tres")
 
-var guy: GuyDef
+var outfit: Outfit
 # --- Set these when they change ---
 var on_floor := true
 var crouching := false
@@ -32,40 +35,49 @@ var flop: FigureFlop
 
 var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
-var _head_parts: Array[GeometryInstance3D] = []
-var _lap: GeometryInstance3D        ## his trunk as he sees it himself
+var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: Head, Body, Face, Lap (his trunk as he sees it himself), and all he can wear
+var _own := false
 
 
-static func create(who: GuyDef) -> Figure:
+static func create(wears: Outfit) -> Figure:
 	var made := (load("res://cast/figure.tscn") as PackedScene).instantiate() as Figure
-	made.become(who)
+	made._build()
+	made.wear(wears)
 	return made
 
 
-## Shows him as this guy.
-func become(who: GuyDef) -> void:
-	if bones != null:
-		get_up()
-		for old: Node in get_children():
-			old.free()
-	guy = who
-	var model := who.model.instantiate() as Node3D
+## Changes his colour and clothes, at any time.
+func wear(what: Outfit) -> void:
+	outfit = what
+	var on: Array[StringName] = [&"Head", &"Body", &"Face"]
+	var hidden := ON_HEAD.duplicate()
+	for place: WearDef.Place in WearDef.Place.values():
+		var def := outfit.worn(place)
+		var fitted := StringName("%s_on_%s" % [def.mesh, String(outfit.worn(WearDef.Place.TOP).mesh).trim_prefix("Top_")])
+		on.append(fitted if _parts.has(fitted) else def.mesh)      # (what lies over a top may have a mesh for each)
+		if def.on_head:
+			hidden.append(def.mesh)
+	if _own:
+		on.append(&"Lap")
+	for part: StringName in _parts:
+		_parts[part].visible = on.has(part)
+		_parts[part].layers = OWN_BODY if _own and hidden.has(part) else 1
+	for skin: StringName in [&"Head", &"Body", &"Lap"]:
+		_parts[skin].set_instance_shader_parameter(&"tint", outfit.worn(WearDef.Place.COLOUR).colour)
+
+
+func _build() -> void:
+	var model := MODEL.instantiate() as Node3D
 	add_child(model)
-	_head_parts.clear()
 	for part: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var shown := part as MeshInstance3D
 		shown.extra_cull_margin = 0.8       # (arms and legs go further than at rest)
-		if String(part.name).begins_with("Head"):
-			_head_parts.append(shown)
-		elif String(part.name).begins_with("Lap"):
-			_lap = shown
-			_lap.visible = false
-			_lap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_parts[StringName(part.name)] = shown
+	_parts[&"Lap"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bones = FigureBones.new(model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	gait = FigureGait.new(self)
 	arms = FigureArms.new(self)
 	face = FigureFace.new(self)
-	flop = null
 
 
 # --- Every picture ------------------------------------------------------------------------------------------------------------
@@ -89,7 +101,7 @@ func pose(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 
 # --- What he stands on ------------------------------------------------------------------------------------------------------------
 
-## frame: how it is drawn (the truck's shown_transform()), every picture while he rides. floor_at: where physics has it (Deck.ORIGIN).
+## frame: how it is drawn (the Ride's shown_transform()), every picture while he rides. floor_at: where physics has it (Deck.origin_of(ride)).
 ## Without arguments: the world.
 func stand_on(frame := Transform3D.IDENTITY, floor_at := Transform3D.IDENTITY) -> void:
 	if floor_at != _solid and flop != null:
@@ -173,17 +185,16 @@ func palm(side: Hand) -> Transform3D:
 ## Whether this machine's player looks out of him: then his head and the skin of his trunk are only seen by the others. His shadow stays whole.
 ## eyes_at: how high the camera is over his feet, when that isn't his own eye height: his body moves up or down to fit.
 func set_own(on: bool, eyes_at := -1.0) -> void:
+	_own = on
 	gait.is_own = on
-	var up := eyes_at - guy.eye_height if eyes_at > 0.0 else 0.0
-	bones.skeleton.position = Vector3(0.0, up, guy.girth.z + 0.05) if on else Vector3.ZERO     # (he looks out of the front of his face, down along his belly)
-	_lap.visible = on
-	for part: GeometryInstance3D in _head_parts:
-		part.layers = OWN_BODY if on else 1
+	var up := eyes_at - TUNING.eye_height if eyes_at > 0.0 else 0.0
+	bones.skeleton.position = Vector3(0.0, up, TUNING.girth.z + 0.05) if on else Vector3.ZERO     # (he looks out of the front of his face, down along his belly)
+	wear(outfit)
 
 
 ## Where his eyes are drawn, also while he tumbles.
 func eyes() -> Transform3D:
-	var up := Vector3.UP * (guy.eye_height - bones.rest[FigureBones.HEAD].y)
+	var up := Vector3.UP * (TUNING.eye_height - bones.rest[FigureBones.HEAD].y)
 	return bones.skeleton.global_transform * bones.pose_of(FigureBones.HEAD) * Transform3D(Basis.IDENTITY, up)
 
 

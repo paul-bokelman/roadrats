@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dtc0a4hy4rojm"
-path="res://.godot/imported/neil.glb-3b3aee3667a54a1cbc28e3aecfe997ce.scn"
+uid="uid://b8a7pr1vq2825"
+path="res://.godot/imported/guy.glb-e87f737ce8821072821a3e5886bb498e.scn"
 
 [deps]
 
-source_file="res://cast/models/neil.glb"
-dest_files=["res://.godot/imported/neil.glb-3b3aee3667a54a1cbc28e3aecfe997ce.scn"]
+source_file="res://cast/guy.glb"
+dest_files=["res://.godot/imported/guy.glb-e87f737ce8821072821a3e5886bb498e.scn"]
 
 [params]
 

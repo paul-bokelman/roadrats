@@ -42,7 +42,7 @@ func is_rising() -> bool:
 
 ## velocity: seen from what he stands on.
 func throw(velocity: Vector3) -> void:
-	var tall := _figure.guy.eye_height + 0.2
+	var tall := Figure.TUNING.eye_height + 0.2
 	var over := Vector3.UP.cross(velocity) * _tuning.topple / tall
 	var spin := Vector3(randf_range(-1.0, 1.0), randf_range(-2.5, 2.5), randf_range(-1.0, 1.0)) * minf(velocity.length() * 0.35, 2.0)
 	_calm = 0.0
@@ -175,8 +175,8 @@ func _follow() -> void:
 
 ## Made as the model stands, so that the joints know what straight is, and then put as he is now.
 func _make() -> void:
-	var girth := _figure.guy.girth
-	var top := _bones.rest[FigureBones.HEAD] * Vector3(1, 0, 1) + Vector3.UP * (_figure.guy.eye_height + 0.18)
+	var girth := Figure.TUNING.girth
+	var top := _bones.rest[FigureBones.HEAD] * Vector3(1, 0, 1) + Vector3.UP * (Figure.TUNING.eye_height + 0.18)
 	var ends: Array[Vector3] = [
 		_bones.rest[FigureBones.SPINE], _bones.rest[FigureBones.NECK], top,
 		_bones.rest[FigureBones.FORE_L], _bones.rest[FigureBones.TIPS_L], _bones.rest[FigureBones.FORE_R], _bones.rest[FigureBones.TIPS_R],

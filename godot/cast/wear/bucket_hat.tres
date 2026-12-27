@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WearDef" format=3]
+
+[ext_resource type="Script" path="res://cast/wear_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bucket_hat"
+title = "Bucket hat"
+place = 1
+order = 1
+mesh = &"Hat_bucket"
+on_head = true

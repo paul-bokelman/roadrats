@@ -1,6 +1,6 @@
 class_name PlayerFigure
 extends PlayerLook
-## A player seen as one of the guys: what Player.LOOK names. It tells his Figure what the player does.
+## A player seen as the guy: what Player.LOOK names. It tells his Figure what the player does. wear() changes how he looks.
 
 const CUSHION := 0.42               ## metres over the floor of a seat in the cab
 
@@ -9,18 +9,12 @@ var figure: Figure
 
 func setup(player: Player) -> void:
 	super(player)
-	var guys := Content.all(&"guy")
-	show_as(guys[player.slot % guys.size()] as GuyDef)      # (until somebody chooses)
+	figure = Figure.create(Outfit.for_slot(player.slot))      # (until he chooses)
+	add_child(figure)
 
 
-func show_as(guy: GuyDef) -> void:
-	if figure == null:
-		figure = Figure.create(guy)
-		add_child(figure)
-	else:
-		figure.become(guy)
-	if _player.is_mine:
-		hide_from_owner()
+func wear(outfit: Outfit) -> void:
+	figure.wear(outfit)
 
 
 func hide_from_owner() -> void:
@@ -29,13 +23,13 @@ func hide_from_owner() -> void:
 
 func pose(at: Transform3D, delta: float) -> void:
 	global_transform = at
-	var truck := _player.truck
-	var frame := Transform3D.IDENTITY if truck == null else truck.shown_transform()
-	figure.stand_on(frame, Transform3D.IDENTITY if truck == null else Transform3D(Basis.IDENTITY, Deck.ORIGIN))
+	var ride := _player.ride
+	var frame := Transform3D.IDENTITY if ride == null else ride.shown_transform()
+	figure.stand_on(frame, Transform3D.IDENTITY if ride == null else Transform3D(Basis.IDENTITY, Deck.origin_of(ride)))
 	figure.on_floor = _player.on_floor or _player.seat != null
 	figure.crouching = _player.crouching
 	figure.look_pitch = _player.pitch
-	figure.wind = truck.velocity.length() if truck != null and _player.seat == null else 0.0
+	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:
 		figure.sit(CUSHION)
 	else:

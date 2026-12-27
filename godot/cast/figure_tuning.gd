@@ -1,6 +1,12 @@
 class_name FigureTuning
 extends Resource
-## How the guys move: figure_tuning.tres. Metres, seconds, radians.
+## How the guy moves: figure_tuning.tres. Metres, seconds, radians.
+
+@export_group("His body")
+@export var eye_height := 1.135         ## over the floor, standing
+@export var girth := Vector3(0.37, 0.32, 0.25)     ## how thick he is (radius) at the hips, the chest and the head
+@export var belly := 0.4                ## his front sticks out: carried things stay clear of it
+@export var arms_out := 40.0            ## degrees his upper arms hang away from straight down, to clear his sides
 
 @export_group("Steps")
 @export var run_speed := 5.4            ## where everything about the steps is at its biggest
@@ -42,8 +48,7 @@ extends Resource
 @export var blink_every := Vector2(1.6, 5.5)
 @export var blink_seconds := 0.13
 @export var eyes_turn := 0.34
-@export var hair_lifts_from := 7.0      ## metres a second of wind
-@export var hair_up_at := 22.0
+@export var jaw_travel := 0.115          ## metres from hanging open to shut
 
 @export_group("Knocked down")
 @export var limb_mass := Vector3(12.0, 1.6, 2.4)   ## each part of the trunk, of an arm, of a leg
