@@ -179,7 +179,7 @@ func _make() -> void:
 	var top := _bones.rest[FigureBones.HEAD] * Vector3(1, 0, 1) + Vector3.UP * (Figure.TUNING.eye_height + 0.18)
 	var ends: Array[Vector3] = [
 		_bones.rest[FigureBones.SPINE], _bones.rest[FigureBones.NECK], top,
-		_bones.rest[FigureBones.FORE_L], _bones.rest[FigureBones.TIPS_L], _bones.rest[FigureBones.FORE_R], _bones.rest[FigureBones.TIPS_R],
+		_bones.rest[FigureBones.FORE_L], _bones.rest[FigureBones.MIDDLE_TIP_L], _bones.rest[FigureBones.FORE_R], _bones.rest[FigureBones.MIDDLE_TIP_R],
 		_bones.rest[FigureBones.SHIN_L], _bones.rest[FigureBones.FOOT_L] * Vector3(1, 0.6, 1), _bones.rest[FigureBones.SHIN_R], _bones.rest[FigureBones.FOOT_R] * Vector3(1, 0.6, 1),
 	]
 	var thick: Array[float] = [girth.x * 0.85, girth.y * 0.9, girth.z * 0.92, 0.045, 0.05, 0.045, 0.05, 0.06, 0.06, 0.06, 0.06]

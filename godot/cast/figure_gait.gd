@@ -9,6 +9,10 @@ const RIGHT := 1
 const LET_IN := PI * 0.72           ## walking further round than this is walking backwards
 const HIDE_LEAN := 0.2              ## his own eyes would see his chest come up
 const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
+const BRACES := 0.03                ## radians he leans against what pushes him, for each metre a second per second
+const BRACES_MOST := 0.26
+const OVER_TO_WHEEL := 0.42         ## radians a passenger leans over to the steering wheel
+const DANGLES := 0.12               ## metres over the floor: from here on the feet of somebody who sits hang free
 const FEELS := 0.4                  ## metres above and below where he is: his feet find ground this far
 
 var facing := 0.0                   ## where his feet point, seen from what he stands on
@@ -52,6 +56,10 @@ var _lag := FigureSpring.new()
 var _press := FigureSpring.new()
 var _height := FigureSpring.new()
 var _crouch := 0.0
+var _braced := FigureSpring.new()   ## against what pushes him, to his right
+var _braced_ahead := FigureSpring.new()
+var _wide := 0.0                    ## 0 to 1: how firmly he has to stand
+var _over := 0.0                    ## to the steering wheel; plus is to his right
 
 
 func _init(figure: Figure) -> void:
@@ -99,8 +107,11 @@ func step(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 	_flew = not _figure.on_floor
 	_velocity = velocity
 	var duty := 0.6
+	_brace(back, delta)
 	if seat >= 0.0:
 		_sit()
+	elif _figure.floating:
+		_float(delta)
 	elif not _figure.on_floor:
 		_hang(delta)
 	elif walks:
@@ -194,7 +205,7 @@ func _stand(turned: float, delta: float) -> void:
 			_from[side] = _foot[side]
 		if _step[side] < 1.0:
 			_step[side] = minf(_step[side] + delta / _tuning.shuffle, 1.0)
-			_foot[side] = _from[side].lerp(_home[side], smoothstep(0.0, 1.0, _step[side]))
+			_foot[side] = _from[side].lerp(_stance(side), smoothstep(0.0, 1.0, _step[side]))
 			_foot[side].y += sin(PI * _step[side]) * _leg * 0.3
 			_round[side] *= exp(-16.0 * delta)
 			_feel(side, _step[side])
@@ -202,9 +213,9 @@ func _stand(turned: float, delta: float) -> void:
 				_sound(0.35)
 			continue
 		_slide(side, turned, delta)
-		var off := _foot[side].distance_to(_home[side])
+		var off := _foot[side].distance_to(_stance(side))
 		var other := 1 - side
-		if (off > 0.055 or absf(_round[side]) > 0.4) and _step[other] >= 1.0 and off >= _foot[other].distance_to(_home[other]) - 0.02:
+		if (off > 0.055 or absf(_round[side]) > 0.4) and _step[other] >= 1.0 and off >= _foot[other].distance_to(_stance(other)) - 0.02:
 			_step[side] = 0.0
 			_from[side] = _foot[side]
 
@@ -251,16 +262,52 @@ func _hang(delta: float) -> void:
 		_round[side] *= exp(-10.0 * delta)
 
 
+## Helpless: his legs hang and tread the air, now more, now less.
+func _float(delta: float) -> void:
+	phase = fposmod(phase + delta * (0.55 + 0.35 * sin(_time * 0.7)), 1.0)
+	for side in 2:
+		_swings[side] = true
+		_step[side] = 1.0
+		var turn := TAU * (phase + 0.5 * side)
+		var way := Vector3(0.0, 0.02 + 0.13 * maxf(sin(turn), 0.0), 0.05 - cos(turn) * 0.17) * _leg / 0.365
+		_foot[side] = _foot[side].lerp(_home[side] * Vector3(1.0, 1.0, 0.6) + way, 1.0 - exp(-9.0 * delta))
+		_pitch[side] = lerpf(_pitch[side], -0.75 + 0.35 * cos(turn), 1.0 - exp(-7.0 * delta))
+		_round[side] *= exp(-10.0 * delta)
+
+
+## What moves under him: he leans against it, stands wider and gives in his knees.
+func _brace(back: Basis, delta: float) -> void:
+	var push := back * _figure.pushed if _figure.on_floor and seat < 0.0 else Vector3.ZERO
+	_braced.follow(clampf(-push.x * BRACES, -BRACES_MOST, BRACES_MOST), 70.0, 10.0, delta)
+	_braced_ahead.follow(clampf(push.z * BRACES, -BRACES_MOST, BRACES_MOST), 70.0, 10.0, delta)
+	var much := clampf((Vector2(push.x, push.z).length() + absf(push.y) * 0.5) * 0.3, 0.0, 1.0)
+	_wide = lerpf(_wide, much, 1.0 - exp(-(9.0 if much > _wide else 1.2) * delta))
+	var side := _figure.arms.leans_to() if seat >= 0.0 else 0.0
+	_over = lerpf(_over, side * OVER_TO_WHEEL, 1.0 - exp(-9.0 * delta))
+
+
+## Where a foot stands when he stands still.
+func _stance(side: int) -> Vector3:
+	return _home[side] * Vector3(1.0 + 0.35 * _wide, 1.0, 1.0) + Vector3(0.0, 0.0, 0.06 * _wide * (1.0 if side == RIGHT else -1.0))
+
+
+## A hiccup.
+func jolt(much: float) -> void:
+	_press.speed += 2.6 * much
+	_lean.speed += 1.6 * much
+
+
 func _sit() -> void:
 	var hips := hips_on_seat()
 	for side in 2:
 		var knee := _bones.offset[FigureBones.SHIN_L].length()
 		var place := Vector3(_home[side].x * 1.25, 0.0, -knee - 0.09)
 		place.y = maxf(hips - _bones.offset[FigureBones.FOOT_L].length() * 0.92 - _ankle, 0.0)
-		place.z -= 0.035 * sin(_time * 1.9 + side * 2.1) + clampf(rush.z * 0.012, -0.1, 0.1)
+		var free := smoothstep(0.0, DANGLES, place.y)
+		place.z -= lerpf(0.035, 0.1, free) * sin(_time * lerpf(1.9, 2.7, free) + side * 2.1) + clampf(rush.z * 0.012, -0.1, 0.1)
 		_foot[side] = place
 		_swings[side] = true
-		_pitch[side] = 0.2
+		_pitch[side] = lerpf(0.2, -0.45 + 0.2 * sin(_time * 2.7 + side * 2.1), free)
 		_round[side] = 0.0
 
 
@@ -286,10 +333,14 @@ func _carry_trunk(duty: float, delta: float) -> void:
 
 	var bent := (_tuning.least_lean + _tuning.lean * run) * going * -way.z
 	bent += clampf(-rush.z * _tuning.lean_change, -0.45, 0.45)
-	if not limp:
+	if _figure.floating:
+		bent = 0.16 * sin(_time * 1.3) - 0.08
+	elif not limp:
 		bent += clampf(fall_speed * 0.035, -0.35, 0.12)
 	_lean.follow(-bent * quiet, _tuning.wobble, _tuning.wobble_drag, delta)
 	var side := -(_tuning.lean * 0.6 * run * going * way.x + clampf(rush.x * _tuning.lean_change, -0.4, 0.4))
+	if _figure.floating:
+		side = 0.2 * sin(_time * 0.93 + 1.0)
 	_tilt.follow((side + over * _tuning.waddle) * (0.4 if is_own else 1.0) + 0.018 * sin(_time * 0.9) * (1.0 - going), _tuning.wobble * 2.2, _tuning.wobble_drag * 1.6, delta)
 	_lag.follow(_tilt.at, _tuning.wobble, _tuning.wobble_drag * 0.7, delta)
 
@@ -299,15 +350,17 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	squash = clampf(_press.at, -0.34, 0.22)
 	if is_own:
 		squash *= 0.3
-	var up := (0.35 - beat) * bounce * going - _crouch * _tuning.crouch * _leg - going * _tuning.sink * _leg
+	var up := (0.35 - beat) * bounce * going - _crouch * _tuning.crouch * _leg - going * _tuning.sink * _leg - _wide * (1.0 - going) * 0.13 * _leg
 	up += minf(minf(_uneven(LEFT), _uneven(RIGHT)), 0.0) * 0.8       # (down to the lower foot)
 	if seat >= 0.0:
 		up = hips_on_seat() - _bones.rest[FigureBones.PELVIS].y
 	rise = _height.follow(up, 900.0, 48.0, delta)
 	var sway := Vector3(-over * 0.022 - _tilt.at * 0.06, rise, 0.0)
-	var drunk := _figure.lean * (0.3 if is_own else 1.0)            # (from his ankles, and the rest from his hips)
+	var drunk := (_figure.lean + Vector2(_braced.at, _braced_ahead.at)) * (0.3 if is_own else 1.0)            # (from his ankles, and the rest from his hips)
 	sway += Vector3(sin(drunk.x * 0.6), 0.0, -sin(drunk.y * 0.6)) * _bones.rest[FigureBones.PELVIS].y
 
+	if seat >= 0.0:
+		drunk.x += _over
 	var twist := -ahead * _tuning.twist * lerpf(0.5, 1.0, run)
 	var pitch := _lean.at
 	var hunch := -0.55 * _crouch * quiet + 0.012 * sin(_time * 2.1) + (0.08 if seat >= 0.0 else 0.0)
@@ -317,7 +370,7 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5 - drunk.y * 0.3, -twist * 1.1, trails * 0.5 - drunk.x * 0.3)
 	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5 - drunk.y * 0.2, -twist * 0.7 + aim * 0.16, trails * 0.5 - bow * 0.15 - drunk.x * 0.2)
 	trunk_pitch = pitch + hunch
-	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42)
+	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42) if not is_own else 0.0      # (his chin would come over his collar, before his own eyes)
 	_turn(FigureBones.NECK, nod, twist * 0.4 + aim * 0.4, trails * 0.3 - bow * 0.2)
 	_turn(FigureBones.HEAD, nod, twist * 0.4 + aim * 0.42, trails * 0.3 - bow * 0.1)
 	_bones.shift[FigureBones.PELVIS] = _bones.offset[FigureBones.PELVIS] + sway

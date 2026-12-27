@@ -3,7 +3,7 @@ that it reads as a wide mouth from every side; the clothes are the other concept
 A part is (node, name, shape, mesh size, look): the node is the mesh it ends up in, the name says which bones it follows."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'concepts'))
-import numpy as np, guys, sdf
+import numpy as np, guys, sdf, hand
 from guys import unit, v
 
 EYES = 1.135                        # how high they are
@@ -28,10 +28,10 @@ class Guy:
         for sg in (1, -1):
             Sh = s.body.at(z, sg * 92) - v(sg * .03, 0, 0); E = Sh + unit((sg * .74, .02, -.70)) * up; d = unit((sg * .70, -.12, -.72)); out.append((Sh, E, E + d * lo, d, v(-sg, 0, -1), v(0, -1, 0)))
         return out
-    def _hand(s, W, d, n, t, sc=1.1, curl=18):
-        "where guys.hand() bends"
-        n = unit(n - d * (n @ d)); t = unit(t - d * (t @ d) - n * (t @ n)); a = np.radians(curl); m = d * np.cos(a * .6) + n * np.sin(a * .6); r0 = W + d * .062 * sc; r1 = W + d * .07 * sc + m * .05 * sc
-        return dict(W=W, d=d, n=n, t=t, s=sc, f=(r0, r1), palm=W + (d * .07 + n * .036) * sc, th=[W + (d * .02 + t * .02) * sc, W + (d * .052 + t * .066 + n * .01) * sc, W + (d * .098 + t * .08 + n * .026) * sc])
+    def _hand(s, W, d, n, t):
+        "where hand.py's hand is on him; to: from its own places to his"
+        n = unit(n - d * (n @ d)); t = unit(t - d * (t @ d) - n * (t @ n)); R = np.stack([-t, -n, -d]).astype(float); W = np.asarray(W, float)
+        return dict(W=W, d=d, R=R, to=lambda p: W + np.asarray(p, float) @ R, palm=W + np.array(hand.PALM_AT) @ R)
 
     def parts(s): return s.him() + s.hats() + s.tops() + s.extras()
 
@@ -44,7 +44,8 @@ class Guy:
         mouth = lambda P: sdf.smax(flat(P), -(b(P) + deep(P)), .05)
         lip = lambda P: sdf.smax(np.abs(flat(P)) - .017, np.abs(b(P)) - .009, .02)
         face = sdf.cut(sdf.union(b, lip, k=.055), mouth, .02)
-        skin = guys.assemble(face, s.A, s.L, s.ar, s.lr, dict(s=1.1, curl=18), guys.bare_foot(.17, .075, .065), k_arm=.06)
+        skin = guys.assemble(face, [(a[0], a[1], a[2] - a[3] * .06) + a[3:] for a in s.A], s.L, s.ar, s.lr, None, guys.bare_foot(.17, .075, .065), k_arm=.06); palm = hand.palm(s.ar)
+        for h in s.hands: skin = sdf.union(skin, lambda P, h=h: palm((P - h['W']) @ h['R'].T).astype(np.float32), k=.01)
         ym = float(b.at(.92, 0)[1]); inside = sdf.cut(sdf.inter(sdf.grow(mouth, .012), sdf.grow(b, -.022), k=.006), sdf.grow(mouth, -.012), .004)
         o = [('skin', 'skin', skin, .0065, None), ('Face', 'mouth', inside, .0045, ('#5E1A2B', .5, .1, .03)),
              ('Face', 'tongue', sdf.inter(sdf.ellipsoid((.01, ym + .105, .905), (.14, .085, .046)), sdf.grow(mouth, -.004), k=.01), .005, ('#F0808A', .35, .3, .1))]

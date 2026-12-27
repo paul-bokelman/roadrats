@@ -178,6 +178,37 @@ func test_a_hand_goes_where_it_is_put() -> void:
 			check(got.basis.z.angle_to(wanted.basis.z) < 0.1, "%s: turned as it was asked" % _name(figure))
 
 
+func test_his_hands_take_every_shape_and_go_back() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	eq(FigureFingers.POSES.turns.size(), HandPoses.Pose.size(), "a shape for every name")
+	var fingers := [FigureBones.INDEX_L, FigureBones.INDEX_TIP_L, FigureBones.LAST_TIP_L, FigureBones.THUMB_L]
+	_go(figure, 0.5)
+	var loose := figure.bones.turn.duplicate()
+	for pose: HandPoses.Pose in HandPoses.Pose.values():
+		for side: Figure.Hand in Figure.Hand.values():
+			figure.shape_hand(side, pose)
+		_go(figure, 0.6)
+		var left := figure.bones.turn[FigureBones.INDEX_TIP_L]
+		var right := figure.bones.turn[FigureBones.INDEX_TIP_L + FigureBones.ARM]
+		near(left.get_angle(), right.get_angle(), "%s: both hands alike" % HandPoses.Pose.find_key(pose), 0.02)
+	check(figure.bones.turn[FigureBones.INDEX_L].angle_to(loose[FigureBones.INDEX_L]) > 0.9, "a fist is shut")
+	figure.let_go()
+	_go(figure, 0.8)
+	for bone: int in fingers:
+		check(figure.bones.turn[bone].angle_to(loose[bone]) < 0.05, "let go, it is loose again")
+
+
+func test_a_thicker_thing_opens_his_hand_further() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	var before := INF
+	for thick: float in [0.0, 0.04, 0.07, 0.13]:
+		figure.grip(Figure.Hand.RIGHT, thick)
+		_go(figure, 0.6)
+		var shut := figure.bones.turn[FigureBones.MIDDLE_R].get_angle() + figure.bones.turn[FigureBones.MIDDLE_TIP_R].get_angle()
+		check(shut < before - 0.1, "%.2f m across: %.2f" % [thick, shut])
+		before = shut
+
+
 func test_his_own_eyes_do_not_see_his_head() -> void:
 	for figure: Figure in _all():
 		figure.set_own(true)
@@ -209,6 +240,43 @@ func test_his_hands_hold_a_steering_wheel() -> void:
 			_go(figure, STEP)
 		for side: Figure.Hand in Figure.Hand.values():
 			near(figure.palm(side).origin.distance_to(wheel.origin), 0.2, "turned %.1f, hand %d" % [turned, side], 0.04)
+
+
+func test_beside_the_driver_one_hand_takes_the_wheel_and_goes_back() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	figure.sit(0.4)
+	_go(figure, 0.5)
+	var wheel := Transform3D(Basis(Vector3.RIGHT, -0.9), FLOOR + Vector3(-0.85, 0.69, -0.48))
+	for i in 80:
+		figure.grab_wheel(wheel, 0.25)
+		_go(figure, STEP)
+	near(figure.palm(Figure.Hand.LEFT).origin.distance_to(wheel.origin), 0.25, "his left hand is on the rim", 0.05)
+	check(figure.palm(Figure.Hand.RIGHT).origin.distance_to(wheel.origin) > 0.6, "his right one isn't")
+	figure.leave_wheel()
+	_go(figure, 0.6)
+	check(figure.palm(Figure.Hand.LEFT).origin.distance_to(wheel.origin) > 0.35, "and he lets it go")
+
+
+func test_floating_his_legs_hang_and_braced_he_leans_against_it() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	_go(figure, 0.3)
+	var head := figure.eyes().origin
+	figure.pushed = Vector3(6, 0, 0)
+	_go(figure, 0.6)
+	check(figure.eyes().origin.x < head.x - 0.05, "pushed to his right he leans to his left")
+	check(figure.eyes().origin.y < head.y - 0.005, "and gives in his knees")
+	figure.pushed = Vector3.ZERO
+	figure.on_floor = false
+	figure.floating = true
+	var least := INF
+	var most := -INF
+	for i in 300:
+		_go(figure, STEP, Vector3(0, 0.3, 0), FLOOR + Vector3(0, 1, 0))
+		var hand := figure.palm(Figure.Hand.LEFT).origin.y
+		least = minf(least, hand)
+		most = maxf(most, hand)
+	check(most - least > 0.15, "his arms flail: %.2f m" % (most - least))
+	_sound_body(figure, "floating")
 
 
 func test_his_feet_find_the_ground_on_a_step() -> void:

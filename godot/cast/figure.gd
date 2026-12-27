@@ -29,6 +29,8 @@ var wind := 0.0                     ## metres a second of air going past him, be
 var size := 1.0                     ## 0.5: half as big, all of him
 var lean := Vector2.ZERO            ## radians he leans to his right and forward, from his ankles and hips: his feet stay
 var treads := 0.0                   ## metres a second: his legs run this fast when he goes slower
+var floating := false               ## he hangs in the air, legs dangling, arms flailing
+var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
 var bones: FigureBones
 var gait: FigureGait
@@ -38,7 +40,7 @@ var flop: FigureFlop
 
 var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
-var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: Head, Body, Face, Lap (his trunk as he sees it himself), and all he can wear
+var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: Head, Body, Face, Lap (his trunk as he sees it himself), and what is finer for his own eyes: .._near, and all he can wear
 var _own := false
 var _seated_at := -1.0
 
@@ -53,22 +55,23 @@ static func create(wears: Outfit) -> Figure:
 ## Changes his colour and clothes, at any time.
 func wear(what: Outfit) -> void:
 	outfit = what
-	var on: Array[StringName] = [&"Head", &"Body", &"Face"]
+	var on: Array[StringName] = [&"Head", &"Body_near" if _own else &"Body", &"Face"]
 	var hidden := ON_HEAD.duplicate()
 	for place: WearDef.Place in WearDef.Place.values():
 		var def := outfit.worn(place)
 		var fitted := StringName("%s_on_%s" % [def.mesh, String(outfit.worn(WearDef.Place.TOP).mesh).trim_prefix("Top_")])
-		on.append(fitted if _parts.has(fitted) else def.mesh)      # (what lies over a top may have a mesh for each)
+		var shown := fitted if _parts.has(fitted) else def.mesh     # (what lies over a top may have a mesh for each)
+		on.append(StringName(shown + "_near") if _own and _parts.has(StringName(shown + "_near")) else shown)
 		if def.on_head:
 			hidden.append(def.mesh)
 	if outfit.worn(WearDef.Place.TOP).mesh == &"Top_undershirt":
-		on.append(&"Bare")                  # (his upper arms, which the other tops have sleeves over)
+		on.append(&"Bare_near" if _own else &"Bare")                  # (his upper arms, which the other tops have sleeves over)
 	if _own:
 		on.append(&"Lap")
 	for part: StringName in _parts:
 		_parts[part].visible = on.has(part)
 		_parts[part].layers = OWN_BODY if _own and hidden.has(part) else 1
-	for skin: StringName in [&"Head", &"Body", &"Bare", &"Lap"]:
+	for skin: StringName in [&"Head", &"Body", &"Bare", &"Lap", &"Body_near", &"Bare_near"]:
 		_parts[skin].set_instance_shader_parameter(&"tint", outfit.worn(WearDef.Place.COLOUR).colour)
 
 
@@ -148,6 +151,21 @@ func drive(wheel: Transform3D, radius: float) -> void:
 	arms.drive(wheel, radius)
 
 
+## Sitting beside whoever drives: the hand on that side holds the wheel too, and he leans over to it. Every picture.
+func grab_wheel(wheel: Transform3D, radius: float) -> void:
+	arms.drive(wheel, radius, Hand.LEFT if (wheel.origin - global_position).dot(global_basis.x) < 0.0 else Hand.RIGHT)
+
+
+func leave_wheel() -> void:
+	arms.leave_wheel()
+
+
+## One hiccup: all of him jumps.
+func hiccup(much := 1.0) -> void:
+	gait.jolt(much)
+	arms.jolt(much)
+
+
 ## He goes limp and flies off like this, seen from what he stands on. pose() goes on: he stays near the place it says.
 func fall(velocity: Vector3) -> void:
 	if flop == null or flop.is_rising():
@@ -189,9 +207,19 @@ func let_go(side := -1) -> void:
 	arms.let_go(side)
 
 
-## 0: open, 1: a fist.
+## The shape of his hand, until let_go(): a pose, or part of the way there from a loose hand. Where the hand is says reach().
+func shape_hand(side: Hand, pose_: HandPoses.Pose, amount := 1.0) -> void:
+	arms.fingers.shape(side, HandPoses.Pose.RELAXED, pose_, clampf(amount, 0.0, 1.0))
+
+
+## His fingers round something this many metres across: a rail 0.04, a bottle 0.07, a jar 0.13. His palm lies on its skin.
+func grip(side: Hand, thickness: float) -> void:
+	arms.fingers.close_round(side, thickness / size)
+
+
+## 0: open, 0.35: loose, 0.7: round a rail, 1: a fist.
 func close_hand(side: Hand, amount: float) -> void:
-	arms.close(side, amount)
+	arms.fingers.shut(side, amount)
 
 
 ## Where his palm is drawn: what he holds goes here.

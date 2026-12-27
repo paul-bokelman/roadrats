@@ -3,10 +3,16 @@ extends PlayerLook
 ## A player seen as the guy: what Player.LOOK names. It tells his Figure what the player does. wear() changes how he looks.
 
 const CUSHION := 0.42               ## metres over the floor of a seat in the cab
-
-const WHEEL := 0.2                  ## metres from the middle of the steering wheel to its rim
+const RIM := 0.025                  ## half as thick as the rim of a steering wheel
+const LEVER := 0.035                ## metres across the handbrake's grip
 
 var figure: Figure
+
+var _cab: TruckLook = null          ## of the truck he sits in
+var _wheel := 0.0                   ## metres from the middle of its steering wheel to where it is held
+var _lever: Node3D = null           ## its handbrake, if that can be seen
+var _lever_top := Vector3.ZERO
+var _pulls := false
 
 
 func setup(player: Player) -> void:
@@ -23,6 +29,10 @@ func hide_from_owner() -> void:
 	figure.set_own(true)
 
 
+func resize(factor: float) -> void:
+	figure.size = factor
+
+
 func pose(at: Transform3D, delta: float) -> void:
 	global_transform = at
 	var ride := _player.ride
@@ -31,14 +41,15 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.on_floor = _player.on_floor or _player.seat != null
 	figure.crouching = _player.crouching
 	figure.look_pitch = _player.pitch
+	figure.floating = _player.floating
+	figure.pushed = ride.felt if ride != null else Vector3.ZERO
 	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:
 		figure.sit(CUSHION, _player.tuning.seat_eyes)
-		var cab := ride.look as TruckLook if ride != null else null
-		if _player.seat.drives and cab != null and cab.steering_wheel != null:
-			figure.drive(cab.steering_wheel.global_transform, WHEEL)
+		_use_cab(ride.look as TruckLook if ride != null else null)
 	else:
 		figure.stand()
+		_pull(false)
 	if _player.down != figure.is_limp():
 		if _player.down:
 			figure.fall(_player.velocity)
@@ -46,3 +57,51 @@ func pose(at: Transform3D, delta: float) -> void:
 			figure.get_up()
 	var velocity := Vector3.ZERO if _player.seat != null else _player.velocity
 	figure.pose(frame.affine_inverse() * at.origin, _player.yaw, velocity, delta)
+
+
+## His hands on the steering wheel and the handbrake: both the driver's, one the passenger's while he meddles.
+func _use_cab(cab: TruckLook) -> void:
+	if cab != _cab:
+		_look_at_cab(cab)
+	if cab == null or cab.steering_wheel == null:
+		return
+	if _player.seat.drives:
+		figure.drive(cab.steering_wheel.global_transform, _wheel)
+	elif _player.controls.holds_wheel:
+		figure.grab_wheel(cab.steering_wheel.global_transform, _wheel)
+	else:
+		figure.leave_wheel()
+	_pull(_player.controls.handbrake and _lever != null)
+
+
+func _look_at_cab(cab: TruckLook) -> void:
+	_cab = cab
+	_lever = cab.find_child("handbrake", true, false) as Node3D if cab != null else null
+	if _lever is MeshInstance3D:
+		var box := (_lever as MeshInstance3D).get_aabb()
+		_lever_top = Vector3(box.get_center().x, box.end.y - 0.07, box.get_center().z)
+	if cab == null or cab.steering_wheel == null:
+		return
+	var parts := cab.steering_wheel.find_children("*", "MeshInstance3D", true, false)
+	parts.append(cab.steering_wheel)
+	_wheel = 0.0
+	for part: Node in parts:
+		if part is MeshInstance3D:
+			_wheel = maxf(_wheel, (part as MeshInstance3D).get_aabb().size.x * 0.5 - RIM)
+
+
+## The hand between the seats: the driver's right, the passenger's left.
+func _pull(on: bool) -> void:
+	if not on and not _pulls:
+		return
+	var hand := Figure.Hand.RIGHT if _player.seat == null or _player.seat.drives else Figure.Hand.LEFT
+	_pulls = on
+	if not on:
+		figure.let_go()
+		return
+	var out := 1.0 if hand == Figure.Hand.RIGHT else -1.0
+	var up := _lever.global_basis.y.normalized()
+	var ahead := -figure.global_basis.z
+	var back := figure.global_basis.x * out
+	figure.reach(hand, Transform3D(Basis.looking_at(ahead, back + up * 0.2), _lever.global_transform * _lever_top + back * LEVER * 0.5))
+	figure.grip(hand, LEVER)
