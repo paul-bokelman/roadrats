@@ -275,6 +275,7 @@ func _land_it() -> void:
 		hit = player
 	if hit != null:
 		Hits.strike(hit, (ahead + Vector3.UP * 0.25).normalized() * _tuning.swing_blow)
+		Net.tell_all(_keeper, &"lands", [hit.global_position + Vector3.UP])
 		anger -= _tuning.vents if hit == target else 0.0
 		_shake(_tuning.gloats)
 

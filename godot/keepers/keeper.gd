@@ -73,7 +73,11 @@ func mouth() -> Vector3:
 func signs(what: Sign, at := Vector3.ZERO) -> void:
 	show.begin(what, at)
 	if what == Sign.SWINGS:
-		Audio.play(&"throw", global_position + Vector3.UP)
+		Audio.play(&"broom_swing", global_position + Vector3.UP)
+
+
+func lands(at: Vector3) -> void:
+	Audio.play(&"broom_hit", at)
 
 
 func speaks(angry: bool) -> void:

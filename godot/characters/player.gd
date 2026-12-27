@@ -43,6 +43,7 @@ var local: LocalPlayer = null       ## one of these two
 var puppet: PuppetPlayer = null
 var look: PlayerLook
 var lag := PlayerLag.new()
+var contact: PlayerContact
 
 var _capsule := CapsuleShape3D.new()
 var _times_put := 0                       ## how often he was put somewhere: then he doesn't glide there
@@ -76,6 +77,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	body = mover
+	contact = PlayerContact.new(mover)
 	_shape.shape = _capsule
 	set_crouching(false)
 	yaw = global_rotation.y
@@ -97,13 +99,14 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	begin_step()
+	contact.step()
 	lag.begin_step(tuning.catches_up, delta)
 	if local != null:
 		local.step(delta)
 	else:
 		puppet.step()
 	if pushing and Net.is_host():
-		_push()
+		contact.push(velocity)
 	end_step(delta)
 
 
@@ -339,6 +342,7 @@ func resize(to: float) -> void:
 
 ## Moves only his body, within what he is on; where physics has it.
 func shift_to(feet: Vector3) -> void:
+	contact.goes_to(feet)
 	mover.global_position = feet
 
 
@@ -409,14 +413,9 @@ func _turned(by: float) -> void:
 	lag.turn(by)
 
 
-## Host: whoever walks into something loose moves it.
-func _push() -> void:
-	var way := Vector3(velocity.x, 0.0, velocity.z).normalized()
-	var hit := KinematicCollision3D.new()
-	if mover.test_move(mover.global_transform, way * 0.25, hit):
-		var thing := LooseThing.of(hit.get_collider() as Node)
-		if thing != null:
-			thing.push(way, hit.get_position())
+func _set_body(at: Transform3D) -> void:
+	contact.goes_to(at.origin + (Deck.origin_of(ride) if ride != null else Vector3.ZERO))
+	super(at)
 
 
 # --- The network ------------------------------------------------------------------------------------------------------------------------------
