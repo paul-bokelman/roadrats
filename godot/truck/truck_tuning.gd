@@ -12,10 +12,6 @@ extends RideNumbers
 @export var engine_brake := 0.9             ## with no foot on anything
 
 @export_group("Pushed by hand, with the engine off")
-@export var push_speed := 0.9               ## metres a second one person gets it to
-@export var push_speed_more := 0.35         ## and every further one adds
-@export var push_pull := 0.9                ## metres per second per second that each one adds
-@export var push_near := 0.25               ## metres from it that count as hands on it
 
 @export_group("Steering")
 @export var steer_degrees := 34.0           ## of the front wheels, most, when slow

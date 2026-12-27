@@ -38,6 +38,7 @@ var _coasting := false               ## another machine has it now, and nothing 
 var _slip := Slip.new()
 var _really := Transform3D.IDENTITY  ## on the other machines: without the slip
 var _was_mine := true
+var push := RidePush.new()
 var _righting := Righting.new()
 var _blows: Blows
 
@@ -87,6 +88,8 @@ func _ready() -> void:
 	add_child(synced)
 	add_child(_righting)
 	_righting.setup(self)
+	add_child(push)
+	push.setup(self)
 	_was_mine = synced.is_mine()
 	freeze = not _was_mine
 	now = global_transform
@@ -178,6 +181,11 @@ func ask_crashed(speed: float) -> void:
 
 func crash(speed: float) -> void:
 	crashed.emit(speed)
+
+
+## What moves when people walk against the end of one of these: [] while nobody can push it. (RidePush)
+func pushed_as() -> Array[Ride]:
+	return []
 
 
 ## Engine, brakes, springs and tyres, on the machine that moves it.

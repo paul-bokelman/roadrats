@@ -164,6 +164,13 @@ func _let_go() -> void:
 		_joint = RID()
 
 
+## Hitched, it is pushed with the truck.
+func pushed_as() -> Array[Ride]:
+	if truck != null:
+		return []
+	return [self]
+
+
 # --- Moving -------------------------------------------------------------------------------------------------------------
 
 func _roll(delta: float) -> void:
@@ -174,7 +181,8 @@ func _roll(delta: float) -> void:
 		stopping = tuning.drag + truck.drive.braking * tuning.brakes_with
 	elif velocity.length() < tuning.hold_speed:
 		stopping = tuning.parked_brake
-	wheels.roll(delta, 0.0, stopping, false)
+	var by_hand := push.gives(forward_speed())
+	wheels.roll(delta, by_hand, stopping if by_hand == 0.0 else 0.0, false)
 
 
 ## The other machines hear of both by separate states: whatever they say, the hitch holds.

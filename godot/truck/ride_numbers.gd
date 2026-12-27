@@ -28,6 +28,12 @@ extends Resource
 @export var crash_window := 0.1             ## at once: within so many seconds
 @export var crash_wait := 0.6               ## seconds until the next blow counts
 
+@export_group("Pushing it along")
+@export var push_speed := 0.9               ## metres a second one person gets it to
+@export var push_speed_more := 0.35         ## and every further one adds
+@export var push_pull := 0.9                ## metres per second per second that each one adds
+@export var push_near := 0.25               ## metres from it that count as hands on it
+
 @export_group("Pushing it back up")
 @export var heave_seconds := 1.2            ## one push at a tipped one lasts this long
 @export var heave_turns := 0.15             ## radians a second it comes up, for each who pushes

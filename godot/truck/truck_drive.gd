@@ -67,13 +67,8 @@ func _pull(go: float, speed: float) -> float:
 
 ## What people who walk against it do, with its engine off and no brake on.
 func _by_hand(controls: TruckControls, speed: float) -> float:
-	var many := absi(_truck.push.strength)
 	var braked := controls.go * speed < 0.0 and absf(speed) >= STANDING or controls.handbrake
-	if many == 0 or _truck.engine_on or braked:
-		return 0.0
-	var way := signf(_truck.push.strength)
-	var to := _tuning.push_speed + _tuning.push_speed_more * (many - 1)
-	return way * clampf((to - speed * way) * 2.0, 0.0, 1.0) * _tuning.push_pull * many
+	return 0.0 if braked else _truck.push.gives(speed)
 
 
 ## What the brakes do, at most. The handbrake is the rear wheels' own.

@@ -366,6 +366,23 @@ func test_people_push_it_when_the_engine_is_off() -> void:
 	check(truck.push.strength == 0 and truck.velocity.length() < 0.1, "and it stops when he does: %.2f" % truck.velocity.length())
 
 
+func test_one_alone_pushes_the_trailer_that_stands_by_itself() -> void:
+	box_away()
+	trailer.uncouple()
+	await seconds(1.0)
+	truck.put_at(truck.global_transform.translated_local(Vector3(0.0, 0.0, 8.0)))
+	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(0.0, 0.05, 3.7)))
+	me.yaw = trailer.global_rotation.y
+	wants.move = Vector2(0, -1)
+	await seconds(3.0)
+	eq([trailer.push.strength, truck.push.strength], [-1, 0], "at the drawbar he pushes it back, and only it")
+	print("    one alone pushes the trailer: %.2f m/s" % trailer.forward_speed())
+	check(trailer.forward_speed() < -0.5, "it rolls")
+	wants.move = Vector2.ZERO
+	await seconds(2.0)
+	check(trailer.velocity.length() < 0.05, "and stands when he stops")
+
+
 func test_pushed_uphill_it_rolls_back() -> void:
 	box_away()
 	track.place(1110.0)

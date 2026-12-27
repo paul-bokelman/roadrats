@@ -23,7 +23,6 @@ var script_controls: TruckControls  ## tests and demos: these drive it instead o
 var trailer: Trailer = null         ## what is hitched to it (Trailer sets it)
 var drive: TruckDrive
 
-var push := TruckPush.new()
 
 var _controls := TruckControls.new()
 
@@ -44,8 +43,6 @@ func _ready() -> void:
 	wheels = drive
 	super()
 	seats.setup(self)
-	add_child(push)
-	push.setup(self)
 	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"turn_engine", [engine_on]))
 
 
@@ -66,6 +63,14 @@ func turn_engine(on: bool) -> void:
 	if on != engine_on:
 		engine_on = on
 		engine_turned.emit(on)
+
+
+func pushed_as() -> Array[Ride]:
+	if engine_on:
+		return []
+	if trailer == null:
+		return [self]
+	return [self, trailer]
 
 
 func _show_cab(honks: bool, held: bool) -> void:

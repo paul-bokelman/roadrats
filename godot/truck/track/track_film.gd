@@ -6,6 +6,7 @@ extends Node3D
 ##   --view=cross    over the hitch to the trailer and back, as he sees it
 ##   --view=bed      from the bed, back over the tailgate at the trailer swinging behind (--truck=box: out of the room)
 ##   --view=push     the engine is off: two push the rig, from beside
+##   --view=nose     the trailer is undone, stands down on its nose wheel, and is pushed along by hand, from beside
 ##   --view=bumps    the trailer over bumps, from beside
 ##   --view=fold     backwards, until it folds up
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
@@ -44,12 +45,12 @@ func _ready() -> void:
 		return
 	if _view == "fold":
 		from = 100.0
-	track.place(from, 0.0 if _view in ["fold", "push"] else 18.0)
+	track.place(from, 0.0 if _view in ["fold", "push", "nose"] else 18.0)
 	if track.trailer == null:
 		track.load_box(track.truck, -0.3, -2.3 if _view == "brake" else -0.3)
 	else:
 		track.load_box(track.trailer, -0.45, -0.9)
-	if _view in ["fold", "bed", "push"]:
+	if _view in ["fold", "bed", "push", "nose"]:
 		track.truck.script_controls = _controls
 	else:
 		track.drive(from)
@@ -59,13 +60,16 @@ func _ready() -> void:
 		track.ride(me, 0.25, -1.4, 0.0)
 	elif _view == "push":
 		_push(me, 0.8)
+	elif _view == "nose":
+		me.put_at(Transform3D(Basis.IDENTITY, track.trailer.global_transform * Vector3(0.3, 0.05, -2.6)))
+		me.yaw = track.trailer.global_rotation.y + PI
 	elif _view in ["bumps", "fold"]:
 		track.ride(me, 0.5, 1.2, PI, track.trailer)
 	elif _view == "drive":
 		track.truck.seats.sit(0, me)
 	else:
 		track.ride(me, 0.6, -2.0)
-	if _view in ["beside", "brake", "bumps", "fold", "push"]:
+	if _view in ["beside", "brake", "bumps", "fold", "push", "nose"]:
 		me.look.find_children("*", "VisualInstance3D", true, false).map(func(part: VisualInstance3D) -> void: part.layers = 1)
 		_camera.make_current()
 
@@ -103,6 +107,13 @@ func _physics_process(delta: float) -> void:
 			_look_out()
 			_controls.go = 0.6
 			_controls.steer = cos((_time - 1.5) * 2.4) * 0.45 if _time > 1.5 else 0.0      # (weaving, so that it swings)
+		"nose":
+			_controls.handbrake = _time < 2.5 or _time > 7.0
+			_controls.go = 0.6 if _time > 2.5 and _time < 7.0 else 0.0
+			_wants.move = Vector2(0.0, -1.0) if _time > 3.5 else Vector2.ZERO
+			if _time > 1.5 and _step == 0:
+				_step = 1
+				track.trailer.uncouple()
 		"fold":
 			_controls.go = 0.4 if _time < 1.5 else (-0.6 if _time < 8.0 else 0.7)
 			_controls.steer = 0.0 if _time < 3.0 or _time > 8.0 else 0.3
@@ -162,7 +173,7 @@ func _look_out() -> void:
 func _process(_delta: float) -> void:
 	if not _camera.current:
 		return
-	var seen: Ride = track.trailer if _view in ["bumps", "fold"] else track.truck
+	var seen: Ride = track.trailer if _view in ["bumps", "fold", "nose"] else track.truck
 	var frame := seen.shown_transform()
 	var heading := Basis(Vector3.UP, frame.basis.get_euler().y)
 	if _view == "bumps":
@@ -176,6 +187,12 @@ func _process(_delta: float) -> void:
 		"bumps":
 			from = Vector3(6.5, 1.7, 0.5)
 			at = Vector3(0.0, 1.1, 0.8)
+		"nose":
+			if _level == INF:
+				_level = frame.origin.z
+			frame.origin.z = _level          # (it is seen to roll)
+			from = Vector3(5.5, 1.6, 3.6)
+			at = Vector3(0.0, 0.7, 0.3)
 		"push":
 			from = Vector3(7.5, 2.4, -9.5)
 			at = Vector3(0.0, 0.9, -4.5)

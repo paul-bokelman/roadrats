@@ -125,6 +125,7 @@ func _host() -> void:
 	await pause(3.0)
 	check(me.ride == track.trailer and not track.trailer.is_tipped(), "and rolls on by itself")
 	_tell("out")
+	check(await until(func() -> bool: return _events.any(func(what: String) -> bool: return what.begins_with("crashed")), 10.0), "he runs into a wall, and the host hears of it")
 	check(await until(func() -> bool: return track.truck.synced.is_mine()), "the client gets out: the truck is the host's again")
 	await pause(2.5)
 	_tell("")
@@ -189,11 +190,27 @@ func _client() -> void:
 	track.truck.script_controls.horn = false
 	check(await until(func() -> bool: return _part == "out", 60.0), "time to get out")
 	track.driver.let_go()
+	_wall_ahead()
+	check(await until(func() -> bool: return track.truck.velocity.length() < 1.0, 9.0), "into a wall")
+	await pause(1.0)                     # (out at once, the host would drive on from the last it heard: there is no wall in its world)
 	wants.use = true
 	check(await until(func() -> bool: return me.seat == null), "out")
 	check(await until(func() -> bool: return _part == ""), "done")
 	_save()
 	check(await until(func() -> bool: return "ended" in _events, 30.0), "the host has compared")
+
+
+## Only here: the truck is mine, so only my machine needs it.
+func _wall_ahead() -> void:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(12.0, 8.0, 1.0)
+	shape.shape = box
+	wall.add_child(shape)
+	track.add_child(wall)
+	wall.global_transform = track.truck.global_transform.translated_local(Vector3(0.0, 1.0, 12.0))
 
 
 ## From place to place on the trailer, over to the truck and back again.
