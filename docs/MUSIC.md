@@ -13,7 +13,7 @@ From measuring a two-hour PEAK run: music 13% of the time, in spells of 20 to 80
 4. **It comes in under the wind and leaves unnoticed:** 8 seconds in, 15 out. Nobody should be able to say when it began.
 5. **Quiet:** a rare piece sits level with the wind, 10 dB under a voice. The radio in the cab is 6 dB over the engine at cruise (turned down, just under it), never over a friend. The files are louder than that on purpose: rare pieces are at -24 LUFS and play at about -27, the rest at -18. The world's bed is at -36 to -30, big hits at about -14 (sound effects).
 6. **Never over a crisis.** The tiger loose, someone down or left behind, the trailer off, the truck on its side: a rare piece leaves within 4 seconds and its wait starts again. The radio does not stop: a cheerful tune over a disaster is the joke, and somebody has to reach over and turn it off.
-7. **Voices win.** When anybody near you speaks, music drops 6 dB in 0.2 s and comes back over 1.5 s. Not further: pumping is worse than music.
+7. **Voices win.** When anybody near you speaks, music drops 9 dB in 0.2 s and comes back over 2 s. Not further: pumping is worse than music.
 8. **Never a sting.** Big moments belong to the sound effects' hero sounds. For 20 seconds around one, no rare piece starts, and one that is playing leaves within 4 seconds: the hero sounds are on A and E, most of the rare pieces are not.
 9. **Not in every place.** Two of the six places have music. That is why you notice it.
 10. **It goes on without you.** Stations and jukebox run on a clock, not from the start each time.
