@@ -35,7 +35,7 @@ func show_parts(ride: Ride, delta: float) -> void:
 	if speed_needle != null:
 		speed_needle.rotation_degrees.z = -NEEDLE_TURNS * clampf(absf(ride.forward_speed()) / truck.tuning.top_speed, 0.0, 1.0)
 	if handbrake != null:
-		handbrake.rotation_degrees.x = move_toward(handbrake.rotation_degrees.x, HANDBRAKE_PULLED if truck.handbrake_on else 0.0, 200.0 * delta)
+		handbrake.rotation_degrees.x = move_toward(handbrake.rotation_degrees.x, HANDBRAKE_PULLED if truck.handbrake_is_pulled else 0.0, 200.0 * delta)
 	if hitch_pin != null:
 		hitch_pin.position.y = move_toward(hitch_pin.position.y, _pin_at + (0.0 if truck.trailer != null else PIN_LIFTS), delta)
 	if not dangles.is_empty():

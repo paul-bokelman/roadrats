@@ -4,6 +4,8 @@ extends CollisionShape3D
 ## shuts it, and the other leaf of the pair with it. The host decides. It is solid where it ends up from the first moment;
 ## what is seen swings there (RideLook).
 
+signal swung(open: bool)                ## on every machine
+
 @export var use: Interactable
 @export var hinge := Vector3.ZERO       ## seen from its middle, when shut
 @export var opens := 105.0              ## degrees; minus: the other way round
@@ -31,11 +33,14 @@ func _on_used() -> void:
 
 ## On every machine.
 func set_open(open: bool) -> void:
+	var turns := open != is_open
 	is_open = open
 	use.prompt = "Shut" if open else "Open"
 	transform = turned(1.0 if open else 0.0)
 	for copy: CollisionShape3D in copies:
 		copy.transform = transform
+	if turns:
+		swung.emit(open)
 
 
 ## Its place when it is this far open, 0 to 1.

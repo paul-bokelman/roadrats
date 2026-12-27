@@ -92,7 +92,7 @@ func _physics_process(delta: float) -> void:
 		for ride: Ride in [track.truck, track.trailer] as Array[Ride]:
 			var is_truck := ride == track.truck
 			var at := one[5 if is_truck else 13] as Transform3D
-			ride.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6 if is_truck else 14], Vector3.ZERO, Vector3.ZERO, 0.0, 0.0].slice(0, 7 if is_truck else 6))
+			ride.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6 if is_truck else 14], Vector3.ZERO, Vector3.ZERO, 0.0, 0.0, 0].slice(0, 8 if is_truck else 6))
 		var moves := ((one[4] as Vector3) - (before[4] as Vector3)) * 120.0
 		_friend.net_apply([one[3], one[4], moves.limit_length(6.0), Quaternion(Vector3.UP, one[11] as float), Player.Flag.DOWN if one[12] else 0, 0.0])
 		return

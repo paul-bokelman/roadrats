@@ -4,6 +4,14 @@ extends Ride
 ## Hitched, whoever moves the truck moves it too. Somebody at the drawbar can undo it, also while it rolls (then it goes on
 ## by itself and stops), and do it up again when the truck stands close. The host decides.
 
+signal coupled(on: bool)             ## to the truck, or off it. On every machine
+signal swung(amount: float)          ## behind the truck, from one side to the other. 1: as wide as it gets at speed. On every machine
+
+const SWINGS_BACK := 0.02            ## radians it must come back, before that was the end of a swing
+const SWINGS_FROM := 0.05            ## radians from side to side that count
+const SWINGS_WIDE := 0.5
+const ROLLS := 2.0                   ## metres a second: slower than this it only follows
+
 @export var tuning: TrailerTuning = preload("res://truck/trailer_tuning.tres")
 @export var coupling: Interactable   ## on the drawbar
 
@@ -12,6 +20,9 @@ var truck: Truck = null              ## what tows it; null: nothing
 var _joint := RID()                  ## only where both are moved
 var _pull := 0.0                     ## 1: just hitched, the two halves are still apart; 0: together
 var _apart := Vector3.ZERO           ## how far then, seen from the trailer
+
+var _turning_point := 0.0            ## radians to the truck, where its last swing ended
+var _furthest := 0.0                 ## and how far this one has got
 
 var _nose: RideWheels.Wheel          ## let down while it stands alone, or its drawbar would dig into the road
 
@@ -37,7 +48,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	uncouple()
+	_let_go()
+	if truck != null:
+		truck.trailer = null
+		truck = null
 	super()
 
 
@@ -87,6 +101,7 @@ func couple() -> void:
 	_apart = global_transform.affine_inverse() * (truck.global_transform * truck.hitch.position) - eye.position
 	_pull = 1.0
 	synced.hand_over(truck.synced.owned_by())
+	coupled.emit(true)
 
 
 ## On every machine.
@@ -96,15 +111,34 @@ func uncouple() -> void:
 		return
 	truck.trailer = null
 	truck = null
-	if is_inside_tree():
-		synced.hand_over(Net.HOST)
+	synced.hand_over(Net.HOST)
+	coupled.emit(false)
 
 
 func _physics_process(delta: float) -> void:
 	_nose.is_up = truck != null
 	super(delta)
+	_sway()
 	coupling.prompt = "Uncouple" if truck != null else "Couple"
 	coupling.enabled = truck != null or _can_couple()
+
+
+func _sway() -> void:
+	if truck == null or velocity.length() < ROLLS:
+		_turning_point = 0.0
+		_furthest = 0.0
+		return
+	var ahead := truck.global_basis.inverse() * global_basis.z
+	var turned := atan2(ahead.x, ahead.z)
+	var way := signf(_furthest - _turning_point)
+	if way == 0.0 or (turned - _furthest) * way > 0.0:
+		_furthest = turned
+	elif absf(turned - _furthest) > SWINGS_BACK:
+		var wide := absf(_furthest - _turning_point)
+		_turning_point = _furthest
+		_furthest = turned
+		if wide > SWINGS_FROM:
+			swung.emit(minf(wide / SWINGS_WIDE, 1.0))
 
 
 ## Jolt's own ball joint, and no other: it is the only one that behaves. Hitching pulls the halves together gently.

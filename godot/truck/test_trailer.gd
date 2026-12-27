@@ -353,9 +353,67 @@ func test_people_push_it_when_the_engine_is_off() -> void:
 		me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(side, 0.05, -2.3)))
 		await seconds(0.5)
 		eq(truck.push.strength, 1, "also %.1f to the left" % side)
-	truck.handbrake_on = true
-	await seconds(3.0)
-	check(truck.forward_speed() > 0.5, "also one that was left with its handbrake on: %.2f" % truck.forward_speed())
+	await seconds(2.0)
+	check(truck.forward_speed() > 0.5, "it rolls: %.2f" % truck.forward_speed())
+	does.handbrake = true
+	await seconds(2.0)
+	check(truck.push.strength == 1 and truck.velocity.length() < 0.05, "not with the handbrake on: %.2f" % truck.velocity.length())
+	does.handbrake = false
+	await seconds(2.0)
+	check(truck.forward_speed() > 0.5, "let go, it rolls again: %.2f" % truck.forward_speed())
 	wants.move = Vector2.ZERO
 	await seconds(2.0)
 	check(truck.push.strength == 0 and truck.velocity.length() < 0.1, "and it stops when he does: %.2f" % truck.velocity.length())
+
+
+func test_pushed_uphill_it_rolls_back() -> void:
+	box_away()
+	track.place(1110.0)
+	truck.script_controls = TruckControls.new()
+	truck.set_engine(false)
+	truck.push.set_physics_process(false)
+	print("    a slope of %.1f degrees" % rad_to_deg(asin(truck.global_basis.z.y)))
+	truck.push.add_up(4)
+	await seconds(4.0)
+	print("    four pushing it uphill: %.2f m/s" % truck.forward_speed())
+	check(truck.forward_speed() > 0.2, "four get it up")
+	truck.push.add_up(0)
+	await seconds(4.0)
+	print("    let go: %.2f m/s" % truck.forward_speed())
+	check(truck.forward_speed() < -0.3, "it rolls back when they let go")
+
+
+func test_it_says_when_it_is_hitched_and_undone() -> void:
+	var said: Array[bool] = []
+	trailer.coupled.connect(func(on: bool) -> void: said.append(on))
+	trailer.couple()
+	trailer.uncouple()
+	trailer.uncouple()
+	trailer.couple()
+	eq(said, [false, true] as Array[bool], "once each time")
+
+
+func test_it_says_when_it_swings() -> void:
+	var said: Array[float] = []
+	trailer.swung.connect(func(amount: float) -> void: said.append(amount))
+	var does := TruckControls.new()
+	truck.script_controls = does
+	does.go = 1.0
+	await seconds(5.0)
+	eq(said.size(), 0, "straight on it doesn't")
+	for way: float in [1.0, -1.0, 1.0, -1.0]:
+		does.steer = way * 0.4
+		await seconds(0.7)
+	print("    weaving: it swings %s" % [said])
+	check(said.size() >= 2 and said.size() <= 6, "once for each way")
+
+
+func test_the_nose_wheel_stands_down_and_goes_up() -> void:
+	var look := trailer.look as TrailerLook
+	await seconds(1.0)
+	var up := look.nose_leg.position.y
+	trailer.uncouple()
+	await seconds(2.0)
+	near(look.nose_leg.position.y, trailer.nose_wheel.position.y, "down, it stands on it", 0.08)
+	check(up > look.nose_leg.position.y + 0.2, "up while it is towed: %.2f" % up)
+	check(not look.safety_chain.visible, "the chain is off")

@@ -4,12 +4,20 @@ extends Ride
 ## driver's side. It is moved by the machine of whoever drives it (at once, for him), and by the host when nobody does; a
 ## hitched trailer goes along with it. Riders and loose things are Travellers: traveller.put_on(truck, spot).
 
+signal engine_turned(on: bool)       ## these three on every machine, when it really changes
+signal horn(on: bool)
+signal handbrake_pulled(on: bool)
+
 const GROUP := &"the_truck"
+const HORN := 1                      ## bits of what is sent
+const HANDBRAKE := 2
 
 @export var tuning: TruckTuning = preload("res://truck/truck_tuning.tres")
 
 var engine_on := true               ## off: the pedal does nothing, and people can push it (set_engine)
 var load := 0.0                     ## how hard the engine works, 0 to 1: known on every machine
+var horn_is_on := false
+var handbrake_is_pulled := false    ## by whoever drives or sits beside him, or left on
 var handbrake_on := false           ## left pulled: nobody drives it, and it stood still
 var script_controls: TruckControls  ## tests and demos: these drive it instead of whoever sits in it
 var trailer: Trailer = null         ## what is hitched to it (Trailer sets it)
@@ -55,21 +63,36 @@ func set_engine(on: bool) -> void:
 
 
 func turn_engine(on: bool) -> void:
-	engine_on = on
+	if on != engine_on:
+		engine_on = on
+		engine_turned.emit(on)
+
+
+func _show_cab(honks: bool, held: bool) -> void:
+	if honks != horn_is_on:
+		horn_is_on = honks
+		horn.emit(honks)
+	if held != handbrake_is_pulled:
+		handbrake_is_pulled = held
+		handbrake_pulled.emit(held)
 
 
 func _roll(delta: float) -> void:
-	drive.step(delta, _who_drives())
+	var controls := _who_drives()
+	drive.step(delta, controls)
 	load = drive.works
+	_show_cab(controls.horn, controls.handbrake)
 
 
 func net_state() -> Array:
-	return super() + [snappedf(load, 0.05)]
+	return super() + [snappedf(load, 0.05), (HORN if horn_is_on else 0) | (HANDBRAKE if handbrake_is_pulled else 0)]
 
 
 func net_apply(state: Array) -> void:
 	super(state)
 	load = state[6]
+	var cab := state[7] as int
+	_show_cab(cab & HORN != 0, cab & HANDBRAKE != 0)
 
 
 func _who_drives() -> TruckControls:

@@ -42,10 +42,17 @@ func fill_in(controls: TruckControls) -> void:
 		controls.go = at_wheel.controls.go
 		controls.steer = at_wheel.controls.steer
 		controls.handbrake = at_wheel.controls.handbrake
+		controls.horn = _honks(at_wheel)
 	if beside != null:
 		controls.handbrake = controls.handbrake or beside.controls.handbrake
 		if beside.controls.holds_wheel:
 			controls.steer = beside.controls.steer
+
+
+## The punch button, with nothing in his hand that it would work on. (Only his own machine knows.)
+func _honks(who: Player) -> bool:
+	var hands := Hands.of(who)
+	return who.local != null and who.local.intent.punch_held and who.can_act() and (hands == null or hands.is_empty())
 
 
 # --- The host decides --------------------------------------------------------------------------------------------------
@@ -101,5 +108,5 @@ func get_out(number: int) -> void:
 	if is_instance_valid(who):
 		who.stand_up()
 	if seat.drives:
-		_truck.handbrake_on = absf(_truck.forward_speed()) < ROLLS
+		_truck.handbrake_on = absf(_truck.forward_speed()) < ROLLS and _truck.engine_on      # (or nobody could push it)
 		_truck.hand_to(Net.HOST)

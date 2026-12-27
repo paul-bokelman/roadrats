@@ -58,6 +58,8 @@ func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
 		track.place(STARTS)
 		track.load_box(track.trailer, 0.0, -1.2)       # (out of his way)
 	me = track.players.me()
+	track.truck.crashed.connect(func(speed: float) -> void: _events.append("crashed %.0f" % speed))
+	track.truck.horn.connect(func(on: bool) -> void: _events.append("horn %s" % on))
 	me.local.input.script_intent = wants
 	Net.place_ready()
 
@@ -99,11 +101,13 @@ func _host() -> void:
 	track.truck.handbrake_on = true
 	check(await until(func() -> bool: return track.truck.velocity.length() < 0.2), "forwards it straightens, and stops")
 	track.truck.set_engine(false)
+	track.truck.handbrake_on = false
 	_tell("push")
 	check(await until(func() -> bool: return track.truck.forward_speed() > 0.6, 15.0), "the engine is off, and the client pushes the rig")
 	_say("push: one alone gets it to %.2f m/s" % track.truck.forward_speed())
 	track.truck.set_engine(true)
 	check(await until(func() -> bool: return track.truck.velocity.length() < 0.2), "with the engine on again it stops")
+	track.truck.handbrake_on = true
 	track.ride(me, 0.6, 0.4, PI, track.trailer)
 	track.load_box(track.trailer, 0.0, -1.2)
 	_tell("drive")
@@ -111,6 +115,7 @@ func _host() -> void:
 	check(not track.truck.synced.is_mine() and not track.trailer.synced.is_mine(), "and the truck is his, with the trailer")
 	check(await until(func() -> bool: return track.truck.forward_speed() > 5.0, 10.0), "it drives off")
 	check(await until(func() -> bool: return track.truck.load > 0.2, 5.0), "the host hears how hard the engine works")
+	check(await until(func() -> bool: return "horn true" in _events and "horn false" in _events, 5.0), "and the client's horn, and its end")
 	await pause(DRIVES)
 	check(me.ride == track.trailer, "the host still rides on the trailer")
 	_tell("undone")
@@ -179,6 +184,9 @@ func _client() -> void:
 	check(await until(func() -> bool: return me.seat != null), "at the wheel")
 	check(await until(func() -> bool: return track.truck.synced.is_mine()), "the truck is mine")
 	track.drive(_along())
+	track.truck.script_controls.horn = true
+	await pause(0.4)
+	track.truck.script_controls.horn = false
 	check(await until(func() -> bool: return _part == "out", 60.0), "time to get out")
 	track.driver.let_go()
 	wants.use = true

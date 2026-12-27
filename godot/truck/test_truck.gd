@@ -159,3 +159,79 @@ func test_driving_is_no_crash_but_a_wall_is() -> void:
 	await seconds(3.0)
 	print("    into a wall at 12 m/s: crashed %s" % [hits])
 	check(hits.size() >= 1 and hits[0] > 6.0 and hits[0] < 16.0, "one blow, as hard as it was")
+
+
+func test_the_model_has_every_part_that_moves() -> void:
+	var look := truck.look as TruckLook
+	for part: Node3D in [look.steering_wheel, look.speed_needle, look.handbrake, look.hitch_pin] + look.wheels + look.dangles:
+		check(part != null, "a part is missing")
+	eq(look.wheels.size(), 4, "wheels")
+	var trailer_look := (load("res://truck/look/trailer.tscn") as PackedScene).instantiate() as TrailerLook
+	for part: Node3D in [trailer_look.safety_chain, trailer_look.nose_leg] + trailer_look.wheels:
+		check(part != null, "a part of the trailer is missing")
+	eq(trailer_look.wheels.size(), 5, "the trailer's wheels")
+	trailer_look.free()
+	var does := TruckControls.new()
+	truck.script_controls = does
+	var was := look.steering_wheel.rotation.z
+	does.steer = 1.0
+	await seconds(1.0)
+	check(look.steering_wheel.rotation.z < was - 1.0, "the wheel turns: %.2f" % (look.steering_wheel.rotation.z - was))
+
+
+func test_horn_handbrake_and_engine_say_when_they_change() -> void:
+	var said: Array[String] = []
+	truck.horn.connect(func(on: bool) -> void: said.append("horn %s" % on))
+	truck.handbrake_pulled.connect(func(on: bool) -> void: said.append("brake %s" % on))
+	truck.engine_turned.connect(func(on: bool) -> void: said.append("engine %s" % on))
+	var does := TruckControls.new()
+	truck.script_controls = does
+	await seconds(0.2)
+	eq(said, [] as Array[String], "nothing yet")
+	does.horn = true
+	await seconds(0.2)
+	does.horn = false
+	does.handbrake = true
+	await seconds(0.2)
+	truck.set_engine(false)
+	truck.set_engine(false)
+	eq(said, ["horn true", "horn false", "brake true", "engine false"] as Array[String], "once each")
+
+
+func test_got_out_of_it_with_a_dead_engine_it_can_be_pushed() -> void:
+	for runs: bool in [true, false]:
+		truck.set_engine(runs)
+		truck.seats.sit(0, me)
+		await steps(5)
+		truck.seats.get_out(0)
+		eq(truck.handbrake_on, runs, "the handbrake is left on, the engine %s" % runs)
+
+
+func test_the_box_asleep_is_not_looked_at_until_it_is_put_elsewhere() -> void:
+	var synced := track.box.get_node("Synced") as Synced
+	check(await until(func() -> bool: return track.box.is_resting(), 8.0), "asleep")
+	synced.rested = true
+	check(synced.is_idle(), "the network leaves it alone")
+	track.box.put_at(Transform3D(Basis.IDENTITY, Vector3(-20, 0.1, -20)))
+	check(not synced.is_idle(), "put elsewhere, it is told")
+
+
+func test_a_wall_also_stops_it_once_it_has_changed_hands() -> void:
+	var hits: Array[float] = []
+	truck.crashed.connect(func(speed: float) -> void: hits.append(speed))
+	truck.synced.hand_over(99)
+	await seconds(1.0)
+	truck.synced.hand_over(Net.HOST)
+	await seconds(0.2)
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(12.0, 8.0, 1.0)
+	wall.add_child(shape)
+	add_child(wall)
+	wall.global_transform = truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 12.0))
+	truck.set_off(truck.global_basis.z * 22.0)
+	await seconds(2.0)
+	print("    a wall after it has changed hands: crashed %s, %.1f m on" % [hits, truck.global_position.distance_to(wall.global_position)])
+	check(hits.size() >= 1, "it is stopped")

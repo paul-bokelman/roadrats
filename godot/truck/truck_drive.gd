@@ -65,10 +65,10 @@ func _pull(go: float, speed: float) -> float:
 	return 0.0
 
 
-## What people who walk against it do, with its engine off and nobody's foot or hand on a brake.
+## What people who walk against it do, with its engine off and no brake on.
 func _by_hand(controls: TruckControls, speed: float) -> float:
 	var many := absi(_truck.push.strength)
-	var braked := controls.go * speed < 0.0 and absf(speed) >= STANDING or controls.handbrake and not _truck.handbrake_on
+	var braked := controls.go * speed < 0.0 and absf(speed) >= STANDING or controls.handbrake
 	if many == 0 or _truck.engine_on or braked:
 		return 0.0
 	var way := signf(_truck.push.strength)

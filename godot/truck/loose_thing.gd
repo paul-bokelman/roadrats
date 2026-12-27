@@ -4,8 +4,11 @@ extends Traveller
 ## can be pushed by walking into it. The host moves it; everybody sees it. Its scene has a RigidBody3D "Body" with the
 ## shapes, and a "Look" with what is seen.
 
+const PLAIN := 4                      ## parts of a state that says no more than where it is
+
 @export var tuning: LooseTuning = preload("res://truck/loose_tuning.tres")
 
+var _synced: Synced
 var _heard := 0.0                     ## seconds until it may be heard again
 var _was := Vector3.ZERO
 var _loose_left := 0.0                ## seconds that no ride touches it: something has just knocked it off
@@ -30,9 +33,11 @@ func _ready() -> void:
 		if child is CollisionShape3D:
 			_shapes.append(child as CollisionShape3D)
 	super()
-	var synced := Synced.make()
-	add_child(synced)
-	is_mine = synced.is_mine()
+	_synced = Synced.make()
+	add_child(_synced)
+	is_mine = _synced.is_mine()
+	if net_state().size() == PLAIN:
+		_synced._body = solid           # (asleep it isn't even looked at. What has a lid or contents always is)
 	solid.freeze = not is_mine
 
 
@@ -45,7 +50,15 @@ func _set_own_velocity(velocity: Vector3) -> void:
 		solid.linear_velocity = velocity
 
 
+## Put somewhere: the others have to hear of it, asleep or not.
+func _put(at: Transform3D, velocity: Vector3) -> void:
+	super(at, velocity)
+	if _synced != null:
+		_synced.rested = false
+
+
 func _turned(by: float) -> void:
+	_synced.rested = false
 	solid.angular_velocity = solid.angular_velocity.rotated(Vector3.UP, by)
 	_heard = 0.25                       # (its speed is counted from something else now: no knock)
 

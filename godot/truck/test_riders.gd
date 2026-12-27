@@ -231,9 +231,13 @@ func test_hard_braking_makes_him_stumble() -> void:
 		var does := TruckControls.new()
 		truck.script_controls = does
 		does.go = 1.0
-		track.ride(me, 0.0, -2.9)
+		if holds:
+			track.ride(me, 0.75, -1.0, -PI * 0.5)
+			me.pitch = -0.4              # (at the wall: something to hold on to)
+			await seconds(0.3)
+		else:
+			track.ride(me, 0.0, -2.9)
 		wants.reach_held = holds
-		me.pitch = -1.4                  # (at the planks: something to hold on to)
 		await seconds(9.0)
 		var was := on_deck()
 		does.go = -1.0
@@ -288,3 +292,16 @@ func test_a_tipped_truck_can_be_pushed_up_again() -> void:
 	print("    one alone pushes the truck back up in %.1f s" % time)
 	check(truck.global_basis.y.y > 0.97 and time > 2.0, "on its wheels: %.2f after %.1f s" % [truck.global_basis.y.y, time])
 	check(not me.down, "and he is well")
+
+
+func test_the_punch_button_is_the_horn_for_whoever_drives() -> void:
+	truck.seats.sit(0, me)
+	wants.punch_held = true
+	check(await until(func() -> bool: return truck.horn_is_on, 1.0), "it sounds")
+	wants.punch_held = false
+	check(await until(func() -> bool: return not truck.horn_is_on, 1.0), "and stops")
+	truck.seats.get_out(0)
+	truck.seats.sit(1, me)
+	wants.punch_held = true
+	await seconds(0.3)
+	check(not truck.horn_is_on, "not from beside him")
