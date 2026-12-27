@@ -95,3 +95,20 @@ func test_the_driver_reaches_the_pill_jar_before_his_own_eyes_too() -> void:
 	look.touch(jar, 0.1)
 	await seconds(0.4)
 	near(look.figure.palm(Figure.Hand.RIGHT).origin.distance_to(jar.global_position), 0.05, "his palm is on its side", 0.015)
+
+
+func test_his_palms_are_on_the_end_of_what_he_pushes() -> void:
+	var look := _as_a_guy(me)
+	box_away()
+	truck.script_controls = TruckControls.new()
+	truck.set_engine(false)
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.3, 0.05, -truck.deck.outline.size.z)))
+	me.yaw = truck.global_rotation.y + PI
+	wants.move = Vector2(0.0, -1.0)
+	check(await until(func() -> bool: return look.figure.arms.is_told(0) and look.figure.arms.is_told(1), 8.0), "both hands went up")
+	await seconds(0.4)
+	for side: Figure.Hand in Figure.Hand.values():
+		var palm := look.figure.palm(side).origin
+		check(palm.y - me.global_position.y > 0.5, "a hand is up on it: %.2f" % (palm.y - me.global_position.y))
+	wants.move = Vector2(0.0, 1.0)
+	check(await until(func() -> bool: return not look.figure.arms.is_told(0) and not look.figure.arms.is_told(1), 2.0), "and he lets go when he leaves")

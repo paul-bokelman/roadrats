@@ -2,7 +2,6 @@ class_name PlayerFigure
 extends PlayerLook
 ## A player seen as the guy: what Player.LOOK names. It tells his Figure what the player does. wear() changes how he looks.
 
-const CUSHION := 0.42               ## metres over the floor of a seat in the cab
 const RIM := 0.025                  ## half as thick as the rim of a steering wheel
 const THROWN := 3.0                 ## metres a second he gets all at once: then his limp body is thrown again
 const TOUCHES := 0.7                ## seconds his hand is on a knob, the way there with it
@@ -63,7 +62,7 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.pushed = ride.felt if ride != null else Vector3.ZERO
 	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:
-		figure.sit(CUSHION, _player.tuning.seat_eyes)
+		figure.sit(_player.tuning.cushion, _player.tuning.seat_eyes)
 		_use_cab(ride.look as TruckLook if ride != null else null)
 		_touch(delta)
 	else:
@@ -81,7 +80,10 @@ func pose(at: Transform3D, delta: float) -> void:
 		figure.fall(_player.velocity)       # (hit again as he lies there, or thrown by a friend)
 	_went = _player.velocity
 	var sits_free := _player.seat != null and not _player.seat.drives and not _player.controls.holds_wheel and _touches <= 0.0
-	_brace.step(ride != null and not limp and not _player.ghost and (sits_free or _player.seat == null and _player.on_floor), delta)
+	if ride == null and _player.on_floor and not limp and not _player.ghost and _player.seat == null:
+		_brace.push(_player.velocity, delta)
+	else:
+		_brace.step(ride != null and not limp and not _player.ghost and (sits_free or _player.seat == null and _player.on_floor), delta)
 	var velocity := Vector3.ZERO if _player.seat != null else _player.velocity
 	figure.pose(frame.affine_inverse() * at.origin, _player.yaw, velocity, delta)
 
