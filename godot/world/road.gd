@@ -82,7 +82,10 @@ func kind_at(metres: float) -> RoadStretch.Kind:
 
 ## A stop or an event by its id.
 func slot(id: StringName) -> RoadSlot:
-	for one: RoadSlot in stops + events:
+	for one: RoadSlot in stops:
+		if one.id == id:
+			return one
+	for one: RoadSlot in events:
 		if one.id == id:
 			return one
 	return null

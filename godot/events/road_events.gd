@@ -35,6 +35,7 @@ func setup(desert: Desert, truck: Truck, trailer: Trailer) -> void:
 	bridge.setup(desert, truck, trailer)
 	stampede.trailer_hit.connect(cargo_battered.emit)
 	devil.trailer_hit.connect(cargo_battered.emit)
+	EventsRehearsal.hold(self)
 
 
 func _physics_process(delta: float) -> void:

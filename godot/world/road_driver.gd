@@ -24,6 +24,7 @@ var _truck: Truck
 var _trailer: Trailer
 var _axles := 4.0                         ## from the front wheels to the rear ones
 var _road: Road
+var _ravine: RoadSlot
 var _controls := TruckControls.new()
 var _fell := 0.0
 
@@ -33,6 +34,7 @@ func setup(truck: Truck, trailer: Trailer, road: Road, from: float) -> void:
 	_trailer = trailer
 	_axles = absf(truck.wheel_middles[0].z - truck.wheel_middles[-1].z)
 	_road = road
+	_ravine = road.slot(&"ravine")
 	along = from
 	var place := road.at(from)
 	truck.put_at(Transform3D(Basis.looking_at(place.basis.z, Vector3.UP), place.origin + Vector3.UP * 0.1))   # (its nose is +Z)
@@ -49,7 +51,8 @@ func setup(truck: Truck, trailer: Trailer, road: Road, from: float) -> void:
 func _physics_process(delta: float) -> void:
 	var speed := _truck.forward_speed()
 	along = _road.nearest(_truck.global_position)
-	var out := _road.distance(_truck.global_position)
+	var on := _road.at(along).origin - _truck.global_position
+	var out := Vector2(on.x, on.z).length()
 	if out > strayed:
 		strayed = out
 		strayed_at = along
@@ -59,9 +62,10 @@ func _physics_process(delta: float) -> void:
 	var falls := _truck.linear_velocity.y
 	lightest = minf(lightest, 1.0 + lerpf(0.0, (falls - _fell) / delta / 14.0, 1.0) if along > 60.0 else 1.0)
 	_fell = falls
-	times[_road.kind_at(along)] = times.get(_road.kind_at(along), 0.0) + delta
+	var kind := _road.kind_at(along)
+	times[kind] = times.get(kind, 0.0) + delta
 	var aim := _road.at(along + clampf(speed * 0.55, 6.0, 15.0))
-	var beside := wanders * sin(along * TAU / 95.0) * smoothstep(20.0, 60.0, absf(along - _road.slot(&"ravine").metres))
+	var beside := wanders * sin(along * TAU / 95.0) * smoothstep(20.0, 60.0, absf(along - _ravine.metres)) if wanders != 0.0 else 0.0
 	var to := _truck.global_transform.affine_inverse() * (aim.origin + aim.basis.x * beside)
 	_controls.steer = clampf(atan2(2.0 * _axles * -to.x, Vector2(to.x, to.z).length_squared()) / _truck.drive.most_angle(speed), -1.0, 1.0)
 	if along > _road.length - 60.0:
@@ -107,7 +111,7 @@ func _may_go() -> float:
 		var room := 2.0 * BRAKES * 0.85 * metres
 		if bend > 0.001:
 			most = minf(most, sqrt(sideways / bend + room))
-		if _road.is_over_ravine(along + metres):
+		if absf(along + metres - _ravine.metres) < _ravine.size.y * 0.5:
 			most = minf(most, sqrt(OVER_IT * OVER_IT + maxf(room - 2.0 * BRAKES * 0.85 * 20.0, 0.0)))      # (braked before the gate)
 		metres += 8.0
 	return most

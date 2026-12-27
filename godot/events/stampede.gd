@@ -23,13 +23,14 @@ var centre := Vector3.ZERO                  ## the middle of the herd, and how f
 var pace := 0.0
 
 var _look: StampedeLook
-var _lost: Dictionary[Herd.Cow, float] = {}      ## metres that it fell behind while it lay there
 var _spared: Dictionary[int, float] = {}         ## seconds, by player
 
 
 ## A ride as something in the way: its frame, half its width, and its ends.
 class Block:
 	var ride: Ride
+	var at: Vector3
+	var left: Vector3                        ## which way is its left, in the world
 	var into: Transform3D
 	var speed: Vector3                       ## in its own frame
 	var half: float
@@ -40,13 +41,13 @@ class Block:
 func _start(with_seed: int) -> void:
 	herd = Herd.new(with_seed, desert.road, metres, T)
 	centre = Vector3.ZERO
-	for cow: Herd.Cow in herd.cattle:
-		_lost[cow] = 0.0
+	for i in herd.cattle.size():
+		var cow := herd.cattle[i]
 		var at := herd.place(cow, _metres(cow))
 		cow.at = Vector3(at.x, desert.height(at.x, at.y), at.y)
 		cow.ground = cow.at.y
 		cow.ground_next = cow.ground
-		cow.felt_at = _metres(cow) - FELT_EVERY * _lost.size() / herd.cattle.size()      # (not all in the same step)
+		cow.felt_at = _metres(cow) - FELT_EVERY * (i + 1) / herd.cattle.size()      # (not all in the same step)
 		centre += cow.at / herd.cattle.size()
 	pace = T.herd_pace
 	if DisplayServer.get_name() != "headless":
@@ -61,7 +62,6 @@ func _stop() -> void:
 		_look.queue_free()
 		_look = null
 	herd = null
-	_lost.clear()
 
 
 func _lasts() -> float:
@@ -69,7 +69,7 @@ func _lasts() -> float:
 
 
 func _metres(cow: Herd.Cow) -> float:
-	return Herd.START + seconds * T.herd_pace - cow.lag - _lost[cow]
+	return Herd.START + seconds * T.herd_pace - cow.lag - cow.lost
 
 
 func _step(delta: float) -> void:
@@ -98,6 +98,8 @@ func _process(delta: float) -> void:
 func _block(ride: Ride) -> Block:
 	var out := Block.new()
 	out.ride = ride
+	out.at = ride.global_position
+	out.left = ride.global_basis.x
 	out.into = ride.global_transform.affine_inverse()
 	out.speed = out.into.basis * ride.velocity
 	out.half = SIDE_FACES
@@ -115,20 +117,21 @@ func _run(cow: Herd.Cow, delta: float, blocks: Array[Block]) -> void:
 	var was := cow.at
 	var at := Vector3(home.x + cow.aside.x, was.y, home.y + cow.aside.y)
 	var is_dodging := false
-	var near: Array[Block] = []
+	var is_near := false
 	for block: Block in blocks:
-		if block.ride.global_position.distance_squared_to(at) < NEAR * NEAR:
-			near.append(block)
-	for block: Block in near:
+		if block.at.distance_squared_to(at) >= NEAR * NEAR:
+			continue
+		is_near = true
 		var steps := _dodge(cow, block, at, goes)
 		if steps != Vector3.ZERO:
 			is_dodging = true
 			at += steps * delta
-	if not is_dodging:
+	if not is_dodging and cow.aside != Vector2.ZERO:
 		var back := cow.aside.limit_length(BACK_AT * delta)
 		at -= Vector3(back.x, 0.0, back.y)
-	for block: Block in near:
-		at = _keep_out(cow, block, at, goes)
+	if is_near:
+		for block: Block in blocks:
+			at = _keep_out(cow, block, at, goes)
 	cow.aside = Vector2(at.x - home.x, at.z - home.y)
 	if along - cow.felt_at > FELT_EVERY or along < cow.felt_at:
 		cow.felt_at = along
@@ -160,7 +163,7 @@ func _dodge(cow: Herd.Cow, block: Block, at: Vector3, goes: Vector3) -> Vector3:
 	if gap > T.sees_ahead or (gap > 0.0 and speed.z * (seen.z - to) > 0.0):
 		return Vector3.ZERO
 	var side := signf(seen.x) if absf(seen.x) > 0.25 else signf(cow.lane + 0.01)
-	return block.ride.global_basis.x * side * T.steps_aside * (0.15 if cow.is_stubborn else 1.0)
+	return block.left * side * T.steps_aside * (0.15 if cow.is_stubborn else 1.0)
 
 
 ## It never runs through a ride: it hits it.
@@ -205,7 +208,7 @@ func _hit(cow: Herd.Cow, block: Block, at: Vector3, out: Vector3, closes: float)
 ## Head over heels, and up again: it shakes its head and runs after the others.
 func _tumble(cow: Herd.Cow, delta: float) -> void:
 	cow.tumbles -= delta
-	_lost[cow] += T.herd_pace * delta
+	cow.lost += T.herd_pace * delta
 	cow.flies.y -= 14.0 * delta
 	cow.at += cow.flies * delta
 	var ground := desert.height(cow.at.x, cow.at.z)

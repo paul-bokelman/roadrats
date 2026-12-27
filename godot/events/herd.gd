@@ -5,6 +5,7 @@ extends RefCounted
 
 const START := 88.0                         ## metres along its way that the mass begins
 const STEP := 2.0
+const CELLS := 4                            ## a metre: how finely its way is written down
 const CALF := 0.56
 const LANES: Array[float] = [0.0, -0.8, 0.35, 0.9, -0.35, 0.1, 0.7, -0.15]
 const COATS: Array[int] = [0, 1, 0, 2]      ## rust, cream, rust, plum
@@ -30,6 +31,7 @@ class Cow:
 	var spins := Vector3.ZERO
 	var rolled := Basis.IDENTITY
 	var spared := 0.0                       ## seconds until it can hit something again
+	var lost := 0.0                         ## metres that it fell behind while it lay there
 	var ground := 0.0
 	var ground_next := 0.0
 	var felt_at := -INF                     ## metres along its way that the ground was felt last
@@ -37,7 +39,9 @@ class Cow:
 var cattle: Array[Cow] = []
 var length := 0.0
 
-var _curve := Curve2D.new()
+## Its way, a sample every 1 / CELLS metres: where it is, and which way is beside it. (Asked for 64 times a step.)
+var _places := PackedVector2Array()
+var _beside := PackedVector2Array()
 
 
 func _init(with_seed: int, road: Road, metres: float, tuning: EventsTuning) -> void:
@@ -45,15 +49,20 @@ func _init(with_seed: int, road: Road, metres: float, tuning: EventsTuning) -> v
 	dice.seed = with_seed
 	var side := 1.0 if dice.randf() < 0.5 else -1.0
 	var points := PackedVector2Array()
+	var curve := Curve2D.new()
 	for point: Vector2 in WAY:
 		var there := road.at(metres + point.x)
 		var out := there.basis.x * point.y * side
 		points.append(Vector2(there.origin.x + out.x, there.origin.z + out.z))
 	for i in points.size():
 		var bend := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) / 6.0
-		_curve.add_point(points[i], -bend, bend)
-	_curve.bake_interval = 1.0
-	length = _curve.get_baked_length()
+		curve.add_point(points[i], -bend, bend)
+	curve.bake_interval = 1.0
+	length = curve.get_baked_length()
+	for i in ceili(length * CELLS) + 2:
+		var along := float(i) / CELLS
+		_places.append(curve.sample_baked(minf(along, length)))
+		_beside.append((curve.sample_baked(clampf(along + 1.5, 0.0, length)) - curve.sample_baked(clampf(along - 1.5, 0.0, length))).normalized().orthogonal())
 	var many := tuning.strays + tuning.cattle + 1
 	for i in many:
 		var cow := Cow.new()
@@ -83,13 +92,9 @@ func lasts(pace: float) -> float:
 	return (length - START + cattle[-1].lag) / pace
 
 
-## Where the way is after so many metres, and which way it goes there.
-func way(metres: float) -> Vector2:
-	return _curve.sample_baked(clampf(metres, 0.0, length))
-
-
 ## Where one of them would run, were nothing in its way. metres: along the way.
 func place(cow: Cow, metres: float) -> Vector2:
-	var here := way(metres)
-	var ahead := (way(metres + 1.5) - way(metres - 1.5)).normalized()
-	return here + ahead.orthogonal() * (cow.lane + 0.7 * sin(cow.weaves + metres * 0.07))
+	var exact := clampf(metres, 0.0, length) * CELLS
+	var i := int(exact)
+	var part := exact - i
+	return _places[i].lerp(_places[i + 1], part) + _beside[i].lerp(_beside[i + 1], part) * (cow.lane + 0.7 * sin(cow.weaves + metres * 0.07))

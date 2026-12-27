@@ -17,6 +17,7 @@ const WEED_RADIUS := 0.46
 const TOP := 17.0
 const INSIDE := 4.2                         ## metres from its middle: the haze begins
 
+static var _scene: PackedScene                 ## kept: let go of, all of it would be made ready again when the dust devil comes
 var _devil: DustDevil
 var _materials: Array[ShaderMaterial] = []
 var _flying: Array[Node3D] = []
@@ -30,14 +31,28 @@ var _lean := Vector2.ZERO
 
 
 static func create() -> DustDevilLook:
-	return (load("res://events/dust_devil_look.tscn") as PackedScene).instantiate() as DustDevilLook
+	if _scene == null:
+		_scene = load("res://events/dust_devil_look.tscn")
+	var out := _scene.instantiate() as DustDevilLook
+	for part: Node in out.get_node(^"Parts").get_children():         # (before it is in the place: what it wears in its file is never drawn)
+		out._dress(part as MeshInstance3D)
+	return out
+
+
+## One of each surface it has, standing still and doing nothing: EventsRehearsal.
+static func sample() -> DustDevilLook:
+	var out := create()
+	out.add_child(DEBRIS.instantiate())
+	out.add_child(WEED.instantiate())
+	var haze := out.get_node(^"Haze") as MeshInstance3D
+	(haze.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"strength", 0.0)
+	haze.show()
+	return out
 
 
 func setup(devil: DustDevil) -> void:
 	_devil = devil
 	_was = devil.centre
-	for part: Node in _parts.get_children():
-		_dress(part as MeshInstance3D)
 	var debris := DEBRIS.instantiate()
 	for i in ROUND:
 		var kind: String = ["hat", "newspaper", "weed", "plank"][i % 4]
