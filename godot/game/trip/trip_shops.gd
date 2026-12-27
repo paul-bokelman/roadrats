@@ -2,7 +2,7 @@ class_name TripShops
 extends Node
 ## Buying and stealing at the stops: look at a thing, use it, and the crew's cash pays; with a hand out as well, nobody pays.
 ## What he gets is a Thing in his hand, and gone from the shelf for everybody; a plate of food is eaten on the spot. A jug stands
-## at every water barrel and is filled there. The keepers are stand-ins who only stare at whoever robbed them.
+## at every water barrel and is filled there. Whoever was robbed sells nothing any more (Keepers says what else he does).
 ## What somebody drinks or swallows goes to the rules from here.
 
 ## What the goods are once somebody has them in his hand.
@@ -10,7 +10,6 @@ const KINDS: Dictionary[StringName, StringName] = {&"can": &"gas_can", &"meat": 
 const FOOD := &"food"
 const JUG := &"water_jug"
 const JUG_BESIDE := 0.75             ## metres from the barrel's middle, towards the road
-const STARES_FROM := 40.0            ## metres: nearer than this a keeper moves
 
 var _place: TripPlace
 var _goods: Dictionary[Interactable, GoodsSpot] = {}
@@ -18,8 +17,6 @@ var _shelves: Array[GoodsSpot] = []  ## all that can be taken away, the same ord
 var _taken: Array[int] = []          ## of those
 var _barrels: Dictionary[int, Node3D] = {}        ## by stop
 var _offers_water: Dictionary[int, Interactable] = {}
-var _keepers: Dictionary[int, Figure] = {}        ## by stop
-var _marks: Dictionary[int, Transform3D] = {}
 
 
 func setup(place: TripPlace) -> void:
@@ -27,7 +24,6 @@ func setup(place: TripPlace) -> void:
 	for number in place.stops.size():
 		for goods: GoodsSpot in place.stops[number].goods():
 			_lay_out(number, goods)
-		_put_keeper(number)
 	place.run.keeper_angered.connect(_on_angered)
 	place.run.stop_reached.connect(func(stop: int) -> void: place.hud.say(place.run.route.stops[stop].title))
 	if Net.is_host():
@@ -45,7 +41,7 @@ func _lay_out(stop: int, goods: GoodsSpot) -> void:
 	if goods.item == GoodsSpot.WATER:
 		var barrel := _barrel(_place.stops[stop], goods)
 		_barrels[stop] = barrel
-		_offers_water[stop] = _offer(barrel, barrel, "Fill the jug", _draw_water)
+		_offers_water[stop] = _offer(barrel, barrel, "Water", _draw_water)
 	else:
 		var model := goods.get_child(0) as Node3D
 		_goods[_offer(model, goods, "Buy", _sell.bind(stop, goods))] = goods
@@ -81,17 +77,22 @@ func _put_jug(stop: int) -> void:
 		_place.things.put_out(JUG, Transform3D(Basis.IDENTITY, at))
 
 
+## Into the jug if he has one; else he drinks, which sobers him up a little.
 func _draw_water(by: Player) -> void:
 	for hold: HandsHold in Hands.of(by).holds:
 		if hold.thing != null and hold.thing.kind == JUG:
 			hold.thing.contents.left = hold.thing.def.amount
 			return
-	_place.hud.tell(by, "Bring the jug.")
+	_place.hud.tell(by, "That clears the head a little." if _place.run.drink_water(str(by.slot)) else "For the truck, bring the jug.")
 
 
 func _sell(by: Player, stop: int, goods: GoodsSpot) -> void:
 	var run := _place.run
 	var who := str(by.slot)
+	if run.is_angry(stop) and not by.steals:
+		_place.hud.tell(by, "He won't sell you anything now.")
+		(_place.get_node(^"Keepers") as Keepers).refused(stop, by)
+		return
 	if KINDS.has(goods.item) and not _has_room(by):
 		return
 	if not (run.steal(stop, goods.item) if by.steals else run.buy(stop, goods.item)):
@@ -142,45 +143,6 @@ func clear(taken: Array) -> void:
 		model.visible = false
 		_shelves[i].visible = false
 		model.process_mode = Node.PROCESS_MODE_DISABLED        # (and nothing solid is left)
-
-
-func _put_keeper(stop: int) -> void:
-	var mark := _place.stops[stop].spot(StopSpot.KEEPER)
-	if mark == null:
-		return
-	var keeper := Figure.create(Outfit.for_slot(NetSession.TUNING.max_players + stop))
-	keeper.name = "Keeper"
-	_place.stops[stop].add_child(keeper)
-	_keepers[stop] = keeper
-	_marks[stop] = mark.global_transform
-	_pose(stop, 0.0)
-
-
-func _process(delta: float) -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return
-	for stop: int in _keepers:
-		if camera.global_position.distance_to(_marks[stop].origin) < STARES_FROM:
-			_pose(stop, delta)
-
-
-func _pose(stop: int, delta: float) -> void:
-	var at := _marks[stop]
-	var looks := at.basis.get_euler().y
-	var thief := _nearest(at.origin) if _place.run.is_angry(stop) else null
-	if thief != null:
-		var to := thief.global_position - at.origin
-		looks = atan2(-to.x, -to.z)
-	_keepers[stop].pose(at.origin, looks, Vector3.ZERO, delta)
-
-
-func _nearest(to: Vector3) -> Player:
-	var best: Player = null
-	for player: Player in Player.everyone:
-		if best == null or player.global_position.distance_squared_to(to) < best.global_position.distance_squared_to(to):
-			best = player
-	return best
 
 
 func _on_angered(stop: int) -> void:

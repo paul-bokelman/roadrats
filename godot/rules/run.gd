@@ -229,7 +229,12 @@ func fasten_strap() -> bool:
 
 
 func hit_cage(speed: float) -> bool:
-	return not is_over() and _did(tiger.hit_cage(speed))
+	return not is_over() and _did(tiger.hit_cage(speed, now))
+
+
+## The truck or the trailer ran into something, or fell: a hard one tears a strap.
+func jolt_cage(speed: float) -> bool:
+	return not is_over() and _did(tiger.crash(speed, now))
 
 
 ## It fell off, or was moved along the road. The straps are off then.

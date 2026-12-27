@@ -49,6 +49,10 @@ extends Resource
 @export_group("Cage")
 @export var straps: int                      ## that hold the cage on the deck
 @export var strap_seconds: float             ## of shaking until one strap comes off
+@export var strap_crash: float               ## metres a second a crash takes off the truck or the trailer, from which it tears a strap
+@export var strap_batter: float              ## the same for what runs into the trailer: cattle, a dust devil
+@export var strap_spared: float              ## seconds after a torn strap in which no blow tears another
+@export var blow_angers: float               ## hunger, as good as: a torn strap, or sliding off
 @export var cage_hit_free: float             ## metres a second the cage can be knocked with and not be hurt
 @export var cage_hit_damage: float           ## share of damage for each metre a second above that
 @export var break_damage: float              ## damage to the cage when the tiger breaks the door

@@ -126,7 +126,7 @@ func _care() -> void:
 	if _run.tiger.mood() == RunTiger.Mood.ANGRY and _meat > 0 and _run.throw_meat():
 		_meat -= 1
 		_count("meals")
-	if _run.tiger.straps < 4 and _run.tiger.mood() < RunTiger.Mood.ANGRY and _run.tiger.cage == RunTiger.Cage.ABOARD:
+	if _run.tiger.straps < _run._tuning.straps and _run.tiger.mood() < RunTiger.Mood.ANGRY and _run.tiger.cage == RunTiger.Cage.ABOARD:
 		_run.fasten_strap()
 		_count("straps fastened")
 

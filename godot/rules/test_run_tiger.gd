@@ -99,3 +99,18 @@ func test_it_can_be_put_elsewhere_without_the_door() -> void:
 	check(not run.move_tiger(true), "it is in there already")
 	check(run.move_tiger(false) and not run.tiger.in_cage and not run.tiger.door_open, "out, and the door still shut")
 	check(run.move_tiger(true) and run.tiger.in_cage, "and back in")
+
+
+func test_a_hard_blow_tears_one_strap() -> void:
+	var run := RunTestKit.on_road(1)
+	var before := run.tiger.hunger
+	check(not run.jolt_cage(5.0), "a bump tears none")
+	check(run.jolt_cage(8.0) and not run.jolt_cage(8.0), "a crash tears one, however many blows it is")
+	eq(run.tiger.straps, 1, "one left")
+	near(run.tiger.hunger, before + 0.1, "and it is angrier")
+	RunTestKit.wait(run, 4.0)
+	check(run.hit_cage(3.0), "cattle run into it")
+	eq(run.tiger.straps, 0, "the other one")
+	run.tiger.hunger = 0.75
+	run.drop_cage(110.0)
+	near(run.tiger.hunger, 0.75, "one that is angry already doesn't break out for it")

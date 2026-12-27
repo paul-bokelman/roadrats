@@ -109,7 +109,13 @@ func test_paying_stealing_and_no_more_than_there_is() -> void:
 	run.truck.gas = 50.0
 	await use(goods(1, &"gas"))
 	near(run.truck.gas, 60.0, "one unit from the pump", 0.5)
+	await use(goods(1, &"beer"))
+	await use(goods(1, &"beer"))
 	var cash := run.cash
+	eq(held().size(), 2, "one in each")
+	await use(goods(1, &"can"))
+	eq(run.cash, cash, "his hands are full, so nothing is paid")
+	empty_hands()
 	var meat := goods(1, &"meat")
 	await use(meat, true)
 	eq(run.cash, cash, "stolen")
@@ -117,12 +123,9 @@ func test_paying_stealing_and_no_more_than_there_is() -> void:
 	check(goods(1, &"meat") != meat, "it is gone from the shelf")
 	eq(held(), [&"meat"], "in his hand")
 	empty_hands()
-	await use(goods(1, &"beer"))
-	await use(goods(1, &"beer"))
-	cash = run.cash
-	eq(held().size(), 2, "one in each")
 	await use(goods(1, &"can"))
-	eq(run.cash, cash, "his hands are full, so nothing is paid")
+	eq(run.cash, cash, "he sells nothing now")
+	eq(held(), [], "not a thing")
 
 
 func test_food_beer_and_pills_reach_the_rules() -> void:
@@ -309,3 +312,36 @@ func test_what_is_sent_makes_the_same_run() -> void:
 	var copy := Run.start(place.way.route(), [], 1, RunTuning.standard())
 	check(copy.apply_data(bytes_to_var(var_to_bytes(run.to_data()))), "it arrives")
 	eq(copy.to_data(), run.to_data(), "the same")
+
+
+func test_a_hard_crash_tears_a_strap() -> void:
+	place.put_rig(300.0)
+	await seconds(0.5)
+	place.trailer.crashed.emit(3.0)
+	eq(run.tiger.straps, 2, "a bump doesn't")
+	place.trailer.crashed.emit(9.0)
+	place.truck.crashed.emit(9.0)
+	eq(run.tiger.straps, 1, "one, for the truck and the trailer together")
+	check(place.cargo.is_held(), "the other one holds")
+
+
+func test_a_crew_that_was_all_dead_finds_the_tiger_caged() -> void:
+	place.put_rig(300.0)
+	place.truck.handbrake_on = true
+	await seconds(0.5)
+	run.set_latch(false)
+	run.open_door()
+	run.move_tiger(false)
+	place.people.kill(me)
+	check(not run.tiger.in_cage, "it is out")
+	check(await until(func() -> bool: return run.person("0").is_alive(), 12.0), "he is back")
+	check(run.tiger.in_cage and run.tiger.latched and place.tiger.inside, "and it is shut in")
+
+
+func test_water_without_a_jug_sobers() -> void:
+	await rig_to(1)
+	empty_hands()
+	run.drink_beer("0")
+	run.drink_beer("0")
+	place.shops._draw_water(me)
+	eq(run.person("0").beers, 1, "one beer less")

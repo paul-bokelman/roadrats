@@ -12,6 +12,7 @@ var door_open := false
 var latched := true          ## a door that is only shut opens as soon as it is angry
 var straps: int              ## still holding
 var shaken := 0.0            ## seconds it has shaken at the strap that goes next
+var spared_until := 0.0      ## in the run's time: no blow tears a strap before
 var damage := 0.0            ## the cage's, a share
 var cage := Cage.ABOARD
 var cage_at := 0.0           ## along the route, while it is OFF
@@ -113,17 +114,42 @@ func fasten_strap() -> bool:
 	return true
 
 
-func hit_cage(speed: float) -> bool:
-	if cage == Cage.GONE or speed <= _tuning.cage_hit_free:
+## Something ran into it, or threw it about: that hurts the cage, and tears a strap.
+func hit_cage(speed: float, now: float) -> bool:
+	if cage == Cage.GONE:
 		return false
+	var torn := speed >= _tuning.strap_batter and _tear_strap(now)
+	if speed <= _tuning.cage_hit_free:
+		return torn
 	damage = minf(damage + (speed - _tuning.cage_hit_free) * _tuning.cage_hit_damage, 1.0)
 	return true
+
+
+## What it stands on ran into something.
+func crash(speed: float, now: float) -> bool:
+	return speed >= _tuning.strap_crash and _tear_strap(now)
+
+
+## One at a time: a crash is often several blows.
+func _tear_strap(now: float) -> bool:
+	if now < spared_until or not undo_strap():
+		return false
+	spared_until = now + _tuning.strap_spared
+	_anger()
+	return true
+
+
+## No blow makes a calm tiger break out at once: it only shakes the cage sooner.
+func _anger() -> void:
+	hunger = maxf(hunger, minf(hunger + _tuning.blow_angers, _tuning.angry_at))
 
 
 ## Off the deck, or moved while it lies on the road.
 func drop_cage(at: float) -> bool:
 	if cage == Cage.GONE or (cage == Cage.OFF and cage_at == at):
 		return false
+	if cage == Cage.ABOARD:
+		_anger()
 	cage = Cage.OFF
 	cage_at = at
 	straps = 0
@@ -157,7 +183,7 @@ func _burst_out() -> void:
 func to_data() -> Dictionary:
 	return {
 		"hunger": hunger, "in_cage": in_cage, "stays_until": stays_until, "door_open": door_open, "latched": latched,
-		"straps": straps, "shaken": shaken, "damage": damage, "cage": cage, "cage_at": cage_at,
+		"straps": straps, "shaken": shaken, "spared_until": spared_until, "damage": damage, "cage": cage, "cage_at": cage_at,
 	}
 
 
@@ -172,6 +198,7 @@ static func from_data(data: Variant, tuning: RunTuning) -> RunTiger:
 	tiger.latched = reader.flag("latched")
 	tiger.straps = reader.whole("straps", 0, tuning.straps)
 	tiger.shaken = reader.number("shaken")
+	tiger.spared_until = reader.number("spared_until")
 	tiger.damage = reader.number("damage", 0.0, 1.0)
 	tiger.cage = reader.whole("cage", 0, Cage.size() - 1) as Cage
 	tiger.cage_at = reader.number("cage_at")

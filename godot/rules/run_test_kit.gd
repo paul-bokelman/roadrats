@@ -37,6 +37,10 @@ static func tuning() -> RunTuning:
 	out.notices_seconds = 4.0
 	out.straps = 2
 	out.strap_seconds = 5.0
+	out.strap_crash = 6.0
+	out.strap_batter = 3.0
+	out.strap_spared = 3.0
+	out.blow_angers = 0.1
 	out.cage_hit_free = 2.0
 	out.cage_hit_damage = 0.1
 	out.break_damage = 0.4
