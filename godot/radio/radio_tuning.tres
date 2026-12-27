@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="RadioTuning" format=3]
+
+[ext_resource type="Script" path="res://radio/radio_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://audio/music/music_reach.gd" id="2"]
+
+[sub_resource type="Resource" id="cab"]
+script = ExtResource("2")
+level = 0.0
+full = 1.0
+fall = 5.0
+gone = 25.0
+shut_level = -4.0
+open_low = 200.0
+open_high = 5000.0
+shut_low = 350.0
+shut_high = 1500.0
+
+[sub_resource type="Resource" id="jukebox"]
+script = ExtResource("2")
+level = 0.0
+full = 4.5
+fall = 5.0
+gone = 45.0
+shut_level = -2.0
+open_low = 25.0
+open_high = 14000.0
+shut_low = 180.0
+shut_high = 900.0
+
+[sub_resource type="Resource" id="pocket"]
+script = ExtResource("2")
+level = -3.0
+full = 2.0
+fall = 5.0
+gone = 35.0
+shut_level = 0.0
+open_low = 250.0
+open_high = 5000.0
+shut_low = 250.0
+shut_high = 5000.0
+
+[resource]
+script = ExtResource("1")
+cab = SubResource("cab")
+jukebox = SubResource("jukebox")
+pocket = SubResource("pocket")

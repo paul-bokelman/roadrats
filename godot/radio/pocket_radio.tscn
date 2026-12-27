@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.8, 0.27, 0.22, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.93, 0.86, 0.7, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="body"]
+material = SubResource("red")
+size = Vector3(0.2, 0.13, 0.06)
+
+[sub_resource type="BoxMesh" id="front"]
+material = SubResource("cream")
+size = Vector3(0.1, 0.09, 0.01)
+
+[sub_resource type="CylinderMesh" id="aerial"]
+material = SubResource("cream")
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.28
+radial_segments = 6
+
+[node name="PocketRadio" type="Node3D"]
+position = Vector3(0.5, 0.875, 0.1)
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("body")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+position = Vector3(-0.03, 0, 0.032)
+mesh = SubResource("front")
+
+[node name="Aerial" type="MeshInstance3D" parent="."]
+position = Vector3(0.13, 0.17, 0)
+rotation = Vector3(0, 0, -0.4)
+mesh = SubResource("aerial")

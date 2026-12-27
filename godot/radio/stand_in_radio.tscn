@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.93, 0.86, 0.7, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.27, 0.23, 0.29, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="front"]
+material = SubResource("cream")
+size = Vector3(0.3, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="dial"]
+material = SubResource("dark")
+size = Vector3(0.11, 0.035, 0.01)
+
+[sub_resource type="CylinderMesh" id="knob"]
+material = SubResource("dark")
+top_radius = 0.019
+bottom_radius = 0.022
+height = 0.03
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="line"]
+material = SubResource("cream")
+size = Vector3(0.005, 0.016, 0.004)
+
+[node name="StandInRadio" type="Node3D"]
+position = Vector3(-0.2, 1.385, 1.665)
+
+[node name="Front" type="MeshInstance3D" parent="."]
+mesh = SubResource("front")
+
+[node name="Dial" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.016)
+mesh = SubResource("dial")
+
+[node name="radio_knob_L" type="Node3D" parent="."]
+position = Vector3(0.1, 0, -0.03)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Knob" type="MeshInstance3D" parent="radio_knob_L"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("knob")
+
+[node name="Line" type="MeshInstance3D" parent="radio_knob_L"]
+position = Vector3(0, 0.01, 0.016)
+mesh = SubResource("line")
+
+[node name="radio_knob_R" type="Node3D" parent="."]
+position = Vector3(-0.1, 0, -0.03)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Knob" type="MeshInstance3D" parent="radio_knob_R"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("knob")
+
+[node name="Line" type="MeshInstance3D" parent="radio_knob_R"]
+position = Vector3(0, 0.01, 0.016)
+mesh = SubResource("line")
