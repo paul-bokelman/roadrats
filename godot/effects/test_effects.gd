@@ -243,12 +243,11 @@ func test_less_wobble_keeps_the_trouble() -> void:
 	_drink(4)
 	await _later(20.0)
 	await _wait(1.0)
-	var straight := me.local.view.global_basis
+	near(_rolled(), effects.of(me).view.turn.z, "the horizon rolls", 0.004)
 	Effects.steady = true
+	await steps(6)
 	var view := effects.of(me).view
-	view.turn = Vector3(0, 0, 0.1)
-	effects.of(me)._bend_view()
-	near(straight.get_rotation_quaternion().angle_to(me.local.view.global_basis.get_rotation_quaternion()), 0.012, "a hint of it", 0.004)
+	near(_rolled(), view.turn.z * Effect.TUNING.steady_sway, "a hint of it", 0.004)
 	Effects.steady = false
 
 
@@ -279,3 +278,7 @@ func _drive(bottles: int) -> float:
 		most = maxf(most, truck.global_position.distance_to(track.road.at(driver.along)))
 	driver.let_go()
 	return most
+
+
+func _rolled() -> float:
+	return me.local.view.global_basis.get_euler().z

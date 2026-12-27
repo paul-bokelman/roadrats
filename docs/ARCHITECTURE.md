@@ -320,9 +320,9 @@ effects.voices.tiger_mouth = tiger                  # with only two aboard
 | `second_tiger` | A tiger only he sees comes for him, or stands on the road ahead | He throws himself down before nothing |
 | `legs` | They run; at the wheel the foot stays on the gas, only the handbrake helps | He runs, on the spot if he must |
 
-- **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them, after the player and his camera are placed. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
+- **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
 - **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him.
-- `EffectInput` stands in for `LocalPlayer.input`. A small man gets his own copy of `PlayerTuning`.
+- `EffectControls` is his `PlayerModifier`; his size is `Player.set_size()`, asked for by the host.
 - `Effects.steady`: about a tenth of the camera's motion is left; the trouble with his hands stays.
 - A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts.
 - Numbers: `effects_tuning.gd`. Try and film it: `effects/lab.tscn` (its script says how).

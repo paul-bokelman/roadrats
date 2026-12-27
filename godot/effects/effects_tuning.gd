@@ -51,8 +51,7 @@ extends Resource
 @export var legs_gas := 1.0
 @export_group("Small")
 @export var small_size := 0.5
-@export var small_seat := 0.72              ## in the cab: he just looks through the wheel, not over it
-@export var small_speed := 0.6
+@export var small_speed := 0.85               ## besides the short legs that Player gives him
 @export var small_seconds := 1.4            ## to shrink, and to grow again
 @export var small_pitch := 1.55
 @export var giants_pitch := 0.78            ## everybody else, as he hears them

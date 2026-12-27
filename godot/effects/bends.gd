@@ -2,7 +2,7 @@ class_name Bends
 ## What effects may change about one player. Every effect adds its own to the same three; Affected then applies them once.
 
 
-## His own sight, on his own machine: added to the camera after PlayerView has placed it.
+## His own sight, on his own machine: added to the camera by EffectControls.
 class View:
 	var turn := Vector3.ZERO        ## radians: up, left, and rolled to the left
 	var aside := 0.0                ## metres to the right
@@ -19,15 +19,11 @@ class View:
 ## His body, on every machine: added to his look after he has been posed.
 class Body:
 	var lean := Vector2.ZERO        ## radians, over his feet: to his right, forward
-	var size := 1.0                 ## of him: his eyes and his reach too
-	var seated := 1.0               ## how high his eyes are in the cab, against the usual
 	var treads := 0.0               ## metres a second: his legs run at least this fast, wherever he is
 	var taller := 0.0               ## a jolt: this share of his height
 
 	func clear() -> void:
 		lean = Vector2.ZERO
-		size = 1.0
-		seated = 1.0
 		treads = 0.0
 		taller = 0.0
 

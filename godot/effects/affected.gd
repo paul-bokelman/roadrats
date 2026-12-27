@@ -13,16 +13,15 @@ var _all: Effects
 var _beer: BeerEffect = null
 var _pill: Effect = null
 var _pill_id := &""
-var _own_size: PlayerTuning          ## his numbers when nothing ails him
-var _size := 1.0
+var _controls: EffectControls = null
 
 
 func _init(who: Player, all: Effects) -> void:
 	player = who
 	_all = all
-	_own_size = who.tuning
 	if who.local != null:
-		EffectInput.put_in(self)
+		_controls = EffectControls.new(self)
+		who.local.add_modifier(_controls)
 
 
 # --- What the rules say ----------------------------------------------------------------------------------------------------
@@ -65,7 +64,6 @@ func _start(effect: Effect, wanted: float, since: float) -> Effect:
 # --- Every picture -----------------------------------------------------------------------------------------------------------
 
 func step(delta: float) -> void:
-	view.clear()
 	body.clear()
 	voice.clear()
 	for effect: Effect in effects.duplicate():
@@ -75,12 +73,10 @@ func step(delta: float) -> void:
 			continue
 		effect.show(body)
 		effect.speak(voice)
-		if player.local != null:
-			effect.see(view, delta)
-	_resize()
 	_bend_body()
 	if player.local != null:
-		_bend_view()
+		var much := Effect.TUNING.steady_double if Effects.steady else 1.0
+		_all.screen.show_bends(view.double * much, view.turn.z * (Effect.TUNING.steady_sway if Effects.steady else 1.0), view.lids)
 
 
 func _drop(effect: Effect) -> void:
@@ -95,28 +91,12 @@ func forget() -> void:
 		effect.end()
 	effects.clear()
 	if is_instance_valid(player):
-		player.tuning = _own_size
 		body.clear()
 		_bend_body()
-
-
-## A small man's eyes, reach and shape are small too, on every machine: the host measures with them.
-func _resize() -> void:
-	if absf(body.size - _size) < 0.01 and (body.size != 1.0 or _size == 1.0):
-		return
-	_size = body.size
-	if _size == 1.0:
-		player.tuning = _own_size
-	else:
-		var his := _own_size.duplicate() as PlayerTuning
-		his.height *= _size
-		his.eye_height *= _size
-		his.crouch_height *= _size
-		his.crouch_eyes *= _size
-		his.seat_eyes *= body.seated
-		his.look_distance *= lerpf(1.0, _size, 0.5)
-		player.tuning = his
-	player.set_crouching(player.crouching)
+		if _controls != null:
+			player.local.remove_modifier(_controls)
+	if _controls != null:
+		_controls.let_go()
 
 
 func _bend_body() -> void:
@@ -124,16 +104,7 @@ func _bend_body() -> void:
 	if look == null:
 		return
 	var figure := look.figure
-	figure.size = body.size
 	figure.treads = body.treads
 	figure.lean = Vector2.ZERO if player.is_mine else body.lean        # (his own eyes look down along it)
 	if body.taller != 0.0:
 		figure.global_basis *= Basis.from_scale(Vector3(1.0 - body.taller * 0.5, 1.0 + body.taller, 1.0 - body.taller * 0.5))
-
-
-func _bend_view() -> void:
-	var much := Effect.TUNING.steady_sway if Effects.steady else 1.0
-	var camera := player.local.view
-	camera.global_basis = camera.global_basis * Basis.from_euler(view.turn * much)
-	camera.global_position += camera.global_basis.x * view.aside * much
-	_all.screen.show_bends(view.double * (Effect.TUNING.steady_double if Effects.steady else 1.0), view.turn.z * much, view.lids)
