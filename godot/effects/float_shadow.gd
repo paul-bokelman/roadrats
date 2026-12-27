@@ -33,4 +33,4 @@ func follow() -> void:
 	var wide := lerpf(tuning.shadow_wide.x, tuning.shadow_wide.y, far) * _player.size
 	var turned := Basis(Quaternion(Vector3.UP, up)) if up.y > 0.3 else Basis.IDENTITY
 	global_transform = Transform3D(turned.scaled(Vector3.ONE * wide), _player.shown_transform().origin + Vector3.DOWN * high + up * 0.04)
-	transparency = 1.0 - smoothstep(0.1, 0.8, high)
+	set_instance_shader_parameter(&"there", smoothstep(0.1, 0.8, high))

@@ -5,6 +5,7 @@ extends Node3D
 
 const SIZE := Vector2i(1000, 750)
 const GHOSTLY := 0.55                 ## how much of a ghost isn't there
+const GHOST := preload("res://look/shaders/ghost.gdshader")
 const HOVERS := 0.25                  ## metres
 const TOPPLES := 2.2                 ## metres a second he goes down with
 const FOV := 60.0
@@ -90,12 +91,20 @@ func _stand(player: Player, person: RunPerson, at: Transform3D) -> void:
 	if not person.is_alive():
 		at.origin.y += HOVERS
 		figure.floating = true
-		for part: Node in figure.find_children("*", "GeometryInstance3D", true, false):
-			(part as GeometryInstance3D).transparency = GHOSTLY
+		for part: Node in figure.find_children("*", "MeshInstance3D", true, false):
+			_see_through(part as MeshInstance3D)
 	_marks[figure] = at
 	figure.pose(at.origin, at.basis.get_euler().y, Vector3.ZERO, 0.0)
 	if person.is_alive() and person.state == RunPerson.State.DOWN:
 		figure.fall(at.basis.z * TOPPLES + Vector3.UP)      # (on his back, feet to the camera)
+
+
+func _see_through(part: MeshInstance3D) -> void:
+	for i in part.mesh.get_surface_count():
+		var pale := part.get_active_material(i).duplicate() as ShaderMaterial
+		pale.shader = GHOST                 # (it takes the same numbers)
+		pale.set_shader_parameter(&"there", 1.0 - GHOSTLY)
+		part.set_surface_override_material(i, pale)
 
 
 ## Who can stand does something; the first has his arm round the second, if there is one to have it round.

@@ -412,6 +412,7 @@ effects.voices.tiger_mouth = tiger                  # the real one: also for swa
 - `Settings.steady_screen` ("Reduce screen wobble"): about a tenth of the camera's motion is left; the trouble with his hands stays.
 - A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts. `strange` warps Master.
 - **For the sounds:** `hiccuped`, `effect_started`, `effect_ended`, `changed_places`, on every machine. Nothing here plays a sound.
+- The screen effect costs the graphics card 0.7 to 1.2 ms at 2880 x 1620 in the Basic renderer, up to 2.4 in Forward+ (`--costs`, a busy M5).
 - Numbers: `effects_tuning.gd`; how long each lasts, and which need a friend: `RunTuning`. Try and film it: `effects/lab.tscn` (its script says how).
 - Two copies over a bad line, every pill and a late joiner: `tools/net_smoke.sh effects`.
 
@@ -462,7 +463,7 @@ Parts of the run's place, not places of their own, so nothing loads between them
 What things should look like is in [ART.md](ART.md); this is how it works.
 - **The air:** put one `look/desert_air.tscn` in a place: sun, sky, haze, tone mapping. `DesertAir.evening` goes from 0 (midday) to 1 (golden hour) and may change while playing. The two ends are `midday.tres` and `golden.tres` (`AirMood`). Never add another sun or `WorldEnvironment`.
 - **Fill light** comes from the sky's shader: what it gives off (blue above, warm sand below) is not what is seen. It is redrawn only when `evening` changes.
-- **Things** use `toy`, `cloth`, `rubber`, `paint`, `steel`, `chrome`, `wood`, `plaster`, `eye`, `glass`, `glow`, `wire` in `look/materials/`: one shader (`soft.gdshader`), colour from the vertices. `toy` also takes a colour per instance: `mesh.set_instance_shader_parameter(&"tint", Palette.PLAYERS[slot])`. `wood` needs UVs in metres, u along the grain; nothing else needs any.
+- **Things** use `toy`, `cloth`, `rubber`, `paint`, `steel`, `chrome`, `wood`, `plaster`, `eye`, `glass`, `glow`, `wire` in `look/materials/`: one shader (`soft.gdshader`; `ghost.gdshader` is the same see-through, since `GeometryInstance3D.transparency` does nothing in the Basic renderer), colour from the vertices. `toy` also takes a colour per instance: `mesh.set_instance_shader_parameter(&"tint", Palette.PLAYERS[slot])`. `wood` needs UVs in metres, u along the grain; nothing else needs any.
 - **Models from `art/`:** import with `import_script/path="res://look/dress.gd"`. A Blender material named `paint_door` gets `paint` with its own colour and picture.
 - **The lab:** `tools/shot.sh /abs/out.png res://look/lab.tscn --from=.. --at=..`, with `--golden`, `--evening=0.5`, `--graphics=0`; `--day` and `--drive` for films; `--costs` for the graphics card's time.
 
