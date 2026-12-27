@@ -12,7 +12,7 @@ extends Resource
 @export var moving := 2.0                   ## metres a second: faster than this he turns up on the truck instead
 @export var at_stop := Vector3(-3.0, 0.1, 9.5)    ## or here in a stop he turns up at; each slot further along
 @export var apart := 1.2
-@export var arrives_seconds := 6.0          ## that his own machine may take to bring him there, before he counts as left behind
+@export var arrives_seconds := 12.0         ## that his own machine may take to bring him there, before he counts as left behind
 @export var arrived_within := 20.0          ## metres from the truck: he is there
 
 

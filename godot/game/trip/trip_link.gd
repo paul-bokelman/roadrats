@@ -4,6 +4,7 @@ extends Node
 ## a second for what creeps, at once for the rest). Everybody listens to the same signals on `run`.
 
 var run: Run
+var just_came: Dictionary[String, bool] = {}   ## host: who has come in and isn't beside the others yet (TripPeople)
 
 var _place: TripPlace
 var _tuning: TripTuning
@@ -38,6 +39,7 @@ func _on_player_ready(id: int) -> void:
 	var member: NetPlayer = Net.players.get(id)
 	if member != null:
 		_keep(member)
+		just_came[TripPlace.who_is(member)] = true
 		run.join(TripPlace.who_is(member))
 		_send = true
 

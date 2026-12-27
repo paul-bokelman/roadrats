@@ -58,7 +58,10 @@ func on_foot() -> Dictionary[String, float]:
 func _is_on_his_way(player: Player, who: String) -> bool:
 	if not _awaited.has(who):
 		return false
-	if _place.run.now > _awaited[who] or player.global_position.distance_to(_place.truck.global_position) < _tuning.arrived_within:
+	var truck := _place.truck
+	var is_near := player.global_position.distance_to(truck.global_position) < _tuning.arrived_within
+	# (a truck that drives past where he still waits hasn't picked him up)
+	if _place.run.now > _awaited[who] or player.ride != null or is_near and truck.velocity.length() <= _tuning.moving:
 		_awaited.erase(who)
 		return false
 	return true
@@ -87,15 +90,17 @@ func _on_person_changed(who: String) -> void:
 
 ## The rules put him on his feet: at the stop the truck has reached, beside the truck, or on it if it is moving.
 func _on_turned_up(who: String) -> void:
+	var came := _place.link.just_came.erase(who)
 	var player := _place.player_of(who)
 	if player == null or (player.seat != null and not player.ghost):
 		return
 	_awaited[who] = _place.run.now + _tuning.arrives_seconds
 	var truck := _place.truck
 	var stop := _place.run.stop_here()
-	if stop > 0:
+	var moves := truck.velocity.length() > _tuning.moving
+	if stop > 0 and not (came and moves):                # (somebody new would be left there by a truck that drives through)
 		_put(player, _place.stops[stop].global_transform * (_tuning.at_stop + Vector3.RIGHT * _tuning.apart * player.slot))
-	elif truck.velocity.length() > _tuning.moving:
+	elif moves:
 		_bring(player, truck, Vector3(0.0, truck.deck_height + 0.05, -0.4 - 0.5 * player.slot), PI)
 	else:
 		_put(player, _beside(truck, player.slot))

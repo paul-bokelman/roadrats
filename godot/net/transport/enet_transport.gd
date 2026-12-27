@@ -14,8 +14,15 @@ func host(port: int, _name: String) -> void:
 	opened.emit(peer)
 
 
-func send_now(peer: MultiplayerPeer) -> void:
-	(peer as ENetMultiplayerPeer).host.flush()
+func ends_softly(peer: MultiplayerPeer) -> bool:
+	var line := peer as ENetMultiplayerPeer
+	if line == null or line.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return false
+	for other: ENetPacketPeer in line.host.get_peers():
+		if other.is_active():
+			other.peer_disconnect()
+	line.host.flush()
+	return true
 
 
 func join(target: String) -> void:

@@ -7,6 +7,7 @@ extends "res://game/trip/smoke/trip_smoke.gd"
 const MOVING := "moving: "            ## before a part's name: what is seen from the world isn't compared
 
 var _orders: Array[String] = []       ## client: still to do
+var _cage_on := 0                     ## client: where the host has the cage: on the ride of this number
 var _came := {}                       ## host: number: how often he has come in
 var _driver: RoadDriver = null
 
@@ -28,7 +29,7 @@ func _host() -> void:
 	get_tree().call_group(UiScreen.SCREENS, &"queue_free")
 	await _until_all_here()
 	for number: int in [1, 2]:
-		check(_friend(number).ride == place.truck, "client %d is on the truck" % number)
+		check(await until(func() -> bool: return _friend(number).ride == place.truck, place.tuning.arrives_seconds), "client %d is on the truck" % number)
 	await _both(MOVING + "joined")
 	await _stop()
 	await _both("standing")
@@ -67,7 +68,11 @@ func _leaves_the_wheel() -> void:
 	check(is_zero_approx(place.truck._controls.go), "and nobody is on the pedal")
 	await _back(1)
 	place.truck.handbrake_on = true
-	await until(func() -> bool: return place.truck.velocity.length() < 0.05)
+	check(await until(func() -> bool: return place.truck.velocity.length() < 0.05, 25.0), "it stands again")
+	await pause(3.0)                                  # (on a slope the trailer still settles against it)
+	var stood := place.trailer.global_position
+	await pause(2.0)
+	print("[measured] parked on the slope, the trailer moves %.1f cm in 2 s" % (place.trailer.global_position.distance_to(stood) * 100.0))
 	await _both("he came back")
 
 
@@ -103,7 +108,7 @@ func _leaves_while_the_cage_slides() -> void:
 	_go()
 	await until(func() -> bool: return place.truck.forward_speed() > 5.0)
 	await _back(1)
-	check(_friend(1).ride == place.truck or place.truck.velocity.length() < 1.0, "he turns up on the moving truck")
+	check(await until(func() -> bool: return _friend(1).ride == place.truck or place.truck.velocity.length() < 1.0, place.tuning.arrives_seconds), "he turns up on the moving truck")
 	await _both(MOVING + "loose")
 	await _stop()
 	place.truck.seats.empty(me)
@@ -196,6 +201,12 @@ func _ended(part: String) -> void:
 	await _both("again after: " + part)
 
 
+## On the bad line word of the cage may take seconds: they wait for it, and say how long.
+func _tell(part: String) -> void:
+	Net.tell_all(self, &"expect_cage", [place.cargo.ride.number if place.cargo.ride != null else 0])
+	super(part)
+
+
 func _go() -> void:
 	_driver = RoadDriver.new()
 	add_child(_driver)
@@ -254,7 +265,10 @@ func _compare(part: String, theirs: Dictionary) -> void:
 	for what: String in ["cage_in"]:
 		var off := (mine[what] as Vector3).distance_to(theirs[what] as Vector3)
 		print("[measured] %s: the cage is %.1f cm apart, seen from what it is on" % [part, off * 100.0])
-		check(off < (0.3 if part.begins_with(MOVING) else 0.01), "%s: the cage is in the same place" % part)
+		var most := 0.01
+		if part.begins_with(MOVING):
+			most = 0.3 if mine["cage_on"] != 0 else 2.0             # (slid off just now, it goes on sliding: they see that a moment later)
+		check(off < most, "%s: the cage is in the same place" % part)
 		seen[what] = mine[what]
 	super(part, seen)
 
@@ -277,9 +291,17 @@ func begin(part: String) -> void:
 	_parts.append(part)
 	if _role != "client" or place == null:
 		return
+	var from := Time.get_ticks_msec()
+	await until(func() -> bool: return (place.cargo.ride.number if place.cargo.ride != null else 0) == _cage_on, 20.0)
+	if Time.get_ticks_msec() - from > 100:
+		print("[measured] client %d, %s: %.1f s more until it heard of the cage" % [_number, part, (Time.get_ticks_msec() - from) / 1000.0])
 	if part.contains("lost the") and part.begins_with(MOVING):
 		await until(func() -> bool: return place.ending.board != null)
 	Net.ask_host(self, &"ask_note", [part, _number, _state()])
+
+
+func expect_cage(on: int) -> void:
+	_cage_on = on
 
 
 func order(what: String) -> void:

@@ -432,7 +432,7 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 - What doesn't glide in a straight line adds `net_between()` and `net_after()` beside `net_state()` (see `Synced`). `synced.hand_over(id)`, said on every machine, gives a thing to another machine.
 - States are stamped with the sender's even clock (`Net.sync.clock()`), not the wall's: at 25 m/s a few milliseconds are 20 cm.
 - `Net.go_to(place, data, joinable)` → each machine builds the place and calls `Net.place_ready()` → `place_started`. On `player_ready(id)`, tell a late joiner what has changed.
-- Whoever leaves says so in several packets (`_goodbye`): a single lost one left him standing there, or driving, for half a minute.
+- Whoever leaves goes on saying so on the old line until it is answered, 2 seconds at most (`OldLine`): one lost packet left him standing there, or driving, for half a minute.
 - A different build is refused before play: the commit and the uncommitted changes must match.
 - Slots count from 0. `NetPlayer.key` says who somebody is each time they play (Steam id, or name).
 - Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus. M switches your own microphone off and on (`muted`); the HUD says so for as long as it is off.

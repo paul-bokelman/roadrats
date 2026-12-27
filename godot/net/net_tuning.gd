@@ -9,6 +9,7 @@ extends Resource
 @export var join_seconds := 12.0            ## give up connecting after this
 @export var hello_seconds := 10.0           ## how long the version check may take
 @export var goodbye_seconds := 0.5          ## time for "why you're out" to arrive before the line is cut
+@export var leaving_seconds := 2.0          ## at most, for the others to answer that they know you left
 @export var load_seconds := 60.0            ## a player who takes longer than this to load a place is dropped
 
 @export_group("State")

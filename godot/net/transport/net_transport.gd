@@ -31,9 +31,9 @@ func close() -> void:
 	pass
 
 
-## What was said goes out at once, in a packet of its own.
-func send_now(_peer: MultiplayerPeer) -> void:
-	pass
+## Begins to end this session's connections, if this transport tells the others by itself until they answer. False: just close it.
+func ends_softly(_peer: MultiplayerPeer) -> bool:
+	return false
 
 
 ## Called every frame.
