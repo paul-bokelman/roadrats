@@ -10,10 +10,21 @@ extends LooseTuning
 @export var heave_within := 6.5             ## metres from its place on the trailer: from there it can be heaved back up
 @export var heave_seconds := 1.3
 @export var heave_high := 0.9
+@export_group("Loose on the planks")
+@export var grips_planks := 0.03            ## friction. What holds it back is creeps:
+@export var grips_ground := 0.5
+@export var creeps := 0.14                  ## metres a second under a push of 1 (metres per second per second); four times the push only makes it 1.4 times that
+@export var creeps_most := Vector2(5.0, 2.5)  ## and no harder than this: backwards, any other way (a hard stop throws it)
+@export_group("On one strap")
+@export var slack := Vector2(0.07, 0.12)    ## metres it can shift: to the sides, along
+@export var slack_grips := 1.3              ## metres per second per second: gentler than this it stays
+@export var slack_turns := 0.6              ## radians for each metre to the side
 @export_group("Knocks")
 @export var knock_from := 1.2               ## a change of speed in one step that counts as a knock (metres a second)
 @export var knock_every := 0.4              ## seconds
 @export var bursts_from := 3.0              ## loose and thrown against something that fast, its door flies open
+@export var bangs_from := 0.25              ## a change of speed that is heard
+@export var bangs_most := 4.0               ## and as loud as it gets
 @export var strike := 260.0                 ## loose, the tiger's weight against the bars pushes it (newton seconds)
 @export_group("Rocking")
 @export var tips := 0.055                   ## radians, when the tiger hits the side

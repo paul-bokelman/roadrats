@@ -18,19 +18,41 @@ func test_a_strap_goes_by_hand_and_comes_back() -> void:
 	eq(run.tiger.straps, 2, "done up again")
 
 
-func test_unstrapped_it_slides_about_on_a_rough_road() -> void:
+func test_unstrapped_it_stays_while_all_is_still() -> void:
 	run.undo_strap()
 	run.undo_strap()
 	check(not cage.is_held(), "loose")
-	await seconds(0.5)
+	await seconds(1.5)
 	near(cage.in_frame().origin.distance_to(cage.stands().origin), 0.0, "standing still it stays", 0.05)
-	yard.track.place(940.0, 18.0)
-	yard.track.drive(940.0)
-	yard.make_hungry(0.72)
-	var slid := await until(func() -> bool: return cage.ride == null or cage.in_frame().origin.distance_to(cage.stands().origin) > 0.35, 45.0)
-	check(slid, "over bumps and round bends it goes: %s" % cage.in_frame().origin)
-	await until(func() -> bool: return cage.ride == null, 60.0)
-	print("[measured] unstrapped, it %s" % ("fell off" if cage.ride == null else "slid to %s" % cage.in_frame().origin))
+
+
+func test_unstrapped_it_creeps_off_the_back_on_the_climb() -> void:
+	var trial := await _on_the_climb(0)
+	await seconds(3.0)
+	check(trial.cage.ride == trial.trailer, "after three seconds it is still there, to shout about")
+	near(trial.slid(), 0.55, "and has crept back", 0.35)
+	check(await until(func() -> bool: return trial.cage.ride == null, 7.0), "then it is off")
+	check(trial.trailer.to_local(trial.cage.global_position).z < -1.5, "over the open back")
+
+
+func test_on_one_strap_it_shifts_and_stays() -> void:
+	var trial := await _on_the_climb(1)
+	var most := 0.0
+	for i in 120 * 14:
+		await get_tree().physics_frame
+		most = maxf(most, trial.cage.in_frame().origin.distance_to(trial.cage.stands().origin))
+	near(most, 0.12, "it shifts as far as the strap gives", 0.06)
+	check(trial.cage.ride == trial.trailer, "and stays aboard")
+
+
+## The real road and rig, driving up it.
+func _on_the_climb(straps: int) -> RoadTrial:
+	yard.queue_free()
+	await get_tree().physics_frame
+	var trial := RoadTrial.new()
+	trial.straps = straps
+	add_child(trial)
+	return trial
 
 
 func test_unstrapped_a_hard_stop_slams_it_open() -> void:

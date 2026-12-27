@@ -27,6 +27,7 @@ var _chosen := 0                                ## which straps somebody left do
 var _springs := false                           ## the next time the door opens, it flies open
 var _lifts := false                             ## it is on its way back up
 var _looks := 0
+var _slack: CageSlack
 
 var _door := 0.0                                ## 0 shut, 1 open, as seen
 var _door_time := 0.5
@@ -58,6 +59,7 @@ var _quiet := 0.5
 
 func _ready() -> void:
 	numbers = tuning as CageTuning
+	_slack = CageSlack.new(numbers)
 	super()
 	for part: String in ["Left", "Right", "Back"]:
 		var use := _solid_part(part).get_node("Interactable") as Interactable
@@ -235,19 +237,47 @@ func _physics_process(delta: float) -> void:
 		begin_step()
 		_pull = move_toward(_pull, 0.0, delta / (numbers.heave_seconds if _lifts else numbers.pulled_seconds))
 		var at := stands().interpolate_with(_pulled_from, smoothstep(0.0, 1.0, _pull))
+		if straps == 1 and belts.size() > 1 and _pull <= 0.0:
+			at *= _slack.step(ride.felt if ride != null else Vector3.ZERO, numbers.straps_at[maxi(0, belts.find_custom(func(one: CageStrap) -> bool: return one.is_tight()))], delta)
+		else:
+			_slack.stop()
 		at.origin.y += pow(sin(PI * _pull), 2.0) * numbers.heave_high if _lifts else 0.0
 		_set_body(at)
 		end_step(delta)
+		_sound(delta)
 		if _lifts and _pull <= 0.0:
 			_lifts = false
 			solid.freeze = is_held()
 			solid.linear_velocity = Vector3.ZERO
 			solid.angular_velocity = Vector3.ZERO
 	else:
+		if is_mine:
+			_creep()
 		super(delta)
 		if is_mine:
 			_feel_knocks(delta)
 	_rock(delta)
+
+
+## Loose on the planks it doesn't stick: on a slope it creeps, the steeper the faster, so that somebody can see it go and shout.
+func _creep() -> void:
+	solid.physics_material_override.friction = numbers.grips_planks if ride != null else numbers.grips_ground
+	if ride == null or solid.sleeping:
+		return
+	var slides := Vector3(solid.linear_velocity.x, 0.0, solid.linear_velocity.z)
+	var most := numbers.creeps_most.x if slides.z < -absf(slides.x) else numbers.creeps_most.y
+	solid.apply_central_force(-slides.normalized() * minf(pow(slides.length() / numbers.creeps, 4.0), most) * solid.mass)
+
+
+## Iron, and every machine hears it.
+func _sound(delta: float) -> void:
+	_heard -= delta
+	var moves := (_now.origin - _before.origin) / delta
+	var knock := moves.distance_to(_was)
+	_was = moves
+	if knock > numbers.bangs_from and _heard <= 0.0:
+		_heard = 0.25
+		Audio.knock(&"metal", global_position, clampf(knock / numbers.bangs_most, 0.0, 1.0))
 
 
 ## Held to a trailer that tips over it stays on it.

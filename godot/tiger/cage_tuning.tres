@@ -8,3 +8,4 @@ feels = 1.3
 over_edge = 0.12
 push_force = 2300.0
 push_speed = 0.8
+wakes_at = 0.3
