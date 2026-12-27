@@ -1,7 +1,7 @@
 extends Node3D
 ## The guy doing what he does, for pictures and films:
 ##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--wear=red,polo,bum_bag/blue | --row=colour|hat|top|extra|mixed|keepers] [--view=front|side|back|three|own] [--evening=1]
-## Without --wear or --row: four, as players start. --do=parade (one is knocked over), slope, drive, drunk, treads, stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), poses (the same, every shape his hands take, one a second), cab (two in the real truck: the handbrake, then the passenger at the wheel; --view=own: the driver's eyes), broom, wipe, drink, drum (sitting, his legs run), dangle, float, brace, hiccup, all, bend;
+## Without --wear or --row: four, as players start. --do=parade (one is knocked over), slope, drive, drunk, treads, stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), poses (the same, every shape his hands take, one a second), cab (two in the real truck: the handbrake, then the passenger at the wheel; --view=own: the driver's eyes), broom, wipe, drink, drum (sitting, his legs run), lounge, photo, lean, dangle, float, brace, hiccup, all, bend;
 ## --close=1: his hands shut. --small=0.5: half as big (every second one). --do=cost prints what they take of a frame.
 
 const APART := 1.15
@@ -224,6 +224,8 @@ func _act(i: int, what: String, delta: float) -> void:
 	elif what in ["sit", "drive", "drum"]:
 		figure.sit(0.45)
 		figure.treads = 5.4 if what == "drum" else 0.0
+	elif what in ["lounge", "photo", "lean"]:
+		ViewerWork.lounge(figure, i, what, _time)
 	elif what == "dangle":
 		_at[i].y = 0.0
 		figure.sit(0.95)
@@ -236,7 +238,7 @@ func _act(i: int, what: String, delta: float) -> void:
 		figure.hold_out(Figure.Hand.LEFT)
 		for side: Figure.Hand in Figure.Hand.values():
 			figure.close_hand(side, _close if _close >= 0.0 else 0.5 - 0.5 * cos(_time * TAU))
-	elif what not in ["hands", "poses"]:
+	elif what not in ["hands", "poses", "lounge", "photo", "lean"]:
 		figure.let_go()
 	if figure.is_limp():
 		_speed[i] = _speed[i].move_toward(Vector3.ZERO, (7.0 if figure.on_floor else 0.0) * delta)
@@ -328,7 +330,7 @@ func _show_things(figure: Figure, i: int, what: String) -> void:
 	if i > 0:
 		return
 	_things[0].visible = what == "carry"
-	_things[1].visible = what in ["sit", "dangle", "drum"]
+	_things[1].visible = what in ["sit", "dangle", "drum", "lounge"]
 	_things[2].visible = what == "give"
 	if what == "poses":
 		_hold_can(figure)

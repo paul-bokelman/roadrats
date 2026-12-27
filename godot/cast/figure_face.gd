@@ -37,6 +37,7 @@ func step(delta: float) -> void:
 	if _blink < -_tuning.blink_seconds:
 		_blink = randf_range(_tuning.blink_every.x, _tuning.blink_every.y)
 	var shut := clampf(1.0 - absf(_blink + _tuning.blink_seconds * 0.5) / (_tuning.blink_seconds * 0.5), 0.0, 1.0)
+	shut = maxf(shut, maxf(_figure.lounging.winces, _figure.lounging.yawns))
 	_look_round(shut, delta)
 	_speak()
 	if _figure.outfit.worn(WearDef.Place.TOP).mesh == &"Top_jacket":
@@ -57,6 +58,8 @@ func _speak() -> void:
 	var open := lerpf(1.0, clampf(_voice * 1.6, 0.0, 1.25), _speaks)
 	if _figure.is_limp():
 		open = maxf(open, 1.15)
+	elif _figure.lounging.yawns > 0.0:
+		open = lerpf(open, 1.35, _figure.lounging.yawns)
 	elif _figure.drinks > 0.0:
 		open = lerpf(open, 1.1, _figure.drinks)
 	elif _voice > 0.02:

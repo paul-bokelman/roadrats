@@ -339,6 +339,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
 | He sits, on a cushion this high over his feet's place (his legs dangle if the ground is far below) | `sit(height, eyes_at)`, `stand()` |
 | His hands on a steering wheel, every picture: both the driver's, or the near one of whoever sits beside him, who leans over to it | `drive(wheel, radius)`, `grab_wheel(wheel, radius)`, `leave_wheel()`. A hand told something else (`reach`: the handbrake) does that, then goes back |
+| He hangs about: sits, swings his legs, leans, lies with his hat over his face, poses for a photo; looks round, scratches himself and yawns meanwhile. A flash | `lounge(FigureLounge.Pose, seat, friend's side)` every picture, until `NONE`; `flinch()` once |
 | Where his ankle is drawn, for a friend who catches him by it | `ankle(side)` |
 | A pill or a bottle to his mouth, every picture; his head goes back | `to_mouth(hand, thickness)`, `drinks` (0 to 1) |
 | A broom in both hands: he sweeps, holds it up, strikes (it says where the broom is); wiping a counter | `hold_broom(ready, swing)` with `twist`, `wipe(height)` |

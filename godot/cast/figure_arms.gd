@@ -220,6 +220,11 @@ func _hold_wheel(side: int) -> void:
 	_wanted[side] = 0.0
 
 
+## Exactly there in the skeleton's space, however far his hips are up or down.
+func put_at(side: int, at: Vector3, along: Vector3, back: Vector3) -> void:
+	_put(side, at - Vector3(0.0, _figure.gait.rise, 0.0), along, back)
+
+
 func _put(side: int, at: Vector3, along: Vector3, back: Vector3) -> void:
 	_place[side] = Transform3D(Basis.looking_at(along, back), at)
 	_in_world[side] = false

@@ -34,7 +34,7 @@ class Rig:
                   ('palm_' + sd, 'hand_' + sd, h['palm'])]            # (holds nothing: it says where a held thing goes)
         for l, sd in zip(s.L, 'LR'): o += [('thigh_' + sd, 'pelvis', v(*l[0])), ('shin_' + sd, 'thigh_' + sd, v(*l[1])), ('foot_' + sd, 'shin_' + sd, v(*l[2]))]
         w, e = s.A[0][2], s.A[0][1]
-        return o + [('eyes', 'head', v(0, yc(shapes.EYES), shapes.EYES)), ('jaw', 'head', v(0, yc(.86), .86)), ('tag', 'fore_L', w - unit(w - e) * .03 + v(s.ar + .024, -.02, 0))]
+        return o + [('hat', 'head', v(0, yc(1.30), 1.30)), ('eyes', 'head', v(0, yc(shapes.EYES), shapes.EYES)), ('jaw', 'head', v(0, yc(.86), .86)), ('tag', 'fore_L', w - unit(w - e) * .03 + v(s.ar + .024, -.02, 0))]
 
     # ---- which bones a point follows
     def trunk(s, P, W, share):
@@ -63,7 +63,8 @@ class Rig:
     def weights(s, name, P):
         I = s.index; z = P[:, 2]
         if name.startswith('eye'): return s.only(P, 'eyes')
-        if name.startswith(('hat', 'glasses', 'tash')): return s.only(P, 'head')
+        if name.startswith('hat'): return s.only(P, 'hat')         # (he can take it off, or have it over his face)
+        if name.startswith(('glasses', 'tash')): return s.only(P, 'head')
         if name.startswith('tag'): return s.only(P, 'tag')
         if name == 'tongue': return s.only(P, 'jaw')
         if name == 'mouth': return s.blend(P, 'head', 'jaw', S(1.0, .91, z))

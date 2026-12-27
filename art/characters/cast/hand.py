@@ -28,7 +28,8 @@ POSES = dict(
     jar=hand(F(29, 36, 7), F(30, 36), F(32, 38, 7), (-.10, -.98, .14), (.12, -.99, -.06)),
     rail=hand(F(62, 84, 0), F(64, 84), F(68, 84, 0), (-.18, -.95, -.22), (.70, -.66, -.30)),
     flat=hand(F(-18, 4, 7), F(-20, 4), F(-17, 4, 8), (-.93, -.05, -.36), (-.80, .05, -.60)),
-    fist=hand(F(92, 98, 0), F(93, 99), F(95, 98, 0), (-.42, -.58, -.70), (.48, -.76, -.44)))
+    fist=hand(F(92, 98, 0), F(93, 99), F(95, 98, 0), (-.42, -.58, -.70), (.48, -.76, -.44)),
+    thumb_up=hand(F(92, 98, 0), F(93, 99), F(95, 98, 0), (-.97, .02, -.22), (-1, .08, .02)))
 
 def digit(name, pose):
     "where a finger's three balls are"
@@ -88,7 +89,7 @@ def turns(pose):
             s = np.radians(p['spread']) * {'index': 1, 'last': -1}.get(n, 0) / 2; b, t = np.radians(p['bend']) / 2, np.radians(p['tip']) / 2
             out += [mul(np.array((0, np.sin(s), 0, np.cos(s))), np.array((-np.sin(b), 0, 0, np.cos(b)))), np.array((-np.sin(t), 0, 0, np.cos(t)))]
     return np.concatenate(out)
-GAME = ('open', 'relaxed', 'point', 'pinch', 'jar', 'bottle', 'rail', 'flat', 'fist')       # in the order of HandPoses.Pose
+GAME = ('open', 'relaxed', 'point', 'pinch', 'jar', 'bottle', 'rail', 'flat', 'fist', 'thumb_up')       # in the order of HandPoses.Pose
 def write_poses(path):
     rows = ', '.join('PackedFloat32Array(' + ', '.join(f'{x:.5g}' for x in turns(n)) + ')' for n in GAME)
     open(path, 'w').write('[gd_resource type="Resource" script_class="HandPoses" load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://cast/hand_poses.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\nturns = Array[PackedFloat32Array]([' + rows + '])\n')

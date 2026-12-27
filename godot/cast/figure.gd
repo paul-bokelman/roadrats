@@ -41,6 +41,7 @@ var bones: FigureBones
 var gait: FigureGait
 var arms: FigureArms
 var face: FigureFace
+var lounging: FigureLounge
 var flop: FigureFlop
 
 var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
@@ -100,6 +101,7 @@ func _build() -> void:
 	gait = FigureGait.new(self)
 	arms = FigureArms.new(self)
 	face = FigureFace.new(self)
+	lounging = FigureLounge.new(self)
 
 
 func _add_part(part: MeshInstance3D) -> void:
@@ -124,12 +126,14 @@ func _add_parts(from: PackedScene) -> void:
 ## from what he stands on.
 func pose(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 	delta = minf(delta, 0.05)
+	lounging.step(delta)
 	gait.step(at / size, yaw, velocity / size, delta)
 	if flop != null:
 		gait.squash = 0.0
 	global_transform = _frame * Transform3D(Basis(Vector3.UP, gait.facing) * size, at)
 	bones.skeleton.scale = Vector3(1.0 - gait.squash * 0.5, 1.0 + gait.squash, 1.0 - gait.squash * 0.5)
 	if not is_limp():
+		lounging.place_hands()
 		arms.step(delta)
 	if flop != null and flop.step(at, delta):
 		flop = null
@@ -194,6 +198,22 @@ func leave_wheel() -> void:
 func hiccup(much := 1.0) -> void:
 	gait.jolt(much)
 	arms.jolt(much)
+
+
+## He hangs about, until lounge(FigureLounge.Pose.NONE): looks round, scratches himself and yawns now and then (not for a photo).
+## seat: how high what he sits or lies on is over his feet's place; -1: he stands. ARM_ROUND: the friend's side.
+func lounge(how: FigureLounge.Pose, seat := -1.0, friend := Hand.RIGHT) -> void:
+	lounging.take(how, friend)
+	crouching = how == FigureLounge.Pose.CROUCHES
+	if seat >= 0.0:
+		sit(seat)
+	else:
+		stand()
+
+
+## His hands fly up before his face and he turns away: at a flash.
+func flinch() -> void:
+	lounging.flinch()
 
 
 ## He goes limp and flies off like this, seen from what he stands on. pose() goes on: he stays near the place it says.

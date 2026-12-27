@@ -24,3 +24,14 @@ static func act(figure: Figure, what: String, time: float, things: Array[Node3D]
 		things[2].global_transform = broom * Transform3D(Basis.from_scale(Vector3(0.5, 8.5, 0.5)), Vector3(0.0, -0.2, 0.0))
 		things[0].visible = true
 		things[0].global_transform = broom * Transform3D(Basis.from_scale(Vector3(0.6, 0.6, 0.25)), Vector3(0.0, -0.75, 0.0))
+
+
+## lounge: one pose for each of them, on the bench; photo: the same standing, and at 2.5 s the flash.
+static func lounge(figure: Figure, i: int, what: String, time: float) -> void:
+	var first := FigureLounge.Pose.SITS if what == "lounge" else FigureLounge.Pose.ARM_ROUND
+	var pose := (first + i % (5 if what == "lounge" else 4)) as FigureLounge.Pose
+	if what == "lean":                      # (and who lies on the bench, for a look from the side)
+		pose = FigureLounge.Pose.LEANS if i == 0 else FigureLounge.Pose.LIES
+	figure.lounge(pose, 0.45 if pose <= FigureLounge.Pose.LIES else -1.0, Figure.Hand.LEFT)
+	if what == "photo" and time > 2.5 and time < 2.52:
+		figure.flinch()

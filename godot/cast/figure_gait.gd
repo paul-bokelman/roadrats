@@ -385,6 +385,7 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	_turn(FigureBones.NECK, nod, twist * 0.4 + aim * 0.4, trails * 0.3 - bow * 0.2)
 	_turn(FigureBones.HEAD, nod, twist * 0.4 + aim * 0.42, trails * 0.3 - bow * 0.1)
 	_bones.shift[FigureBones.PELVIS] = _bones.offset[FigureBones.PELVIS] + sway
+	_figure.lounging.bend_trunk()
 	var hips := Transform3D(Basis(_bones.turn[FigureBones.PELVIS]), _bones.shift[FigureBones.PELVIS])
 	for leg in 2:
 		_solve(leg, hips)
@@ -397,9 +398,9 @@ func _turn(bone: int, pitch: float, yaw: float, roll: float) -> void:
 ## Thigh and shin so that the foot is where it should be. A leg too short for it stretches.
 func _solve(side: int, hips: Transform3D) -> void:
 	var thigh := FigureBones.THIGH_L + side * FigureBones.LEG
-	var toes := _pitch[side]
+	var toes := _figure.lounging.toes(side, _pitch[side])
 	var lies := _slope[side] if _figure.on_floor and seat < 0.0 else Quaternion.IDENTITY
-	var ankle := _foot[side] + Vector3(0.0, maxf(-toes, 0.0) * 0.07 + _uneven(side), 0.0) + lies * Vector3(0.0, _ankle, 0.0)
+	var ankle := _figure.lounging.foot(side, _foot[side]) + Vector3(0.0, maxf(-toes, 0.0) * 0.07 + _uneven(side), 0.0) + lies * Vector3(0.0, _ankle, 0.0)
 	var hip := hips * _bones.offset[thigh]
 	var turned := _bones.turn[FigureBones.PELVIS]
 	var bent := FigureLimb.solve(hip, ankle, _bones.offset[thigh + 1], _bones.offset[thigh + 2], turned, Vector3(signf(_home[side].x) * 0.25, 0.12, -1.0), 1.8)

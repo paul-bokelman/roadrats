@@ -2,7 +2,7 @@ class_name HandPoses
 extends Resource
 ## The shapes a hand of the guy can take: hand_poses.tres, written by tools/make_cast.sh from art/characters/cast/hand.py.
 
-enum Pose { OPEN, RELAXED, POINT, PINCH, JAR, BOTTLE, RAIL, FLAT, FIST }
+enum Pose { OPEN, RELAXED, POINT, PINCH, JAR, BOTTLE, RAIL, FLAT, FIST, THUMB_UP }
 
 const LINKS := 8                    ## in a hand: index, middle, last finger and thumb, two each
 
