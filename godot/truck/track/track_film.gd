@@ -9,6 +9,9 @@ extends Node3D
 ##   --view=nose     the trailer is undone, stands down on its nose wheel, and is pushed along by hand, from beside
 ##   --view=bumps    the trailer over bumps, from beside
 ##   --view=fold     backwards, until it folds up
+##   --view=beside_him  from the seat beside the driver. Both: --seat=0.1,0.05,-4 (metres higher, further on, degrees up)
+##   --view=horn     the driver through his window, and he sounds it
+##   --view=cargo    bales and crates on the bed, from above, as the truck brakes and swerves
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
 ## `--truck=box`, `--alone`: see TestTrack.
 ## --along=<metres along the track>.
@@ -45,12 +48,12 @@ func _ready() -> void:
 		return
 	if _view == "fold":
 		from = 100.0
-	track.place(from, 0.0 if _view in ["fold", "push", "nose"] else 18.0)
+	track.place(from, 0.0 if _view in ["fold", "push", "nose", "horn"] else 18.0)
 	if track.trailer == null:
 		track.load_box(track.truck, -0.3, -2.3 if _view == "brake" else -0.3)
 	else:
 		track.load_box(track.trailer, -0.45, -0.9)
-	if _view in ["fold", "bed", "push", "nose"]:
+	if _view in ["fold", "bed", "push", "nose", "horn", "cargo"]:
 		track.truck.script_controls = _controls
 	else:
 		track.drive(from)
@@ -65,13 +68,35 @@ func _ready() -> void:
 		me.yaw = track.trailer.global_rotation.y + PI
 	elif _view in ["bumps", "fold"]:
 		track.ride(me, 0.5, 1.2, PI, track.trailer)
-	elif _view == "drive":
+	elif _view == "horn":
 		track.truck.seats.sit(0, me)
+		var sounds := TruckSounds.new()
+		add_child(sounds)
+		sounds.setup(track.truck)
+	elif _view == "cargo":
+		me.put_at(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, -60)))
+		_load_up()
+	elif _view in ["drive", "beside_him"]:
+		var which := 0 if _view == "drive" else 1
+		var more := _option("seat", "0,0,0").split_floats(",")
+		(track.truck.seats.get_child(which) as Node3D).position += Vector3(0.0, more[0], more[1])
+		track.truck.seats.sit(which, me)
+		me.pitch += deg_to_rad(more[2])
 	else:
 		track.ride(me, 0.6, -2.0)
-	if _view in ["beside", "brake", "bumps", "fold", "push", "nose"]:
+	if _view in ["beside", "brake", "bumps", "fold", "push", "nose", "horn", "cargo"]:
 		me.look.find_children("*", "VisualInstance3D", true, false).map(func(part: VisualInstance3D) -> void: part.layers = 1)
 		_camera.make_current()
+
+
+func _load_up() -> void:
+	var things := Things.new()
+	things.name = "Things"
+	track.add_child(things)
+	var kinds: Array[StringName] = [&"hay_bale", &"hay_bale", &"crate", &"cooler", &"egg_crate", &"gas_can"]
+	for i in kinds.size():
+		var at := Vector3(-0.55 + (i % 2) * 1.1, track.truck.deck_height + 0.03, -2.6 + floorf(i / 2.0) * 0.8)
+		things.put_out(kinds[i], Transform3D(Basis.IDENTITY, at), Vector3.ZERO, track.truck)
 
 
 ## (the states go in where the network would put them, so it is drawn by the same code as in that copy)
@@ -107,6 +132,13 @@ func _physics_process(delta: float) -> void:
 			_look_out()
 			_controls.go = 0.6
 			_controls.steer = cos((_time - 1.5) * 2.4) * 0.45 if _time > 1.5 else 0.0      # (weaving, so that it swings)
+		"horn":
+			_wants.punch_held = _time > 1.0 and _time < 1.15 or _time > 1.6 and _time < 1.75 or _time > 2.6 and _time < 4.2
+			_controls.handbrake = true
+			_controls.horn = _wants.punch_held
+		"cargo":
+			_controls.go = 0.6 if _time < 2.0 or _time > 4.0 and _time < 8.0 else -1.0
+			_controls.steer = sin((_time - 4.5) * 2.2) * 0.9 if _time > 4.5 and _time < 8.0 else 0.0
 		"nose":
 			_controls.handbrake = _time < 2.5 or _time > 7.0
 			_controls.go = 0.6 if _time > 2.5 and _time < 7.0 else 0.0
@@ -187,6 +219,12 @@ func _process(_delta: float) -> void:
 		"bumps":
 			from = Vector3(6.5, 1.7, 0.5)
 			at = Vector3(0.0, 1.1, 0.8)
+		"horn":
+			from = Vector3(2.6, 2.1, 2.5)
+			at = Vector3(0.42, 1.6, 1.45)
+		"cargo":
+			from = Vector3(0.0, 5.0, -5.6)
+			at = Vector3(0.0, 1.2, -1.2)
 		"nose":
 			if _level == INF:
 				_level = frame.origin.z

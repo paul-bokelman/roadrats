@@ -5,6 +5,7 @@ extends Marker3D
 
 @export var door: Interactable
 @export var drives := false          ## the one behind the wheel
+@export var looks_down := 0.0        ## degrees, when he sits down: the road and the dashboard are both in sight then
 @export var way_out := Vector3.ZERO  ## where he stands when he gets out, seen from the truck
 
 var sitter: Player = null

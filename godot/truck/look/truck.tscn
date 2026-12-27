@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://truck/look/truck.glb" id="1"]
 [ext_resource type="Script" path="res://truck/truck_look.gd" id="2"]
 
+[ext_resource type="PackedScene" path="res://kit/models/stops/beer_crate.glb" id="crate"]
+
 [node name="TruckLook" node_paths=PackedStringArray("steering_wheel", "speed_needle", "handbrake", "hitch_pin", "dangles", "wheels") instance=ExtResource("1")]
 script = ExtResource("2")
 steering_wheel = NodePath("truck/steering_wheel")
@@ -11,3 +13,9 @@ handbrake = NodePath("truck/handbrake")
 hitch_pin = NodePath("truck/hitch_pin")
 dangles = [NodePath("truck/dice"), NodePath("truck/dash_hen")]
 wheels = [NodePath("truck/wheel_FL"), NodePath("truck/wheel_FR"), NodePath("truck/wheel_RL"), NodePath("truck/wheel_RR")]
+
+[node name="CrateLeft" parent="truck/seat_driver" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, -0.667, 0, 0, 0, -1, 0, 0.2, 0)
+
+[node name="CrateRight" parent="truck/seat_passenger" instance=ExtResource("crate")]
+transform = Transform3D(0.996, 0, 0.087, 0, -0.667, 0, 0.087, 0, -0.996, 0, 0.2, 0)

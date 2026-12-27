@@ -96,6 +96,8 @@ func sit(number: int, who: Player) -> void:
 	var seat := _seats[number]
 	seat.sitter = who
 	who.sit_down(_truck, seat)
+	if who.is_mine:
+		who.pitch = -deg_to_rad(seat.looks_down)
 	if seat.drives:
 		_truck.handbrake_on = false
 		_truck.hand_to(who.authority)
