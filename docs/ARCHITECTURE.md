@@ -16,7 +16,8 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `game/` | Joins the systems into the game: the session, going from place to place. For now one empty place |
 | `rules/` | A run's rules: the way, the crew, the truck, the tiger, money, the score. No scenes |
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
-| `kit/` | Models, their materials and ready-made pieces. Empty of models for now |
+| `kit/` | Models and ready-made pieces |
+| `look/` | The look: light, sky, haze, materials, palette, and the lab to judge them in |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `audio/` | Sound and music. The files are in `assets/audio/` |
@@ -91,7 +92,7 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 ## Settings and saves
 - `Settings` holds typed values that apply when they change. To add one: a variable with a setter, its name in `KEYS`, how it applies in `_apply`, and a row in the settings screen whose `key` is that name.
 - `Save` writes versioned JSON; when the data changes, bump the version and add an upgrade. Tests use their own files, never the player's.
-- What Low, Medium and High set: `core/graphics_tuning.tres`. The renderer is Forward+; a new player with integrated graphics that aren't Apple's starts in Godot's Mobile renderer ("Basic") after one restart, and anyone can switch (`core/renderer_choice.gd`). Basic lights a mesh with at most 8 spots and 8 omnis.
+- What Low, Medium and High set: `core/graphics_tuning.tres` (a place's sun and air too: `apply_air`). The renderer is Forward+; a new player with integrated graphics that aren't Apple's starts in Godot's Mobile renderer ("Basic") after one restart, and anyone can switch (`core/renderer_choice.gd`). Basic lights a mesh with at most 8 spots and 8 omnis.
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
@@ -114,10 +115,40 @@ Everything audible except voice goes through `Audio`.
 - There are only steps, landings, impacts and the interface's sounds; no music and no ambience.
 - **To add a sound:** a builder and a table line in `tools/make_audio.py` or `audio_sfx.py` (loops also in `LOOPS`), `python3 tools/make_audio.py <name>`, `python3 tools/check_audio.py <name>`, `tools/check.sh --import`, then its id in `audio/test_audio.gd`. A test fails for a sound no code plays, and for an id played that doesn't exist.
 
+## The look (`look/`)
+What things should look like is in [ART.md](ART.md); this is how it works.
+- **The air:** put one `look/desert_air.tscn` in a place: sun, sky, haze, tone mapping. `DesertAir.evening` goes from 0 (midday) to 1 (golden hour) and may change while playing. The two ends are `midday.tres` and `golden.tres` (`AirMood`). Never add another sun or `WorldEnvironment`.
+- **Fill light** comes from the sky's shader: what it gives off (blue above, warm sand below) is not what is seen. It is redrawn only when `evening` changes.
+- **Things** use `toy`, `cloth`, `rubber`, `paint`, `steel`, `chrome`, `wood`, `plaster`, `eye`, `glass`, `glow`, `wire` in `look/materials/`: one shader (`soft.gdshader`), colour from the vertices. `toy` also takes a colour per instance: `mesh.set_instance_shader_parameter(&"tint", Palette.PLAYERS[slot])`. `wood` needs UVs in metres, u along the grain; nothing else needs any.
+- **Models from `art/`:** import with `import_script/path="res://look/dress.gd"`. A Blender material named `paint_door` gets `paint` with its own colour and picture.
+- **The lab:** `tools/shot.sh /abs/out.png res://look/lab.tscn --from=.. --at=..`, with `--golden`, `--evening=0.5`, `--graphics=0`; `--day` and `--drive` for films; `--costs` for the graphics card's time.
+
+**Land materials.** Vertex colours are plain sRGB (`Palette.SAND` as it is), normals smooth, sizes in metres. All are painted in world space: pieces join without a seam, and they are never for things that move.
+
+| Material | Vertex colour | Alpha | UV |
+|---|---|---|---|
+| `sand` | The ground's colour there: `SAND`, `SAND_PALE`, `SAND_RED`, blended freely | 1 plain, 0 gritty | none |
+| `rock` | `ROCK`, `ROCK_RED`, `ROCK_PALE` | 1 plain, 0 a paler worn edge | none. Layers lie level, flat tops get dust by themselves |
+| `asphalt` | **What the sand beside it has**, alpha too | as `sand` | x: metres from the centre line (minus = left); y: metres along, running on from piece to piece |
+| `dirt` | the same | the same | the same |
+
+A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_width`), a crumbling edge, then a shoulder that has turned into the sand by 5.3 m. So its outer edge is the terrain, if colour, height and normal agree there. `dirt` is hard for 2.6 m.
+
+**What it costs** (graphics card, the lab at 1920x1080, Apple M5; a basic laptop is several times slower and starts on Low):
+
+| | Low | Medium | High |
+|---|---|---|---|
+| Forward+ | 1.5 ms | 3.4 ms | 6.3 ms |
+| Mobile ("Basic") | 1.0 ms | 2.2 ms | 2.8 ms |
+
+Of Medium in Forward+: the sun's shadow 1.0, contact shade 0.4, bloom 0.35.
+
+Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past 45 m, and draws at 720 lines. The sun's shadow, the colours, sky and haze are the same everywhere.
+
 ## Models and the kit
 Every model is a file made by a script, never drawn by game code. (The exception is `sets/`, drawn with `SetKit`.)
 - **Source:** `tools/kit/<group>.py`, one `@piece("group")` function per model, built with `look.py` (shapes, bevels) and `palette.py` (colours); `m.solid(...)` adds collision. Blender writes the `.glb` and its piece `kit/<group>/<name>.tscn`, which is overwritten on every build: change the script. A piece that does something is declared with `scene=None` and its scene made by hand.
-- **Look:** colour is in the vertices; `kit/materials/` paints it. `paint`, `steel`, `wood`, `glow`, `glass`, `wire` are for anything; `concrete`, `block`, `sheet` are painted in world space, so never on things that move.
+- **Look:** colour is in the vertices (alpha 1 plain, 0 on bevels, where edges wear); the materials are `look/materials/`, by name. What to make: [ART.md](ART.md).
 - **Sizes:** metres, origin at the bottom centre, +Z is the front.
 - **Budget:** `kit/kit_budget.tres`, held by the tests: triangles per group, at most 4 materials and 12 simple collision shapes, no shadows on small things, nothing per frame.
 

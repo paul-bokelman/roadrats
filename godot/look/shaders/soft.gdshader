@@ -9,6 +9,7 @@ uniform sampler2D marks : filter_linear_mipmap_anisotropic, repeat_enable, hint_
 uniform bool linear_vertex = false;                   // a .glb from Blender's own colours, not from the kit
 uniform float rough : hint_range(0.0, 1.0) = 0.55;
 uniform float shine : hint_range(0.0, 1.0) = 0.5;     // how strong the highlight and the sky in it are
+uniform float metal : hint_range(0.0, 1.0) = 0.0;     // chrome: the sky and the ground show in it
 uniform float wrap : hint_range(0.0, 1.0) = 0.25;     // how far light creeps round
 uniform float rim : hint_range(0.0, 1.0) = 0.35;      // edges turn paler, so a shape reads against anything
 uniform float mottle : hint_range(0.0, 1.0) = 0.0;    // big soft patches of a lighter and a darker tone
@@ -56,9 +57,10 @@ void fragment() {
 		colour = mix(colour, colour * 1.16 + 0.03, 1.0 - COLOR.a);                     // edges are a little paler everywhere
 		colour = mix(colour, worn.rgb, smoothstep(0.62, 0.70, field - COLOR.a * 0.5 + (wear - 0.5) * 0.3));   // and here and there worn through
 	}
-	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * rim;
-	ALBEDO = mix(colour, colour * 1.25 + 0.10, edge);
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2) * rim;
+	ALBEDO = mix(colour, colour * 1.5 + 0.22, edge);
 	ROUGHNESS = rough;
+	METALLIC = metal;
 	SPECULAR = gloss * 0.6;
 }
 

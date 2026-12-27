@@ -4,27 +4,30 @@ extends TestSuite
 
 ## Signals that wait for a listener: the building blocks', the network's and the voice's, for the player and the game flow
 ## to come. Take them off as somebody listens (the test asks for it), and keep it empty then.
-const UNLISTENED: Array[StringName] = [&"used", &"punched", &"dropped", &"taken", &"place_started", &"player_ready", &"talking_changed",
+const UNLISTENED: Array[StringName] = [&"punched", &"dropped", &"taken", &"place_started", &"talking_changed",
 	&"stage_changed", &"stop_reached", &"truck_changed", &"mood_changed", &"cage_changed", &"cash_changed",   # (Run's)
 	&"keeper_angered", &"person_changed", &"turned_up", &"ended"]
 ## Actions nothing reads yet: they wait for the player. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = [
-	&"move_left", &"move_right", &"move_forward", &"move_back", &"look_left", &"look_right", &"look_up", &"look_down",
-	&"jump", &"run", &"crouch", &"use", &"punch", &"reach", &"throw", &"pause", &"mute_mic",
+	&"punch", &"throw", &"pause", &"mute_mic",
 ]
 ## Where the player's buttons are read. The player's own reader gets a line here; everybody else asks him.
 const READS_INPUT: Array[String] = [
 	"res://ui/",                            # the interface's own ui_ actions
 	"res://net/voice/voice_chat.gd",        # the talk key works without a body
+	"res://characters/player_input.gd",     # the player's
 ]
 ## Everything else is a model from the kit. (sets/ is not checked: it draws with SetKit.)
-const BUILDS_MESHES: Array[String] = []
+const BUILDS_MESHES: Array[String] = [
+	"res://truck/track/",                   # the test track is a road made from numbers
+]
 const READ := "\\bInput\\.(?:is_action|get_vector|get_axis|get_action)|\\.is_action(?:_pressed|_released)?\\("
 
 
 func test_groups_belong_to_one_class() -> void:
 	_only_in("&?\"ui_screens\"", ["res://ui/kit/ui_screen.gd"], "use UiScreen.SCREENS")
 	_only_in("&?\"ladders\"", ["res://core/components/ladder.gd"], "ask Ladder.near()")
+	_only_in("&?\"truck\"", ["res://truck/truck.gd"], "ask Truck.here()")
 
 
 func test_systems_call_each_other_by_type() -> void:

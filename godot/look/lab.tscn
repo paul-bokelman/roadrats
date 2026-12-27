@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://look/desert_air.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://look/lab_models/land.glb" id="land"]
 [ext_resource type="PackedScene" path="res://look/lab_models/station.glb" id="station"]
-[ext_resource type="PackedScene" path="res://look/lab_models/truck.glb" id="truck"]
+[ext_resource type="PackedScene" path="res://look/lab_models/real_truck.glb" id="truck"]
 [ext_resource type="PackedScene" path="res://look/lab_models/person.glb" id="person"]
 [ext_resource type="PackedScene" path="res://look/lab_models/tiger.glb" id="tiger"]
 [ext_resource type="PackedScene" path="res://look/lab_models/cage.glb" id="cage"]
@@ -49,10 +49,10 @@ transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 6.4, 0.04, 4
 transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, 7.3, 0.04, 5.2)
 
 [node name="Tiger" parent="." instance=ExtResource("tiger")]
-transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.02, 1.15, 3.7)
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.02, 1.13, 3.5)
 
 [node name="Cage" parent="." instance=ExtResource("cage")]
-transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 1.12, 3.7)
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 1.10, 3.5)
 
 [node name="Tiger2" parent="." instance=ExtResource("tiger")]
 transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 8.6, 0.05, 8.2)

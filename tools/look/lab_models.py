@@ -273,35 +273,6 @@ def cage():
     save("cage")
 
 
-def truck():
-    A, R, D = P.MINT, P.CREAM, P.PLUM
-    def shell(pts, wide, colour, bevel, x=0, material="paint"):   # a side outline (y, z) given width
-        bm = bmesh.new(); a = [bm.verts.new((x - wide / 2, y, z)) for y, z in pts]; b = [bm.verts.new((x + wide / 2, y, z)) for y, z in pts]
-        bm.faces.new(a); bm.faces.new(b[::-1])
-        for k in range(len(pts)): bm.faces.new((a[k], b[k], b[(k + 1) % len(pts)], a[(k + 1) % len(pts)]))
-        return add(bm, material, colour, bevel=bevel, seg=5, wear=False, angle=20)
-    shell([(-3.05, 0.62), (-3.1, 1.10), (-3.0, 1.36), (-2.0, 1.46), (-1.95, 0.62)], 1.16, A, 0.15)       # bonnet
-    shell([(-2.05, 0.55), (-2.05, 1.45), (-1.72, 2.08), (-1.55, 2.18), (-0.75, 2.18), (-0.62, 2.05), (-0.58, 0.55)], 1.72, A, 0.17)   # cab
-    shell([(-2.07, 1.50), (-1.80, 2.0), (-1.76, 2.0), (-2.0, 1.50)], 1.34, (0.30, 0.42, 0.50), 0.02, material="toy")
-    for s in (-1, 1):
-        shell([(-1.80, 1.46), (-1.58, 1.98), (-0.86, 1.98), (-0.80, 1.46)], 0.03, (0.30, 0.42, 0.50), 0.012, x=s * 0.865, material="toy")
-        shell([(-3.02, 0.55), (-2.98, 0.86), (-2.78, 1.05), (-2.40, 1.06), (-2.12, 0.92), (-1.90, 0.60), (-1.25, 0.52), (-1.25, 0.44), (-3.0, 0.44)], 0.50, A, 0.13, x=s * 0.86)
-        ball(0.15, (s * 0.60, -3.02, 1.14), R, "paint", scale=(1, 1.1, 1)); ball(0.115, (s * 0.60, -3.13, 1.14), (1.0, 0.95, 0.80), "eye", scale=(1, 0.5, 1))
-        for y, dual in ((-2.45, 1), (1.45, 2)):
-            for k in range(dual):
-                x = s * (0.90 - k * 0.26)
-                cyl(0.46, 0.24, (x - s * 0.12, y, 0.46), D, "rubber", 0.075, rot=(0, s * math.pi / 2, 0), sides=40)
-            cyl(0.27, 0.05, (s * 0.90 + s * 0.11, y, 0.46), R, "paint", 0.02, rot=(0, s * math.pi / 2, 0)); ball(0.12, (s * 1.05, y, 0.46), (0.82, 0.80, 0.80), "steel", scale=(0.45, 1, 1))
-        box((0.12, 4.1, 0.14), (s * 0.42, 1.2, 0.80), D, "steel", 0.02)
-        for k in range(5): box((0.07, 0.09, 0.62), (s * 1.13, -0.40 + k * 0.90, 1.02), P.WOOD_DARK, "wood", 0.014)
-        for z in (1.26, 1.48): box((0.045, 3.76, 0.15), (s * 1.08, 1.4, z), P.WOOD, "wood", 0.012)
-    for k in range(5): box((0.78, 0.05, 0.05), (0, -3.10, 0.72 + k * 0.10), R, "steel", 0.018)
-    box((1.9, 0.12, 0.17), (0, -3.24, 0.50), (0.82, 0.80, 0.78), "steel", 0.05)
-    for k in range(11): box((0.196, 3.86, 0.07), (-1.04 + k * 0.208, 1.4, 1.03), mix(P.WOOD, P.WOOD_PALE, rnd.random() * 0.7), "wood", 0.012)
-    for k in range(5): box((2.2, 0.10, 0.10), (0, -0.3 + k * 0.85, 0.93), P.WOOD_DARK, "wood", 0.012)
-    save("truck")
-
-
 def station():
     W, T = P.PLASTER, P.RED
     box((7.5, 4.6, 3.1), (0, 2.6, 0), W, "plaster", 0.07); box((7.8, 0.34, 0.5), (0, 0.32, 2.95), W, "plaster", 0.06); box((7.56, 4.66, 0.55), (0, 2.6, 0), T, "plaster", 0.05)
@@ -359,4 +330,4 @@ def pole():
 bpy.ops.wm.read_factory_settings(use_empty=True)
 OUT.mkdir(parents=True, exist_ok=True)
 land(); mesa("mesa_a", 42, 58, 8, 0.42); mesa("mesa_b", 30, 74, 10, 0.55); mesa("outcrop", 7.0, 8.5, 5, 0.35); boulders("boulders", 6, 1.25)
-person(); tiger(); cage(); truck(); station(); bits(); cactus(); pole()
+person(); tiger(); cage(); station(); bits(); cactus(); pole()

@@ -12,7 +12,7 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-MATERIALS = ("toy", "paint", "steel", "wood", "cloth", "rubber", "plaster", "eye", "glow", "glass", "wire", "rock", "sand")   # godot/look/materials/
+MATERIALS = ("toy", "paint", "steel", "chrome", "wood", "cloth", "rubber", "plaster", "eye", "glow", "glass", "wire", "rock", "sand", "asphalt")   # godot/look/materials/
 SHARP = math.radians(40)
 TO_BLENDER = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 PIECES = {}

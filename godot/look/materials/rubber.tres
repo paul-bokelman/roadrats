@@ -8,4 +8,4 @@ shader = ExtResource("shader")
 shader_parameter/rough = 0.75
 shader_parameter/shine = 0.3
 shader_parameter/wrap = 0.15
-shader_parameter/rim = 0.5
+shader_parameter/rim = 0.35

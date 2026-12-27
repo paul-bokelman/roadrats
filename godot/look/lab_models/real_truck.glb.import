@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cqijc7dxhamxc"
-path="res://.godot/imported/truck.glb-41767ee13b476bbed234008a0b82c082.scn"
+uid="uid://bv7wdjxdmie13"
+path="res://.godot/imported/real_truck.glb-ecb898c44c9a93f14883059a278a3d20.scn"
 
 [deps]
 
-source_file="res://look/lab_models/truck.glb"
-dest_files=["res://.godot/imported/truck.glb-41767ee13b476bbed234008a0b82c082.scn"]
+source_file="res://look/lab_models/real_truck.glb"
+dest_files=["res://.godot/imported/real_truck.glb-ecb898c44c9a93f14883059a278a3d20.scn"]
 
 [params]
 
@@ -36,7 +36,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path="res://kit/models/import_model.gd"
+import_script/path="res://look/dress.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""

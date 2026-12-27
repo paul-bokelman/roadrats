@@ -1,14 +1,17 @@
 extends Node3D
 ## The place to judge the look in: a stretch of road, a gas station, rocks and stand-ins, under the real air.
 ##   tools/shot.sh /abs/out.png res://look/lab.tscn [--golden | --evening=0.5] [--graphics=0|1|2] [--from=x,y,z --at=x,y,z]
-## Leaving the evening out shows midday. `--day` runs through a whole day (for tools/film.sh). `--costs` prints what each
-## graphics level and effect takes on the graphics card, in milliseconds.
+## Leaving the evening out shows midday. `--day` runs through a whole day (for tools/film.sh). `--drive` moves the camera up the road.
+## `--costs` prints what each graphics level and effect takes on the graphics card, in milliseconds.
+
+const DRIVE_SPEED := 18.0                ## metres a second
 
 @export var day_seconds := 6.0
 
 @onready var _air := $Air as DesertAir
 
 var _running := false
+var _driving := false
 
 
 func _ready() -> void:
@@ -17,6 +20,8 @@ func _ready() -> void:
 			_air.evening = 1.0
 		elif arg == "--day":
 			_running = true
+		elif arg == "--drive":
+			_driving = true
 		elif arg == "--costs":
 			_costs.call_deferred()
 		elif arg.begins_with("--evening="):
@@ -30,6 +35,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _running:
 		_air.evening += delta / day_seconds
+	if _driving:
+		get_viewport().get_camera_3d().position.z -= DRIVE_SPEED * delta
 
 
 func _costs() -> void:
