@@ -43,7 +43,7 @@ Not one long flat line. A barren desert highway put together anew each run from 
 
 ## The look
 - **The gold standard is Dear Passengers:** chunky, smooth, clean shapes; rich, crisp detail where it matters; soft surfaces with a gentle shine; strong colours; polish. PEAK is the second reference. Ours is its own: nothing is copied from another game.
-- **The people:** one soft bean body for everybody, told apart by colour and one or two ordinary things they wear. Very simple, one odd feature, a blank face while everything goes wrong.
+- **The people:** six guys to choose from, each a soft bean of his own shape and colour with one odd feature and one or two ordinary things he wears: the moustache under a bucket hat, the big mouth in an undershirt, the heavy eyelid with a bum bag, the comb-over in high shorts, the ears in a polo, the tooth in a leather jacket with the price tag on. No two players are the same guy. No customising. Very simple, and a blank face while everything goes wrong.
 - **The tiger** is the star: properly modelled and rich, never a plain lump.
 - **The world:** sunny, warm, mostly empty. Buildings and signs are true to a real desert highway, simplified.
 - **The interface:** almost nothing on screen while playing. The menu is the crew sitting about on the parked truck at a desert pit stop.
@@ -53,4 +53,4 @@ More regions (farm country, deep woods, snow, the border) and cargo (a grand pia
 
 ## Not decided yet
 - The name.
-- Which character variant, and its odd feature (in review).
+- The truck: the first one was too small for four; bigger kinds are in review.
