@@ -1,9 +1,11 @@
 extends Node
 ## The little things a player does every minute, through his own eyes and with what the game says, in a real run:
-##   tools/film.sh /abs/out.mp4 res://hands/film/play_film.tscn --seconds=12 --do=out|cab|bed|cage|edge
+##   tools/film.sh /abs/out.mp4 res://hands/film/play_film.tscn --seconds=12 --do=out|cab|bed|cage|edge|meat|beer|cash|hit|fall
 ## out: he looks at a friend who is out, picks him up, carries him and throws him on the truck. cab: at the wheel with a beer in his
 ## hand he puts it down, and drives. bed: what lies on the truck as it sets off, bends and brakes (from behind). cage: he puts a
-## friend who is out in the tiger's open cage. edge: he throws him from right behind the trailer. --outside: seen from beside.
+## friend who is out in the tiger's open cage. edge: he throws him from right behind the trailer. meat: he
+## throws it to the tiger. beer: he drinks it and throws the bottle away. cash: he picks it up. hit: a friend throws a rock at him,
+## and punches him. fall: he is knocked over against a friend, who stands there, and onto him as he lies. --outside: seen from beside.
 
 const ALONG := 250.0
 
@@ -35,6 +37,11 @@ func _ready() -> void:
 		"cab": await _cab()
 		"bed": await _bed()
 		"cage": await _cage()
+		"meat": await _meat()
+		"beer": await _beer()
+		"cash": await _cash()
+		"hit": await _hit()
+		"fall": await _fall()
 		"edge":
 			_off = Vector3(0.0, 0.0, -3.2)
 			_from = Vector3(4.6, 2.0, 0.0)
@@ -173,6 +180,96 @@ func _cage() -> void:
 	wants.reach_held = false
 	await _wait(0.8)
 	print("he is %s of the cage; in it: %s" % [(cage.global_transform.affine_inverse() * him.global_position).snappedf(0.01), cage.holds(him.global_position + Vector3.UP * 0.3)])
+
+
+func _take(kind: StringName, ahead := 0.9) -> Thing:
+	var thing := place.things.put_out(kind, Transform3D(Basis.IDENTITY, me.global_position + place.truck.global_basis.z * ahead + Vector3.UP * 0.1))
+	_towards(func() -> Vector3: return thing.middle())
+	await _wait(1.0)
+	wants.use = true
+	await _wait(1.0)
+	return thing
+
+
+func _meat() -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(-0.2, -11.4)))
+	_watch(me)
+	place.run.tiger.hunger = 0.8
+	await _take(&"meat")
+	var cage := place.cargo
+	_towards(func() -> Vector3: return cage.global_transform * Vector3(0.0, 0.8, 0.0))
+	wants.move = Vector2(0, -1)
+	await _wait(1.2)
+	wants.move = Vector2.ZERO
+	await _wait(0.4)
+	wants.throw_held = true
+	await _wait(0.6)
+	wants.throw_held = false
+	await _wait(4.0)
+
+
+func _beer() -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(3.0, -4.0)))
+	_watch(me)
+	await _take(&"beer")
+	_towards(func() -> Vector3: return place.truck.global_transform * Vector3(1.2, 1.6, 0.0))
+	await _wait(0.6)
+	wants.punch_held = true
+	await _wait(2.6)
+	wants.punch_held = false
+	await _wait(1.0)
+	wants.throw_held = true
+	await _wait(1.0)
+	wants.throw_held = false
+	await _wait(2.0)
+
+
+func _cash() -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(3.0, -4.0)))
+	_watch(me)
+	await _take(&"cash")
+	_towards(func() -> Vector3: return place.truck.global_transform * Vector3(1.2, 1.6, 0.0))
+	await _wait(1.5)
+	wants.throw_held = true
+	await _wait(0.05)
+	wants.throw_held = false
+	await _wait(2.0)
+
+
+func _hit() -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(3.0, -6.0)))
+	_friend(_by_the_truck(3.0, -1.6))
+	_watch(me)
+	_towards(func() -> Vector3: return him.global_position + Vector3.UP)
+	var his := him.local.input.script_intent
+	var rock := place.things.put_out(&"rock", him.global_transform.translated(Vector3.UP))
+	Net.tell_all(Hands.of(him), &"took", [rock, Hands.RIGHT])
+	await _wait(1.0)
+	for button: StringName in [&"throw_held", &"punch_held"]:
+		for i in 30:
+			var to := me.eyes() - him.eyes()
+			him.yaw = atan2(-to.x, -to.z)
+			him.pitch = 0.02
+			his.move = Vector2(0, -1) if button == &"punch_held" and to.length() > 1.1 else Vector2.ZERO
+			his.set(button, i < 28)
+			await _wait(0.05)
+		his.set(button, false)
+		his.move = Vector2.ZERO
+		await _wait(3.6)
+
+
+func _fall() -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(3.0, -5.0)))
+	_friend(_by_the_truck(3.0, -3.6))
+	_watch(me)
+	_towards(func() -> Vector3: return him.global_position + Vector3.UP * 0.6)
+	for lies: bool in [false, true]:
+		await _wait(1.0)
+		if lies:
+			him.knock_down(5.0)
+			await _wait(0.8)
+		me.fall(2.0, (him.global_position - me.global_position).normalized() * 3.5 + Vector3.UP * 1.5)
+		await _wait(3.0)
 
 
 func _physics_process(_delta: float) -> void:

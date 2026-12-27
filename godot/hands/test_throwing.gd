@@ -43,3 +43,27 @@ func test_a_friend_flung_with_all_he_has_lands_on_the_truck() -> void:
 	await seconds(1.8)
 	print("    hands: flung from 2 m behind the tailgate he lies at %s of the truck" % (place.affine_inverse() * other.global_position).snappedf(0.1))
 	check(other.ride == truck, "he lies on the truck")
+
+
+func test_what_leaves_his_hands_against_a_wall_does_not_shove_him_away() -> void:
+	var place := truck.global_transform
+	lab.track.trailer.coupling.use(me)
+	lab.track.trailer.put_at(Transform3D(Basis.IDENTITY, Vector3(-40, 1, 0)))
+	await seconds(0.3)
+	stand(me, place * Vector3(0, 0.05, -6.0), place.basis.get_euler().y + PI, 0.0)
+	var meat := hold(me, &"meat")
+	wants.move = Vector2(0, -1)
+	await seconds(1.2)
+	wants.move = Vector2.ZERO
+	await seconds(0.3)
+	var was := me.global_position
+	hands.perform(&"put_down", meat)
+	var most := 0.0
+	for i in 30:
+		await seconds(0.02)
+		most = maxf(most, me.global_position.distance_to(was))
+	check(hands.is_empty(), "it has left his hands")
+	check(most < 0.05, "he moved %.2f m" % most)
+	stand(me, place * Vector3(0, 0.05, -9.0), 0.0, 0.0)
+	await seconds(0.2)
+	check(meat.solid not in me.mover.get_collision_exceptions(), "it is solid to him again")

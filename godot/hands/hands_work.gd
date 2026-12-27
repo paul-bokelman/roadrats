@@ -34,6 +34,8 @@ func step(delta: float) -> void:
 		hold.use(does if on and hold.thing == thing else ThingDef.Work.NOTHING, delta)
 	if thing == null:
 		return
+	if on and does == ThingDef.Work.DRINK:
+		thing.parts.uncover()
 	if thing.contents != null:
 		thing.contents.show_running(on and does == ThingDef.Work.POUR and _for > TIPS)
 	if not on or not Net.is_host():

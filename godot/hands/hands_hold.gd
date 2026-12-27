@@ -140,3 +140,20 @@ func _is_in_something(at: Transform3D) -> bool:
 		if not thing.get_world_3d().direct_space_state.intersect_shape(_shape, 1).is_empty():
 			return true
 	return false
+
+
+## It has just left his hands, with a wall right before him perhaps: it doesn't shove him away, and is solid to him once it is
+## clear of him. (Small things never are.)
+static func slip_past(thing: Thing, player: Player) -> void:
+	if thing.def.is_small():
+		return
+	thing.let_through(player)
+	var near := Player.TUNING.radius * player.size + HoldPose.box(thing.solid).size.length() * 0.5
+	while true:
+		await player.get_tree().physics_frame
+		if not is_instance_valid(player) or not is_instance_valid(thing) or not player.is_inside_tree() or not thing.is_inside_tree():
+			return
+		var off := thing.middle() - player.global_position
+		if Vector2(off.x, off.z).length() > near or off.y > player.body_height() + near:
+			player.mover.remove_collision_exception_with(thing.solid)
+			return

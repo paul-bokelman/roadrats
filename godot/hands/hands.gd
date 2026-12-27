@@ -335,6 +335,7 @@ func lost(thing: Thing, thrown: bool) -> void:
 		motion.start(HandsMotion.Move.FLING, 1.0, LEFT if hold.side < 0.0 else RIGHT)
 	hold.clear()
 	thing.leave_hand()
+	HandsHold.slip_past(thing, player)
 	thing.seen_at(seen)
 
 

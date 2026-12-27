@@ -1,12 +1,14 @@
 class_name ThingParts
 extends RefCounted
 ## The parts of a thing's model that come and go with what is in it, found by their names, on every machine:
-##   lid, cap      off as soon as anything has been taken out (a lid that turns stays: ThingLid)
+##   lid, cap      off as soon as somebody drinks from it, or anything has been taken out (a lid that turns stays: ThingLid)
 ##   spout, mouth  while it pours, the spout stands on its mouth
 ##   ThingDef.fills  how full it is
-## and ThingDef.empty_look, instead of all of it, once it is empty.
+## and ThingDef.empty_look, instead of all of it, once it is empty or drunk from.
 
 var _cover: Node3D = null
+var _opened := false
+var _left := 0.0
 var _spout: Node3D = null
 var _carried := Transform3D.IDENTITY      ## the spout, when nothing is poured
 var _mouth := Transform3D.IDENTITY
@@ -45,13 +47,21 @@ func has_cover() -> bool:
 	return _cover != null
 
 
+## For good.
+func uncover() -> void:
+	_opened = true
+	show_left(_left)
+
+
 func show_left(left: float) -> void:
+	_left = left
 	if _empty != null:
-		_empty.visible = left <= 0.0
+		var full := left > 0.0 and not _opened      # (the full one has no inside to look into)
+		_empty.visible = not full
 		for model: Node3D in _full:
-			model.visible = left > 0.0
+			model.visible = full
 	if _cover != null:
-		_cover.visible = left >= _most
+		_cover.visible = left >= _most and not _opened
 	var last := ceili(left / maxf(_most, 0.001) * _fills.size()) - 1
 	for i in _fills.size():
 		_fills[i].visible = i == last or _adds and i < last
