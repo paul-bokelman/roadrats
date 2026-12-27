@@ -1,0 +1,20 @@
+"""Builds the pages of the canvas "Road Rats Events" from ../renders/final into out/. python3 make.py"""
+import os, subprocess, shutil
+H = os.path.dirname(os.path.abspath(__file__)); O = H + '/out'; F = H + '/../renders/final/'; shutil.rmtree(O, ignore_errors=True); os.makedirs(O)
+def ff(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
+def img(n, alt, src=None): ff('-i', src or F + n + '.jpg', '-q:v', '3', f'{O}/{n}.jpg'); return f'<img src="{n}.jpg" alt="{alt}">'
+def fig(n, cap, cls=''): return f'<figure class="{cls}">{img(n, cap)}<figcaption>{cap}</figcaption></figure>'
+def film(n, pat, fps, cap, loops=1, cls=''):
+    ff('-stream_loop', str(loops - 1), '-framerate', str(fps), '-i', F + 'film/' + pat, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', f'{O}/{n}.mp4')
+    return f'<figure class="{cls}"><video src="{n}.mp4" muted loop playsinline autoplay></video><figcaption>{cap}</figcaption></figure>'
+CSS = '''*{margin:0;box-sizing:border-box}body{background:#FBF4E6;color:#3A2430;font:500 25px/1.35 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;padding:44px}h1{font-size:46px;line-height:1.1;font-weight:700;letter-spacing:-.01em;margin-bottom:28px}
+img,video{display:block;width:100%;border-radius:16px}figcaption{margin-top:12px;color:#7A5C5A}.g{display:grid;gap:32px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}.wide{grid-column:1/-1}'''
+JS = '<script>const v=[...document.querySelectorAll("video")];const f=()=>v.forEach(x=>document.hidden?x.pause():x.play().catch(()=>{}));document.addEventListener("visibilitychange",f);new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?x.target.play().catch(()=>{}):x.target.pause())).observe(v[0]||document.body)</script>'
+def page(n, t, body): open(f'{O}/{n}.html', 'w').write(f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{t}</title><style>{CSS}</style><body><h1>{t}</h1>{body}{JS if "<video" in body else ""}</body></html>')
+P = lambda *x: ''.join(fig('pose_' + n, c) for n, c in x)
+page('cow', 'The cow', '<div class="g two">' + fig('cow_hero', 'Standing, half asleep') + fig('cow_face', 'Its eyes look two ways, its nose is always wet') + fig('cow_coats', 'Three coats, and a calf made from the same animal', 'wide') + '</div>')
+page('poses', 'How it moves', '<div class="g two">' + film('gallop', 'g%03d.jpg', 30, 'Full gallop, a loop of two thirds of a second', 6, 'wide') + P(('stand', 'Standing'), ('graze', 'Grazing'), ('alarm', 'Alarmed'), ('toss', 'Tossing its horns'), ('gallop_stretch', 'Gallop, stretched'), ('gallop_gather', 'Gallop, gathered')) + '</div>')
+page('herd', 'The herd on the road', '<div class="g two">' + fig('herd', 'Thirty of them, a calf here and there', 'wide') + fig('herd_driver', 'From the driver\'s seat') + fig('herd_bed', 'From two metres away') + fig('herd_far', 'The simpler cow, for the herd far off: 60 m away', 'wide') + '</div>')
+page('dust', 'The dust devil', '<div class="g two">' + film('twister', 't%03d.jpg', 15, 'Moving: each ring turns at its own speed and the top sways', 1, 'wide') + fig('dust_noon', 'Midday, against the sky') + fig('dust_golden', 'Golden hour') + fig('dust_sand', 'From above, against the sand') + fig('dust_near', 'Close: planks, tumbleweeds, a hat, the paper, a friend') + '</div>')
+page('bridge', 'The bridge', '<div class="g two">' + fig('bridge_driver', 'From the driver\'s seat: down into the dip', 'wide') + fig('bridge_front', 'The gate and its sign') + fig('bridge_down', 'Over the trailer\'s side') + fig('bridge_side', 'From across the ravine') + fig('bridge_above', 'The whole rig on it') + fig('bridge_walk', 'On foot: gaps, halves, somebody\'s front door') + fig('bridge_wreck', 'The last ones who tried') + '</div>')
+page('blockout', 'Two bridges in boxes', '<figure>' + img('blockout', 'Both bridges in boxes', F + '../blockout.jpg') + '<figcaption>Above: a trestle. From the driver\'s seat it is only a flat strip. Below: hanging. A gate, a dip, and nothing underneath. I chose this one.</figcaption></figure>')
