@@ -5,6 +5,7 @@ extends RefCounted
 
 const PROTOCOL := 1                                  ## raise when builds without git (exports) stop being compatible
 const STAMP := "res://net/build_stamp.txt"           ## an exported game has no git: its commit is written here
+const STARTED_TOGETHER := "RR_STARTED_TOGETHER"       ## set by a test that starts several copies itself: the name they share
 
 var protocol := PROTOCOL
 var commit := "unknown"
@@ -16,7 +17,13 @@ static func current() -> NetBuild:
 	if FileAccess.file_exists(STAMP):
 		build.commit = FileAccess.get_file_as_string(STAMP).strip_edges()
 	elif OS.has_feature("editor"):
-		build._ask_git()
+		# Copies started together by a test on one computer are the same build by definition: asking git would refuse
+		# the second one whenever somebody saved or committed a file between the two starts (tools/net_smoke.sh).
+		var together := OS.get_environment(STARTED_TOGETHER)
+		if together.is_empty():
+			build._ask_git()
+		else:
+			build.commit = together
 	return build
 
 

@@ -6,21 +6,41 @@
 #   tools/net_smoke.sh tiger [delay] [jitter] [loss]: two copies watch the same tiger, are swiped and shut it in again, over the same bad line.
 #   tools/net_smoke.sh player [delay] [jitter] [loss]: two copies see each other as ghosts, small, floating, put elsewhere and dressed, over the same bad line.
 #   tools/net_smoke.sh things [delay] [jitter] [loss]: two copies pick up, hand over, throw, knock out, drag and lift, over the same bad line.
+#   tools/net_smoke.sh radio [delay] [jitter] [loss]: two copies hear the same bar on the truck's radio, and both turn it, over the same bad line.
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 cd "$(dirname "$0")/.." || exit 2
 . tools/lib.sh
 SCENE=res://net/smoke/net_smoke.tscn; CLIENTS=${1:-1}
 PORT=$((25000 + RANDOM % 5000)); CLIENT_PORT=$PORT
 OUT=$(mktemp -d); LINE=
-if [ "$1" = truck ] || [ "$1" = game ] || [ "$1" = tiger ] || [ "$1" = things ] || [ "$1" = player ]; then
-	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn
+if [ "$1" = truck ] || [ "$1" = game ] || [ "$1" = tiger ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ]; then
+	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn
 	CLIENTS=1; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
 	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
 fi
+# Each run needs a slot for every copy, and a host that holds one while its client waits for another can lock up
+# with other runs doing the same: so only a few runs like this at once (4: eight of the nine slots at most).
+TOKENS="$HOME/.cache/ratz/godot_smokes"; TOKEN=; mkdir -p "$TOKENS"
+until [ -n "$TOKEN" ]; do
+	for i in 1 2 3 4; do
+		if mkdir "$TOKENS/$i" 2>/dev/null; then echo $$ > "$TOKENS/$i/pid"; TOKEN="$TOKENS/$i"; break; fi
+		holder=$(cat "$TOKENS/$i/pid" 2>/dev/null)
+		if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then rm -rf "$TOKENS/$i"; fi
+	done
+	[ -n "$TOKEN" ] || sleep 1
+done
+# The copies of one run are one build, whatever anybody saves or commits while they start (see NetBuild).
+export RR_STARTED_TOGETHER="together-$PORT"
 start() { tools/godot.sh --headless --path godot $SCENE -- --clients=$CLIENTS --seen="$OUT.seen" --idle="${IDLE:-10}" "$@"; }
 # (a scene whose script doesn't load would never end)
-( while sleep 1; do if grep -qs "Parse Error" "$OUT"/*; then pkill -f -- "--port=($PORT|$CLIENT_PORT)"; exit; fi; done ) & WATCH=$!; disown
-trap 'kill $WATCH $LINE 2>/dev/null; [ -n "$KEEP" ] && mkdir -p "$KEEP" && cp "$OUT.seen"/* "$KEEP"; rm -rf "$OUT.seen"' EXIT
+# and a copy that was refused, or a run far over its time, would hold a slot for a quarter of an hour.
+LONGEST=$(( ${IDLE:-10} + ${SMOKE_LONGEST:-420} ))
+( t=0; while sleep 1; do [ -s "$OUT/client1" ] && t=$((t + 1))     # (the clock runs once every copy has its slot)
+	if grep -qsE "Parse Error|not the same local changes|Different versions" "$OUT"/* || [ $t -gt $LONGEST ]; then
+		[ $t -gt $LONGEST ] && echo "[smoke] FAIL took longer than ${LONGEST}s: stopped" >> "$OUT/host"
+		pkill -f -- "--port=($PORT|$CLIENT_PORT)"; exit
+	fi; done ) & WATCH=$!; disown
+trap 'rm -rf "$TOKEN"; kill $WATCH $LINE 2>/dev/null; [ -n "$KEEP" ] && mkdir -p "$KEEP" && cp "$OUT.seen"/* "$KEEP"; rm -rf "$OUT.seen"' EXIT
 start --role=host --port=$PORT >"$OUT/host" 2>&1 & JOBS_=($!)
 for i in $(seq 1 "$CLIENTS"); do
 	until grep -q "ok    hosting\|FAIL" "$OUT/host" || ! kill -0 "${JOBS_[0]}" 2>/dev/null; do sleep 0.2; done
