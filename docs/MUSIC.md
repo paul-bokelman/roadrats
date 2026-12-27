@@ -1,6 +1,6 @@
 # Music
 
-What plays, where, when, and why. Files: `godot/audio/music/`. How they are made: `audio/music/` (`tracks.py` is the list). Who made them: `audio/CREDITS.md`. None of this is wired into the game yet.
+What plays, where, when, and why. Files: `godot/audio/music/`. How they are made: `audio/music/` (`tracks.py` is the list). Who made them: `audio/CREDITS.md`. How it works in the game: `docs/ARCHITECTURE.md` (Music). Every number: `godot/radio/radio_tuning.tres`.
 
 **The idea:** the desert is quiet. Music has a place it comes from (a radio, a jukebox), or it is rare enough to be a gift.
 
@@ -19,7 +19,7 @@ From measuring a two-hour PEAK run: music 13% of the time, in spells of 20 to 80
 10. **It goes on without you.** Stations and jukebox run on a clock, not from the start each time.
 
 ## The radio
-A dial with a switch, in the cab: anybody who can reach it turns it. It is off when a run starts.
+Two knobs on the dash. Whoever sits in the cab turns them: look at one and press use. The left one is on, turned down, off; the right one goes to the next station. It is off when a run starts; in the menu, where the crew sits on the parked truck, it plays turned down, and can be turned off there too.
 
 | Station | What it is | Tracks |
 |---|---|---|
@@ -31,7 +31,7 @@ A dial with a switch, in the cab: anybody who can reach it turns it. It is off w
 - **Order:** 1 to 6, round and round, with a host (`host_<station>_1`, `_2`) after every second track. He talks nonsense: a public domain reading cut into syllables and shuffled.
 - **The clock:** a station's place is worked out from the run's time and a number the host drew, so every machine is at the same bar with nothing sent but "station 2". Retuning lands in the middle of a song.
 - **Retuning:** `tune_1..3` at once; the old station gone in 0.2 s; `static` alone for 0.4 to 1 s; the new one up over 1 s as the static goes. Switching on: `switch`, 1 s of static, then the same. Off: `switch`, silence at once.
-- **Reception:** a number from 0 to 1. Open flats 1, hills 0.85, canyon 0.2 to 0.6 and moving slowly, the ravine 0. The music falls by up to 14 dB while `static` rises from -16 dB to level with it. Never the same in two canyons, never a clean cut. No stretch is silent for more than about 20 seconds.
+- **Reception:** a number from 0 to 1. Open flats 1, hills 0.85, canyon 0.2 to 0.6 and moving slowly, the ravine 0. The music falls by up to 14 dB while `static` rises from barely there to level with it. Never the same in two canyons, never a clean cut. No stretch is silent for more than about 20 seconds.
 - **Where it is heard:** from the dashboard. Clear in the cab, a murmur on the deck behind it, only the tune on the trailer, nothing at 25 m.
 - **The speaker is in the files,** not an effect in the game: mono, nothing under 200 Hz or over 4.6 kHz, a honk at 1.1 kHz, a little overdriven. A speaker distorts what it is fed; an effect on a bus would sit after the distance and change with it. It also costs nothing while playing, and halves the files.
 
@@ -50,10 +50,9 @@ A dial with a switch, in the cab: anybody who can reach it turns it. It is off w
 
 ## The rare pieces
 Six, 38 to 67 seconds: one electric or acoustic guitar each, with a lot of air. In stereo, from nowhere.
-- **When:** driving calmly for a minute or more, over 8 m/s, late in the day (`DesertAir.evening` over 0.5 doubles the chance; under 0.2 none), radio off, nobody speaking for 10 seconds, no place within 300 m. Then one chance in three, asked once a minute.
+- **When:** driving calmly for a minute or more, over 8 m/s, late in the day (past half of the way doubles the chance, in the first fifth none; `DesertAir.evening` counts too, but nothing moves it during a run yet), radio off, nobody speaking for 10 seconds, no place within 300 m. Then one chance in three, asked once a minute.
 - Every player hears the same piece at the same moment: the host decides.
 - After dark or on a long walk alone would suit them too. Not now.
 
 ## Not decided yet
-- **The menu:** the crew sits on the parked truck. The truck's own radio, very low, on Old Hundred, would suit it and needs nothing new. Or nothing at all.
 - Whether a passenger on the deck should be able to reach the radio through the cab's back window.

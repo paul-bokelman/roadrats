@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="cab"]
 script = ExtResource("2")
-level = 0.0
+level = -4.0
 full = 1.0
 fall = 5.0
 gone = 25.0
@@ -17,11 +17,11 @@ shut_high = 1500.0
 
 [sub_resource type="Resource" id="jukebox"]
 script = ExtResource("2")
-level = 0.0
+level = -5.0
 full = 4.5
 fall = 5.0
 gone = 45.0
-shut_level = -2.0
+shut_level = 7.0
 open_low = 25.0
 open_high = 14000.0
 shut_low = 180.0
@@ -29,7 +29,7 @@ shut_high = 900.0
 
 [sub_resource type="Resource" id="pocket"]
 script = ExtResource("2")
-level = -3.0
+level = -5.0
 full = 2.0
 fall = 5.0
 gone = 35.0

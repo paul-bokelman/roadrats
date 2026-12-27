@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 	var station := _stations[_playing] if _playing < _stations.size() else null       # (null: only the host has it)
 	var there := _tune if station != null else 0.0
 	source.tune_level = _own_level(station) + linear_to_db(maxf(there, 0.0001)) - _tuning.music_falls * (1.0 - _reception)
-	var hiss := lerpf(0.0, _tuning.static_at_best, _reception)
+	var hiss := lerpf(_tuning.static_at_worst, _tuning.static_at_best, _reception)
 	source.noise_level = lerpf(hiss, _tuning.static_alone, _alone if station != null else 1.0)
 	source.follow(station.programme.at(_clock.seconds) if station != null and there > 0.0 else null)
 

@@ -76,7 +76,7 @@ func test_retuning() -> void:
 	check(sound.source.noise_level > 0.0, "all of it")
 	await seconds(1.6)
 	eq(sound._tune, 1.0, "then the station")
-	near(sound.source.noise_level, -16.0, "with a little static", 1.0)
+	near(sound.source.noise_level, -14.0, "with a little static", 1.0)
 	radio.hear(TruckRadio.Power.ON, 1, 1, radio.on_dial, false)
 	await seconds(0.3)
 	eq([sound._tune, sound._playing], [0.0, 1], "the old one is gone at once")
@@ -206,3 +206,12 @@ func test_a_crash_does_not_stop_it() -> void:
 	await seconds(2.5)
 	eq(radio.power, TruckRadio.Power.ON, "it plays on")
 	eq(radio.sound._tune, 1.0, "as before")
+
+
+func test_quietly_in_the_menu() -> void:
+	radio.play_quietly()
+	await seconds(1.5)
+	eq([radio.power, radio.sound._tune], [TruckRadio.Power.QUIET, 1.0], "it plays turned down, without a search")
+	await _sit(1)
+	radio.uses[0].use(me)
+	eq(radio.power, TruckRadio.Power.OFF, "and one turn of the knob ends it")

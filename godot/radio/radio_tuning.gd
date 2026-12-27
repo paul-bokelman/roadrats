@@ -20,8 +20,9 @@ extends Resource
 
 @export_group("Reception")
 @export var music_falls := 14.0            ## dB, from good to nothing
-@export var static_at_best := -16.0        ## dB
-@export var static_alone := 2.0            ## dB, between two stations
+@export var static_at_best := -14.0        ## dB, under a good station (the file is 12 dB quieter than the music)
+@export var static_at_worst := 8.0         ## with nothing else there
+@export var static_alone := 6.0            ## between two stations
 @export var follows := 0.35                ## how fast it changes, a second
 @export var reception_flats := 1.0
 @export var reception_hills := 0.85
