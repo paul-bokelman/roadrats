@@ -9,6 +9,7 @@ const STARTS := 960.0               ## on the track: the hill, the bumps and the
 const WALKS := 66.0                 ## seconds: past all that, and fast on the straight again
 const DRIVES := 14.0
 const FOLDS := 7.0
+const WAITS_FOR_A_SLOT := 900.0     ## seconds: only four copies of Godot run at once on this Mac, for everybody
 enum { TIME, MY_RIDE, MY_PLACE, HIS_RIDE, HIS_PLACE, TRUCK, TRUCK_SPEED, HE_IS_AT, BOX, BOX_RIDE, MY_YAW, HIS_YAW, HE_IS_DOWN, TRAILER, TRAILER_SPEED, HITCH }
 ## Where the client walks to: (on the trailer?, left, front).
 const WAYS: Array[Array] = [[2, 0.7, -1.0], [2, -0.7, -1.0], [2, -0.7, 1.2], [2, 0.0, 1.6], [1, 0.0, -2.2], [1, 0.6, -1.4], [1, -0.6, -1.4], [1, 0.0, -2.6], [2, 0.0, 1.2]]
@@ -64,7 +65,7 @@ func _host() -> void:
 	Net.host(false, option("port").to_int())
 	check(await until(func() -> bool: return "in" in _events), "hosting")
 	Net.go_to(&"track", {}, true)
-	check(await until(func() -> bool: return "ready" in _events, FIRST_WAIT), "the client is here")
+	check(await until(func() -> bool: return "ready" in _events, WAITS_FOR_A_SLOT), "the client is here")
 	friend = _other()
 	await pause(1.5)
 	track.drive(STARTS)
