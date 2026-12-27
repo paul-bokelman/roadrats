@@ -28,7 +28,7 @@ One full run, start to delivery, about 15 minutes, for 1 to 4 players online wit
 | Truck trouble | The cage comes loose and slides off. Out of gas: push. Overheating: pour water in |
 | On the road | A cattle stampede. A dust devil. A rickety, narrow bridge over a deep and deadly ravine |
 | Stops | A gas station, a scrapyard mechanic, a diner, a shady roadside stall |
-| Bad decisions | Beer: you sway, see double, steer late and slur. Mystery pills, one of five at random: your voice swaps with a friend's; your legs won't stop running; you really shrink to half size; you float slowly up into the air for 30 seconds and then fall; colours go strange and every sound is warped |
+| Bad decisions | Beer: you sway, see double, steer late and slur. Mystery pills from a small jar in the truck with a handwritten "fun pills" label, taken out one at a time; they look fun and wrong, and nobody knows what one does. One of six at random: your voice swaps with a friend's; your legs won't stop running; you really shrink to half size; you float slowly up into the air for 30 seconds and then fall; colours go strange and every sound is warped; you swap places with something nearby, a friend or the tiger |
 | Money | One shared wad of cash. Pay, or steal and live with it |
 | End | The buyer. A score for the tiger's state, the crew and the truck, and the time. Then a group photo |
 
