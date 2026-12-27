@@ -21,6 +21,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `world/` | The road and the desert of a run |
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `truck/` | The truck, the trailer, whatever rides on them, and a test track |
+| `tiger/` | The tiger, its cage and straps, and what joins them to the rules |
 | `characters/` | The players |
 | `things/` | Every loose object: what it is like (a `ThingDef`), what happens to it, sockets it fits into, the lab to try them in |
 | `hands/` | What a player does with his hands, and blows: who is hit, how hard, how long he is out |
@@ -207,6 +208,14 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 2. The `CollisionShape3D`s right under it are what is solid: boxes and convex shapes. A door is one with `ride_door.gd` and an `Interactable`: `hinge`, `opens`, `pair`.
 3. A truck has `Seats` and a `Hitch`; a trailer an `Eye`, `coupling`, the `Interactable` on its drawbar, and a `NoseWheel` (its middle, let down), which carries the front while it stands alone; its model's wheel comes last in the look's `wheels`. Keep the drawbar's shape clear of the truck: the two bodies collide, and that is what stops it folding up any further.
 4. `Look` is an instance of the model's scene, with `TruckLook` or `RideLook`: its wheels, doors (in the order of the shapes) and steering wheel. The film of `track_film.tscn` shows whether look and shapes agree.
+
+## The tiger and its cage (`tiger/`)
+- **`Cargo` joins them to a run:** add a `TigerCage`, a `Tiger.create(cage)` and a `Cargo` on every machine, `cage.load_on(trailer)`, then `cargo.setup(run, rules, cage, tiger, metres)`. On the host what people, the road and the tiger do goes to `Run`; on every machine the cage shows what `RunTiger` says. `cargo.throw_meat(from, speed)` throws a piece of meat; `tiger.offer_meat(what)` tells it of any other.
+- **`Tiger`** is a `Traveller` measured from its cage, a `Ride` or the ground. The host decides: `TigerCaptive` in the cage (by `RunTiger.mood()`), `TigerHunter` out of it, over spots it has felt out on the still copies (`TigerGround`, so any truck works). It goes for the nearest, sooner for whoever hit it or stands at the cage's door; swipes whoever is in reach; crouches, then leaps on whoever lies there or has nowhere to go, which kills. `tiger.knock` and `tiger.hunts` say how somebody is knocked over and who may be hunted; `swiped(who)` and `killed(who)` come on the host.
+- **How it moves is worked out on each machine** from its place, its speed, what it watches and which act it does: `TigerGait` (planted paws, walk and bound), `TigerActs` (lunge, swipe, leap...), `TigerHead`, `TigerTail`. No clips, and no poses in the network.
+- **`TigerCage`** is a `LooseThing` held in place while a strap is done up. Loose it slides, tips, can be pushed, and heaved back up from beside the trailer. Door, bolt, hatch and straps are `Interactable`s. The rules count straps; the cage shows them on the two it has.
+- **An `Interactable` on something that rides** needs `seen_at`: its shapes are on a still copy high above the world, and the reach is measured to that node.
+- Try it: `tiger/viewer.tscn` (`--show=`, `--view=`), `tools/net_smoke.sh tiger`. A new act is a function in `TigerActs` and its length in `Tiger.LENGTHS`. Cost: about 0.2 ms a frame.
 
 ## The player (`characters/`)
 - `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`, `Player.everyone`.
