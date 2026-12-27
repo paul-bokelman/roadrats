@@ -332,6 +332,11 @@ func _show_things(figure: Figure, i: int, what: String) -> void:
 	_things[0].visible = what == "carry"
 	_things[1].visible = what in ["sit", "dangle", "drum", "lounge"]
 	_things[2].visible = what == "give"
+	if what == "lean" and i == 0:             # (a wall behind the one who leans)
+		_things[1].visible = true
+		_things[1].rotation = Vector3(PI * 0.5, _yaw, 0.0)
+		_things[1].global_position = _at[0] + Vector3(0.0, 0.7, ViewerWork.WALL + 0.225).rotated(Vector3.UP, _yaw)
+		return
 	if what == "poses":
 		_hold_can(figure)
 		return

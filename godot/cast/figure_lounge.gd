@@ -13,10 +13,15 @@ const FLINCH := 0.55                ## seconds
 const LIES_AT := 0.21               ## metres his hips are higher when he lies on his back: he is that thick
 const CAP := -0.20                  ## metres a hat goes forward to lie on his face
 const COWBOY := -0.13               ## (it sits higher on his head)
+const WALL := 0.45
+const BACK := 0.30                  ## metres from the middle of him to the skin of his back, at his shoulders
+const SHOULDERS := 0.72             ## and how high these are over what he tips from
+const SOLE := 0.10                  ## from his ankle to a wall he has his foot against
 const FRIEND := 0.80                ## metres to the one he has his arm round
 
 var pose := Pose.NONE
 var side := 1                       ## ARM_ROUND: 0 the friend on his left, 1 on his right
+var wall := WALL                    ## LEANS: metres from his feet's place to the wall behind his back
 var yawns := 0.0                    ## 0 to 1
 var winces := 0.0                   ## 0 to 1: his eyes are shut
 
@@ -43,8 +48,9 @@ func _init(figure: Figure) -> void:
 	_hat = _bones.find(&"hat")
 
 
-func take(what: Pose, friend_side: int) -> void:
+func take(what: Pose, friend_side: int, wall_behind: float) -> void:
 	side = friend_side
+	wall = wall_behind
 	if what != pose:
 		pose = what
 		_does = Does.NOTHING
@@ -80,9 +86,10 @@ func step(delta: float) -> void:
 			head.x = -0.05
 			moves = Vector3(0.0, LIES_AT, 0.0)
 		Pose.LEANS:
-			bend = Vector3(0.17, 0.0, 0.03 * slow)
-			head = Vector3(-0.1, 0.0, 0.05)
-			moves = Vector3(0.0, 0.0, -0.05)
+			var tips := asin(clampf((wall - BACK) / SHOULDERS, 0.05, 0.55))
+			bend = Vector3(tips, 0.0, 0.0)
+			moves.z = clampf(0.03 + (wall - 0.4) * 0.3, 0.0, 0.1)          # (his hips go back too, until his back is on the wall)
+			head = Vector3(-tips * 0.6, 0.0, 0.05 + 0.04 * slow)
 		Pose.ARM_ROUND:
 			bend.z = 0.12 if side == 0 else -0.12
 			head.z = bend.z
@@ -137,7 +144,7 @@ func foot(which: int, was: Vector3) -> Vector3:
 			var up := 0.10 + 0.05 * sin(_time * 2.2) if which == 1 else 0.0         # (one over the other, and it keeps time)
 			return was.lerp(Vector3(out * (0.13 if which == 0 else 0.06), _figure.gait.seat + 0.02 + up, -0.56), _in)
 		Pose.LEANS:
-			return was.lerp(Vector3(0.17, 0.20, 0.13), _in) if which == 1 else was + Vector3(0.03, 0.0, -0.05) * _in
+			return was.lerp(Vector3(0.15, 0.20, wall - SOLE), _in) if which == 1 else was + Vector3(0.03, 0.0, -0.05) * _in
 		Pose.CROUCHES:
 			return was + Vector3(out * 0.03, 0.0, -0.06 if which == 0 else 0.05) * _in
 	return was
@@ -147,7 +154,7 @@ func toes(which: int, was: float) -> float:
 	match pose:
 		Pose.SWINGS: return was - 0.3 * sin(_time * 3.4 + which * PI) * _in
 		Pose.LIES: return lerpf(was, 1.15, _in)
-		Pose.LEANS: return lerpf(was, -0.75, _in) if which == 1 else was
+		Pose.LEANS: return lerpf(was, -1.45, _in) if which == 1 else was
 	return was
 
 

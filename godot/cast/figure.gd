@@ -202,8 +202,9 @@ func hiccup(much := 1.0) -> void:
 
 ## He hangs about, until lounge(FigureLounge.Pose.NONE): looks round, scratches himself and yawns now and then (not for a photo).
 ## seat: how high what he sits or lies on is over his feet's place; -1: he stands. ARM_ROUND: the friend's side.
-func lounge(how: FigureLounge.Pose, seat := -1.0, friend := Hand.RIGHT) -> void:
-	lounging.take(how, friend)
+## LEANS: he stands on the ground at the place given to pose(), and the wall is so many metres behind that.
+func lounge(how: FigureLounge.Pose, seat := -1.0, friend := Hand.RIGHT, wall := FigureLounge.WALL) -> void:
+	lounging.take(how, friend, wall)
 	crouching = how == FigureLounge.Pose.CROUCHES
 	if seat >= 0.0:
 		sit(seat)

@@ -2,6 +2,8 @@ class_name ViewerWork
 extends RefCounted
 ## For the viewer: what the guy does with a broom, a cloth, a bottle and a pill.
 
+const WALL := 0.5                   ## metres behind the one who leans
+
 
 ## broom: he sweeps, holds it up from 1.5 s on and strikes every second; drink: a bottle, then a pill.
 static func act(figure: Figure, what: String, time: float, things: Array[Node3D]) -> void:
@@ -32,6 +34,6 @@ static func lounge(figure: Figure, i: int, what: String, time: float) -> void:
 	var pose := (first + i % (5 if what == "lounge" else 4)) as FigureLounge.Pose
 	if what == "lean":                      # (and who lies on the bench, for a look from the side)
 		pose = FigureLounge.Pose.LEANS if i == 0 else FigureLounge.Pose.LIES
-	figure.lounge(pose, 0.45 if pose <= FigureLounge.Pose.LIES else -1.0, Figure.Hand.LEFT)
+	figure.lounge(pose, 0.45 if pose <= FigureLounge.Pose.LIES else -1.0, Figure.Hand.LEFT, WALL)
 	if what == "photo" and time > 2.5 and time < 2.52:
 		figure.flinch()

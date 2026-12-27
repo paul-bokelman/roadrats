@@ -90,3 +90,13 @@ func test_in_a_hard_bend_his_hand_goes_to_the_wall_and_back() -> void:
 	check(not figure.arms.is_told(Figure.Hand.RIGHT), "and lets go")
 	wall.free()
 	figure.free()
+
+
+func test_leaning_his_foot_is_against_the_wall_he_was_told_of() -> void:
+	var figure := _made()
+	for wall: float in [0.42, 0.55]:
+		figure.lounge(FigureLounge.Pose.LEANS, -1.0, Figure.Hand.RIGHT, wall)
+		_go(figure, 1.5)
+		near(figure.ankle(Figure.Hand.RIGHT).z, wall - 0.15, "his right ankle", 0.05)
+		check(figure.ankle(Figure.Hand.LEFT).y < 0.25, "he stands on the other one")
+	figure.free()
