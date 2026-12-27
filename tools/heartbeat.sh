@@ -18,6 +18,7 @@ for d in "$HOME"/.cache/ratz/godot_slots/*/; do
 	fi
 done
 echo "== waiting for a slot: $(( $(pgrep -f 'tools/godot.sh' | wc -l) - $(ls "$HOME"/.cache/ratz/godot_slots 2>/dev/null | wc -l) ))"
+echo "== drawing pictures: $(ls "$HOME"/.cache/ratz/godot_drawing 2>/dev/null | wc -l | tr -d ' ') of 3"
 echo "== Blender runs: $(pgrep -f 'Blender.app' | wc -l | tr -d ' ')"
 echo "== commits in the last $WIN minutes, by folder"
 git log --since="$WIN minutes ago" --name-only --format= | awk -F/ 'NF{ k = ($1=="godot"||$1=="art"||$1=="docs") ? $1"/"$2 : $1; n[k]++ } END{ for (k in n) printf "%5d  %s\n", n[k], k }' | sort -k2
