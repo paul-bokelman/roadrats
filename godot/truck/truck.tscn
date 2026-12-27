@@ -4,124 +4,196 @@
 [ext_resource type="Script" path="res://truck/truck_seats.gd" id="2"]
 [ext_resource type="Script" path="res://truck/seat.gd" id="3"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="4"]
-[ext_resource type="PackedScene" path="res://truck/look/stand_in_truck.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://truck/look/truck.tscn" id="5"]
 
-[sub_resource type="PhysicsMaterial" id="r1"]
+[sub_resource type="PhysicsMaterial" id="slippery"]
 friction = 0.4
 
-[sub_resource type="BoxShape3D" id="r2"]
-size = Vector3(2.36, 0.22, 3.84)
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(2.42, 0.15, 4.6)
 
-[sub_resource type="BoxShape3D" id="r3"]
-size = Vector3(1.2, 0.35, 5.6)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(2.34, 0.07, 0.55)
 
-[sub_resource type="BoxShape3D" id="r4"]
-size = Vector3(1.7, 1.75, 1.3)
+[sub_resource type="BoxShape3D" id="b2"]
+size = Vector3(1, 0.32, 6.95)
 
-[sub_resource type="BoxShape3D" id="r5"]
-size = Vector3(1.1, 0.85, 1.2)
+[sub_resource type="BoxShape3D" id="b3"]
+size = Vector3(1.96, 0.12, 1.42)
 
-[sub_resource type="BoxShape3D" id="r6"]
-size = Vector3(0.5, 0.2, 1.5)
+[sub_resource type="BoxShape3D" id="b4"]
+size = Vector3(1.76, 0.4, 0.64)
 
-[sub_resource type="BoxShape3D" id="r7"]
-size = Vector3(0.5, 0.2, 1.5)
+[sub_resource type="BoxShape3D" id="b5"]
+size = Vector3(1.9, 0.465, 0.29)
 
-[sub_resource type="BoxShape3D" id="r8"]
-size = Vector3(2.2, 0.16, 0.2)
+[sub_resource type="BoxShape3D" id="b6"]
+size = Vector3(1.8, 0.14, 1.1)
 
-[sub_resource type="BoxShape3D" id="r9"]
-size = Vector3(0.09, 0.52, 3.72)
+[sub_resource type="BoxShape3D" id="b7"]
+size = Vector3(1.52, 0.666, 0.04)
 
-[sub_resource type="BoxShape3D" id="r10"]
-size = Vector3(0.09, 0.52, 3.72)
+[sub_resource type="BoxShape3D" id="b8"]
+size = Vector3(1.48, 0.98, 1.18)
 
-[sub_resource type="BoxShape3D" id="r11"]
-size = Vector3(2.1, 0.52, 0.09)
+[sub_resource type="BoxShape3D" id="b9"]
+size = Vector3(0.46, 0.24, 1.4)
 
-[sub_resource type="BoxShape3D" id="r12"]
-size = Vector3(0.35, 0.07, 0.96)
+[sub_resource type="BoxShape3D" id="b10"]
+size = Vector3(0.46, 0.24, 1.4)
 
-[sub_resource type="BoxShape3D" id="r13"]
-size = Vector3(0.35, 0.07, 0.96)
+[sub_resource type="BoxShape3D" id="b11"]
+size = Vector3(2.48, 0.31, 0.4)
 
-[sub_resource type="BoxShape3D" id="r14"]
-size = Vector3(0.06, 1.3, 1.1)
+[sub_resource type="BoxShape3D" id="b12"]
+size = Vector3(0.145, 1.28, 4.6)
 
-[sub_resource type="BoxShape3D" id="r15"]
-size = Vector3(0.06, 1.3, 1.1)
+[sub_resource type="BoxShape3D" id="b13"]
+size = Vector3(0.145, 1.28, 4.6)
+
+[sub_resource type="BoxShape3D" id="b14"]
+size = Vector3(2.37, 0.54, 0.18)
+
+[sub_resource type="BoxShape3D" id="b15"]
+size = Vector3(0.635, 0.56, 0.18)
+
+[sub_resource type="BoxShape3D" id="b16"]
+size = Vector3(0.635, 0.56, 0.18)
+
+[sub_resource type="BoxShape3D" id="b17"]
+size = Vector3(2.37, 0.18, 0.18)
+
+[sub_resource type="BoxShape3D" id="b18"]
+size = Vector3(0.3, 0.08, 1)
+
+[sub_resource type="BoxShape3D" id="b19"]
+size = Vector3(0.3, 0.08, 1)
+
+[sub_resource type="BoxShape3D" id="b20"]
+size = Vector3(0.36, 0.06, 0.46)
+
+[sub_resource type="BoxShape3D" id="b21"]
+size = Vector3(0.36, 0.06, 0.46)
+
+[sub_resource type="BoxShape3D" id="b22"]
+size = Vector3(0.09, 1.46, 1.14)
+
+[sub_resource type="BoxShape3D" id="b23"]
+size = Vector3(0.09, 1.46, 1.14)
 
 [node name="Truck" type="RigidBody3D"]
 collision_layer = 8
 collision_mask = 45
 mass = 1800.0
-physics_material_override = SubResource("r1")
+physics_material_override = SubResource("slippery")
 center_of_mass_mode = 1
-center_of_mass = Vector3(0, 0.72, 0.15)
-inertia = Vector3(6600, 7200, 1900)
+center_of_mass = Vector3(0, 0.75, 0.25)
+inertia = Vector3(7600, 8200, 2000)
 angular_damp = 0.25
 linear_damp_mode = 1
 linear_damp = 0.0
 angular_damp_mode = 1
 can_sleep = false
 script = ExtResource("1")
-wheel_middles = Array[Vector3]([Vector3(0.94, 0.46, 2.33), Vector3(-0.94, 0.46, 2.33), Vector3(0.94, 0.46, -1.95), Vector3(-0.94, 0.46, -1.95)])
+wheel_middles = Array[Vector3]([Vector3(0.99, 0.5, 2.78), Vector3(-0.99, 0.5, 2.78), Vector3(1, 0.5, -2), Vector3(-1, 0.5, -2)])
+wheel_radius = 0.5
 
 [node name="Deck" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.99, -1.35)
-shape = SubResource("r2")
+position = Vector3(0, 1.025, -1.36)
+shape = SubResource("b0")
+
+[node name="Tailgate" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.065, -3.935)
+shape = SubResource("b1")
 
 [node name="Chassis" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.66, 0)
-shape = SubResource("r3")
+position = Vector3(0, 0.56, -0.075)
+shape = SubResource("b2")
 
-[node name="Cab" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.42, 1.28)
-shape = SubResource("r4")
+[node name="CabFloor" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.66, 1.69)
+shape = SubResource("b3")
+
+[node name="Bench" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.92, 1.34)
+shape = SubResource("b4")
+
+[node name="Dash" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.3825, 2.275)
+shape = SubResource("b5")
+
+[node name="Roof" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.47, 1.57)
+shape = SubResource("b6")
+
+[node name="Windscreen" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.925, 2.23)
+rotation = Vector3(-0.563, 0, 0)
+shape = SubResource("b7")
 
 [node name="Hood" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.02, 2.5)
-shape = SubResource("r5")
+position = Vector3(0, 1.21, 3.01)
+shape = SubResource("b8")
 
 [node name="FenderLeft" type="CollisionShape3D" parent="."]
-position = Vector3(0.85, 0.98, 2.4)
-shape = SubResource("r6")
+position = Vector3(0.97, 1.12, 2.9)
+shape = SubResource("b9")
 
 [node name="FenderRight" type="CollisionShape3D" parent="."]
-position = Vector3(-0.85, 0.98, 2.4)
-shape = SubResource("r7")
+position = Vector3(-0.97, 1.12, 2.9)
+shape = SubResource("b10")
 
 [node name="Bumper" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.5, 3.2)
-shape = SubResource("r8")
+position = Vector3(0, 0.545, 3.58)
+shape = SubResource("b11")
 
-[node name="RailLeft" type="CollisionShape3D" parent="."]
-position = Vector3(1.095, 1.36, -1.36)
-shape = SubResource("r9")
+[node name="WallLeft" type="CollisionShape3D" parent="."]
+position = Vector3(1.2225, 1.74, -1.36)
+shape = SubResource("b12")
 
-[node name="RailRight" type="CollisionShape3D" parent="."]
-position = Vector3(-1.095, 1.36, -1.36)
-shape = SubResource("r10")
+[node name="WallRight" type="CollisionShape3D" parent="."]
+position = Vector3(-1.2225, 1.74, -1.36)
+shape = SubResource("b13")
 
-[node name="RailFront" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.36, 0.5)
-shape = SubResource("r11")
+[node name="FrontLow" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.37, 0.93)
+shape = SubResource("b14")
 
-[node name="StepLeft" type="CollisionShape3D" parent="."]
-position = Vector3(0.985, 0.475, 1.02)
-shape = SubResource("r12")
+[node name="FrontLeft" type="CollisionShape3D" parent="."]
+position = Vector3(0.8675, 1.92, 0.93)
+shape = SubResource("b15")
 
-[node name="StepRight" type="CollisionShape3D" parent="."]
-position = Vector3(-0.985, 0.475, 1.02)
-shape = SubResource("r13")
+[node name="FrontRight" type="CollisionShape3D" parent="."]
+position = Vector3(-0.8675, 1.92, 0.93)
+shape = SubResource("b16")
+
+[node name="FrontTop" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.29, 0.93)
+shape = SubResource("b17")
+
+[node name="RunningBoardLeft" type="CollisionShape3D" parent="."]
+position = Vector3(1.05, 0.52, 1.5)
+shape = SubResource("b18")
+
+[node name="RunningBoardRight" type="CollisionShape3D" parent="."]
+position = Vector3(-1.05, 0.52, 1.5)
+shape = SubResource("b19")
+
+[node name="StirrupLeft" type="CollisionShape3D" parent="."]
+position = Vector3(1.28, 0.55, -0.94)
+shape = SubResource("b20")
+
+[node name="StirrupRight" type="CollisionShape3D" parent="."]
+position = Vector3(-1.28, 0.55, -0.94)
+shape = SubResource("b21")
 
 [node name="DoorLeft" type="CollisionShape3D" parent="."]
-position = Vector3(0.88, 1.3, 1.25)
-shape = SubResource("r14")
+position = Vector3(0.985, 1.57, 1.59)
+shape = SubResource("b22")
 
 [node name="DoorRight" type="CollisionShape3D" parent="."]
-position = Vector3(-0.88, 1.3, 1.25)
-shape = SubResource("r15")
+position = Vector3(-0.985, 1.57, 1.59)
+shape = SubResource("b23")
 
 [node name="Interactable" type="Node" parent="DoorLeft"]
 script = ExtResource("4")
@@ -135,19 +207,19 @@ prompt = "Get in"
 script = ExtResource("2")
 
 [node name="Driver" type="Marker3D" parent="Seats" node_paths=PackedStringArray("door")]
-position = Vector3(0.4, 0.6, 1.08)
+position = Vector3(0.42, 0.7, 1.424)
 script = ExtResource("3")
 door = NodePath("../../DoorLeft/Interactable")
 drives = true
-way_out = Vector3(1.5, 0, 1.25)
+way_out = Vector3(1.6, 0, 1.6)
 
 [node name="Passenger" type="Marker3D" parent="Seats" node_paths=PackedStringArray("door")]
-position = Vector3(-0.4, 0.6, 1.08)
+position = Vector3(-0.42, 0.7, 1.424)
 script = ExtResource("3")
 door = NodePath("../../DoorRight/Interactable")
-way_out = Vector3(-1.5, 0, 1.25)
+way_out = Vector3(-1.6, 0, 1.6)
 
 [node name="Hitch" type="Marker3D" parent="."]
-position = Vector3(0, 0.55, -3.5)
+position = Vector3(0, 0.55, -3.8)
 
 [node name="Look" parent="." instance=ExtResource("5")]

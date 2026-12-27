@@ -12,7 +12,7 @@ const FOLDS := 7.0
 const WAITS_FOR_A_SLOT := 900.0     ## seconds: only four copies of Godot run at once on this Mac, for everybody
 enum { TIME, MY_RIDE, MY_PLACE, HIS_RIDE, HIS_PLACE, TRUCK, TRUCK_SPEED, HE_IS_AT, BOX, BOX_RIDE, MY_YAW, HIS_YAW, HE_IS_DOWN, TRAILER, TRAILER_SPEED, HITCH }
 ## Where the client walks to: (on the trailer?, left, front).
-const WAYS: Array[Array] = [[2, 0.7, -1.0], [2, -0.7, -1.0], [2, -0.7, 1.2], [2, 0.0, 1.6], [1, 0.0, -2.2], [1, 0.6, -1.4], [1, -0.6, -1.4], [1, 0.0, -2.6], [2, 0.0, 1.2]]
+const WAYS: Array[Array] = [[2, 0.7, -0.2], [2, -0.7, -0.2], [2, -0.7, 1.2], [2, 0.0, 1.6], [1, 0.0, -3.0], [1, 0.6, -1.4], [1, -0.6, -1.4], [1, 0.0, -3.0], [2, 0.0, 1.6]]
 
 var track: TestTrack
 var me: Player
@@ -56,6 +56,7 @@ func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
 	add_child(track)
 	if Net.is_host():
 		track.place(STARTS)
+		track.load_box(track.trailer, 0.0, -1.2)       # (out of his way)
 	me = track.players.me()
 	me.local.input.script_intent = wants
 	Net.place_ready()
@@ -97,8 +98,8 @@ func _host() -> void:
 	track.truck.script_controls = null
 	track.truck.handbrake_on = true
 	check(await until(func() -> bool: return track.truck.velocity.length() < 0.2), "forwards it straightens, and stops")
-	track.ride(me, 0.6, -1.4, PI, track.trailer)
-	track.load_box(track.trailer)
+	track.ride(me, 0.6, 0.4, PI, track.trailer)
+	track.load_box(track.trailer, 0.0, -1.2)
 	_tell("drive")
 	check(await until(func() -> bool: return track.truck.seats.driver() == friend), "the client takes the wheel")
 	check(not track.truck.synced.is_mine() and not track.trailer.synced.is_mine(), "and the truck is his, with the trailer")
@@ -138,7 +139,7 @@ func _client() -> void:
 	check(await until(func() -> bool: return "started" in _events), "joined over the bad line")
 	friend = _other()
 	check(await until(func() -> bool: return _part == "walk"), "off we go")
-	track.ride(me, 0.6, -1.0, PI, track.trailer)
+	track.ride(me, 0.6, 0.0, PI, track.trailer)
 	while _part == "walk":
 		_wander()
 		await get_tree().physics_frame
@@ -146,7 +147,7 @@ func _client() -> void:
 	check(_crossed >= 4, "he went over the hitch and back")
 	wants.jump = false
 	wants.move = Vector2.ZERO
-	track.ride(me, 0.7, -1.0, PI, track.trailer)
+	track.ride(me, 0.7, -0.2, PI, track.trailer)
 	check(await until(func() -> bool: return _part == "off", 400.0), "stood there")
 	me.yaw = PI * 1.5                    # (over the rail)
 	wants.move = Vector2(0, -1)
@@ -157,9 +158,9 @@ func _client() -> void:
 	wants.move = Vector2.ZERO
 	wants.run = false
 	check(await until(func() -> bool: return _part == "fold", 30.0), "it stopped for me")
-	track.ride(me, -0.6, -1.0, PI, track.trailer)
+	track.ride(me, -0.6, 0.0, PI, track.trailer)
 	check(await until(func() -> bool: return _part == "drive", 30.0), "my turn")
-	me.put_at(track.truck.now * Transform3D(Basis.IDENTITY, Vector3(1.9, 0.3, 1.25)))
+	me.put_at(track.truck.now * Transform3D(Basis.IDENTITY, Vector3(1.9, 0.3, 1.7)))
 	me.yaw = track.truck.global_rotation.y + PI * 0.5
 	await pause(0.8)
 	wants.use = true
@@ -186,10 +187,8 @@ func _wander() -> void:
 		_crossed += 1 if WAYS[_corner][0] != goal[0] else 0
 	me.yaw = lerp_angle(me.yaw, atan2(-to.x, -to.z), 0.12)
 	wants.move = Vector2(0, -1)
-	var z := me.in_frame().origin.z
-	var at_edge := z < -2.9 if me.ride == track.truck else z > 1.85
 	var low := me.in_frame().origin.y < me.ride.deck_height - 0.2 if me.ride != null else false      # (on the drawbar)
-	if (low or me.ride != there and at_edge) and _since > 0.45:
+	if low and _since > 0.45:
 		_since = 0.0
 		wants.jump = true
 
@@ -388,4 +387,4 @@ static func _uneven(before: Array, step: Array, what: int, speed: int) -> float:
 func so_far() -> String:
 	if track == null:
 		return "%s, part '%s'" % [_events, _part]
-	return "%s, part '%s', the truck at %s, I'm at %s seen from it, looking at %s" % [_events, _part, track.truck.now, track.truck.now.affine_inverse() * me.global_position, me.local.reach.hit]
+	return "%s, corner %d, part '%s', the truck at %s, I'm at %s seen from it, looking at %s" % [_events, _corner, _part, track.truck.now, track.truck.now.affine_inverse() * me.global_position, me.local.reach.hit]

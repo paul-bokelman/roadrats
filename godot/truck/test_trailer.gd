@@ -194,7 +194,7 @@ func test_a_walking_rider_never_loses_the_floor() -> void:
 	check(track.driver.along > 1450.0, "the bumps were driven over: %.0f, %.1f m/s" % [track.driver.along, truck.forward_speed()])
 
 
-## Over the hitch: [largest change of speed in one step (over what he does himself), of place, changes of frame, when he arrived].
+## Over the hitch, walking all the way: [largest change of speed in one step (over what he does himself), of place (but for a step up), changes of frame, when he arrived].
 func _cross(to: Ride, way: Vector2, at_most := 4.0) -> Array[float]:
 	var jump := 0.0
 	var gap := 0.0
@@ -205,7 +205,6 @@ func _cross(to: Ride, way: Vector2, at_most := 4.0) -> Array[float]:
 	var place := me.global_position
 	while time < at_most and not (me.ride == to and me.on_floor and absf(on_deck().z) < 1.7):
 		wants.move = way
-		wants.jump = fmod(time, 0.5) < 0.01 and time > 0.2
 		var own := me.velocity
 		await steps(1)
 		time += 1.0 / 120.0
@@ -214,7 +213,8 @@ func _cross(to: Ride, way: Vector2, at_most := 4.0) -> Array[float]:
 			on = me.ride
 			var did := me.true_velocity() - before
 			jump = maxf(jump, Vector2(did.x, did.z).length())
-			gap = maxf(gap, (me.global_position - place).distance_to(before / 120.0))
+			if me.global_position.y - place.y < 0.05:
+				gap = maxf(gap, (me.global_position - place).distance_to(before / 120.0))
 		before = me.true_velocity()
 		place = me.global_position
 		if own.y > 90.0:
@@ -241,20 +241,20 @@ func test_he_crosses_to_the_trailer_and_back_at_speed() -> void:
 	check(me.ride == truck and not me.down and back[0] < 0.5 and back[1] < 0.03 and back[2] == 1, "and back again")
 
 
-func test_he_can_stand_on_the_drawbar() -> void:
+func test_he_can_stand_on_the_toolbox() -> void:
 	box_away()
 	track.place(1250.0)
 	track.drive(1250.0)
-	track.ride(me, 0.0, 2.7, PI, trailer)
+	track.ride(me, 0.0, 2.38, PI, trailer)
 	await seconds(12.0)
-	check(me.ride == trailer and me.on_floor and on_deck().y < 0.8, "still there over the bumps: %s" % on_deck())
+	check(me.ride == trailer and me.on_floor and absf(on_deck().y - 0.92) < 0.03, "still there over the bumps: %s" % on_deck())
 
 
-func test_off_the_drawbar_the_trailer_runs_him_over() -> void:
+func test_off_the_toolbox_the_trailer_runs_him_over() -> void:
 	box_away()
 	track.drive()
 	check(await until(func() -> bool: return truck.forward_speed() > 15.0, 30.0), "at speed")
-	track.ride(me, 0.6, 2.55, PI, trailer)
+	track.ride(me, 0.8, 2.4, PI, trailer)
 	check(await until(func() -> bool: return me.ride == null, 2.0), "between the two, onto the road")
 	check(await until(func() -> bool: return me.down, 2.0), "down")
 	await seconds(4.0)
@@ -303,8 +303,8 @@ func test_a_low_sign_knocks_the_box_off() -> void:
 	shape.shape = BoxShape3D.new()
 	(shape.shape as BoxShape3D).size = Vector3(4.0, 1.0, 0.1)
 	sign.add_child(shape)
-	add_child(sign)                      # (it comes down behind the cab: over the trailer's rails, in the way of the box)
-	sign.global_transform = truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.05, -3.6))
+	add_child(sign)                      # (it comes down behind the truck: over the trailer's sides, in the way of the box)
+	sign.global_transform = truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.05, -4.6))
 	var before := trailer.velocity
 	var plane := sign.global_transform.affine_inverse()
 	var through := -INF
@@ -317,3 +317,41 @@ func test_a_low_sign_knocks_the_box_off() -> void:
 	await seconds(2.0)
 	check(not trailer.is_tipped() and absf(_fold()) < 5.0, "the trailer drives on")
 	near(track.box.global_position.y, 0.0, "it lies on the road", 0.6)
+
+
+func test_people_push_it_when_the_engine_is_off() -> void:
+	box_away()
+	var does := TruckControls.new()
+	truck.script_controls = does
+	var other := friend(Vector3(-0.7, 0.05, 0))
+	other.local.input.script_intent = wants
+	for many: int in [1, 2]:
+		track.place(20.0)
+		truck.set_engine(true)
+		me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(0.7, 0.05, -2.5)))
+		other.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(-0.7, 0.05, -2.5) if many == 2 else Vector3(-20, 0.05, 0)))
+		me.yaw = trailer.global_rotation.y + PI
+		other.yaw = me.yaw
+		wants.move = Vector2(0, -1)
+		await seconds(2.0)
+		check(truck.velocity.length() < 0.1, "with the engine on it stands: %.2f" % truck.velocity.length())
+		truck.set_engine(false)
+		truck.push.set_physics_process(false)
+		truck.push.add_up(many)                  # (one machine speaks for one player only)
+		await seconds(5.0)
+		print("    %d pushing the whole rig: %.2f m/s after 5 s" % [many, truck.forward_speed()])
+		check(truck.forward_speed() > 0.6 and truck.forward_speed() < 2.0 and not me.down, "it rolls")
+	truck.push.set_physics_process(true)
+	truck.push.add_up(0)
+	track.place(20.0)
+	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(0.7, 0.05, -2.5)))
+	me.yaw = trailer.global_rotation.y + PI
+	other.put_at(Transform3D(Basis.IDENTITY, Vector3(-20, 0.05, 0)))
+	await seconds(2.0)
+	eq(truck.push.strength, 1, "walking against it counts")
+	truck.handbrake_on = true
+	await seconds(3.0)
+	check(truck.forward_speed() > 0.5, "also one that was left with its handbrake on: %.2f" % truck.forward_speed())
+	wants.move = Vector2.ZERO
+	await seconds(2.0)
+	check(truck.push.strength == 0 and truck.velocity.length() < 0.1, "and it stops when he does: %.2f" % truck.velocity.length())

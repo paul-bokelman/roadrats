@@ -3,8 +3,9 @@ extends Node3D
 ## Views of the truck, the trailer and their riders for tools/film.sh and tools/shot.sh (res://truck/track/track_film.tscn):
 ##   --view=ride     what somebody on the deck sees, walking about      --view=drive   what the driver sees
 ##   --view=beside   the truck, two riders and the box from beside it   --view=brake   the box sliding when it brakes
-##   --view=cross    out of the back doors, over the hitch to the trailer and back, as he sees it (--truck=box)
-##   --view=room     from inside the room, out of the open doors at the trailer swinging behind
+##   --view=cross    over the hitch to the trailer and back, as he sees it
+##   --view=bed      from the bed, back over the tailgate at the trailer swinging behind (--truck=box: out of the room)
+##   --view=push     the engine is off: two push the rig, from beside
 ##   --view=bumps    the trailer over bumps, from beside
 ##   --view=fold     backwards, until it folds up
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
@@ -43,26 +44,28 @@ func _ready() -> void:
 		return
 	if _view == "fold":
 		from = 100.0
-	track.place(from, 0.0 if _view == "fold" else 18.0)
+	track.place(from, 0.0 if _view in ["fold", "push"] else 18.0)
 	if track.trailer == null:
 		track.load_box(track.truck, -0.3, -2.3 if _view == "brake" else -0.3)
 	else:
 		track.load_box(track.trailer, -0.45, -0.9)
-	if _view in ["fold", "room"]:
+	if _view in ["fold", "bed", "push"]:
 		track.truck.script_controls = _controls
 	else:
 		track.drive(from)
-	if _view in ["cross", "room"]:
+	if _view in ["cross", "bed"]:
 		for door: RideDoor in track.truck.doors:
-			door.set_open.call_deferred(_view == "room")
-		track.ride(me, 0.25, -0.9, 0.0)
+			door.set_open.call_deferred(true)
+		track.ride(me, 0.25, -1.4, 0.0)
+	elif _view == "push":
+		_push(me, 0.8)
 	elif _view in ["bumps", "fold"]:
 		track.ride(me, 0.5, 1.2, PI, track.trailer)
 	elif _view == "drive":
 		track.truck.seats.sit(0, me)
 	else:
 		track.ride(me, 0.6, -2.0)
-	if _view in ["beside", "brake", "bumps", "fold"]:
+	if _view in ["beside", "brake", "bumps", "fold", "push"]:
 		me.look.find_children("*", "VisualInstance3D", true, false).map(func(part: VisualInstance3D) -> void: part.layers = 1)
 		_camera.make_current()
 
@@ -89,21 +92,21 @@ func _physics_process(delta: float) -> void:
 		for ride: Ride in [track.truck, track.trailer] as Array[Ride]:
 			var is_truck := ride == track.truck
 			var at := one[5 if is_truck else 13] as Transform3D
-			ride.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6 if is_truck else 14], Vector3.ZERO, Vector3.ZERO, 0.0])
+			ride.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6 if is_truck else 14], Vector3.ZERO, Vector3.ZERO, 0.0, 0.0].slice(0, 7 if is_truck else 6))
 		var moves := ((one[4] as Vector3) - (before[4] as Vector3)) * 120.0
 		_friend.net_apply([one[3], one[4], moves.limit_length(6.0), Quaternion(Vector3.UP, one[11] as float), Player.Flag.DOWN if one[12] else 0, 0.0])
 		return
 	match _view:
 		"cross":
 			_cross_over()
-		"room":
+		"bed":
 			_look_out()
 			_controls.go = 0.6
 			_controls.steer = cos((_time - 1.5) * 2.4) * 0.45 if _time > 1.5 else 0.0      # (weaving, so that it swings)
 		"fold":
 			_controls.go = 0.4 if _time < 1.5 else (-0.6 if _time < 8.0 else 0.7)
 			_controls.steer = 0.0 if _time < 3.0 or _time > 8.0 else 0.3
-	if _view == "ride" and track.players.me().truck == track.truck:
+	if _view == "ride" and track.players.me().ride == track.truck:
 		_walk_about()
 	if _view == "brake" and _time > 2.0:
 		track.driver.stop_at = 0.0
@@ -124,26 +127,30 @@ func _walk_about() -> void:
 	me.pitch = -0.12
 
 
-## Opens the doors, walks out, jumps the hitch, looks about, and comes back.
+## Engine off, and both of them walk against the trailer's end.
+func _push(me: Player, left: float) -> void:
+	track.truck.set_engine(false)
+	var other := Player.create(1, 2)
+	add_child(other)
+	other.local.input.script_intent = _wants
+	for who: Player in [me, other] as Array[Player]:
+		var side := left if who == me else -left
+		who.put_at(Transform3D(Basis.IDENTITY, track.trailer.global_transform * Vector3(side, 0.05, -2.6)))
+		who.yaw = track.trailer.global_rotation.y + PI
+	_wants.move = Vector2(0.0, -1.0)
+
+
+## Walks over the tailgate and the toolbox to the trailer, looks about, and comes back.
 func _cross_over() -> void:
 	var me := track.players.me()
-	me.pitch = lerpf(me.pitch, -0.35 if _time > 1.8 else -0.1, 0.02)
-	_wants.use = absf(_time - 1.2) < 0.005
-	_wants.move = Vector2(0.0, -0.7) if _time > 0.4 and _time < 0.8 else Vector2.ZERO
-	var to := 0.0
-	if _time > 2.0 and me.ride == track.truck and _time < 6.0:
-		_wants.move = Vector2(-me.in_frame().origin.x * 0.8, -1.0)
-		_wants.jump = me.in_frame().origin.z < -2.95
-	elif _time < 6.0 and me.ride == track.trailer and me.in_frame().origin.z > 0.7:
-		_wants.move = Vector2(0.15, -0.8)
-	if _time > 5.0:
-		to = PI
-	if _time > 7.0 and me.ride == track.trailer:
-		_wants.move = Vector2(me.in_frame().origin.x * 0.8, -1.0)
-		_wants.jump = me.in_frame().origin.z > 1.9
-	elif _time > 7.0 and me.in_frame().origin.z < -1.8:
-		_wants.move = Vector2(0.0, -0.8)
-	me.yaw = lerp_angle(me.yaw, to, 0.03)
+	var out := _time < 5.5
+	me.pitch = lerpf(me.pitch, -0.45 if _time > 0.8 else -0.1, 0.02)
+	me.yaw = lerp_angle(me.yaw, 0.0 if out else PI, 0.035)
+	var at := me.in_frame().origin
+	var there := me.ride == track.trailer and at.z < 1.0 if out else me.ride == track.truck and at.z > -2.0
+	_wants.move = Vector2.ZERO
+	if not there and _time > 0.8 and (out or _time > 6.6):
+		_wants.move = Vector2(clampf(-at.x if out else at.x, -0.5, 0.5), -0.8)
 
 
 func _look_out() -> void:
@@ -169,6 +176,9 @@ func _process(_delta: float) -> void:
 		"bumps":
 			from = Vector3(6.5, 1.7, 0.5)
 			at = Vector3(0.0, 1.1, 0.8)
+		"push":
+			from = Vector3(7.5, 2.4, -9.5)
+			at = Vector3(0.0, 0.9, -4.5)
 		"fold":
 			heading = Basis.IDENTITY
 			from = Vector3(7.0, 6.5, -3.5)

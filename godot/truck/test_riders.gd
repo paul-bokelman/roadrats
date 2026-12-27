@@ -52,7 +52,7 @@ func test_he_is_where_the_truck_is() -> void:
 
 func test_he_climbs_onto_the_deck_and_off() -> void:
 	box_away()
-	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.0, 0.05, -4.2)))
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.0, 0.05, -5.0)))
 	me.yaw = PI
 	await seconds(0.3)
 	check(me.ride == null, "on the ground first")
@@ -66,16 +66,19 @@ func test_he_climbs_onto_the_deck_and_off() -> void:
 	check(not me.down, "on his feet")
 
 
-func test_he_climbs_over_the_rails() -> void:
+func test_he_climbs_over_the_wall_by_its_step() -> void:
 	box_away()
-	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(2.0, 0.05, -1.0)))
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(2.2, 0.05, -0.94)))
 	me.yaw = PI * 0.5
 	wants.move = Vector2(0, -1)
 	await seconds(0.6)
 	wants.jump = true
-	check(await until(func() -> bool: return me.ride == truck and me.on_floor, 2.0), "on it")
+	await seconds(0.7)
+	near(on_deck().y, 0.58, "on the step", 0.05)
+	wants.jump = true
+	check(await until(func() -> bool: return me.on_floor and on_deck().y > 0.9 and on_deck().y < 1.3, 3.0), "over it")
 	near(on_deck().y, truck.deck_height, "on the planks", 0.02)
-	check(on_deck().x < 1.05, "inside the rail: %.2f" % on_deck().x)
+	check(on_deck().x < 1.05, "inside the wall: %.2f" % on_deck().x)
 
 
 func test_he_climbs_on_while_it_rolls() -> void:
@@ -85,7 +88,7 @@ func test_he_climbs_on_while_it_rolls() -> void:
 	truck.script_controls = does
 	await until(func() -> bool: return truck.forward_speed() > 3.0, 8.0)
 	does.go = 0.02
-	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.0, 0.05, -4.0)), truck.velocity)
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.0, 0.05, -4.8)), truck.velocity)
 	me.yaw = PI
 	wants.move = Vector2(0, -1)
 	wants.run = true
@@ -148,7 +151,7 @@ func test_landing_on_it_from_the_world() -> void:
 
 func test_the_edge_does_not_flicker() -> void:
 	track.drive()
-	track.ride(me, 0.0, -3.1)
+	track.ride(me, 0.0, -3.8)
 	await seconds(4.0)
 	var changes := 0
 	var was := me.ride
@@ -193,7 +196,7 @@ func test_the_box_slides_when_it_brakes() -> void:
 func test_the_box_falls_off_the_open_end() -> void:
 	track.drive()
 	await seconds(3.0)
-	track.box.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0, truck.deck_height + 0.1, -3.4)))
+	track.box.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0, truck.deck_height + 0.1, -4.1)))
 	check(await until(func() -> bool: return track.box.ride == null, 4.0), "off")
 	await seconds(4.0)
 	near(track.box.global_position.y, 0.0, "it lies on the road", 0.6)

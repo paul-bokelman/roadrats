@@ -450,6 +450,7 @@ position = Vector3(0.4, 1.36, 1.55)
 rotation = Vector3(0.6, 0, 0)
 
 [node name="Wheel" type="Node3D" parent="Column"]
+rotation = Vector3(0, 3.14159, 0)
 
 [node name="Ring" type="MeshInstance3D" parent="Column/Wheel"]
 rotation = Vector3(1.5708, 0, 0)

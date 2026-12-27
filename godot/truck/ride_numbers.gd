@@ -23,6 +23,11 @@ extends Resource
 @export var felt_most := 16.0
 @export var thrown_off_degrees := 60.0      ## tipped further than this, nobody stays on
 
+@export_group("Crashes")
+@export var crash_from := 2.5               ## metres a second lost at once, more than any brake can
+@export var crash_window := 0.1             ## at once: within so many seconds
+@export var crash_wait := 0.6               ## seconds until the next blow counts
+
 @export_group("Pushing it back up")
 @export var heave_seconds := 1.2            ## one push at a tipped one lasts this long
 @export var heave_turns := 0.15             ## radians a second it comes up, for each who pushes

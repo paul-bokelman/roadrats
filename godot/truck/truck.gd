@@ -8,10 +8,14 @@ const GROUP := &"the_truck"
 
 @export var tuning: TruckTuning = preload("res://truck/truck_tuning.tres")
 
+var engine_on := true               ## off: the pedal does nothing, and people can push it (set_engine)
+var load := 0.0                     ## how hard the engine works, 0 to 1: known on every machine
 var handbrake_on := false           ## left pulled: nobody drives it, and it stood still
 var script_controls: TruckControls  ## tests and demos: these drive it instead of whoever sits in it
 var trailer: Trailer = null         ## what is hitched to it (Trailer sets it)
 var drive: TruckDrive
+
+var push := TruckPush.new()
 
 var _controls := TruckControls.new()
 
@@ -32,6 +36,9 @@ func _ready() -> void:
 	wheels = drive
 	super()
 	seats.setup(self)
+	add_child(push)
+	push.setup(self)
+	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"turn_engine", [engine_on]))
 
 
 ## Another machine moves it from now on. Said on every machine.
@@ -41,8 +48,28 @@ func hand_to(player_id: int) -> void:
 		trailer.synced.hand_over(player_id)
 
 
+## Host: starts the engine, or cuts it out, for everybody.
+func set_engine(on: bool) -> void:
+	if on != engine_on:
+		Net.tell_all(self, &"turn_engine", [on])
+
+
+func turn_engine(on: bool) -> void:
+	engine_on = on
+
+
 func _roll(delta: float) -> void:
 	drive.step(delta, _who_drives())
+	load = drive.works
+
+
+func net_state() -> Array:
+	return super() + [snappedf(load, 0.05)]
+
+
+func net_apply(state: Array) -> void:
+	super(state)
+	load = state[6]
 
 
 func _who_drives() -> TruckControls:

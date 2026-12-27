@@ -115,3 +115,47 @@ func test_states_from_the_network_make_a_smooth_ride() -> void:
 	near((half[1] as Quaternion).get_euler().y, 0.05, "it turns halfway", 0.001)
 	near((truck.net_after(to, 0.1)[0] as Vector3).z, 6.0, "a late packet: it goes on")
 	eq(truck.net_between(from, [Vector3(0, 0, 90), Quaternion.IDENTITY, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, 0.0], 0.1, 0.04)[0], Vector3(0, 0, 90), "put elsewhere is")
+
+
+func test_with_its_engine_off_it_only_rolls() -> void:
+	var does := TruckControls.new()
+	truck.script_controls = does
+	does.go = 1.0
+	await seconds(4.0)
+	check(truck.load > 0.5, "the engine works: %.2f" % truck.load)
+	truck.set_engine(false)
+	var was := truck.forward_speed()
+	await seconds(3.0)
+	check(truck.forward_speed() < was - 1.0 and is_zero_approx(truck.load), "it only slows down: %.1f from %.1f" % [truck.forward_speed(), was])
+	does.go = -1.0
+	check(await until(func() -> bool: return truck.forward_speed() < 0.5, 5.0), "the brakes still work")
+	truck.set_engine(true)
+	does.go = 1.0
+	await seconds(2.0)
+	check(truck.forward_speed() > 4.0, "and on it goes again")
+
+
+func test_driving_is_no_crash_but_a_wall_is() -> void:
+	var hits: Array[float] = []
+	truck.crashed.connect(func(speed: float) -> void: hits.append(speed))
+	track.drive(1250.0)
+	track.place(1250.0, 18.0)
+	await seconds(14.0)
+	eq(hits.size(), 0, "crashes over the hill and the bumps: %s" % [hits])
+	track.driver.stop_at = 0.0
+	await seconds(5.0)
+	eq(hits.size(), 0, "braking is none")
+	track.driver.let_go()
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(12.0, 4.0, 1.0)
+	wall.add_child(shape)
+	add_child(wall)
+	truck.put_at(track.road.spot(40.0, 0.02))
+	wall.global_transform = truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.0, 14.0))
+	truck.set_off(truck.global_basis.z * 12.0)
+	await seconds(3.0)
+	print("    into a wall at 12 m/s: crashed %s" % [hits])
+	check(hits.size() >= 1 and hits[0] > 6.0 and hits[0] < 16.0, "one blow, as hard as it was")

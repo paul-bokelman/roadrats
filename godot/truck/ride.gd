@@ -9,6 +9,10 @@ extends RigidBody3D
 ## is seen. One machine moves it (synced.is_mine()), the others follow.
 ## What anybody may ask, on every machine: velocity, turning, felt, velocity_at(), forward_speed(), shown_transform(), is_tipped().
 
+signal crashed(speed: float)         ## it ran into something, or fell: metres a second lost at once. On every machine
+
+const CRASH_MOST := 40.0             ## metres a second that the host believes
+
 static var all: Array[Ride] = []
 
 @export var number := 1              ## how the network calls it: 1 the truck, 2 the trailer. 0 is the world
@@ -35,6 +39,7 @@ var _slip := Slip.new()
 var _really := Transform3D.IDENTITY  ## on the other machines: without the slip
 var _was_mine := true
 var _righting := Righting.new()
+var _blows: Blows
 
 @onready var look: RideLook = $Look
 
@@ -65,6 +70,7 @@ func _exit_tree() -> void:
 
 ## Whoever extends it first sets numbers and wheels.
 func _ready() -> void:
+	_blows = Blows.new(numbers)
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	for child: Node in get_children():
 		if child is RideDoor:
@@ -109,12 +115,14 @@ func put_at(at: Transform3D) -> void:
 	felt = Vector3.ZERO
 	now = at
 	before = now
+	_blows.forget()
 
 
 ## Its own machine: goes on from where it is at this speed.
 func set_off(speed: Vector3) -> void:
 	velocity = speed
 	linear_velocity = speed
+	_blows.forget()
 
 
 # --- What others ask --------------------------------------------------------------------------------------------
@@ -158,6 +166,18 @@ func _lead(delta: float) -> void:
 	_feel((velocity - was) / delta, delta)
 	_roll(delta)
 	_righting.step(delta)
+	var lost := _blows.step(delta, velocity)
+	if lost > 0.0:
+		Net.ask_host(self, &"ask_crashed", [lost])
+
+
+func ask_crashed(speed: float) -> void:
+	if Net.asking == synced.owned_by() and is_finite(speed):
+		Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])
+
+
+func crash(speed: float) -> void:
+	crashed.emit(speed)
 
 
 ## Engine, brakes, springs and tyres, on the machine that moves it.
@@ -194,6 +214,7 @@ func _follow(delta: float) -> void:
 ## Whoever has it now goes on from where it is seen here.
 func _change_hands() -> void:
 	_was_mine = synced.is_mine()
+	_blows.forget()
 	_news = []
 	_slip.stop()
 	_really = global_transform
