@@ -7,7 +7,7 @@ render_mode specular_disabled;
 uniform float half_width = 3.5;                       // of the hard part
 uniform float shoulder = 1.8;                         // over which it turns into the ground beside it
 uniform vec4 top : source_color = vec4(0.47, 0.43, 0.47, 1.0);
-uniform vec4 beside : source_color = vec4(0.80, 0.58, 0.42, 1.0);   // the driven dirt of the shoulder
+uniform vec4 beside : source_color = vec4(0.80, 0.62, 0.47, 1.0);   // the driven dirt of the shoulder
 uniform vec4 line : source_color = vec4(0.96, 0.72, 0.24, 1.0);
 uniform bool lines = true;
 uniform float dash = 3.0;                             // metres of line, then two of these without
@@ -45,5 +45,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += sunlit(dot(NORMAL, LIGHT), 0.12, ALBEDO) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += sunlit(dot(NORMAL, LIGHT), 0.12, vec3(1.0)) * ATTENUATION * LIGHT_COLOR / PI;
 }

@@ -4,22 +4,22 @@
 
 [resource]
 script = ExtResource("1")
-sun_colour = Color(1.0, 0.82, 0.50, 1)
-sun_energy = 2.9
+sun_colour = Color(1.0, 0.78, 0.43, 1)
+sun_energy = 4.1
 sun_height = 17
 sun_turn = 35.0
-high = Color(0.36, 0.48, 0.76, 1)
-middle = Color(0.98, 0.66, 0.56, 1)
-low = Color(1.0, 0.70, 0.48, 1)
-cloud_lit = Color(1.0, 0.80, 0.62, 1)
-cloud_shade = Color(0.84, 0.54, 0.60, 1)
-glow = Color(1, 0.62, 0.26, 1)
-glow_size = 5.0
-fill_above = Color(0.66, 0.66, 1.0, 1)
-fill_side = Color(0.62, 0.50, 0.74, 1)
-fill_below = Color(0.76, 0.38, 0.28, 1)
-fill_energy = 1.0
-haze = Color(1.0, 0.66, 0.48, 1)
+high = Color(0.26, 0.52, 0.82, 1)
+middle = Color(0.70, 0.79, 0.82, 1)
+low = Color(1.0, 0.78, 0.50, 1)
+cloud_lit = Color(1.0, 0.84, 0.62, 1)
+cloud_shade = Color(0.70, 0.64, 0.74, 1)
+glow = Color(1.0, 0.62, 0.22, 1)
+glow_size = 3.5
+fill_above = Color(0.56, 0.66, 1.0, 1)
+fill_side = Color(0.52, 0.54, 0.80, 1)
+fill_below = Color(0.72, 0.50, 0.34, 1)
+fill_energy = 0.85
+haze = Color(1.0, 0.76, 0.50, 1)
 haze_begin = 40.0
 haze_end = 2200.0
 haze_curve = 0.55

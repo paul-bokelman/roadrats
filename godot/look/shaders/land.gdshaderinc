@@ -9,6 +9,11 @@ vec3 desert_floor(vec2 at, vec3 ground, float plain, float near) {
 	float mid = texture(marks, at.yx * 0.047 + wide * 0.03).r;
 	vec3 colour = ground * mix(vec3(0.86, 0.80, 0.84), vec3(1.08, 1.07, 1.04), smoothstep(0.25, 0.75, wide * 0.6 + mid * 0.4));
 	if (near > 0.0) {
+		float patch_of = texture(marks, at * 0.031 + 0.6).r;
+		colour *= mix(1.0, mix(0.93, 1.05, smoothstep(0.35, 0.65, patch_of)), near);         // swept and unswept sand
+		float wave = dot(at, vec2(0.83, 0.55)) * 17.0 + texture(marks, at * 0.05).r * 22.0;  // ripples, here and there
+		float fine = 1.0 - smoothstep(0.5, 1.8, fwidth(wave));
+		colour *= 1.0 + 0.055 * sin(wave + 0.5 * sin(wave)) * fine * near * plain * smoothstep(0.52, 0.80, patch_of);
 		float drift = texture(marks, (at + vec2(mid, wide) * 0.9) * vec2(0.09, 0.16)).g;    // wind-drawn strokes
 		colour *= mix(1.0, mix(0.955, 1.04, smoothstep(0.15, 0.85, drift)), near);
 		float here = smoothstep(0.55, 0.95, texture(marks, at * 0.083 + 0.37).r * 0.7 + (1.0 - plain) * 0.75);

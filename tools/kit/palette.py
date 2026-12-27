@@ -1,12 +1,12 @@
 """The colours (sRGB) every model is made from, so the game keeps one palette. The land's and the players' are the same as in
 godot/look/palette.gd (a test holds the two together). Nothing is black or grey: darks are plum, pale things are cream."""
 # The land
-SAND = (0.90, 0.63, 0.44)
-SAND_PALE = (0.95, 0.76, 0.58)
-SAND_RED = (0.85, 0.48, 0.33)
-DIRT = (0.74, 0.50, 0.35)
-ROCK = (0.84, 0.47, 0.32)
-ROCK_RED = (0.74, 0.35, 0.26)
+SAND = (0.88, 0.68, 0.50)
+SAND_PALE = (0.93, 0.79, 0.62)
+SAND_RED = (0.83, 0.56, 0.41)
+DIRT = (0.72, 0.53, 0.40)
+ROCK = (0.80, 0.49, 0.36)
+ROCK_RED = (0.71, 0.38, 0.30)
 ROCK_PALE = (0.93, 0.72, 0.54)
 SAGE = (0.52, 0.62, 0.42)
 CACTUS = (0.30, 0.55, 0.36)

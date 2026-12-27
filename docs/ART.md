@@ -15,7 +15,8 @@ Toys left out in the desert sun. Strong plain colours, big soft shapes, warm lig
 
 ## Colour
 - From `tools/kit/palette.py` (in the game: `Palette`). One main colour a thing, one second, one small accent.
-- The land is peach, orange and coral. Things are stronger than the land: red, mint, teal, yellow, cream.
+- The land is calm: sand-coloured, with soft patches and faint ripples; the rock is a muted orange. The sky is a soft blue. Things are the strongest colours on screen: red, mint, teal, yellow, cream.
+- Golden hour is amber light, long violet-blue shadows and a sky from pale gold at the horizon to soft blue above. Never pink.
 - Orange with dark stripes belongs to the tiger. Blue, red, green and yellow all over belong to the players.
 - **Nothing is black or grey.** The darkest is plum; white is cream; metal leans violet.
 

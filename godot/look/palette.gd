@@ -3,12 +3,12 @@ class_name Palette
 ## Nothing is black or grey: darks are plum, shadows lean violet.
 
 ## The land, sunlit. Vertex colours of `sand` and `rock`.
-const SAND := Color(0.90, 0.63, 0.44)
-const SAND_PALE := Color(0.95, 0.76, 0.58)
-const SAND_RED := Color(0.85, 0.48, 0.33)
-const DIRT := Color(0.74, 0.50, 0.35)
-const ROCK := Color(0.84, 0.47, 0.32)
-const ROCK_RED := Color(0.74, 0.35, 0.26)
+const SAND := Color(0.88, 0.68, 0.50)
+const SAND_PALE := Color(0.93, 0.79, 0.62)
+const SAND_RED := Color(0.83, 0.56, 0.41)
+const DIRT := Color(0.72, 0.53, 0.40)
+const ROCK := Color(0.80, 0.49, 0.36)
+const ROCK_RED := Color(0.71, 0.38, 0.30)
 const ROCK_PALE := Color(0.93, 0.72, 0.54)
 ## What grows: dusty, never lush.
 const SAGE := Color(0.52, 0.62, 0.42)

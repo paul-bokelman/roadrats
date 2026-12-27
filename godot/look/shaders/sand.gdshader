@@ -17,5 +17,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += sunlit(dot(NORMAL, LIGHT), 0.12, ALBEDO) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += sunlit(dot(NORMAL, LIGHT), 0.12, vec3(1.0)) * ATTENUATION * LIGHT_COLOR / PI;
 }

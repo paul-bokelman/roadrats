@@ -6,7 +6,8 @@ vec3 to_linear(vec3 c) { // vertex colours are written as sRGB
 	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
 }
 
-// The sun reaches a little round the corner, and the turn from light to shade glows in the surface's own colour.
+// The sun reaches a little round the corner, and the turn from light to shade glows in the surface's own colour
+// (own: white for the land, or a low sun, which only grazes it, would turn all sand red).
 vec3 sunlit(float facing, float wrap, vec3 own) {
 	float lit = clamp((facing + wrap) / (1.0 + wrap), 0.0, 1.0);
 	float turn = smoothstep(0.0, 0.45, lit) * (1.0 - smoothstep(0.45, 0.9, lit));

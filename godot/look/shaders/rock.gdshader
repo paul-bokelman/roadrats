@@ -4,7 +4,7 @@ render_mode specular_disabled;
 #include "res://look/shaders/land.gdshaderinc"
 
 uniform vec4 base : source_color = vec4(1.0);
-uniform vec4 dust : source_color = vec4(0.93, 0.74, 0.54, 1.0);
+uniform vec4 dust : source_color = vec4(0.91, 0.75, 0.58, 1.0);
 uniform float layer = 2.6;                            // metres, about
 varying vec3 world;
 varying vec3 way;
@@ -34,5 +34,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += sunlit(dot(NORMAL, LIGHT), 0.15, ALBEDO) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += sunlit(dot(NORMAL, LIGHT), 0.15, vec3(1.0)) * ATTENUATION * LIGHT_COLOR / PI;
 }
