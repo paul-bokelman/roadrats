@@ -111,7 +111,7 @@ func facing() -> Vector3:
 
 
 func eyes() -> Vector3:
-	return global_position + frame().basis * Vector3.UP * eye_height()
+	return place().origin + frame().basis * Vector3.UP * eye_height()
 
 
 func eye_height() -> float:

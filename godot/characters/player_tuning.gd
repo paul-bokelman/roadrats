@@ -30,7 +30,7 @@ extends Resource
 @export var stands_firm := 6.5              ## braking and bends he doesn't notice (metres per second per second)
 @export var stagger := 0.32                 ## metres a second he is moved, for each above that
 @export var stagger_most := 1.3
-@export var braces_in := 0.7                ## seconds until he has caught himself
+@export var braces_in := 1.2                ## seconds until he has caught himself
 @export var eases_in := 0.6                 ## seconds of calm until he can be caught out again
 @export var truck_hits_from := 3.5          ## the truck floors whoever stands in its way at this speed
 

@@ -103,19 +103,22 @@ func _mind_the_world(delta: float) -> void:
 	if _loose_left > 0.0:
 		_loose_left -= delta
 		if _loose_left <= 0.0:
-			solid.collision_mask |= Layers.TRUCK
+			for one: Ride in Ride.all:
+				solid.remove_collision_exception_with(one)
 	if ride == null or ride.velocity.length_squared() < tuning.hits_from * tuning.hits_from:
 		return
 	var goes := true_velocity()
+	var at := place()
 	for shape: CollisionShape3D in _shapes:
 		_around.shape = shape.shape
-		_around.transform = (global_transform * shape.transform).translated(goes * delta)
+		_around.transform = (at * shape.transform).translated(goes * delta)
 		var hit := get_world_3d().direct_space_state.get_rest_info(_around)
 		if hit.is_empty():
 			continue
 		var out := hit["normal"] as Vector3
 		change_to(null)
-		solid.collision_mask &= ~Layers.TRUCK
+		for one: Ride in Ride.all:
+			solid.add_collision_exception_with(one)
 		_loose_left = tuning.loose_seconds
 		solid.linear_velocity = goes - out * minf(goes.dot(out), 0.0) * (1.0 + tuning.bounces) + Vector3.UP * tuning.pops_up
 		return

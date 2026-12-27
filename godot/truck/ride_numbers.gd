@@ -25,6 +25,6 @@ extends Resource
 
 @export_group("Pushing it back up")
 @export var heave_seconds := 1.2            ## one push at a tipped one lasts this long
-@export var heave_turns := 0.24             ## radians a second it comes up, for each who pushes
+@export var heave_turns := 0.15             ## radians a second it comes up, for each who pushes
 @export var heave_strength := 26.0          ## the most turning force, for each kilo of its weight
 @export var heave_until_degrees := 28.0     ## from here it falls onto its wheels by itself

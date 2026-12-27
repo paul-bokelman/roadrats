@@ -152,11 +152,11 @@ func _thrown() -> Vector3:
 ## Others are soft: whoever walks into one shoves him along, and nobody ever stands inside somebody. Every machine moves
 ## only its own player, away from where it sees the others, so it works from deck to deck and over a late line.
 func _bump() -> void:
-	var into := _player.frame().affine_inverse()
+	var into := _player.frame().basis.inverse()
 	for other: Player in Player.everyone:
 		if other == _player or other.seat != null:
 			continue
-		var from := _mover.global_position - (Deck.origin_of(_player.ride) if _player.ride != null else Vector3.ZERO) - into * other.global_position
+		var from := into * (_player.place().origin - other.place().origin)
 		var apart := Vector3(from.x, 0.0, from.z)
 		if from.y > other.body_height() or from.y < -_player.body_height() or apart.length() > _tuning.radius * 2.0:
 			continue
@@ -233,7 +233,7 @@ func _change_frame() -> void:
 ## Riding, he may hit what is driven under or past.
 func _mind_the_beams() -> void:
 	var ride := _player.ride
-	if absf(ride.forward_speed()) < _tuning.truck_hits_from or not _in_the_way(_player.global_position):
+	if absf(ride.forward_speed()) < _tuning.truck_hits_from or not _in_the_way(_player.place().origin):
 		return
 	var speed := ride.velocity.length()
 	_player.change_to(null)

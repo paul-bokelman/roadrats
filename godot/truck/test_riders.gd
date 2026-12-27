@@ -219,3 +219,69 @@ func test_nobody_stays_on_a_truck_that_tips_over() -> void:
 	truck.put_at(Transform3D(Basis(Vector3.BACK, 2.0), Vector3(0, 2, 30)))
 	await steps(3)
 	check(me.ride == null and track.box.ride == null, "both are off")
+
+
+func test_hard_braking_makes_him_stumble() -> void:
+	box_away()
+	for holds: bool in [false, true]:
+		truck.put_at(track.road.spot(20.0, 0.02))
+		var does := TruckControls.new()
+		truck.script_controls = does
+		does.go = 1.0
+		track.ride(me, 0.0, -2.9)
+		wants.reach_held = holds
+		me.pitch = -1.4                  # (at the planks: something to hold on to)
+		await seconds(9.0)
+		var was := on_deck()
+		does.go = -1.0
+		await until(func() -> bool: return truck.forward_speed() < 1.0, 6.0)
+		does.go = 0.0
+		var moved := on_deck().distance_to(was)
+		print("    full braking from top speed: he stumbles %.2f m%s" % [moved, " holding on" if holds else ""])
+		check(not me.down and (moved < 0.05 if holds else moved > 0.15 and moved < 0.8), "%.2f m" % moved)
+
+
+func test_people_bump_into_each_other() -> void:
+	box_away()
+	for riding: bool in [false, true]:
+		var other := friend(Vector3(4, 0.05, 38)) if not riding else Player.everyone[1]
+		var at := Vector3(4, 0.05, 40)
+		if riding:
+			track.drive()
+			await seconds(3.0)
+			track.ride(me, 0.5, -2.8, 0.0)
+			track.ride(other, 0.5, -1.4)
+			me.yaw = PI
+		else:
+			me.put_at(Transform3D(Basis.IDENTITY, at))
+			me.yaw = 0.0
+		await seconds(0.3)
+		var was := other.in_frame().origin
+		wants.move = Vector2(0, -1)
+		var nearest := INF
+		for i in 200:
+			await steps(1)
+			nearest = minf(nearest, me.global_position.distance_to(other.global_position))
+		wants.move = Vector2.ZERO
+		var shoved := other.in_frame().origin.distance_to(was)
+		print("    walking into somebody%s: %.2f m between them at least, he is shoved %.2f m in 1.7 s" % [" on the deck" if riding else "", nearest, shoved])
+		check(nearest > 0.33 and shoved > 0.2, "he doesn't walk through him: %.2f, %.2f" % [nearest, shoved])
+
+
+func test_a_tipped_truck_can_be_pushed_up_again() -> void:
+	box_away()
+	truck.put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(20, 1.4, 40)))
+	await seconds(1.5)
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_position + Vector3(-3.4, -1.0, -1.0)))
+	await seconds(0.3)
+	check(truck.is_tipped(), "on its side")
+	var righting := truck.get_node("Righting") as Righting
+	var time := 0.0
+	while truck.global_basis.y.y < 0.9 and time < 30.0:
+		righting.use(me)
+		await seconds(0.5)
+		time += 0.5
+	await seconds(3.0)
+	print("    one alone pushes the truck back up in %.1f s" % time)
+	check(truck.global_basis.y.y > 0.97 and time > 2.0, "on its wheels: %.2f after %.1f s" % [truck.global_basis.y.y, time])
+	check(not me.down, "and he is well")

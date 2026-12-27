@@ -164,7 +164,7 @@ func test_a_walking_rider_never_loses_the_floor() -> void:
 	var bounced := 0.0
 	wants.move = Vector2(0, -1)
 	await seconds(0.5)
-	for i in 14 * 120:
+	for i in 18 * 120:
 		await steps(1)
 		if on_deck().z > 1.4:
 			wants.move = Vector2(0, 1)
@@ -175,7 +175,7 @@ func test_a_walking_rider_never_loses_the_floor() -> void:
 		lost += 0 if me.on_floor and me.ride == trailer else 1
 	print("    walking on the trailer: %d of %d steps without a floor; under him it bounces %.1f m/s" % [lost, count, bounced])
 	eq(lost, 0, "steps without a floor")
-	check(track.driver.along > 1450.0, "the bumps were driven over")
+	check(track.driver.along > 1450.0, "the bumps were driven over: %.0f, %.1f m/s" % [track.driver.along, truck.forward_speed()])
 
 
 ## Over the hitch: [largest change of speed in one step (over what he does himself), of place, changes of frame, when he arrived].
@@ -268,7 +268,7 @@ func test_tipped_it_can_be_pushed_up_again() -> void:
 			pushers.append(friend(Vector3(17.5, 0.05, 42)))
 		var righting := trailer.get_node("Righting") as Righting
 		var time := 0.0
-		while trailer.is_tipped() and time < 20.0:
+		while trailer.global_basis.y.y < 0.9 and time < 20.0:
 			for one: Player in pushers:
 				righting.use(one)
 			await seconds(0.5)
@@ -276,3 +276,28 @@ func test_tipped_it_can_be_pushed_up_again() -> void:
 		await seconds(3.0)
 		print("    %d pushing: on its wheels after %.1f s" % [who, time])
 		check(trailer.global_basis.y.y > 0.97 and trailer.velocity.length() < 0.3, "back on its wheels: %.2f" % trailer.global_basis.y.y)
+
+
+func test_a_low_sign_knocks_the_box_off() -> void:
+	track.drive()
+	check(await until(func() -> bool: return truck.forward_speed() > 18.0, 30.0), "at speed")
+	var sign := StaticBody3D.new()
+	sign.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(4.0, 1.0, 0.1)
+	sign.add_child(shape)
+	add_child(sign)                      # (it comes down behind the cab: over the trailer's rails, in the way of the box)
+	sign.global_transform = truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.05, -3.6))
+	var before := trailer.velocity
+	var plane := sign.global_transform.affine_inverse()
+	var through := -INF
+	for i in 60:
+		await steps(1)
+		through = maxf(through, (plane * track.box.global_position).z)
+	check(track.box.ride == null, "knocked off")
+	check(through < 0.0, "and never on the other side of it: %.2f m" % through)
+	print("    knocked off at %.1f m/s; the trailer loses %.2f m/s by it" % [before.length(), before.length() - trailer.velocity.length()])
+	await seconds(2.0)
+	check(not trailer.is_tipped() and absf(_fold()) < 5.0, "the trailer drives on")
+	near(track.box.global_position.y, 0.0, "it lies on the road", 0.6)

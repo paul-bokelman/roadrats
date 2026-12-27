@@ -62,6 +62,12 @@ func frame() -> Transform3D:
 	return ride.global_transform if ride != null else Transform3D.IDENTITY
 
 
+## Where it really is at this very moment of a step, also before its own turn has come: what it rides on has moved already, and
+## at 25 metres a second that is 20 cm. For whatever measures from one Traveller to another, or to a Ride.
+func place() -> Transform3D:
+	return _slip.on(_really())
+
+
 ## Where it is drawn in this frame, for what is drawn: smooth, and together with what it rides on.
 func shown_transform() -> Transform3D:
 	var at := _before.interpolate_with(_now, Engine.get_physics_interpolation_fraction())
@@ -104,16 +110,16 @@ func change_to(onto: Ride) -> void:
 	if onto == ride:
 		return
 	var old := frame()
-	var place := old * _body_at()
-	var speed := _velocity_at(place.origin)
+	var at := old * _body_at()
+	var speed := _velocity_at(at.origin)
 	var was := _before if ride == null else ride.before * _before
 	ride = onto
 	if ride != null:
-		speed = ride.global_basis.inverse() * (speed - ride.velocity_at(place.origin))
-		place = ride.global_transform.affine_inverse() * place
+		speed = ride.global_basis.inverse() * (speed - ride.velocity_at(at.origin))
+		at = ride.global_transform.affine_inverse() * at
 		was = ride.before.affine_inverse() * was
 	_before = _settled(was)
-	_set_body(_settled(place))
+	_set_body(_settled(at))
 	_set_own_velocity(speed)
 	_turned(old.basis.get_euler().y - frame().basis.get_euler().y)
 

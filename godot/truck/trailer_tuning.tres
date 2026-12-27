@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+grip_answer = 0.025
