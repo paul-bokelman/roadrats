@@ -25,6 +25,7 @@ func test_wedged_he_gets_up_stands_and_walks_out() -> void:
 	me.fall(0.3)
 	await seconds(2.5)
 	check(not me.down, "he got up")
+	check(me.local.sizing.fits(me.mover.global_position, 1.0), "where he fits")
 	var in_the_air := 0
 	for i in 60:
 		await steps(1)
@@ -35,3 +36,23 @@ func test_wedged_he_gets_up_stands_and_walks_out() -> void:
 	wants.jump = true
 	await seconds(1.0)
 	check(me.in_frame().origin.distance_to(from) > 0.5, "he gets out")
+
+
+func test_he_gets_up_beside_what_he_does_not_fit_under() -> void:
+	var at := Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.05, -1.5))
+	me.put_on(trailer, at)
+	me.fall(0.3)
+	await seconds(0.4)
+	var low := CollisionShape3D.new()              # (a load has come down on him: 0.6 over the planks)
+	low.shape = BoxShape3D.new()
+	(low.shape as BoxShape3D).size = Vector3(0.6, 0.3, 0.6)
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	body.add_child(low)
+	add_child(body)
+	body.global_position = me.mover.global_position + Vector3.UP * 0.75
+	check(await until(func() -> bool: return not me.down, 4.0), "he gets up")
+	await steps(2)
+	check(me.local.sizing.fits(me.mover.global_position, 1.0), "where he fits")
+	eq(me.ride, trailer, "on the same ride")
+	check(me.in_frame().origin.distance_to(at.origin) < 1.5, "close by: %s" % (me.in_frame().origin - at.origin))

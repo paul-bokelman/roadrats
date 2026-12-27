@@ -263,6 +263,7 @@ func _lie(delta: float, grounded: bool) -> void:
 	_down_left -= delta
 	if _down_left <= 0.0 and grounded and flat.length() < SLOW:
 		_player.down = false
+		_player.local.sizing.make_room(_player.size)      # (out of a gap he doesn't fit in)
 
 
 # --- From Ride to Ride, and off ------------------------------------------------------------------------------------------------------
