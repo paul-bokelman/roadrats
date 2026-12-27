@@ -10,8 +10,9 @@ for n, d in (('truck', P), ('trailer', T)):
 # ---- set the scene
 OFF = truck.HITCH.y-trailer.EYE.y; troot.matrix_world = Matrix.Translation((0, OFF, 0)); bpy.context.view_layer.update()
 sp = {o.name: o.matrix_world.translation.copy() for o in root.children if o.type == 'EMPTY'}
-PLACE = {'spot_hay_1': ('hay_bale', 91), 'spot_hay_2': ('hay_bale', 86), 'spot_hay_3': ('hay_bale', 88), 'spot_hay_4': ('hay_bale', 92), 'spot_hay_5': ('hay_bale', 87), 'spot_crate': ('crate', 98), 'spot_cooler': ('cooler', 90), 'spot_can_1': ('gas_can', 4), 'spot_can_2': ('gas_can', -8), 'spot_spare': ('spare_wheel', 0), 'spot_rope': ('rope_coil', 0)}
-loose = []
+PLACE = {'spot_hay_1': ('hay_bale', 91), 'spot_hay_2': ('hay_bale', 86), 'spot_hay_3': ('hay_bale', 88), 'spot_hay_4': ('hay_bale', 92), 'spot_hay_5': ('hay_bale', 87), 'spot_crate': ('crate', 98), 'spot_cooler': ('cooler', 90), 'spot_spare': ('spare_wheel', 0), 'spot_rope': ('rope_coil', 0)}
+sp['can_1'], sp['can_2'] = (sp['spot_gas_cans']+Vector((0, d, 0)) for d in (-.14, .14)); PLACE.update(can_1=('gas_can', 4), can_2=('gas_can', -8))
+print('PILLS', [round(x, 3) for x in sp['spot_pills']]); loose = []
 for k, (n, yaw) in PLACE.items():
     o = TH[n].copy(); kit.link(o); M = Matrix.Translation(sp[k]) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
     if n == 'spare_wheel': M = Matrix.Translation(sp[k]+Vector((.10, 0, .46))) @ Matrix.Rotation(math.radians(-80), 4, 'Y') @ Matrix.Translation((0, 0, -.135))
@@ -27,6 +28,7 @@ VIEWS = {  # mood, eye, at, lens, w/h, people, pose, exposure
     'driver': ('golden', (.42, -1.52, 1.98), (0, 7.0, 1.45), 20, 1.6, 'back', {}, .4), 'cab': ('noon', (.30, -1.08, 2.08), (.12, -2.6, 1.45), 16, 1.6, '', {}, .7),
     'hitch': ('noon', (2.5, 5.3, 1.95), (0, 4.35, .8), 42, 1.6, '', {}, 0), 'cross': ('golden', (4.6, 7.2, 2.5), (0, 4.45, 1.35), 40, 1.6, 'cross', {}, 0), 'gateup': ('noon', (-3.6, 7.0, 2.9), (0, 3.2, 1.1), 38, 1.6, 'nocargo', {'gate': 90}, 0),
     'four': ('noon', (6.2, 9.4, 6.6), (.1, 2.2, 1.0), 38, 1.6, 'four', {}, 0), 'above': ('noon', (0, 2.55, 30), (0, 2.55, 0), 60, 2.2, 'four', {}, 0), 'hood': ('noon', (3.6, -6.2, 3.0), (.2, -2.5, 1.4), 44, 1.6, '', {'hood': 50, 'door_L': 62}, 0),
+    'gas': ('noon', (-4.3, -.9, 1.75), (-.9, .15, .95), 42, 1.6, '', {}, 0), 'pills': ('noon', (.36, -1.20, 1.98), (-.12, -2.2, 1.62), 26, 1.6, '', {}, .7),
     'things': ('noon', (0, -5.6, 2.0), (0, 0, .25), 52, 2.2, 'things', {}, 0),
 }
 Z = truck.DECK; TZ = trailer.DECK; TY = OFF; seat = lambda k, dy=.10: tuple(sp[k]+Vector((0, -.0, .06))); HAY = Z+.46

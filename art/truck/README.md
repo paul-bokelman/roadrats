@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the cage and tiger fr
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 36,900 triangles). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 37,200 triangles). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors), cab roof 2.54, stack 2.92 |
@@ -36,12 +36,13 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `chain_L`, `chain_R` | Modelled tight, for the tailgate down. Tailgate shut: point them straight down (about 25 degrees) |
 | `handbrake` | About X: -35 is pulled |
 | `radio_knob_L`, `radio_knob_R` | About Y in their own axes, any amount |
-| `fuel_cap`, `radiator_cap` | Off: move away and hide |
+| `fuel_cap` | On the truck's **right**, 0.76 above the ground, 0.25 across, facing outwards. Off: move away and hide |
+| `radiator_cap` | Off: move away and hide |
 | `hitch_pin` | Up 0.25 to uncouple |
 | `wall_L1 L2 L3 R1 R2 R3 F` | Each panel apart, 1 at the front: can be knocked off |
 | `body`, `bed`, `fender_L/R`, `bumper_front`, `windscreen` | Fixed |
 
-**Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, and `spot_*` where each loose thing starts.
+**Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`. Where loose things start (they are not in this file): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate, nearest the tiger), `spot_spare`, `spot_rope`. `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
 
 ## Trailer (`out/trailer.glb`, 9,500 triangles). Origin: on the ground under the middle of the deck
 | | |

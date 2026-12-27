@@ -140,10 +140,13 @@ def build(palette='turquoise'):
     # a stack behind the door, bent once and put back
     B += [tube(smooth_path([(-.35, -2.1, .60), (-.55, -1.1, .60), (-1.02, -.86, .66), (-1.12, -.86, .86), (-1.115, -.87, 1.5), (-1.09, -.86, 2.25), (-1.10, -.80, 2.66), (-1.13, -.70, 2.82)], 2), .042, 'steel_rust', 8), tube([(-1.117, -.87, 1.25), (-1.10, -.865, 2.05)], .075, 'chrome', 10)]
     B += [lathe([(.05, 0), (.052, .02), (0, .024)], 10, (-1.135, -.66, 2.875), (-.2, .5, 1), 'steel_rust')]
-    # fuel tank under the near side, a box under the other
-    B += [lathe([(0, -.45), (.13, -.45), (.185, -.435), (.216, -.395), (.222, -.35), (.222, .35), (.216, .395), (.185, .435), (.13, .45), (0, .45)], 18, (.96, .06, .74), (0, 1, 0), 'paint_second'), tube([(1.05, .06, .82), (1.19, .06, .90)], .060, 'steel', 10)]
-    for y in (-.25, .37): B.append(tube([(.96+.232*math.cos(a), y, .74+.232*math.sin(a)) for a in [i*math.pi/7 for i in range(14)]], .018, 'steel_rust', 4, True))
-    B += [box((-.98, .10, .76), (.42, .72, .36), 'paint_odd', .035, seg=2), box((-1.196, .10, .80), (.03, .10, .11), 'chrome', .012), box((-1.193, .10, .90), (.012, .66, .018), 'toy_ink', 0)]
+    # fuel tank under the RIGHT side (the pumps' hoses reach there), its filler big and low; a box under the left
+    B += [lathe([(0, -.45), (.13, -.45), (.185, -.435), (.216, -.395), (.222, -.35), (.222, .35), (.216, .395), (.185, .435), (.13, .45), (0, .45)], 18, (-.96, .06, .74), (0, 1, 0), 'paint_second'), tube([(-1.05, .06, .725), (-1.225, .06, .765)], .092, 'steel', 12)]
+    for y in (-.25, .37): B.append(tube([(-.96+.232*math.cos(a), y, .74+.232*math.sin(a)) for a in [i*math.pi/7 for i in range(14)]], .018, 'steel_rust', 4, True))
+    B += [box((.98, .10, .76), (.42, .72, .36), 'paint_odd', .035, seg=2), box((1.196, .10, .80), (.03, .10, .11), 'chrome', .012), box((1.193, .10, .90), (.012, .66, .018), 'toy_ink', 0)]
+    # a tin lid on the dash, where the pills live
+    dash = bvh([o for o in B if o and o.data.materials[0].name.startswith('cloth_seat')]); pills, _, _, _ = dash.ray_cast(cab.big((-.15, -1.735, 1.9)), Vector((0, 0, -1)))
+    B.append(lathe([(0, .004), (.062, .004), (.064, .030), (.072, .032), (.076, .024), (.074, -.006), (0, -.006)], 18, pills, (0, 0, 1), 'paint_second'))
     add('body', B); parts['windscreen'] = join('windscreen', panes, (0, 0, 0), root)
     # ---- bonnet, hinged at the windscreen
     hd = hood(); move_near(hd, (-.30, -3.18, 1.62), .30, (0, 0, -.035)); ht = bvh([hd]); H = [hd]; crest = []
@@ -256,14 +259,14 @@ def build(palette='turquoise'):
     S.append(lathe([(0, -.07), (.05, -.07), (.06, -.03), (.06, 0), (.033, .018), (0, .02)], 14, sc, ax, 'paint_odd')); add('steering_wheel', S, sc, basis=Bm)
     p = cab.big((.02, -1.30, .70)); q = lambda *a: cab.big(a); add('handbrake', [tube([p, q(.02, -1.33, 1.02), q(.02, -1.30, 1.18)], .020, 'steel', 6), tube([q(.02, -1.312, 1.14), q(.02, -1.285, 1.27)], .036, 'paint_red', 10), box(q(.02, -1.30, .71), (.11, .17, .08), 'steel_frame', .015)], p)
     for nm, at in cab.KNOBS.items(): P = cab.knob(at); move(P, cab.GROW); add(nm, P, cab.big(at))
-    fa = Vector((.14, 0, .08)).normalized(); fc = Vector((1.19, .06, .90)); add('fuel_cap', [lathe([(.075, 0), (.084, .012), (.084, .045), (.064, .06), (0, .063)], 14, fc, fa, 'paint_red'), box(fc+fa*.072, (.026, .12, .034), 'paint_red', .008, (0, math.atan2(.14, .08), 0))], fc)
+    fa = Vector((-.175, 0, .04)).normalized(); fc = Vector((-1.222, .06, .764)); add('fuel_cap', [lathe([(.112, 0), (.124, .014), (.124, .052), (.100, .070), (0, .074)], 18, fc, fa, 'paint_red'), box(fc+fa*.086, (.036, .175, .044), 'paint_red', .012, (0, math.atan2(-.175, .04), 0), seg=2)], fc)
     rc = (0, -3.30, 1.295); add('radiator_cap', [lathe([(.055, 0), (.064, .01), (.064, .04), (.05, .055), (0, .06)], 14, rc, (0, 0, 1), 'paint_red'), box((0, -3.30, 1.360), (.11, .028, .030), 'paint_red', .008)], rc)
     h = HITCH; add('hitch_pin', [lathe([(0, -.13), (.026, -.12), (.030, -.10), (.030, .10), (.050, .105), (.050, .130), (0, .135)], 12, h, (0, 0, 1), 'chrome'), tube([h+Vector((.060*math.cos(t), 0, .185+.060*math.sin(t))) for t in [i*math.pi/6 for i in range(12)]], .015, 'paint_red', 6, True)], h)
     for nm, x, y, tw in (('wheel_FL', X_F, AXLE_F, 0), ('wheel_FR', -X_F, AXLE_F, 0), ('wheel_RL', X_R, AXLE_R, .325), ('wheel_RR', -X_R, AXLE_R, .325)):
         parts[nm] = wheel(nm, (x, y, R_WHEEL), 1 if x > 0 else -1, root, w=W_WHEEL if not tw else .29, twin=tw, rim='paint_odd' if nm == 'wheel_RR' else 'paint_main', cap=None if tw else 'chrome', wall='paint_second' if nm != 'wheel_RR' else None)
     # ---- places
     E = {'seat_driver': cab.big((.375, -1.02, 1.035)), 'seat_passenger': cab.big((-.375, -1.02, 1.035)), 'hitch': HITCH, 'exhaust': (-1.13, -.68, 2.86), 'bed_floor': (0, mid, DECK), 'cab_roof': (0, -1.60, 2.54), 'steam': rc,
-         'spot_hay_1': (-.89, -.39, DECK), 'spot_hay_2': (-.88, -.37, DECK+.42), 'spot_hay_3': (-.89, .66, DECK), 'spot_hay_4': (.89, .22, DECK), 'spot_hay_5': (.88, 1.26, DECK), 'spot_crate': (-.86, 1.52, DECK), 'spot_cooler': (.88, -.58, DECK), 'spot_can_1': (-1.02, 2.04, DECK), 'spot_can_2': (-1.02, 2.32, DECK), 'spot_spare': (.90, 2.42, DECK), 'spot_rope': (-1.11, 2.9, DECK+.95)}
+         'spot_hay_1': (-.89, -.39, DECK), 'spot_hay_2': (-.88, -.37, DECK+.42), 'spot_hay_3': (-.89, .66, DECK), 'spot_hay_4': (.89, .22, DECK), 'spot_hay_5': (.88, 1.26, DECK), 'spot_crate': (-.86, 1.52, DECK), 'spot_cooler': (.88, -.58, DECK), 'spot_gas_cans': (-1.00, 2.16, DECK), 'spot_meat': (-.88, 2.95, DECK), 'spot_pills': pills+Vector((0, 0, .005)), 'fuel_filler': fc, 'spot_spare': (.90, 2.42, DECK), 'spot_rope': (-1.11, 2.9, DECK+.95)}
     for nm, at in E.items(): empty(nm, at, root)
     return root, parts
 
