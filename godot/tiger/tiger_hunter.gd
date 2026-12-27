@@ -168,7 +168,7 @@ func _arrive(delta: float) -> void:
 		_tiger.moves.go(_tiger.in_frame() * Vector3(0.0, 0.0, 1.0), _tuning.creep_speed if _since < 0.45 else 0.0, delta)
 		return
 	_prey = _best_prey()
-	_tiger.moves.stand(delta, _tiger.watches)
+	_tiger.moves.stand(delta, _tiger.watches, 1.0, _backs_off())
 	if not _tiger.is_busy():
 		if _since > 1.0 and _tiger.act == Tiger.Act.NONE and not _struck:
 			_struck = true
@@ -178,13 +178,21 @@ func _arrive(delta: float) -> void:
 		_tiger.does(Tiger.Act.ROAR)
 
 
+## How fast it steps back from whom it is after, or its head would be in him.
+func _backs_off() -> float:
+	if not is_instance_valid(_prey):
+		return 0.0
+	var off := _place_of(_prey) - _tiger.moves.at()
+	return _tuning.creep_speed if Vector2(off.x, off.z).length() < _tuning.stands_off and absf(off.y) < 0.9 else 0.0
+
+
 func _hunt(delta: float) -> void:
 	_strike()
 	if _tiger.act == Tiger.Act.SWIPE:
 		_tiger.moves.stand(delta, _tiger.watches if _tiger.acted < _tuning.swipe_hits else Vector3.INF, 1.5)
 		return
 	if _tiger.is_busy() or _rests > 0.0:
-		_tiger.moves.stand(delta, _tiger.watches)
+		_tiger.moves.stand(delta, _tiger.watches, 1.0, _backs_off())
 		return
 	if not is_instance_valid(_prey):
 		_tiger.low = move_toward(_tiger.low, 0.0, delta)
@@ -199,7 +207,7 @@ func _hunt(delta: float) -> void:
 		return
 	if far < _tuning.swipe_reach and absf(off.y) < 0.9:
 		_tiger.low = move_toward(_tiger.low, 0.0, delta * 3.0)
-		_tiger.moves.stand(delta, him, 1.6, _tuning.creep_speed if far < _tuning.stands_off else 0.0)
+		_tiger.moves.stand(delta, him, 1.6, _backs_off())
 		var round_to := _tiger.moves.off_from(him)
 		if _swipes <= 0.0 and absf(round_to) < _tuning.swipe_wide * 0.7 and not _prey.down:
 			_swipes = _tuning.swipe_every

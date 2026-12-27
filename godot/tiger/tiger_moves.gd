@@ -83,7 +83,8 @@ func _on_board(next: Vector3) -> Vector3:
 	if off < EDGE or off < ground.off(_tiger.ride, at()):
 		return next
 	speed = 0.0
-	return at()
+	var spot := ground.nearest(_tiger.ride, at(), INF)          # (beside the planks: back onto them, or it would stand there for good)
+	return at().move_toward(ground.places[spot], _tuning.creep_speed * _tiger.get_physics_process_delta_time()) if off >= EDGE and spot >= 0 else at()
 
 
 ## Exactly there. Its hips follow by themselves.

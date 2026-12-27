@@ -214,6 +214,19 @@ func _leave(delta: float) -> void:
 	var to := _tiger.moves.at()
 	to.y = -TigerCage.FLOOR * over
 	_tiger.moves.put(to, _tiger.moves.yaw, delta)
+	_barge(at)
 	if at.z > OUTSIDE:
 		_leaves = false
 		_tiger.change_cage(false)
+
+
+## Whoever stands before the door goes over: it doesn't wait for him, and it would stand in him.
+func _barge(at: Vector3) -> void:
+	for who: Player in Player.everyone:
+		if who.down or who.seat != null or not _tiger.hunts.call(who):
+			continue
+		var him := _tiger.frame().affine_inverse() * who.place().origin
+		if absf(him.x) > 0.6 or absf(him.y) > 1.0 or him.z < at.z or him.z > at.z + _tuning.barges_from:
+			continue
+		var push := Vector3(_tuning.barge_push.x * (1.0 if him.x >= 0.0 else -1.0), _tuning.barge_push.y, _tuning.barge_push.z)
+		_tiger.knock.call(who, _tuning.barge_downs, _tiger.frame().basis.orthonormalized() * push)

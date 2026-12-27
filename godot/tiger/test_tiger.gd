@@ -112,7 +112,7 @@ func test_meat_brings_it_back_and_the_door_shuts_behind_it() -> void:
 	check(not cage.door_open, "the door shuts behind it")
 	cage.handled.emit(&"bolt", me)
 	check(cage.latched, "and is bolted")
-	check(await until(func() -> bool: return not is_instance_valid(meat), 8.0), "the meat is eaten")
+	check(await until(func() -> bool: return Meat.all.is_empty(), 8.0), "the meat is eaten")
 	await seconds(3.0)
 	check(tiger.inside, "it stays")
 
@@ -135,3 +135,32 @@ func test_whoever_hits_it_is_the_one_it_wants() -> void:
 	tiger.hit_by(other)
 	await seconds(1.8)
 	eq(tiger._hunter._prey, other, "though somebody else is nearer")
+
+
+func test_coming_out_it_bowls_over_whoever_stands_before_the_door() -> void:
+	yard.track.ride(me, 0.0, 0.75, 0.0, trailer)
+	await steps(3)
+	await let_out()
+	check(await until(func() -> bool: return me.down, 1.0), "over he goes")
+	await seconds(0.6)
+	var off := tiger.global_position - me.place().origin
+	check(Vector2(off.x, off.z).length() > 0.5, "and it doesn't stand in him: %.2f m" % Vector2(off.x, off.z).length())
+	eq(yard.killed.size(), 0, "that alone kills nobody")
+
+
+func test_beside_the_planks_it_never_sticks() -> void:
+	await let_out()
+	await until(func() -> bool: return tiger.ground.is_ready and not tiger.moves.flies(), 5.0)
+	tiger.change_to(truck)
+	tiger.set_physics_process(false)
+	for i in 12:
+		var from := Vector3(0.0, truck.deck_height, -0.3 - i * 0.12)
+		while tiger.ground.off(truck, from) < TigerMoves.EDGE + 0.005:      # (just outside of where it may stand, by the rail)
+			from.x -= 0.005
+		tiger.moves.put(from, PI, 1.0 / 120.0)
+		tiger.moves.speed = 0.0
+		for n in 120:
+			tiger.moves.go(from + Vector3(0.0, 0.0, -2.0), 1.0, 1.0 / 120.0)
+		var gone := from.z - tiger.moves.at().z
+		check(gone > 0.3, "along the rail from %s: %.2f m" % [from.snappedf(0.01), gone])
+	tiger.set_physics_process(true)

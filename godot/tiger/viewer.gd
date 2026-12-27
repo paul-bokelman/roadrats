@@ -67,7 +67,7 @@ func _play(what: String) -> void:
 		return
 	match what:
 		"out", "lure":
-			yard.track.ride(yard.me, 0.6, 1.2, 0.0, trailer)
+			yard.track.ride(yard.me, 0.85, 1.4, 0.0, trailer)
 			yard.track.ride(yard.people[0], -0.7, -2.4, 0.0, truck)
 			yard.make_hungry(0.75)
 			yard.let_out()

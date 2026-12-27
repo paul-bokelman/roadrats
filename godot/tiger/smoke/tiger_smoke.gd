@@ -3,6 +3,7 @@ extends SmokeTest
 ## hungry and let it out; the client rides on the trailer, is swiped, goes back, throws himself down and is pounced on; meat
 ## brings it back, and the client shuts the door behind it. Each writes down what it saw and when, and the host compares.
 
+const WAITS_FOR_A_SLOT := 900.0     ## seconds: only four copies of Godot run at once on this Mac, for everybody
 const ALONG := 1300.0               ## on the track: the long straight
 enum { TIME, ON, PLACE, ACT, COUNT, DOOR, STRAPS, YAW, TIP }
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	Net.place_requested.connect(_on_place_requested)
 	Net.session_started.connect(func() -> void: _events.append("started" if _role != "host" else "in"))
 	Net.session_ended.connect(func(_why: String) -> void: _events.append("ended"))
+	Net.session_failed.connect(func(why: String) -> void: _events.append("failed: " + why))
 	Net.player_ready.connect(func(_id: int) -> void: _events.append("ready"))
 	Net.my_name = _role
 	process_physics_priority = 10
@@ -31,6 +33,26 @@ func _ready() -> void:
 	else:
 		await _client()
 	await finish(Net.leave)
+
+
+func so_far() -> String:
+	if yard == null:
+		return str(_events)
+	var tiger := yard.tiger
+	var out := "%s; the tiger %s, seen from %s at %s, does %s" % [_events, "inside" if tiger.inside else "out", tiger.ride, tiger.in_frame().origin.snappedf(0.01), Tiger.Act.keys()[tiger.act]]
+	var hunter := tiger._hunter
+	if hunter != null:
+		out += ", %s after %s for %.1f s, ground felt: %s" % [TigerHunter.Job.keys()[hunter._job], hunter._prey, hunter._since, tiger.ground.is_ready]
+		var way := hunter._way
+		var at := tiger.moves.at()
+		out += ", %.2f m off the spots, heading %.2f at %.2f m/s, way of %d, leap %s, gathers %.2f, lands %s, rests %.1f" % [tiger.ground.off(tiger.ride, at), tiger.moves.yaw, tiger.moves.speed,
+				way._spots.size(), way._leap, way._gathers, way.plan(yard.cage.global_transform * Vector3(0.0, 0.0, TigerHunter.OUT_FRONT), 1.2), hunter._rests]
+		out += ", leaps %s, parts %d, here %d" % [tiger.ground._leaps, tiger.ground._edges.size(), tiger.ground.nearest(tiger.ride, at, 0.9)]
+	for who: Player in Player.everyone:
+		out += "; %s on %s at %s%s" % [who.name, who.ride, who.in_frame().origin.snappedf(0.01), " down" if who.down else ""]
+	for meat: Meat in Meat.all:
+		out += "; meat %s from the trailer%s" % [(yard.track.trailer.global_transform.affine_inverse() * meat.global_position).snappedf(0.01), ", in the cage" if yard.cage.holds(meat.global_position) else ""]
+	return out
 
 
 func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
@@ -45,7 +67,7 @@ func _host() -> void:
 	Net.host(false, option("port").to_int())
 	check(await until(func() -> bool: return "in" in _events), "hosting")
 	Net.go_to(&"yard", {}, true)
-	check(await until(func() -> bool: return "ready" in _events, FIRST_WAIT), "the client is here")
+	check(await until(func() -> bool: return "ready" in _events, WAITS_FOR_A_SLOT), "the client is here")
 	friend = _other()
 	yard.track.ride(me, 0.0, -0.3, 0.0, yard.track.truck)
 	yard.make_hungry(0.1)
