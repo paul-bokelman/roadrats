@@ -1,7 +1,7 @@
 #!/bin/bash
 # Real copies of the game on this computer play together over ENet: tools/net_smoke.sh [clients, 1 to 3]
 #   tools/net_smoke.sh truck [delay ms, one way] [jitter ms] [loss %]: two copies ride and drive the truck over a bad line
-#   (100 20 5 if not given), measured. KEEP=/abs/folder keeps what they saw, for truck/track/replay.tscn.
+#   (100 20 5 if not given), measured. IDLE=300: how many seconds the client stands still on the trailer (10 if not given). KEEP=/abs/folder keeps what they saw, for truck/track/replay.tscn.
 # (a mode in which the copies play the game itself comes with the game)
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 cd "$(dirname "$0")/.." || exit 2
@@ -13,7 +13,7 @@ if [ "$1" = truck ]; then
 	SCENE=res://truck/smoke/truck_smoke.tscn; CLIENTS=1; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
 	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
 fi
-start() { tools/godot.sh --headless --path godot $SCENE -- --clients=$CLIENTS --seen="$OUT.seen" "$@"; }
+start() { tools/godot.sh --headless --path godot $SCENE -- --clients=$CLIENTS --seen="$OUT.seen" --idle="${IDLE:-10}" "$@"; }
 # (a scene whose script doesn't load would never end)
 ( while sleep 1; do if grep -qs "Parse Error" "$OUT"/*; then pkill -f -- "--port=($PORT|$CLIENT_PORT)"; exit; fi; done ) & WATCH=$!; disown
 trap 'kill $WATCH $LINE 2>/dev/null; [ -n "$KEEP" ] && mkdir -p "$KEEP" && cp "$OUT.seen"/* "$KEEP"; rm -rf "$OUT.seen"' EXIT

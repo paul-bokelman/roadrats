@@ -49,10 +49,11 @@ func bend(along: float) -> float:
 	return absf(way(along - 4.0).signed_angle_to(way(along + 4.0), Vector3.UP)) / 8.0
 
 
-## A transform on the road, looking along it (+Z ahead).
+## A transform on the road, looking along it (+Z ahead) and as steep as it is there.
 func spot(along: float, up := 0.0) -> Transform3D:
-	var ahead := way(along)
-	return Transform3D(Basis(Vector3.UP.cross(ahead).normalized(), Vector3.UP, ahead), at(along) + Vector3.UP * up)
+	var ahead := (at(along + 3.0) - at(along - 3.0)).normalized()
+	var left := Vector3.UP.cross(ahead).normalized()
+	return Transform3D(Basis(left, ahead.cross(left), ahead), at(along) + Vector3.UP * up)
 
 
 func _lay() -> void:

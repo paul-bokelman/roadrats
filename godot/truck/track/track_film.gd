@@ -66,11 +66,12 @@ func _physics_process(delta: float) -> void:
 		var one: Array = _steps[mini(_step, _steps.size() - 1)]
 		var before: Array = _steps[clampi(_step - 1, 0, _steps.size() - 1)]
 		_step += 1
-		var at := one[5] as Transform3D
-		track.truck.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6], Vector3.ZERO, Vector3.ZERO, 0.0])
-		var moves := ((one[3] as Vector3) - (before[3] as Vector3)) * 120.0
-		var flags := (Player.Flag.ON_TRUCK if one[4] else 0) | (Player.Flag.DOWN if one[12] else 0)
-		_friend.net_apply([one[4], one[3], moves.limit_length(6.0), Quaternion(Vector3.UP, one[10] as float), flags, 0.0])
+		for ride: Ride in [track.truck, track.trailer] as Array[Ride]:
+			var is_truck := ride == track.truck
+			var at := one[5 if is_truck else 13] as Transform3D
+			ride.net_apply([at.origin, at.basis.get_rotation_quaternion(), one[6 if is_truck else 14], Vector3.ZERO, Vector3.ZERO, 0.0])
+		var moves := ((one[4] as Vector3) - (before[4] as Vector3)) * 120.0
+		_friend.net_apply([one[3], one[4], moves.limit_length(6.0), Quaternion(Vector3.UP, one[11] as float), Player.Flag.DOWN if one[12] else 0, 0.0])
 		return
 	if _view == "ride" and track.players.me().truck == track.truck:
 		_walk_about()
