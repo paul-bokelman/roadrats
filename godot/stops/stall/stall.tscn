@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stops/stop.gd" id="stop"]
+[ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
+[ext_resource type="Script" path="res://stops/goods_spot.gd" id="goods"]
+[ext_resource type="PackedScene" path="res://kit/stops/sign_stall.tscn" id="sign_stall"]
+[ext_resource type="PackedScene" path="res://kit/stops/van.tscn" id="van"]
+[ext_resource type="PackedScene" path="res://kit/stops/folding_table.tscn" id="folding_table"]
+[ext_resource type="PackedScene" path="res://kit/stops/parasol.tscn" id="parasol"]
+[ext_resource type="PackedScene" path="res://kit/stops/cool_box.tscn" id="cool_box"]
+[ext_resource type="PackedScene" path="res://kit/stops/deckchair.tscn" id="deckchair"]
+[ext_resource type="PackedScene" path="res://kit/stops/fireworks.tscn" id="fireworks"]
+[ext_resource type="PackedScene" path="res://kit/stops/sandwich_board.tscn" id="sandwich_board"]
+[ext_resource type="PackedScene" path="res://kit/stops/bunting.tscn" id="bunting"]
+[ext_resource type="PackedScene" path="res://kit/stops/pill_jar.tscn" id="pill_jar"]
+[ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
+[ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
+
+[node name="Stall" type="Node3D"]
+script = ExtResource("stop")
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Goods" type="Node3D" parent="."]
+
+[node name="SignStall" parent="." instance=ExtResource("sign_stall")]
+position = Vector3(10.5, 0, 9)
+rotation_degrees = Vector3(0, 76, 0)
+
+[node name="Van" parent="." instance=ExtResource("van")]
+position = Vector3(2.6, 0, -4.6)
+rotation_degrees = Vector3(0, 4, 0)
+
+[node name="FoldingTable" parent="." instance=ExtResource("folding_table")]
+position = Vector3(-2.6, 0, -2.3)
+rotation_degrees = Vector3(0, 4, 0)
+
+[node name="Parasol" parent="." instance=ExtResource("parasol")]
+position = Vector3(-3, 0, -3.7)
+
+[node name="CoolBox" parent="." instance=ExtResource("cool_box")]
+position = Vector3(-4.6, 0, -2.3)
+rotation_degrees = Vector3(0, 12, 0)
+
+[node name="Deckchair" parent="." instance=ExtResource("deckchair")]
+position = Vector3(-5.2, 0, -4)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="Fireworks" parent="." instance=ExtResource("fireworks")]
+position = Vector3(2.4, 0.67, -4.35)
+rotation_degrees = Vector3(0, 6, 0)
+
+[node name="Fireworks2" parent="." instance=ExtResource("fireworks")]
+position = Vector3(3.35, 0.67, -4.5)
+rotation_degrees = Vector3(0, -5, 0)
+
+[node name="Fireworks3" parent="." instance=ExtResource("fireworks")]
+position = Vector3(0.55, 0, -2.7)
+rotation_degrees = Vector3(0, -14, 0)
+
+[node name="SandwichBoard" parent="." instance=ExtResource("sandwich_board")]
+position = Vector3(-6.2, 0, -0.4)
+rotation_degrees = Vector3(0, -12, 0)
+
+[node name="Bunting" parent="." instance=ExtResource("bunting")]
+position = Vector3(-6.1, 0, -5.3)
+rotation_degrees = Vector3(0, -1, 0)
+
+[node name="ParkingSpot" type="Marker3D" parent="Spots"]
+position = Vector3(0, 0, 3.6)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"parking"
+
+[node name="KeeperSpot" type="Marker3D" parent="Spots"]
+position = Vector3(-2.4, 0, -3.3)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"keeper"
+
+[node name="Pills" type="Marker3D" parent="Goods"]
+position = Vector3(-3.25, 0.81, -2.2)
+script = ExtResource("goods")
+item = &"pills"
+
+[node name="Model" parent="Goods/Pills" instance=ExtResource("pill_jar")]
+
+[node name="Pills2" type="Marker3D" parent="Goods"]
+position = Vector3(-2.92, 0.81, -2.23)
+rotation_degrees = Vector3(0, 50, 0)
+script = ExtResource("goods")
+item = &"pills"
+
+[node name="Model" parent="Goods/Pills2" instance=ExtResource("pill_jar")]
+
+[node name="Pills3" type="Marker3D" parent="Goods"]
+position = Vector3(-2.59, 0.81, -2.26)
+rotation_degrees = Vector3(0, 100, 0)
+script = ExtResource("goods")
+item = &"pills"
+
+[node name="Model" parent="Goods/Pills3" instance=ExtResource("pill_jar")]
+
+[node name="Pills4" type="Marker3D" parent="Goods"]
+position = Vector3(-2.26, 0.81, -2.29)
+rotation_degrees = Vector3(0, 150, 0)
+script = ExtResource("goods")
+item = &"pills"
+
+[node name="Model" parent="Goods/Pills4" instance=ExtResource("pill_jar")]
+
+[node name="Beer" type="Marker3D" parent="Goods"]
+position = Vector3(-4.82, 0.27, -2.28)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer" instance=ExtResource("beer")]
+
+[node name="Beer2" type="Marker3D" parent="Goods"]
+position = Vector3(-4.67, 0.27, -2.38)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer2" instance=ExtResource("beer")]
+
+[node name="Beer3" type="Marker3D" parent="Goods"]
+position = Vector3(-4.52, 0.27, -2.28)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer3" instance=ExtResource("beer")]
+
+[node name="Beer4" type="Marker3D" parent="Goods"]
+position = Vector3(-4.37, 0.27, -2.38)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer4" instance=ExtResource("beer")]
+
+[node name="Meat" type="Marker3D" parent="Goods"]
+position = Vector3(-1.95, 0.81, -2.35)
+script = ExtResource("goods")
+item = &"meat"
+
+[node name="Model" parent="Goods/Meat" instance=ExtResource("meat")]
+
+[node name="Meat2" type="Marker3D" parent="Goods"]
+position = Vector3(-1.95, 0.925, -2.35)
+rotation_degrees = Vector3(0, 30, 0)
+script = ExtResource("goods")
+item = &"meat"
+
+[node name="Model" parent="Goods/Meat2" instance=ExtResource("meat")]
+
+[node name="Can" type="Marker3D" parent="Goods"]
+position = Vector3(0, 0, -3.55)
+rotation_degrees = Vector3(0, 20, 0)
+script = ExtResource("goods")
+item = &"can"
+
+[node name="Model" parent="Goods/Can" instance=ExtResource("gas_can")]

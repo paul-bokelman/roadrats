@@ -4,7 +4,9 @@ class_name Content
 
 ## kind: the folder its .tres files live in. A new kind of content gets a line here:
 ##   &"stop": "res://stops/defs"   and a class StopDef extending Def.
-const KINDS: Dictionary[StringName, String] = {}
+const KINDS: Dictionary[StringName, String] = {
+	&"stop": "res://stops/defs",
+}
 
 static var _cache: Dictionary[StringName, Dictionary] = {}
 

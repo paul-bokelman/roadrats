@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/phone_box.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(0.09, 2.2, 0.96)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(0.09, 2.2, 0.96)
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(0.9, 2.2, 0.09)
+
+[sub_resource type="BoxShape3D" id="solid4"]
+size = Vector3(1.06, 0.34, 1.06)
+
+[node name="PhoneBox" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(-0.45, 1.1, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0.45, 1.1, 0)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, -0.45)
+shape = SubResource("solid3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.32, 0)
+shape = SubResource("solid4")

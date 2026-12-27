@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/gas_canopy.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="solid1"]
+radius = 0.15
+height = 4
+
+[sub_resource type="CylinderShape3D" id="solid2"]
+radius = 0.15
+height = 4
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(9.4, 0.4, 9.6)
+
+[node name="GasCanopy" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(-3.9, 2, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(3.9, 2, 0)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(0, 4.25, 0)
+rotation = Vector3(-0.0436332, 0, 0)
+shape = SubResource("solid3")

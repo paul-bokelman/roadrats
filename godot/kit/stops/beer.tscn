@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/beer.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="solid1"]
+radius = 0.046
+height = 0.27
+
+[node name="Beer" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+cast_shadow = 0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.135, 0)
+shape = SubResource("solid1")

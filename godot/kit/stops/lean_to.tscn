@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/lean_to.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(4.6, 0.05, 4.6)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(4.6, 2.5, 0.12)
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(0.12, 2.4, 4.6)
+
+[sub_resource type="BoxShape3D" id="solid4"]
+size = Vector3(4.6, 0.08, 5.2)
+
+[sub_resource type="BoxShape3D" id="solid5"]
+size = Vector3(0.18, 2.8, 0.18)
+
+[sub_resource type="BoxShape3D" id="solid6"]
+size = Vector3(0.18, 2.8, 0.18)
+
+[node name="LeanTo" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.025, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.25, -2.24)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(2.24, 1.2, 0)
+shape = SubResource("solid3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.66, 0.05)
+rotation = Vector3(0.122173, 0, 0)
+shape = SubResource("solid4")
+
+[node name="Solid5" type="CollisionShape3D" parent="."]
+position = Vector3(-2.18, 1.4, 2.18)
+shape = SubResource("solid5")
+
+[node name="Solid6" type="CollisionShape3D" parent="."]
+position = Vector3(2.18, 1.4, 2.18)
+shape = SubResource("solid6")

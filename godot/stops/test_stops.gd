@@ -1,0 +1,134 @@
+extends TestSuite
+## Every stop is whole, on its ground, inside its budget, and marked with what the others need.
+
+const MOST_TRIANGLES := 55000        ## in one stop, all of it
+const MOST_SURFACES := 90           ## pieces times materials: the draw calls if everything is in sight, shadows apart
+const REACH := 1.7                   ## metres: a person's arm from where he stands
+
+
+func test_every_kind_of_stop_exists() -> void:
+	var kinds: Array[StringName] = [&"pit_stop", &"buyer"]
+	kinds.append_array(RunTuning.standard().sells.keys())
+	for kind: StringName in kinds:
+		check(Content.all(&"stop").any(func(def: Def) -> bool: return (def as StopDef).kind == kind), "no stop of the kind %s" % kind)
+
+
+func test_stops_fit_their_ground() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		var box := Kit.bounds(stop)
+		var pad := AABB(Vector3(-Stop.PAD.x * 0.5, -1.0, -Stop.PAD.y * 0.5), Vector3(Stop.PAD.x, 30.0, Stop.PAD.y))
+		check(pad.encloses(box), "%s: %s sticks out of its ground" % [def.id, box])
+		stop.free()
+
+
+func test_stops_are_inside_their_budget() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		var triangles := 0
+		var surfaces := 0
+		for model: MeshInstance3D in stop.find_children("*", "MeshInstance3D", true, false):
+			surfaces += model.mesh.get_surface_count()
+			for i: int in model.mesh.get_surface_count():
+				triangles += (model.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		check(triangles <= MOST_TRIANGLES, "%s: %d triangles" % [def.id, triangles])
+		check(surfaces <= MOST_SURFACES, "%s: %d surfaces" % [def.id, surfaces])
+		check(stop.find_children("*", "Light3D", true, false).is_empty(), "%s has a light of its own" % def.id)
+		stop.free()
+
+
+func test_stops_are_solid_for_the_world() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		var bodies := stop.find_children("*", "StaticBody3D", true, false)
+		check(not bodies.is_empty(), "%s is not solid" % def.id)
+		for body: StaticBody3D in bodies:
+			eq(body.collision_layer, Layers.WORLD, "%s: layer of %s" % [def.id, body.name])
+		stop.free()
+
+
+func test_marks_are_there() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		check(stop.spot(StopSpot.PARKING) != null, "%s: nowhere for the truck" % def.id)
+		if def.kind == &"pit_stop":
+			eq(stop.spots(StopSpot.CREW).size(), 4, "places for the crew")
+			check(stop.spot(StopSpot.CAMERA) != null, "no view for the menu")
+		else:
+			check(stop.spot(StopSpot.KEEPER) != null, "%s: nowhere for its keeper" % def.id)
+		if def.kind == &"buyer":
+			eq(stop.spots(StopSpot.PHOTO).size(), 4, "places for the photo")
+			check(stop.spot(StopSpot.CAMERA) != null, "no view for the photo")
+		if def.kind == &"gas_station":
+			check(stop.spot(StopSpot.HOSE) != null, "the hose comes from nowhere")
+		stop.free()
+
+
+## What the rules say a stop sells lies there, and nothing else.
+func test_goods_are_what_the_rules_sell() -> void:
+	var tuning := RunTuning.standard()
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		var there: Dictionary[StringName, bool] = {}
+		for goods: GoodsSpot in stop.goods():
+			if goods.item != GoodsSpot.WATER:
+				there[goods.item] = true
+				eq(goods.price(), tuning.prices.get(goods.item, -1), "%s: price of %s" % [def.id, goods.item])
+				check(goods.get_child_count() == 1, "%s: nothing to see where %s is" % [def.id, goods.name])
+		var sold: PackedStringArray = tuning.sells.get(def.kind, PackedStringArray())
+		for item: String in sold:
+			check(there.has(StringName(item)), "%s sells %s, but has none" % [def.id, item])
+		for item: StringName in there:
+			check(String(item) in sold, "%s has %s, which it doesn't sell" % [def.id, item])
+		stop.free()
+
+
+## A person fits where the marks are, and through the way in to them.
+func test_people_can_get_there() -> void:
+	for def: StopDef in Content.all(&"stop"):
+		var stop := def.scene.instantiate() as Stop
+		add_child(stop)
+		await steps(2)
+		for mark: StopSpot in stop.spots(StopSpot.KEEPER) + stop.spots(StopSpot.CREW) + stop.spots(StopSpot.PHOTO):
+			check(_free(stop, mark.global_position), "%s: %s stands in something" % [def.id, mark.name])
+		var reached := _walk(stop)
+		for goods: GoodsSpot in stop.goods():
+			var near := reached.keys().any(func(cell: Vector2i) -> bool: return _at(cell).distance_to(Vector2(goods.global_position.x, goods.global_position.z)) < REACH)
+			check(near, "%s: nobody can get to %s" % [def.id, goods.name])
+		stop.free()
+
+
+const CELL := 0.25
+
+
+## Every square a person can walk to from the road.
+func _walk(stop: Stop) -> Dictionary[Vector2i, bool]:
+	var start := Vector2i(0, roundi(14.0 / CELL))
+	var out: Dictionary[Vector2i, bool] = {start: true}
+	var open: Array[Vector2i] = [start]
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + way
+			var at := _at(next)
+			if out.has(next) or absf(at.x) > 12.0 or absf(at.y) > 14.5 or not _free(stop, Vector3(at.x, 0.0, at.y)):
+				continue
+			out[next] = true
+			open.append(next)
+	return out
+
+
+func _at(cell: Vector2i) -> Vector2:
+	return Vector2(cell) * CELL
+
+
+## Room for a person with something in his arms. What is lower than a step doesn't count.
+func _free(stop: Stop, at: Vector3) -> bool:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.36
+	body.height = 1.5
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.collision_mask = Layers.WORLD
+	query.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * (0.25 + 0.75))
+	return stop.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()

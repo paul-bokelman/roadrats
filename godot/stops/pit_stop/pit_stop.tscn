@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stops/stop.gd" id="stop"]
+[ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
+[ext_resource type="PackedScene" path="res://kit/stops/sign_start.tscn" id="sign_start"]
+[ext_resource type="PackedScene" path="res://kit/stops/picnic_shelter.tscn" id="picnic_shelter"]
+[ext_resource type="PackedScene" path="res://kit/stops/picnic_table.tscn" id="picnic_table"]
+[ext_resource type="PackedScene" path="res://kit/stops/phone_box.tscn" id="phone_box"]
+[ext_resource type="PackedScene" path="res://kit/stops/viewer.tscn" id="viewer"]
+[ext_resource type="PackedScene" path="res://kit/stops/drum.tscn" id="drum"]
+[ext_resource type="PackedScene" path="res://kit/stops/prickly_pear.tscn" id="prickly_pear"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_pump_dead.tscn" id="gas_pump_dead"]
+[ext_resource type="PackedScene" path="res://kit/stops/tyre_heap.tscn" id="tyre_heap"]
+
+[node name="PitStop" type="Node3D"]
+script = ExtResource("stop")
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="SignStart" parent="." instance=ExtResource("sign_start")]
+position = Vector3(12.5, 0, 9.5)
+rotation_degrees = Vector3(0, 78, 0)
+
+[node name="PicnicShelter" parent="." instance=ExtResource("picnic_shelter")]
+position = Vector3(-3.5, 0, -5.5)
+
+[node name="PicnicTable" parent="." instance=ExtResource("picnic_table")]
+position = Vector3(-3.5, 0.05, -5.5)
+
+[node name="PhoneBox" parent="." instance=ExtResource("phone_box")]
+position = Vector3(2.6, 0, -5.2)
+
+[node name="Viewer" parent="." instance=ExtResource("viewer")]
+position = Vector3(7, 0, -5.6)
+rotation_degrees = Vector3(0, 165, 0)
+
+[node name="Drum" parent="." instance=ExtResource("drum")]
+position = Vector3(0.4, 0, -5)
+
+[node name="PricklyPear" parent="." instance=ExtResource("prickly_pear")]
+position = Vector3(9.6, 0, -7.4)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="GasPumpDead" parent="." instance=ExtResource("gas_pump_dead")]
+position = Vector3(-8.6, 0, -4)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="TyreHeap" parent="." instance=ExtResource("tyre_heap")]
+position = Vector3(-10, 0, -4.8)
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="ParkingSpot" type="Marker3D" parent="Spots"]
+position = Vector3(0, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"parking"
+
+[node name="MenuCameraSpot" type="Marker3D" parent="Spots"]
+position = Vector3(-7, 1.35, 8.4)
+rotation_degrees = Vector3(3, -48, 0)
+script = ExtResource("spot")
+role = &"camera"
+
+[node name="CrewSpot" type="Marker3D" parent="Spots"]
+position = Vector3(-2.4, 0, 5)
+script = ExtResource("spot")
+role = &"crew"
+
+[node name="CrewSpot2" type="Marker3D" parent="Spots"]
+position = Vector3(-1, 0, 5)
+script = ExtResource("spot")
+role = &"crew"
+
+[node name="CrewSpot3" type="Marker3D" parent="Spots"]
+position = Vector3(0.4, 0, 5)
+script = ExtResource("spot")
+role = &"crew"
+
+[node name="CrewSpot4" type="Marker3D" parent="Spots"]
+position = Vector3(1.8, 0, 5)
+script = ExtResource("spot")
+role = &"crew"

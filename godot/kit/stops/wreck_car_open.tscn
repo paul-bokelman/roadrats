@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/wreck_car_open.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(4.2, 0.68, 1.62)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(2, 0.6, 1.36)
+
+[node name="WreckCarOpen" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(-0.25, 1.24, 0)
+shape = SubResource("solid2")

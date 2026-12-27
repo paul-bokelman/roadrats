@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stops/stop.gd" id="stop"]
+[ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
+[ext_resource type="Script" path="res://stops/goods_spot.gd" id="goods"]
+[ext_resource type="PackedScene" path="res://kit/stops/sign_gas.tscn" id="sign_gas"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_canopy.tscn" id="gas_canopy"]
+[ext_resource type="PackedScene" path="res://kit/stops/roof_name_gas.tscn" id="roof_name_gas"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_shop.tscn" id="gas_shop"]
+[ext_resource type="PackedScene" path="res://kit/stops/pump_island.tscn" id="pump_island"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_pump.tscn" id="gas_pump"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_pump_dead.tscn" id="gas_pump_dead"]
+[ext_resource type="PackedScene" path="res://kit/stops/pump_hose.tscn" id="pump_hose"]
+[ext_resource type="PackedScene" path="res://kit/stops/ice_box.tscn" id="ice_box"]
+[ext_resource type="PackedScene" path="res://kit/stops/drum.tscn" id="drum"]
+[ext_resource type="PackedScene" path="res://kit/stops/water_barrel.tscn" id="water_barrel"]
+[ext_resource type="PackedScene" path="res://kit/stops/prickly_pear.tscn" id="prickly_pear"]
+[ext_resource type="PackedScene" path="res://kit/stops/shop_counter.tscn" id="shop_counter"]
+[ext_resource type="PackedScene" path="res://kit/stops/shelf.tscn" id="shelf"]
+[ext_resource type="PackedScene" path="res://kit/stops/cooler.tscn" id="cooler"]
+[ext_resource type="PackedScene" path="res://kit/stops/groceries.tscn" id="groceries"]
+[ext_resource type="PackedScene" path="res://kit/stops/beer_crate.tscn" id="beer_crate"]
+[ext_resource type="PackedScene" path="res://kit/stops/pump_nozzle.tscn" id="pump_nozzle"]
+[ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
+[ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
+[ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
+
+[node name="GasStation" type="Node3D"]
+script = ExtResource("stop")
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Goods" type="Node3D" parent="."]
+
+[node name="SignGas" parent="." instance=ExtResource("sign_gas")]
+position = Vector3(12.5, 0, 9.5)
+rotation_degrees = Vector3(0, 78, 0)
+
+[node name="GasCanopy" parent="." instance=ExtResource("gas_canopy")]
+position = Vector3(0, 0, 0)
+
+[node name="RoofNameGas" parent="." instance=ExtResource("roof_name_gas")]
+position = Vector3(0, 4.66, 4.62)
+
+[node name="GasShop" parent="." instance=ExtResource("gas_shop")]
+position = Vector3(0, 0, -7.5)
+
+[node name="PumpIsland" parent="." instance=ExtResource("pump_island")]
+position = Vector3(0, 0, 0)
+
+[node name="GasPump" parent="." instance=ExtResource("gas_pump")]
+position = Vector3(1.15, 0.16, 0)
+
+[node name="GasPumpDead" parent="." instance=ExtResource("gas_pump_dead")]
+position = Vector3(-1.15, 0.16, 0)
+
+[node name="PumpHose" parent="." instance=ExtResource("pump_hose")]
+position = Vector3(1.15, 0.16, 0)
+
+[node name="IceBox" parent="." instance=ExtResource("ice_box")]
+position = Vector3(-2.6, 0, -4.3)
+
+[node name="Drum" parent="." instance=ExtResource("drum")]
+position = Vector3(4.9, 0, -4.4)
+
+[node name="WaterBarrel" parent="." instance=ExtResource("water_barrel")]
+position = Vector3(-3.3, 0, -1.4)
+
+[node name="PricklyPear" parent="." instance=ExtResource("prickly_pear")]
+position = Vector3(10.6, 0, 8.4)
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="PricklyPear2" parent="." instance=ExtResource("prickly_pear")]
+position = Vector3(-7.6, 0, -6.5)
+rotation_degrees = Vector3(0, -50, 0)
+
+[node name="ShopCounter" parent="." instance=ExtResource("shop_counter")]
+position = Vector3(-2.3, 0.05, -8.5)
+
+[node name="Shelf" parent="." instance=ExtResource("shelf")]
+position = Vector3(3.85, 0.05, -7.7)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Shelf2" parent="." instance=ExtResource("shelf")]
+position = Vector3(1.7, 0.05, -9.7)
+
+[node name="Cooler" parent="." instance=ExtResource("cooler")]
+position = Vector3(-1.8, 0.05, -5.75)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Groceries" parent="." instance=ExtResource("groceries")]
+position = Vector3(1.7, 1.22, -9.7)
+
+[node name="Groceries2" parent="." instance=ExtResource("groceries")]
+position = Vector3(1.7, 0.72, -9.7)
+
+[node name="Groceries3" parent="." instance=ExtResource("groceries")]
+position = Vector3(3.85, 1.22, -7.7)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="BeerCrate" parent="." instance=ExtResource("beer_crate")]
+position = Vector3(3.85, 0.22, -7.2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="BeerCrate2" parent="." instance=ExtResource("beer_crate")]
+position = Vector3(3.85, 0.22, -7.9)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="ParkingSpot" type="Marker3D" parent="Spots"]
+position = Vector3(0, 0, 2.75)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"parking"
+
+[node name="KeeperSpot" type="Marker3D" parent="Spots"]
+position = Vector3(-2.3, 0.05, -9.35)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"keeper"
+
+[node name="HoseSpot" type="Marker3D" parent="Spots"]
+position = Vector3(1.55, 1.68, 0)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("spot")
+role = &"hose"
+
+[node name="Gas" type="Marker3D" parent="Goods"]
+position = Vector3(1.605, 1.24, 0.02)
+rotation_degrees = Vector3(75, 90, 0)
+script = ExtResource("goods")
+item = &"gas"
+
+[node name="Model" parent="Goods/Gas" instance=ExtResource("pump_nozzle")]
+
+[node name="Beer" type="Marker3D" parent="Goods"]
+position = Vector3(3.8, 0.72, -7.15)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer" instance=ExtResource("beer")]
+
+[node name="Beer2" type="Marker3D" parent="Goods"]
+position = Vector3(3.8, 0.72, -7.43)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer2" instance=ExtResource("beer")]
+
+[node name="Beer3" type="Marker3D" parent="Goods"]
+position = Vector3(3.8, 0.72, -7.71)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer3" instance=ExtResource("beer")]
+
+[node name="Beer4" type="Marker3D" parent="Goods"]
+position = Vector3(3.8, 0.72, -7.99)
+script = ExtResource("goods")
+item = &"beer"
+
+[node name="Model" parent="Goods/Beer4" instance=ExtResource("beer")]
+
+[node name="Can" type="Marker3D" parent="Goods"]
+position = Vector3(1.25, 0.22, -9.65)
+script = ExtResource("goods")
+item = &"can"
+
+[node name="Model" parent="Goods/Can" instance=ExtResource("gas_can")]
+
+[node name="Can2" type="Marker3D" parent="Goods"]
+position = Vector3(1.85, 0.22, -9.65)
+rotation_degrees = Vector3(0, 8, 0)
+script = ExtResource("goods")
+item = &"can"
+
+[node name="Model" parent="Goods/Can2" instance=ExtResource("gas_can")]
+
+[node name="Meat" type="Marker3D" parent="Goods"]
+position = Vector3(-2.3, 0.68, -5.75)
+rotation_degrees = Vector3(0, 70, 0)
+script = ExtResource("goods")
+item = &"meat"
+
+[node name="Model" parent="Goods/Meat" instance=ExtResource("meat")]
+
+[node name="Meat2" type="Marker3D" parent="Goods"]
+position = Vector3(-1.82, 0.68, -5.67)
+rotation_degrees = Vector3(0, 95, 0)
+script = ExtResource("goods")
+item = &"meat"
+
+[node name="Model" parent="Goods/Meat2" instance=ExtResource("meat")]
+
+[node name="Meat3" type="Marker3D" parent="Goods"]
+position = Vector3(-1.34, 0.68, -5.75)
+rotation_degrees = Vector3(0, 120, 0)
+script = ExtResource("goods")
+item = &"meat"
+
+[node name="Model" parent="Goods/Meat3" instance=ExtResource("meat")]
+
+[node name="Water" type="Marker3D" parent="Goods"]
+position = Vector3(-3.3, 0.9, -1.4)
+script = ExtResource("goods")
+item = &"water"
+
+[node name="Indoors" type="ReflectionProbe" parent="."]
+position = Vector3(0, 1.52, -7.5)
+size = Vector3(8.38, 3.4, 5.38)
+blend_distance = 0.1
+interior = true
+ambient_mode = 2
+ambient_color = Color(1, 0.95, 0.9, 1)
+ambient_color_energy = 1.08

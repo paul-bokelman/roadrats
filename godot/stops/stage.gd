@@ -1,0 +1,69 @@
+extends Node3D
+## A stop beside a road under the game's air, to judge it in. Places are in the stop's own metres (+z to the road).
+##   tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=0,1.6,12 --look=0,2,0 [--evening=1] [--crew] [--fov=55]
+##   tools/film.sh /abs/out.mp4 res://stops/stage.tscn --stop=diner --walk="30,2,16,0,3,0;4,1.6,4,1,1.5,-6" --seconds=8
+## A walk is a list of eye and look, six numbers each. --crew puts stand-ins and a truck there for the size.
+
+@onready var _camera := $Camera as Camera3D
+@onready var _place := $Place as Node3D
+
+var _eyes: PackedVector3Array = []
+var _looks: PackedVector3Array = []
+var _seconds := 8.0
+var _gone := 0.0
+
+
+func _ready() -> void:
+	var args: Dictionary[String, String] = {}
+	for arg: String in OS.get_cmdline_user_args():
+		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
+	($Air as DesertAir).evening = args.get("evening", "0").to_float()
+	var def := Content.find(&"stop", StringName(args.get("stop", "gas_station"))) as StopDef
+	var stop := def.scene.instantiate() as Stop
+	_place.add_child(stop)
+	_seconds = args.get("seconds", "8").to_float()
+	for part: String in args.get("walk", "%s,%s" % [args.get("eye", "14,1.6,22"), args.get("look", "0,2,-3")]).split(";"):
+		var n := part.split_floats(",")
+		_eyes.append(Vector3(n[0], n[1], n[2]))
+		_looks.append(Vector3(n[3], n[4], n[5]))
+	_camera.fov = args.get("fov", "55").to_float()
+	($Crew as Node3D).visible = args.has("crew")
+	if args.has("crew"):
+		_stand_in(stop)
+	_show(0.0)
+	set_process(_eyes.size() > 1)
+
+
+func _process(delta: float) -> void:
+	_gone += delta
+	_show(clampf(_gone / _seconds, 0.0, 1.0) * (_eyes.size() - 1))
+
+
+func _show(at: float) -> void:
+	var i := mini(int(at), maxi(_eyes.size() - 2, 0))
+	_camera.look_at_from_position(_place.global_transform * _along(_eyes, i, at - i), _place.global_transform * _along(_looks, i, at - i))
+
+
+func _along(points: PackedVector3Array, i: int, share: float) -> Vector3:
+	var last := points.size() - 1
+	return points[i].cubic_interpolate(points[mini(i + 1, last)], points[maxi(i - 1, 0)], points[mini(i + 2, last)], share)
+
+
+func _stand_in(stop: Stop) -> void:
+	($Crew/Truck as Node3D).global_transform = stop.spot(StopSpot.PARKING).global_transform.rotated_local(Vector3.UP, PI)   # (its nose is at +z)
+	var keeper := stop.spot(StopSpot.KEEPER)
+	var spots := stop.spots(StopSpot.CREW) + stop.spots(StopSpot.PHOTO)
+	var truck := ($Crew/Truck as Node3D).global_transform
+	for i in 4:
+		var person := get_node("Crew/Person%d" % (i + 1)) as Node3D
+		person.global_transform = spots[i].global_transform if i < spots.size() else truck.translated_local(Vector3(2.2, 0, -1.5 + i * 1.1)).rotated_local(Vector3.UP, 1.2)
+		_tint(person, Palette.PLAYERS[i])
+	($Crew/Keeper as Node3D).visible = keeper != null
+	if keeper != null:
+		($Crew/Keeper as Node3D).global_transform = keeper.global_transform
+		_tint($Crew/Keeper as Node3D, Color(0.86, 0.62, 0.48))
+
+
+func _tint(person: Node3D, colour: Color) -> void:
+	person.rotate_object_local(Vector3.UP, PI)     # (the stand-in's face is at +z)
+	(person as GeometryInstance3D).set_instance_shader_parameter(&"tint", colour)

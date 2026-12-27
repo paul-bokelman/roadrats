@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stops/stop.gd" id="stop"]
+[ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
+[ext_resource type="PackedScene" path="res://kit/stops/sign_buyer.tscn" id="sign_buyer"]
+[ext_resource type="PackedScene" path="res://kit/stops/windsock.tscn" id="windsock"]
+[ext_resource type="PackedScene" path="res://kit/stops/hangar.tscn" id="hangar"]
+[ext_resource type="PackedScene" path="res://kit/stops/plane.tscn" id="plane"]
+[ext_resource type="PackedScene" path="res://kit/stops/tarmac.tscn" id="tarmac"]
+[ext_resource type="PackedScene" path="res://kit/stops/folding_table.tscn" id="folding_table"]
+[ext_resource type="PackedScene" path="res://kit/stops/cash_case.tscn" id="cash_case"]
+[ext_resource type="PackedScene" path="res://kit/stops/lone_chair.tscn" id="lone_chair"]
+[ext_resource type="PackedScene" path="res://kit/stops/bulb.tscn" id="bulb"]
+[ext_resource type="PackedScene" path="res://kit/stops/photo_camera.tscn" id="photo_camera"]
+
+[node name="Buyer" type="Node3D"]
+script = ExtResource("stop")
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="SignBuyer" parent="." instance=ExtResource("sign_buyer")]
+position = Vector3(14, 0, 10)
+rotation_degrees = Vector3(0, 78, 0)
+
+[node name="Windsock" parent="." instance=ExtResource("windsock")]
+position = Vector3(-13.5, 0, 3)
+
+[node name="Hangar" parent="." instance=ExtResource("hangar")]
+position = Vector3(-5.5, 0, -8.6)
+
+[node name="Plane" parent="." instance=ExtResource("plane")]
+position = Vector3(8.2, 0, -6.2)
+rotation_degrees = Vector3(0, -28, 0)
+
+[node name="Tarmac" parent="." instance=ExtResource("tarmac")]
+position = Vector3(0, 0, 1.2)
+
+[node name="FoldingTable" parent="." instance=ExtResource("folding_table")]
+position = Vector3(3, 0, -3)
+rotation_degrees = Vector3(0, -6, 0)
+
+[node name="CashCase" parent="." instance=ExtResource("cash_case")]
+position = Vector3(2.9, 0.81, -3)
+rotation_degrees = Vector3(0, -6, 0)
+
+[node name="LoneChair" parent="." instance=ExtResource("lone_chair")]
+position = Vector3(-5.5, 0.05, -9)
+
+[node name="Bulb" parent="." instance=ExtResource("bulb")]
+position = Vector3(-5.5, 4.5, -9)
+
+[node name="PhotoCamera" parent="." instance=ExtResource("photo_camera")]
+position = Vector3(0, 0, 10.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="ParkingSpot" type="Marker3D" parent="Spots"]
+position = Vector3(0, 0.04, 1.9)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("spot")
+role = &"parking"
+
+[node name="KeeperSpot" type="Marker3D" parent="Spots"]
+position = Vector3(3, 0, -4)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"keeper"
+
+[node name="PhotoCameraSpot" type="Marker3D" parent="Spots"]
+position = Vector3(0, 1.45, 10.4)
+script = ExtResource("spot")
+role = &"camera"
+
+[node name="PhotoSpot" type="Marker3D" parent="Spots"]
+position = Vector3(-2.1, 0.04, 5.2)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"photo"
+
+[node name="PhotoSpot2" type="Marker3D" parent="Spots"]
+position = Vector3(-0.7, 0.04, 5.2)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"photo"
+
+[node name="PhotoSpot3" type="Marker3D" parent="Spots"]
+position = Vector3(0.7, 0.04, 5.2)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"photo"
+
+[node name="PhotoSpot4" type="Marker3D" parent="Spots"]
+position = Vector3(2.1, 0.04, 5.2)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("spot")
+role = &"photo"
