@@ -19,6 +19,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `kit/` | Models and ready-made pieces |
 | `look/` | The look: light, sky, haze, materials, palette, and the lab to judge them in |
 | `world/` | The road and the desert of a run |
+| `events/` | What happens on the way: the stampede, the dust devil, the bridge |
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `truck/` | The truck, the trailer, whatever rides on them, and a test track |
 | `tiger/` | The tiger, its cage and straps, and what joins them to the rules |
@@ -94,7 +95,6 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 | `TripHud` | Tells the HUD all of it |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line, and `nose` in `trip_tuning.tres`.
-- **What isn't there:** the road's events. They get a script here that listens to the route's events and calls `TripPeople`, `run.truck_in_ravine()` and the like.
 - **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=22] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`.
 
@@ -141,12 +141,28 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 | Has it fallen to its death: into the ravine or the gorge, or off the climb onto the leg below | `Drop`, an `Area3D` in group `drops` |
 
 - **The order** of stretches differs by seed: flats, canyon, climb (switchbacks, then a ledge over a gorge), hills, ravine, with quiet road past stops and through events. Stops and events never share a stretch.
-- **The ravine's deck** (`RavineDeck`, `ravine_deck` 3.6 m wide: the trailer is 2.4, group `ravine_decks`) is a stand-in for the bridge event: remove the node and put your own there.
+- **The ravine's deck** (`RavineDeck`, group `ravine_decks`) is a plain one for looking at the world alone: in a run `RoadEvents` takes it away and puts the bridge there. The gap in the road is exactly 32 m (`ravine_gap`), from rim to rim 30.8 m.
 - **Off the climb:** its `Drop` is a band in the air before each cliff, 6 m over the lower road, so whoever drives, walks or jumps about down there never touches it.
 - **The dirt road's shape** (`RoadShape`): two ruts 6 cm deep, a pale strip between them, berms 10 cm high. The `dirt` material is untouched: the ribbon hands it a UV.x that says how driven a place is (0 in a rut, sand on the strip) instead of its metres from the middle.
 - **Truck and trailer:** the road is 3.5 m to each side and drivable to 5.3 m; no ditch beside it. A careless driver's trailer stays within 3 m of the middle. The stops' lanes (`RigWay`) are held free and level by `test_lanes.gd`. Near a stop nothing solid of the desert stands within 34 m to either side, from behind the pad to 17 m beyond the middle of the road, so the rig can turn round either way.
 - **Loading:** the ground is squares that get coarser with distance, seen to the horizon; it follows the camera. What is solid follows whatever is `follow`ed, 96 m round each. Everything is made in threads and shown when ready. The camera's `far` must be `Desert.SIGHT`.
 - **Budget** (tests hold the first two): built in 6 s at most (1.1 to 1.6 s on an M5), 330 squares of ground at most; about 230 draw calls and 1 million triangles in the canyon, the densest place.
+
+## Road events (`events/`)
+`RoadEvents.new()`, `setup(desert, truck, trailer)`: one in the place, on every machine. The host begins each event when the truck comes near its slot; it happens once.
+
+| Event | What it does | For others |
+|---|---|---|
+| `Stampede` | 32 cattle: three strays, the mass, a calf that is late. About 45 s, on the road for some 20. They run round whatever stands; at speed they can't get out of the way, and each takes up to 3 m/s. Whoever is on the ground is run over | `started`, `ended`, `centre`, `pace` |
+| `DustDevil` | 32 s, wandering over the road and towards the rig. Shoves and twists the trailer, takes up to 7 loose things and flings them, lifts whoever holds on to nothing 6 m up and drops him; inside, sight ends after a few metres | `started`, `ended`, `centre`, `strength`, `where(seconds)`, `caught(body)` |
+| `Bridge` | At 4 m/s it holds, at 6 a couple of planks go, at 8 a dozen, from 10 on the rig falls through or into the ravine (`Drop`). Hard braking and a trailer that stands across count too, and so does somebody running over a weak plank. The gate's beam clears the rig and sweeps the cab's roof | `plank_broke(at)`, `groaned(amount)`, `gate_hit(body)`, `broken`, `angle` |
+
+- `cargo_battered(speed)` (host): what the herd and the dust devil do to the trailer; the run hears it as `hit_cage`.
+- **Over the network** go: that it begins (a seed, and how long ago for whoever joins late), who is lifted, which planks broke. Each machine works out the rest. The rig is pushed by whoever moves it.
+- **Cattle are no bodies:** `Herd` says where each one runs, and it steps aside from the rig as this machine sees it. 32 of them share seven skeletons.
+- **The bridge:** `BridgePlan` (which part goes where, from `art/events` by `tools/make_events.sh`), `BridgeDeck` (solid: a box for each of 96 rows, one body a bay), `BridgeLook` (a multimesh for each kind of part), `BridgeStrain` (the host: what gives). A plank becomes something of its own only when it breaks.
+- **Dust:** `DustPuff.burst(from, at, strength)` and `.trail(...)`.
+- `EventsStage` is the desert with the rig before one event, for tests, `tools/net_smoke.sh events` and films (`events_film.tscn`).
 
 ## Stops (`stops/`)
 Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.

@@ -27,3 +27,11 @@ static func join(place: TripPlace) -> void:
 	effects.voices.tiger_mouth = place.tiger
 	# sound
 	place.add_child(SoundWiring.create(place))
+	# road events (world)
+	var events := RoadEvents.new()
+	events.name = "Events"
+	place.add_child(events)
+	events.setup(place.desert, place.truck, place.trailer)
+	events.cargo_battered.connect(place.run.hit_cage)
+	# menu: what everybody wears
+	Wardrobe.open(place.players)

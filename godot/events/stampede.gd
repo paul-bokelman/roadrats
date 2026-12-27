@@ -38,12 +38,14 @@ class Block:
 
 func _start(with_seed: int) -> void:
 	herd = Herd.new(with_seed, desert.road, metres, T)
+	centre = Vector3.ZERO
 	for cow: Herd.Cow in herd.cattle:
 		_lost[cow] = 0.0
 		var at := herd.place(cow, _metres(cow))
 		cow.at = Vector3(at.x, desert.height(at.x, at.y), at.y)
 		cow.ground = cow.at.y
 		cow.ground_next = cow.ground
+		centre += cow.at / herd.cattle.size()
 	pace = T.herd_pace
 	if DisplayServer.get_name() != "headless":
 		_look = StampedeLook.new()
