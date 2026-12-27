@@ -406,10 +406,10 @@ def hum(sec, base, parts, seed, wob=.004):
 def fridge_hum():
     y = hum(8, 60, ((1, -4), (2, 0), (3, -9), (4, -8), (6, -14), (8, -20)), 1); f = ring_noise(8, 5, -5, (60, 0), (400, 0), (1500, -8), (6000, -24)); return (y * .05 + f * .55) * slow(len(y), 6, .6, 2, 5)
 @sound("stops", -43, loop=True)
-def neon_buzz():
-    n = 10 * SR; t = np.arange(n) / SR; b = np.sign(np.sin(2 * np.pi * 120 * t)) * np.abs(np.sin(2 * np.pi * 120 * t)) ** 6; b = bp(b, 200, 5000) + .25 * bp(np.random.default_rng(3).standard_normal(n) * np.abs(b), 1500, 7000); g = np.ones(n)
+def neon_buzz():                                   # a real mains buzz, thinned to a tube; now and then it blinks
+    x = raw("G32_04"); y = loop(bp(steady(x[int(12 * SR):int(23.2 * SR)], 1), 180, 5000), 10, 1); g = np.ones(len(y))
     for at, l in ((2.31, .05), (2.42, .03), (7.05, .12), (7.24, .04)): g[int(at * SR):int((at + l) * SR)] = .15
-    return b * ndimage.uniform_filter1d(g, 200)
+    return y * ndimage.uniform_filter1d(g, 200)
 @sound("stops", -30, loop=True)
 def pump_run():                                    # an old electric pump, counting
     x = raw("exhaust_fan"); x = steady(lp(x[int(1 * SR):int(19 * SR)], 1800), 1); x /= np.sqrt((x ** 2).mean()); y = loop(x, 8, 1); n = len(y); t = np.arange(n) / SR; h = np.sin(2 * np.pi * round(118 * n / SR) / (n / SR) * t) * .5; c = np.zeros(n); k = [peak(short(s, .06, .03)) for s in ev("MECHClik", 8, 9)]
@@ -451,12 +451,10 @@ def bottle_open():                                 # the cap bends, the neck pop
         cap = short(ev("FOODDrnk", (6, 7, 13)[i])[0], .12, .05); pop = short(ev("R30_41", k)[0], .16, .1); fizz = hp(hiss(.7, 40 + i), 3000) * env(int(.7 * SR), (0, 0), (.012, 1), (.1, .4), (.7, 0)); tin = short(pitch(ev("R15_07", (2, 9, 11)[i])[0], 2.3), .18, .1)
         out.append(mix((peak(cap), 0, -4), (peak(lp(pitch(pop, 1.25), 5000)), .05, 0), (peak(fizz), .06, -11), (peak(hp(tin, 1500)), .42 + .05 * i, -17), (peak(hp(tin, 1800)), .53 + .06 * i, -23)))
     return out
-def swallow(i, j=0):
-    """The throat closes, the drink goes down: a dull knock, then a hollow note that rises."""
-    n = int(.15 * SR); t = np.arange(n) / SR; f = 170 + 20 * j + (300 + 35 * i) * (t / .15) ** 2.2; g = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .15) ** 1.6
-    w = ev("R01_18", (3, 7, 5)[(i + j) % 3])[0]; w = bp(pitch(np.pad(w, (0, n))[:2 * n], .7), 250, 1900)[:n]; wet = w * np.sin(np.pi * t / .15) ** 1.5; return lp(mix((thump(125 + 8 * i, 80, .07), 0, -5), (peak(g), .025, -4), (peak(wet), .02, -1)), 2000)
+def swallow(i, j=0): return peak(lp(pitch(start(raw("Commons_Swallowing")), (.86, .92, .8)[i] * (1, 1.07, .95)[j]), 5000))
 @sound("stops", -26)
-def gulp(): return [mix(*[(swallow(i, j), .38 * j + .03 * (j * i % 2), -2 * j) for j in range(2 + i % 2)]) for i in range(3)]
+def gulp():                                        # a real swallow, two or three times
+    return [mix(*[(swallow(i, j), (0, .36, .74)[j], -2 * j) for j in range(2 + i % 2)]) for i in range(3)]
 @sound("stops", -19)
 def burp():                                        # a real one, as three people
     x = start(raw("Commons_Burp")); out = []

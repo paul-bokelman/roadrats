@@ -15,7 +15,6 @@ var _creak_in := 5.0
 var _speed := 0.0
 var _speeds_up := 0.0
 var _under_now := &"tyres_road"
-var _coupled := true
 var _ground := FastNoiseLite.new()         ## no stretch of road is quite like the next
 var _gone := 0.0                           ## metres
 
@@ -28,7 +27,8 @@ func setup(truck: Truck, trailer: Trailer, under: Callable) -> void:
 		_tyres[id] = Audio.loop(id, truck, 0.0, &"Bed")
 	_skid = Audio.loop(&"tyres_skid", truck)
 	if trailer != null:
-		_coupled = trailer.truck != null
+		trailer.coupled.connect(func(on: bool) -> void: Audio.play(&"hitch_on" if on else &"hitch_off", _hitch()))
+		trailer.swung.connect(_swings)
 		_rattle = Audio.loop(&"trailer_rattle", trailer, 0.0, &"Bed")
 		trailer.crashed.connect(func(speed: float) -> void:
 			Audio.play(&"truck_crash" if speed >= T.crash_from else &"metal_hard", trailer.global_position, clampf(speed / 12.0, 0.4, 1.0)))
@@ -49,9 +49,6 @@ func look(delta: float) -> void:
 	var speed := _truck.forward_speed()
 	var fast := absf(speed)
 	_roll(delta, fast)
-	if _trailer != null and (_trailer.truck != null) != _coupled:
-		_coupled = not _coupled
-		Audio.play(&"hitch_on" if _coupled else &"hitch_off", _hitch())
 	_mind_slack(delta, speed)
 	_skids(fast)
 	_shake(delta, fast)
@@ -80,6 +77,12 @@ func _mind_slack(delta: float, speed: float) -> void:
 	if _trailer != null and _trailer.truck != null and absf(speeds_up - _speeds_up) > T.slack:
 		Audio.play(&"hitch_clank", _hitch(), clampf(absf(speeds_up - _speeds_up) / 5.0, 0.35, 1.0))
 	_speeds_up = speeds_up
+
+
+## It sways behind the truck: at each end of it the hitch knocks and the bed works.
+func _swings(much: float) -> void:
+	Audio.play(&"hitch_clank", _hitch(), lerpf(0.4, 1.0, much))
+	Audio.play(&"trailer_creak", _trailer.global_transform * Vector3(0.0, _trailer.deck_height, 0.0), lerpf(0.5, 1.2, much))
 
 
 func _skids(fast: float) -> void:

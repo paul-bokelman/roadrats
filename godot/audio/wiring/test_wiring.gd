@@ -50,9 +50,12 @@ func test_beer_and_pills_are_heard() -> void:
 	eq(Audio._world.playing(&"hiccup"), 1, "a hiccup")
 	eq(Audio._world.playing(&"pill_places_on"), 1, "he is somewhere else")
 	effects.effect_started.emit(me, &"float")
+	me.lift(0.5, 20.0)
 	await seconds(2.5)
 	check(sounds.people._hover[me.authority].level > 0.9, "he hovers")
 	effects.effect_ended.emit(me, &"float")
+	me.lift(0.0, 0.0)
+	await seconds(0.5)
 	check(sounds.people._hover.is_empty(), "and no more")
 
 
@@ -74,6 +77,11 @@ func test_the_cage_bursting_is_heard_and_the_music_told() -> void:
 func test_the_truck_is_heard_and_stops_being() -> void:
 	_wire()
 	var controls := TruckControls.new()
+	await seconds(0.1)
+	var horn_was := place.truck.horn_is_on
+	place.truck.horn.emit(true)
+	check(Audio._world._last_start.has(&"horn_tap"), "the horn")
+	place.truck.horn.emit(horn_was)
 	controls.go = 1.0
 	place.truck.handbrake_on = false
 	place.truck.script_controls = controls

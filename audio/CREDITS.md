@@ -2,7 +2,7 @@
 Everything in the game is CC0 or public domain, or made from scratch by `tools/build.py`. No credit is owed; we give it anyway.
 - **USC film sound archive** (Gold, Red and Sunset Editorial libraries), restored from the tapes by Craig Smith, on the Internet Archive: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 - **LibriVox** short prose collection (`spc280_2610_librivox`): public domain. The keepers' mumbling is cut from its syllables.
-- **Wikimedia Commons**: one burp, public domain.
+- **Wikimedia Commons**: one burp and one swallow, public domain.
 - `study/` is for listening only: its videos are git-ignored and nothing in the game is sampled from them.
 
 `tools/credits.py` writes this table from what the build really used.
@@ -41,6 +41,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | G27-01-Ratchet Crank.wav | https://archive.org/details/GOLD_TAPE_27_Creaks | USC film sound archive | CC0 1.0 | handbrake_on, strap_on, wrench |
 | G27-11-Ship Creaks.wav | https://archive.org/details/GOLD_TAPE_27_Creaks | USC film sound archive | CC0 1.0 | bridge_groan |
 | G31-44-Car Door Opening Twice.wav | https://archive.org/details/GOLD_TAPE_31_Doors | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
+| G32-04-Electric Buzzing.wav | https://archive.org/details/GOLD_TAPE_32_Electricity | USC film sound archive | CC0 1.0 | neon_buzz |
 | G37-03-1951 Plymouth Horn.wav | https://archive.org/details/GOLD_TAPE_37_Horns | USC film sound archive | CC0 1.0 | horn, horn_tap |
 | G39-17-Flashbulb.wav | https://archive.org/details/GOLD_TAPE_39_Miscellaneous | USC film sound archive | CC0 1.0 | photo |
 | G39-23-Steam Hiss.wav | https://archive.org/details/GOLD_TAPE_39_Miscellaneous | USC film sound archive | CC0 1.0 | radiator_hiss |
@@ -54,7 +55,6 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | METLCrsh_Car crash; no motor sound; metallic_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
 | METLCrsh_Large hard metal crash; optical_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
 | METLImpt_Metal hits against metal; foley_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_slam |
-| R01-18-Animal Drinks Dripping Water Close Up.wav | https://archive.org/details/Red_Library_Water_1 | USC film sound archive | CC0 1.0 | gulp |
 | R03-15-Old Auto Door Open and Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R03-20-Footsteps, Open Auto Door, Enter, Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R04-32-Wood Sticks Break.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | egg_break |
@@ -112,6 +112,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R28-56-Sand Bags Dropped onto Wood Floor.wav | https://archive.org/details/Red_Library_Impacts | USC film sound archive | CC0 1.0 | hay_drop, soft_hit |
 | R30-34-Red Tailed Hawk.wav | https://archive.org/details/Red_Library_Animals_Birds | USC film sound archive | CC0 1.0 | bird_hawk |
 | R30-41-Pull Corks Out of Bottle.wav | https://archive.org/details/Red_Library_Foley_Props_5 | USC film sound archive | CC0 1.0 | bottle_open |
+| Swallowing gulp.ogg | https://commons.wikimedia.org/wiki/File:Swallowing_gulp.ogg | gregoryweir | Public domain | gulp, pill_swallow |
 | THUN_Thunder; long distant rolling sound_CS_USC.wav | https://archive.org/details/SSE_Library_WEATHER | USC film sound archive | CC0 1.0 | thunder_far |
 | VEHCar_Car engine tries to start with week battery;_CS_USC.wav | https://archive.org/details/SSE_Library_VEHICLES | USC film sound archive | CC0 1.0 | engine_fail, engine_start |
 | VEHMisc_Car gear shift lever_CS_USC.wav | https://archive.org/details/SSE_Library_VEHICLES | USC film sound archive | CC0 1.0 | gear_shift |

@@ -39,6 +39,7 @@ func look(_delta: float) -> void:
 	for player: Player in Player.everyone:
 		if (player.seat != null) != (player.authority in _seated):
 			_gets_in(player)
+		_hovers(player)
 
 
 func _gets_in(player: Player) -> void:
@@ -143,9 +144,15 @@ func _pill(body: Player, pill: StringName, on: bool) -> void:
 		after(0.4 if on else 0.0, func() -> void:
 			if is_instance_valid(body):
 				Audio.play(id, null if body.is_mine else body.global_position))
-	if pill == &"float" and on:
+
+
+## By what he does, not by the pill: whoever joins late never hears that it began.
+func _hovers(body: Player) -> void:
+	if body.floating == _hover.has(body.authority):
+		return
+	if body.floating:
 		_hover[body.authority] = Audio.loop(&"float_hover", body)
 		_hover[body.authority].to(1.0, 2.0)
-	elif pill == &"float" and _hover.has(body.authority):
+	else:
 		_hover[body.authority].end(0.3)
 		_hover.erase(body.authority)

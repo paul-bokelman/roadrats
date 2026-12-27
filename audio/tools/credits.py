@@ -9,6 +9,7 @@ rows, lost = [], []
 for path, sounds in used.items():
     base = os.path.splitext(os.path.basename(path))[0]
     if base.startswith("spc280_"): rows.append((base, "https://archive.org/details/spc280_2610_librivox", "LibriVox volunteer", "Public domain", sounds)); continue
+    if base == "Commons_Swallowing_gulp": rows.append(("Swallowing gulp.ogg", "https://commons.wikimedia.org/wiki/File:Swallowing_gulp.ogg", "gregoryweir", "Public domain", sounds)); continue
     if base == "Commons_Burp": rows.append(("Burp.ogg", "https://commons.wikimedia.org/wiki/File:Burp.ogg", "ezwa", "Public domain", sounds)); continue
     hits = [v for k, v in index.items() if key(base).endswith(k)]; hits.sort(key=lambda v: -len(v[1]))
     if not hits or "publicdomain/zero" not in hits[0][2]: lost.append(base); continue
@@ -19,7 +20,7 @@ out = """# Where the sounds come from
 Everything in the game is CC0 or public domain, or made from scratch by `tools/build.py`. No credit is owed; we give it anyway.
 - **USC film sound archive** (Gold, Red and Sunset Editorial libraries), restored from the tapes by Craig Smith, on the Internet Archive: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 - **LibriVox** short prose collection (`spc280_2610_librivox`): public domain. The keepers' mumbling is cut from its syllables.
-- **Wikimedia Commons**: one burp, public domain.
+- **Wikimedia Commons**: one burp and one swallow, public domain.
 - `study/` is for listening only: its videos are git-ignored and nothing in the game is sampled from them.
 
 `tools/credits.py` writes this table from what the build really used.

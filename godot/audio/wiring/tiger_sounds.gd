@@ -15,9 +15,6 @@ var _cage_at := Transform3D.IDENTITY
 var _door := false
 var _latched := true
 var _straps := 0
-var _told := false                         ## it says itself what it does. Until it can: a look now and then, so a little late
-var _act := Tiger.Act.NONE
-var _acted := 0.0
 
 
 func setup(tiger: Tiger, cage: TigerCage, run: Run) -> void:
@@ -29,7 +26,7 @@ func setup(tiger: Tiger, cage: TigerCage, run: Run) -> void:
 	_door = run.tiger.door_open
 	_latched = run.tiger.latched
 	_straps = run.tiger.straps
-	_told = SoundWiring.hear(tiger, &"acts", _on_acts)
+	tiger.acts.connect(_on_acts)
 	run.cage_changed.connect(_on_cage_changed)
 
 
@@ -91,11 +88,6 @@ func look(delta: float) -> void:
 	if _tiger == null:
 		return
 	_time += delta
-	if not _told:
-		if _tiger.act != Tiger.Act.NONE and (_tiger.act != _act or _tiger.acted < _acted):
-			_on_acts(_tiger.act)
-		_act = _tiger.act
-		_acted = _tiger.acted
 	var calm := _run.tiger.mood() == RunTiger.Mood.CALM and _tiger.act == Tiger.Act.NONE
 	_breath.to(T.breath if calm else 0.0, 0.6)
 	var at := _tiger.in_frame().origin

@@ -1,7 +1,7 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
 ##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop [--seed=1] [--music]
-## It is seen and heard through the driver's eyes. Without --music the radio and the stops' music are off.
+## It is seen and heard through the driver's eyes. With --music he turns the radio on after a while; without it, no music at all.
 
 var _args: Dictionary[String, String] = {}
 var _place: TripPlace
@@ -25,7 +25,9 @@ func _ready() -> void:
 	Audio.hero_started.connect(func(id: StringName) -> void: print("[sound] %s at %.1f" % [id, Audio._now]))
 	if _args.has("loops"):
 		_tell_loops()
-	print("[sound] still waiting for: ", SoundWiring.waiting)
+	await _seconds(2.0)                       # (until the cover is gone)
+	if _args.has("music"):
+		_radio_on()
 	match _args.get("moment", "drive"):
 		"drive": _drive(_stretch(&"flats"))
 		"escape":
@@ -36,6 +38,12 @@ func _ready() -> void:
 			_place.run.tiger.hunger = 0.95
 			_place.run.set_latch(false)
 		"stop": await _stop()
+
+
+func _radio_on() -> void:
+	await _seconds(8.0)
+	var radio := _place.music.radio
+	radio.hear(TruckRadio.Power.ON, radio.station, radio.turns, radio.on_dial, _place.players.me())
 
 
 ## Every loop that is heard, once in two seconds: with --loops.

@@ -8,13 +8,10 @@ var _truck: Truck
 var _engine: SoundBlend
 var _coast: SoundLoop
 var _hiss: SoundLoop
-var _was_on := true
 var _speed := 0.0
 var _slows := 0.0                          ## metres per second per second
 var _squealed := false
 var _ran := 0.0                            ## seconds it has driven since the engine started
-var _handbrake := false
-var _hears_handbrake := false
 var _horn: SoundLoop
 var _honks := false
 var _front := Vector3(0.0, 1.0, 1.9)
@@ -29,11 +26,13 @@ func setup(truck: Truck) -> void:
 	_engine = Audio.blend({&"engine_idle": 33.0, &"engine_low": 70.0, &"engine_mid": 105.0, &"engine_high": 140.0}, place)
 	_coast = Audio.loop(&"engine_coast", place, 0.0, &"Bed")
 	_hiss = Audio.loop(&"radiator_hiss", place)
-	_was_on = truck.engine_on
 	_horn = Audio.loop(&"horn", place)
 	truck.crashed.connect(_on_crashed)
-	SoundWiring.hear(truck, &"horn", _on_horn)
-	_hears_handbrake = SoundWiring.hear(truck, &"handbrake_pulled", _on_handbrake)
+	truck.engine_turned.connect(_turned)
+	truck.horn.connect(_on_horn)
+	truck.handbrake_pulled.connect(func(on: bool) -> void: Audio.play(&"handbrake_on" if on else &"handbrake_off", at_engine()))
+	for door: RideDoor in truck.doors:
+		door.swung.connect(func(open: bool) -> void: Audio.play(&"truck_door_open" if open else &"truck_door_close", door.global_position))
 
 
 ## Steam from the hood.
@@ -56,9 +55,6 @@ func _process(delta: float) -> void:
 	_slows = lerpf(_slows, (absf(_speed) - absf(speed)) / delta, 1.0 - exp(-8.0 * delta))
 	_speed = speed
 	var on := _truck.engine_on
-	if on != _was_on:
-		_was_on = on
-		_turned(on)
 	var pedal := _truck.load > 0.0 or _slows < _truck.tuning.engine_brake * 0.4 and absf(speed) > _truck.tuning.top_speed * 0.6
 	revs.step(delta, speed, _truck.load, pedal and on, _truck.tuning.top_speed)
 	if revs.changed and on:
@@ -105,16 +101,8 @@ func look(_delta: float) -> void:
 	if brakes and not _squealed:
 		Audio.play(&"brake_squeal", _truck.global_position, clampf(_slows / 6.0, 0.4, 1.0))
 	_squealed = brakes or _squealed and fast > 0.8
-	if not _hears_handbrake and _truck.handbrake_on != _handbrake:
-		_on_handbrake(_truck.handbrake_on)
 	if _truck.felt.length() > T.slides_from:
 		Audio.play(&"load_slide", _truck.global_transform * Vector3(0.0, _truck.deck_height, -1.5), clampf(_truck.felt.length() / 9.0, 0.4, 1.0))
-
-
-func _on_handbrake(on: bool) -> void:
-	if on != _handbrake:
-		_handbrake = on
-		Audio.play(&"handbrake_on" if on else &"handbrake_off", at_engine())
 
 
 ## A tap, and if the button stays down the horn goes on.

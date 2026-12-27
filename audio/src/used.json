@@ -2,6 +2,10 @@
  "Commons_Burp.ogg": [
   "burp"
  ],
+ "Commons_Swallowing_gulp.ogg": [
+  "gulp",
+  "pill_swallow"
+ ],
  "G_12_Animals_G12_16_Cows_Mooing.wav": [
   "cattle_moo"
  ],
@@ -48,6 +52,9 @@
  "G_31_Doors_G31_44_Car_Door_Opening_Twice.wav": [
   "truck_door_close",
   "truck_door_open"
+ ],
+ "G_32_Electricity_G32_04_Electric_Buzzing.wav": [
+  "neon_buzz"
  ],
  "G_37_Horns_G37_03_1951_Plymouth_Horn.wav": [
   "horn",
@@ -286,9 +293,6 @@
  ],
  "R_Wagons_R21_63_Wooden_Wagon_Rattles_and_Rolls.wav": [
   "trailer_rattle"
- ],
- "R_Water_1_R01_18_Animal_Drinks_Dripping_Water_Close_Up.wav": [
-  "gulp"
  ],
  "S_AMBIENCE_AMBInd_Factory_interior_with_large_exhaust_fan_CS_USC.wav": [
   "pump_run"
