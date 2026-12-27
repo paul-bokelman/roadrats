@@ -42,6 +42,11 @@ extends Resource
 @export var gorge_half := 24.0            ## beside the ledge road
 @export var gorge_depth := 48.0
 
+@export_group("Land")
+@export var bench_height := 13.0          ## of the cliffs in the open land, about
+@export var bench_from := 34.0            ## none nearer to the road
+@export var bench_rocks := 340.0          ## how far from the road their edges are dressed in rock
+
 @export_group("Loading")
 @export var solid_reach := 96.0           ## ground is solid this far round everything that is followed
 @export var rocks_sight := 1500.0

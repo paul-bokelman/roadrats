@@ -8,6 +8,6 @@ resource_name = "dirt"
 shader = ExtResource("shader")
 shader_parameter/marks = ExtResource("marks")
 shader_parameter/lines = false
-shader_parameter/top = Color(0.8, 0.57, 0.41, 1)
+shader_parameter/top = Color(0.7, 0.47, 0.35, 1)
 shader_parameter/beside = Color(0.84, 0.62, 0.45, 1)
 shader_parameter/half_width = 2.6

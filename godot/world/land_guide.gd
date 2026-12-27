@@ -12,18 +12,27 @@ var _heights: PackedFloat32Array
 
 
 func _init(road: Road) -> void:
-	var side := int(HALF * 2.0 / COARSE)
+	var count := int(HALF * 2.0 / COARSE)
 	var sums := PackedFloat32Array()
 	var weights := PackedFloat32Array()
-	sums.resize(side * side)
-	weights.resize(side * side)
+	sums.resize(count * count)
+	weights.resize(count * count)
 	for i in range(0, road.points.size(), 4):
 		var point := road.points[i]
-		var cell := int((point.x + HALF) / COARSE) + int((point.z + HALF) / COARSE) * side
+		var cell := int((point.x + HALF) / COARSE) + int((point.z + HALF) / COARSE) * count
 		sums[cell] += point.y
 		weights[cell] += 1.0
-	var coarse := _smooth(_smooth(_filled(sums, weights, side), side), side)
-	var picture := Image.create_from_data(side, side, false, Image.FORMAT_RF, coarse.to_byte_array())
+		# (the land a canyon is cut into stands as high as its walls, a good way out)
+		for side: float in [-1.0, 1.0]:
+			var wall := road.walls_right[i] if side > 0.0 else road.walls_left[i]
+			if wall > 5.0 and road.kinds[i] == RoadStretch.Kind.CANYON:
+				for out: float in [150.0, 210.0, 270.0]:
+					var there := point + Vector3(cos(road.headings[i]), 0.0, -sin(road.headings[i])) * side * out
+					cell = int((there.x + HALF) / COARSE) + int((there.z + HALF) / COARSE) * count
+					sums[cell] += point.y + wall * 0.95
+					weights[cell] += 1.0
+	var coarse := _smooth(_smooth(_filled(sums, weights, count), count), count)
+	var picture := Image.create_from_data(count, count, false, Image.FORMAT_RF, coarse.to_byte_array())
 	_side = int(HALF * 2.0 / FINE)
 	picture.resize(_side, _side, Image.INTERPOLATE_CUBIC)
 	_heights = picture.get_data().to_float32_array()

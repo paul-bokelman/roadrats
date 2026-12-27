@@ -2,6 +2,8 @@ extends Node3D
 ## The road to look at: a camera drives along it at a truck's speed. tools/film.sh /abs/out.mp4 res://world/world_view.tscn
 ##   --seed=3  --metres=1200 (where it starts)  --kind=canyon (or at a kind of stretch; --nth=1 the second one)
 ##   --speed=20  --up=2.2  --aside=0  --turn=0 (degrees to the left)  --down=4 (degrees)  --over=80 (from above, looking ahead)
+##   --evening=0.6 (0 midday, 1 golden hour)
+##   --tour=/abs/folder  a picture of every stretch instead, from the seat and from above, then it quits (tools/shot.sh)
 ##   --stats  prints what is loaded and drawn
 
 const KINDS: Array[String] = ["flats", "canyon", "climb", "hills", "ravine", "slot"]
@@ -22,6 +24,7 @@ func _ready() -> void:
 		_args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	_speed = _number("speed", 20.0)
 	_camera.far = Desert.SIGHT
+	($Air as DesertAir).evening = _number("evening", 0.0)
 	var began := Time.get_ticks_msec()
 	_desert.build(int(_number("seed", 1.0)))
 	if _args.has("stats"):
@@ -37,6 +40,27 @@ func _ready() -> void:
 				nth -= 1
 	_place()
 	_desert.prepare(_camera.global_position)
+	if _args.has("tour"):
+		_speed = 0.0
+		_tour(_args["tour"])
+
+
+## (Out of the seat: a low and a high look at each stretch, named by its number and kind.)
+func _tour(folder: String) -> void:
+	var number := 0
+	for stretch: RoadStretch in _desert.road.stretches:
+		for look: Array in [["a", 0.3, 0.0], ["b", 0.68, 0.0], ["c", 0.35, 70.0]]:
+			_metres = stretch.from + stretch.length * float(look[1])
+			_args["over"] = str(look[2])
+			_place()
+			_desert.prepare(_camera.global_position)
+			for i in 4:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var file := "%s/%02d_%s_%s.jpg" % [folder, number, KINDS[stretch.kind], look[0]]
+			get_viewport().get_texture().get_image().save_jpg(file, 0.92)
+		number += 1
+	get_tree().quit()
 
 
 func _process(delta: float) -> void:

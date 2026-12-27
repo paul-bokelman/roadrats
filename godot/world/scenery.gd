@@ -13,7 +13,7 @@ var _shown: Dictionary[Vector2i, Node3D] = {}              ## rocks
 var _shown_things: Dictionary[Vector2i, Node3D] = {}
 var _solid: Dictionary[Vector2i, StaticBody3D] = {}
 var _jobs: Dictionary[Vector3i, int] = {}                  ## by (cell x, cell y, 0 rocks or 1 things)
-var _made: Dictionary[Vector3i, Array] = {}                ## surfaces: only the main thread may make meshes of them
+var _made: Dictionary[Vector3i, Dictionary] = {}           ## surface by material: only the main thread may make meshes of them
 var _lock := Mutex.new()
 
 
@@ -44,7 +44,6 @@ func build_giants() -> void:
 			many.set_instance_transform(i, places[i])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
-		node.material_override = WorldMaterials.ROCK
 		add_child(node)
 
 
@@ -104,17 +103,15 @@ func _take(job: Vector3i) -> void:
 	WorkerThreadPool.wait_for_task_completion(_jobs[job])
 	_jobs.erase(job)
 	_lock.lock()
-	var surfaces: Array = _made[job]
+	var surfaces: Dictionary = _made[job]
 	_made.erase(job)
 	_lock.unlock()
 	var node: MeshInstance3D = null
-	if surfaces[0] != null or surfaces[1] != null:
+	if not surfaces.is_empty():
 		var mesh := ArrayMesh.new()
-		var materials: Array[Material] = [WorldMaterials.ROCK if job.z == 0 else WorldMaterials.THINGS, WorldMaterials.WIRE]
-		for k in 2:
-			if surfaces[k] != null:
-				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[k])
-				mesh.surface_set_material(mesh.get_surface_count() - 1, materials[k])
+		for material: Material in surfaces:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material])
+			mesh.surface_set_material(mesh.get_surface_count() - 1, material)
 		node = MeshInstance3D.new()
 		node.mesh = mesh
 		node.position = _corner(job)
@@ -125,22 +122,19 @@ func _take(job: Vector3i) -> void:
 func _make(job: Vector3i) -> void:
 	var origin := Transform3D(Basis.IDENTITY, -_corner(job))
 	var cell := Vector2i(job.x, job.y)
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colours := PackedColorArray()
-	var uvs := PackedVector2Array()
+	var woven: Dictionary[Material, SceneryModels.Part] = {}
 	for thing: SceneryPlan.Thing in plan.cells.get(cell, []):
 		var model := SceneryModels.of(thing.kind)
 		if model.is_rock == (job.z == 0):
-			vertices.append_array(origin * thing.place * model.vertices)
-			normals.append_array(Transform3D(thing.place.basis.orthonormalized(), Vector3.ZERO) * model.normals)
-			colours.append_array(model.colours)
-			uvs.append_array(model.uvs)
-	var surfaces: Array = [null, null]
-	if not vertices.is_empty():
-		surfaces[0] = SceneryModels.surface_of(vertices, normals, colours, uvs)
+			for part: SceneryModels.Part in model.parts:
+				if not woven.has(part.material):
+					woven[part.material] = SceneryModels.Part.new()
+				woven[part.material].add(part, origin * thing.place)
+	var surfaces: Dictionary[Material, Array] = {}
+	for material: Material in woven:
+		surfaces[material] = woven[material].surface()
 	if job.z == 1 and plan.wires.has(cell):
-		surfaces[1] = _wires(plan.wires[cell], _corner(job))
+		surfaces[WorldMaterials.WIRE] = _wires(plan.wires[cell], _corner(job))
 	_lock.lock()
 	_made[job] = surfaces
 	_lock.unlock()

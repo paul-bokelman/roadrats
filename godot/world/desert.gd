@@ -51,8 +51,15 @@ func build(seed_to_use: int, eye := Vector3.INF) -> void:
 func prepare(place: Vector3) -> void:
 	_ground.look_from(place, true)
 	_scenery.look_from(place, true)
-	_solid.surround(_places() + PackedVector3Array([place]))
-	_scenery.surround(_places() + PackedVector3Array([place]), T.solid_reach)
+	prepare_solid(place)
+
+
+## Only what is solid: for something that isn't followed yet.
+func prepare_solid(place: Vector3) -> void:
+	var places := _places()
+	places.append(place)
+	_solid.surround(places)
+	_scenery.surround(places, T.solid_reach)
 
 
 ## Keeps the land solid round something that moves. It is let go when it leaves the scene.

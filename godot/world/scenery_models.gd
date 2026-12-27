@@ -10,12 +10,35 @@ const NOT_SOLID: Array[StringName] = [&"bush_a", &"bush_b"]
 static var _models: Dictionary[StringName, Model] = {}
 
 
+## One colouring of a model: its triangles, three corners each, so that weaving is only copying.
+class Part:
+	var material: Material
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	var uvs := PackedVector2Array()
+
+
+	func add(part: Part, place: Transform3D) -> void:
+		vertices.append_array(place * part.vertices)
+		normals.append_array(Transform3D(place.basis.orthonormalized(), Vector3.ZERO) * part.normals)
+		colours.append_array(part.colours)
+		uvs.append_array(part.uvs)
+
+
+	func surface() -> Array:
+		var out := []
+		out.resize(Mesh.ARRAY_MAX)
+		out[Mesh.ARRAY_VERTEX] = vertices
+		out[Mesh.ARRAY_NORMAL] = normals
+		out[Mesh.ARRAY_COLOR] = colours
+		out[Mesh.ARRAY_TEX_UV] = uvs
+		return out
+
+
 class Model:
-	var mesh: ArrayMesh
-	var vertices: PackedVector3Array         ## three to a triangle, so that weaving is only copying
-	var normals: PackedVector3Array
-	var colours: PackedColorArray
-	var uvs: PackedVector2Array
+	var mesh: Mesh
+	var parts: Array[Part] = []
 	var is_rock: bool
 	var shapes: Array[Shape3D] = []
 	var places: Array[Transform3D] = []
@@ -34,7 +57,9 @@ static func load_all() -> void:
 		var model := Model.new()
 		model.is_rock = kind in ROCKS
 		for part: MeshInstance3D in piece.find_children("*", "MeshInstance3D", true, false):
-			_take_apart(model, part.mesh)
+			model.mesh = part.mesh
+			for surface in part.mesh.get_surface_count():
+				model.parts.append(_taken_apart(part.mesh, surface))
 		if kind not in NOT_SOLID:
 			for solid: CollisionShape3D in piece.find_children("*", "CollisionShape3D", true, false):
 				model.shapes.append(solid.shape)
@@ -43,24 +68,13 @@ static func load_all() -> void:
 		_models[kind] = model
 
 
-## Only what the materials read. (The kit marks an edge with alpha 1, the rock's material with 0.)
-static func _take_apart(model: Model, mesh: Mesh) -> void:
-	var from := mesh.surface_get_arrays(0)
+static func _taken_apart(mesh: Mesh, surface: int) -> Part:
+	var from := mesh.surface_get_arrays(surface)
+	var part := Part.new()
+	part.material = mesh.surface_get_material(surface)
 	for i: int in from[Mesh.ARRAY_INDEX] as PackedInt32Array:
-		var colour: Color = from[Mesh.ARRAY_COLOR][i]
-		model.vertices.append(from[Mesh.ARRAY_VERTEX][i])
-		model.normals.append(from[Mesh.ARRAY_NORMAL][i])
-		model.colours.append(Color(colour, 1.0 - colour.a) if model.is_rock else colour)
-		model.uvs.append(from[Mesh.ARRAY_TEX_UV][i])
-	model.mesh = ArrayMesh.new()
-	model.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_of(model.vertices, model.normals, model.colours, model.uvs))
-
-
-static func surface_of(vertices: PackedVector3Array, normals: PackedVector3Array, colours: PackedColorArray, uvs: PackedVector2Array) -> Array:
-	var out := []
-	out.resize(Mesh.ARRAY_MAX)
-	out[Mesh.ARRAY_VERTEX] = vertices
-	out[Mesh.ARRAY_NORMAL] = normals
-	out[Mesh.ARRAY_COLOR] = colours
-	out[Mesh.ARRAY_TEX_UV] = uvs
-	return out
+		part.vertices.append(from[Mesh.ARRAY_VERTEX][i])
+		part.normals.append(from[Mesh.ARRAY_NORMAL][i])
+		part.colours.append(from[Mesh.ARRAY_COLOR][i])
+		part.uvs.append(from[Mesh.ARRAY_TEX_UV][i])
+	return part

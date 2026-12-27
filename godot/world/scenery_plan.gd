@@ -10,7 +10,7 @@ const WALLS: Array[StringName] = [&"wall_a", &"wall_b", &"wall_c", &"wall_d"]
 const WALL_HEIGHT := 13.5                 ## of a wall piece, about
 const STACKS: Array[StringName] = [&"stack_a", &"stack_b", &"stack_c"]
 const BOULDERS: Array[StringName] = [&"boulder_a", &"boulder_b", &"boulder_c"]
-const GIANTS: Dictionary[StringName, float] = {&"butte_a": 52.0, &"butte_b": 34.0, &"mesa_a": 185.0, &"mesa_b": 128.0}   ## how far their foot reaches
+const GIANTS: Dictionary[StringName, float] = {&"butte_a": 90.0, &"butte_b": 67.0, &"mesa_a": 240.0, &"mesa_b": 172.0}   ## how far their foot reaches
 const POLES_APART := 46.0
 const POLES_OUT := 12.5
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]
@@ -35,6 +35,7 @@ func _init(new_land: Land) -> void:
 	_dice.seed = hash([road.seed_, "scenery"])
 	_walls()
 	_climb_walls()
+	_bench_rocks()
 	for gash: Gash in road.gashes:
 		_rims(gash)
 	_giants()
@@ -67,29 +68,86 @@ func _wall_piece(i: int, side: float, out: float, foot: float, size: float) -> v
 	var at := _beside(i, side * out)
 	var base := _beside(i, side * foot)
 	at.y = land.height(base.x, base.z) - 0.6
-	if road.distance(at) > 9.5 + 3.0 * size:
-		_put(_one_of(WALLS), at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size)
+	_wall(at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size)
 
 
-## Between two legs of the climb the ground is a cliff: rock on it, seen from the lower one.
+## Between two legs of the climb the ground is a cliff: rock on it from foot to top, seen from the lower one.
 func _climb_walls() -> void:
-	for i in range(0, road.points.size(), 4):
+	const FIRST := 8.0
+	const APART := 3.0
+	var last: Dictionary[float, Vector3] = {-1.0: Vector3.INF, 1.0: Vector3.INF}
+	for i in range(0, road.points.size(), 3):
 		if road.kinds[i] != Kind.CLIMB or road.walls_left[i] + road.walls_right[i] > 3.0:
 			continue
 		for side: float in [-1.0, 1.0]:
-			var low := _on_land(i, side * 8.0)
-			var rise := _on_land(i, side * 26.0).y - low.y
-			if rise < 5.0:
+			var heights := PackedFloat32Array()
+			for k in 14:
+				heights.append(_on_land(i, side * (FIRST + k * APART)).y)
+			var steepest := 0
+			for k in 13:
+				if heights[k + 1] - heights[k] > heights[steepest + 1] - heights[steepest]:
+					steepest = k
+			if heights[steepest + 1] - heights[steepest] < 1.3:
 				continue
-			for out: float in [10.0, 12.5, 15.0, 17.5, 20.0]:
-				var there := _on_land(i, side * out)
-				if there.y - low.y > 2.5:
-					var size := clampf(rise / WALL_HEIGHT, 0.35, 0.95)
-					var at := _beside(i, side * (out + 2.0 * size))
-					at.y = low.y - 0.5
-					if road.distance(at) > 6.5 + 4.6 * size:
-						_put(_one_of(WALLS), at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size)
-					break
+			var foot := steepest
+			while foot > 0 and heights[foot] - heights[foot - 1] > 0.8:
+				foot -= 1
+			var top := steepest + 1
+			while top < 13 and heights[top + 1] - heights[top] > 0.8:
+				top += 1
+			var size := clampf((heights[top] - heights[foot]) * 1.08 / WALL_HEIGHT, 0.3, 1.35)
+			var at := _beside(i, side * (FIRST + (foot + top) * 0.5 * APART + size))
+			at.y = heights[foot] - 0.5
+			if at.distance_to(last[side]) > 8.0 * size and _wall(at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size):
+				last[side] = at
+
+
+## Rock along the cliffs in the open land, shoulder to shoulder.
+func _bench_rocks() -> void:
+	const GRID := 4.0
+	const LOOK := 3                            ## first a look at every third place each way
+	var seen: Dictionary[Vector2i, bool] = {}
+	var stand: Dictionary[Vector2i, bool] = {}
+	var reach := ceili(T.bench_rocks / GRID)
+	for i in range(0, road.points.size(), 60):
+		var middle := Vector2i(roundi(road.points[i].x / GRID / LOOK), roundi(road.points[i].z / GRID / LOOK))
+		for x in range(middle.x - reach / LOOK, middle.x + reach / LOOK + 1):
+			for z in range(middle.y - reach / LOOK, middle.y + reach / LOOK + 1):
+				if seen.has(Vector2i(x, z)):
+					continue
+				seen[Vector2i(x, z)] = true
+				if land.is_near_edge(x * GRID * LOOK, z * GRID * LOOK):
+					_rock_edge(Vector2i(x, z) * LOOK, stand)
+
+
+## One stretch of cliff, a few places each way.
+func _rock_edge(middle: Vector2i, stand: Dictionary[Vector2i, bool]) -> void:
+	const GRID := 4.0
+	for x in range(middle.x - 1, middle.x + 2):
+		for z in range(middle.y - 1, middle.y + 2):
+			var at := Vector3(x * GRID, 0.0, z * GRID)
+			var down := land.bench_edge(at.x, at.z)
+			if down.length() < 3.0:
+				continue
+			var size := clampf(down.length() / WALL_HEIGHT, 0.35, 1.3) * _dice.randf_range(0.95, 1.3)
+			if _is_taken(stand, Vector2i(x, z), floori(8.2 * size / GRID)) or road.distance(at) < T.bench_from + 18.0 \
+					or road.gashes.any(func(gash: Gash) -> bool: return gash.outside(Vector2(at.x, at.z)) < 12.0):
+				continue
+			var way := Vector3(down.x, 0.0, down.y).normalized()
+			var foot := at + way * 6.0
+			at.y = land.height(foot.x, foot.z) - _dice.randf_range(0.5, 2.0) * size
+			_put(_one_of(WALLS), at, atan2(down.x, down.y) + _dice.randf_range(-0.2, 0.2), size)
+			stand[Vector2i(x, z)] = true
+			if _dice.randf() < 0.16:
+				_on_ground(_one_of(BOULDERS), at + way * _dice.randf_range(9.0, 16.0), _dice.randf_range(0.8, 1.6), 12.0)
+
+
+static func _is_taken(stand: Dictionary[Vector2i, bool], here: Vector2i, apart: int) -> bool:
+	for x in range(-apart, apart + 1):
+		for z in range(-apart, apart + 1):
+			if stand.has(here + Vector2i(x, z)) and x * x + z * z <= apart * apart:
+				return true
+	return false
 
 
 ## A cut's edges, two rows of rock down from the rim.
@@ -102,12 +160,14 @@ func _rims(gash: Gash) -> void:
 			var out := Vector2(-along.y, along.x) * side
 			var edge := gash.points[i] + out * (gash.halves[i] + 9.0)
 			var rim := land.height(edge.x, edge.y)
-			var size := _dice.randf_range(1.0, 1.2)
+			var size := _dice.randf_range(1.12, 1.35)
 			for row in 3:
-				var at := gash.points[i] + out * (gash.halves[i] + 2.6 - row * 3.0)
+				var at := gash.points[i] + out * (gash.halves[i] + 2.4 - row * 2.6)
 				var place := Vector3(at.x, rim - (row + 1) * WALL_HEIGHT * size + _dice.randf_range(-1.6, -0.4), at.y)
-				if row > 0 or road.distance(place) > 8.0:
+				if row > 0:
 					_put(_one_of(WALLS), place, atan2(-out.x, -out.y) + _dice.randf_range(-0.2, 0.2), size)
+				else:
+					_wall(place, atan2(-out.x, -out.y) + _dice.randf_range(-0.2, 0.2), size)
 
 
 # --- Far off ---
@@ -141,7 +201,7 @@ func _beside_the_road() -> void:
 	for i in range(0, road.points.size(), 5):
 		var kind := road.kinds[i]
 		var open := kind in [Kind.FLATS, Kind.HILLS, Kind.RAVINE, Kind.SLOT]
-		if _dice.randf() < {Kind.FLATS: 0.030, Kind.HILLS: 0.060, Kind.RAVINE: 0.05}.get(kind, 0.0):
+		if _dice.randf() < {Kind.FLATS: 0.045, Kind.HILLS: 0.075, Kind.RAVINE: 0.05}.get(kind, 0.0):
 			_rocks(i)
 		if _dice.randf() < (0.055 if open else 0.012):
 			for one in _dice.randi_range(1, 3):
@@ -244,6 +304,17 @@ func _facing_road(i: int, side: float) -> float:
 
 func _one_of(list: Array[StringName]) -> StringName:
 	return list[_dice.randi_range(0, list.size() - 1)]
+
+
+## A wall piece, unless a corner of it would stand on the road.
+func _wall(at: Vector3, turn: float, size: float) -> bool:
+	if road.distance(at) < 5.0 + 9.0 * size:
+		var across := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
+		for corner: Vector3 in [Vector3(-7.4, 0.0, 5.2), Vector3(0.0, 0.0, 5.6), Vector3(7.4, 0.0, 5.2), Vector3(-7.4, 0.0, -5.2), Vector3(7.4, 0.0, -5.2)]:
+			if road.distance(at + across * corner) < 5.6:
+				return false
+	_put(_one_of(WALLS), at, turn, size)
+	return true
 
 
 func _put(kind: StringName, at: Vector3, turn: float, size: float) -> Thing:

@@ -3,54 +3,54 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/butte_a.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(70.2, 14.3, 54)
+size = Vector3(113.1, 15, 81.2)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(54.6, 11.7, 42)
+size = Vector3(78, 15, 56)
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(41.6, 16, 32)
+size = Vector3(62.4, 20, 44.8)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(38.69, 6, 29.76)
+size = Vector3(57.41, 7, 41.22)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(35.78, 24, 27.52)
+size = Vector3(49.92, 24, 35.84)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(37.44, 7, 28.8)
+size = Vector3(38.69, 8, 27.78)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(29.95, 9, 23.04)
+size = Vector3(34.32, 10, 24.64)
 
 [node name="ButteA" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 7.15, 0)
+position = Vector3(0, 7.5, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0, 20.15, 0)
+position = Vector3(0, 22.5, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(1.015, 31.92, -0.1015)
+position = Vector3(0.3814, 37.6, 0.3573)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(1.428, 42.92, -0.8279)
+position = Vector3(-0.8633, 51.1, -1.832)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(1.522, 57.92, -0.6776)
+position = Vector3(2.832, 66.6, -1.566)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
-position = Vector3(0.595, 73.42, 0.7803)
+position = Vector3(-0.1894, 82.6, 2.081)
 shape = SubResource("solid6")
 
 [node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(-0.3274, 81.42, -0.7151)
+position = Vector3(-2.047, 91.6, 0.8337)
 shape = SubResource("solid7")

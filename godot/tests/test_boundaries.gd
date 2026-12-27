@@ -19,6 +19,7 @@ const READS_INPUT: Array[String] = [
 ]
 ## Everything else is a model from the kit. (sets/ is not checked: it draws with SetKit.)
 const BUILDS_MESHES: Array[String] = [
+	"res://world/",                         # the land and the road are made from the run's seed
 	"res://truck/track/",                   # the test track is a road made from numbers
 ]
 const READ := "\\bInput\\.(?:is_action|get_vector|get_axis|get_action)|\\.is_action(?:_pressed|_released)?\\("
@@ -27,6 +28,8 @@ const READ := "\\bInput\\.(?:is_action|get_vector|get_axis|get_action)|\\.is_act
 func test_groups_belong_to_one_class() -> void:
 	_only_in("&?\"ui_screens\"", ["res://ui/kit/ui_screen.gd"], "use UiScreen.SCREENS")
 	_only_in("&?\"ladders\"", ["res://core/components/ladder.gd"], "ask Ladder.near()")
+	_only_in("&?\"drops\"", ["res://world/drop.gd"], "use Drop.GROUP")
+	_only_in("&?\"ravine_decks\"", ["res://world/ravine_deck.gd"], "use RavineDeck.GROUP")
 	_only_in("&?\"the_truck\"", ["res://truck/truck.gd"], "ask Truck.here()")
 
 
