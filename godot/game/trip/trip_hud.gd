@@ -94,18 +94,20 @@ func _physics_process(_delta: float) -> void:
 	var use: Interactable = null
 	if me.seat == null and _place.uses.may(me):
 		use = _place.uses.looked_at if _place.uses.looked_at != null else me.local.reach.usable()
-	var words := "" if use == null else "%s %s" % [use.prompt, me.local.intent.reach_held]
+	var throws := use == null and _place.load_.throws()
+	var words := ("throw" if throws else "") if use == null else "%s %s" % [use.prompt, me.local.intent.reach_held]
 	if use == _shown and words == _words:
 		return
 	_shown = use
 	_words = words
-	if use == null or use.prompt.is_empty():
+	if throws:
+		hud.name_thing(null)
+		hud.show_prompt([UiKeyLine.make("Throw the meat", &"use")] as Array[UiKeyLine])
+	elif use == null or use.prompt.is_empty():
 		hud.hide_prompt()
 		hud.name_thing(null)
 	else:
 		_show_prompt(use, me.local.intent.reach_held)
-
-
 
 func _show_prompt(use: Interactable, hand_out: bool) -> void:
 	var goods := _place.shops.goods_of(use)

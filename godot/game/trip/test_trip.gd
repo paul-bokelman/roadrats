@@ -150,31 +150,59 @@ func test_left_behind_and_down() -> void:
 	check(me.global_position.distance_to(place.stops[1].global_position) < 16.0, "really")
 
 
-func test_the_cargo_holds_slides_and_is_put_back() -> void:
+func test_the_cage_holds_comes_loose_and_is_put_back() -> void:
 	place.put_rig(300.0)
 	place.truck.handbrake_on = true
 	await seconds(1.0)
-	check(place.cargo.solid.freeze and place.cargo.ride == place.trailer, "strapped down")
-	await _to_the_cargo()
-	for i in 4:
-		ask(place.load_._use, true)
+	var cage := place.cargo
+	check(cage.is_held() and cage.ride == place.trailer and place.tiger.inside, "strapped down, the tiger in it")
+	while run.undo_strap():
+		pass
 	eq(run.tiger.straps, 0, "all undone")
-	check(not place.cargo.solid.freeze, "loose")
-	place.cargo.put_at(Transform3D(Basis.IDENTITY, place.trailer.global_transform * Vector3(2.6, 0.6, 0.0)))
-	await seconds(1.5)
+	check(not cage.is_held(), "loose")
+	cage.put_at(Transform3D(Basis.IDENTITY, place.trailer.global_transform * Vector3(2.6, 0.6, 0.0)))
+	await seconds(2.0)
 	eq(run.tiger.cage, RunTiger.Cage.OFF, "it lies on the road")
-	await _to_the_cargo()
-	ask(place.load_._use)
-	await seconds(0.3)
+	cage.handled.emit(&"heave", me)
+	await seconds(2.0)
 	eq(run.tiger.cage, RunTiger.Cage.ABOARD, "back on")
-	ask(place.load_._use)
-	eq(run.tiger.straps, 1, "and a strap holds it")
-	check(place.cargo.solid.freeze, "still")
+	cage.handled.emit(&"strap", me)
+	check(cage.is_held(), "and a strap holds it")
 
 
-func _to_the_cargo() -> void:
-	me.put_at(Transform3D(Basis.IDENTITY, place.cargo.global_position + place.trailer.global_basis.x * 1.9))
-	await steps(2)
+func test_meat_is_thrown_taken_and_eaten() -> void:
+	place.put_rig(300.0)
+	place.truck.handbrake_on = true
+	await seconds(0.5)
+	place.hands.give(me, &"meat")
+	me.put_at(Transform3D(Basis.IDENTITY, place.trailer.global_transform * Vector3(4.0, 0.3, 0.0)))
+	await seconds(0.3)
+	me.yaw = place.trailer.global_rotation.y + PI * 0.5 + PI
+	me.pitch = -0.6
+	await steps(3)
+	check(place.load_.throws(), "he would throw it")
+	wants.use = true
+	await seconds(1.5)
+	eq([place.hands.item(me), Meat.all.size()], [&"", 1], "thrown")
+	ask(Meat.all[0].get_node("Use") as Interactable)
+	await seconds(0.2)
+	eq([place.hands.item(me), Meat.all.size()], [&"meat", 0], "picked up")
+	run.tiger.hunger = 0.6
+	place.cargo.set_hatch(true)
+	me.put_on(place.trailer, Transform3D(Basis.IDENTITY, place.trailer.global_transform.affine_inverse() * (place.cargo.global_transform * Vector3(0.0, 1.25, 0.39))))
+	await seconds(0.3)
+	place.load_._cargo.throw_meat(place.cargo.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.3, 0.39)), Vector3.DOWN)
+	check(await until(func() -> bool: return run.tiger.hunger < 0.3, 4.0), "through the hatch, and eaten: %.2f" % run.tiger.hunger)
+
+
+func test_it_kills_and_only_whom_the_rules_let_it() -> void:
+	check(place.tiger.hunts.call(me) as bool, "alive: prey")
+	place.tiger.knock.call(me, 2.0, Vector3.RIGHT)
+	await steps(3)
+	eq(run.person("0").state, RunPerson.State.DOWN, "swiped, and the rules know")
+	place.tiger.killed.emit(me)
+	eq(run.person("0").state, RunPerson.State.DEAD, "killed")
+	check(not (place.tiger.hunts.call(me) as bool), "a ghost isn't")
 
 
 func test_a_crash_hurts_it() -> void:

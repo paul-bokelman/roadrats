@@ -13,6 +13,9 @@ extends Resource
 @export var crash_from := 2.5               ## metres a second lost in that time, more than any brake can
 @export var crash_wait := 0.6               ## seconds until the next blow counts
 
+@export_group("Parking")
+@export var nose := 3.3                     ## metres from the truck's origin to its bumper
+
 @export_group("Pushing it")
 @export var push_speed := 0.9               ## metres a second one person gets it to
 @export var push_speed_more := 0.35         ## and every further one adds
@@ -28,8 +31,9 @@ extends Resource
 @export var at_stop := Vector3(-3.0, 0.1, 9.5)    ## or here in a stop he turns up at; each slot further along
 @export var apart := 1.2
 
-@export_group("Cargo")
-@export var loads_within := 7.0             ## metres from the trailer from which a fallen one can be put back on
+@export_group("Meat")
+@export var throws_from := 0.6              ## metres before his eyes that meat leaves his hand
+@export var throws_at := 7.0                ## metres a second
 @export var hand_reach := 1.0               ## the host allows this much more than an arm to a big thing's middle
 
 

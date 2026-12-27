@@ -69,11 +69,12 @@ func _host() -> void:
 	check(await until(func() -> bool: return place.engine.load_now > 0.3, 10.0), "the host hears how hard the engine works")
 	check(await until(func() -> bool: return run.truck.metres > DRIVES, 60.0), "300 metres")
 	check(run.truck.gas < 97.0 and run.stage == Run.Stage.ROAD, "gas was burnt: %.1f" % run.truck.gas)
-	check(place.cargo.ride == place.trailer, "the cargo is still on")
-	await _both("out")
-	check(await until(func() -> bool: return friend.seat == null), "he gets out")
+	check(place.cargo.ride == place.trailer and place.tiger.inside, "the cage is still on, the tiger in it")
+	_tell("out")
+	check(await until(func() -> bool: return friend.seat == null, 25.0), "he stops and gets out")
 	place.truck.handbrake_on = true
 	await pause(2.0)
+	await _both("stopped")
 	_put_rig(1)
 	await pause(1.5)
 	check(run.last_stop == 1, "the next stop")
@@ -122,10 +123,10 @@ func _both(part: String) -> void:
 	var theirs := _done[part] as Dictionary
 	var mine := _state()
 	for what: String in mine:
-		if what in ["truck", "trailer", "cargo"]:
+		if what in ["truck", "trailer", "cargo", "tiger"]:
 			var off := (mine[what] as Vector3).distance_to(theirs[what] as Vector3)
 			print("[measured] %s: the %s is %.1f cm apart" % [part, what, off * 100.0])
-			check(off < (3.0 if place.truck.velocity.length() > 1.0 else 0.1), "%s: the same %s" % [part, what])
+			check(off < (1.0 if what == "tiger" else 0.1), "%s: the same %s" % [part, what])
 		elif what == "gas":
 			check(absf((mine[what] as float) - (theirs[what] as float)) < 2.0, "%s: the same gas" % part)
 		else:
@@ -139,7 +140,7 @@ func _state() -> Dictionary:
 		"people": run.crew.map(func(each: RunPerson) -> Array: return [each.who, each.here, each.state, each.is_left, each.turned_up]),
 		"hands": place.hands._held.values().map(func(what: StringName) -> String: return String(what)),
 		"ending": run.ending.to_data() if run.ending != null else {}, "route": hash(run.route.to_data()),
-		"truck": place.truck.global_position, "trailer": place.trailer.global_position, "cargo": place.cargo.global_position,
+		"truck": place.truck.global_position, "trailer": place.trailer.global_position, "cargo": place.cargo.global_position, "tiger": place.tiger.global_position,
 	}
 
 
@@ -176,9 +177,9 @@ func _client() -> void:
 	check(await until(func() -> bool: return "out" in _parts, 90.0), "driven")
 	driver.queue_free()
 	place.truck.script_controls = null
-	wants.jump_held = true
-	check(await until(func() -> bool: return place.truck.velocity.length() < 0.5), "it stops")
-	wants.jump_held = false
+	wants.move = Vector2(0.0, 1.0)                    # (the brake)
+	check(await until(func() -> bool: return place.truck.velocity.length() < 1.0, 15.0), "it stops")
+	wants.move = Vector2.ZERO
 	wants.use = true
 	check(await until(func() -> bool: return me.seat == null), "out")
 	check(await until(func() -> bool: return "shop" in _parts, 40.0), "at the stop")

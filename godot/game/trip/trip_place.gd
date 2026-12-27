@@ -6,7 +6,7 @@ extends Node3D
 
 const TRUCK := "res://truck/box_truck.tscn"
 const TRAILER := "res://truck/trailer.tscn"
-const CARGO := "res://truck/heavy_box.tscn"      ## the stand-in for the cage: a LooseThing
+const CAGE := "res://tiger/tiger_cage.tscn"
 
 var the_seed := 1                    ## set it before the place enters the tree
 var tuning := TripTuning.standard()
@@ -14,7 +14,8 @@ var way: TripWay
 var stops: Array[Stop] = []          ## as the rules count them
 var truck: Truck
 var trailer: Trailer
-var cargo: LooseThing
+var cargo: TigerCage
+var tiger: Tiger
 var players: Players
 var run: Run:
 	get: return link.run
@@ -95,23 +96,21 @@ func _stand_the_stops() -> void:
 func _park_the_rig() -> void:
 	truck = (load(TRUCK) as PackedScene).instantiate() as Truck
 	trailer = (load(TRAILER) as PackedScene).instantiate() as Trailer
-	cargo = (load(CARGO) as PackedScene).instantiate() as LooseThing
+	cargo = (load(CAGE) as PackedScene).instantiate() as TigerCage
 	truck.name = "Truck"
 	trailer.name = "Trailer"
-	cargo.name = "Cargo"
+	cargo.name = "Cage"
 	add_child(truck)
 	add_child(trailer)
 	add_child(cargo)
-	var spot := stops[0].spot(StopSpot.PARKING).global_transform
-	var ahead := -way.spot(0.0).basis.z
-	if ahead.dot(-spot.basis.z) > 0.0:                # (the truck's nose is +Z; the start may lie on either side of the road)
-		spot = spot.rotated_local(Vector3.UP, PI)
-	truck.put_at(spot.translated_local(Vector3.UP * 0.05))
+	truck.put_at(stops[0].parked(tuning.nose).translated_local(Vector3.UP * 0.05))
 	truck.handbrake_on = true
 	trailer.put_behind(truck)
-	if Net.is_host():
-		cargo.put_on(trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.01, 0.0)))
-	for thing: Node3D in [truck, trailer, cargo]:
+	cargo.load_on(trailer)
+	tiger = Tiger.create(cargo)
+	tiger.name = "Tiger"
+	add_child(tiger)
+	for thing: Node3D in [truck, trailer, cargo, tiger]:
 		desert.follow(thing)
 
 

@@ -14,7 +14,8 @@ class Offer:
 		does = what_happens
 
 
-const AROUND := 0.35                 ## metres: glass and shelves are in the way of small things, so near is good enough
+const AROUND := 0.3                  ## metres beside where he looks: shelves and glass are in the way of small things
+const BEHIND := 0.7                  ## and behind what is in the way
 
 var looked_at: Interactable = null   ## what this machine's player looks at of all that is offered, as of this step
 
@@ -33,12 +34,8 @@ func offer(under: Node, thing: Node3D, does: Callable) -> Interactable:
 	use.name = "Use"
 	under.add_child(use)
 	_offers[use] = Offer.new(thing, does)
+	use.tree_exiting.connect(func() -> void: _offers.erase(use))
 	return use
-
-
-func withdraw(use: Interactable) -> void:
-	_offers.erase(use)
-	use.queue_free()
 
 
 func _find(me: Player) -> Interactable:
@@ -48,8 +45,10 @@ func _find(me: Player) -> Interactable:
 	var use := reach.usable()
 	if use == null and is_instance_valid(reach.hit) and me.eyes().distance_to(reach.point) < me.tuning.look_distance:
 		var near := AROUND
+		var end := reach.point + me.eyes().direction_to(reach.point) * BEHIND
 		for each: Interactable in _offers:
-			var away := _offers[each].thing.global_position.distance_to(reach.point)
+			var at := _offers[each].thing.global_position
+			var away := at.distance_to(Geometry3D.get_closest_point_to_segment(at, reach.point, end))
 			if away < near and _offers[each].thing.is_visible_in_tree():
 				near = away
 				use = each

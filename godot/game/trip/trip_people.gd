@@ -61,6 +61,8 @@ func _on_fallen(body: Node3D) -> void:
 		run.truck_in_ravine()
 	elif body == _place.trailer and _place.cargo.ride == _place.trailer or LooseThing.of(body) == _place.cargo:
 		run.cage_in_ravine()
+	elif body == _place.tiger.body:
+		run.tiger_in_ravine()
 
 
 # --- Every machine ------------------------------------------------------------------------------------------------------------

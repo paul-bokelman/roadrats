@@ -1,45 +1,39 @@
 class_name TripCargo
 extends Node
-## The cargo as the rules have it: strapped down it can't move; loose it slides, and may fall off. Use it to feed it, to fasten a
-## strap, to put it back on the trailer; with a hand out, to undo a strap.
-## (The box is a stand-in: TripPlace.CARGO. The cage and the tiger get their own scene, and what is here that they do themselves goes.)
+## The cage and the tiger in a run: Cargo joins them to the rules; here are the crew's side of it (whom it may hunt, knock over and
+## kill) and meat: whoever holds some throws it with the use button, and picks it up again where it lies.
+## (Meat in a hand is a name only, TripHands, so the tiger can't smell it there: with real hands, offer_meat(what he holds).)
 
 var _place: TripPlace
-var _use: Interactable
-var _aboard := true                  ## host: what the rules were told
-var _speed := Vector3.ZERO
+var _cargo := Cargo.new()
 
 
 func setup(place: TripPlace) -> void:
 	_place = place
-	_use = place.uses.offer(place.cargo, place.cargo, _handle)
-	place.run.cage_changed.connect(_hold)
-	place.run.cage_changed.connect(_say)
+	process_physics_priority = Traveller.PRIORITY + 2      # (after TripUses has looked)
+	_cargo.name = "Cargo"
+	add_child(_cargo)
+	_cargo.child_entered_tree.connect(_on_meat)
+	_cargo.setup(place.run, RunTuning.standard(), place.cargo, place.tiger, place.way.metres)
 	place.run.mood_changed.connect(_on_mood)
-	place.hands.changed.connect(_say)
-	_hold()
-	_say()
+	place.tiger.hunts = _may_hunt
+	place.tiger.knock = place.people.knock_down
+	place.tiger.killed.connect(place.people.kill)
 
 
-## Strapped, it is part of the trailer.
-func _hold() -> void:
-	if _place.cargo.is_mine:
-		var tiger := _place.run.tiger
-		_place.cargo.solid.freeze = tiger.straps > 0 and tiger.cage == RunTiger.Cage.ABOARD
+## Whether this machine's player would throw meat now.
+func throws() -> bool:
+	var me := _place.players.me()
+	return me != null and me.seat == null and _place.uses.looked_at == null and me.local.reach.usable() == null \
+			and _place.hands.item(me) == &"meat" and _place.uses.may(me)
 
 
-func _say() -> void:
-	var tiger := _place.run.tiger
-	if _place.hands.item(_place.players.me()) == &"meat":
-		_use.prompt = "Feed it"
-	elif tiger.cage == RunTiger.Cage.OFF:
-		_use.prompt = "Load it"
-	elif tiger.door_open and tiger.in_cage:
-		_use.prompt = "Shut the door"
-	elif tiger.straps < RunTuning.standard().straps:
-		_use.prompt = "Fasten a strap"
-	else:
-		_use.prompt = "%d straps hold" % tiger.straps
+func _physics_process(_delta: float) -> void:
+	if _place == null or not throws():
+		return
+	var me := _place.players.me()
+	if me.local.intent.use:
+		Net.ask_host(self, &"ask_throw", [Vector3.FORWARD.rotated(Vector3.RIGHT, me.pitch).rotated(Vector3.UP, me.yaw)])
 
 
 func _on_mood(mood: RunTiger.Mood) -> void:
@@ -49,47 +43,29 @@ func _on_mood(mood: RunTiger.Mood) -> void:
 		RunTiger.Mood.OUT: _place.hud.say("It is out!")
 
 
+func _on_meat(child: Node) -> void:
+	if child is Meat:
+		_place.uses.offer(child, child as Node3D, _pick_up.bind(child)).prompt = "Take the meat"
+
+
 # --- The host -----------------------------------------------------------------------------------------------------------
 
-func _handle(by: Player, other: bool) -> void:
-	var run := _place.run
-	if other:
-		run.undo_strap()
-	elif _place.hands.item(by) == &"meat":
-		if run.throw_meat():
-			_place.hands.take(by)
-	elif run.tiger.cage == RunTiger.Cage.OFF:
-		_load(by)
-	elif run.tiger.door_open and run.tiger.in_cage:
-		run.shut_door()
-		run.set_latch(true)
-	else:
-		run.fasten_strap()
+func _may_hunt(who: Player) -> bool:
+	var person := _place.person(who)
+	return person != null and person.is_alive() and not _place.run.is_over()
 
 
-func _load(by: Player) -> void:
-	var trailer := _place.trailer
-	if _place.cargo.global_position.distance_to(trailer.global_position) > _place.tuning.loads_within or trailer.is_tipped():
-		_place.hud.tell(by, "Bring the trailer here.")
+## way: where he looks.
+func ask_throw(way: Vector3) -> void:
+	var by: Player = _place.players.of_id.get(Net.asking)
+	if by == null or by.seat != null or not way.is_finite() or _place.hands.item(by) != &"meat" or not _place.uses.may(by):
 		return
-	_place.cargo.put_on(trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.01, 0.0)))
+	var to := way.normalized()
+	_place.hands.take(by)
+	_cargo.throw_meat(Transform3D(Basis.IDENTITY, by.eyes() + to * _place.tuning.throws_from), by.true_velocity() + to * _place.tuning.throws_at)
 
 
-## Whether it is still on something of the rig, and how hard it hits the ground when it isn't.
-func _physics_process(_delta: float) -> void:
-	if _place == null or not Net.is_host() or _place.run.tiger.cage == RunTiger.Cage.GONE:
-		return
-	var cargo := _place.cargo
-	var speed := cargo.true_velocity()
-	if cargo.ride == null and not _aboard:
-		_place.run.hit_cage((speed - _speed).length())
-	_speed = speed
-	var aboard := cargo.ride != null
-	if aboard != _aboard:
-		_aboard = aboard
-		if aboard:
-			_place.run.load_cage()
-		else:
-			_place.run.drop_cage(_place.way.metres(cargo.global_position))
-	elif not aboard and cargo.is_resting() and absf(_place.way.metres(cargo.global_position) - _place.run.tiger.cage_at) > 1.0:
-		_place.run.drop_cage(_place.way.metres(cargo.global_position))
+func _pick_up(by: Player, _other: bool, meat: Meat) -> void:
+	if _place.hands.item(by) == &"" and not meat.is_queued_for_deletion():
+		Net.tell_all(_cargo, &"take_meat", [NodePath(meat.name)])
+		_place.hands.give(by, &"meat")
