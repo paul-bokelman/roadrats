@@ -1,5 +1,6 @@
 """Writes the list of recordings in CREDITS.md from what build.py used, and fails if a recording's licence is unknown."""
 import json, os, re, sys
+from build import ALL
 from dsp import HERE
 ROOT = os.path.join(HERE, ".."); used = json.load(open(f"{ROOT}/src/used.json")); index = {}
 key = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
@@ -27,6 +28,6 @@ Every sound effect is CC0 or public domain, or made from scratch by `tools/build
 
 | Recording | Source | By | Licence | Used in |
 |---|---|---|---|---|
-""" + "\n".join(f"| {n} | {u} | {b} | {l} | {', '.join(s)} |" for n, u, b, l, s in sorted(rows)) + "\n"
+""" + "\n".join(f"| {n} | {u} | {b} | {l} | {', '.join(s)} |" for n, u, b, l, s in sorted(rows)) + "\n\nMade from scratch, with no recording in them: " + ", ".join(sorted(set(ALL) - {n for v in used.values() for n in v})) + ".\n"
 open(f"{ROOT}/CREDITS.md", "w").write(out + ("\n" + tail if tail else ""))
 print(len(rows), "recordings credited"); lost and sys.exit("no licence found for: " + ", ".join(lost))

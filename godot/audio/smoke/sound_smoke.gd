@@ -14,6 +14,7 @@ var _part := ""
 var _answers: Dictionary[String, Dictionary] = {}      ## host: what the client's buses did
 var _joined := false
 var _lowest: Dictionary[StringName, float] = {}
+var _rest: Dictionary[StringName, float] = {}         ## before anybody spoke (on a bad line the voice may come before the word to listen)
 var _heard := false                 ## the friend, since _listen()
 
 
@@ -72,7 +73,6 @@ func _talk() -> void:
 
 ## What this copy's buses do while somebody talks: how far down each went, and how far it still is a while after.
 func _listen() -> Dictionary:
-	var before := _levels()
 	_lowest.clear()
 	_heard = false
 	await pause(TALKS + 0.5)
@@ -82,8 +82,8 @@ func _listen() -> Dictionary:
 	var down := {}
 	var left := {}
 	for bus: StringName in MAKE_WAY:
-		down[bus] = before[bus] - (low[bus] as float)
-		left[bus] = before[bus] - after[bus]
+		down[bus] = _rest[bus] - (low[bus] as float)
+		left[bus] = _rest[bus] - after[bus]
 	return {"heard": _heard, "down": down, "left": left}
 
 
@@ -107,6 +107,7 @@ func _host() -> void:
 	Net.host(false, option("port").to_int())
 	check(await until(_here), "hosting")
 	me = place.players.me()
+	_rest = _levels()
 	check(await until(func() -> bool: return _joined, FIRST_WAIT), "the client is here")
 	check(place.get_children().any(func(each: Node) -> bool: return each is SoundWiring), "the sounds are joined to the run")
 	await pause(4.0)
@@ -156,5 +157,6 @@ func _client() -> void:
 	App.join("127.0.0.1:%d" % option("port").to_int())
 	check(await until(func() -> bool: return Net.is_online() and _here(), FIRST_WAIT), "joined over the bad line")
 	me = place.players.me()
+	_rest = _levels()
 	check(await until(func() -> bool: return _part == "far", 60.0), "both have talked")
 	check(await until(func() -> bool: return not Net.is_online(), 60.0), "the host is content")

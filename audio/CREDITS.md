@@ -63,7 +63,7 @@ Every sound effect is CC0 or public domain, or made from scratch by `tools/build
 | R10-09-Heavy Boots on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_wood |
 | R10-24-Footsteps on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_floor |
 | R11-01-Footsteps on Gravel.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | tyres_dirt |
-| R11-22-Uneven Footsteps on Dirt.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | land, step_ground, step_small |
+| R11-22-Uneven Footsteps on Dirt.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | jump, land, step_ground, step_small |
 | R13-05-Horse Breathing.wav | https://archive.org/details/Red_Library_Animals_Horses_1 | USC film sound archive | CC0 1.0 | tiger_breath |
 | R13-26-Horse Muffled Hooves on Dirt.wav | https://archive.org/details/Red_Library_Animals_Horses_1 | USC film sound archive | CC0 1.0 | stampede |
 | R15-03-Boxing Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
@@ -103,7 +103,7 @@ Every sound effect is CC0 or public domain, or made from scratch by `tools/build
 | R26-06-Large Wood Object Put onto Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | wood_hard |
 | R26-07-Large Wooden Object Dragged on Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | cage_slide, load_slide |
 | R26-08-Man Grunts and Strains.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | grunt_effort |
-| R26-10-Shaking Heavy Cloth.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | climb, drag_out, outfit_change, shove, strap_off |
+| R26-10-Shaking Heavy Cloth.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | climb, drag_out, jump, outfit_change, shove, strap_off |
 | R26-14-Hitting Metal with Wood..wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, hitch_off, hitch_on, metal_hard |
 | R26-23-Smashing Wood on Wall.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | wood_break |
 | R27-16-Wood Splinters and Creaks.wav | https://archive.org/details/Red_Library_Creaks | USC film sound archive | CC0 1.0 | ui_open |
@@ -130,6 +130,8 @@ Every sound effect is CC0 or public domain, or made from scratch by `tools/build
 | spc280_fatalimpress_td_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_gas, keeper_gas_angry |
 | spc280_garden_ids_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_mechanic, keeper_mechanic_angry |
 | spc280_liberty_ehb_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_buyer, keeper_buyer_angry |
+
+Made from scratch, with no recording in them: float_hover, fridge_hum, hero_arrive, hero_delivered, hero_ghost, hero_lost, hero_start, hero_wrong, metal_tick, pill_float_off, pill_float_on, pill_legs_on, pill_places_on, pill_small_off, pill_small_on, pill_strange_off, pill_strange_on, pill_swapped_off, pill_swapped_on, pump_ding, spanner_chime, tyres_road, tyres_sand, wind_ride.
 
 ## Music
 All of it was cut, levelled and (except the rare pieces) made to sound like a small speaker: `audio/music/tracks.py` says exactly how. This list: `python3 audio/music/tracks.py`.
