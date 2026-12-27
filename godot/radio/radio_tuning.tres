@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="cab"]
 script = ExtResource("2")
-level = -2.0
+level = 1.5
 full = 1.0
 fall = 5.0
 gone = 25.0

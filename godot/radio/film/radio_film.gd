@@ -2,8 +2,10 @@ extends Node
 ## Music as a player hears it, to listen to: the radio while driving into a canyon, and walking up to the diner.
 ##   tools/film.sh /abs/out.mp4 res://radio/film/radio_film.tscn --seconds=28 --only=radio
 ##   tools/film.sh /abs/out.mp4 res://radio/film/radio_film.tscn --seconds=26 --only=diner [--seed=1]
+## or stall, rare (a rare piece comes and makes way), level (engine alone, radio, radio turned down).
 
 const DINER := 3
+const STALL := 4
 const BEFORE_CANYON := 330.0             ## metres
 
 var place: TripPlace
@@ -24,26 +26,19 @@ func _ready() -> void:
 	me = place.players.me()
 	me.local.input.script_intent = wants
 	process_physics_priority = Traveller.PRIORITY + 1
-	if only == "diner":
-		await _diner()
-	else:
-		await _radio()
+	match only:
+		"diner": await _diner()
+		"stall": await _stall()
+		"rare": await _rare()
+		"level": await _level()
+		_: await _radio()
 
 
 func _radio() -> void:
-	var from := 0.0
 	for stretch: RoadStretch in place.way.road.stretches:
 		if stretch.kind == RoadStretch.Kind.CANYON:
-			from = stretch.from - BEFORE_CANYON
+			_drive(stretch.from - BEFORE_CANYON)
 			break
-	place.desert.prepare(place.way.road.at(from).origin)
-	(place.truck.seats._seats[1] as Seat).door.use(me)
-	var driver := RoadDriver.new()
-	add_child(driver)
-	driver.setup(place.truck, place.trailer, place.way.road, from)
-	place.truck.set_off(place.truck.global_basis.z * 14.0)
-	place.trailer.set_off(place.truck.global_basis.z * 14.0)
-	place.music.clock.seconds = 70.0
 	await _seconds(2.0)
 	await _turn(0)
 	await _ahead(5.5)
@@ -53,6 +48,61 @@ func _radio() -> void:
 	await _ahead(9.0)
 	await _turn(0)
 	await _turn(0)
+
+
+## The engine alone, the radio over it, the radio turned down: seven seconds each, to measure.
+func _level() -> void:
+	_drive(_on_the_flats(0.0))
+	await _ahead(9.0)
+	await _turn(0)
+	await _ahead(6.4)
+	await _turn(0)
+	await _ahead(10.0)
+
+
+## All a rare piece waits for has come; then a hero sound makes it leave.
+func _rare() -> void:
+	_drive(_on_the_flats(0.5))
+	await _seconds(0.5)
+	place.run.truck.gas = 70.0               # (the rules think it drove here)
+	var rare := place.music.rare
+	rare.chance = func() -> float: return 0.0
+	_ahead(60.0)
+	await _seconds(3.0)
+	rare._wait = 0.0
+	rare._calm = 100.0
+	rare._unspoken = 100.0
+	rare._since_hero = 100.0
+	for i in 600:
+		if rare.is_playing():
+			break
+		await get_tree().physics_frame
+	print("[film] a rare piece plays: %s, number %s" % [rare.is_playing(), rare.played])
+	await _seconds(17.0)
+	Audio.hero(&"hero_start")
+	print("[film] after the hero sound it plays on: %s" % rare.is_playing())
+
+
+## In the passenger's seat, on the way from there.
+func _drive(from: float) -> void:
+	place.desert.prepare(place.way.road.at(from).origin)
+	(place.truck.seats._seats[1] as Seat).door.use(me)
+	var driver := RoadDriver.new()
+	add_child(driver)
+	driver.setup(place.truck, place.trailer, place.way.road, from)
+	place.truck.set_off(place.truck.global_basis.z * 14.0)
+	place.trailer.set_off(place.truck.global_basis.z * 14.0)
+	place.music.clock.seconds = 70.0
+
+
+## The first long flat stretch after this share of the road, away from any place.
+func _on_the_flats(share: float) -> float:
+	var road := place.way.road
+	for metres in range(int(road.length * share), int(road.length), 20):
+		var free := road.stops.all(func(slot: RoadSlot) -> bool: return absf(slot.metres - metres) > 350.0 and absf(slot.metres - metres - 450.0) > 350.0)
+		if free and road.kind_at(metres) == RoadStretch.Kind.FLATS and road.kind_at(metres + 450.0) == RoadStretch.Kind.FLATS:
+			return metres
+	return road.length * share
 
 
 ## Looks at a knob, and turns it.
@@ -84,6 +134,22 @@ func _diner() -> void:
 			await _seconds(1.0)
 			continue
 		await _walk(to)
+	_look_at = func() -> Vector3: return music.global_position
+	await _seconds(30.0)
+
+
+func _stall() -> void:
+	var stop := place.stops[STALL]
+	var music := place.music.places[1]
+	music.silent = false
+	music._programme.starts_at = -place.music.clock.seconds
+	place.desert.prepare(stop.global_position)
+	var ahead := stop.global_basis.z
+	var to := music.global_position + ahead * 1.0
+	me.put_at(Transform3D(Basis.IDENTITY, Vector3(to.x, stop.global_position.y + 0.6, to.z) + ahead * 16.0))
+	_look_at = func() -> Vector3: return music.global_position
+	await _seconds(1.0)
+	await _walk(to)
 	_look_at = func() -> Vector3: return music.global_position
 	await _seconds(30.0)
 
