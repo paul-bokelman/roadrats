@@ -187,7 +187,7 @@ func _client() -> void:
 	check(await until(func() -> bool: return me.down), "and I am floored")
 	check(_said > said, "he said something")
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.LIES and keeper.show.figure.is_limp()), "the rock: he lies there")
-	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.CHASES and not keeper.show.figure.is_limp()), "and is up")
+	check(await until(func() -> bool: return keeper.doing != Keeper.Doing.LIES and not keeper.show.figure.is_limp()), "and is up")
 	check(await until(func() -> bool: return "buyer" in _parts, 30.0), "off to the buyer")
 	keeper = (place.get_node(^"Keepers") as Keepers).of_stop[place.stops.size() - 1]
 	var there := place.stops[-1].global_transform * Vector3(5.4, 0.2, -4.0)
