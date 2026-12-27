@@ -35,3 +35,5 @@ static func join(place: TripPlace) -> void:
 	events.cargo_battered.connect(place.run.hit_cage)
 	# menu: what everybody wears
 	Wardrobe.open(place.players)
+	# keepers (player)
+	place.add_child(Keepers.create(place))

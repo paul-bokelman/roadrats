@@ -28,6 +28,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `hands/` | What a player does with his hands, and blows: who is hit, how hard, how long he is out |
 | `effects/` | What beer and mystery pills do to a player |
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
+| `keepers/` | The people at the stops: who stands there, and what he does when he is paid or robbed |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `menu/` | The start menu on the parked truck, what everybody wears, the end of a run and its group photo |
@@ -366,6 +367,17 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
 - **The keepers at the stops** are the same guy: `Outfit.for_keeper(&"gas_station")` (also `scrapyard`, `diner`, `stall`, `buyer`). What only they wear has `keepers = true` in its def, so no player can choose it or send it, and lies in `keepers.glb` (`art/characters/cast/keepers.py`), loaded with the first of them. Picture: `docs/pictures/cast/keepers.jpg`.
+
+## The keepers at the stops (`keepers/`)
+One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `Keepers` makes them when a run is joined up, and the host tells them what happened.
+
+- **Calm** he looks at whoever is near, mumbles, wipes his counter or sweeps. When the cash falls and somebody is close by, he points at what was bought and nods.
+- **Robbed** (`run.keeper_angered`) he comes out with a broom after the thief, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop (`run.stop_here()`). `refused(stop, by)`: he shakes his head at who wants to pay after that.
+- **Knocked about:** a shove or a punch pushes him; a thrown thing or the truck floors him, and he gets up angrier.
+- **The buyer** walks to the cage when the tiger is delivered, looks at it, nods and goes to stand beside the crew's photo.
+- `KeeperMind` thinks, on the host; `KeeperMap` is the lot as squares, for the way out from behind a counter; `KeeperShow` is what is seen, on every machine.
+- **For sound:** `Keepers.mumbled(keeper)`, `keeper.kind`, `keeper.mouth()`.
+- Two copies: `tools/net_smoke.sh keepers`. Films: `res://keepers/film/keepers_film.tscn`.
 
 ## Beer and pills (`effects/`)
 The rules say who has drunk or swallowed what, and until when (`RunPerson`); `Effects` shows it on every machine: his sight and controls on his own, his body and voice on all.

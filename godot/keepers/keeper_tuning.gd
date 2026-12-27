@@ -1,0 +1,63 @@
+class_name KeeperTuning
+extends Resource
+## How the keepers behave: metres, seconds, metres a second.
+
+@export var height := 1.45
+@export var radius := 0.27
+@export var gravity := 18.0
+@export var acceleration := 22.0
+@export var wakes := 45.0                   ## nobody nearer: he stands still, and costs nothing
+
+@export_group("The lot")
+@export var lot := Rect2(-18.0, -14.0, 36.0, 27.0)      ## of the stop (x, z; the road is at +z): he never leaves it
+@export var cell := 0.4                     ## of the map he finds his way with
+
+@export_group("Calm")
+@export var looks_from := 7.0               ## he turns to whoever is this near
+@export var talks_from := 3.6
+@export var talks_every := Vector2(7.0, 15.0)
+@export var talks_for := 1.5
+@export var glances_every := Vector2(2.5, 6.0)
+@export var glances_by := 0.7               ## radians
+@export var turns := 5.0                    ## how fast he turns, a second
+@export var wipes_every := Vector2(4.0, 9.0)
+@export var wipes_for := 2.6
+@export var counters: Dictionary[StringName, float] = {&"gas_station": 1.0, &"diner": 1.06, &"stall": 0.84}   ## how high the one before him is
+@export var stands_up: Dictionary[StringName, float] = {&"gas_station": 0.3, &"diner": 0.3}    ## on a crate this high, to see over it
+@export var sweepers: Array[StringName] = [&"scrapyard"]        ## who has no counter sweeps
+
+@export_group("Angry")
+@export var angry_for := 20.0
+@export var walk_speed := 2.4
+@export var chase_speed := 4.5              ## somebody who runs gets away, somebody who walks doesn't
+@export var fury := 0.1                     ## and so much faster each time he has been floored
+@export var fury_most := 3
+@export var swing_from := 1.55              ## metres between them when he lets fly
+@export var swing_reach := 2.0             ## and that the broom reaches
+@export var swing_wide := 0.35              ## the cosine of how far to the side it still hits
+@export var swing_height := 1.1             ## not whoever is this much higher or lower (on the truck)
+@export var swing_winds := 0.34             ## seconds before it lands
+@export var swing_rests := 0.9
+@export var swing_blow := 34.0              ## see Hits
+@export var gloats := 2.2                   ## seconds he stands over whom he hit
+@export var spares := 1.4                   ## and lets him run, once he is up
+@export var vents := 6.0                    ## a hit takes so many seconds off his anger
+@export var shakes := 1.2                   ## and at the edge of the lot before he looks again
+
+@export_group("Knocked about")
+@export var shove_speed := 3.2
+@export var stagger_for := 0.45
+@export var down_for := 2.4
+@export var tumble_drag := 7.0
+@export var truck_hits_from := 3.0
+@export var mass := 60.0
+
+@export_group("The buyer")
+@export var peers_from := 1.5               ## metres from the cage's middle
+@export var peers_for := 4.5
+@export var leans := 0.3                    ## radians
+@export var aside := 1.45                   ## metres beside the last one in the photo
+
+
+static func standard() -> KeeperTuning:
+	return preload("res://keepers/keeper_tuning.tres")
