@@ -109,6 +109,27 @@ func test_the_cage_bursting_is_heard_and_the_music_told() -> void:
 	check(&"hero_wrong" in told, "it is out: %s" % [told])
 
 
+func test_a_loose_cage_is_heard_going() -> void:
+	_wire()
+	var part := sounds.tiger
+	place.cargo.load_on(place.trailer)
+	while place.run.tiger.straps > 0:
+		place.run.undo_strap()
+	var creeps := _scrape(part, 0.1)
+	check(_scrape(part, 0.02) == 0.0, "it stands")
+	check(creeps >= 1.0, "it creeps: %.2f" % creeps)
+	check(_scrape(part, 0.8) > creeps, "louder as it goes faster")
+	place.run.fasten_strap()
+	eq(_scrape(part, 0.1), 0.0, "on a strap it only gives")
+
+
+## How loud the scrape is meant to be when the cage goes this fast, in metres a second.
+func _scrape(part: TigerSounds, fast: float) -> float:
+	part._cage_at = place.cargo.in_frame().translated(Vector3(0.0, 0.0, fast * 0.25))
+	part._mind_sliding(0.25)
+	return part._slide._to
+
+
 func test_the_truck_is_heard_and_stops_being() -> void:
 	_wire()
 	var controls := TruckControls.new()

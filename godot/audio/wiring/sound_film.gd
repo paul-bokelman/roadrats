@@ -124,6 +124,13 @@ func _slide() -> void:
 		_place.run.undo_strap()
 	var me := _place.players.me()
 	me.put_on(_place.truck, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0.0, _place.truck.deck_height + 0.05, -1.8)))
+	me.pitch = -0.1
+	await _seconds(0.5)
+	_place.run.truck.gas = 100.0            # (the way here was no driving)
+	while is_inside_tree():
+		await _seconds(1.0)
+		var cage := _place.cargo
+		print("[cage] back %.2f m, on the trailer %s" % [cage.stands().origin.z - cage.in_frame().origin.z, cage.ride == _place.trailer])
 
 
 ## The last metres, or the truck gone for good.
