@@ -7,5 +7,5 @@ resource_name = "cloth"
 shader = ExtResource("shader")
 shader_parameter/rough = 0.95
 shader_parameter/shine = 0.15
-shader_parameter/wrap = 0.35
+shader_parameter/wrap = 0.2
 shader_parameter/rim = 0.55

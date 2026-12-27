@@ -169,7 +169,7 @@ def grid(xs, ys, at, colour, uv, material):
 
 def land():
     def ground(x, y):
-        d = abs(x - bend(y)); return (x, y, height(x, y) - 0.35 * max(0, min(1, (6.2 - d) / 1.5)))
+        d = abs(x - bend(y)); return (x, y, height(x, y) - 0.3 * max(0, min(1, (3.6 - d) / 1.5)))
     steps = [-900, -600, -400, -280] + [-200 + 2.5 * i for i in range(161)] + [280, 400, 600, 900]
     grid(steps, steps, ground, lambda x, y: (*earth(x, y)[0], earth(x, y)[1]), lambda x, y: (x, y), "sand")
     def road(x, y):

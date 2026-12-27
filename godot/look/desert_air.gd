@@ -6,6 +6,8 @@ extends Node3D
 const MIDDAY: AirMood = preload("res://look/midday.tres")
 const GOLDEN: AirMood = preload("res://look/golden.tres")
 const STEPS := 200.0                      ## a change of light redraws the fill light: only this fine
+const SKY_BRIGHTNESS := 1.3               ## as in the sky's shader
+const SHADOW_LIFT := 1.9                  ## a low sun needs more, or flat ground shades itself in stripes
 
 @export_range(0.0, 1.0) var evening := 0.0:
 	set(value):
@@ -31,12 +33,14 @@ func _show_mood() -> void:
 	sun.rotation_degrees = Vector3(-mood.sun_height, mood.sun_turn, 0.0)
 	sun.light_color = mood.sun_colour
 	sun.light_energy = mood.sun_energy
+	sun.shadow_normal_bias = SHADOW_LIFT / sin(deg_to_rad(mood.sun_height))
 	var sky := environment.sky.sky_material as ShaderMaterial
 	for key: StringName in [&"high", &"middle", &"low", &"cloud_lit", &"cloud_shade", &"glow", &"glow_size",
 			&"fill_above", &"fill_side", &"fill_below"]:
 		sky.set_shader_parameter(key, mood.get(key))
 	environment.ambient_light_energy = mood.fill_energy
 	environment.fog_light_color = mood.haze
+	environment.fog_light_energy = SKY_BRIGHTNESS
 	environment.fog_depth_begin = mood.haze_begin
 	environment.fog_depth_end = mood.haze_end
 	environment.fog_depth_curve = mood.haze_curve

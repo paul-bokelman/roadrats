@@ -1,9 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[resource]
-resource_name = "glass"
-transparency = 1
-cull_mode = 2
-specular_mode = 2
-albedo_color = Color(0.30, 0.38, 0.62, 0.34)
-roughness = 1.0
