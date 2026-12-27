@@ -1,6 +1,6 @@
 class_name Drop
 extends Area3D
-## Deep down in the ravine or the gorge: whoever comes in here has fallen to his death. It only marks the place; who minds
+## Deep down in the ravine or the gorge: whoever comes in here has fallen to their death. It only marks the place; who minds
 ## it listens to `body_entered`. All of them: Drop.GROUP.
 
 const GROUP := &"drops"
