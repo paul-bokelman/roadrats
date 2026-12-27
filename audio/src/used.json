@@ -134,7 +134,8 @@
   "till"
  ],
  "R_Foley_Props_1_R16_39_Handling_Plastic_Objects.wav": [
-  "pill_rattle"
+  "pill_rattle",
+  "pill_swallow"
  ],
  "R_Foley_Props_1_R17_26_Canvas_Bag.wav": [
   "grab"
@@ -183,6 +184,9 @@
  "R_Foley_Props_5_R28_32_Bottles_Moving_on_Wood_Surface.wav": [
   "glass_clink"
  ],
+ "R_Foley_Props_5_R30_41_Pull_Corks_Out_of_Bottle.wav": [
+  "bottle_open"
+ ],
  "R_Footsteps_1_R10_09_Heavy_Boots_on_Wooden_Floor.wav": [
   "step_wood"
  ],
@@ -194,7 +198,8 @@
  ],
  "R_Footsteps_3_R11_22_Uneven_Footsteps_on_Dirt.wav": [
   "land",
-  "step_ground"
+  "step_ground",
+  "step_small"
  ],
  "R_Impacts_R28_55_Thumps_on_Large_Hollow_Wooden_Surface.wav": [
   "land_wood",
@@ -208,6 +213,7 @@
   "water_pour"
  ],
  "R_Metal_R15_07_Metal_Clangs_and_Hollow_Hits.wav": [
+  "bottle_open",
   "metal_soft"
  ],
  "R_Metal_R16_30_Large_Metal_Squeak.wav": [
@@ -236,11 +242,18 @@
   "engine_mid",
   "engine_start"
  ],
+ "R_Voices_Men_1_R15_24_Man_Clearing_Throat_and_Coughing.wav": [
+  "hiccup"
+ ],
  "R_Voices_Men_1_R15_31_Man_Growling_and_Grunting.wav": [
-  "grunt_hurt"
+  "grunt_hurt",
+  "hiccup"
  ],
  "R_Voices_Men_1_R15_34_Man_Straining.wav": [
   "grunt_effort"
+ ],
+ "R_Voices_Men_1_R15_46_Man_Choking.wav": [
+  "hiccup"
  ],
  "R_Voices_Men_2_R19_16_Male_Grunts.wav": [
   "drag_out",
@@ -252,7 +265,12 @@
  ],
  "R_Voices_Mixed_R15_28_Chewing_Sounds.wav": [
   "bite",
-  "meat_slap"
+  "hiccup",
+  "meat_slap",
+  "pill_swallow"
+ ],
+ "R_Voices_Mixed_R15_37_Fart_Noises.wav": [
+  "burp"
  ],
  "R_Wagons_R21_63_Wooden_Wagon_Rattles_and_Rolls.wav": [
   "trailer_rattle"
@@ -313,7 +331,7 @@
   "fall_ground"
  ],
  "S_FOOD_DRINK_FOODDrnk_Opening_a_can_of_beer_or_soda_with_opener_CS_USC.wav": [
-  "can_open"
+  "bottle_open"
  ],
  "S_MECHANICAL_MECHClik_Metal_clicks_several_takes_CS_USC.wav": [
   "nozzle",
@@ -334,9 +352,6 @@
  ],
  "S_METAL_METLImpt_Metal_hits_against_metal_foley_CS_USC.wav": [
   "cage_slam"
- ],
- "S_METAL_METLMvmt_Mtetal_objects_spilling_out_of_car_beer_CS_USC.wav": [
-  "can_knock"
  ],
  "S_VEHICLES_VEHCar_Car_engine_tries_to_start_with_week_battery_CS_USC.wav": [
   "engine_fail",

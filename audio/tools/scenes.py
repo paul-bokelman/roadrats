@@ -53,7 +53,7 @@ def driving_calm():
     s = Scene(60); revs = [(0, 88), (12, 94), (19, 104), (24, 118), (24.7, 74), (31, 96), (40, 94), (43, 74), (51, 66), (60, 82)]; load = [(0, .5), (12, .6), (18, 1), (24, 1), (24.2, 0), (24.8, .1), (25.2, .9), (32, .6), (40, .5), (42, .1), (50, .1), (52, .6), (60, .6)]
     road(s, revs, load, [(0, 11), (8, 13), (20, 12), (24, 13.5), (34, 17.5), (41, 17), (47, 11), (54, 10), (60, 13)], 4); s.hit("gear_shift", 24.25, 0, -.1, 1)
     for a, g in ((0, -7), (5.0, -8), (10.1, -7), (28, -8), (33, -8), (46, -9), (51, -8)): s.place(file("tiger_breath"), a, g + 1, .1)
-    s.hit("tiger_chuff", 16.2, 0, .12, 1, mark=True); s.hit("bird_hawk", 36.5, 2, -.7, 0, mark=True); s.hit("wind_gust", 40, -7, .4, 1); s.hit("tiger_step", 20.4, 0, .1, 0); s.hit("tiger_step", 21.1, 0, .15, 2); s.hit("can_knock", 13.3, -4, .3, 1); s.hit("horn_tap", 55.2, -8, -.1, 1, mark=True); s.out("driving_calm")
+    s.hit("tiger_chuff", 16.2, 0, .12, 1, mark=True); s.hit("bird_hawk", 36.5, 2, -.7, 0, mark=True); s.hit("wind_gust", 40, -7, .4, 1); s.hit("tiger_step", 20.4, 0, .1, 0); s.hit("tiger_step", 21.1, 0, .15, 2); s.hit("glass_clink", 13.3, -4, .3, 1); s.hit("horn_tap", 55.2, -8, -.1, 1, mark=True); s.out("driving_calm")
 def tiger_trouble():
     s = Scene(30); road(s, [(0, 92), (18, 98), (19.5, 80), (21, 58), (30, 66)], [(0, .6), (17, .7), (19, 0), (24, .1), (27, .6), (30, .7)], [(0, 15), (18, 15), (22, 9), (30, 9)], 9); h = s.hit
     h("tiger_step", 2, 2, .1, 0); h("tiger_step", 2.7, 2, .2, 1); h("tiger_growl", 3.4, -5, .15, 0, mark=True); h("tiger_step", 7.0, 3, 0, 2); h("cage_rattle", 7.4, -5, .1, 2, mark=True); h("tiger_growl", 8.8, -1, .15, 1); h("tiger_hiss", 12.6, -3, .15, 0, mark=True)

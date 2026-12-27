@@ -10,12 +10,12 @@ from listen import bands, centroid
 from build import ALL, OUT
 SHEETS = os.path.join(HERE, "..", "src", "sheets")
 # id: (shortest, longest seconds, lowest, highest middle of the spectrum in Hz): what its name promises. Others: by group
-KIND = {"radiator_burst": (.5, 2.5, 1000, 6000), "truck_crash": (.6, 4, 60, 2500), "tiger_roar": (1.8, 6, 80, 1100), "tiger_growl": (.8, 5, 60, 900), "tiger_snarl": (.8, 3.5, 80, 1300), "tiger_lunge": (.6, 2.2, 80, 1300),
+KIND = {"step_small": (.02, .2, 600, 5000), "hiccup": (.12, .45, 200, 1800), "burp": (.25, 1.8, 100, 1200), "gulp": (.1, 1.4, 90, 700), "pill_swallow": (.2, .8, 90, 1500), "pill_float_on": (1.5, 5, 100, 1500), "radiator_burst": (.5, 2.5, 1000, 6000), "truck_crash": (.6, 4, 60, 2500), "tiger_roar": (1.8, 6, 80, 1100), "tiger_growl": (.8, 5, 60, 900), "tiger_snarl": (.8, 3.5, 80, 1300), "tiger_lunge": (.6, 2.2, 80, 1300),
         "cage_slam": (.3, 2, 50, 1200), "cage_burst": (.5, 4, 50, 1800), "metal_tick": (.02, .3, 900, 4500), "shop_bell": (.4, 2.5, 1500, 6000), "thunder_far": (5, 14, 30, 300), "bridge_groan": (1.5, 5, 50, 700), "engine_start": (1.5, 7, 60, 1500),
         "engine_fail": (1, 7, 60, 1500), "engine_stop": (1, 6, 40, 1200), "hero_delivered": (4, 11, 50, 500), "wind_gust": (3, 6, 40, 900), "glass_break": (.2, 2.5, 1200, 6500), "horn": (.8, 3, 250, 1800), "bird_hawk": (1, 4, 1200, 4500),
         "bird_raven": (.4, 4, 600, 3500), "insects_dusk": (10, 40, 1500, 6000), "truck_door_open": (.05, 1.4, 100, 3500), "cattle_moo": (.6, 4, 100, 1500)}
-ONE_NOTE = ("horn_tap", "metal_tick", "gulp")            # made from one tone: their takes are alike on purpose
-GROUP = {"truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "tiger": (.05, 4, 40, 2500), "cage": (.08, 3, 50, 3500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
+ONE_NOTE = ("horn_tap", "metal_tick", "gulp", "pill_swallow")            # made from one tone: their takes are alike on purpose
+GROUP = {"pills": (.4, 4.5, 80, 1500), "truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "tiger": (.05, 4, 40, 2500), "cage": (.08, 3, 50, 3500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
          "hands": (.03, .9, 60, 2500), "world": (.5, 40, 30, 3000), "stops": (.03, 2, 60, 6000), "hero": (.3, 9, 40, 5500)}
 def seam(x):
     """How much a loop's join stands out: the step from last to first against its own steps, and the level and
@@ -46,7 +46,7 @@ if __name__ == "__main__":
                 if sec < 1.2: said.append("loop too short")
             else:
                 e = level(x, .01, .002); first = np.argmax(e > e.max() - 30) * .002
-                if first > .07 and name not in ("wind_gust", "thunder_far", "photo") and group != "hero": said.append(f"starts late ({first*1000:.0f} ms)")
+                if first > .07 and name not in ("wind_gust", "thunder_far", "photo") and group not in ("hero", "pills"): said.append(f"starts late ({first*1000:.0f} ms)")
                 if e[-3:].max() > e.max() - 28: said.append(f"cut off at the end ({e[-3:].max()-e.max():.0f})")
                 if not lo <= sec <= hi: said.append(f"length {sec:.2f} s")
                 fl_ = np.percentile(e, 8) - e.max()

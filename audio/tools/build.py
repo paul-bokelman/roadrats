@@ -328,8 +328,6 @@ def soft_hit(): return body(each(ev("R15_19", 3) + ev("R28_56", 5, 8, 9), lambda
 def meat_slap():
     w = ev("R15_28", 4, 7, 12); s = ev("R15_14", 0, 1, 4); return [mix(peak(lp(pitch(s[i], .85), 3500)), (peak(lp(w[i], 5000)), .015, -8)) for i in range(3)]
 @sound("things", -28)
-def can_knock(): return each(ev("Mtetal_objects", 4, 7), lambda x: lp(short(x, .45, .2), 8000))
-@sound("things", -28)
 def jerry_slosh(): return each(ev("G54_01", 7, 12, 10), lambda x: lp(pitch(short(x, .7, .3), .8), 1500))
 @sound("things", -27)
 def hay_drop(): c = ev("R18_06", 1, 3); s = ev("R28_56", 9, 11); return [mix(peak(lp(s[i], 1200)), (peak(lp(short(c[i], .5, .3), 6500)), 0, -7)) for i in range(2)]
@@ -415,27 +413,48 @@ def till():
 @sound("stops", -24)
 def wrench(): return each(ev("R15_06", 1, 3, 6), lambda x: lp(x, 6000)) + [short(ev("G27_01", 3)[0], .8, .1)]
 @sound("stops", -24)
-def can_open():
+def bottle_open():                                 # the cap bends, the neck pops, it breathes out, the cap lands
     out = []
-    for i, x in enumerate(ev("FOODDrnk", 6, 7, 13)): h = hp(hiss(.45, i), 2500) * env(int(.45 * SR), (0, 0), (.01, 1), (.08, .5), (.45, 0)); out.append(mix(peak(x), (h, .06, -13)))
+    for i, (k, c) in enumerate(((3, 1), (4, 2), (6, 10))):
+        cap = short(ev("FOODDrnk", (6, 7, 13)[i])[0], .12, .05); pop = short(ev("R30_41", k)[0], .16, .1); fizz = hp(hiss(.7, 40 + i), 3000) * env(int(.7 * SR), (0, 0), (.012, 1), (.1, .4), (.7, 0)); tin = short(pitch(ev("R15_07", (2, 9, 11)[i])[0], 2.3), .18, .1)
+        out.append(mix((peak(cap), 0, -4), (peak(lp(pitch(pop, 1.25), 5000)), .05, 0), (peak(fizz), .06, -11), (peak(hp(tin, 1500)), .42 + .05 * i, -17), (peak(hp(tin, 1800)), .53 + .06 * i, -23)))
+    return out
+def swallow(i, j=0):
+    """The throat closes, the drink goes down: a dull knock, then a hollow note that rises."""
+    n = int(.15 * SR); t = np.arange(n) / SR; f = 170 + 20 * j + (300 + 35 * i) * (t / .15) ** 2.2; g = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .15) ** 1.6
+    wet = bp(hiss(.15, i * 9 + j), 350, 1500) * np.sin(np.pi * t / .15) ** 3; return lp(mix((thump(125 + 8 * i, 80, .07), 0, -5), (peak(g), .025, -4), (peak(wet), .03, -3)), 1800)
+@sound("stops", -26)
+def gulp(): return [mix(*[(swallow(i, j), .38 * j + .03 * (j * i % 2), -2 * j) for j in range(2 + i % 2)]) for i in range(3)]
+@sound("stops", -19)
+def burp():
+    """Lips and air from a real mouth, sent through a throat that opens and shuts."""
+    out = []
+    for i, (a, l, r, lo, hi) in enumerate(((5.42, .62, .74, 430, 980), (2.64, .72, .68, 380, 820), (12.46, .34, .8, 520, 1100))):
+        x = bp(pitch(clean(cut("R15_37", a, a + l), noise_of("R15_37"), 14), r), 70, 2600); x = peak(steady(x, .15, .6)); n = len(x); w = np.sin(np.linspace(0, np.pi, n)) ** .7
+        shut, wide = bell(bell(x, lo * .7, 11, 3), hi * .75, 7, 4), bell(bell(x, lo * 1.25, 12, 3), hi * 1.2, 9, 4); y = shut * (1 - w) + wide * w
+        ph = np.cumsum(np.linspace(88, 62, n) * (1 + .05 * ndimage.gaussian_filter1d(rng(i).standard_normal(n), 500) * 22)) / SR; buzz = bp((ph % 1) ** 3, 80, 1200); y = peak(y) + peak(bell(buzz, lo, 10, 3)) * .45; flutter = 1 - .55 * np.clip(ndimage.gaussian_filter1d(rng(i + 9).standard_normal(n), 420) * 26, 0, 1); q = n / SR; out.append(y * flutter * env(n, (0, 0), (.02, .55), (q * .3, 1), (q * .55, .6), (q * .7, .75), (q, 0)))
+    return out
+@sound("stops", -21)
+def hiccup():
+    """A breath in that is cut off: a man's voice rising for a sixth of a second, the throat shutting on it, a wet click."""
+    out = []
+    for i, (p, a, b, r, back) in enumerate((("R15_46", 10.5, 10.8, .72, 0), ("R15_31", 8.08, 8.42, .66, 0), ("R15_24", .43, .8, .8, 1))):
+        x = clean(cut(p, a, b), noise_of(p), 12); x = x[::-1] if back else x; x = np.interp(np.cumsum(r * np.linspace(.82, 1.22, int(len(x) / r))), np.arange(len(x)), x, right=0); n = int((.17 + .02 * i) * SR); x = x[-n:] if len(x) > n else x; m = len(x)
+        air = bp(hiss(m / SR, i), 700, 3500)[:m] * np.linspace(.2, 1, m); x = fade(peak(lp(x, 4500)) * np.linspace(.45, 1, m) + peak(air) * .13, .015, .012); click = short(ev("R15_28", (4, 10, 12)[i])[0], .07, .05)
+        out.append(mix(x, (thump(150, 85, .06), m / SR - .012, -7), (peak(lp(click, 4500)), m / SR + .035, -13)))
     return out
 @sound("stops", -26)
-def gulp():
-    out = []
-    for i in range(3):
-        y = np.zeros(SR // 100)
-        for j in range(2 + i % 2): n = int(.13 * SR); t = np.arange(n) / SR; f = (190 + 25 * j) + (330 + 30 * i) * (t / .13) ** 2; g = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .13) ** 1.5 + .25 * lp(hiss(.13, i * 9 + j), 900) * np.exp(-t * 30); y = mix(y, (g, .02 + .36 * j, -2 * j))
-        out.append(lp(y, 1600))
+def pill_rattle():                                 # a few pills in a small glass jar, shaken
+    out = []; hits = [peak(hp(short(x, .06, .04), 900)) for x in ev("R16_39", 3, 5, 6, 9, 18)]
+    for i, shakes in enumerate(((0, .13), (0, .12, .25), (0, .2))):
+        r = rng(60 + i); parts = []
+        for s0 in shakes:
+            for k in range(6): f = r.uniform(3000, 4300); at = s0 + abs(r.normal(0, .028)); parts += [(pitch(hits[r.integers(5)], r.uniform(1, 1.4)), at, r.uniform(-9, 0)), (ring([f, f * 1.83], [.03, .02], [0, -6], .09, k), at, r.uniform(-14, -6))]
+        out.append(room(mix(*parts), .25, -14, 6000))
     return out
-@sound("stops", -20)
-def burp():
-    out = []
-    for i, (sec, f0) in enumerate(((.55, 78), (.9, 66), (.35, 92))):
-        n = int(sec * SR); r = rng(i); f = f0 * (1 + .12 * ndimage.gaussian_filter1d(r.standard_normal(n), 900) * 30) * np.linspace(1.15, .8, n); ph = np.cumsum(f) / SR; g = (ph % 1) ** 4 * (1 + .5 * ndimage.gaussian_filter1d(r.standard_normal(n), 60) * 8)
-        e = env(n, (0, 0), (.04, 1), (sec * .7, .8), (sec, 0)); g = hp(g, 60) + .06 * hiss(sec, i); w = np.linspace(0, 1, n); a = bell(bell(bp(g, 90, 2600), 560, 14, 3), 1050, 10, 4); b = bell(bell(bp(g, 90, 2200), 380, 14, 3), 820, 10, 4); out.append((a * (1 - w) + b * w) * e)
-    return out
-@sound("stops", -27)
-def pill_rattle(): return each(ev("R16_39", 2, 4, 7), lambda x: hp(short(x, .6, .2), 300))
+@sound("stops", -26)
+def pill_swallow():                                # it clicks on the teeth and goes down dry
+    c = ev("R16_39", 3, 6, 18); return [mix((peak(hp(short(c[i], .05, .03), 1200)), 0, -12), (swallow(i, 1), .22 + .04 * i, 0), (peak(lp(short(ev("R15_28", (0, 4, 10)[i])[0], .08, .05), 3500)), .42 + .04 * i, -15)) for i in range(3)]
 @sound("stops", -26)
 def bite(): return each(ev("R15_28", 0, 4, 10, 12), lambda x: lp(short(x, .3, .1), 5500))
 
@@ -464,6 +483,49 @@ def hero_lost(): return hero((54, 27, 1.2), ((A2, .1, -7, dict(swell=.3, bend=.0
 def hero_ghost(): return hero(None, ((E4, .0, -8, dict(swell=1.1, bend=.03)), (A3, .3, -9, dict(swell=1.3))), 4, -3)
 @sound("hero", -20)
 def photo(): f = ev("G39_17", 4, 6, tail=.3); c = ev("MECHClik", 8, 9); return [mix((peak(lp(c[i], 7000)), 0, -4), (peak(lp(f[i], 8000)), .05, 0)) for i in range(2)]
+
+# ---------------------------------------------------------------- pills: one short steel accent each, small cousins of the hero sounds. A and E only
+def slide(points, sec, swell=.03, wob=0., deep=.0, bright=.4, top=3600):
+    """One steel string whose note moves: points are (seconds, Hz). wob and deep: how fast and how far it trembles."""
+    n = int(sec * SR); t = np.arange(n) / SR; f = np.exp(np.interp(t, [p[0] for p in points], [np.log(p[1]) for p in points])); f = np.exp(ndimage.gaussian_filter1d(np.log(f), .025 * SR, mode="nearest")) * (1 + deep * np.sin(2 * np.pi * wob * t))
+    x = pluck(220., 6 * sec + 1, bright, .9988, 7); x = np.interp(np.cumsum(f / 220.), np.arange(len(x)), x, right=0)
+    return lp(hp(x, 60), top) * env(n, (0, 0), (swell, 1), (sec * .45, .7), (sec, 0))
+def accent(*parts, wet=-10, sec=1.6): return end(fade(room(mix(*parts), sec, wet, 2400, 3), .003, .5), 50, .3)
+def ladder(notes, first, last, grow):
+    at, y = 0., []
+    for i, f in enumerate(notes): u = i / (len(notes) - 1); y.append((peak(slide([(0, f)], .5 + .25 * (1 - u if not grow else u), bright=.5)), at, (-9 * u if not grow else -9 * (1 - u)))); at += first + (last - first) * u
+    return y
+A4, E5 = 440., 659.26
+@sound("pills", -22)
+def pill_small_on(): return accent(*ladder((A2, E3, A3, E4, A4, E5), .15, .05, False), (thump(70, 45, .2), 0, -9))      # up the ladder, smaller and quicker
+@sound("pills", -21)
+def pill_small_off(): return accent(*ladder((E5, A4, E4, A3, E3, A2), .05, .15, True), (thump(64, 34, .45), .5, -3))    # and down again, with weight at the end
+@sound("pills", -33)
+def step_small(): return each(distinct(ev("R11_22", 1, 2, 4, 7, 9, 10, tail=.05)), lambda x: hp(lp(short(pitch(x, 1.9), .11, .05), 8000), 350))
+@sound("pills", -23)
+def pill_float_on():                               # the ground lets go
+    air = bp(hiss(2.4, 5), 400, 2600) * env(int(2.4 * SR), (0, 0), (1.3, 1), (2.4, 0)); return accent((peak(slide([(0, E3), (.35, E3), (1.5, A3)], 2.4, .25, 5, .006)), 0, -3), (peak(slide([(0, A3), (.6, A3), (1.8, E4)], 2.3, .7, 5.5, .006)), .3, -6), (peak(air), 0, -17), wet=-6, sec=2.4)
+@sound("pills", -40, loop=True)
+def float_hover():                                 # hardly there: a thread of two notes and some air
+    n = 12 * SR; t = np.arange(n) / SR; y = sum(np.sin(2 * np.pi * round(f * 12) / 12 * t + p) * slow(n, k, 3.5, 1, 2, 3 + k) * g for k, (f, p, g) in enumerate(((A3, 0, .5), (E4, 1, .7), (E4 * 1.0035, 2, .5), (A4, 3, .22))))
+    a = ring_noise(12, 17, -3, (200, -20), (600, 0), (1400, -2), (5000, -16)); return y * .06 + a * slow(n, 9, 4, 1, 3) * .8
+@sound("pills", -21)
+def pill_float_off():                              # it lets go of him: the note sags, then the air rushes; the landing is fall_ground
+    n = int(1.3 * SR); w = np.linspace(0, 1, n); h = hiss(1.3, 8); rush = (bp(h, 150, 600) * (1 - w) + bp(h, 500, 2200) * w) * env(n, (0, 0), (.25, .1), (1.2, 1), (1.3, 0)); return fade(mix((peak(slide([(0, E4), (.15, E4), (1.2, E3)], 1.35, .01, 7, .012)), 0, -2), (peak(rush), 0, -7)), .003, .08)
+@sound("pills", -22)
+def pill_strange_on():                             # a note played backwards that comes out wrong
+    b = slide([(0, A3)], .7)[::-1]; return accent((peak(b), 0, -6), (peak(slide([(0, A3), (.5, A3 * 1.06), (1.0, A3 * .95), (1.8, A3)], 1.9, .01, 6.5, .06)), .66, 0), (peak(slide([(0, E4), (.6, E4 * .95), (1.8, E4 * 1.05)], 1.8, .05, 4.3, .07)), .7, -6), wet=-7, sec=2.)
+@sound("pills", -23)
+def pill_strange_off(): return accent((peak(slide([(0, A3 * 1.06), (.5, A3 * .97), (.9, A3)], 1.9, .05)) , 0, 0), (peak(slide([(0, E4 * .94), (.9, E4)], 1.9, .3)), .1, -7), wet=-8, sec=1.8)   # it comes back into tune
+@sound("pills", -22)
+def pill_legs_on():                                # a patter that runs away, and one bright string
+    p = []; at = 0.; gap = .17
+    for i in range(13): p.append((thump(150 + 6 * i, 85, .06), at, -12 + i * .6)); at += gap; gap = max(.045, gap * .84)
+    return accent(*p, (peak(slide([(0, E3 * .94), (.12, E3)], .9, .004, bright=.6)), at, 0), (peak(slide([(0, A3)], .8, .004, bright=.6)), at + .07, -4), wet=-13)
+@sound("pills", -22)
+def pill_swapped_on(): return accent((peak(slide([(0, A3), (.3, A3), (.75, E4)], 1.6, .01)), 0, 0), (peak(slide([(0, E4), (.3, E4), (.75, A3)], 1.6, .01, bright=.25)), .02, -1), (thump(66, 40, .2), 0, -10))   # two notes change places
+@sound("pills", -23)
+def pill_swapped_off(): return accent((peak(slide([(0, E4), (.12, E4), (.4, A3)], 1.4, .01)), 0, -2), (peak(slide([(0, A3), (.12, A3), (.4, A2)], 1.5, .01, bright=.3)), .02, 0), (thump(66, 38, .25), .36, -6))          # and both drop back home
 
 # ----------------------------------------------------------------
 def make(name):

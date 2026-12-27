@@ -103,7 +103,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | wood_soft, wood_hard; metal_soft, metal_hard | Crates, planks; tools, wheels, barrels | 4, 5; 4, 5 | near, middle | 0, 1 |
 | glass_clink, glass_break | Jars, bottles | 4, 3 | near, middle | 0, 2 |
 | soft_hit, meat_slap, hay_drop | Sacks and seats; meat; bales | 4, 3, 2 | near | 0 |
-| can_knock, jerry_slosh | Beer cans; a jerry can moved | 2, 3 | near | 0 |
+| jerry_slosh | A jerry can moved | 3 | near | 0 |
 
 ### Hands
 | Id | When | Takes | Heard to | Priority |
@@ -134,8 +134,17 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Beer and pills
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| can_open, gulp, burp | Opened; drunk; 1 in 3 afterwards | 3, 3, 3 | near, near, middle | 1 |
-| pill_rattle, bite | The jar; eating | 3, 4 | near | 1 |
+| bottle_open, gulp | Opened; drunk | 3, 3 | near | 1 |
+| burp, hiccup | 1 in 3 after a bottle; drunk, on `beer`'s own moments | 3, 3 | middle | 1 |
+| pill_rattle, pill_swallow, bite | The jar; one goes down; eating | 3, 3, 4 | near | 1 |
+| pill_small_on, pill_small_off | He shrinks; he grows back | 1, 1 | near | 2 |
+| step_small | His steps while small, instead of the others; about twice as often | 6 | near | 0 |
+| pill_float_on, float_hover, pill_float_off | His feet leave the ground; while he hangs there (fade in 2 s); he drops, 1.3 s, then `fall_*` | 1, loop, 1 | near | 2 |
+| pill_strange_on, pill_strange_off | Only he hears them, before and after the filter on everything | 1, 1 | flat | 2 |
+| pill_legs_on | His legs run off with him; then his own steps, faster and up to 15% higher | 1 | near | 2 |
+| pill_swapped_on, pill_swapped_off | Both who swapped | 1, 1 | flat | 2 |
+
+A pill's accent is a small hero sound: one steel gesture on A and E that does what the pill does. He hears it flat, friends hear it from him. They don't count towards the hero sounds' 20 seconds.
 
 ### Hero sounds and the interface
 | Id | When | Takes | Heard to | Priority |
@@ -156,4 +165,5 @@ The interface keeps its own (`ui_*`, `tools/make_audio.py`).
 - Only CC0, public domain, or CC-BY with credit. Never from a game, film or video.
 
 ## Not decided yet
+- The sixth pill in the charter (he swaps places with something nearby) has no sound yet.
 - Nobody has listened by ear yet: levels, the engine and the tiger are measured, not judged.
