@@ -7,6 +7,8 @@ const DRIVES := "res://rules/recorded_drives.json"
 const KINDS: Array[StringName] = [&"pit_stop", &"gas_station", &"scrapyard", &"diner", &"stall", &"buyer"]
 const STEP := 0.1
 const RESTS_TO := 0.35
+const POURS_AT := 15.0         ## litres: when the gauge is that low it stops and pours its spare can
+const HALF := 50.0
 
 
 ## What the crew bothers to do.
@@ -14,8 +16,10 @@ class Crew:
 	var refuels := true
 	var feeds := true
 	var cools := true            ## rests when it steams badly
-	var dawdles := 1.0           ## times the pull it needs: it drives with the brake, the wrong way, twice
+	var plans := true            ## keeps a full can on the truck; or else buys one only for a tank that is half empty
+	var dawdles := 1.0           ## times the pull it needs: lines missed, stops on a slope
 	var shops := 60.0            ## seconds at each stop
+	var can := false             ## a full one is on the truck
 	var fills := 0               ## what it had to do
 	var meals := 0
 	var rests := 0
@@ -49,14 +53,15 @@ func test_skipping_the_gas_station_runs_dry() -> void:
 		check(run.truck.metres > (stops[1] as float) + 500.0 and run.truck.metres < (stops[3] as float), "well after it, and before the diner: %d m" % roundi(run.truck.metres))
 
 
-func test_a_crew_that_dawdles_runs_dry() -> void:
+func test_without_a_spare_can_it_sometimes_runs_dry() -> void:
 	var dry := 0
 	for drive: Dictionary in _drives():
 		var crew := Crew.new()
-		crew.dawdles = 1.5
+		crew.plans = false
+		crew.dawdles = 1.2
 		_play(crew, drive)
 		dry += int(crew.stuck == "gas")
-	check(dry >= 1, "somewhere it has to push: on %d of 3 roads" % dry)
+	check(dry >= 1 and dry <= 2, "somewhere it has to push, but not everywhere: on %d of 3 roads" % dry)
 
 
 func test_an_unfed_tiger_gets_out() -> void:
@@ -117,6 +122,9 @@ func _care(run: Run, crew: Crew, meat: int) -> int:
 		crew.rests += 1
 		while run.truck.heat > RESTS_TO:
 			RunTestKit.wait(run, 1.0)
+	if crew.can and run.truck.gas < POURS_AT and run.pour_can():
+		crew.can = false
+		crew.fills += 1
 	if meat > 0 and run.tiger.mood() == RunTiger.Mood.ANGRY and run.throw_meat():
 		crew.meals += 1
 		return 1
@@ -127,12 +135,14 @@ func _care(run: Run, crew: Crew, meat: int) -> int:
 func _shop(run: Run, crew: Crew, stop: int, had: int) -> int:
 	if crew.refuels:
 		var before := run.truck.gas
-		if run.sells(stop, &"gas"):
-			while run.buy(stop, &"gas"):
-				pass
-		elif run.truck.gas < 50.0 and run.buy(stop, &"can"):
-			run.pour_can()
+		while run.sells(stop, &"gas") and run.buy(stop, &"gas"):
+			pass
 		crew.fills += int(run.truck.gas > before)
+		if not crew.plans and run.truck.gas < HALF and run.buy(stop, &"can"):
+			run.pour_can()
+			crew.fills += 1
+		elif crew.plans:
+			crew.can = crew.can or run.buy(stop, &"can")
 	var bought := 0
 	while crew.feeds and had + bought < 2 and run.buy(stop, &"meat"):
 		bought += 1

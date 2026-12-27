@@ -8,6 +8,7 @@ extends Node
 ## With a picture (tools/film.sh, or without --headless) it also measures the frames.
 
 const SAMPLE := 500.0                 ## metres between two lines of the log
+const POURS_AT := 15.0                ## litres: then the spare can goes in
 
 var _args: Dictionary[String, String] = {}
 var _place: TripPlace
@@ -26,6 +27,7 @@ var _load_time := 0.0
 var _clock := Time.get_ticks_usec()
 var _heat_most := 0.0
 var _meat := 0                       ## pieces the crew has with it
+var _can := false                    ## a full one is on the truck
 var _gas_used: Array[float] = []
 var _gas_before := 100.0
 var _trace: FileAccess = null
@@ -116,6 +118,10 @@ func _process(delta: float) -> void:
 func _care() -> void:
 	if not _busy and (_run.truck.boiled or _run.truck.heat > 0.92):
 		_rest()
+	if _can and _run.truck.gas < POURS_AT and _run.pour_can():
+		_can = false
+		_count("fills")
+		_gas_before += 50.0
 	if _run.tiger.mood() == RunTiger.Mood.ANGRY and _meat > 0 and _run.throw_meat():
 		_meat -= 1
 		_count("meals")
@@ -128,7 +134,7 @@ func _rest() -> void:
 	_busy = true
 	_count("rests")
 	var from := _run.now
-	while _run.truck.heat > 0.6 and not _run.is_over():
+	while _run.truck.heat > 0.35 and not _run.is_over():
 		await get_tree().physics_frame
 	_note("rested %.0f s" % (_run.now - from))
 	_busy = false
@@ -142,11 +148,9 @@ func _shop(stop: int) -> void:
 	var filled := 0
 	while _run.buy(stop, &"gas"):
 		filled += 1
-	if _run.sells(stop, &"can"):
-		while _run.truck.gas < 60.0 and _run.buy(stop, &"can") and _run.pour_can():
-			filled += 1
 	_count("fills", int(filled > 0))
-	if _meat == 0 and _run.buy(stop, &"meat"):
+	_can = _can or _run.buy(stop, &"can")
+	while _meat < 2 and _run.buy(stop, &"meat"):
 		_meat += 1
 		_count("meat bought")
 	_run.pour_water()

@@ -92,3 +92,10 @@ func test_a_cage_on_the_road() -> void:
 	run.tiger.in_cage = false
 	check(run.cage_in_ravine() and not run.cage_in_ravine(), "gone for good")
 	check(not run.throw_meat() and not run.load_cage() and not run.drop_cage(1.0) and not run.shut_door() and not run.hit_cage(20.0), "nothing to be done with it")
+
+
+func test_it_can_be_put_elsewhere_without_the_door() -> void:
+	var run := RunTestKit.on_road(1)
+	check(not run.move_tiger(true), "it is in there already")
+	check(run.move_tiger(false) and not run.tiger.in_cage and not run.tiger.door_open, "out, and the door still shut")
+	check(run.move_tiger(true) and run.tiger.in_cage, "and back in")

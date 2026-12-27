@@ -26,6 +26,19 @@ func test_an_empty_truck_is_pushed_until_somebody_brings_a_can() -> void:
 	check(not run.pour_can(), "a full tank takes nothing, and the can stays full")
 
 
+func test_part_of_a_can_is_part_of_the_litres() -> void:
+	var run := RunTestKit.on_road(1)
+	run.advance(1.0, 1.0, 100.0)
+	run.truck.gas = 10.0
+	check(run.pour_can(0.25), "a quarter")
+	near(run.truck.gas, 20.0, "gas")
+	run.advance(60.0, 1.0, 100.0)
+	var hot := run.truck.heat
+	check(run.pour_water(0.5), "half a jug")
+	near(run.truck.heat, hot - 0.3, "heat")
+	check(not run.pour_water(0.0), "nothing is nothing")
+
+
 func test_hard_driving_boils_it() -> void:
 	var run := RunTestKit.on_road(1)
 	run.advance(36.0, 1.0, 100.0)
