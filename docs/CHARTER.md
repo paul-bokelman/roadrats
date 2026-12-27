@@ -29,7 +29,7 @@ One full run, start to delivery, about 15 minutes, for 1 to 4 players online wit
 | On the road | A cattle stampede. A dust devil. A rickety, narrow bridge over a deep and deadly ravine |
 | Stops | A gas station, a scrapyard mechanic, a diner, a shady roadside stall |
 | Bad decisions | Beer: you sway, see double, steer late and slur. Mystery pills from a small jar in the truck with a handwritten "fun pills" label, taken out one at a time; they look fun and wrong, and nobody knows what one does. One of six at random: your voice swaps with a friend's; your legs won't stop running; you really shrink to half size; you float slowly up into the air for 30 seconds and then fall; colours go strange and every sound is warped; you swap places with something nearby, a friend or the tiger |
-| Money | One shared wad of cash. Pay, or steal and live with it |
+| Money | One shared wad of cash. Pay, or steal and live with it: the keeper comes out with a broom and chases the thief on his own lot only; a hit is a knock-down; he gives up after about 20 seconds and sells nothing while angry |
 | End | The buyer. A score for the tiger's state, the crew and the truck, and the time. Then a group photo |
 
 - **Nothing chases you.** The cargo, the gas and the road are the pressure.
@@ -44,7 +44,7 @@ Not one long flat line. A barren desert highway put together anew each run from 
 
 ## The look
 - **The gold standard is Dear Passengers:** chunky, smooth, clean shapes; rich, crisp detail where it matters; soft surfaces with a gentle shine; strong colours; polish. PEAK is the second reference. Ours is its own: nothing is copied from another game.
-- **The people:** one guy for everybody: a short, fat, soft pear who is nearly all mouth, in an undershirt and a dad cap. His mouth flaps when the player talks. Players differ by a body colour they choose and a few ordinary things to wear (a hat, a top, one extra), and nothing more. Very simple, and a blank face while everything goes wrong.
+- **The people:** one guy for everybody: a short, fat, soft pear who is nearly all mouth, in an undershirt and a dad cap, with a thumb and three fat fingers on each hand. His mouth flaps when the player talks. Players differ by a body colour they choose and a few ordinary things to wear (a hat, a top, one extra), and nothing more. Very simple, and a blank face while everything goes wrong.
 - **The tiger** is the star: properly modelled and rich, never a plain lump. Pale, hateful eyes in dark sockets. Its cage is a rusty third-hand goat cage that looks as if it won't hold.
 - **The world:** sunny, warm, mostly empty. Buildings and signs are true to a real desert highway, simplified.
 - **The interface:** almost nothing on screen while playing. The menu is the crew sitting about on the parked truck at a desert pit stop.
@@ -54,4 +54,3 @@ More regions (farm country, deep woods, snow, the border) and cargo (a grand pia
 
 ## Not decided yet
 - The name.
-- What a keeper does when he is stolen from. Being built, for the owner to confirm: he comes out with a broom and chases the thief on his own lot only; a hit is a knock-down; he gives up after about 20 seconds and sells nothing while angry.
