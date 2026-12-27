@@ -28,7 +28,7 @@ One full run, start to delivery, about 15 minutes, for 1 to 4 players online wit
 | Truck trouble | The cage comes loose and slides off. Out of gas: push. Overheating: pour water in |
 | On the road | A cattle stampede. A dust devil. A rickety, narrow bridge over a deep and deadly ravine |
 | Stops | A gas station, a scrapyard mechanic, a diner, a shady roadside stall |
-| Bad decisions | Beer. Mystery pills |
+| Bad decisions | Beer: you sway, see double, steer late and slur. Mystery pills, one of five at random: your voice swaps with a friend's; your legs won't stop running; you really shrink to half size; you float slowly up into the air for 30 seconds and then fall; colours go strange and every sound is warped |
 | Money | One shared wad of cash. Pay, or steal and live with it |
 | End | The buyer. A score for the tiger's state, the crew and the truck, and the time. Then a group photo |
 
@@ -50,7 +50,7 @@ Not one long flat line. A barren desert highway put together anew each run from 
 - **The interface:** almost nothing on screen while playing. The menu is the crew sitting about on the parked truck at a desert pit stop.
 
 ## Later, not now
-More regions (farm country, deep woods, snow, the border) and cargo (a grand piano, a marble statue, a giant egg, a man named Carl); a sheriff behind you; the engine that runs on a friend's engine noises; banned words; voice swap; tree sap; truck upgrades; hitchhikers; rival smugglers; a flat tyre; a plane landing on the road.
+More regions (farm country, deep woods, snow, the border) and cargo (a grand piano, a marble statue, a giant egg, a man named Carl); a sheriff behind you; the engine that runs on a friend's engine noises; banned words; tree sap; truck upgrades; hitchhikers; rival smugglers; a flat tyre; a plane landing on the road.
 
 ## Not decided yet
 - The name.
