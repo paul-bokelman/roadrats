@@ -17,6 +17,11 @@ func step() -> void:
 	if news.is_empty():
 		return
 	var flags := news[4] as int
+	_player.floating = flags & Player.Flag.FLOATING != 0
+	if news.size() > 7:
+		_player.has_been_put(news[7] as int)
+		if _player.size != (news[6] as float):
+			_player.resize(news[6] as float)
 	_player.velocity = news[2]
 	var turn := (news[3] as Quaternion).get_euler()
 	_player.pitch = turn.x

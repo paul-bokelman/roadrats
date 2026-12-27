@@ -25,6 +25,11 @@ func usable() -> Interactable:
 	return found
 
 
+## He looks at nothing.
+func forget() -> void:
+	hit = null
+
+
 ## Whether that is something of this Ride itself: he can hold on to it.
 func touches(ride: Ride) -> bool:
 	return is_instance_valid(hit) and (hit == ride or hit.get_parent() == ride)

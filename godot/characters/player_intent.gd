@@ -9,6 +9,9 @@ var crouch := false                 ## held
 var jump := false
 var jump_held := false              ## in the cab: the handbrake
 var use := false
+var steal := false                  ## use, pressed with a hand out: he takes it without paying (use is true as well)
+var pause := false
+var pace := 1.0                     ## of his usual speed (for modifiers)
 var reach_held := false             ## a hand out; in the passenger's seat: on the steering wheel
 
 
@@ -17,3 +20,5 @@ func spend() -> void:
 	look = Vector2.ZERO
 	jump = false
 	use = false
+	steal = false
+	pause = false

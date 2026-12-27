@@ -15,7 +15,9 @@ var _low := 0.0                     ## 1: on his back
 var _steps := 0.0
 var _rise := 0.0                    ## a step he just took, that his eyes haven't yet
 var _dip := 0.0
+var _wide := 0.0                    ## degrees, from running
 var _dip_speed := 0.0
+var _sight := PlayerModifier.Sight.new()
 
 
 func setup(player: Player) -> void:
@@ -41,10 +43,10 @@ func _process(delta: float) -> void:
 	var at := _player.shown_transform()
 	var heading := 0.0
 	var lean := Quaternion.IDENTITY
-	if _player.ride != null:
+	if _player.ride != null:              # (a ghost turns with the truck, but doesn't lean)
 		var frame := _player.ride.shown_transform().basis
 		heading = frame.get_euler().y
-		lean = (Basis(Vector3.UP, -heading) * frame).get_rotation_quaternion()
+		lean = Quaternion.IDENTITY if _player.ghost else (Basis(Vector3.UP, -heading) * frame).get_rotation_quaternion()
 	_lean = _lean.slerp(lean, 1.0 - exp(-delta / LEAN_SECONDS))
 	var up := Basis(Vector3.UP, heading) * (Basis(lean) if _player.ride != null else Basis.IDENTITY) * Vector3.UP
 	_height = lerpf(_height, _player.eye_height(), 1.0 - exp(-14.0 * delta))
@@ -53,11 +55,17 @@ func _process(delta: float) -> void:
 	_dip_speed = (_dip_speed - _dip * 140.0 * delta) * exp(-12.0 * delta)
 	_dip += _dip_speed * delta
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length() if _player.on_floor and _player.seat == null and not _player.down else 0.0
-	_steps += speed * delta * 1.9
+	_steps += speed * delta * 1.9 / _player.size
 	var bob := absf(sin(_steps)) * _tuning.bob * clampf(speed / _tuning.walk_speed, 0.0, 1.4)
 	var lies := smoothstep(0.0, 1.0, _low)
-	global_position = at.origin + up * (lerpf(_height, DOWN_EYES, lies) + _rise + _dip - bob)
+	global_position = at.origin + up * (lerpf(_height, DOWN_EYES * _player.size, lies) + _rise + _dip - bob)
 	var level := Quaternion.IDENTITY.slerp(_lean, 1.0 - _tuning.level)
 	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch, _player.yaw, DOWN_ROLL * lies))
 	var fast := clampf((speed - _tuning.walk_speed) / (_tuning.run_speed - _tuning.walk_speed), 0.0, 1.0)
-	fov = lerpf(fov, Settings.field_of_view + _tuning.fov_run * fast, 1.0 - exp(-8.0 * delta))
+	_wide = lerpf(_wide, _tuning.fov_run * fast, 1.0 - exp(-8.0 * delta))
+	_sight.clear()
+	for modifier: PlayerModifier in _player.local.modifiers:
+		modifier.see(_sight, delta)
+	global_basis *= Basis.from_euler(_sight.turn)
+	global_position += global_basis * _sight.offset
+	fov = clampf((Settings.field_of_view + _wide) * _sight.scale, 10.0, 150.0)

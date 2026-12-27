@@ -107,3 +107,25 @@ func test_he_does_not_walk_through_the_truck() -> void:
 	await seconds(2.0)
 	var at := truck.global_transform.affine_inverse() * me.global_position
 	check(at.x > 0.8, "stopped by the cab: %.2f" % at.x)
+
+
+func test_he_is_the_guy_at_his_height() -> void:
+	check(me.look is PlayerFigure, "the cast's figure")
+	near(me.eye_height(), 1.135, "his eyes", 0.001)
+	var wanted := Outfit.for_slot(2)
+	me.wear(wanted)
+	eq(me.outfit.packed(), wanted.packed(), "the outfit everybody was told")
+	eq((me.look as PlayerFigure).figure.outfit.packed(), wanted.packed(), "and he wears it")
+
+
+func test_use_with_a_hand_out_is_stealing() -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(1.9, 0.05, 1.25)))
+	me.yaw = PI * 0.5
+	await seconds(0.3)
+	var heard: Array[bool] = []
+	me.local.reach.usable().used.connect(func(by: Node) -> void: heard.append((by as Player).steals))
+	wants.reach_held = true
+	wants.use = true
+	await seconds(0.2)
+	eq(heard, [true] as Array[bool], "whoever is used hears it")
+	check(not me.steals, "and it is over at once")

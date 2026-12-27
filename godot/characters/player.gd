@@ -6,14 +6,15 @@ extends Traveller
 ## This node is where he really is (his feet), also while he rides on something: see Traveller. yaw, velocity and in_frame()
 ## are measured from what he stands on; true_velocity() and facing() are the world's.
 
-enum Flag { CROUCHING = 1, RUNNING = 2, DOWN = 4, IN_AIR = 8, PUSHING = 16, HOLDS_WHEEL = 32, HANDBRAKE = 64 }
+enum Flag { CROUCHING = 1, RUNNING = 2, DOWN = 4, IN_AIR = 8, PUSHING = 16, HOLDS_WHEEL = 32, HANDBRAKE = 64, FLOATING = 128 }
 
-## What is seen of him: a scene with a PlayerLook. The one place to change it for the real model.
-const LOOK := "res://characters/look/stand_in_look.tscn"
+## What is seen of him: a scene with a PlayerLook.
+const LOOK := "res://cast/player_figure.tscn"
+const TUNING: PlayerTuning = preload("res://characters/player_tuning.tres")     ## everybody's; his own is `tuning`
 
-static var everyone: Array[Player] = []     ## who has a body here
+static var everyone: Array[Player] = []     ## who has a body here (ghosts have none)
 
-var tuning: PlayerTuning = preload("res://characters/player_tuning.tres")
+var tuning := TUNING.duplicate() as PlayerTuning     ## as big as he is now: resize() keeps it so
 var slot := 0                       ## player 1 is slot 0
 var authority := Net.HOST           ## NetPlayer.id of whoever plays him
 
@@ -27,6 +28,11 @@ var crouching := false
 var running := false
 var pushing := false                ## he walks into something loose; velocity is what he would walk
 var down := false                   ## on his back
+var floating := false               ## lift(): on his way up
+var ghost := false                  ## dead: no body, he hangs about the truck and watches
+var size := 1.0
+var steals := false                 ## host, while something hears that he uses it: a hand out, so he doesn't pay
+var outfit: Outfit
 var holds_on := false               ## to something of what he rides on: braking doesn't move him
 var seat: Seat = null
 var controls := TruckControls.new() ## what he does with the truck's, in the cab
@@ -36,6 +42,7 @@ var puppet: PuppetPlayer = null
 var look: PlayerLook
 
 var _capsule := CapsuleShape3D.new()
+var _times_put := 0                       ## how often he was put somewhere: then he doesn't glide there
 
 @onready var mover: CharacterBody3D = $Body
 @onready var _shape: CollisionShape3D = $Body/Shape
@@ -74,6 +81,8 @@ func _ready() -> void:
 	look.top_level = true
 	add_child(look)
 	look.setup(self)
+	outfit = Outfit.for_slot(slot)
+	Net.player_ready.connect(_tell_newcomer)
 	add_child(Synced.make(authority))
 	if is_mine:
 		local = LocalPlayer.new()
@@ -95,6 +104,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	look.resize(size)
 	look.pose(shown_transform(), delta)
 
 
@@ -117,7 +127,9 @@ func eyes() -> Vector3:
 func eye_height() -> float:
 	if seat != null:
 		return tuning.seat_eyes
-	return tuning.crouch_eyes if crouching or down else tuning.eye_height
+	if crouching or down:
+		return tuning.crouch_eyes
+	return tuning.eye_height + (local.movement.tiptoe if local != null else 0.0)
 
 
 func body_height() -> float:
@@ -125,19 +137,127 @@ func body_height() -> float:
 
 
 func can_act() -> bool:
-	return not down
+	return not down and not ghost
 
 
-## Knocks him over, from any machine that decides it (the host): push is a speed he gets, in the world.
+# --- The host decides ------------------------------------------------------------------------------------------------------
+
+## Knocks him over: push is a speed he gets, in the world.
 func knock_down(seconds: float, push := Vector3.ZERO) -> void:
-	Net.tell(authority, self, &"fall", [seconds, push])
+	if not ghost:
+		Net.tell(authority, self, &"fall", [seconds, push])
+
+
+## He is dead, until come_back(): nobody sees or touches him, and he hangs about the truck.
+func become_ghost() -> void:
+	if ghost:
+		return
+	_leave_everything()
+	Net.tell_all(self, &"hear_ghost", [true])
+
+
+## He has a body again, there: see move_to().
+func come_back(on: Ride, at: Vector3, heading := NAN) -> void:
+	Net.tell_all(self, &"hear_ghost", [false])
+	move_to(on, at, heading)
+
+
+## Puts him there at once: on a Ride, or in the world (null). at, heading (NAN: as he looks now) and speed are seen from that:
+## another's are his ride, in_frame().origin, yaw and velocity. He leaves his seat, whoever has hold of him loses him, and
+## what he carries comes along. Where there is no room, he gets the nearest free spot.
+func move_to(on: Ride, at: Vector3, heading := NAN, speed := Vector3.ZERO) -> void:
+	_leave_everything(false)
+	Net.tell(authority, self, &"go_there", [on, at, heading, speed])
+
+
+## How big he is, for everybody and everything: 0.5 is half. He gets there in so many seconds, once there is room.
+func set_size(factor: float, seconds := 1.0) -> void:
+	Net.tell(authority, self, &"grow", [factor, seconds])
+
+
+## He floats up at this speed for so long, then falls. No seconds: it is over now.
+func lift(speed: float, seconds: float) -> void:
+	if ghost:
+		return
+	if seat != null and seconds > 0.0:
+		Truck.here(self).seats.empty(self)
+	Net.tell(authority, self, &"float_up", [speed, seconds])
+
+
+func _leave_everything(drops := true) -> void:
+	if seat != null:
+		Truck.here(self).seats.empty(self)
+	var his := Hands.of(self)
+	if his != null and (drops or his.heavy.thing != null or his.haul.friend != null):
+		his.let_go_of_everything()
+	for other: Player in everyone:
+		var hands := Hands.of(other)
+		if hands != null and hands.haul.friend == self:
+			Net.tell_all(hands, &"has_friend", [null])
+
+
+func ask_wear(packed: Variant) -> void:
+	if Net.asking == authority:
+		Net.tell_all(self, &"hear_outfit", [Outfit.unpacked(packed, slot).packed()])
+
+
+## He came down this fast: a blow like any other.
+func ask_landed(speed: float) -> void:
+	if Net.asking == authority and is_finite(speed) and not ghost:
+		Hits.strike(self, Vector3.DOWN * clampf(speed, 0.0, tuning.most_fall) * tuning.landing_weight)
+
+
+func _tell_newcomer(id: int) -> void:
+	if Net.is_host():
+		Net.tell(id, self, &"hear_outfit", [outfit.packed()])
+		if ghost:
+			Net.tell(id, self, &"hear_ghost", [true])
 
 
 # --- His own machine ----------------------------------------------------------------------------------------------------------
 
+## Changes his colour and clothes, for everybody.
+func wear(what: Outfit) -> void:
+	Net.ask_host(self, &"ask_wear", [what.packed()])
+
+
+## Somebody or something pulls at him, every step: how much faster he goes, in the world. On his feet, down or floating.
+func pull(change: Vector3) -> void:
+	if local == null or seat != null or ghost:
+		return
+	velocity += frame().basis.inverse() * change
+	if change.y > 0.0:
+		on_floor = false
+
+
+func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
+	if local == null:
+		return
+	_times_put = (_times_put + 1) % 100
+	local.movement.leave_off()
+	if on != null:
+		put_on(on, Transform3D(Basis.IDENTITY, at))
+		velocity = speed
+	else:
+		put_at(Transform3D(Basis.IDENTITY, at), speed)
+	on_floor = false
+	if is_finite(heading):
+		yaw = wrapf(heading, -PI, PI)
+	local.sizing.make_room(size)
+
+
+func grow(factor: float, seconds: float) -> void:
+	if local != null:
+		local.sizing.go_to(factor, seconds)
+
+
+func float_up(speed: float, seconds: float) -> void:
+	if local != null:
+		local.movement.lift.start(speed, seconds)
+
 ## seconds: how long he lies there.
 func fall(seconds: float, push := Vector3.ZERO) -> void:
-	if local == null:
+	if local == null or ghost:
 		return
 	if seat != null:
 		Net.ask_host(Truck.here(self).seats, &"ask_get_out")
@@ -146,20 +266,66 @@ func fall(seconds: float, push := Vector3.ZERO) -> void:
 	local.movement.fall(seconds)
 
 
-## Uses the thing he looks at. The host checks that he can.
-func ask_use(what: Interactable) -> void:
+## Uses the thing he looks at. The host checks that he can. quietly: he means to take it without paying.
+func ask_use(what: Interactable, quietly := false) -> void:
 	if Net.asking != authority or what == null or not can_act():
 		return
 	if Component.distance(eyes(), what) <= what.reach + tuning.reach_slack:
+		steals = quietly
 		what.use(self)
+		steals = false
 
 
-# --- On every machine (TruckSeats) ---------------------------------------------------------------------------------------------------
+# --- On every machine ----------------------------------------------------------------------------------------------------------------
+
+func hear_outfit(packed: Variant) -> void:
+	outfit = Outfit.unpacked(packed, slot)
+	look.wear(outfit)
+
+
+func hear_ghost(on: bool) -> void:
+	if ghost == on:
+		return
+	ghost = on
+	if on:
+		everyone.erase(self)
+	else:
+		everyone.append(self)
+	look.visible = not on
+	_refit()
+	if local != null:
+		local.movement.forget()
+		on_floor = false
+		if on:
+			local.haunt.begin()
+
+
+## As big as this, now. PlayerSize goes there in steps, and the others follow.
+func resize(to: float) -> void:
+	size = to
+	tuning.fit(TUNING, to)
+	_refit()
+
+
+## Moves only his body, within what he is on; where physics has it.
+func shift_to(feet: Vector3) -> void:
+	mover.global_position = feet
+
+
+## On the other machines: he was put somewhere, so he is there, and doesn't glide.
+func has_been_put(count: int) -> void:
+	if count != _times_put:
+		_times_put = count
+		_known = false
+		_slip.stop()
+
+
+# (TruckSeats)
 
 func sit_down(where: Truck, on: Seat) -> void:
 	seat = on
 	crouching = false
-	_shape.disabled = true
+	_refit()
 	controls.clear()
 	if is_mine:
 		put_on(where, _on_seat())
@@ -171,7 +337,7 @@ func sit_down(where: Truck, on: Seat) -> void:
 func stand_up() -> void:
 	var from := seat
 	seat = null
-	_shape.disabled = false
+	_refit()
 	controls.clear()
 	if is_mine and ride != null:
 		local.movement.climb_out(from)
@@ -183,8 +349,14 @@ func _on_seat() -> Transform3D:
 
 func set_crouching(on: bool) -> void:
 	crouching = on
+	_refit()
+
+
+## His shape, as he is now.
+func _refit() -> void:
+	_shape.disabled = seat != null or ghost
 	_capsule.radius = tuning.radius
-	_capsule.height = tuning.crouch_height if on else tuning.height
+	_capsule.height = tuning.crouch_height if crouching else tuning.height
 	_shape.position.y = _capsule.height * 0.5
 
 
@@ -227,9 +399,16 @@ func net_state() -> Array:
 	flags |= Flag.PUSHING if pushing else 0
 	flags |= Flag.HOLDS_WHEEL if controls.holds_wheel else 0
 	flags |= Flag.HANDBRAKE if controls.handbrake else 0
+	flags |= Flag.FLOATING if floating else 0
 	var turn := Quaternion.from_euler(Vector3(pitch, yaw, 0.0))
-	return [ride.number if ride != null else 0, _now.origin, velocity, turn, flags, controls.steer if seat != null else 0.0]
+	return [ride.number if ride != null else 0, _now.origin, velocity, turn, flags, controls.steer if seat != null else 0.0, size, _times_put]
 
 
 func net_apply(state: Array) -> void:
 	puppet.news = state
+
+
+func net_between(a: Array, b: Array, amount: float, seconds: float) -> Array:
+	if a[-1] != b[-1]:                   # (he was put there)
+		return a if amount < 1.0 else b
+	return super(a, b, amount, seconds)

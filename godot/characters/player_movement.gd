@@ -6,6 +6,9 @@ extends RefCounted
 const FLAT := 0.7                   ## a floor's normal points up at least this much
 const SLOW := 1.0                   ## metres a second: he doesn't get up before he has nearly stopped rolling
 
+var lift: PlayerLift
+var tiptoe := 0.0                   ## metres his eyes are higher, to look over the wall in front of him
+
 var _player: Player
 var _mover: CharacterBody3D
 var _tuning: PlayerTuning
@@ -16,6 +19,7 @@ var _jump_wait := 0.0               ## a jump pressed a moment ago
 var _fall := 0.0                    ## how fast he came down
 var _down_left := 0.0
 var _braced := 0.0                  ## 1: he has caught himself, and stands firm however hard it brakes
+var _peeks := 0
 var _around := PhysicsShapeQueryParameters3D.new()
 
 
@@ -24,16 +28,25 @@ func _init(player: Player) -> void:
 	_mover = player.mover
 	_tuning = player.tuning
 	_ledge = PlayerLedge.new(player)
+	lift = PlayerLift.new(player)
 
 
 ## Something else happened to him.
 func forget() -> void:
-	_ledge.stop()
+	leave_off()
+	lift.stop()
 	_mover.velocity = Vector3.ZERO
 	_player.on_floor = true
 	_player.running = false
 	_player.pushing = false
 	_player.down = false
+
+
+## He is somewhere else now: whatever he was in the middle of there is over.
+func leave_off() -> void:
+	_ledge.stop()
+	_player.pushing = false
+	tiptoe = 0.0
 	_fall = 0.0
 
 
@@ -62,13 +75,17 @@ func step(delta: float, intent: PlayerIntent) -> void:
 		_mind_the_wheels()
 	_way = (Basis(Vector3.UP, _player.yaw) * Vector3(intent.move.x, 0.0, intent.move.y)).limit_length(1.0)
 	var grounded := _player.on_floor
+	if _player.floating:
+		_float(delta)
+		return
 	if _player.down:
 		_lie(delta, grounded)
 	else:
 		_crouch(intent.crouch)
 		_player.running = intent.run and _way.length() > 0.1 and not _player.crouching
-		_steer(delta, grounded)
+		_steer(delta, grounded, intent.pace)
 	_bump()
+	_look_over(grounded)
 	if not _player.down:
 		_coyote = _tuning.coyote_seconds if grounded else _coyote - delta
 		_jump_wait = _tuning.jump_early_seconds if intent.jump else _jump_wait - delta
@@ -82,10 +99,34 @@ func step(delta: float, intent: PlayerIntent) -> void:
 	_move()
 
 
+func _float(delta: float) -> void:
+	_player.running = false
+	tiptoe = 0.0
+	if _player.down:
+		_way = Vector3.ZERO
+		_down_left -= delta
+		_player.down = _down_left > 0.0
+	else:
+		_crouch(false)
+	lift.step(delta, _way)
+	_bump()
+	_fall = 0.0
+	_move()
+
+
+## Now and then is enough: his eyes ease there.
+func _look_over(grounded: bool) -> void:
+	_peeks += 1
+	if _player.down or _player.crouching or not grounded:
+		tiptoe = 0.0
+	elif _peeks % 12 == 0:
+		tiptoe = _ledge.over_the_wall()
+
+
 func _move() -> void:
 	var wanted := _mover.velocity
 	_mover.move_and_slide()
-	var stands := _mover.is_on_floor() and _mover.velocity.y <= 0.1
+	var stands := _mover.is_on_floor() and _mover.velocity.y <= 0.1 and not _player.floating
 	_player.pushing = false
 	for i in _mover.get_slide_collision_count():
 		var hit := _mover.get_slide_collision(i)
@@ -109,6 +150,8 @@ func _land(speed: float) -> void:
 	_player.local.view.dip(_fall)
 	if speed > _tuning.tumbles_from or _fall > _tuning.falls_from:
 		fall(_seconds_down(maxf(speed, _fall)))
+	if _fall > _tuning.falls_from:
+		Net.ask_host(_player, &"ask_landed", [_fall])
 
 
 func _seconds_down(speed: float) -> float:
@@ -117,10 +160,11 @@ func _seconds_down(speed: float) -> float:
 
 # --- On his feet --------------------------------------------------------------------------------------------------------------
 
-func _steer(delta: float, grounded: bool) -> void:
+func _steer(delta: float, grounded: bool, pace: float) -> void:
 	var speed := _tuning.run_speed if _player.running else _tuning.walk_speed
 	if _player.crouching:
 		speed = _tuning.crouch_speed
+	speed *= pace
 	var to := _way * speed
 	var flat := Vector3(_mover.velocity.x, 0.0, _mover.velocity.z)
 	if grounded:
@@ -158,10 +202,10 @@ func _bump() -> void:
 			continue
 		var from := into * (_player.place().origin - other.place().origin)
 		var apart := Vector3(from.x, 0.0, from.z)
-		if from.y > other.body_height() or from.y < -_player.body_height() or apart.length() > _tuning.radius * 2.0:
+		if from.y > other.body_height() or from.y < -_player.body_height() or apart.length() > _tuning.radius + other.tuning.radius:
 			continue
 		var out := apart.normalized() if apart.length() > 0.01 else Vector3.RIGHT * signf(_player.slot - other.slot + 0.5)
-		var inside := _tuning.radius * 2.0 - apart.length()
+		var inside := _tuning.radius + other.tuning.radius - apart.length()
 		if _way.dot(out) < -0.3:
 			inside -= _tuning.shoves_run if _player.running else _tuning.shoves_walk
 		var least := minf(inside * _tuning.springs_apart, _tuning.shoved_most)

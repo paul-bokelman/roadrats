@@ -4,6 +4,7 @@ extends RefCounted
 ## (a rock, the deck, its rails). In the frame he is in: whoever grabs a Ride is on it from that moment.
 
 const CLEAR := 0.06                 ## metres his feet pass over an edge
+const OVER := 0.12                  ## and his eyes over a wall
 const PARTS: Array[float] = [1.0, 0.75, 0.5]     ## of his reach: arm's length first, then nearer (a rail is thin)
 
 var _player: Player
@@ -88,11 +89,24 @@ func _try(part: float) -> bool:
 	return false
 
 
+## How far he has to stretch to look over the wall in front of him; 0: there is none, or it is too high.
+func over_the_wall() -> float:
+	var ahead := Basis(Vector3.UP, _player.yaw) * Vector3.FORWARD * _tuning.radius
+	var eyes := _mover.global_position + Vector3.UP * _tuning.eye_height
+	for part: float in [1.3, 1.9]:           # (a wall is thin)
+		_ray.from = eyes + ahead * part + Vector3.UP * _tuning.tiptoe
+		_ray.to = eyes + ahead * part + Vector3.DOWN * 0.1
+		var hit := _player.get_world_3d().direct_space_state.intersect_ray(_ray)
+		if not hit.is_empty():
+			return minf((hit["position"] as Vector3).y - eyes.y + OVER, _tuning.tiptoe)
+	return 0.0
+
+
 ## Walks up a small step instead of stubbing his toes on it.
 func step_up(way: Vector3, delta: float) -> void:
 	if way.length() < 0.1:
 		return
-	var motion := way.normalized() * maxf(_mover.velocity.length() * delta, 0.06)
+	var motion := way.normalized() * maxf(_mover.velocity.length() * delta, 0.06 * _player.size)
 	var at := _mover.global_transform
 	if not _mover.test_move(at, motion, _ahead) or _ahead.get_normal().y > 0.7 or LooseThing.of(_ahead.get_collider() as Node) != null:
 		return

@@ -7,8 +7,12 @@ var intent := PlayerIntent.new()    ## what he wants this step, for whatever els
 var movement: PlayerMovement
 var reach: PlayerReach
 var view := PlayerView.new()
+var sizing: PlayerSize
+var haunt: PlayerGhost
+var modifiers: Array[PlayerModifier] = []
 
 var _player: Player
+var _turned := Vector2.ZERO        ## what a script turned him, on its way through the modifiers
 
 
 func setup(player: Player) -> void:
@@ -16,6 +20,8 @@ func setup(player: Player) -> void:
 	name = "Local"
 	movement = PlayerMovement.new(player)
 	reach = PlayerReach.new(player)
+	sizing = PlayerSize.new(player)
+	haunt = PlayerGhost.new(player)
 	add_child(input)
 	add_child(view)
 	view.setup(player)
@@ -25,8 +31,17 @@ func setup(player: Player) -> void:
 
 func step(delta: float) -> void:
 	intent = input.read()
-	turn(intent.look)
-	if _player.seat != null:
+	for modifier: PlayerModifier in modifiers:
+		modifier.steer(intent, delta)
+	if modifiers.is_empty():
+		turn(intent.look)
+	else:
+		_turned += intent.look
+	sizing.step(delta)
+	if _player.ghost:
+		reach.forget()
+		haunt.step(delta, intent)
+	elif _player.seat != null:
 		_work_the_cab()
 	else:
 		movement.step(delta, intent)
@@ -34,7 +49,19 @@ func step(delta: float) -> void:
 			reach.step()
 			_player.holds_on = intent.reach_held and _player.ride != null and reach.touches(_player.ride)
 			if intent.use and reach.usable() != null:
-				Net.ask_host(_player, &"ask_use", [reach.usable()])
+				Net.ask_host(_player, &"ask_use", [reach.usable(), intent.steal])
+		else:
+			reach.forget()
+			_player.holds_on = false
+
+
+func add_modifier(modifier: PlayerModifier) -> void:
+	if modifier not in modifiers:
+		modifiers.append(modifier)
+
+
+func remove_modifier(modifier: PlayerModifier) -> void:
+	modifiers.erase(modifier)
 
 
 ## by: radians to the right and down.
@@ -44,7 +71,11 @@ func turn(by: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	turn(input.take_look(_player.tuning, delta))
+	var turned := input.take_look(_player.tuning, delta) + _turned
+	_turned = Vector2.ZERO
+	for modifier: PlayerModifier in modifiers:
+		turned = modifier.aim(turned, delta)
+	turn(turned)
 
 
 ## In a seat: what he does with the truck's controls. The truck asks for them (TruckSeats.fill_in).

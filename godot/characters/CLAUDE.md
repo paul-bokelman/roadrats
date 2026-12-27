@@ -5,5 +5,6 @@ The players. Details: `docs/ARCHITECTURE.md` (The player, Riding).
 - `velocity`, `yaw` and `in_frame()` are measured from what the player stands on (the world, or a Ride: the truck, the trailer). For the world use `global_position`, `true_velocity()`, `facing()`, `eyes()`.
 - To find what somebody looks at, use `PlayerReach`: a plain ray misses whoever and whatever rides.
 - Something new that friends must see goes into `Player.net_state()` as a flag; keep it short.
-- The look is one scene, `Player.LOOK`, with a `PlayerLook`. Numbers: `player_tuning.tres`.
+- The look is one scene, `Player.LOOK`, with a `PlayerLook`. Numbers: `player_tuning.gd` (the `.tres` holds only what differs); read them from `player.tuning`, which is as big as he is.
+- What the host decides about him (ghost, size, lift, place) goes through the calls on `Player`; his own machine carries it out. A new one that lasts must reach late joiners: in the state, or `_tell_newcomer`.
 - Check: `tools/test.sh --only=characters,truck`.

@@ -43,6 +43,8 @@ func read() -> PlayerIntent:
 	intent.jump = Input.is_action_just_pressed(&"jump")
 	intent.use = Input.is_action_just_pressed(&"use")
 	intent.reach_held = Input.is_action_pressed(&"reach")
+	intent.steal = intent.use and intent.reach_held
+	intent.pause = Input.is_action_just_pressed(&"pause")
 	return intent
 
 
@@ -56,5 +58,8 @@ func _read_script() -> PlayerIntent:
 	now.jump_held = script_intent.jump_held
 	now.use = script_intent.use
 	now.reach_held = script_intent.reach_held
+	now.steal = script_intent.steal or (now.use and now.reach_held)
+	now.pause = script_intent.pause
+	now.pace = script_intent.pace
 	script_intent.spend()
 	return now

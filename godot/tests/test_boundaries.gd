@@ -9,7 +9,7 @@ const UNLISTENED: Array[StringName] = [&"dropped", &"taken",
 	&"impact", &"used_up", &"broke", &"filled", &"poured", &"floored"]   # (Thing's, Things', Socket's, Hands': for the rules, the sound and the tiger)
 ## Actions nothing reads yet: they wait for the player. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = [
-	&"pause", &"mute_mic",
+	&"mute_mic",
 ]
 ## Where the player's buttons are read. The player's own reader gets a line here; everybody else asks him.
 const READS_INPUT: Array[String] = [

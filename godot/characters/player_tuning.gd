@@ -22,6 +22,7 @@ extends Resource
 @export var coyote_seconds := 0.12          ## he can still jump this long after the edge
 @export var jump_early_seconds := 0.14      ## and a jump pressed this early counts
 @export var step_height := 0.36
+@export var tiptoe := 0.27                  ## to look over a wall in front of him
 @export var mantle_height := 1.75           ## the highest edge he pulls himself over: the deck's rails, from the ground
 @export var mantle_reach := 0.8
 @export var mantle_seconds := 0.36          ## for each metre up
@@ -45,9 +46,31 @@ extends Resource
 @export var falls_from := 10.5              ## or down
 @export var down_least := 0.7               ## seconds
 @export var down_each := 0.13               ## and more for each metre a second
-@export var down_most := 3.8
+@export var down_most := 8.0                ## (Hits says how long a blow lasts)
 @export var tumble_drag := 7.0              ## how fast rolling slows him
 @export var up_seconds := 0.45              ## to get up again
+@export var landing_weight := 5.0           ## kilos: coming down hard is a blow of so much for each metre a second
+
+@export_group("Another size")
+@export var smallest := 0.3
+@export var biggest := 1.5
+@export var cushion := 0.42                 ## metres over a seat's floor: he sits on that, however small
+
+@export_group("Floating")
+@export var lift_pull := 3.0                ## metres a second, per second: weak, so that a friend can hold him
+@export var lift_drag := 0.55               ## of his speed over the ground the air takes, each second
+@export var lift_shelter := 1.5             ## metres over the planks: from there he is all in the wind
+@export var lift_steers := 2.5              ## metres a second, per second
+@export var lift_swims := 1.0               ## metres a second he gets by himself
+@export var lift_bumps := 0.6               ## of his speed, down again from a roof
+@export var lift_holds := 12.0              ## how fast he stops when he gets hold of the truck
+
+@export_group("A ghost")
+@export var ghost_at := Vector3(0, 3.4, -5.5)          ## from the truck: his feet
+@export var ghost_apart := 1.1              ## metres between two of them
+@export var ghost_least := Vector3(-7, 1.6, -11)
+@export var ghost_most := Vector3(7, 7, 9)
+@export var ghost_speed := 4.0
 
 @export_group("Hands")
 @export var look_distance := 2.6
@@ -59,3 +82,26 @@ extends Resource
 @export var fov_run := 6.0
 @export var level := 0.35                   ## how much of the truck's tilt his head makes up for
 @export var bob := 0.022
+
+
+## Makes these the numbers of somebody this big; usual: of size 1. He covers ground and jumps as a body of that size does.
+func fit(usual: PlayerTuning, size: float) -> void:
+	height = usual.height * size
+	radius = usual.radius * size
+	eye_height = usual.eye_height * size
+	crouch_height = usual.crouch_height * size
+	crouch_eyes = usual.crouch_eyes * size
+	seat_eyes = usual.cushion + (usual.seat_eyes - usual.cushion) * size
+	step_height = usual.step_height * size
+	tiptoe = usual.tiptoe * size
+	mantle_height = usual.mantle_height * size
+	mantle_reach = usual.mantle_reach * size
+	look_distance = usual.look_distance * lerpf(1.0, size, 0.5)
+	shoves_walk = usual.shoves_walk * size
+	shoves_run = usual.shoves_run * size
+	bob = usual.bob * size
+	var pace := sqrt(size)
+	walk_speed = usual.walk_speed * pace
+	run_speed = usual.run_speed * pace
+	crouch_speed = usual.crouch_speed * pace
+	jump_speed = usual.jump_speed * pace

@@ -131,7 +131,7 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 | The road at a distance from the start (-Z ahead) | `road.at(metres)`, `road.length` |
 | How far along something is, and how far off the road | `road.nearest(position)`, `road.distance(position)` |
 | What kind of road it is | `road.kind_at(metres)`, `road.stretch_at(metres)` (`RoadStretch`: kind, `paved`, `event`, `slot`) |
-| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 1 cm over 40 x 30 m), +Z towards the road |
+| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 1 cm over 40 x 30 m), +Z towards the road. Always on the right, so the rig comes in at its +X end and leaves forwards |
 | Where an event happens | `road.slot(&"stampede")`, `&"dust_devil"`, `&"ravine"`: `from`, `to`, `place` (-Z ahead) |
 | The next stop | `road.next_stop(metres)` |
 | Height of the ground or road | `desert.height(x, z)` |
@@ -142,7 +142,8 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 - **The order** of stretches differs by seed: flats, canyon, climb (switchbacks, then a ledge over a gorge), hills, ravine, with quiet road past stops and through events. Stops and events never share a stretch.
 - **The ravine's deck** (`RavineDeck`, `ravine_deck` 3.6 m wide: the trailer is 2.4, group `ravine_decks`) is a stand-in for the bridge event: remove the node and put your own there.
 - **Off the climb:** its `Drop` is a band in the air before each cliff, 6 m over the lower road, so whoever drives, walks or jumps about down there never touches it.
-- **Truck and trailer:** the road is 3.5 m to each side and drivable to 5.3 m; no ditch beside it. A careless driver's trailer stays within 3 m of the middle. Near a stop nothing solid of the desert stands within 34 m to either side, from behind the pad to 17 m beyond the middle of the road, so the rig can turn round either way.
+- **The dirt road's shape** (`RoadShape`): two ruts 6 cm deep, a pale strip between them, berms 10 cm high. The `dirt` material is untouched: the ribbon hands it a UV.x that says how driven a place is (0 in a rut, sand on the strip) instead of its metres from the middle.
+- **Truck and trailer:** the road is 3.5 m to each side and drivable to 5.3 m; no ditch beside it. A careless driver's trailer stays within 3 m of the middle. The stops' lanes (`RigWay`) are held free and level by `test_lanes.gd`. Near a stop nothing solid of the desert stands within 34 m to either side, from behind the pad to 17 m beyond the middle of the road, so the rig can turn round either way.
 - **Loading:** the ground is squares that get coarser with distance, seen to the horizon; it follows the camera. What is solid follows whatever is `follow`ed, 96 m round each. Everything is made in threads and shown when ready. The camera's `far` must be `Desert.SIGHT`.
 - **Budget** (tests hold the first two): built in 6 s at most (1.1 to 1.6 s on an M5), 330 squares of ground at most; about 230 draw calls and 1 million triangles in the canyon, the densest place.
 
@@ -218,12 +219,33 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 - Try it: `tiger/viewer.tscn` (`--show=`, `--view=`), `tools/net_smoke.sh tiger`. A new act is a function in `TigerActs` and its length in `Tiger.LENGTHS`. Cost: about 0.2 ms a frame.
 
 ## The player (`characters/`)
-- `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`, `Player.everyone`.
-- `Player` has a `LocalPlayer` (controls, `PlayerMovement`, `PlayerLedge`, `PlayerView`, `PlayerReach`) or a `PuppetPlayer`. The view and the look are placed for every picture from the same truck and trailer that are drawn.
-- `player.knock_down(seconds, push)` from the host. Landing fast, or being hit by the truck, does it too, longer the faster.
+- `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`; `Player.everyone` is who has a body (no ghosts).
+- `Player` has a `LocalPlayer` (controls, `PlayerMovement`, `PlayerLedge`, `PlayerLift`, `PlayerSize`, `PlayerGhost`, `PlayerView`, `PlayerReach`) or a `PuppetPlayer`. The view and the look are placed for every picture from the same truck and trailer that are drawn.
+- His look is the cast's guy (`Player.LOOK`). His eyes are at 1.135 m; close to a wall he looks at, he stretches to see over it (up to `tiptoe` higher).
 - Players are soft to each other: whoever walks into one shoves him along. Every machine moves only its own.
-- **For hands:** set `player.holds_on` while he has hold of the Ride; now it is `reach` held with something of it in front of him.
-- **To plug in:** hands and carrying read `local.intent` and `local.reach`; the HUD shows `local.reach.usable().prompt`; the real model replaces the scene at `Player.LOOK`.
+- Coming down faster than `falls_from` is a blow: his machine tells the host, which calls `Hits.strike`.
+- `player.tuning` is his own copy of the numbers, as big as he is; `Player.TUNING` is everybody's.
+
+**What the host does to a player:**
+
+| To | Use |
+|---|---|
+| Knock him over | `knock_down(seconds, push)`; for a blow `Hits.strike` |
+| Make him a ghost; give him his body back, there | `become_ghost()`, `come_back(ride, at, heading)`; ask `ghost`. No body, no use, no hands; he hangs about the truck, drifts with the move keys, jump and crouch, and still has his voice |
+| Put him somewhere at once (`null`: the world) | `move_to(ride, at, heading, speed)`: all seen from that; another's are his `ride`, `in_frame().origin`, `yaw`, `velocity`. He leaves his seat and whoever has hold of him; small things he carries come along. If there is no room: the nearest free spot |
+| Shrink him, and back | `set_size(0.5, seconds)`; ask `size`. Everything of his goes with it, but not his climbing a truck. He grows only where he fits, or beside it |
+| Make him float up | `lift(speed, seconds)`; `lift(0, 0)` ends it; ask `floating`. The wind takes him once he is over the walls; holding on keeps him there |
+
+**On his own machine:**
+
+| To | Use |
+|---|---|
+| Change his clothes, for everybody | `wear(outfit)`; late joiners are told. It lasts as long as the place |
+| Pull at him, every step (a friend's hands) | `pull(change)`: a change of speed in the world |
+| Bend his controls and sight for a while | a `PlayerModifier`: `steer(intent, delta)`, `aim(turned, delta)`, `see(sight, delta)`; `player.local.add_modifier(it)`, `remove_modifier(it)`. `intent.pace` slows him |
+| Know what he wants | `player.local.intent`; `reach.usable()` for what he could use |
+| Pause | `intent.pause` |
+| **Take it without paying** | reach held and use pressed: `intent.steal` (`use` is true too). Whatever is used hears it on the host: `by.steals` while `used` is emitted |
 
 ## Things (`things/`)
 Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, is synced) that is as its **`ThingDef`** says (`things/defs/<id>.tres`: mass, size, what it is made of, friction, bounce, rolling, breaking, contents, wind, food, worth, how it is held). No thing has code of its own.
@@ -365,7 +387,7 @@ What things should look like is in [ART.md](ART.md); this is how it works.
 | `sand` | The ground's colour there: `SAND`, `SAND_PALE`, `SAND_RED`, blended freely | 1 plain, 0 gritty | none |
 | `rock` | `ROCK`, `ROCK_RED`, `ROCK_PALE` | 1 plain, 0 a paler worn edge | none. Layers lie level, flat tops get dust by themselves |
 | `asphalt` | **What the sand beside it has**, alpha too | as `sand` | x: metres from the centre line (minus = left); y: metres along, running on from piece to piece |
-| `dirt` | the same | the same | the same |
+| `dirt` | the same | the same | the same; the road's ruts bend x (see `RoadShape`) |
 
 A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_width`), a crumbling edge, then a shoulder that has turned into the sand by 5.3 m. So its outer edge is the terrain, if colour, height and normal agree there. `dirt` is hard for 2.6 m.
 `dirt` is clearly darker than the sand (`top`), so the way is seen from the driver's seat at midday and at golden hour.
