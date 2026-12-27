@@ -291,6 +291,8 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - **`HandsMotion`** says where his palms are and the `Figure` does the arms, so his own eyes and his friends see the same.
 - **Whatever happens to him:** put somewhere (`move_to`), his own things come along and he lets go of what is heavy, of a friend, and is let go of. Smaller than `too_small`, he keeps only what fits in one hand. One who floats is held by the legs and towed; floating himself, he hangs over whoever he has hold of. All pulling goes through `player.pull`.
 - What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand.
+- **Something to hold on to in the world** is any body on `Layers.PEOPLE_ONLY` or `WORLD` in the group `HandRail.GROUP`: `body.add_to_group(HandRail.GROUP)`. It may move, and he goes along; with no floor under him he hangs from it at arm's length. Name the body: its path is the same on every machine.
+- One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along.
 
 ## Blows and knockouts (`hands/hits.gd`)
 - **`Hits.strike(target, impulse, by)`**, on the host, is the one call for anything that hits a player, a thing or a `Punchable`. A blow is kilos times metres a second, in the world: a full punch 62, a rock thrown hard about 50, a tiger 150.
