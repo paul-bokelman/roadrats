@@ -139,7 +139,7 @@ def build(palette='turquoise'):
     B += [tube([(-.85, AXLE_R, .50), (.85, AXLE_R, .50)], .06, 'steel_frame', 8), lathe([(0, -.16), (.12, -.13), (.18, 0), (.12, .13), (0, .16)], 14, (0, AXLE_R, .50), (0, 1, 0), 'steel'), tube([(0, -2.3, .70), (0, AXLE_R-.1, .54)], .04, 'steel', 8), box((0, .9, .80), (.8, .10, .12), 'steel_frame', .01)]
     # a stack behind the door, bent once and put back
     B += [tube(smooth_path([(-.35, -2.1, .60), (-.55, -1.1, .60), (-1.02, -.86, .66), (-1.12, -.86, .86), (-1.115, -.87, 1.5), (-1.09, -.86, 2.25), (-1.10, -.80, 2.66), (-1.13, -.70, 2.82)], 2), .042, 'steel_rust', 8), tube([(-1.117, -.87, 1.25), (-1.10, -.865, 2.05)], .075, 'chrome', 10)]
-    B += [lathe([(.05, 0), (.052, .02), (0, .024)], 10, (-1.135, -.66, 2.875), (-.2, .5, 1), 'steel_rust')]
+    B += [lathe([(.05, 0), (.052, .02), (0, .024)], 10, (-1.135, -.672, 2.862), (-.2, .5, 1), 'steel_rust'), tube([(-1.131, -.672, 2.775), (-1.135, -.640, 2.812), (-1.136, -.627, 2.838)], .013, 'steel_rust', 6)]        # its flap, on a hinge at the back
     # fuel tank under the RIGHT side (the pumps' hoses reach there), its filler big and low; a box under the left
     B += [lathe([(0, -.45), (.13, -.45), (.185, -.435), (.216, -.395), (.222, -.35), (.222, .35), (.216, .395), (.185, .435), (.13, .45), (0, .45)], 18, (-.96, .06, .74), (0, 1, 0), 'paint_second'), tube([(-1.05, .06, .725), (-1.225, .06, .765)], .092, 'steel', 12)]
     for y in (-.25, .37): B.append(tube([(-.96+.232*math.cos(a), y, .74+.232*math.sin(a)) for a in [i*math.pi/7 for i in range(14)]], .018, 'steel_rust', 4, True))
