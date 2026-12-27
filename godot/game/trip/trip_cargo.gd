@@ -1,7 +1,7 @@
 class_name TripCargo
 extends Node
-## The cage and the tiger in a run: Cargo joins them to the rules and to the meat; here is the crew's side of it: whom it may hunt,
-## knock over and kill, and what the crew is told.
+## The cage and the tiger in a run: Cargo joins them to the rules and to the meat; here is the crew's side of it: whom it may hunt
+## and kill, and what the crew is told. Its blows are its own (Hits): the rules hear of whoever lies there from TripPeople.
 
 var hatch: Socket:
 	get:
@@ -23,7 +23,6 @@ func setup(place: TripPlace) -> void:
 	place.run.cage_changed.connect(_on_cage)
 	_off = _lies_off()
 	place.tiger.hunts = _may_hunt
-	place.tiger.knock = place.people.knock_down
 	if Net.is_host():
 		place.tiger.killed.connect(place.people.kill)
 		place.run.person_changed.connect(func(_who: String) -> void:
