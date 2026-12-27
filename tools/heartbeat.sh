@@ -1,0 +1,32 @@
+#!/bin/bash
+# The lead's health check of a team of agents working in this checkout: who holds the Godot slots and for how long,
+# how many runs wait, how loaded the Mac is, and which folders have had commits lately (a folder with changes but no
+# commit for a long time is an agent that is stuck or holding others up).
+#   tools/heartbeat.sh [wait_seconds] [window_minutes]
+# With wait_seconds it sleeps first, so it can be started in the background and report when it is time to look.
+cd "$(dirname "$0")/.." || exit 1
+[ -n "$1" ] && sleep "$1"
+WIN=${2:-20}
+echo "== $(date +%H:%M)  load $(sysctl -n vm.loadavg | awk '{print $2}') on $(sysctl -n hw.ncpu) cores"
+echo "== Godot slots (elapsed, processor time, what)"
+for d in "$HOME"/.cache/ratz/godot_slots/*/; do
+	[ -d "$d" ] || continue
+	holder=$(cat "$d/pid" 2>/dev/null); [ -z "$holder" ] && continue
+	child=$(pgrep -P "$holder" | head -1)
+	if [ -n "$child" ]; then
+		ps -o etime=,time=,command= -p "$child" | sed -E 's#/Users/[^ ]*/MacOS/Godot##; s#--write-movie [^ ]*#(film)#' | cut -c1-150
+	fi
+done
+echo "== waiting for a slot: $(( $(pgrep -f 'tools/godot.sh' | wc -l) - $(ls "$HOME"/.cache/ratz/godot_slots 2>/dev/null | wc -l) ))"
+echo "== Blender runs: $(pgrep -f 'Blender.app' | wc -l | tr -d ' ')"
+echo "== commits in the last $WIN minutes, by folder"
+git log --since="$WIN minutes ago" --name-only --format= | awk -F/ 'NF{ k = ($1=="godot"||$1=="art"||$1=="docs") ? $1"/"$2 : $1; n[k]++ } END{ for (k in n) printf "%5d  %s\n", n[k], k }' | sort -k2
+echo "== changed but not committed, by folder (oldest change in minutes)"
+git status --porcelain | awk '{print $NF}' | while read -r f; do
+	[ -e "$f" ] || continue
+	age=$(( ( $(date +%s) - $(stat -f %m "$f") ) / 60 ))
+	k=$(echo "$f" | awk -F/ '{ print ($1=="godot"||$1=="art"||$1=="docs") ? $1"/"$2 : $1 }')
+	echo "$k $age"
+done | awk '{ n[$1]++; if ($2 > o[$1]) o[$1] = $2 } END{ for (k in n) printf "%5d files, oldest %4d min  %s\n", n[k], o[k], k }' | sort -k6
+echo "== last commit"
+git log -1 --format="%ar: %s" | cut -c1-120

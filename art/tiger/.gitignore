@@ -1,0 +1,4 @@
+.twombly/
+__pycache__/
+renders/
+canvas/*/

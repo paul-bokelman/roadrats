@@ -8,3 +8,5 @@ art/**/*.blend1
 __pycache__/
 # Agent work copies
 .claude/worktrees/
+# Reference pictures of other works: never in the repository
+refs/
