@@ -5,6 +5,7 @@ extends TestSuite
 ## Signals that wait for a listener: the building blocks', the network's and the voice's, for the player and the game flow
 ## to come. Take them off as somebody listens (the test asks for it), and keep it empty then.
 const UNLISTENED: Array[StringName] = [&"dropped", &"taken",
+	&"swung", &"coupled", &"engine_turned", &"horn", &"handbrake_pulled",   # (the rig's: SoundWiring.hear)
 	&"impact", &"broke", &"floored"]     # (Thing's, Things', Hands': for the rules and the tiger)
 ## Actions nothing reads yet: they wait for the player. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = [
@@ -15,12 +16,11 @@ const READS_INPUT: Array[String] = [
 	"res://ui/",                            # the interface's own ui_ actions
 	"res://net/voice/voice_chat.gd",        # the talk key works without a body
 	"res://characters/player_input.gd",     # the player's
-	"res://hands/hand_buttons.gd",          # punch and throw, until PlayerIntent has them
 ]
 ## Everything else is a model from the kit. (sets/ is not checked: it draws with SetKit.)
 const BUILDS_MESHES: Array[String] = [
-	"res://events/bridge_look.gd",          # the bridge's kit pieces, many of each: planks leave it one by one
 	"res://world/",                         # the land and the road are made from the run's seed
+	"res://events/bridge_look.gd",          # the bridge's kit pieces, many of each: planks leave it one by one
 	"res://truck/track/",                   # the test track is a road made from numbers
 ]
 const READ := "\\bInput\\.(?:is_action|get_vector|get_axis|get_action)|\\.is_action(?:_pressed|_released)?\\("
@@ -31,6 +31,7 @@ func test_groups_belong_to_one_class() -> void:
 	_only_in("&?\"ladders\"", ["res://core/components/ladder.gd"], "ask Ladder.near()")
 	_only_in("&?\"drops\"", ["res://world/drop.gd"], "use Drop.GROUP")
 	_only_in("&?\"ravine_decks\"", ["res://world/ravine_deck.gd"], "use RavineDeck.GROUP")
+	_only_in("&?\"hand_rails\"", ["res://hands/hand_rail.gd"], "use HandRail.GROUP")
 	_only_in("&?\"the_truck\"", ["res://truck/truck.gd"], "ask Truck.here()")
 
 

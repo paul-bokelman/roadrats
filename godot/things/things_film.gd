@@ -41,7 +41,6 @@ func _ready() -> void:
 	me = lab.track.players.me()
 	hands = Hands.of(me)
 	me.local.input.script_intent = _wants
-	hands.acts.buttons.scripted = true
 	_stand(me, Vector3(6.0, 0.03, 20.0), 0.0)
 	add_child(_camera)
 	_camera.fov = 50.0
@@ -74,7 +73,6 @@ func _friend(at: Vector3) -> Player:
 	ThingsLab.dress(friend)
 	(friend.look as PlayerFigure).figure.set_own(false)
 	Hands.give(friend).motion.from_outside = true
-	Hands.of(friend).acts.buttons.scripted = true
 	friend.local.input.script_intent = _his
 	friend.local.view.current = false
 	_stand(friend, at, PI)
@@ -95,11 +93,11 @@ func _put(kind: StringName, ahead: float, high := 0.05) -> Thing:
 
 
 func _press(button: String, time: float, whose := hands) -> void:
-	whose.acts.buttons.punch_held = button == "punch"
-	whose.acts.buttons.throw_held = button == "throw"
+	whose.player.local.input.script_intent.punch_held = button == "punch"
+	whose.player.local.input.script_intent.throw_held = button == "throw"
 	await _wait(time)
-	whose.acts.buttons.punch_held = false
-	whose.acts.buttons.throw_held = false
+	whose.player.local.input.script_intent.punch_held = false
+	whose.player.local.input.script_intent.throw_held = false
 
 
 # --- The films ----------------------------------------------------------------------------------------------------------------

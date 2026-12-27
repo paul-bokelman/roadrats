@@ -31,7 +31,7 @@ var acts: HandsActs = null                ## his own machine's only
 var wind := 0.0                           ## how far he has wound up, 0 to 1
 var reaching := false                     ## a hand held out
 var working := false                      ## he does with it what it is for: drinks, pours
-var rail: Ride = null                     ## he holds on to this
+var rail: Node3D = null                   ## he holds on to this: what he rides on, or a HandRail
 var rail_at := Vector3.ZERO               ## there, seen from it
 
 var _swing_left := 0.0                    ## host: his fists aren't back yet
@@ -140,7 +140,7 @@ func _hand_for(def: ThingDef) -> int:
 	return LEFT if holds[LEFT].thing == null and holds[RIGHT].grip.one else -1
 
 
-## What is left of his walking speed.
+## What is left of his walking speed (PlayerMovement asks).
 func pace() -> float:
 	var out := 1.0
 	for hold: HandsHold in holds:
@@ -222,7 +222,7 @@ func perform(what: StringName, target: Node, way := Vector3.ZERO) -> void:
 				var flung := haul.friend
 				_let_go_big()
 				flung.knock_down(TUNING.fling_down, player.frame().basis * way.limit_length(TUNING.fling_hard * 1.3))
-				Net.tell_all(self, &"swung", [HandsMotion.Move.FLING, 1.0, RIGHT])
+				Net.tell_all(self, &"swung", [HandsMotion.Move.FLING, HandsMotion.BOTH, RIGHT])
 		&"hit":
 			_hit(target, way)
 
@@ -411,34 +411,24 @@ func _physics_process(delta: float) -> void:
 	work.step(delta)
 	heavy.step(delta)
 	haul.step(delta)
-	if player.local != null:
-		_hold_him_back()
 
 
 func _process(delta: float) -> void:
 	motion.step(delta)
 
 
-## What he carries slows him down.
-func _hold_him_back() -> void:
-	player.holds_on = rail != null and rail == player.ride
-	var part := pace()
-	if part < 0.999 and player.on_floor and not player.down and player.seat == null:
-		var most := (player.tuning.run_speed if player.running else player.tuning.walk_speed) * part
-		var flat := Vector2(player.velocity.x, player.velocity.z).limit_length(most)
-		player.velocity = Vector3(flat.x, player.velocity.y, flat.y)
-
-
 # --- The network ----------------------------------------------------------------------------------------------------------------------------
 
 func net_state() -> Array:
 	var flags := (Flag.REACHING if reaching else 0) | (Flag.WORKING if working else 0)
-	return [wind, flags, rail.number if rail != null else 0, rail_at]
+	var on := rail if is_instance_valid(rail) else null
+	var ride := on as Ride
+	return [wind, flags, ride.number if ride != null else 0, rail_at, "" if on == null or ride != null else String(on.get_path())]
 
 
 func net_apply(state: Array) -> void:
 	wind = state[0]
 	reaching = (state[1] as int) & Flag.REACHING != 0
 	working = (state[1] as int) & Flag.WORKING != 0
-	rail = Ride.numbered(state[2] as int) if state[2] != 0 else null
+	rail = Ride.numbered(state[2] as int) if state[2] != 0 else (null if state[4] == "" else get_node_or_null(NodePath(state[4] as String)) as Node3D)
 	rail_at = state[3]

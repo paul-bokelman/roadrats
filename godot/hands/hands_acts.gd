@@ -20,6 +20,7 @@ var _had_for := 0.0                 ## seconds he has had what he holds
 var _had: Thing = null
 var _grabbing := false              ## the reach button has done its work, until it is let go
 var _ask_wait := 0.0
+var _rail_was := Vector3.INF        ## where he held it one step ago, in the world
 var _leaves := 0.0                  ## what he threw is still in his hands for so long, until the host answers
 var _wait := 0.0                    ## until his fists are back
 var _landing := 0.0                 ## until this blow gets there
@@ -34,8 +35,13 @@ func _init(hands: Hands) -> void:
 
 
 func step(delta: float) -> void:
-	buttons.read()
+	_act(delta)
+	_hold_on(delta)
+
+
+func _act(delta: float) -> void:
 	var intent := _player.local.intent
+	buttons.read(intent)
 	_wait -= delta
 	_ask_wait -= delta
 	if not _player.can_act():
@@ -127,8 +133,8 @@ func _reach_out(held: bool) -> void:
 		return
 	if big:
 		_grabbing = true
-	if _hands.rail != null:
-		if _hands.rail != _player.ride or _player.eyes().distance_to(_hands.rail.global_transform * _hands.rail_at) > _tuning.rail_reach + 0.6:
+	if is_instance_valid(_hands.rail):
+		if (_hands.rail is Ride and _hands.rail != _player.ride) or _player.eyes().distance_to(_hands.rail.global_transform * _hands.rail_at) > _tuning.rail_reach + 0.6:
 			_hands.rail = null
 		return
 	_hands.reaching = not _hands.has_both_full() and not big and not _grabbing
@@ -149,6 +155,25 @@ func _reach_out(held: bool) -> void:
 		if at.y > _player.in_frame().origin.y + 0.25 and _player.eyes().distance_to(_player.local.reach.point) < _tuning.rail_reach + 0.4:   # (not the planks)
 			_hands.rail = _player.ride
 			_hands.rail_at = at
+	elif not _hands.has_both_full():
+		var found := HandRail.before(_player, _tuning.rail_reach + 0.4)
+		if not found.is_empty():
+			_hands.rail = found["rail"]
+			_hands.rail_at = found["at"]
+
+
+## Braking doesn't move him, and what he holds on to in the world keeps him from falling.
+func _hold_on(delta: float) -> void:
+	var rail := _hands.rail if is_instance_valid(_hands.rail) else null
+	_hands.rail = rail
+	_player.holds_on = rail != null and (rail == _player.ride or rail is not Ride)
+	if rail == null or rail is Ride:
+		_rail_was = Vector3.INF
+		return
+	var at := rail.global_transform * _hands.rail_at
+	if not _player.on_floor and _rail_was.is_finite():
+		_player.pull(HandRail.holds(_player, at, (at - _rail_was) / delta, _tuning.rail_reach * _player.size))
+	_rail_was = at
 
 
 # --- Winding up -----------------------------------------------------------------------------------------------------------------
@@ -205,9 +230,11 @@ func _with_big(delta: float) -> void:
 					_hands.ask(&"let_go")
 					_grabbing = true
 			elif _hands.haul.friend != null:
+				_hands.motion.start(HandsMotion.Move.FLING, HandsMotion.BOTH, Hands.RIGHT)
 				_hands.ask(&"fling", null, _aimed(lerpf(_tuning.fling_soft, _tuning.fling_hard, _hands.wind), _tuning.throw_up * 1.4))
 				_grabbing = true
 			else:
+				_hands.motion.start(HandsMotion.Move.FLING, HandsMotion.BOTH, Hands.RIGHT)
 				_hands.ask(&"heave", null, _aimed(lerpf(1.5, 5.0, _hands.wind) * clampf(_tuning.drag_mass / _hands.heavy.thing.def.mass, 0.5, 1.3), _tuning.throw_up * 0.7))
 				_grabbing = true
 			_wind_down()

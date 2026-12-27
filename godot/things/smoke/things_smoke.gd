@@ -46,7 +46,6 @@ func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
 	add_child(lab)
 	me = lab.track.players.me()
 	me.local.input.script_intent = wants
-	Hands.of(me).acts.buttons.scripted = true
 	Net.place_ready()
 
 
@@ -113,10 +112,9 @@ func _host() -> void:
 	_stand(Vector3(6, 0.03, 15.6), PI, 0.0)
 	await pause(1.0)
 	_look_at(friend.place().origin + Vector3.UP * 1.2)
-	var buttons := Hands.of(me).acts.buttons
-	buttons.punch_held = true
+	wants.punch_held = true
 	await pause(1.4)
-	buttons.punch_held = false
+	wants.punch_held = false
 	check(await until(func() -> bool: return friend.down, 3.0), "I threw it at him, and he is out")
 	await pause(1.2)
 	friend.knock_down(8.0)                                  # (so that he stays there for a while)
@@ -168,6 +166,11 @@ func _host() -> void:
 	check(absf(high - Hands.TUNING.haul_legs) < 0.35, "he goes no higher: %.2f" % high)
 	wants.reach_held = false
 	await pause(6.0)
+	for thing: Thing in Thing.all:
+		if not thing.solid.sleeping:
+			print("[measured] host: %s still goes at %.2f m/s after 6 s" % [thing.name, thing.solid.linear_velocity.length()])
+	check(await until(func() -> bool: return Thing.all.all(func(thing: Thing) -> bool: return thing.solid.sleeping), 25.0), "all is still")
+	await pause(1.0)                    # (and the last of it has got there)
 	var all: Array = []
 	for thing: Thing in Thing.all:
 		all.append([thing, thing.in_frame().origin, thing.ride.number if thing.ride != null else 0])
@@ -221,9 +224,9 @@ func _client() -> void:
 	wants.use = true
 	check(await until(func() -> bool: return Hands.of(me).main() != null and Hands.of(me).main().thing.kind == &"pills", 2.0), "a pill in my hand")
 	await pause(0.5)
-	Hands.of(me).acts.buttons.punch_held = true
+	wants.punch_held = true
 	check(await until(func() -> bool: return Hands.of(me).is_empty(), 3.0), "and down")
-	Hands.of(me).acts.buttons.punch_held = false
+	wants.punch_held = false
 	check(await until(func() -> bool: return jar.contents.left == 11.0, 2.0), "eleven are left here too: %s" % jar.contents.left)
 	check(await until(func() -> bool: return Hands.of(friend).haul.friend == me, 6.0), "up I go, and he has me")
 	check(await until(func() -> bool: return "compared" in _events, 30.0), "everything compared")
@@ -239,7 +242,10 @@ func compare(all: Array) -> void:
 		check(thing != null, "what he has is here")
 		var ride := thing.ride.number if thing.ride != null else 0
 		eq_ride(thing, ride, one[2] as int)
-		worst = maxf(worst, thing.in_frame().origin.distance_to(one[1] as Vector3))
+		var off := thing.in_frame().origin.distance_to(one[1] as Vector3)
+		if off >= CLOSE:
+			print("[measured] client: %s is %.2f m off, asleep: %s" % [thing.name, off, thing.solid.sleeping])
+		worst = maxf(worst, off)
 	print("[measured] client: %d things, %.3f m apart at most" % [all.size(), worst])
 	check(worst < CLOSE, "everything lies in the same place: %.3f m" % worst)
 	Net.ask_host(self, &"ask_done")

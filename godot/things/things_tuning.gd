@@ -3,7 +3,7 @@ extends Resource
 ## What all loose things share: things_tuning.tres. Metres, seconds, kilos.
 
 @export_group("Rolling and lying")
-@export var turns_least := 0.12             ## angular damping of what rolls
+@export var turns_least := 0.3              ## angular damping of what rolls: a tyre hit at 12 m/s goes some 40 m
 @export var turns_most := 0.9               ## and of what doesn't
 @export var kick := 0.75                    ## of his speed, for what he walks into
 @export var kick_from := 1.2                ## slower than this he steps over it

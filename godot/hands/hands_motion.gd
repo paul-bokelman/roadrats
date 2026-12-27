@@ -6,6 +6,7 @@ extends RefCounted
 
 enum Move { NONE, SHOVE, PUNCH, SWING, FLING }
 
+const BOTH := 2.0                   ## as the power of a FLING: with both hands
 const SECONDS: Dictionary[Move, float] = {Move.NONE: 0.0, Move.SHOVE: 0.34, Move.PUNCH: 0.42, Move.SWING: 0.5, Move.FLING: 0.34}
 const GUARD_SECONDS := 0.8          ## his fists stay up for so long after a punch
 const TAKES := 0.12                 ## seconds from one pose to the next
@@ -91,6 +92,7 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 	var doing := &""
 	var to := Transform3D.IDENTITY
 	var closed := 0.3
+	var thick := -1.0                       # metres across what his fingers go round. Below 0: they are shut as far as `closed`
 	var palm: HoldPose.Palm = null
 	if _hands.player.down:
 		body.let_go(side)
@@ -101,18 +103,19 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		if mine != null and (not hold.grip.one or hold.side == out):
 			doing = &"hold"
 			palm = mine.seen_from(shown[hold])
-			closed = hold.grip.closes(out)
+			closed = 0.35
+			thick = hold.grip.thick
 	if doing == &"" and _hands.heavy.thing != null:
 		palm = _hands.heavy.palm(side)
 		doing = &"heavy" if palm != null else &""
-	if doing == &"" and _hands.haul.friend != null and (side == Hands.RIGHT or _hands.haul.friend.down):
-		var at := _hands.haul.grip(view.origin) + view.basis.x * out * (0.17 if _hands.haul.friend.down else 0.0)
+	if doing == &"" and _hands.haul.friend != null and (side == Hands.RIGHT or _hands.haul.friend.can_be_carried()):
+		var at := _hands.haul.grip(view.origin) + view.basis.x * out * _hands.haul.apart()
 		var way := (at - view * Vector3(0.3 * out, -0.4, 0.0)).normalized()
 		palm = HoldPose.Palm.new(at, way, view.basis * Vector3(0.35 * out, 0.9, 0.2))
 		doing = &"haul"
 		closed = 0.75
-	if doing == &"" and _hands.rail != null and side == _free_hand():
-		var frame := _hands.rail.shown_transform()
+	if doing == &"" and is_instance_valid(_hands.rail) and side == _free_hand():
+		var frame := HandRail.shown(_hands.rail)
 		palm = HoldPose.Palm.new(frame * _hands.rail_at, view.basis * Vector3(-0.2 * out, -0.1, -1.0), frame.basis.y)
 		doing = &"rail"
 		closed = 0.7
@@ -134,7 +137,10 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 	_doing_for[side] += delta
 	_now[side] = to if _doing_for[side] >= TAKES else _was[side].interpolate_with(to, smoothstep(0.0, 1.0, _doing_for[side] / TAKES))
 	body.reach(side as Figure.Hand, view * _now[side])
-	body.close_hand(side as Figure.Hand, closed)
+	if thick >= 0.0:
+		body.grip(side as Figure.Hand, thick)
+	else:
+		body.close_hand(side as Figure.Hand, closed)
 
 
 func _free_hand() -> int:

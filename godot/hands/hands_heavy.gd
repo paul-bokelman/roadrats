@@ -249,5 +249,5 @@ func heave(way: Vector3) -> void:
 	var flies := thing
 	for one: Hands in flies.holders.duplicate():
 		Net.tell_all(one, &"has_heavy", [null])
-		Net.tell_all(one, &"swung", [HandsMotion.Move.FLING, 1.0, Hands.RIGHT])
+		Net.tell_all(one, &"swung", [HandsMotion.Move.FLING, HandsMotion.BOTH, Hands.RIGHT])
 	flies.fly(all, Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)), _hands.player)

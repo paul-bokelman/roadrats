@@ -7,6 +7,8 @@ What a player does with his hands, and blows. Details: `docs/ARCHITECTURE.md` (H
 - `HandsMotion` only says where the palms are; how the arms get there is the `Figure`'s. Its poses are seen from his eyes, for the right hand.
 - The order of a picture: he turns (-4), his view (-3), hands and what they hold (-2), his body (0). Of a step: after every Traveller (5).
 - What is heavy is moved only by the host, reckoned from what the *thing* stands on. A friend is moved only by his own machine.
-- `HandButtons` is a bridge until `PlayerIntent` has punch and throw.
+- Punch and throw come from `PlayerIntent` (scripts set `script_intent.punch_held`, `throw_held`). `HandButtons` stays only until the trip's tests do that too.
+- What one can hold on to is his Ride or a body in `HandRail.GROUP`. Only his own machine reckons how he hangs from it (`HandsActs._hold_on`).
+- Something wide is held over its near edge and low, so that he sees his hands and the road; something broad and small lies on his flat hand.
 - Check: `tools/test.sh --only=things,hands`, `tools/net_smoke.sh things`, and look: `things/things_film.tscn`, `--eyes=me` too.
 - He may be put elsewhere, shrunk or floating at any moment: a new hold has to survive all three or let go (`test_hands.gd`, "What pills do to him").

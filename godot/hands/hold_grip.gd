@@ -13,22 +13,28 @@ const THIN := 0.13                  ## metres across: a hand still goes round it
 const SHORT := 0.08                 ## and it has to be at least this long
 const LONG := 1.0                   ## longer than this it is a lance, or for two hands
 const SLIM := 0.45                  ## a lance is no wider than this
-const WIDE := 0.40                  ## half as wide as this: his palms go over its near edge instead of on its sides
+const WIDE := 0.26                  ## half as wide as this: his palms go over its near edge, where he sees them, not on its sides
 
 const FIST_AT := Vector3(0.23, -0.235, -0.52)
 const FIST_LEAN := Vector3(-0.30, 0.10, 0.10)    ## radians: the top of it leans away from him, and in
 const HANG_AT := Vector3(0.27, -0.26, -0.50)
 const CUP_AT := Vector3(0.24, -0.24, -0.54)
 const CUP_LOW := 0.035               ## metres from there down to his palm
+const TINY := 0.04                  ## on an open palm lies what is smaller than this: a pill
+const OPEN := 0.24
+const BROAD := 0.17                 ## too wide for his fingers to come up round it
 const LANCE_AT := Vector3(0.11, -0.30, -0.19)
 const NEAREST := 0.39               ## metres from his eyes to the near side of it
 const TOP := 0.22                   ## its top is at least so far under his eyes
+const TOP_WIDE := 0.30              ## and that of something wide: he looks over it at the road
+const EDGE := 0.05                  ## metres its near edge may be from the box round it, to hold it there
 const LOWEST := 0.62                ## and its middle no farther
 const PALMS_LOW := 0.40             ## and his palms about so far, if it reaches down there
 
 var lance := false                  ## long and thin, in both hands
 var one := false                    ## only one hand has it
 var on := Transform3D.IDENTITY      ## the thing, in view
+var thick := -1.0                   ## metres across what his fingers go round. Below 0: his hands lie flat against it
 var far := 0.0                      ## metres before his eyes it reaches
 
 var _left: HoldPose.Palm = null     ## seen from the thing
@@ -69,12 +75,6 @@ func _init(thing: Thing, side: float) -> void:
 ## His palm on it, seen from the thing. Null: that hand has nothing to do with it.
 func palm(side: float) -> HoldPose.Palm:
 	return _left if side < 0.0 else _right
-
-
-## How far his fingers are closed on it.
-func closes(side: float) -> float:
-	var mine := palm(side)
-	return 0.72 if mine != null and mine.wraps else 0.35
 
 
 ## Where it is in view. All from 0 to 1 but swung (-1 drawn back, 1 all the way through): he has wound up, has it at his
@@ -196,6 +196,7 @@ func _sided(way: Vector3) -> Vector3:
 
 
 func _fist(body: RigidBody3D, handle: Dictionary) -> void:
+	thick = (handle["thick"] as float) * 2.0
 	var up := handle["up"] as Vector3
 	var ahead := handle["ahead"] as Vector3
 	ahead = (ahead - up * ahead.dot(up)).normalized()
@@ -212,6 +213,7 @@ func _fist(body: RigidBody3D, handle: Dictionary) -> void:
 
 
 func _hang(handle: Dictionary) -> void:
+	thick = (handle["thick"] as float) * 2.0
 	var ahead := handle["up"] as Vector3
 	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
 	var turn := Basis(-ahead.cross(Vector3.UP), Vector3.UP, -ahead).inverse()         # (the handle runs ahead, beside him)
@@ -226,9 +228,11 @@ func _hang(handle: Dictionary) -> void:
 func _cup(body: RigidBody3D, turned: float) -> void:
 	var all := HoldPose.box(body)
 	var turn := Basis(Vector3.UP, turned * _side)
+	thick = minf(all.size.x, all.size.z)
+	thick = OPEN if thick < TINY else thick
 	var middle := _sided(CUP_AT) + Vector3.UP * maxf(0.0, all.size.y * 0.5 - CUP_LOW)       # (what is tall stands on his palm)
 	on = Transform3D(turn, middle - turn * all.get_center())
-	var back := _sided(Vector3(0.72, -0.66, 0.20)).normalized()
+	var back := _sided(Vector3(0.72, -0.66, 0.20) if thick < BROAD else Vector3(0.22, -0.95, 0.20)).normalized()     # (what is broad lies on his flat hand)
 	var skin := on * HoldPose.skin(body, Transform3D.IDENTITY, on.affine_inverse() * (middle + back * 0.5))
 	_mine(HoldPose.Palm.new(skin, _sided(Vector3(-0.30, 0.12, -0.95)), back))
 
@@ -236,6 +240,7 @@ func _cup(body: RigidBody3D, turned: float) -> void:
 func _lance(body: RigidBody3D) -> void:
 	lance = true
 	var all := HoldPose.box(body)
+	thick = maxf(0.045, minf(all.size.x, minf(all.size.y, all.size.z)))
 	var turn := Basis.IDENTITY
 	match all.size.max_axis_index():
 		Vector3.AXIS_X: turn = Basis(Vector3.UP, PI * 0.5)
@@ -260,7 +265,9 @@ func _between(body: RigidBody3D) -> void:
 	var round_ := Basis(Vector3.UP, PI * 0.5) if size.z > size.x * 1.15 else Basis.IDENTITY
 	var half := (round_ * size).abs() * 0.5
 	var turn := Basis(Vector3.RIGHT, 0.10) * round_
-	var middle := Vector3(0.0, -minf(half.y + TOP, LOWEST), -(NEAREST + half.z))
+	var edge := Vector3(half.x - 0.07, half.y, half.z - 0.03)
+	var over := half.x > WIDE and HoldPose.gap(body, all.get_center() + round_.inverse() * edge) < EDGE
+	var middle := Vector3(0.0, -(half.y + TOP_WIDE) if over else -minf(half.y + TOP, LOWEST), -(NEAREST + half.z))
 	on = Transform3D(turn, middle - turn * all.get_center())
 	var tilted := Transform3D(Basis(Vector3.RIGHT, 0.10), middle)
 	var back := on.affine_inverse()
@@ -268,8 +275,8 @@ func _between(body: RigidBody3D) -> void:
 		var at := Vector3(side * half.x, clampf(-PALMS_LOW - middle.y, -half.y * 0.6, maxf(half.y - 0.045, -half.y * 0.2)), half.z * 0.55)
 		var fingers := Vector3(-side * 0.12, 0.20, -0.95)
 		var out := Vector3(side, -0.20, 0.10)
-		if half.x > WIDE:                   # over its near edge, by the twine
-			at = Vector3(side * minf(0.26, half.x * 0.6), half.y, half.z - 0.07)
+		if over:                            # (a bale: by the twine)
+			at = Vector3(side * minf(0.26, half.x - 0.07), half.y, half.z - (0.07 if half.x > 0.4 else 0.03))
 			fingers = Vector3(-side * 0.15, -0.12, -1.0)
 			out = Vector3(side * 0.12, 1.0, 0.0)
 		var made := HoldPose.Palm.new(tilted * at, tilted.basis * fingers, tilted.basis * out)

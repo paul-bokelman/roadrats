@@ -4,8 +4,16 @@ extends RefCounted
 ## holds up before him, to throw him aboard. One who floats he has by the legs, and tows him. Only
 ## the friend's own machine moves the friend; everybody knows who has whom.
 
+## What he takes hold of, and how much farther than it is each counts: rather his trunk than an ankle.
+const PARTS: Dictionary[int, float] = {
+	FigureBones.CHEST: 0.0, FigureBones.PELVIS: 0.0, FigureBones.HEAD: 0.1,
+	FigureBones.HAND_L: 0.2, FigureBones.HAND_L + FigureBones.ARM: 0.2, FigureBones.SHIN_L: 0.15, FigureBones.SHIN_R: 0.15,
+}
+const CHANGES := 0.3                ## metres nearer another one has to be before he lets go of this one for it
+
 var friend: Player = null
 
+var _part: int = FigureBones.CHEST  ## of him, that his hands are on
 var _hands: Hands
 var _tuning := Hands.TUNING
 
@@ -17,21 +25,45 @@ func _init(hands: Hands) -> void:
 func pace() -> float:
 	if friend == null:
 		return 1.0
-	return _tuning.haul_slow if friend.down else 0.8
+	return _tuning.haul_slow if friend.down else (0.8 if not friend.can_be_carried() else 0.9)
 
 
-## Where his hand is on him, in the world as drawn: at his chest, or on whichever end of him lies nearer.
+## Where his hands are on him, in the world as drawn: at his chest; on one who is out, on whatever of him lies nearest.
 func grip(eyes: Vector3) -> Vector3:
 	if friend.floating:                     # (his shins)
 		return friend.shown_transform() * (Vector3.UP * 0.22 * friend.size)
 	var figure := HandsMotion.figure_of(friend)
-	if figure != null:
-		var body := figure.bones.skeleton.global_transform
-		var chest := body * figure.bones.pose_of(FigureBones.CHEST).origin
-		var hips := body * figure.bones.pose_of(FigureBones.PELVIS).origin
-		var at := hips if friend.down and eyes.distance_to(hips) + 0.15 < eyes.distance_to(chest) else chest
-		return at.move_toward(eyes, Figure.TUNING.girth.y * 0.8)
-	return friend.shown_transform() * (Vector3.UP * friend.body_height() * 0.6)
+	if figure == null:
+		return friend.shown_transform() * (Vector3.UP * friend.body_height() * 0.6)
+	if not friend.down:
+		_part = FigureBones.CHEST
+	else:
+		var least := eyes.distance_to(_place_of(figure, _part)) - CHANGES
+		for part: int in PARTS:
+			var far := eyes.distance_to(_place_of(figure, part)) + PARTS[part]
+			if far < least:
+				least = far
+				_part = part
+	return _place_of(figure, _part).move_toward(eyes, _thick() * friend.size)
+
+
+## How far each hand is from the middle of what they have hold of.
+func apart() -> float:
+	if not friend.can_be_carried():
+		return 0.0
+	return 0.17 * friend.size if _is_trunk() else 0.05
+
+
+func _thick() -> float:
+	return Figure.TUNING.girth.y * 0.8 if _is_trunk() else 0.07
+
+
+func _is_trunk() -> bool:
+	return _part in [FigureBones.CHEST, FigureBones.PELVIS, FigureBones.HEAD]
+
+
+func _place_of(figure: Figure, part: int) -> Vector3:
+	return figure.bones.skeleton.global_transform * figure.bones.pose_of(part).origin
 
 
 func step(delta: float) -> void:
@@ -62,8 +94,8 @@ func _come_along(delta: float) -> void:
 		_pull(friend, player, _before_him() + Vector3.UP * _tuning.haul_legs * player.size, delta)
 		return
 	var goes := friend.true_velocity() - player.true_velocity()
-	if friend.down:
-		var to := _before_him() + Vector3.UP * _tuning.haul_lift
+	if friend.can_be_carried():             # (out, or so small that one picks him up)
+		var to := _before_him() + Vector3.UP * (_tuning.haul_lift if friend.down else _tuning.haul_small)
 		var hangs := to.y - friend.place().origin.y >= 0.05 or not friend.on_floor
 		_pull(friend, player, to, delta, hangs)
 		return
@@ -91,6 +123,6 @@ func _pull(who: Player, by: Player, to: Vector3, delta: float, hangs := true) ->
 	if not hangs:
 		want.y = goes.y
 	var push := (want - goes).limit_length(_tuning.haul_force * delta)
-	if who.down and not who.floating and want.y > goes.y - 0.5:
+	if hangs and not who.floating and want.y > goes.y - 0.5:
 		push.y += who.tuning.gravity * delta
 	who.pull(push)

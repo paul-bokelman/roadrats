@@ -319,3 +319,76 @@ func test_floating_he_hangs_on_to_a_friend() -> void:
 	await seconds(3.0)
 	check(hands.haul.friend == other and me.global_position.y < 1.8, "tied to him: %.2f" % me.global_position.y)
 	check(other.global_position.y < 0.2, "who stands: %.2f" % other.global_position.y)
+
+
+# --- Holding on in the world -----------------------------------------------------------------------------------------------------------
+
+func _rope(at: Vector3, marked := true) -> AnimatableBody3D:
+	var rope := AnimatableBody3D.new()
+	rope.name = "Rope"
+	rope.sync_to_physics = false
+	rope.collision_layer = Layers.PEOPLE_ONLY
+	rope.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(2.0, 0.6, 0.06)
+	rope.add_child(shape)
+	rope.position = at
+	if marked:
+		rope.add_to_group(HandRail.GROUP)
+	lab.add_child(rope)
+	return rope
+
+
+func test_he_hangs_from_a_rope_when_the_floor_goes_and_sways_with_it() -> void:
+	var floor_ := StaticBody3D.new()
+	floor_.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3, 0.2, 3)
+	floor_.add_child(shape)
+	floor_.position = YARD + Vector3(0, 6.0, 0)
+	lab.add_child(floor_)
+	stand(me, floor_.position + Vector3(0, 0.13, 0), 0.0, -0.4)
+	var rope := _rope(floor_.position + Vector3(0, 0.75, -0.8))
+	await seconds(0.3)
+	look_at_it(me, rope.position)
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.rail == rope and me.holds_on, "he has hold of the rope")
+	var told := hands.net_state()
+	hands.rail = null
+	hands.net_apply(told)
+	check(hands.rail == rope, "and the others are told which")
+	floor_.queue_free()
+	await seconds(1.5)
+	check(me.eyes().distance_to(rope.position) < 1.6 and me.global_position.y > 4.0, "he hangs there: %.2f from it" % me.eyes().distance_to(rope.position))
+	for i in 120:
+		rope.position.x += 0.01
+		await steps(1)
+	check(me.global_position.x > YARD.x + 0.5, "and goes where it sways: %.2f m" % (me.global_position.x - YARD.x))
+	wants.reach_held = false
+	await seconds(0.5)
+	check(hands.rail == null and me.global_position.y < 4.0, "until he lets go")
+
+
+func test_what_is_no_rail_he_cannot_hold() -> void:
+	_rope(YARD + Vector3(0, 0.75, -0.8), false)
+	await seconds(0.2)
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.rail == null, "a fence")
+
+
+func test_a_small_friend_is_carried_awake() -> void:
+	var other := friend(YARD + Vector3(0, 0, -1.0), PI)
+	other.set_size(0.5, 0.1)
+	await seconds(0.4)
+	Net.tell_all(hands, &"has_friend", [other])
+	wants.reach_held = true
+	await seconds(1.2)
+	check(hands.haul.friend == other and not other.down, "I have him, and he is awake")
+	near(other.global_position.y - YARD.y, Hands.TUNING.haul_small, "off his feet", 0.2)
+	wants.reach_held = false
+	await seconds(1.0)
+	check(other.global_position.y < 0.15, "and down again: %.2f" % other.global_position.y)

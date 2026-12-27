@@ -19,7 +19,6 @@ func _ready() -> void:
 	me = lab.track.players.me()
 	me.local.input.script_intent = wants
 	hands = Hands.of(me)
-	hands.acts.buttons.scripted = true
 	stand(me, YARD)
 
 
@@ -36,7 +35,7 @@ func friend(at: Vector3, yaw := 0.0) -> Player:
 	made.position = at
 	add_child(made)
 	ThingsLab.dress(made)
-	Hands.give(made).acts.buttons.scripted = true
+	Hands.give(made)
 	made.local.input.script_intent = PlayerIntent.new()
 	stand(made, at, yaw)
 	return made
@@ -67,7 +66,7 @@ func look_at_it(player: Player, at: Vector3) -> void:
 
 
 func press(button: String, time := 0.05, player := me) -> void:
-	var buttons := Hands.of(player).acts.buttons
+	var buttons := player.local.input.script_intent
 	buttons.punch_held = button == "punch"
 	buttons.throw_held = button == "throw"
 	await seconds(time)
