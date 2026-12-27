@@ -96,6 +96,21 @@ func test_a_small_friend_is_carried_awake() -> void:
 	await seconds(1.2)
 	check(hands.haul.friend == other and not other.down, "I have him, and he is awake")
 	near(other.global_position.y - YARD.y, Hands.TUNING.haul_small, "off his feet", 0.2)
+	check(not other.on_floor, "and dangles")
 	wants.reach_held = false
 	await seconds(1.0)
 	check(other.global_position.y < 0.15, "and down again: %.2f" % other.global_position.y)
+
+
+func test_a_friend_who_is_out_wakes_up_in_my_hands() -> void:
+	var other := friend(YARD + Vector3(0, 0, -1.0), PI)
+	await seconds(0.2)
+	other.knock_down(2.5)
+	await seconds(0.3)
+	Net.tell_all(hands, &"has_friend", [other])
+	wants.reach_held = true
+	await seconds(1.2)
+	check(other.down and not other.on_floor and other.global_position.y > YARD.y + 0.3, "I hold him up: %.2f" % (other.global_position.y - YARD.y))
+	await seconds(1.8)
+	check(not other.down, "he comes round when his time is up, held or not")
+	check(other.on_floor and other.global_position.y < YARD.y + 0.15, "and stands on his feet: %.2f" % (other.global_position.y - YARD.y))

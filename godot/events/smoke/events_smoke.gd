@@ -1,12 +1,13 @@
 extends SmokeTest
 ## Two copies live through the road events over a bad line: tools/net_smoke.sh events. The herd is on its way and a plank is
 ## gone before the client arrives, so he comes late to both; he is run over on the road, lifted by the dust devil, and sees
-## the planks that the host lets go. Each writes down where the herd and the whirl were, and the host compares.
+## the planks that the host lets go; then he hangs from the bridge's hand rope, and the host sees his hand on it. Each writes down where the herd and the whirl were, and the host compares.
 
 const WAITS_FOR_A_SLOT := 900.0
 const BEFORE := 60.0
 const GONE_BEFORE := 42
 const GIVES: Array[int] = [20, 30, 50]
+const HOLDS_AT := 62               ## the row of planks he stands on, holding the rope
 const EVERY := 0.25                 ## seconds between two notes
 
 var stage: EventsStage
@@ -69,6 +70,7 @@ func _host() -> void:
 	check(await until(func() -> bool: return stage.events.devil.is_over, 60.0), "the dust devil has come and gone")
 	stage.events.bridge.give(GIVES)
 	Net.tell_all(self, &"begin", ["planks"])
+	await _sees_him_hang(friend)
 	check(await until(func() -> bool: return FileAccess.file_exists(_file())), "the client wrote down what he saw")
 	await pause(0.3)
 	_compare(str_to_var(FileAccess.get_file_as_string(_file())) as Dictionary)
@@ -93,11 +95,54 @@ func _client() -> void:
 	check(await until(func() -> bool: return stage.me.global_position.y > at.y + 3.0, 10.0), "up I go")
 	check(await until(func() -> bool: return _part == "planks", 60.0), "it is gone")
 	check(await until(func() -> bool: return GIVES.all(func(row: int) -> bool: return events.bridge.broken.has(row)), 10.0), "the planks give here too")
+	var broke := _broke
+	await _hang()
 	var file := FileAccess.open(_file() + ".part", FileAccess.WRITE)
-	file.store_string(var_to_str({"herd": _herd, "whirl": _whirl, "late": _late_by, "broke": _broke}))
+	file.store_string(var_to_str({"herd": _herd, "whirl": _whirl, "late": _late_by, "broke": broke}))
 	file.close()
 	DirAccess.rename_absolute(_file() + ".part", _file())
 	check(await until(func() -> bool: return "ended" in _heard, 30.0), "the host has compared")
+
+
+## The client: he holds the rope beside him, and the planks go.
+func _hang() -> void:
+	var me := stage.me
+	var bridge := stage.events.bridge.global_transform
+	var z := BridgePlan.row_z(HOLDS_AT)
+	var floor_ := BridgePlan.height(z) + BridgePlan.THICK
+	me.put_at(Transform3D(Basis.IDENTITY, bridge * Vector3(1.2, floor_ + 0.06, z)))
+	await pause(0.8)
+	var way := (bridge * Vector3(BridgeDeck.ROPE_X, floor_ + 0.75, z) - me.eyes()).normalized()
+	me.yaw = atan2(-way.x, -way.z)
+	me.pitch = asin(way.y)
+	await pause(0.3)
+	me.local.input.script_intent.reach_held = true
+	var hands := Hands.of(me)
+	check(await until(func() -> bool: return hands.rail != null, 3.0), "I have the hand rope")
+	check(await until(func() -> bool: return _part == "let go", 30.0), "I hang there until the host has looked")
+	check(hands.rail != null and not me.on_floor, "still holding on, nothing under me")
+	me.local.input.script_intent.reach_held = false
+	check(await until(func() -> bool: return hands.rail == null, 2.0), "and let go")
+
+
+## The host: he hangs there here too, his hand on the same rope.
+func _sees_him_hang(friend: Player) -> void:
+	var hands := Hands.of(friend)
+	check(await until(func() -> bool: return hands.rail != null and hands.rail.is_in_group(HandRail.GROUP), 30.0), "he holds the hand rope")
+	var stood := friend.global_position.y
+	stage.events.bridge.give(range(HOLDS_AT - 5, HOLDS_AT + 6))
+	await pause(3.0)
+	var hung := stood - friend.global_position.y
+	check(hands.rail != null and hung > 0.2 and hung < 2.0, "he hangs from it here too: %.2f m lower" % hung)
+	var most := 0.0
+	for i in 60:
+		await get_tree().process_frame
+		var at := HandRail.shown(hands.rail) * hands.rail_at
+		var figure := HandsMotion.figure_of(friend)
+		most = maxf(most, minf(figure.palm(Figure.Hand.LEFT).origin.distance_to(at), figure.palm(Figure.Hand.RIGHT).origin.distance_to(at)))
+	print("[measured] the host sees his hand %.3f m from the rope at most" % most)
+	check(most < 0.1, "with his hand on it")
+	Net.tell_all(self, &"begin", ["let go"])
 
 
 func begin(part: String) -> void:

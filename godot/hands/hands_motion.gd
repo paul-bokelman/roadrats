@@ -139,7 +139,7 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		_doing_for[side] = 0.0
 	_doing_for[side] += delta
 	_now[side] = to if _doing_for[side] >= TAKES else _was[side].interpolate_with(to, smoothstep(0.0, 1.0, _doing_for[side] / TAKES))
-	body.reach(side as Figure.Hand, view * _now[side])
+	body.reach(side as Figure.Hand, view * _now[side], doing == &"rail" and not _hands.player.on_floor)
 	if thick >= 0.0:
 		body.grip(side as Figure.Hand, thick)
 	else:

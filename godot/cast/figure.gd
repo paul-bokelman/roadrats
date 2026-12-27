@@ -251,8 +251,9 @@ func hold_out(side: Hand, height := -1.0) -> void:
 
 
 ## Puts his palm here, in the world as drawn: every picture while it lasts. -Z: where the fingers point, +Y: the back of the hand.
-func reach(side: Hand, palm: Transform3D) -> void:
-	arms.reach(side, palm)
+## hangs: with nothing under him; his arm gets as long as it takes.
+func reach(side: Hand, palm: Transform3D, hangs := false) -> void:
+	arms.reach(side, palm, hangs)
 
 
 ## His fingertips on something small, or his hand round something this wide: every picture while it lasts. `at` is in the world as drawn.

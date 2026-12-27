@@ -4,6 +4,7 @@ class_name HandRail
 ##   body.add_to_group(HandRail.GROUP)
 
 const GROUP := &"hand_rails"
+const EDGE := 0.05                  ## metres under the top of its box his hand is
 const SEES := Layers.PEOPLE_ONLY | Layers.WORLD | Layers.TRUCK
 
 
@@ -13,8 +14,12 @@ static func before(player: Player, reach: float) -> Dictionary:
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit.is_empty() or not (hit["collider"] as Node).is_in_group(GROUP):
 		return {}
-	var rail := hit["collider"] as Node3D
-	return {"rail": rail, "at": rail.global_transform.affine_inverse() * (hit["position"] as Vector3)}
+	var rail := hit["collider"] as CollisionObject3D
+	var part := rail.shape_owner_get_owner(rail.shape_find_owner(hit["shape"] as int)) as CollisionShape3D
+	var at := part.global_transform.affine_inverse() * (hit["position"] as Vector3)
+	if part.shape is BoxShape3D:             # (its upper edge is the rope: what is under that is only air, for stopping people)
+		at.y = (part.shape as BoxShape3D).size.y * 0.5 - EDGE
+	return {"rail": rail, "at": rail.global_transform.affine_inverse() * part.global_transform * at}
 
 
 ## Where it is, as drawn.

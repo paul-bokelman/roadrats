@@ -16,6 +16,7 @@ const BROOM_THICK := 0.035
 const BROOM_APART := 0.17           ## from the middle of his grip to each hand
 const SWING_AT: Array[Vector3] = [Vector3(0.26, 0.86, 0.02), Vector3(0.02, 0.84, -0.20), Vector3(-0.22, 0.70, -0.10)]       ## before his belly: drawn back, half way, through
 const SWING_ALONG: Array[Vector3] = [Vector3(0.6, 0.75, 0.3), Vector3(0.1, 0.5, -0.9), Vector3(-0.75, -0.1, -0.65)]        ## and where the bristles are from there
+const STRETCHES := 5.0              ## how fast an arm he hangs from gets longer, in arms a second
 const HELD_OUT := 0.08               ## and what he holds out, if nobody says
 
 var _figure: Figure
@@ -32,6 +33,8 @@ var _wanted := PackedFloat32Array([0.0, 0.0])       ## 1: the hand is somewhere
 var _amount := PackedFloat32Array([0.0, 0.0])
 var _place: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 var _in_world: Array[bool] = [false, false]
+var _hangs: Array[bool] = [false, false]            ## all of him hangs from that hand
+var _stretch := PackedFloat32Array([Figure.TUNING.arm_stretch, Figure.TUNING.arm_stretch])      ## the longest that arm may get now
 var _wheel := Transform3D.IDENTITY
 var _wheel_radius := 0.0            ## 0: he holds none
 var _wheel_side := -1               ## the only hand that holds it. -1: both
@@ -70,6 +73,7 @@ func step(delta: float) -> void:
 	var chest := _bones.pose_of(FigureBones.CHEST)
 	for side in SIDES:
 		_hang(side, delta)
+		_stretch[side] = move_toward(_stretch[side], _tuning.arm_hangs if _hangs[side] and _wanted[side] == 1.0 else _tuning.arm_stretch, STRETCHES * delta)
 		var rests := _figure.gait.seat >= 0.0 and _wanted[side] == 0.0
 		var steers := rests and _wheel_radius > 0.0 and (_wheel_side < 0 or _wheel_side == side)
 		_change(side, Busy.WHEEL if steers else (Busy.RESTS if rests else (Busy.TOLD if _wanted[side] > 0.0 else Busy.HANGS)), delta)
@@ -147,8 +151,9 @@ func wipe(height: float) -> void:
 	fingers.shape(1, HandPoses.Pose.RELAXED, HandPoses.Pose.FLAT, 1.0)
 
 
-func reach(side: int, palm_at: Transform3D) -> void:
+func reach(side: int, palm_at: Transform3D, hangs := false) -> void:
 	_place[side] = palm_at
+	_hangs[side] = hangs
 	_in_world[side] = true
 	_wanted[side] = 1.0
 
@@ -309,7 +314,7 @@ func _reach(side: int, chest: Transform3D, amount: float) -> void:
 	var wrist := place.origin - hand * _palm_now(side)
 	var turned := chest.basis.get_rotation_quaternion()
 	var elbow_goes := Vector3(-0.6 if side == 0 else 0.6, -1.0, 0.3)
-	var longest := _tuning.arm_stretch * (OWN_SEATED if _figure.gait.is_own and _figure.gait.seat >= 0.0 else 1.0)
+	var longest := _stretch[side] * (OWN_SEATED if _figure.gait.is_own and _figure.gait.seat >= 0.0 else 1.0)
 	var slack := 1.0
 	var steers := _wheel_radius > 0.0 and _wanted[side] == 0.0
 	if steers:

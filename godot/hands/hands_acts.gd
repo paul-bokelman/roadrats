@@ -175,7 +175,7 @@ func _hold_on(delta: float) -> void:
 		return
 	var at := rail.global_transform * _hands.rail_at
 	if not _player.on_floor and _rail_was.is_finite():
-		_player.pull(HandRail.holds(_player, at, (at - _rail_was) / delta, _tuning.rail_reach * _player.size))
+		_player.pull(HandRail.holds(_player, at, (at - _rail_was) / delta, _tuning.rail_hangs * _player.size))
 	_rail_was = at
 
 

@@ -82,3 +82,4 @@ extends Resource
 
 @export_group("Holding on")
 @export var rail_reach := 1.25              ## metres from his eyes before his hand slips
+@export var rail_hangs := 0.85              ## and with nothing under him he hangs this far from it: his friends see him

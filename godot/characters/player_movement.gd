@@ -128,7 +128,8 @@ func _move() -> void:
 	var wanted := _mover.velocity
 	_mover.move_and_slide()
 	var stands := _mover.is_on_floor() and _mover.velocity.y <= 0.1 and not _player.floating
-	if stands or _player.floating or _player.holds_on or absf(_mover.global_position.y - _hangs_at) > HANGS:      # (holds_on: from a rope)
+	var held := _player.holds_on or _player.is_held()      # (from a rope, in a friend's hands)
+	if stands or _player.floating or held or absf(_mover.global_position.y - _hangs_at) > HANGS:
 		_hangs = 0
 		_hangs_at = _mover.global_position.y
 	else:
@@ -257,7 +258,7 @@ func _lie(delta: float, grounded: bool) -> void:
 	_mover.velocity.x = flat.x
 	_mover.velocity.z = flat.z
 	_down_left -= delta
-	if _down_left <= 0.0 and grounded and flat.length() < SLOW:
+	if _down_left <= 0.0 and (grounded and flat.length() < SLOW or _player.is_held()):      # (nobody keeps him down by holding him up)
 		_player.down = false
 		_player.local.sizing.make_room(_player.size)      # (out of a gap he doesn't fit in)
 

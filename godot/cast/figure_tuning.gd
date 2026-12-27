@@ -41,6 +41,7 @@ extends Resource
 @export var arm_spring := 150.0
 @export var arm_drag := 9.0
 @export var arm_stretch := 1.7          ## the longest an arm gets to reach something
+@export var arm_hangs := 3.2            ## and with all of him hanging from it
 @export var hand_seconds := 0.16        ## to reach out, or let the arm drop again
 @export var carry_clear := 0.16         ## metres between his belly and the middle of what he carries
 
