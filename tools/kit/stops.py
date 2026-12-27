@@ -539,10 +539,10 @@ def hangar(m):
                 for i in range(around):
                     k = j * (around + 1) + i
                     f = (k, k + 1, k + around + 2, k + around + 1)
-                    faces.append(f if inward else tuple(reversed(f)))
+                    faces.append(tuple(reversed(f)) if inward else f)
             m._part(verts, faces, (0, 0, 0), tones[p], "steel", (0, 0, 0), 0.0, sharp=math.radians(70))
-    shell(r, [(0.68, 0.70, 0.70), (0.60, 0.64, 0.66), (0.70, 0.71, 0.70), (0.66, 0.50, 0.42), (0.64, 0.67, 0.68)], False, 20)
-    shell(r - 0.14, [(0.40, 0.38, 0.46)], True, 10)
+    shell(r, [(0.40, 0.38, 0.46)], False, 10)
+    shell(r - 0.14, [(0.68, 0.70, 0.70), (0.60, 0.64, 0.66), (0.70, 0.71, 0.70), (0.66, 0.50, 0.42), (0.64, 0.67, 0.68)], True, 20)
     m.rounds = 2
     arch = [(math.cos(math.pi * k / 24), math.sin(math.pi * k / 24)) for k in range(25)]
     ringed = [(x * (r + 0.16), y * (r + 0.16)) for x, y in arch] + [(x * (r - 0.22), y * (r - 0.22)) for x, y in reversed(arch)]
@@ -556,7 +556,7 @@ def hangar(m):
     m.rounds = 1
     back = [(x * (r - 0.03), y * (r - 0.03)) for x, y in arch]
     m.extrude(back, 0.10, (0, 0, -d / 2 + 0.05), (0.52, 0.50, 0.56), "steel")
-    m.box((r * 2, FLOOR, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0)
+    m.box((r * 2 - 0.16, FLOOR, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0)
     m.solid((r * 2, FLOOR, d))
     m.solid((r * 2 - 1.2, 3.0, 0.12), (0, 0, -d / 2 + 0.06))
     long = math.tan(math.pi / 16) * (r - 0.12) * 2
