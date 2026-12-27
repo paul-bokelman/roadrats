@@ -7,5 +7,5 @@ The light, sky, haze, materials and colours of the whole game. What it should lo
 - The sky holds still. A `TIME` in its shader would redraw the fill light every frame.
 - Vertex colours are sRGB; alpha 1 is plain, 0 worn (things, rock) or gritty (sand). Blender's own `.glb` colours are linear: `dress.gd` handles it.
 - `palette.gd` and `tools/kit/palette.py` hold the same numbers; a test compares them.
-- `textures/` come from `tools/look/make_textures.py`, the lab's stand-ins from `tools/look/lab_models.py`. `lab_models/real_*.glb` are copies from `art/`: copy again, never edit.
+- `textures/` come from `tools/look/make_textures.py`, the lab's ground and road from `tools/look/lab_models.py`. What stands in the lab is the game's own models: never copies.
 - After a change: pictures of the lab at midday and golden hour, from near and far, on Low and Medium; a film with `--drive` (nothing may shimmer); `--costs`.

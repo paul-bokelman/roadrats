@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://stops/stage.gd" id="1"]
 [ext_resource type="PackedScene" path="res://look/desert_air.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://kit/models/stops/stage_land.glb" id="land"]
-[ext_resource type="PackedScene" path="res://look/lab_models/mesa_a.glb" id="mesa_a"]
-[ext_resource type="PackedScene" path="res://look/lab_models/mesa_b.glb" id="mesa_b"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/butte_a.glb" id="mesa_a"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/butte_b.glb" id="mesa_b"]
 
 [node name="StopStage" type="Node3D"]
 script = ExtResource("1")
