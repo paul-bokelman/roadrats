@@ -3,6 +3,7 @@ extends SmokeTest
 ## both check what they see: dressed, small, a ghost and back, put elsewhere without gliding there, floating off.
 
 const WAITS_FOR_A_SLOT := 900.0
+const SOON := 1000                  ## milliseconds, with a packet lost on the way
 
 var track: TestTrack
 var me: Player
@@ -22,6 +23,7 @@ func _ready() -> void:
 	Net.place_requested.connect(_on_place_requested)
 	Net.place_started.connect(func(_place: StringName) -> void: _events.append("started"))
 	Net.session_started.connect(func() -> void: _events.append("in"))
+	Net.session_failed.connect(func(why: String) -> void: _events.append("failed: " + why))
 	Net.session_ended.connect(func(_why: String) -> void: _events.append("ended"))
 	Net.player_ready.connect(func(_id: int) -> void: _events.append("ready"))
 	Net.my_name = option("role")
@@ -49,16 +51,20 @@ func _host() -> void:
 	Net.go_to(&"track", {}, true)
 	check(await until(func() -> bool: return me != null), "a place")
 	me.wear(Outfit.for_slot(3))
+	me.set_size(0.5, 0.1)
+	check(await until(func() -> bool: return me.size == 0.5), "small before he comes")
 	me.become_ghost()
 	check(await until(func() -> bool: return "ready" in _events, WAITS_FOR_A_SLOT), "the client is here")
 	friend = _other()
 	check(await until(func() -> bool: return _part == "seen"), "he saw how I was before he came")
+	me.set_size(1.0, 0.1)
 	me.come_back(track.truck, Vector3(0.6, track.truck.deck_height + 0.05, -2.4))
 	friend.move_to(track.truck, Vector3(-0.6, track.truck.deck_height + 0.05, -1.4))
-	check(await until(func() -> bool: return friend.ride == track.truck), "put on the truck")
+	await _soon(func() -> bool: return friend.ride == track.truck, "put on the truck")
 	track.drive()
 	check(await until(func() -> bool: return friend.outfit.packed() == Outfit.for_slot(2).packed()), "in what he chose")
 	friend.set_size(0.5)
+	await _soon(func() -> bool: return friend.size < 1.0, "he begins to shrink")
 	check(await until(func() -> bool: return friend.size == 0.5), "small, here too")
 	near_(friend.body_height(), Player.TUNING.height * 0.5, "to whatever hits him")
 	friend.set_size(1.0)
@@ -74,12 +80,12 @@ func _host() -> void:
 	_was = friend.in_frame().origin
 	_watches = true
 	friend.move_to(track.trailer, Vector3(0.0, track.trailer.deck_height + 0.05, -1.2))
-	check(await until(func() -> bool: return friend.ride == track.trailer), "put on the trailer")
+	await _soon(func() -> bool: return friend.ride == track.trailer, "put on the trailer")
 	await pause(1.0)
 	_watches = false
 	check(_between == 0, "without gliding there (%d steps on the way)" % _between)
 	friend.lift(1.0, 6.0)
-	check(await until(func() -> bool: return friend.floating), "he floats")
+	await _soon(func() -> bool: return friend.floating, "he floats")
 	check(await until(func() -> bool: return friend.ride == null, 10.0), "off")
 	check(await until(func() -> bool: return friend.down, 15.0), "and comes down hard")
 	Net.tell_all(self, &"say", ["over"])
@@ -93,6 +99,7 @@ func _client() -> void:
 	friend = _other()
 	check(await until(func() -> bool: return friend.ghost and not friend.look.visible), "he was a ghost before I came")
 	check(friend.outfit.packed() == Outfit.for_slot(3).packed(), "and dressed like that")
+	check(await until(func() -> bool: return friend.size == 0.5, 2.0), "and half as big")
 	me.wear(Outfit.for_slot(2))
 	Net.ask_host(self, &"ask_go_on")
 	check(await until(func() -> bool: return not friend.ghost and friend.look.visible and friend.ride == track.truck), "he has a body again")
@@ -101,6 +108,15 @@ func _client() -> void:
 	check(await until(func() -> bool: return not me.ghost), "I am not")
 	check(await until(func() -> bool: return me.floating, 30.0), "I float")
 	check(await until(func() -> bool: return _part == "over", 40.0), "over")
+
+
+## There, to his machine, and back again as seen here: twice the line, and the moment that friends are shown behind.
+func _soon(done: Callable, what: String) -> void:
+	var from := Time.get_ticks_msec()
+	var came := await until(done)
+	var took := Time.get_ticks_msec() - from
+	print("[measured] host: %s: seen after %d ms" % [what, took])
+	check(came and took < SOON, what)
 
 
 func near_(got: float, wanted: float, what: String) -> void:
