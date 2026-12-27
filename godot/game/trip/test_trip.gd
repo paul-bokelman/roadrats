@@ -116,6 +116,8 @@ func test_paying_stealing_and_no_more_than_there_is() -> void:
 	check(run.is_angry(1), "and the keeper knows")
 	check(goods(1, &"meat") != meat, "it is gone from the shelf")
 	eq(held(), [&"meat"], "in his hand")
+	empty_hands()
+	await use(goods(1, &"beer"))
 	await use(goods(1, &"beer"))
 	cash = run.cash
 	eq(held().size(), 2, "one in each")

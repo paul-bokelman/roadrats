@@ -7,7 +7,7 @@ extends Node
 const MEAT := &"meat"
 const LOOKS_EVERY := 12              ## steps
 const HATCH := Vector3(0.0, 1.15, 0.39)           ## seen from the cage
-const INSIDE := Vector3(0.0, 0.75, 0.39)
+const INSIDE := Vector3(0.0, 0.45, 0.39)      ## clear of the hatch, or that would catch it again
 
 var hatch := Socket.new()
 
