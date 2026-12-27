@@ -221,7 +221,7 @@ def tiger_roar():
     return [end(mix(peak(big(x, r, 5)), (peak(lp(low[:int(len(x) / r)], 700)) * env(min(len(low), int(len(x) / r)), (0, 0), (.3, 1), (len(x) / r / SR * .7, 1), (len(x) / r / SR, 0)), 0, -5))) for x, r in ((a, .84), (b, .84), (c, .8), (d, .82))]
 @sound("tiger", -13)
 def tiger_lunge():                                 # all at once: the snarl that comes with the leap
-    x = [ev("Lion_growl_snarl", 7)[0], ev("Lion_growl_snarl", 11)[0], ev("Lion_roars_snarls_1", 11)[0][int(.42 * SR):], ev("Lion_roars_snarls_1", 12)[0]]
+    x = [ev("Lion_growl_snarl", 7)[0], ev("Lion_growl_snarl", 11)[0], ev("Lion_roars_snarls_1", 11)[0][int(.42 * SR):], ev("Lion_roars_snarls_1", 12)[0][int(.47 * SR):]]
     return [mix(peak(big(end(s), .87, 4)), (thump(72, 38, .35), .01, -6)) for s in x]
 @sound("tiger", -27)
 def tiger_eat():
