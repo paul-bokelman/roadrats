@@ -14,6 +14,15 @@ var wanted: Outfit                    ## what this machine's player chose; his c
 var _players: Players
 
 
+## In TripJoins.join.
+static func open(players: Players) -> Wardrobe:
+	var wardrobe := Wardrobe.new()
+	wardrobe.name = "Wardrobe"
+	players.get_parent().add_child(wardrobe)
+	wardrobe.setup(players)
+	return wardrobe
+
+
 ## Dresses him as last time. On every machine, once the players are there.
 func setup(players: Players) -> void:
 	_players = players

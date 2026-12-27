@@ -27,10 +27,7 @@ func _ready() -> void:
 	menu = StartMenu.new()
 	menu.name = "Menu"
 	place.add_child(menu)
-	var wardrobe := Wardrobe.new()
-	wardrobe.name = "Wardrobe"
-	place.add_child(wardrobe)
-	wardrobe.setup(place.players)
+	var wardrobe := place.get_node(^"Wardrobe") as Wardrobe
 	menu.setup(place, wardrobe)
 	if _args.has("bare"):
 		menu.screen.hide()

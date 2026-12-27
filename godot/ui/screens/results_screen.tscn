@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/kit/ui_screen.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/screens/results_screen.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_menu.tscn" id="3"]
+
+[node name="ResultsScreen" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Delivered"
+back_closes = false
+width = 2
+
+[node name="Panel" parent="Root/Edge" index="0"]
+size_flags_horizontal = 0
+
+[node name="Lines" type="GridContainer" parent="Root/Edge/Panel/Column/Content"]
+unique_name_in_owner = true
+columns = 3
+
+[node name="Sum" type="HBoxContainer" parent="Root/Edge/Panel/Column/Content"]
+unique_name_in_owner = true
+
+[node name="Rank" type="Label" parent="Root/Edge/Panel/Column/Content/Sum"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingText"
+
+[node name="Total" type="Label" parent="Root/Edge/Panel/Column/Content/Sum"]
+unique_name_in_owner = true
+theme_type_variation = &"HeadingText"
+
+[node name="Waiting" type="Label" parent="Root/Edge/Panel/Column/Content"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"QuietText"
+autowrap_mode = 3
+
+[node name="Menu" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("3")]
+unique_name_in_owner = true
+items = Dictionary[StringName, String]({&"leave": "Leave"})
+wraps = true
+
+[node name="Hints" parent="Root/Edge/Panel/Column" index="2"]
+alignment = 0

@@ -11,10 +11,7 @@ func _open() -> void:
 	App.game.next_seed = 1
 	App.play_solo()
 	place = App.game.here as TripPlace
-	wardrobe = Wardrobe.new()
-	wardrobe.name = "Wardrobe"
-	place.add_child(wardrobe)
-	wardrobe.setup(place.players)
+	wardrobe = place.get_node(^"Wardrobe") as Wardrobe
 	menu = StartMenu.new()
 	menu.name = "Menu"
 	place.add_child(menu)
@@ -122,3 +119,38 @@ func test_the_credits_name_everybody_they_must() -> void:
 	for each: RegExMatch in found:
 		for part in [1, 2, 3]:
 			check(each.get_string(part) in shown, "%s: %s" % [each.get_string(1), each.get_string(part)])
+
+
+func test_the_end_shows_the_score_and_the_crew() -> void:
+	await _open()
+	for how in 3:
+		var ending := RunEnding.delivered(place.run, RunTuning.standard()) if how > 0 \
+				else RunEnding.failed(place.run, RunEnding.Loss.TIGER_LEFT, RunTuning.standard())
+		var end := RunEnd.new()
+		place.add_child(end)
+		if how == 2:
+			place.run.die("0")
+		end.begin(place, ending)
+		await steps(3)
+		eq(end.photo != null, ending.is_delivered(), "a photo only of a delivery")
+		var choices := end.results.get_node(^"%Menu") as UiMenu
+		check(choices.button(&"again") != null and choices.button(&"leave") != null, "the host can go on or leave")
+		eq(end.results.get_node(^"%Lines").get_child_count(), ending.lines.size() * 3, "every line")
+		if end.photo != null:
+			eq(end.photo.figures.size(), 1, "who is here is in it")
+			eq(end.photo.figures[0].floating, how == 2, "dead, he floats")
+			end.photo.queue_free()
+		end.queue_free()
+		await steps(2)
+
+
+func test_a_friend_waits_for_the_host_by_name() -> void:
+	await _open()
+	var results := (load("res://ui/screens/results_screen.tscn") as PackedScene).instantiate() as ResultsScreen
+	add_child(results)
+	results.show_ending(RunEnding.delivered(place.run, RunTuning.standard()), false, "Wolfeschlegelstein")
+	await steps(2)
+	eq((results.get_node(^"%Menu") as UiMenu).button(&"again"), null, "he can't start it")
+	check((results.get_node(^"%Waiting") as Label).text.begins_with("Wolfeschlegelstein"), "he is told who can")
+	eq(FitCheck.problems(results, get_viewport().get_visible_rect(), "Wolfeschlegelstein").size(), 0, "all of it fits")
+	results.queue_free()
