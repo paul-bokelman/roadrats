@@ -44,13 +44,14 @@ All numbers are in the game's axes: metres, Y up, the cow faces +Z.
 
 **Tumbleweed** (1,378 triangles, `cloth`): 0.95 across, origin in the middle: roll it as a ball of radius 0.46.
 
-## Bridge: `out/bridge_kit.glb` (19 parts; 32.6 m comes to 411 parts and about 57,000 triangles before anything is dropped at a distance)
+## Bridge: `out/bridge_kit.glb` (19 parts; 32.6 m comes to 405 parts and 60,000 triangles before anything is dropped at a distance)
 A hanging bridge of planks and rope. Both kinds were tried in boxes (`block.py`): from the driver's seat a trestle is only a flat strip, while this has a gate to aim at and a dip to drive down into; from the trailer there is nothing under the planks; and it does not care how deep the ravine is.
 
 `bridge.layout(span)` is the plan to copy into the game; `out/bridge_32m.json` is its result for 32.6 m (part, bay, 3 x 4 transform). Middle of the bridge = origin, the road at height 0, the bridge along Z, traffic from -Z sees the sign on its right.
 - **Dip:** 0.055 x span in the middle, a parabola: y = -dip (1 - (2z / span)^2). The steepest is 12.4 degrees, at the ends. The deck in the game must follow it.
 - **Bay:** 4 planks, 1.36 long, fitted to the span. A bay has 4 planks (or what is left of them), 2 stringers, 2 guards, 2 lengths of cable and hand rope, and a bearer with its 2 hangers.
 - **Span:** make it about 1 m **less** than the gap between the rims, so the piled-rock abutments stand out in the ravine. The rims must be solid 1.9 back from the ends.
+- **Tried at** 30, 45 and 60 m (`look_span.py`): 371, 558 and 745 parts; 56,000, 79,000 and 103,000 triangles.
 - **Room:** 3.2 between the guards, 3.7 between the gate's posts, about 3.8 under its beam. The truck (2.74 x 2.92) clears it; **somebody standing on the cab roof (about 4.1) does not**. That is on purpose, and yours to undo by lifting `gate_beam`.
 
 | Part | Origin | Size X, Y, Z | Use |
