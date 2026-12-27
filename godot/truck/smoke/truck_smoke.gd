@@ -30,6 +30,7 @@ func _ready() -> void:
 	Net.place_requested.connect(_on_place_requested)
 	Net.place_started.connect(func(_place: StringName) -> void: _events.append("started"))
 	Net.session_started.connect(func() -> void: _events.append("in"))
+	Net.session_failed.connect(func(why: String) -> void: _events.append("failed: " + why))
 	Net.session_ended.connect(func(_why: String) -> void: _events.append("ended"))
 	Net.player_ready.connect(func(_id: int) -> void: _events.append("ready"))
 	Net.my_name = _role
