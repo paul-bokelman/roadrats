@@ -24,7 +24,6 @@ Every sound effect is CC0 or public domain, or made from scratch by `tools/build
 | DIRTMvmt_Falling rock & dirt debris_CS_USC.wav | https://archive.org/details/SSE_Library_DIRT_SAND | USC film sound archive | CC0 1.0 | gravel_spit |
 | DOORPrisn_Jail door squeak; could be other large door_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_door, sign_squeak, tin_creak |
 | DOORPrisn_Shaking prison cell door; or other metal_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_rattle, cage_slam |
-| DOORWood_Old shack screen door; opens & closes with_CHS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | shop_door |
 | FGHTBf_Body falls on dirt; grunts_CS_USC.wav | https://archive.org/details/SSE_Library_FIGHT | USC film sound archive | CC0 1.0 | fall_ground |
 | FOODDrnk_Opening a can of beer or soda with opener;_CS_USC.wav | https://archive.org/details/SSE_Library_FOOD_DRINK | USC film sound archive | CC0 1.0 | bottle_open |
 | G12-16-Cows Mooing.wav | https://archive.org/details/GOLD_TAPE_12_Animals | USC film sound archive | CC0 1.0 | cattle_moo |
@@ -58,7 +57,6 @@ Every sound effect is CC0 or public domain, or made from scratch by `tools/build
 | R03-15-Old Auto Door Open and Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R03-20-Footsteps, Open Auto Door, Enter, Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R04-32-Wood Sticks Break.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | egg_break |
-| R04-62-Shop Bell.wav | https://archive.org/details/Red_Library_Bells_Horns_Whistles | USC film sound archive | CC0 1.0 | shop_bell |
 | R09-01-Metal Door Slam.wav | https://archive.org/details/Red_Library_Doors | USC film sound archive | CC0 1.0 | cage_burst, cage_slam |
 | R10-09-Heavy Boots on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_wood |
 | R10-24-Footsteps on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_floor |

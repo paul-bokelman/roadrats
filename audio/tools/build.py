@@ -457,10 +457,6 @@ def pump_run():                                    # an old electric pump, count
 def pump_ding(): return [fade(ring([2093, 4210, 5650, 1046], [.9, .4, .25, .5], [0, -9, -14, -18], 1.1, 2), .001, .2)]
 @sound("stops", -25)
 def nozzle(): return each(ev("MECHClik", 7, 8, 9), lambda x: mix(peak(lp(x, 6000)), (thump(120, 80, .08), 0, -10)))
-@sound("stops", -26)
-def shop_bell(): return each(ev("R04_62", 0, 4, 5, gate=22, tail=.3), lambda x: hp(end(x), 300))
-@sound("stops", -26)
-def shop_door(): return each(ev("Old_shack", 9, 11, 13), lambda x: lp(end(x), 6000))
 @sound("stops", -33)
 def sign_squeak(): return each(ev("Jail_door", 9, 7, 6), lambda x: lp(end(pitch(x, .9)), 4500))
 @sound("stops", -31)

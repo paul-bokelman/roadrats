@@ -11,7 +11,7 @@ from build import ALL, OUT
 SHEETS = os.path.join(HERE, "..", "src", "sheets")
 # id: (shortest, longest seconds, lowest, highest middle of the spectrum in Hz): what its name promises. Others: by group
 KIND = {"tin_creak": (.5, 4, 200, 2600), "spanner_chime": (.5, 4.5, 900, 5000), "bottle_open": (.4, 1.2, 1500, 7500), "step_small": (.02, .2, 600, 5000), "hiccup": (.12, .45, 200, 1800), "burp": (.25, 1.8, 100, 1200), "gulp": (.1, 1.4, 90, 700), "pill_swallow": (.2, .8, 90, 1500), "pill_float_on": (1.5, 5, 100, 1500), "radiator_burst": (.5, 2.5, 1000, 6000), "truck_crash": (.6, 4, 60, 2500), "tiger_roar": (1.8, 6, 80, 1100), "tiger_growl": (.8, 5, 60, 900), "tiger_snarl": (.8, 3.5, 80, 1300), "tiger_lunge": (.6, 2.2, 80, 1300),
-        "cage_slam": (.3, 2, 50, 1200), "cage_burst": (.5, 4, 50, 1800), "metal_tick": (.02, .3, 900, 4500), "shop_bell": (.4, 2.5, 1500, 6000), "thunder_far": (5, 14, 30, 300), "bridge_groan": (1.5, 5, 50, 700), "engine_start": (1.5, 7, 60, 1500),
+        "cage_slam": (.3, 2, 50, 1200), "cage_burst": (.5, 4, 50, 1800), "metal_tick": (.02, .3, 900, 4500), "thunder_far": (5, 14, 30, 300), "bridge_groan": (1.5, 5, 50, 700), "engine_start": (1.5, 7, 60, 1500),
         "engine_fail": (1, 7, 60, 1500), "engine_stop": (1, 6, 40, 1200), "hero_delivered": (4, 11, 50, 500), "wind_gust": (3, 6, 40, 900), "glass_break": (.2, 2.5, 1200, 6500), "horn": (.8, 3, 250, 1800), "bird_hawk": (1, 4, 1200, 4500),
         "bird_raven": (.4, 4, 600, 3500), "insects_dusk": (10, 40, 1500, 6000), "truck_door_open": (.05, 1.4, 100, 3500), "cattle_moo": (.6, 4, 100, 1500)}
 ONE_NOTE = ("horn_tap", "metal_tick", "gulp", "pill_swallow", "spanner_chime")            # made from one tone: their takes are alike on purpose

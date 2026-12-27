@@ -97,9 +97,6 @@
  "R_Animals_Misc_R27_36_Crickets_and_Flies.wav": [
   "flies"
  ],
- "R_Bells_Horns_Whistles_R04_62_Shop_Bell.wav": [
-  "shop_bell"
- ],
  "R_Cars_1_R03_15_Old_Auto_Door_Open_and_Close.wav": [
   "truck_door_close",
   "truck_door_open"
@@ -366,9 +363,6 @@
  "S_DOORS_DOORPrisn_Shaking_prison_cell_door_or_other_metal_CS_USC.wav": [
   "cage_rattle",
   "cage_slam"
- ],
- "S_DOORS_DOORWood_Old_shack_screen_door_opens_closes_with_CHS_USC.wav": [
-  "shop_door"
  ],
  "S_FIGHT_FGHTBf_Body_falls_on_dirt_grunts_CS_USC.wav": [
   "fall_ground"

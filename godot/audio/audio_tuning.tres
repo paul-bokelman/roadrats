@@ -136,8 +136,6 @@ heard_to = Dictionary[StringName, float]({
 &"sign_squeak": 15.0,
 &"tin_creak": 40.0,
 &"spanner_chime": 40.0,
-&"shop_bell": 15.0,
-&"shop_door": 15.0,
 &"pump_run": 15.0,
 &"pump_ding": 15.0,
 &"nozzle": 15.0,
@@ -300,8 +298,6 @@ priority = Dictionary[StringName, float]({
 &"sign_squeak": 0.0,
 &"tin_creak": 0.0,
 &"spanner_chime": 0.0,
-&"shop_bell": 1.0,
-&"shop_door": 1.0,
 &"pump_run": 1.0,
 &"pump_ding": 1.0,
 &"nozzle": 1.0,
@@ -374,7 +370,6 @@ wobble = Dictionary[StringName, float]({
 &"keeper_stall": 0.02,
 &"keeper_buyer": 0.02,
 &"pump_ding": 0.02,
-&"shop_bell": 0.02,
 &"tiger_roar": 0.03,
 &"tiger_growl": 0.04
 })

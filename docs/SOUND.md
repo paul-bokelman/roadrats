@@ -129,7 +129,6 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Stops
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| shop_bell, shop_door | Not used: the shops have doorways, no doors | 3, 3 | near | 1 |
 | fridge_hum, neon_buzz, sign_squeak | The rooms, the signs in the wind | loop, loop, 3 | near | 0 |
 | tin_creak, spanner_chime | The scrapyard: every 8 to 25 s, more in a gust; no music there | 3, 5 | middle | 0 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 | near | 1 |

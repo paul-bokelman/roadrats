@@ -66,7 +66,7 @@ def stop_arrival():
     while t < 29: h("metal_tick", t, r.uniform(-6, 0), .05, r.integers(7), rate=r.uniform(.94, 1.06)); t += .55 + (t - 12.9) * .09 + r.uniform(0, .7)
     h("truck_door_open", 13.6, 0, -.4, 0); h("land", 14.5, -3, -.4, 0); h("truck_door_close", 15.4, 0, -.4, 0, mark=True)
     for i in range(12): h("step_ground", 16.5 + i * .56 + r.uniform(-.03, .03), r.uniform(-3, 0), -.35 + i * .065, i)
-    h("sign_squeak", 18.7, 0, .7, 1, far=.6); h("bird_raven", 20.1, 0, -.7, 1, mark=True); h("shop_door", 23.2, 0, .4, 0); h("shop_bell", 23.35, 0, .4, 0, mark=True); s.bed("fridge_hum", [(0, -70), (23.4, -70), (25, 0), (30, 0)], pan=.3); s.bed("neon_buzz", [(0, -70), (21, -40), (24, -3), (30, -3)], pan=.55)
+    h("sign_squeak", 18.7, 0, .7, 1, far=.6); h("bird_raven", 20.1, 0, -.7, 1, mark=True); s.bed("fridge_hum", [(0, -70), (23.4, -70), (25, 0), (30, 0)], pan=.3); s.bed("neon_buzz", [(0, -70), (21, -40), (24, -3), (30, -3)], pan=.55)
     for i in range(3): h("step_floor", 24.0 + i * .6, 0, .4, i)
     h("keeper_gas", 26.7, 0, .5, 1, mark=True); s.out("stop_arrival")
 if __name__ == "__main__":
