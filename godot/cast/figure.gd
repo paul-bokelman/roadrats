@@ -289,6 +289,12 @@ func palm(side: Hand) -> Transform3D:
 	return bones.skeleton.global_transform * arms.palm(side)
 
 
+## Where his ankle is drawn, for a friend's hand (grip it 0.13 wide).
+func ankle(side: Hand) -> Vector3:
+	var shin := bones.pose_of(FigureBones.SHIN_L + side * FigureBones.LEG)
+	return bones.skeleton.global_transform * (shin * (bones.shift[FigureBones.FOOT_L + side * FigureBones.LEG] * 0.75))
+
+
 # --- For his own eyes -----------------------------------------------------------------------------------------------------------------------------
 
 ## Whether this machine's player looks out of him: then his head and the skin of his trunk are only seen by the others. His shadow stays whole.

@@ -43,3 +43,16 @@ func test_his_hands_are_on_the_broom() -> void:
 			var at := broom.affine_inverse() * figure.palm(side).origin
 			check(Vector2(at.x, at.z).length() < 0.08 and absf(at.y) < 0.3, "swing %.0f, hand %d: %s" % [swing, side, at])
 	figure.free()
+
+
+func test_his_ankle_is_between_his_knee_and_his_foot() -> void:
+	var figure := Figure.create(Outfit.for_slot(0))
+	add_child(figure)
+	figure.floating = true
+	figure.on_floor = false
+	for i in 60:
+		figure.pose(Vector3(0, 1, 0), 0.0, Vector3.ZERO, 1.0 / 60.0)
+		for side: Figure.Hand in Figure.Hand.values():
+			var foot := figure.bones.skeleton.global_transform * figure.bones.pose_of(FigureBones.FOOT_L + side * FigureBones.LEG).origin
+			check(figure.ankle(side).distance_to(foot) < 0.08, "by his foot")
+	figure.free()
