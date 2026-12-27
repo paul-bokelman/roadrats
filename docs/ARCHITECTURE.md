@@ -13,7 +13,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | Folder | Holds |
 |---|---|
 | `core/` | `App`, settings, saves, content registry, building blocks |
-| `game/` | Joins the systems into the game: the session, going from place to place, and a whole run (`trip/`) |
+| `game/` | Joins the systems into the game: the session, going from place to place. For now one empty place |
 | `rules/` | A run's rules: the way, the crew, the truck, the tiger, money, the score. No scenes |
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
 | `kit/` | Models and ready-made pieces |
@@ -22,7 +22,8 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `truck/` | The truck, the trailer, whatever rides on them, and a test track |
 | `characters/` | The players |
-| `effects/` | What beer and mystery pills do to a player |
+| `things/` | Every loose object: what it is like (a `ThingDef`), what happens to it, sockets it fits into, the lab to try them in |
+| `hands/` | What a player does with his hands, and blows: who is hit, how hard, how long he is out |
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
@@ -58,7 +59,7 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 | Block | Means |
 |---|---|
 | `Interactable` | A player can use it (door, switch, wheel) |
-| `Carryable` | A player can pick it up, carry and throw it; `drag_only`: only dragged and shoved |
+| `Carryable` | Nothing uses it any more: what can be carried is a `Thing` (`things/`) |
 | `Punchable` | A player with empty hands can hit it |
 | `Ladder` | It can be climbed: where its foot is, how high, how wide |
 | `Synced` | Its parent's state is sent to the other machines (`net/`) |
@@ -68,34 +69,11 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 ## Game flow
 - `App` holds where the game is (`App.place`) and passes requests on (`play_solo`, `join`, `to_menu`); `Game` (`game/game.gd`) does the work. Boot and tests call `App.begin()`. A scene started on its own has no `Game`, and then the `App` calls do nothing.
 - `Game.PLACES` lists the places by id. The host calls `Game.go(id)`; every machine builds the same scene, named `Place`, and says it is ready.
-- Boot goes straight into a run (`Game.FIRST`, the place `trip`), alone, unless the command line hosts or joins. `empty_place` is for trying things out and for tests.
-- The host picks the seed and sends it with the place; `--seed=7` or `Game.next_seed` forces one. `App.run` is the run being played, or null. `App.drive_again()` (host): everybody back to the start, with another road.
-- **To plug in a start menu:** `to_menu()` and boot.
-
-## A run, joined up (`game/trip/`)
-`TripPlace` is one run as a place: every machine builds the desert, the six stops, the rig, the cage and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
-
-| Script | Does |
-|---|---|
-| `TripWay` | The road's slots as the rules' route; `metres(position)`. The rules count from the start stop, the road from its own beginning |
-| `TripLink` | The host's `Run` and its copies. Ten times a second `advance()` from the real truck, sent on when it changed. At the buyer it counts once the truck stands |
-| `TripEngine` | Empty or boiled, the pedal does nothing. Tells the host the engine's **load** (the pedal, less what its speed leaves none of) and blows |
-| `TripPush`, `TripHood` | Pushing from behind; pouring gas and water in, and steam |
-| `TripUses` | `offer(under, thing, does)`: something to use, checked by the host; with a hand out it means the other thing (steal) |
-| `TripHands` | **Stand-in:** one named thing each. Real hands and `Thing`s replace it |
-| `TripShops` | Goods, prices, theft, what is gone from the shelves, keepers who stare (**stand-ins**). Beer, pills and food aren't handed out yet |
-| `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
-| `TripCargo` | The crew's side of the tiger's `Cargo`, and throwing meat |
-| `TripEnding`, `ResultsBoard` | The end, the board, another go |
-| `TripHud` | Tells the HUD all of it |
-
-- **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line, and `nose` in `trip_tuning.tres`.
-- **What isn't there:** the road's events. They get a script here that listens to the route's events and calls `TripPeople`, `run.truck_in_ravine()` and the like.
-- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=22] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
-- **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`.
+- **To plug in the real flow:** a start menu in `to_menu()` and boot; players in or after `_on_place_requested`; news in `_tell` (now the log, unless a screen is open) goes to the HUD.
+- Boot goes straight into `empty_place`, alone, unless the command line hosts or joins.
 
 ## Run rules (`rules/`)
-`Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. `game/trip/` joins it to the world.
+`Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. It isn't wired into `App` yet.
 - **Start:** `Run.start(route, ids, seed, RunTuning.standard())`. The road makes the `RunRoute`: a list of `RunRoute.Place.stop(kind, title, metres)` and `.event(...)`, in order, from the start stop at 0 to the buyer.
 - **Only the host changes it**, by its calls. One the rules don't allow returns false and changes nothing. On `changed` the host sends `to_data()`; the others `apply_data()` it. Every signal comes on both: listen there, never compare states yourself.
 - **Read** `stage`, `cash`, `last_stop`, `run.truck` (`gas`, `heat`, `engine_runs()`, `lost_parts()`), `run.tiger` (`mood()`, `door_open`, `straps`, `cage`), `run.person(id)` (`state`, `is_left`, `toughness()`, `drunk()`, `pill`) on any machine. Never change them.
@@ -214,6 +192,44 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 - **For hands:** set `player.holds_on` while he has hold of the Ride; now it is `reach` held with something of it in front of him.
 - **To plug in:** hands and carrying read `local.intent` and `local.reach`; the HUD shows `local.reach.usable().prompt`; the real model replaces the scene at `Player.LOOK`.
 
+## Things (`things/`)
+Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, is synced) that is as its **`ThingDef`** says (`things/defs/<id>.tres`: mass, size, what it is made of, friction, bounce, rolling, breaking, contents, wind, food, worth, how it is held). No thing has code of its own.
+
+| To | Use |
+|---|---|
+| Add one | A kit piece (its shapes become the body), a def. Then `tools/film.sh /abs/out.mp4 res://things/things_film.tscn --view=all --eyes=me --kind=<id> --seconds=2` |
+| Have things in a place | A `Things` node there, on every machine |
+| Put one out, take one away (host) | `Things.here(self).put_out(id, at, velocity, ride)`, `.take_away(thing)`. In a scene: `things/thing.tscn` with a `kind` |
+| Hear that somebody drank, ate or swallowed one; that one broke | `Things`: `used_up(thing, by)`, `broke(thing, by)`, on the host |
+| Hear every knock, for sound | `thing.impact(strength 0..1, stuff)`, on every machine |
+| Know what is left in it | `thing.contents.left`; null: nothing goes in it |
+| Let something fit somewhere | A **`Socket`** on whatever it belongs to: `takes` (ids) and `filled(thing, by)`; `keeps`: it stays there; `drinks` ("gas") and `poured(litres, by)`. Used by looking at it, or by throwing the thing there |
+
+- **Size:** `ONE_HAND` (people walk through it and kick it), `TWO_HANDS`, `HEAVY` (one drags it, two lift it).
+- **Asleep in the world it has no step at all**, on any machine. Whoever moves one by hand uses `fly`, `knock` or `stir`, which wake it. On a Ride it only goes along.
+- It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground.
+- **Cost** (`things/measure.tscn`, M5): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms.
+
+## Hands (`hands/`)
+`Hands.give(player)` on every machine gives him hands; `Hands.of(player)` finds them. His own machine asks (`HandsActs` -> `ask`), the host checks and does it (`perform`), and everybody is told who holds what. States carry only how far he has wound up, a hand held out, what he works, and where he holds on.
+
+| Button | Empty hands | With something |
+|---|---|---|
+| Use (E) | Takes it, one in each hand if they are small | Into a socket, or to the friend he looks at |
+| Reach (RMB), held | Grabs something heavy, a friend, or a rail: until he lets go | The same with a free hand |
+| Punch (LMB) | A click shoves; held, a punch | Winds up a throw; or works it: swings, drinks, eats, pours |
+| Throw (Q) | | A tap puts it down; held, throws it whatever it is |
+
+- **`HandsHold`:** what one holds alone is fixed to his view, out of physics. Where his palms go comes from the shape of the thing (`HoldGrip`); a def's `hold_*` corrects it.
+- **`HandsHeavy`:** physics moves it, by the host; two pull each other along, and throw it only together. **`HandsHaul`:** only the friend's own machine moves the friend.
+- **`HandsMotion`** says where his palms are and the `Figure` does the arms, so his own eyes and his friends see the same.
+- What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand.
+
+## Blows and knockouts (`hands/hits.gd`)
+- **`Hits.strike(target, impulse, by)`**, on the host, is the one call for anything that hits a player, a thing or a `Punchable`. A blow is kilos times metres a second, in the world: a full punch 62, a rock thrown hard about 50, a tiger 150.
+- From `hit_floors` (26) on he is out, and the harder the longer (`Hits.seconds(blow)`: 1 to 8 s, as far as `PlayerTuning.down_most` lets it). Below, he staggers. He drops what he holds. `hands.floored(seconds, by)` tells the rules; whether he dies is theirs.
+- One who is out can be grabbed, dragged, held up and thrown (reach, then punch).
+
 ## The cast (`cast/`)
 A `Figure` is the body of the one guy everybody plays. Whoever drives it says plain things; how he moves is worked out from them. **No clips, no second model for first person.**
 
@@ -234,49 +250,19 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | To say | Use |
 |---|---|
 | In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
-| He sits, on a cushion this high over his feet's place; and holds this steering wheel, every picture | `sit(height, eyes_at)`, `drive(wheel, radius)`, `stand()` |
-| Smaller or bigger; leaning (radians to his right, forward) with his feet planted; legs that run faster than he goes | `size`, `lean`, `treads` |
+| He sits, on a cushion this high over his feet's place | `sit(height)`, `stand()` |
 | Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()` |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
 | Fingers: 0 open, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
 | Where to put what he holds; where his eyes are, also while he tumbles | `palm(hand)`, `eyes()` |
-| This machine's player looks out of him | `set_own(true)` |
+| This machine's player looks out of him | `set_own(true, eyes_at, seated_at)` |
 
 - **He plays his own footsteps**, when a foot lands.
 - `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
-- His feet find the ground under them, one ray each while it moves: slopes and steps up to 0.4 m. Four of them walking cost about 0.2 ms of a frame.
-- The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
+- Feet assume a flat floor. Four of them walking cost about 0.2 ms of a frame.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
-
-## Beer and pills (`effects/`)
-The rules say who has drunk or swallowed what, and until when (`RunPerson`); `Effects` shows it on every machine: his sight and controls on his own, his body and voice on all.
-
-```gdscript
-var effects := Effects.create()
-add_child(effects)
-effects.setup(run, players)
-effects.says = hud.say                              # his words when a pill starts
-effects.road_ahead = func(from: Vector3, metres: float) -> Vector3: return road.at(road.nearest(from) + metres).origin
-effects.voices.place = Net.voice.speak_from         # whose mouth
-effects.voices.tiger_mouth = tiger                  # with only two aboard
-```
-
-| What | He | His friends |
-|---|---|---|
-| Beer | Two of everything, the horizon rolls; feet, wheel and eyes answer late and go too far; stumbles, hiccups. Four bottles: he passes out, walks on and wakes up elsewhere; at the wheel he nods off | He leans, hiccups, falls; his voice is lower and wobbles |
-| `swapped` | Nothing, until somebody laughs | His voice comes out of a friend, the friend's out of him |
-| `small` | Half his size, looks through the wheel; everybody else rumbles | He is tiny and squeaks |
-| `second_tiger` | A tiger only he sees comes for him, or stands on the road ahead | He throws himself down before nothing |
-| `legs` | They run; at the wheel the foot stays on the gas, only the handbrake helps | He runs, on the spot if he must |
-
-- **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them, after the player and his camera are placed. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
-- **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him.
-- `EffectInput` stands in for `LocalPlayer.input`. A small man gets his own copy of `PlayerTuning`.
-- `Effects.steady`: about a tenth of the camera's motion is left; the trouble with his hands stays.
-- A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts.
-- Numbers: `effects_tuning.gd`. Try and film it: `effects/lab.tscn` (its script says how).
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
@@ -376,7 +362,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `UiScreen.any_open()` says when the player's movement and looking should wait.
 - **Screens there are:** pause, settings, join, invite. No start menu and no results yet.
 - **Adding a screen:** a scene in `ui/screens/` that inherits `ui/kit/ui_screen.tscn`, with a script that extends `UiScreen`; kit parts under `Content`; always a way back for the mouse. `tools/test.sh --only=ui` opens it, walks it with the keys and tries every control; its longest words get a line in `ui/test_fit.gd`.
-- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `say`, `set_member`, `remove_member`, `set_talking`. See it all in `hud_sample.tscn`. `LoadingCover` hides the game while a place loads.
+- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `say`, `set_member`, `remove_member`, `set_talking`. See it all in `hud_sample.tscn`. `LoadingCover` hides the game while a place loads.
 - What a button does is one verb, a line each (`UiKeyLine.make("Drop", &"throw")`), always under each other.
 
 ## Tests and tools
