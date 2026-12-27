@@ -7,6 +7,9 @@ extends LooseTuning
 @export var straps_at: PackedFloat32Array = [-0.52, 0.75]      ## along it, in the order the rules count them
 @export var straps_within := 0.45           ## metres from its place that a strap still reaches it
 @export var pulled_seconds := 0.6           ## the first strap done up pulls it into its place
+@export var heave_within := 5.0             ## metres from its place on the trailer: from there it can be heaved back up
+@export var heave_seconds := 1.3
+@export var heave_high := 0.9
 @export_group("Knocks")
 @export var knock_from := 1.2               ## a change of speed in one step that counts as a knock (metres a second)
 @export var knock_every := 0.4              ## seconds

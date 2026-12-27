@@ -1,6 +1,6 @@
 extends Node3D
 ## Only the tiger's body, going through its paces on flat ground, for pictures and films:
-##   tools/film.sh /abs/out.mp4 res://tiger/body_viewer.tscn --do=walk [--view=side|front|three|back|top] [--seconds=4] [--far=1.2]
+##   tools/film.sh /abs/out.mp4 res://tiger/yard/body_viewer.tscn --do=walk [--view=side|front|three|back|top] [--seconds=4] [--far=1.2]
 ## --do=stand, look, walk, creep, trot, bound, round (a walk in a circle), turn (on the spot), lie, or an act: yawn, paw, lunge,
 ## ram, roar, swipe, crouch, leap, land, maul, eat, flinch. --temper=0.5.
 

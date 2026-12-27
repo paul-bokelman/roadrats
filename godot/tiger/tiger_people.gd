@@ -19,5 +19,5 @@ static func face(who: Player) -> Vector3:
 
 
 ## On something it can get to, on his feet or off them, and not shut in the cab.
-static func can_be_hunted(who: Player) -> bool:
-	return is_instance_valid(who) and who.is_inside_tree() and who.seat == null and who.ride != null
+static func can_be_hunted(tiger: Tiger, who: Player) -> bool:
+	return is_instance_valid(who) and who.is_inside_tree() and who.seat == null and who.ride != null and tiger.hunts.call(who)

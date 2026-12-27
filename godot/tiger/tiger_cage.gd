@@ -4,10 +4,10 @@ extends LooseThing
 ## moves it. Its door, bolt, straps and hatch can be used by anybody; what comes of it the rules say (Cargo), and the cage
 ## shows it: set_state(). The tiger inside is measured from it.
 
-signal handled(what: StringName, by: Node)      ## host: &"bolt", &"door", &"hatch" or &"strap"
+signal handled(what: StringName, by: Node)      ## host: &"bolt", &"door", &"strap", or &"heave": back onto the trailer
 signal knocked(speed: float)                    ## host: something hit it, or it hit something, this hard
 
-const INSIDE := Vector3(0.49, 0.0, 0.94)        ## half its room
+const INSIDE := Vector3(0.48, 1.14, 0.95)       ## its room: half of it to the sides and along, and how high
 const FLOOR := 0.115
 const MIDDLE_UP := 0.63
 const DOOR_AT := 0.97                           ## its door, along +Z
@@ -21,6 +21,10 @@ var hatch_open := false
 var straps := 0                                 ## done up
 var mount: Ride = null                          ## what the straps are fixed to
 var belts: Array[CageStrap] = []
+
+var _heaves: Array[Interactable] = []           ## to lift it back up, on its sides
+var _lifts := false                             ## it is on its way back up
+var _looks := 0
 
 var _door := 0.0                                ## 0 shut, 1 open, as seen
 var _door_time := 0.5
@@ -53,6 +57,11 @@ var _quiet := 0.5
 func _ready() -> void:
 	numbers = tuning as CageTuning
 	super()
+	for part: String in ["Left", "Right", "Back"]:
+		var use := _solid_part(part).get_node("Interactable") as Interactable
+		use.seen_at = $MiddlePlace as Node3D
+		use.used.connect(_on_used.bind(&"heave"))
+		_heaves.append(use)
 	for part: Array in [[_door_use, &"door", $DoorPlace], [_bolt_use, &"bolt", $BoltPlace], [_hatch_use, &"hatch", $HatchPlace]]:
 		var use := part[0] as Interactable
 		use.seen_at = part[2] as Node3D
@@ -64,16 +73,20 @@ func _ready() -> void:
 	_show_uses()
 
 
+func _solid_part(part: String) -> Node:
+	return solid.get_node(part)
+
+
 ## In its place on the trailer, with this many straps there and all of them done up. On every machine.
-func load_on(onto: Ride, how_many: int) -> void:
+func load_on(onto: Ride) -> void:
 	mount = onto
-	for i in how_many:
+	for i in numbers.straps_at.size():
 		var belt := CageStrap.create(self, i)
 		add_child(belt)
 		belts.append(belt)
 	if is_mine:
 		put_on(onto, stands())
-	set_state(false, true, how_many)
+	set_state(false, true, belts.size())
 
 
 ## Where it stands, seen from what it is strapped to.
@@ -157,12 +170,40 @@ func holds(place_there: Vector3) -> bool:
 
 # --- Moving --------------------------------------------------------------------------------------------------------------------------------------
 
+## Host: back onto the trailer, in an arc, if that is near enough. Returns false if it isn't.
+func heave() -> bool:
+	if not can_heave():
+		return false
+	solid.freeze = true
+	change_to(mount)
+	_pulled_from = in_frame()
+	_pull = 1.0
+	_lifts = true
+	return true
+
+
+func can_heave() -> bool:
+	return mount != null and ride != mount and not mount.is_tipped() and not _lifts \
+			and global_position.distance_to(mount.global_transform * stands().origin) < numbers.heave_within
+
+
 func _physics_process(delta: float) -> void:
-	if is_mine and is_held():
+	_looks = (_looks + 1) % 30
+	if _looks == 0 and _heaves[0].enabled != can_heave():
+		for use: Interactable in _heaves:
+			use.enabled = can_heave()
+	if is_mine and (is_held() or _lifts):
 		begin_step()
-		_pull = move_toward(_pull, 0.0, delta / numbers.pulled_seconds)
-		_set_body(stands().interpolate_with(_pulled_from, smoothstep(0.0, 1.0, _pull)))
+		_pull = move_toward(_pull, 0.0, delta / (numbers.heave_seconds if _lifts else numbers.pulled_seconds))
+		var at := stands().interpolate_with(_pulled_from, smoothstep(0.0, 1.0, _pull))
+		at.origin.y += pow(sin(PI * _pull), 2.0) * numbers.heave_high if _lifts else 0.0
+		_set_body(at)
 		end_step(delta)
+		if _lifts and _pull <= 0.0:
+			_lifts = false
+			solid.freeze = is_held()
+			solid.linear_velocity = Vector3.ZERO
+			solid.angular_velocity = Vector3.ZERO
 	else:
 		super(delta)
 		if is_mine:

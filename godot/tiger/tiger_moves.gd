@@ -3,6 +3,7 @@ extends RefCounted
 ## Moves the tiger, on the host: it walks where its chest points, its hips come after like a trailer, and it leaps in an arc that
 ## surely lands. All places are seen from what it is on.
 
+const EDGE := 0.18                  ## from the nearest place to stand
 const LENGTH := 0.5                 ## from its chest to its hips, for how they follow
 
 var speed := 0.0
@@ -56,7 +57,7 @@ func stand(delta: float, to := Vector3.INF, rate := 1.0) -> void:
 	if to.is_finite() and Vector2(to.x - at().x, to.z - at().z).length() > 0.15:
 		var off := off_from(to)
 		turns = clampf(off * 5.0, -_tuning.turn_rate * rate, _tuning.turn_rate * rate) * delta
-	put(at() + Vector3(sin(yaw), 0.0, cos(yaw)) * speed * delta, yaw + turns, delta)
+	put(_on_board(at() + Vector3(sin(yaw), 0.0, cos(yaw)) * speed * delta), yaw + turns, delta)
 
 
 ## A step on its way there. It walks in curves: where it isn't looking yet it goes slowly.
@@ -70,7 +71,19 @@ func go(to: Vector3, fast: float, delta: float) -> void:
 	var most := lerpf(_tuning.turn_rate, _tuning.turn_rate_fast, clampf(speed / _tuning.bound_speed, 0.0, 1.0)) * delta
 	var next := at() + Vector3(sin(yaw), 0.0, cos(yaw)) * speed * delta
 	next.y = move_toward(at().y, to.y, maxf(speed, 0.5) * 0.5 * delta)
-	put(next, yaw + clampf(off * 8.0 * delta, -most, most), delta)
+	put(_on_board(next), yaw + clampf(off * 8.0 * delta, -most, most), delta)
+
+
+## Not over an edge, however fast it comes.
+func _on_board(next: Vector3) -> Vector3:
+	var ground := _tiger.ground
+	if _tiger.inside or _tiger.ride == null or not ground.is_ready:
+		return next
+	var off := ground.off(_tiger.ride, next)
+	if off < EDGE or off < ground.off(_tiger.ride, at()):
+		return next
+	speed = 0.0
+	return at()
 
 
 ## Exactly there. Its hips follow by themselves.

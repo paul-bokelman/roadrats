@@ -16,7 +16,10 @@ const LIES := 0.372                 ## how far down its trunk comes
 const WRIST := Vector3(0.0, 0.125, -0.055)     ## from the ball of a fore paw
 const ANKLE := Vector3(0.0, 0.065, -0.12)      ## from the ball of a hind paw
 const HOCK := Vector3(0.0, 0.17, -0.06)        ## and up from there
-const FAR := 40.0
+const HEAD_MIDDLE := Vector3(0.0, 0.02, 0.1)       ## from the head bone
+const HEAD_ROUND := 0.25
+const RUMP := Vector3(0.0, 0.0, -0.42)            ## from the hips'
+const NOSE := Vector3(0.0, -0.02, 0.37)
 
 static var TUNING: TigerTuning = preload("res://tiger/tiger_tuning.tres")
 
@@ -27,6 +30,8 @@ var lies := false
 var low := 0.0                      ## how much it slinks, 0 to 1
 var curl := 0.0                     ## how much its tail keeps close to it, and to which side: + left (the cage is short)
 var in_air := false
+var room := Vector3.ZERO            ## half the room it is in, seen from what it stands on, and how high it is; zero: the open
+var room_open := false              ## towards +Z
 
 var bones: TigerBones
 var gait: TigerGait
@@ -83,9 +88,11 @@ func pose(place: Transform3D, velocity: Vector3, turning: float, bend: float, ac
 	TigerActs.add(asks, act, acted, side, self)
 	gait.step(place, Vector3.ZERO if in_air else velocity, turning, bend, lying, asks, delta)
 	_carry(velocity, turning, bend, delta, place)
+	head.step(delta)
+	if room != Vector3.ZERO:
+		_keep_in()
 	for leg in 4:
 		_stand_leg(leg)
-	head.step(delta)
 	tail.step(turning, bend, delta)
 	bones.write()
 	if absf(asks.snarl - _snarl) > 0.004:
@@ -135,6 +142,38 @@ func _carry(velocity: Vector3, turning: float, bend: float, delta: float, place:
 	bones.face_to(TigerBones.CHEST, chest)
 	bones.face_to(TigerBones.HIPS, hips)
 	head.stalk = 0.34 * walk + 0.42 * crouch
+
+
+## Its head, chest and hips stay inside the bars: whatever it does, it is pressed against them, not through them.
+func _keep_in() -> void:
+	var back := global_transform.basis.inverse() * _frame.basis
+	for part: Array in [[TigerBones.HIPS, Vector3.ZERO, 0.2], [TigerBones.CHEST, Vector3.ZERO, 0.2], [TigerBones.HEAD, HEAD_MIDDLE, HEAD_ROUND], [TigerBones.HEAD, NOSE, 0.0]]:
+		var bone := part[0] as int
+		var radius := part[2] as float
+		var at := _frame.affine_inverse() * (global_transform * (bones.at[bone] + bones.face[bone] * (part[1] as Vector3)))
+		var most := Vector3(room.x - radius, room.y - radius, room.z - radius)
+		var to := Vector3(clampf(at.x, -most.x, most.x), minf(at.y, most.y), clampf(at.z, -most.z, 9.0 if room_open else most.z))
+		if to == at:
+			continue
+		var by := back * (to - at)
+		bones.shift[TigerBones.ROOT] += by
+		for moved: int in [TigerBones.ROOT, TigerBones.HIPS, TigerBones.SPINE, TigerBones.CHEST, TigerBones.NECK, TigerBones.HEAD]:
+			bones.at[moved] += by
+	_tuck_in()
+
+
+## Its behind goes round where there is room.
+func _tuck_in() -> void:
+	var up := _frame.affine_inverse() * global_transform
+	for i in 3:
+		var hips := up * bones.at[TigerBones.HIPS]
+		var rump := up * (bones.at[TigerBones.HIPS] + bones.face[TigerBones.HIPS] * RUMP)
+		var over := Vector2(rump.x - clampf(rump.x, 0.2 - room.x, room.x - 0.2), rump.z - clampf(rump.z, 0.2 - room.z, 9.0 if room_open else room.z - 0.2))
+		if over.length_squared() < 0.0001:
+			return
+		var off := Vector2(rump.x - hips.x, rump.z - hips.z)
+		var turns := (off.x * over.y - off.y * over.x) / off.length_squared()
+		bones.face_to(TigerBones.HIPS, Quaternion(Vector3.UP, clampf(turns * 1.3, -0.6, 0.6)) * bones.face[TigerBones.HIPS])
 
 
 # --- Legs --------------------------------------------------------------------------------------------------------------------------------------

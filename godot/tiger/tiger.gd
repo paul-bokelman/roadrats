@@ -4,6 +4,7 @@ extends Traveller
 ## the others show what arrives. It is measured from what it is on: the cage it is in, a Ride, or the ground.
 ##   mood, wants_out, breaks_soon:  the host's Cargo says them, from the rules (RunTiger)
 ##   offer_meat(what), hit_by(who): anybody's on the host
+##   knock, hunts: how somebody is knocked over, and whom it may go for: whoever keeps the crew sets them
 ## The signals come on the host only.
 
 signal swiped(who: Player)              ## and sent flying
@@ -27,6 +28,8 @@ static var everyone: Array[Tiger] = []
 var mood := RunTiger.Mood.CALM
 var wants_out := false
 var breaks_soon := false
+var knock := func(who: Player, seconds: float, push: Vector3) -> void: who.knock_down(seconds, push)
+var hunts := func(_who: Player) -> bool: return true
 
 var cage: TigerCage                          ## set before it is added
 var inside := false
@@ -343,6 +346,8 @@ func _process(delta: float) -> void:
 	look.lies = lies
 	look.low = low
 	look.in_air = act == Act.LEAP
+	look.room = Vector3(TigerCage.INSIDE.x, TigerCage.INSIDE.y, TigerCage.INSIDE.z) if inside else Vector3.ZERO
+	look.room_open = cage.door_open
 	look.curl = lerpf(look.curl, (1.0 if bend <= 0.05 else -1.0) if inside else 0.0, 1.0 - exp(-3.0 * delta))
 	var seen := shown_frame().affine_inverse() * shown_transform()
 	look.pose(seen, velocity, turning, lerp_angle(_was_bend, bend, part), act, lerpf(_was_acted, acted, part) if acted >= _was_acted else acted, act_side, delta)

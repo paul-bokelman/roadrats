@@ -5,7 +5,8 @@ extends RefCounted
 ## Spots that join are a part; from part to part it leaps. So any shape of truck and trailer works, and nobody marks anything.
 
 const APART := 0.15
-const SPOTS_A_STEP := 7
+const SPOTS_A_STEP := 5
+const FROM_EDGE := 0.2              ## it keeps that far from where it goes down
 const LAYERS := 5                   ## one over the other, at most
 const LEVEL := 0.92                 ## how upright a surface must be
 const STEP_UP := 0.2                ## that is still walking
@@ -68,6 +69,12 @@ func nearest(ride: Ride, to: Vector3, within: float) -> int:
 		return -1
 	var found := _ways.get_closest_point(to + Vector3(FAR * ride.number, 0.0, 0.0))
 	return found if rides[found] == ride and places[found].distance_to(to) < within else -1
+
+
+## How far a place is from the nearest spot.
+func off(ride: Ride, to: Vector3) -> float:
+	var spot := nearest(ride, to, INF)
+	return places[spot].distance_to(to) if spot >= 0 else INF
 
 
 func way(from: int, to: int) -> PackedVector3Array:
@@ -170,7 +177,17 @@ func _feel(space: PhysicsDirectSpaceState3D, ride: Ride, cell: Vector3i) -> void
 		_room.transform = Transform3D(Basis.IDENTITY, at + up_there + Vector3(0.0, 0.56, 0.0))
 		if not space.intersect_shape(_room, 1).is_empty():
 			continue
-		_add(ride, cell, at)
+		if not _is_edge(space, at + up_there):
+			_add(ride, cell, at)
+
+
+func _is_edge(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
+	for way_out: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		_ray.from = at + way_out * FROM_EDGE + Vector3.UP * 0.4
+		_ray.to = _ray.from + Vector3.DOWN * 0.7
+		if space.intersect_ray(_ray).is_empty():
+			return true
+	return false
 
 
 func _add(ride: Ride, cell: Vector3i, at: Vector3) -> void:

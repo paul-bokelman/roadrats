@@ -85,6 +85,7 @@ extends Resource
 @export var crouch_seconds := 1.0       ## the warning before a pounce
 @export var pounce_every := 4.0
 @export var kills_within := 0.85        ## metres from where it lands
+@export var maul_downs := 6.0           ## seconds, for whoever it kills
 @export var misses_seconds := 1.1       ## it stands there and has to think
 @export var feasts_seconds := 3.5       ## after a kill it leaves the others alone
 @export var remembers_hit := 8.0        ## seconds it is after whoever hit it

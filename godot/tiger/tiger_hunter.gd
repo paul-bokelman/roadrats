@@ -93,7 +93,7 @@ func comes_out() -> void:
 # --- Choosing --------------------------------------------------------------------------------------------------------------------------------------------
 
 func _choose() -> void:
-	meats = meats.filter(func(each: Node3D) -> bool: return is_instance_valid(each) and each.is_inside_tree())
+	meats = meats.filter(func(each: Variant) -> bool: return is_instance_valid(each) and (each as Node3D).is_inside_tree())
 	if _job in [Job.ARRIVE, Job.POUNCE, Job.ENTER] or _tiger.act in [Tiger.Act.SWIPE, Tiger.Act.MAUL]:
 		return
 	var meat := _best_meat()
@@ -130,7 +130,7 @@ func _best_prey() -> Player:
 	var least := INF
 	var door := _tiger.cage.global_transform * Vector3(0.0, 0.6, TigerCage.DOOR_AT + 0.4)
 	for who: Player in Player.everyone:
-		if not TigerPeople.can_be_hunted(who):
+		if not TigerPeople.can_be_hunted(_tiger, who):
 			continue
 		var at := who.place().origin
 		var far := at.distance_to(_tiger.global_position)
@@ -311,7 +311,7 @@ func _strike() -> void:
 		return
 	_struck = true
 	for who: Player in Player.everyone:
-		if who.seat != null:
+		if who.seat != null or not _tiger.hunts.call(who):
 			continue
 		var him := _tiger.in_frame().affine_inverse() * _place_of(who)
 		var far := Vector2(him.x, him.z).length()
@@ -319,7 +319,7 @@ func _strike() -> void:
 			continue
 		var away := (Vector3(him.x, 0.0, him.z).normalized() + Vector3(-_tiger.act_side * 0.7, 0.0, 0.0)).normalized()
 		var push := _tiger.global_basis.orthonormalized() * (away * _tuning.swipe_push.x + Vector3.UP * _tuning.swipe_push.y)
-		who.knock_down(_tuning.swipe_downs, push)
+		_tiger.knock.call(who, _tuning.swipe_downs, push)
 		_rests = _tuning.pleased_seconds
 		_tiger.swiped.emit(who)
 
@@ -336,7 +336,7 @@ func _can_pounce(him: Vector3, off: Vector3, far: float) -> bool:
 
 
 func _pounce(delta: float) -> void:
-	if not is_instance_valid(_prey) or not TigerPeople.can_be_hunted(_prey):
+	if not is_instance_valid(_prey) or not TigerPeople.can_be_hunted(_tiger, _prey):
 		if _tiger.act == Tiger.Act.CROUCH:
 			_tiger.does(Tiger.Act.NONE)
 		_turn_to(Job.HUNT)
@@ -359,7 +359,7 @@ func _pounce(delta: float) -> void:
 			return
 		var to := _land + back
 		to.y = _tiger.ground.places[spot].y
-		_tiger.moves.leap(onto, to if _tiger.ground.places[spot].distance_to(to) < 0.3 else _tiger.ground.places[spot])
+		_tiger.moves.leap(onto, to if _tiger.ground.places[spot].distance_to(to) < TigerMoves.EDGE else _tiger.ground.places[spot])
 		return
 	if not _tiger.is_busy():
 		_turn_to(Job.HUNT)
@@ -368,7 +368,7 @@ func _pounce(delta: float) -> void:
 func _lands_on_him() -> void:
 	var paws := _tiger.in_frame() * Vector3(0.0, 0.0, 0.5)
 	if is_instance_valid(_prey) and _prey.ride == _tiger.ride and _prey.in_frame().origin.distance_to(paws) < _tuning.kills_within:
-		_prey.knock_down(6.0)
+		_tiger.knock.call(_prey, _tuning.maul_downs, Vector3.ZERO)
 		_tiger.does(Tiger.Act.MAUL)
 		_tiger.killed.emit(_prey)
 		_turn_to(Job.FEAST)
