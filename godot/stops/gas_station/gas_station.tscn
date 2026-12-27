@@ -112,7 +112,8 @@ rotation_degrees = Vector3(0, -90, 0)
 position = Vector3(1.7, 2.3, -9.95)
 
 [node name="SlushMachine" parent="." instance=ExtResource("slush_machine")]
-position = Vector3(-1.65, 1.05, -8.5)
+position = Vector3(3.85, 1.64, -7.7)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-2.7, 0, 3.1)

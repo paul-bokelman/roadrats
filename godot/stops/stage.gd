@@ -2,7 +2,7 @@ extends Node3D
 ## A stop beside a road under the game's air, to judge it in. Places are in the stop's own metres (+z to the road).
 ##   tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=0,1.6,12 --look=0,2,0 [--evening=1] [--crew] [--fov=55]
 ##   tools/film.sh /abs/out.mp4 res://stops/stage.tscn --stop=diner --walk="30,2,16,0,3,0;4,1.6,4,1,1.5,-6" --seconds=8
-## --desert=7 puts it at its place on the real road of that seed. A walk is a list of eye and look, six numbers each. --crew puts stand-ins, the truck and its trailer there.
+## --desert=7 puts it at its place on the real road of that seed. A walk is a list of eye and look, six numbers each. --crew puts the four there, the keeper, and the rig with the tiger.
 
 @onready var _camera := $Camera as Camera3D
 @onready var _place := $Place as Node3D
@@ -11,6 +11,9 @@ var _eyes: PackedVector3Array = []
 var _looks: PackedVector3Array = []
 var _seconds := 8.0
 var _gone := 0.0
+var _people: Dictionary[Figure, Transform3D] = {}
+var _cage := Transform3D.IDENTITY
+var _tiger: TigerBody
 
 
 func _ready() -> void:
@@ -29,11 +32,9 @@ func _ready() -> void:
 		_eyes.append(Vector3(n[0], n[1], n[2]))
 		_looks.append(Vector3(n[3], n[4], n[5]))
 	_camera.fov = args.get("fov", "55").to_float()
-	($Crew as Node3D).visible = args.has("crew")
 	if args.has("crew"):
 		_stand_in(stop)
 	_show(0.0)
-	set_process(_eyes.size() > 1)
 
 
 func _to_the_desert(seed_to_use: int, kind: StringName) -> void:
@@ -48,6 +49,7 @@ func _to_the_desert(seed_to_use: int, kind: StringName) -> void:
 
 
 func _process(delta: float) -> void:
+	_breathe(delta)
 	_gone += delta
 	_show(clampf(_gone / _seconds, 0.0, 1.0) * (_eyes.size() - 1))
 
@@ -69,17 +71,45 @@ func _stand_in(stop: Stop) -> void:
 	var truck := stop.parked(RigWay.nose_of(whole))
 	var hitch := (whole.get_node("Hitch") as Node3D).position - (behind.get_node("Eye") as Node3D).position
 	_look_of(whole, truck)
-	_look_of(behind, truck.translated_local(hitch))
-	var keeper := stop.spot(StopSpot.KEEPER)
+	var trailer := truck.translated_local(hitch)
+	_load(trailer, behind.deck_height)
+	_look_of(behind, trailer)
 	var spots := stop.spots(StopSpot.CREW) + stop.spots(StopSpot.PHOTO)
 	for i in 4:
-		var person := get_node("Crew/Person%d" % (i + 1)) as Node3D
-		person.global_transform = spots[i].global_transform if i < spots.size() else truck.translated_local(Vector3(2.4, 0, -1.5 + i * 1.1)).rotated_local(Vector3.UP, 1.2)
-		_tint(person, Palette.PLAYERS[i])
-	($Crew/Keeper as Node3D).visible = keeper != null
+		_person(i, spots[i].global_transform if i < spots.size() else truck.translated_local(Vector3(2.4, 0, -1.5 + i * 1.1)).rotated_local(Vector3.UP, 1.2))
+	var keeper := stop.spot(StopSpot.KEEPER)
 	if keeper != null:
-		($Crew/Keeper as Node3D).global_transform = keeper.global_transform
-		_tint($Crew/Keeper as Node3D, Color(0.86, 0.62, 0.48))
+		_person(4, keeper.global_transform)
+
+
+func _person(slot: int, at: Transform3D) -> void:
+	var figure := Figure.create(Outfit.for_slot(slot))
+	$Crew.add_child(figure)
+	_people[figure] = at
+
+
+## The cage where it is strapped down, and the tiger in it.
+func _load(trailer: Transform3D, deck: float) -> void:
+	var numbers := load("res://tiger/cage_tuning.tres") as CageTuning
+	_cage = trailer.translated_local(numbers.stands_at + Vector3(0.0, deck, 0.0))
+	_look_of((load("res://tiger/tiger_cage.tscn") as PackedScene).instantiate() as Node3D, _cage)
+	for along: float in numbers.straps_at:
+		var strap := (load("res://tiger/cage_strap.tscn") as PackedScene).instantiate() as Node3D
+		(strap.find_child("Slack", true, false) as Node3D).visible = false
+		_look_of(strap, _cage.translated_local(Vector3(0.0, 0.0, along)))
+	_tiger = TigerBody.new()
+	_tiger.curl = 1.0
+	_tiger.room = TigerCage.INSIDE
+	$Crew.add_child(_tiger)
+
+
+func _breathe(delta: float) -> void:
+	for figure: Figure in _people:
+		figure.pose(_people[figure].origin, _people[figure].basis.get_euler().y, Vector3.ZERO, delta)
+	if _tiger != null:
+		_tiger.stand_on(_cage)
+		_tiger.watches = _cage.affine_inverse() * _camera.global_position
+		_tiger.pose(Transform3D.IDENTITY, Vector3.ZERO, 0.0, 0.0, Tiger.Act.NONE, 0.0, 1.0, delta)
 
 
 func _look_of(whole: Node3D, at: Transform3D) -> void:
@@ -91,7 +121,3 @@ func _look_of(whole: Node3D, at: Transform3D) -> void:
 	$Crew.add_child(look)
 	look.global_transform = at
 
-
-func _tint(person: Node3D, colour: Color) -> void:
-	person.rotate_object_local(Vector3.UP, PI)     # (the stand-in's face is at +z)
-	(person as GeometryInstance3D).set_instance_shader_parameter(&"tint", colour)
