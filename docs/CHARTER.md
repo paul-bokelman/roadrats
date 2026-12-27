@@ -37,6 +37,7 @@ One full run, start to delivery, about 15 minutes, for 1 to 4 players online wit
 - **Dying:** you are a ghost who watches and talks until the truck reaches the next stop. Small hits only knock you down.
 - **Failing:** only when the tiger or the truck is gone for good. Otherwise you deliver.
 - **Friends can:** grab the wheel or the handbrake, open the cage or undo its straps, shove and throw each other, drive off without people.
+- **Things are physical.** Most objects in the world are real physical things with properties in data (weight, what they are made of, whether they break, roll, spill or can be eaten): they slide, fall off, get carried, thrown and broken. A hard enough hit knocks a person out, and the harder the hit, the longer; friends can drag and throw a knocked-out friend.
 
 ## The road
 Not one long flat line. A barren desert highway put together anew each run from different stretches: open flats, a canyon, a climb with switchbacks, rolling hills and dry washes, the ravine. A little beside it: poles, signs, wrecks, cacti. Hills and bends are what throw the cage and the passengers about.
@@ -44,7 +45,7 @@ Not one long flat line. A barren desert highway put together anew each run from 
 ## The look
 - **The gold standard is Dear Passengers:** chunky, smooth, clean shapes; rich, crisp detail where it matters; soft surfaces with a gentle shine; strong colours; polish. PEAK is the second reference. Ours is its own: nothing is copied from another game.
 - **The people:** one guy for everybody: a short, fat, soft pear who is nearly all mouth, in an undershirt and a dad cap. His mouth flaps when the player talks. Players differ by a body colour they choose and a few ordinary things to wear (a hat, a top, one extra), and nothing more. Very simple, and a blank face while everything goes wrong.
-- **The tiger** is the star: properly modelled and rich, never a plain lump.
+- **The tiger** is the star: properly modelled and rich, never a plain lump. Pale, hateful eyes in dark sockets. Its cage is a rusty third-hand goat cage that looks as if it won't hold.
 - **The world:** sunny, warm, mostly empty. Buildings and signs are true to a real desert highway, simplified.
 - **The interface:** almost nothing on screen while playing. The menu is the crew sitting about on the parked truck at a desert pit stop.
 
