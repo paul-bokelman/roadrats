@@ -166,7 +166,7 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 - **Cattle are no bodies:** `Herd` says where each one runs, and it steps aside from the rig as this machine sees it. 32 of them share seven skeletons.
 - **The bridge:** `BridgePlan` (which part goes where, from `art/events` by `tools/make_events.sh`), `BridgeDeck` (solid: a box for each of 96 rows, one body a bay), `BridgeLook` (a multimesh for each kind of part), `BridgeStrain` (the host: what gives). A plank becomes something of its own only when it breaks.
 - **Dust:** `DustPuff.burst(from, at, strength)` and `.trail(...)`.
-- **Made ready while loading:** the first time a surface is drawn the graphics card prepares it, which is felt as a jerk. `EventsRehearsal` draws the events' dust, funnel and haze once behind the loading cover, too small to see. A new surface in an event goes in there.
+- **Made ready while loading:** the first time a surface is drawn the graphics card prepares it, which is felt as a jerk. `EventsRehearsal` draws the events' dust, funnel and haze, and a see-through friend, once behind the loading cover, too small to see. A new surface that first shows in the middle of a drive goes in there.
 - `EventsStage` is the desert with the rig before one event, for tests, `tools/net_smoke.sh events` and films (`events_film.tscn`; how it looks now: `docs/pictures/events/`). `events/drive.tscn -- --seeds=1,3,7` drives the rig through all three and says how each went.
 - **Cost** (1920x1080 on the Mac it is made on, against the same road without the herd): the stampede about 1 ms of GPU, 1 ms of a physics step, 120 draws and 0.35 million triangles at its worst; the dust devil about 0.5 ms and 30 draws. `events_film.tscn --measure` prints it.
 
@@ -291,7 +291,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 | Hear every knock, for sound | `thing.impact(strength 0..1, stuff)`, on every machine |
 | Know what is left in it | `thing.contents.left`; null: nothing goes in it |
 | Have small things come out of it, one at a time (pills, beers, eggs) | The def's `gives` and `amount`; `fills` names the parts of the model that show how full it is. Using it takes one, `Hands.take_one(box)`; open and on its side it spills; broken, all of them fly |
-| Have it look another way once it is empty; leave shards or a splat; rattle | The def's `empty_look`, `remains` (`ThingRemains`: only to look at, gone after 40 s), `rattles` |
+| Have it look another way, or be called something else, once it is empty; leave shards or a splat; rattle | The def's `empty_look`, `empty_title` (ask `thing.title()`), `remains` (`ThingRemains`: only to look at, gone after 40 s), `rattles` |
 | Let something fit somewhere | A **`Socket`** on whatever it belongs to: `takes` (ids) and `filled(thing, by)`; `keeps`: it stays there; `drinks` ("gas") and `poured(litres, by)`. Used by looking at it, or by throwing the thing there |
 
 - **Size:** `ONE_HAND` (people walk through it and kick it), `TWO_HANDS`, `HEAVY` (one drags it, two lift it).
@@ -323,7 +323,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 ## Blows and knockouts (`hands/hits.gd`)
 - **`Hits.strike(target, impulse, by)`**, on the host, is the one call for anything that hits a player, a thing or a `Punchable`. A blow is kilos times metres a second, in the world: a full punch 62, a rock thrown hard about 50, a tiger 150.
 - From `hit_floors` (26) on he is out, and the harder the longer (`Hits.seconds(blow)`: 1 to 8 s, as far as `PlayerTuning.down_most` lets it). Below, he staggers. He drops what he holds. `hands.floored(seconds, by)` tells the rules; whether he dies is theirs.
-- One who is out can be grabbed, dragged, held up and thrown (reach, then punch).
+- One who is out can be grabbed, dragged, held up and thrown (reach held, then punch): wound up, he is thrown whichever button is let go first.
 
 ## The cast (`cast/`)
 A `Figure` is the body of the one guy everybody plays. Whoever drives it says plain things; how he moves is worked out from them. **No clips, no second model for first person.**
@@ -568,7 +568,7 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/godot.sh <args>`: **always** start Godot through this. No window, never takes the keyboard, never more than nine at once (three of them drawing pictures; a run that hangs is stopped after three minutes and exits with 124), counted together with the other game on this Mac (`~/.cache/ratz/godot_slots`).
 - `tools/check.sh [--import] [scene]`: prints script errors. Use `--import` after adding a class, a model or any asset. The very first import of a fresh copy complains about files it is about to make: run it twice.
 - `tools/test.sh [--only=part,part]`: runs the tests. `--only` matches file paths.
-- `tools/net_smoke.sh [1-3 clients]`, or `<case>`: real copies of the game play together over ENet. The cases (`truck`, `game`, `tiger`, `player`, `things`, `radio`, `effects`, `events`, `sound`, `menu`, `keepers`, over a bad line; `crowd`: four copies) are explained at its top.
+- `tools/net_smoke.sh [1-3 clients]`, or `<case>`: real copies of the game play together over ENet. The cases (`truck`, `game`, `edges`, `tiger`, `player`, `things`, `radio`, `effects`, `events`, `sound`, `menu`, `keepers`, over a bad line; `crowd`: four copies) are explained at its top.
 - `tools/shot.sh /abs/out.png <scene>`: a picture of a scene. One without a camera is framed and lit; `--from=x,y,z --at=x,y,z` places the camera.
 - `tools/film.sh /abs/out.mp4 <scene> [--seconds=4]`: the same as a film, 60 pictures a second of game time, with sound; beside it `/abs/out.png` shows eight moments of it, in order. For a closer look: `ffmpeg -ss 1.5 -i out.mp4 -frames:v 1 frame.png`.
 - `tools/perf.sh [seed] [--basic]`: the game at its heaviest against the budget (Performance).
