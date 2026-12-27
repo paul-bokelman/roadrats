@@ -1,15 +1,17 @@
 class_name EffectScreen
 extends CanvasLayer
-## What no camera can do: two of everything, and his eyelids. It lies under the interface, and is not there while nothing ails him.
+## What no camera can do: two of everything, the wrong colours, and his eyelids. It lies under the interface, and is not there while nothing ails him.
 
 const LEAST := 0.0004
+
+var _strange := 0.0
 
 @onready var _sheet: ColorRect = $Sheet
 
 
 ## double: how far the second picture is off, of the screen's width. roll: radians. lids: 0 open, 1 shut.
 func show_bends(double: float, roll: float, lids: float) -> void:
-	var on := double > LEAST or lids > LEAST
+	var on := double > LEAST or lids > LEAST or _strange > LEAST
 	if on != visible:
 		visible = on
 	if not on:
@@ -20,3 +22,15 @@ func show_bends(double: float, roll: float, lids: float) -> void:
 	paint.set_shader_parameter(&"turn", roll * 0.12 + double * 0.5)
 	paint.set_shader_parameter(&"second", Effect.TUNING.second_picture * smoothstep(0.0, full * 0.5, double))
 	paint.set_shader_parameter(&"lids", lids)
+
+
+## much: 0 to 1. The colours wander, slowly. swims: 0 to 1, how much the picture moves with them.
+func show_strange(much: float, now: float, swims: float) -> void:
+	if much <= LEAST and _strange <= LEAST:
+		return
+	_strange = much
+	var paint := _sheet.material as ShaderMaterial
+	var tuning := Effect.TUNING
+	paint.set_shader_parameter(&"hue", much * (tuning.strange_hue + sin(now * TAU / tuning.strange_wanders) * tuning.strange_hue_more))
+	paint.set_shader_parameter(&"swims", much * swims * tuning.strange_swims)
+	paint.set_shader_parameter(&"wave", now * 0.9)

@@ -56,7 +56,30 @@ extends Resource
 @export var small_seconds := 1.4            ## to shrink, and to grow again
 @export var small_pitch := 1.55
 @export var giants_pitch := 0.78            ## everybody else, as he hears them
-@export_group("The second tiger")
+@export_group("Float")
+@export var float_first := 1.5              ## seconds until his feet leave the ground
+@export var float_seconds := 30.0
+@export var float_speed := 0.5              ## metres a second, up
+@export var float_treads := 2.4             ## metres a second his legs run, on nothing
+@export var float_leans := 0.22             ## radians
+@export var float_rolls := 0.05
+@export_group("Places")
+@export var places_first := 5.0             ## seconds until the first time
+@export var places_every := 18.0
+@export var places_times := 3
+@export var places_reach := 14.0            ## metres: from the cab to the cage
+@export var places_warns := 1.1             ## seconds he swells before
+@export var places_swells := 0.3            ## of his height
+@export var places_planks := -1.0           ## metres along the truck: where the tiger stands if he sat in the cab
+@export_group("Strange")
+@export var strange_seconds := 3.0          ## until everything is as wrong as it gets
+@export var strange_hue := 2.5              ## radians round the colour wheel
+@export var strange_hue_more := 0.9         ## and back and forth
+@export var strange_wanders := 14.0         ## seconds there and back
+@export var strange_swims := 0.0035         ## of the screen
+@export var strange_low := 0.8              ## the pitch of everything
+@export var strange_bends := 0.16           ## and how far that goes up and down
+@export_group("Strange: the second tiger")
 @export var tiger_first := 5.0              ## seconds until it is there
 @export var tiger_again := 9.0              ## and again, after it has gone
 @export var tiger_far := 9.0                ## metres, on the ground

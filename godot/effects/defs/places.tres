@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="PillDef" format=3]
 
 [ext_resource type="Script" path="res://effects/pill_def.gd" id="1"]
-[ext_resource type="Script" path="res://effects/kinds/second_tiger_effect.gd" id="2"]
+[ext_resource type="Script" path="res://effects/kinds/places_effect.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
-id = &"second_tiger"
-title = "One tiger more"
-words = "Did you hear that?"
+id = &"places"
+title = "Places"
+words = "You are not all here."
 effect = ExtResource("2")

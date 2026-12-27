@@ -50,7 +50,7 @@ func _beer() -> BeerEffect:
 
 
 func test_every_pill_of_ours_loads() -> void:
-	eq(Content.ids(&"pill").size(), 4, "pills")
+	eq(Content.ids(&"pill").size(), 6, "pills")
 	for def: PillDef in Content.all(&"pill"):
 		check(def.make() != null and not def.words.is_empty(), "%s does something and says so" % def.id)
 
@@ -162,7 +162,7 @@ func test_small_is_small_for_everybody_and_he_grows_again() -> void:
 
 
 func test_the_second_tiger_knocks_him_down() -> void:
-	_begin(&"second_tiger")
+	_begin(&"strange")
 	run.swallow_pill("0")
 	await _wait(6.0)
 	var pill := effects.of(me).effects[0] as SecondTigerEffect
@@ -171,6 +171,48 @@ func test_the_second_tiger_knocks_him_down() -> void:
 	run.eat("0")
 	await _wait(2.0)
 	eq(effects.get_children().size(), 1, "it is gone with the pill")
+
+
+func test_strange_is_what_he_sees_and_hears() -> void:
+	_begin(&"strange")
+	var plain := AudioServer.get_bus_effect_count(0)
+	run.swallow_pill("0")
+	await _wait(3.5)
+	check(effects.of(me).view.strange > 0.95 and effects.screen.visible, "other colours")
+	eq(AudioServer.get_bus_effect_count(0), plain + 2, "everything he hears is warped")
+	run.eat("0")
+	await _wait(3.5)
+	check(not effects.screen.visible, "the right ones again")
+	eq(AudioServer.get_bus_effect_count(0), plain, "and the right sounds")
+
+
+func test_float_takes_him_up_and_lets_him_fall() -> void:
+	_begin(&"float")
+	run.swallow_pill("0")
+	var ground := me.global_position.y
+	await _wait(8.0)
+	check(me.floating and me.global_position.y > ground + 2.0, "up he goes: %.1f m" % (me.global_position.y - ground))
+	run.eat("0")
+	await _wait(3.0)
+	check(not me.floating and me.global_position.y < ground + 0.3, "food brings him down")
+
+
+func test_places_puts_whoever_was_on_the_planks_at_the_wheel() -> void:
+	_begin(&"places")
+	var other := Player.create(1, 1, true)       # (both of them ours, so that both can be put somewhere)
+	add_child(other)
+	var planks := Vector3(0.0, truck.deck_height, -1.3)
+	other.put_on(truck, Transform3D(Basis.IDENTITY, planks))
+	track.players.of_id[2] = other
+	effects._hear()
+	truck.seats.sit(0, me)
+	run.swallow_pill("0")
+	await _wait(Effect.TUNING.places_first - 0.6)
+	check(truck.seats.driver() == me, "not yet")
+	await _wait(1.2)
+	check(truck.seats.driver() == other, "the other one drives now")
+	check(me.seat == null and me.ride == truck and me.in_frame().origin.distance_to(planks) < 0.6, "and he is on the planks: %s" % me.in_frame().origin)
+	track.players.of_id.erase(2)
 
 
 func test_mouths_are_swapped_and_given_back() -> void:

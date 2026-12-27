@@ -77,6 +77,7 @@ func step(delta: float) -> void:
 	if player.local != null:
 		var much := Effect.TUNING.steady_double if Effects.steady else 1.0
 		_all.screen.show_bends(view.double * much, view.turn.z * (Effect.TUNING.steady_sway if Effects.steady else 1.0), view.lids)
+		_all.screen.show_strange(view.strange, _all.now(), 0.0 if Effects.steady else 1.0)
 
 
 func _drop(effect: Effect) -> void:

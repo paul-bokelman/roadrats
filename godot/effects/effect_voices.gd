@@ -1,6 +1,7 @@
 class_name EffectVoices
 extends RefCounted
-## Voices on this machine: how high they are, by a bus of their own under Voice, and out of whose mouth they come.
+## Voices on this machine: how high they are, by a bus of their own under Voice, and out of whose mouth they come. And
+## everything he hears, if that is warped.
 
 const UNDER := &"Voice"
 const LOUDER := 5.4                 ## decibels the pitch shift adds of its own: measured, and taken off again
@@ -11,6 +12,7 @@ var place := Callable()             ## (player_id, mouth: Node3D): Net.voice.spe
 var tiger_mouth: Node3D = null      ## where the voice goes when only two are aboard
 
 var _buses: Dictionary[int, StringName] = {}
+var _warps: Array[AudioEffect] = []  ## on Master, while everything is warped
 var _mouths: Dictionary[int, Node3D] = {}        ## only of those who speak out of another
 
 
@@ -39,10 +41,7 @@ func _make(player_id: int) -> StringName:
 	AudioServer.set_bus_name(bus, called)
 	AudioServer.set_bus_send(bus, UNDER)
 	AudioServer.set_bus_volume_db(bus, -LOUDER)
-	var shift := AudioEffectPitchShift.new()
-	shift.fft_size = AudioEffectPitchShift.FFT_SIZE_1024
-	shift.oversampling = 8
-	AudioServer.add_bus_effect(bus, shift)
+	AudioServer.add_bus_effect(bus, _shift())
 	return called
 
 
@@ -53,6 +52,38 @@ func _drop(player_id: int) -> void:
 		route.call(player_id, UNDER)
 	AudioServer.remove_bus(AudioServer.get_bus_index(_buses[player_id]))
 	_buses.erase(player_id)
+
+
+## Everything there is to hear bends up and down. much: 0 to 1.
+func warp(much: float, now: float) -> void:
+	if much <= PLAIN:
+		_unwarp()
+		return
+	if _warps.is_empty():
+		var softer := AudioEffectAmplify.new()
+		softer.volume_db = -LOUDER
+		_warps.assign([_shift(), softer])
+		for i in _warps.size():
+			AudioServer.add_bus_effect(0, _warps[i], i)
+	var tuning := Effect.TUNING
+	var bent := tuning.strange_low + (sin(now * 1.1) + 0.5 * sin(now * 2.7)) / 1.5 * tuning.strange_bends
+	(_warps[0] as AudioEffectPitchShift).pitch_scale = lerpf(1.0, bent, much)
+
+
+func _unwarp() -> void:
+	if _warps.is_empty():
+		return
+	for i in range(AudioServer.get_bus_effect_count(0) - 1, -1, -1):
+		if AudioServer.get_bus_effect(0, i) in _warps:
+			AudioServer.remove_bus_effect(0, i)
+	_warps.clear()
+
+
+static func _shift() -> AudioEffectPitchShift:
+	var shift := AudioEffectPitchShift.new()
+	shift.fft_size = AudioEffectPitchShift.FFT_SIZE_1024
+	shift.oversampling = 8
+	return shift
 
 
 # --- Whose mouth ----------------------------------------------------------------------------------------------------------------
@@ -106,6 +137,7 @@ func voice_in(player_id: int, body: Node3D) -> int:
 
 
 func forget() -> void:
+	_unwarp()
 	for id: int in _buses.keys():
 		_drop(id)
 	_mouths.clear()

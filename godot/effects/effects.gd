@@ -50,6 +50,25 @@ func say(words: String) -> void:
 		says.call(words)
 
 
+## Everybody but him.
+func others(than: Player) -> Array[Player]:
+	var out: Array[Player] = []
+	for id: int in _affected:
+		if _affected[id].player != than:
+			out.append(_affected[id].player)
+	return out
+
+
+## The real one, or null.
+func tiger() -> Tiger:
+	return voices.tiger_mouth as Tiger
+
+
+## Host: the rules hear where it is now.
+func move_tiger(into_cage: bool) -> void:
+	_run.move_tiger(into_cage)
+
+
 func of(player: Player) -> Affected:
 	return _affected.get(player.authority)
 
@@ -89,6 +108,7 @@ func _sound() -> void:
 	for id: int in _affected:
 		if _affected[id].player.is_mine:
 			ears = _affected[id].voice.others
+			voices.warp(_affected[id].view.strange, _now)
 	for id: int in _affected:
 		if not _affected[id].player.is_mine:
 			voices.pitch(id, _affected[id].voice.pitch * ears)

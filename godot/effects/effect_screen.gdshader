@@ -6,16 +6,25 @@ uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 uniform vec2 apart = vec2(0.0);     // of the screen: from one picture to the other
 uniform float turn = 0.0;           // radians the second is turned
 uniform float second = 0.0;         // how strong it is
+uniform float hue = 0.0;            // radians round the colour wheel
+uniform float swims = 0.0;          // of the screen: how far the picture waves
+uniform float wave = 0.0;
 uniform float lids = 0.0;           // 0 open, 1 shut
 uniform vec3 lid : source_color = vec3(0.16, 0.08, 0.13);
 uniform vec3 lash : source_color = vec3(0.09, 0.04, 0.08);
 
 void fragment() {
 	vec2 at = SCREEN_UV - 0.5;
-	at *= 1.0 - 1.6 * abs(apart.x);                                  // (so neither shows the edge)
+	at *= 1.0 - 1.6 * abs(apart.x) - 2.0 * swims;                                // (so neither shows the edge)
+	at.x += sin(at.y * 11.0 + wave) * swims;
+	at.y += sin(at.x * 8.0 + wave * 0.8) * swims;
 	vec3 seen = texture(screen, at + 0.5 - apart * 0.5).rgb;
 	vec3 other = texture(screen, at + at.yx * vec2(-turn, turn) + 0.5 + apart * 0.5).rgb;
 	seen = mix(seen, other, second);
+	if (hue != 0.0) {
+		float c = cos(hue);
+		seen = clamp(seen * c + cross(vec3(0.57735), seen) * sin(hue) + vec3(dot(seen, vec3(0.33333))) * (1.0 - c), 0.0, 1.0);
+	}
 	if (lids > 0.0) {
 		float x = SCREEN_UV.x * 2.0 - 1.0;
 		float bow = 0.16 * x * x * (1.0 - lids);

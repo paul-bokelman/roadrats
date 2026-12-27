@@ -1,13 +1,14 @@
 class_name EffectsLab
 extends Node3D
-## Beer and pills to try and to film: godot --path godot res://effects/lab.tscn (B a beer, 1 to 4 the pills, F a plate of food).
+## Beer and pills to try and to film: godot --path godot res://effects/lab.tscn (B a beer, 1 to 6 the pills, F a plate of food).
 ##   tools/film.sh /abs/out.mp4 res://effects/lab.tscn --do=beer [--beers=4] [--since=20] [--where=ground|deck|drive] [--seen=self|friend]
 ## --do: beer, or a pill's id. --since: seconds ago. --food=5: he eats after so many seconds. --steady: with less wobble of the
 ## screen. --speech=/abs/16khz_mono.wav: he says this, through the codec and the jitter buffer, as a friend would hear it.
 ## --costs: what the screen effect takes on the graphics card. --far=1.5: the friend's camera, further off.
 ## The friend's view is a real one: a second copy of him that only gets the states the network would send, and its own Effects.
 
-const KEYS: Dictionary[Key, StringName] = {KEY_1: &"swapped", KEY_2: &"small", KEY_3: &"second_tiger", KEY_4: &"legs"}
+const KEYS: Dictionary[Key, StringName] = {KEY_1: &"swapped", KEY_2: &"small", KEY_3: &"strange", KEY_4: &"legs",
+		KEY_5: &"float", KEY_6: &"places"}
 const PACKET := 320
 const POSTS: Array[Vector3] = [Vector3(9.0, 0.0, 36.0), Vector3(5.0, 0.0, 22.0), Vector3(10.0, 0.0, 17.0), Vector3(13.0, 0.0, 34.0)]
 
@@ -58,6 +59,9 @@ func _ready() -> void:
 	effects.says = func(words: String) -> void: print(words)
 	_place_him()
 	_bring_a_friend()
+	if _do == "places":
+		track.players.of_id[2] = _friend
+		effects._hear()
 	if _seen == "friend":
 		_watch()
 	if _option("speech", "") != "":
@@ -104,17 +108,22 @@ func _place_him() -> void:
 
 ## Somebody ordinary, to compare him with.
 func _bring_a_friend() -> void:
-	_friend = Player.create(1, 2, false)
+	_friend = Player.create(1, 1 if _do == "places" else 2, _do == "places")      # (ours, so that he can be put somewhere)
 	add_child(_friend)
 	Player.everyone.erase(_friend)
 	_friend.put_at(Transform3D(Basis.IDENTITY, Vector3(7.6, 0.0, 27.0)))
 	_friend.yaw = PI * 1.1
 	_friend.on_floor = true
+	if _friend.local != null:
+		_friend.local.input.script_intent = PlayerIntent.new()
+		_me.local.view.make_current()
 	if _where == "deck":
 		track.ride(_friend, 0.65, 0.9, 0.4)
+	elif _where == "drive" and _do == "places":
+		_friend.put_on(track.truck, Transform3D(Basis.IDENTITY, Vector3(0.0, track.truck.deck_height, -1.3)))
 	elif _where == "drive":
 		track.truck.seats.sit(1, _friend)
-	elif _do == "swapped":                   # (side by side, to see whose mouth moves)
+	elif _do == "swapped" or _do == "places":                   # (side by side, to see whose mouth moves)
 		_friend.put_at(Transform3D(Basis.IDENTITY, POSTS[0] + Vector3(0.4, 0.0, 1.5)))
 		_friend.yaw = 1.1
 		_me.yaw = 1.5
@@ -132,6 +141,8 @@ func _watch() -> void:
 	(effects.screen.get_child(0) as CanvasItem).hide()      # (his sight, not ours)
 	var seen := Players.new()
 	seen.of_id = {1: _copy, 2: _friend}
+	if _do == "places":
+		seen.of_id.erase(2)                  # (the first Effects swaps them)
 	friend_sees = _effects_for(seen)
 	friend_sees.loudness = func(id: int) -> float: return _loud() if id == 1 else 0.0
 	friend_sees.voices.place = func(_id: int, mouth: Node3D) -> void: _speak_from(mouth, &"")
@@ -173,9 +184,9 @@ func _act(delta: float) -> void:
 			_wants.move = Vector2(0.0, -0.45) if fmod(_time, 3.2) > 2.0 else Vector2.ZERO
 			var spot := Vector3(0.0, 0.0, 1.2 if fmod(_time, 6.4) > 3.2 else -1.4)
 			_turn_to(spot - _me.in_frame().origin, delta)
-		_ when _do == "swapped":
+		_ when _do == "swapped" or _do == "places" or _do == "float":
 			pass
-		_ when _do == "second_tiger":
+		_ when _do == "strange":
 			_face_the_tiger(delta)
 		_:
 			var to := POSTS[_post] - _me.global_position
@@ -273,10 +284,11 @@ func _loud() -> float:
 func _costs() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	effects.set_process(false)
-	var best: Dictionary[String, float] = {"without": INF, "double": INF, "lids too": INF}
+	var best: Dictionary[String, float] = {"without": INF, "double": INF, "lids too": INF, "strange too": INF}
 	for turn in 6:
 		for what: String in best:
-			effects.screen.show_bends(0.0 if what == "without" else 0.03, 0.05, 0.3 if what == "lids too" else 0.0)
+			effects.screen.show_strange(1.0 if what == "strange too" else 0.0, _time, 1.0)
+			effects.screen.show_bends(0.0 if what == "without" else 0.03, 0.05, 0.3 if what.ends_with("too") else 0.0)
 			for i in 70:
 				await get_tree().process_frame
 				if i >= 20:
