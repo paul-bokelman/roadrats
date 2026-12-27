@@ -510,20 +510,20 @@ Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past
 
 | Measure | Budget | Forward+, Medium | Basic, Low |
 |---|---|---|---|
-| Graphics card, and the whole picture | 16.6 ms | 6.9 and 7.4 | 2.3 and 3.1 |
-| Processor, at 60 pictures a second | 8 ms | 4.6 | 3.2 |
-| A physics step (two a picture) | 1.5 ms | **1.8, over** (1.2 on average) | 1.5 |
-| Scripts of a picture | 3 ms | 1.8 | 1.0 |
-| Draw calls | 1,000 | 759 | 516 |
-| Triangles | 2.5 million | 1.33 | 1.10 |
-| Memory, and the graphics card's | not set | 253 and 925 MB | 250 and 605 MB |
+| Graphics card, and the whole picture | 16.6 ms | 7.4 and 7.6 | 2.4 and 3.2 |
+| Processor, at 60 pictures a second | 8 ms | 4.4 | 3.2 |
+| A physics step (two a picture) | 1.5 ms | **1.60, over** (1.08 on average) | **1.54, over** (0.88 on average) |
+| Scripts of a picture | 3 ms | 1.8 | 1.2 |
+| Draw calls | 1,000 | 774 | 517 |
+| Triangles | 2.5 million | 1.40 | 1.14 |
+| Memory, and the graphics card's | not set | 256 and 925 MB | 253 and 601 MB |
 
-(The road, seed 1, 1920x1080, Apple M5, 2026-12-27; the stop is cheaper. Low draws 720 lines and enlarges them.)
+(The road, seed 1, 1920x1080, Apple M5, 2026-12-27, read alone on a quiet Mac after the last polish; the stop is cheaper and inside every line: a step 1.47 and 1.09. Low draws 720 lines and enlarges them. No pause over 33 ms in either renderer.)
 
 - **Not known:** a basic laptop. Its card and processor are several times slower than an M5's, so measure on a real one before promising anything.
-- **The physics step since then:** the 1.8 is from before the herd and the loose things were made cheaper; the Mac was never quiet enough to read it again. The step's own work through the herd, the same drive five times without drawing and each step's fastest kept, went from 0.93 to 0.86 ms at the 99th percentile (0.73 to 0.66 on average). So about 1.65 with drawing is an estimate, still over the 1.5: not confirmed on a quiet Mac. Most of a step is Jolt, the loose things and the players; the herd is about a tenth.
+- **The physics step:** it was 1.8 before the herd and the loose things were made cheaper and is 1.60 now (1.54 on Basic): still a tenth of a millisecond over the 1.5 through the stampede, inside it everywhere else. Most of a step is Jolt, the loose things and the players; the herd is about a tenth. A step has 8.3 ms before the game slows, so this line is the budget's own caution, not a stutter.
 - **What costs most** (the card, at the stop, Forward+): the ground, the road and the scenery 1.9 ms, the sun's shadows 0.9, contact shading 0.45 (the stops and bloom are close behind). On the processor three friends are the dearest: 0.25 ms of scripts a picture. All four players are this machine's own there; a friend over the network was not measured.
-- The pause of about 80 ms on Basic as the herd set off was most likely its dust: the only thing the graphics card had to prepare at that moment. It is now drawn once while the place loads (`EventsRehearsal`), and nothing is compiled any more when the herd or the dust devil begins, in either renderer. The pause itself was not timed again.
+- The pause of about 80 ms on Basic as the herd set off was its dust: the only thing the graphics card had to prepare at that moment. It is now drawn once while the place loads (`EventsRehearsal`), and nothing is compiled any more when the herd or the dust devil begins, in either renderer. Read again after: no pause over 33 ms on the whole road, the worst picture 9 ms on Basic and 18 on Forward+.
 - The budget is the first one, taken from what a similar game on this machine holds; its numbers are the constants in `tests/perf_run.gd`: keep the two the same.
 
 ## Models and the kit
