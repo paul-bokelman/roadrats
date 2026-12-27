@@ -180,12 +180,13 @@ func eat(who: String) -> bool:
 
 # --- The truck ---
 
-func pour_can() -> bool:
-	return not is_over() and _did(truck.fill(_tuning.can_litres))
+## share: how much of a full can.
+func pour_can(share := 1.0) -> bool:
+	return not is_over() and _did(truck.fill(_tuning.can_litres * share))
 
 
-func pour_water() -> bool:
-	return not is_over() and _did(truck.pour_water())
+func pour_water(share := 1.0) -> bool:
+	return not is_over() and _did(truck.pour_water(share))
 
 
 ## A crash or a hard landing. speed: the metres a second it took off the truck.

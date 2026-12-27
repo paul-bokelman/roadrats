@@ -59,10 +59,10 @@ func fill(litres: float) -> bool:
 	return true
 
 
-func pour_water() -> bool:
-	if heat <= 0.0:
+func pour_water(share: float) -> bool:
+	if heat <= 0.0 or share <= 0.0:
 		return false
-	heat = maxf(heat - _tuning.water_cools, 0.0)
+	heat = maxf(heat - _tuning.water_cools * share, 0.0)
 	_judge_heat()
 	return true
 
