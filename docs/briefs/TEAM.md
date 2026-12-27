@@ -16,3 +16,6 @@ Several agents build different systems here at the same time, in the same checko
 
 ## The repository is public (since 2026-12-27)
 Everything committed here can be read by anyone. Never commit: pictures, films, sound or text taken from other games or works (reference material stays in a folder named `refs/`, which git ignores, or outside the checkout); anyone's name, email or other personal details; keys or passwords; recordings whose licence does not allow sharing (every sound and track is listed in `audio/CREDITS.md`). Pushing is the lead's job, and only when the owner asks.
+
+## Keep the tree compiling (everybody's tests run on your half-saved work)
+One checkout means a class you reference before it exists on disk and is imported breaks every other agent's run until you finish. So: write the new class file FIRST, run `tools/check.sh --import`, and only then reference it elsewhere; when renaming or splitting a class, do it in one go and run `tools/check.sh` straight after; never walk away (a long film, a long test) from a tree that doesn't compile. If your run fails with "Could not find type", "Nonexistent function ... in base 'GDScript'" or "Failed to compile depended scripts" in a folder that isn't yours, it is somebody's edit in flight: wait a minute and run again before reporting it.
