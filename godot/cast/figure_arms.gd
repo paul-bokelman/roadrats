@@ -8,6 +8,7 @@ const SIDES := 2
 const HANDS_AT := 0.35              ## radians over the middle of a steering wheel
 const ON_WHEEL := 1.0               ## and this far they go with it
 const AROUND := 1.28                ## to a wheel his arms go round his belly: this much longer than straight there
+const OWN_SEATED := 1.5             ## before his own eyes his body sits further back than his friends see it: his arms get this much longer
 const WHEEL_THICK := 0.045           ## metres across the rim he grips
 const MOUTH := Vector3(0.0, 0.93, -0.30)            ## between his lips, in the model
 const BROOM_THICK := 0.035
@@ -306,11 +307,12 @@ func _reach(side: int, chest: Transform3D, amount: float) -> void:
 	var wrist := place.origin - hand * _palm_now(side)
 	var turned := chest.basis.get_rotation_quaternion()
 	var elbow_goes := Vector3(-0.6 if side == 0 else 0.6, -1.0, 0.3)
-	var slack := 1.0
-	if _wheel_radius > 0.0 and _wanted[side] == 0.0:
+	var slack := OWN_SEATED if _figure.gait.is_own and _figure.gait.seat >= 0.0 else 1.0
+	var steers := _wheel_radius > 0.0 and _wanted[side] == 0.0
+	if steers:
 		elbow_goes = Vector3(-1.0 if side == 0 else 1.0, 0.25, 0.0)
 		slack = AROUND
-	var limb := FigureLimb.solve(chest * _bones.offset[upper], wrist, _bones.offset[upper + 1], _bones.offset[upper + 2], turned, elbow_goes, _tuning.arm_stretch * slack, slack)
+	var limb := FigureLimb.solve(chest * _bones.offset[upper], wrist, _bones.offset[upper + 1], _bones.offset[upper + 2], turned, elbow_goes, _tuning.arm_stretch * slack, slack if steers else 1.0)
 	# half of the wrist's turn is in the forearm, or the wrist would be wrung
 	var axis := _bones.offset[upper + 2].normalized()
 	var bend := limb.lower.inverse() * hand

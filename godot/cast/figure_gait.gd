@@ -12,6 +12,7 @@ const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
 const BRACES := 0.03                ## radians he leans against what pushes him, for each metre a second per second
 const BRACES_MOST := 0.26
 const SITS_LOOSE := 0.8
+const SINKS := 0.28                 ## of his girth his hips are over a seat: he is round, and would hover over it if he only touched it
 const OVER_TO_WHEEL := 0.42         ## radians a passenger leans over to the steering wheel
 const DRUMS := 13.0                 ## radians a second: his feet on the floor, when his legs run away while he sits
 const RUNS_AWAY := 4.0              ## treads from which they do that with all their might
@@ -326,7 +327,7 @@ func _sit(delta: float) -> void:
 
 
 func hips_on_seat() -> float:
-	return seat + Figure.TUNING.girth.x * 0.42
+	return seat + Figure.TUNING.girth.x * SINKS
 
 
 func _sound(volume := 0.7) -> void:

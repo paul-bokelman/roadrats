@@ -10,7 +10,7 @@ enum Does { NOTHING, LOOKS, SCRATCHES, YAWNS }
 const LASTS: Array[float] = [0.0, 2.6, 2.2, 2.4]                  ## seconds, by Does
 const IDLE := Vector2(1.6, 4.5)     ## seconds between two of them
 const FLINCH := 0.55                ## seconds
-const LIES_AT := 0.16               ## metres his hips are higher when he lies on his back: he is that thick
+const LIES_AT := 0.21               ## metres his hips are higher when he lies on his back: he is that thick
 const CAP := -0.20                  ## metres a hat goes forward to lie on his face
 const COWBOY := -0.13               ## (it sits higher on his head)
 const FRIEND := 0.80                ## metres to the one he has his arm round

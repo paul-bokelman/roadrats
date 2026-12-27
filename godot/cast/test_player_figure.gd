@@ -30,18 +30,21 @@ func test_he_stands_in_for_a_player_on_the_moving_truck() -> void:
 	check(await until(func() -> bool: return look.figure.flop == null, 4.0), "and he gets up")
 
 
-func test_in_the_cab_his_free_hand_goes_to_a_knob_and_back() -> void:
+func test_in_the_cab_his_fingers_are_on_a_knob_for_him_and_for_a_friend() -> void:
 	var look := _as_a_guy(me)
 	truck.seats.sit(1, me)
-	var knob := truck.look.find_child("radio_knob_R", true, false) as Node3D
-	await seconds(0.5)
-	look.touch(knob)
-	await seconds(0.4)
-	var off := look.figure.palm(Figure.Hand.LEFT).origin.distance_to(knob.global_position)
-	check(off < 0.12, "his fingers are on it: his palm is %.2f m away" % off)
-	await seconds(1.2)
-	off = look.figure.palm(Figure.Hand.LEFT).origin.distance_to(knob.global_position)
-	check(off > 0.25, "and his hand is back: %.2f" % off)
+	for own: bool in [false, true]:
+		look.figure.set_own(own)
+		for which: String in ["radio_knob_L", "radio_knob_R"]:
+			var knob := truck.look.find_child(which, true, false) as MeshInstance3D
+			await seconds(0.5)
+			look.touch(knob)
+			await seconds(0.4)
+			var fingers := look.figure.palm(Figure.Hand.LEFT) * (Figure.PINCHES * Vector3(-1, 1, 1))
+			var off := fingers.distance_to(knob.global_transform * knob.get_aabb().get_center())
+			check(off < 0.02, "%s, own eyes %s: %.3f m beside it" % [which, own, off])
+			await seconds(1.0)
+			check(look.figure.palm(Figure.Hand.LEFT).origin.distance_to(knob.global_position) > 0.25, "and his hand is back")
 
 
 func test_a_ghost_leaves_no_loose_body() -> void:
@@ -81,3 +84,14 @@ func test_sitting_his_feet_drum_in_turn_when_his_legs_run_away() -> void:
 		apart = Vector2(maxf(apart.x, off), minf(apart.y, off))
 	check(apart.x > 0.1 and apart.y < -0.1, "one goes up, then the other: %s" % apart)
 	figure.free()
+
+
+func test_the_driver_reaches_the_pill_jar_before_his_own_eyes_too() -> void:
+	var look := _as_a_guy(me)
+	truck.seats.sit(0, me)
+	look.figure.set_own(true)
+	var jar := truck.look.find_child("spot_pills", true, false) as Node3D
+	await seconds(0.5)
+	look.touch(jar, 0.1)
+	await seconds(0.4)
+	near(look.figure.palm(Figure.Hand.RIGHT).origin.distance_to(jar.global_position), 0.05, "his palm is on its side", 0.015)

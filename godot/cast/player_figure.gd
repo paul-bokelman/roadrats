@@ -17,6 +17,7 @@ var _lever_top := Vector3.ZERO
 var _pulls := false
 var _went := Vector3.ZERO           ## his velocity in the last picture
 var _touched: Node3D = null         ## in the cab: what his free hand goes to
+var _middle := Vector3.ZERO         ## of what can be seen of it, seen from it: a knob's own place is where it is stuck on
 var _touches := 0.0                 ## for so many seconds more
 var _thick := 0.0
 var _brace: FigureBrace
@@ -46,6 +47,7 @@ func touch(what: Node3D, thickness := 0.0) -> void:
 	_touched = what
 	_thick = thickness
 	_touches = TOUCHES
+	_middle = _middle_of(what)
 
 
 func pose(at: Transform3D, delta: float) -> void:
@@ -123,7 +125,19 @@ func _touch(delta: float) -> void:
 		_touches = 0.0
 		figure.let_go(_inner_hand())
 	elif not _pulls:
-		figure.touch(_inner_hand(), _touched.global_position, _thick)
+		figure.touch(_inner_hand(), _touched.global_transform * _middle, _thick)
+
+
+func _middle_of(what: Node3D) -> Vector3:
+	var parts := what.find_children("*", "MeshInstance3D", true, false)
+	parts.append(what)
+	var all := AABB()
+	for part: Node in parts:
+		var mesh := part as MeshInstance3D
+		if mesh != null and mesh.mesh != null:
+			var box := what.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			all = box if not all.has_surface() else all.merge(box)
+	return all.get_center()
 
 
 ## The hand between the seats: the driver's right, the passenger's left.
