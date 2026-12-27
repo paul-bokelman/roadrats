@@ -1,0 +1,107 @@
+class_name Desert
+extends Node3D
+## The whole region for one run: the road, the land round it and what stands on it. It loads round the camera, and is solid
+## round everything that is followed. For its light, put look/desert_air.tscn beside it.
+##   var desert := Desert.new(); add_child(desert); desert.build(seed)
+##   desert.follow(truck)                     the ground stays solid under it (players, the truck, animals)
+##   desert.road.slot(&"stop_1").place        where a stop goes; desert.road.at(metres), .nearest(position)
+
+const T: WorldTuning = preload("res://world/world_tuning.tres")
+const OFTEN := 0.2                        ## seconds between two looks at who is where
+const SIGHT := 9000.0                     ## a camera has to see this far
+
+var road: Road
+var land: Land
+var _followed: Array[Node3D] = []
+var _ground := Ground.new()
+var _solid := SolidGround.new()
+var _scenery := Scenery.new()
+var _since := 0.0
+
+
+## Lays the road and the land. eye: where the camera will be first (the start, if nothing is said). Under a second or two:
+## behind a loading screen.
+func build(seed_to_use: int, eye := Vector3.INF) -> void:
+	SceneryModels.load_all()
+	road = Road.make(seed_to_use)
+	land = Land.new(road)
+	var bed := RoadBed.new()
+	bed.name = "RoadBed"
+	bed.land = land
+	add_child(bed)
+	bed.build()
+	_ground.name = "Ground"
+	_ground.land = land
+	add_child(_ground)
+	_solid.name = "SolidGround"
+	_solid.land = land
+	_solid.reach = T.solid_reach
+	add_child(_solid)
+	_scenery.name = "Scenery"
+	_scenery.plan = SceneryPlan.new(land)
+	add_child(_scenery)
+	_scenery.build_giants()
+	for gash: Gash in road.gashes:
+		add_child(Drop.along(gash, land))
+	add_child(RavineDeck.new(road))
+	prepare(eye if eye.is_finite() else road.slot(&"start").place.origin)
+
+
+## Waits until all that is seen and solid round a place is there: before putting somebody down far from everyone.
+func prepare(place: Vector3) -> void:
+	_ground.look_from(place, true)
+	_scenery.look_from(place, true)
+	_solid.surround(_places() + PackedVector3Array([place]))
+	_scenery.surround(_places() + PackedVector3Array([place]), T.solid_reach)
+
+
+## Keeps the land solid round something that moves. It is let go when it leaves the scene.
+func follow(thing: Node3D) -> void:
+	if thing not in _followed:
+		_followed.append(thing)
+		thing.tree_exiting.connect(unfollow.bind(thing), CONNECT_ONE_SHOT)
+	_solid.surround(_places())
+
+
+func unfollow(thing: Node3D) -> void:
+	_followed.erase(thing)
+
+
+## The top of the ground or the road at a place on the map.
+func height(x: float, z: float) -> float:
+	var at := Vector3(x, 0.0, z)
+	var metres := road.nearest(at)
+	var on := road.at(metres).origin
+	if Vector2(on.x - x, on.z - z).length() < Road.HALF_WIDTH + 1.5 and not road.is_over_ravine(metres):
+		return on.y
+	return land.height(x, z)
+
+
+## What is loaded, for tests and measuring.
+func loaded() -> Dictionary[StringName, int]:
+	return {&"ground": _ground.squares(), &"solid": _solid.squares(), &"scenery": _scenery.squares()}
+
+
+func _process(delta: float) -> void:
+	if land == null:
+		return
+	_scenery.show_next()
+	_since += delta
+	if _since < OFTEN:
+		return
+	_since = 0.0
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		_ground.look_from(camera.global_position)
+		_scenery.look_from(camera.global_position)
+	if not _followed.is_empty():
+		_solid.surround(_places())
+		_scenery.surround(_places(), T.solid_reach)
+
+
+func _places() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for thing: Node3D in _followed:
+		if thing.is_inside_tree():
+			out.append(thing.global_position)
+	return out

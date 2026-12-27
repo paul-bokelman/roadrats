@@ -1,0 +1,266 @@
+class_name SceneryPlan
+extends RefCounted
+## What stands where beside the road, from the road's own dice. Few things, and each kind where it belongs: rock walls on
+## the cliffs, now and then a stack of rocks or a cactus, poles along the flats, a wreck, a skull.
+
+const T: WorldTuning = preload("res://world/world_tuning.tres")
+const Kind := RoadStretch.Kind
+const CELL := 128.0
+const WALLS: Array[StringName] = [&"wall_a", &"wall_b", &"wall_c", &"wall_d"]
+const WALL_HEIGHT := 13.5                 ## of a wall piece, about
+const STACKS: Array[StringName] = [&"stack_a", &"stack_b", &"stack_c"]
+const BOULDERS: Array[StringName] = [&"boulder_a", &"boulder_b", &"boulder_c"]
+const GIANTS: Dictionary[StringName, float] = {&"butte_a": 52.0, &"butte_b": 34.0, &"mesa_a": 185.0, &"mesa_b": 128.0}   ## how far their foot reaches
+const POLES_APART := 46.0
+const POLES_OUT := 12.5
+const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]
+
+
+class Thing:
+	var kind: StringName
+	var place: Transform3D
+
+
+var land: Land
+var road: Road
+var cells: Dictionary[Vector2i, Array] = {}                ## Things, by CELL
+var wires: Dictionary[Vector2i, Array] = {}                ## pairs of points, by CELL
+var giants: Array[Thing] = []                              ## buttes and mesas: always seen
+var _dice := RandomNumberGenerator.new()
+
+
+func _init(new_land: Land) -> void:
+	land = new_land
+	road = land.road
+	_dice.seed = hash([road.seed_, "scenery"])
+	_walls()
+	_climb_walls()
+	for gash: Gash in road.gashes:
+		_rims(gash)
+	_giants()
+	_beside_the_road()
+	_poles()
+	_signs()
+	_finds()
+
+
+# --- Rock walls ---
+
+func _walls() -> void:
+	for side: float in [-1.0, 1.0]:
+		var i := 0
+		while i < road.points.size():
+			var wall := road.walls_right[i] if side > 0.0 else road.walls_left[i]
+			if wall < 5.0:
+				i += 3
+				continue
+			var here := _beside(i, side * T.canyon_width)
+			var foot := land.wall_foot(here.x, here.z)
+			var size := clampf(wall / T.canyon_height, 0.35, 1.0) * _dice.randf_range(1.0, 1.25)
+			_wall_piece(i, side, foot + 3.2 * size, foot - 2.0, size)
+			if wall > T.canyon_height * 0.6:
+				_wall_piece(i + 2, side, foot + 12.5, foot + 7.5, size * 0.95)
+			i += roundi(_dice.randf_range(9.0, 11.5) * size / Road.STEP)
+
+
+func _wall_piece(i: int, side: float, out: float, foot: float, size: float) -> void:
+	var at := _beside(i, side * out)
+	var base := _beside(i, side * foot)
+	at.y = land.height(base.x, base.z) - 0.6
+	if road.distance(at) > 9.5 + 3.0 * size:
+		_put(_one_of(WALLS), at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size)
+
+
+## Between two legs of the climb the ground is a cliff: rock on it, seen from the lower one.
+func _climb_walls() -> void:
+	for i in range(0, road.points.size(), 4):
+		if road.kinds[i] != Kind.CLIMB or road.walls_left[i] + road.walls_right[i] > 3.0:
+			continue
+		for side: float in [-1.0, 1.0]:
+			var low := _on_land(i, side * 8.0)
+			var rise := _on_land(i, side * 26.0).y - low.y
+			if rise < 5.0:
+				continue
+			for out: float in [10.0, 12.5, 15.0, 17.5, 20.0]:
+				var there := _on_land(i, side * out)
+				if there.y - low.y > 2.5:
+					var size := clampf(rise / WALL_HEIGHT, 0.35, 0.95)
+					var at := _beside(i, side * (out + 2.0 * size))
+					at.y = low.y - 0.5
+					if road.distance(at) > 6.5 + 4.6 * size:
+						_put(_one_of(WALLS), at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size)
+					break
+
+
+## A cut's edges, two rows of rock down from the rim.
+func _rims(gash: Gash) -> void:
+	for side: float in [-1.0, 1.0]:
+		for i in range(1, gash.points.size() - 1):
+			if gash.halves[i] < 7.0:
+				continue
+			var along := (gash.points[i + 1] - gash.points[i - 1]).normalized()
+			var out := Vector2(-along.y, along.x) * side
+			var edge := gash.points[i] + out * (gash.halves[i] + 9.0)
+			var rim := land.height(edge.x, edge.y)
+			var size := _dice.randf_range(1.0, 1.2)
+			for row in 3:
+				var at := gash.points[i] + out * (gash.halves[i] + 2.6 - row * 3.0)
+				var place := Vector3(at.x, rim - (row + 1) * WALL_HEIGHT * size + _dice.randf_range(-1.6, -0.4), at.y)
+				if row > 0 or road.distance(place) > 8.0:
+					_put(_one_of(WALLS), place, atan2(-out.x, -out.y) + _dice.randf_range(-0.2, 0.2), size)
+
+
+# --- Far off ---
+
+func _giants() -> void:
+	for attempt in 420:
+		var kind := _one_of(GIANTS.keys())
+		var size := _dice.randf_range(0.8, 1.35)
+		var foot := GIANTS[kind] * size
+		var at: Vector3
+		if attempt % 2 == 0:                       # some in sight of the road, some anywhere
+			var out := foot + _dice.randf_range(150.0, 750.0)
+			at = _beside(_dice.randi_range(0, road.points.size() - 1), out * (1.0 if _dice.randf() < 0.5 else -1.0))
+		else:
+			at = Vector3(_dice.randf_range(-5600.0, 5600.0), 0.0, _dice.randf_range(-5600.0, 5600.0))
+		if giants.any(func(other: Thing) -> bool: return Vector2(other.place.origin.x - at.x, other.place.origin.z - at.z).length() < foot + 480.0):
+			continue
+		if maxf(absf(at.x), absf(at.z)) > 5700.0 or road.distance(at) < foot + 130.0 or road.gashes.any(func(gash: Gash) -> bool:
+				return gash.outside(Vector2(at.x, at.z)) < foot + 20.0):
+			continue
+		var low := land.height(at.x, at.z)
+		for turn in 6:
+			low = minf(low, land.height(at.x + cos(turn * TAU / 6.0) * foot * 0.8, at.z + sin(turn * TAU / 6.0) * foot * 0.8))
+		at.y = low - 3.0
+		giants.append(_thing(kind, at, _dice.randf() * TAU, size))
+
+
+# --- Beside the road ---
+
+func _beside_the_road() -> void:
+	for i in range(0, road.points.size(), 5):
+		var kind := road.kinds[i]
+		var open := kind in [Kind.FLATS, Kind.HILLS, Kind.RAVINE, Kind.SLOT]
+		if _dice.randf() < {Kind.FLATS: 0.030, Kind.HILLS: 0.060, Kind.RAVINE: 0.05}.get(kind, 0.0):
+			_rocks(i)
+		if _dice.randf() < (0.055 if open else 0.012):
+			for one in _dice.randi_range(1, 3):
+				_growing(i, &"cactus_a" if _dice.randf() < 0.6 else &"cactus_b", 11.0, 80.0)
+		var bushy := smoothstep(-0.15, 0.5, sin(i * 0.011) + 0.6 * sin(i * 0.031 + 2.0))
+		if _dice.randf() < 0.75 * bushy and open or _dice.randf() < 0.10:
+			for one in _dice.randi_range(1, 4):
+				_growing(i, &"bush_a" if _dice.randf() < 0.55 else &"bush_b", 7.5, 55.0)
+
+
+func _rocks(i: int) -> void:
+	var out := (18.0 + 100.0 * pow(_dice.randf(), 1.5)) * (1.0 if _dice.randf() < 0.5 else -1.0)
+	var middle := _beside(i, out)
+	if _dice.randf() < 0.7:
+		_on_ground(_one_of(STACKS), middle, _dice.randf_range(0.7, 1.5), 9.0)
+	for one in _dice.randi_range(1, 3):
+		var turn := _dice.randf() * TAU
+		_on_ground(_one_of(BOULDERS), middle + Vector3(cos(turn), 0.0, sin(turn)) * _dice.randf_range(6.0, 13.0), _dice.randf_range(0.6, 1.3), 9.0)
+
+
+func _growing(i: int, kind: StringName, nearest: float, farthest: float) -> void:
+	var out := lerpf(nearest, farthest, pow(_dice.randf(), 1.6)) * (1.0 if _dice.randf() < 0.5 else -1.0)
+	_on_ground(kind, _beside(i, out) + Vector3(_dice.randf_range(-5.0, 5.0), 0.0, _dice.randf_range(-5.0, 5.0)), _dice.randf_range(0.75, 1.25), 7.0)
+
+
+## Puts something on the ground, if the place is free: off the road, the stops, the cuts, and where the herd crosses.
+func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> void:
+	var metres := road.nearest(at)
+	var on := road.at(metres).origin
+	var away := Vector2(on.x - at.x, on.z - at.z).length()
+	if away < off_road or land.is_on_pad(at.x, at.z):
+		return
+	for event: RoadSlot in road.events:
+		if event.id != &"ravine" and kind not in [&"bush_a", &"bush_b"] and metres > event.from - 40.0 and metres < event.to + 40.0:
+			return
+	for gash: Gash in road.gashes:
+		if gash.outside(Vector2(at.x, at.z)) < 8.0:
+			return
+	at.y = land.height(at.x, at.z) - 0.08 * size
+	_put(kind, at, _dice.randf() * TAU, size)
+
+
+func _poles() -> void:
+	var last := PackedVector3Array()
+	var last_at := -999.0
+	var metres := 30.0
+	while metres < road.length:
+		var i := roundi(metres / Road.STEP)
+		var at := _on_land(i, -POLES_OUT)
+		if road.kinds[i] in [Kind.FLATS, Kind.SLOT] and not land.is_on_pad(at.x, at.z):
+			var thing := _put(&"pole", at - Vector3(0.0, 0.3, 0.0), road.headings[i] + _dice.randf_range(-0.03, 0.03), 1.0)
+			thing.place.basis = thing.place.basis * Basis(Vector3.BACK, _dice.randf_range(-0.035, 0.035))
+			var ends := PackedVector3Array()
+			for arm: Vector3 in ARMS:
+				ends.append(thing.place * arm)
+			if metres - last_at < POLES_APART * 2.5:
+				for k in ends.size():
+					_list(wires, at).append(PackedVector3Array([last[k], ends[k]]))
+			last = ends
+			last_at = metres
+		metres += POLES_APART
+
+
+## A warning before the canyon's bends and before the climb.
+func _signs() -> void:
+	for stretch: RoadStretch in road.stretches:
+		if stretch.kind in [Kind.CANYON, Kind.CLIMB]:
+			var i := clampi(roundi((stretch.from - 30.0) / Road.STEP), 0, road.points.size() - 1)
+			var later := mini(i + 70, road.points.size() - 1)
+			var turns_left := wrapf(road.headings[later] - road.headings[i], -PI, PI) > 0.0
+			_put(&"sign_left" if turns_left else &"sign_right", _on_land(i, 6.6), road.headings[i], 1.0)
+
+
+## A few things to notice on the way.
+func _finds() -> void:
+	for kind: StringName in [&"wreck", &"wreck", &"skull", &"skull", &"skull"]:
+		for attempt in 30:
+			var i := _dice.randi_range(200, road.points.size() - 200)
+			if road.kinds[i] in [Kind.FLATS, Kind.HILLS]:
+				_on_ground(kind, _beside(i, _dice.randf_range(9.0, 17.0) * (1.0 if _dice.randf() < 0.7 else -1.0)), 1.0, 8.0)
+				break
+
+
+# --- Placing ---
+
+func _beside(i: int, right: float) -> Vector3:
+	i = clampi(i, 0, road.points.size() - 1)
+	return road.points[i] + Vector3(cos(road.headings[i]), 0.0, -sin(road.headings[i])) * right
+
+
+func _on_land(i: int, right: float) -> Vector3:
+	var at := _beside(i, right)
+	return Vector3(at.x, land.height(at.x, at.z), at.z)
+
+
+## The turn that points a piece's front (+Z) at the road from its right (1) or left (-1) side.
+func _facing_road(i: int, side: float) -> float:
+	return road.headings[clampi(i, 0, road.points.size() - 1)] - side * PI * 0.5
+
+
+func _one_of(list: Array[StringName]) -> StringName:
+	return list[_dice.randi_range(0, list.size() - 1)]
+
+
+func _put(kind: StringName, at: Vector3, turn: float, size: float) -> Thing:
+	var thing := _thing(kind, at, turn, size)
+	_list(cells, at).append(thing)
+	return thing
+
+
+func _thing(kind: StringName, at: Vector3, turn: float, size: float) -> Thing:
+	var thing := Thing.new()
+	thing.kind = kind
+	thing.place = Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at)
+	return thing
+
+
+func _list(lists: Dictionary[Vector2i, Array], at: Vector3) -> Array:
+	var cell := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
+	if not lists.has(cell):
+		lists[cell] = []
+	return lists[cell]

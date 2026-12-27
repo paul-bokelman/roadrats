@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/desert/wall_c.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(12.03, 3.2, 7.127)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(13.93, 5.1, 6.753)
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(12.31, 2.5, 7.444)
+
+[sub_resource type="BoxShape3D" id="solid4"]
+size = Vector3(13.15, 4.5, 7.464)
+
+[node name="WallC" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0.2283, 1.6, -0.3739)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(-0.2954, 5.25, -0.1429)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(-0.03504, 8.55, 0.6148)
+shape = SubResource("solid3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(0.07329, 11.55, 0.834)
+shape = SubResource("solid4")
