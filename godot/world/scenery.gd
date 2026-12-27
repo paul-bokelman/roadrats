@@ -148,7 +148,7 @@ static func _wires(spans: Array, corner: Vector3) -> Array:
 	for span: PackedVector3Array in spans:
 		var side := (span[1] - span[0]).cross(Vector3.UP).normalized()
 		var around: Array[Vector3] = [Vector3.UP, (side * 0.87 - Vector3.UP * 0.5), (-side * 0.87 - Vector3.UP * 0.5)]
-		var sag := SAG * pow(span[0].distance_to(span[1]) / SceneryPlan.POLES_APART, 2.0)
+		var sag := SAG * span[0].distance_to(span[1]) / SceneryPlan.POLES_APART
 		for part in WIRE_PARTS + 1:
 			var share := float(part) / WIRE_PARTS
 			var place := span[0].lerp(span[1], share) - Vector3.UP * sag * 4.0 * share * (1.0 - share) - corner

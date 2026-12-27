@@ -7,7 +7,6 @@ const T: WorldTuning = preload("res://world/world_tuning.tres")
 const Kind := RoadStretch.Kind
 const MOST_TRIES := 60
 const LOOK_AHEAD := 320.0                 ## how far along the sweep it steers for
-const UNDER_ROAD := 0.09                 ## a stop's ground lies this far under the middle of the road
 
 var _dice := RandomNumberGenerator.new()
 var _road: Road
@@ -197,7 +196,7 @@ func _mark_places() -> void:
 			var road := _road.at(middle)
 			var right := 1.0 if _dice.randf() < 0.7 else -1.0
 			var out := Vector3(road.basis.x.x, 0.0, road.basis.x.z).normalized() * right
-			stop.place = Transform3D(Basis.looking_at(out), road.origin + out * (T.pad_gap + T.pad.y * 0.5) + Vector3.DOWN * UNDER_ROAD)
+			stop.place = Transform3D(Basis.looking_at(out), road.origin + out * (T.pad_gap + T.pad.y * 0.5) + Vector3.DOWN * Road.OVER_LAND)
 			_road.stops.append(stop)
 		if stretch.event != &"":
 			var event := RoadSlot.new()

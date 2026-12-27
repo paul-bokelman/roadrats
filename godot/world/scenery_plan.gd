@@ -260,7 +260,7 @@ func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> 
 	var metres := road.nearest(at)
 	var on := road.at(metres).origin
 	var away := Vector2(on.x - at.x, on.z - at.z).length()
-	if away < off_road or land.is_on_pad(at.x, at.z):
+	if away < off_road or land.is_on_pad(at.x, at.z) or kind not in SceneryModels.NOT_SOLID and _is_by_a_stop(at):
 		return
 	for event: RoadSlot in road.events:
 		if event.id != &"ravine" and kind not in [&"bush_a", &"bush_b"] and metres > event.from - 40.0 and metres < event.to + 40.0:
@@ -279,6 +279,15 @@ func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> 
 	_put(kind, at, _dice.randf() * TAU, size)
 
 
+## Room for truck and trailer to come off the road, turn round and go back, on both sides of it.
+func _is_by_a_stop(at: Vector3) -> bool:
+	for stop: RoadSlot in road.stops:
+		var there := stop.place.affine_inverse() * at
+		if absf(there.x) < 34.0 and there.z > -26.0 and there.z < 40.0:
+			return true
+	return false
+
+
 func _poles() -> void:
 	var last := PackedVector3Array()
 	var last_at := -999.0
@@ -286,13 +295,13 @@ func _poles() -> void:
 	while metres < road.length:
 		var i := roundi(metres / Road.STEP)
 		var at := _on_land(i, -POLES_OUT)
-		if road.kinds[i] in [Kind.FLATS, Kind.SLOT] and not land.is_on_pad(at.x, at.z):
+		if road.kinds[i] in [Kind.FLATS, Kind.SLOT] and not _is_by_a_stop(at):
 			var thing := _put(&"pole", at - Vector3(0.0, 0.3, 0.0), road.headings[i] + _dice.randf_range(-0.03, 0.03), 1.0)
 			thing.place.basis = thing.place.basis * Basis(Vector3.BACK, _dice.randf_range(-0.035, 0.035))
 			var ends := PackedVector3Array()
 			for arm: Vector3 in ARMS:
 				ends.append(thing.place * arm)
-			if metres - last_at < POLES_APART * 2.5:
+			if metres - last_at < POLES_APART * 3.2:
 				for k in ends.size():
 					_list(wires, at).append(PackedVector3Array([last[k], ends[k]]))
 			last = ends
@@ -364,8 +373,11 @@ func _wall(at: Vector3, turn: float, size: float) -> bool:
 
 ## A wall piece with its foot in the ground all along its front: where the ground falls away under it, it grows down to it.
 func _standing_wall(at: Vector3, turn: float, size: float) -> void:
-	var top := at.y + WALL_HEIGHT * size
+	var behind := at - Basis(Vector3.UP, turn).z * 7.0 * size
+	var top := minf(at.y + WALL_HEIGHT * size, maxf(land.height(at.x, at.z), land.height(behind.x, behind.z)) + 1.0 + 1.6 * size)
 	at.y = minf(at.y, _lowest(at, turn, size) - 0.4)
+	if top - at.y < WALL_HEIGHT * size * 0.42:     # (no cliff there to stand before)
+		return
 	var thing := _put(_one_of(WALLS), at, turn, size)
 	thing.place.basis.y = Vector3.UP * minf((top - at.y) / WALL_HEIGHT, size * 1.8)
 	walls.append(thing)

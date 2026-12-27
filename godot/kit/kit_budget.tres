@@ -8,5 +8,6 @@ triangles = Dictionary[StringName, int]({
 &"desert": 1300,
 &"props": 1300,
 &"stops": 9000,
-&"structure": 1500
+&"structure": 1500,
+&"things": 3000
 })

@@ -4,6 +4,7 @@ extends RefCounted
 ## place in the world. RoadBuilder makes it: Road.make(seed).
 
 const STEP := 2.0                         ## metres between two samples
+const OVER_LAND := 0.09                   ## its middle lies this far over the ground beside it
 const HALF_WIDTH := 3.5
 const CELL := 64.0
 

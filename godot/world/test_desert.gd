@@ -54,15 +54,6 @@ func test_the_ground_is_solid() -> void:
 		await steps(2)
 
 
-func _is_solid(space: PhysicsDirectSpaceState3D, place: Transform3D) -> bool:
-	for x in range(-20, 21, 5):
-		for z in range(-15, 16, 5):
-			var at := place * Vector3(x, 3.0, z)
-			if space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 3.5, Layers.WORLD)).is_empty():
-				return false
-	return true
-
-
 ## Floors, people and wheels stand at the height a slot says: the solid ground itself, over a stop's 40 x 30 m.
 func test_stops_are_level() -> void:
 	for number: int in [2, 3, 7]:
@@ -75,7 +66,10 @@ func test_stops_are_level() -> void:
 		for stop: RoadSlot in desert.road.stops:
 			somebody.global_position = stop.place.origin
 			desert.prepare_solid(stop.place.origin)
-			check(await until(_is_solid.bind(space, stop.place), 8.0), "seed %d, %s: all of it is solid soon" % [number, stop.id])
+			for x: float in [-20.0, 0.0, 20.0]:
+				for z: float in [-15.0, 15.0]:
+					desert.prepare_solid(stop.place * Vector3(x, 0.0, z))      # (waits for what is under it)
+			await steps(3)
 			var worst := 0.0
 			var where := Vector3.ZERO
 			for x in range(-20, 21):
@@ -96,7 +90,32 @@ func test_stops_are_level() -> void:
 		desert.free()                     # (or the next seed's stops stand in this one's hills)
 
 
-## The same by numbers, for more seeds: the solid ground's own corners, two metres apart, and what lies between them.
+## Off the road and back on, anywhere: no step or ditch beside it that catches the trailer. On the solid ground itself.
+func test_no_ditch_beside_the_road() -> void:
+	var desert := _desert(6)
+	await steps(2)
+	var space := desert.get_world_3d().direct_space_state
+	var worst := 0.0
+	var where := 0.0
+	for metres in range(40, int(desert.road.length) - 40, 90):
+		if desert.road.is_over_ravine(metres) or absf(metres - desert.road.slot(&"ravine").metres) < 40.0:
+			continue
+		var place := desert.road.at(metres)
+		desert.prepare_solid(place.origin)
+		await steps(1)
+		for side: float in [-1.0, 1.0]:
+			for out: float in [4.0, 5.0, 5.7, 6.3, 7.0, 7.8]:
+				var at := place * Vector3(side * out, 0.0, 0.0)
+				var found := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 3.0, Layers.WORLD))
+				var off := absf((found.position as Vector3).y - place.origin.y) if not found.is_empty() else INF
+				if off > worst:
+					worst = off
+					where = metres
+	print("    beside the road the ground is %.2f m off it at most, at %.0f m" % [worst, where])
+	check(worst < 0.3, "%.2f m off the road at %.0f m" % [worst, where])
+
+
+## Stops by numbers, for more seeds: the solid ground's own corners, two metres apart, and what lies between them.
 func test_stops_are_level_on_ten_roads() -> void:
 	const CELL := SolidGround.CELL
 	for number in range(11, 21):

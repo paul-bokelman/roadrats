@@ -66,4 +66,4 @@ func _place() -> void:
 		"side":
 			_camera.look_at_from_position(frame.origin + level * Vector3(-9.0, 2.6, 5.0), frame.origin + Vector3.UP * 1.2)
 		_:
-			_camera.look_at_from_position(frame.origin + level * Vector3(1.0, 4.2, -11.0), frame.origin + level * Vector3(0.0, 1.8, 6.0))
+			_camera.look_at_from_position(frame.origin + level * (Vector3(1.0, 4.2, -11.0) if _args.has("alone") else Vector3(2.5, 5.4, -17.0)), frame.origin + level * Vector3(0.0, 1.2, 4.0))
