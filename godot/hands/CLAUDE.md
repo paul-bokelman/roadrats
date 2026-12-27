@@ -1,13 +1,13 @@
 # hands: rules for Claude
 What a player does with his hands, and blows. Details: `docs/ARCHITECTURE.md` (Hands, Blows and knockouts).
 - His machine asks, the host does it (`Hands.perform` checks that he may and can reach), everybody is told. A new act is a line in `perform` and one in `HandsActs`.
-- `HandsActs`, `HandsAim` and `HandButtons` exist only for this machine's own player.
+- `HandsActs` and `HandsAim` exist only for this machine's own player.
 - Anything that hits anything calls `Hits.strike` on the host. Never knock somebody down any other way, or he keeps what he holds.
 - How a thing is held comes from its shape (`HoldGrip`, `HoldPose`). Correct one with the `hold_*` lines of its def; never write code for one thing. A test holds that his drawn palms are on it, within 3 cm.
 - `HandsMotion` only says where the palms are; how the arms get there is the `Figure`'s. Its poses are seen from his eyes, for the right hand.
 - The order of a picture: he turns (-4), his view (-3), hands and what they hold (-2), his body (0). Of a step: after every Traveller (5).
 - What is heavy is moved only by the host, reckoned from what the *thing* stands on. A friend is moved only by his own machine.
-- Punch and throw come from `PlayerIntent` (scripts set `script_intent.punch_held`, `throw_held`). `HandButtons` stays only until the trip's tests do that too.
+- Punch and throw come from `PlayerIntent` (scripts set `script_intent.punch_held`, `throw_held`).
 - What one can hold on to is his Ride or a body in `HandRail.GROUP`. Only his own machine reckons how he hangs from it (`HandsActs._hold_on`).
 - Something wide is held over its near edge and low, so that he sees his hands and the road; something broad and small lies on his flat hand.
 - Check: `tools/test.sh --only=things,hands`, `tools/net_smoke.sh things`, and look: `things/things_film.tscn`, `--eyes=me` too.

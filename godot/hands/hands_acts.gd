@@ -8,7 +8,7 @@ extends RefCounted
 
 const ANSWER := 0.6                 ## seconds the host has, before he asks again or his arm comes down
 
-var buttons := HandButtons.new()
+var _intent := PlayerIntent.new()    ## what he wants on this step
 var aim: HandsAim
 
 var _hands: Hands
@@ -31,7 +31,6 @@ func _init(hands: Hands) -> void:
 	_hands = hands
 	_player = hands.player
 	aim = HandsAim.new(_player)
-	buttons.name = "Buttons"
 
 
 func step(delta: float) -> void:
@@ -41,7 +40,7 @@ func step(delta: float) -> void:
 
 func _act(delta: float) -> void:
 	var intent := _player.local.intent
-	buttons.read(intent)
+	_intent = intent
 	_wait -= delta
 	_ask_wait -= delta
 	if not _player.can_act():
@@ -68,7 +67,7 @@ func _act(delta: float) -> void:
 	_look_in_the_cab()
 	var works := thing.work() if thing != null else ThingDef.Work.NOTHING
 	var swings := works == ThingDef.Work.SWING
-	_hands.working = works not in [ThingDef.Work.NOTHING, ThingDef.Work.TAKE] and not swings and buttons.punch_held and _had_for > _tuning.tap and _winding == &""
+	_hands.working = works not in [ThingDef.Work.NOTHING, ThingDef.Work.TAKE] and not swings and _intent.punch_held and _had_for > _tuning.tap and _winding == &""
 	if _hands.haul.friend != null or _hands.heavy.thing != null:
 		_with_big(delta)
 	elif thing != null:
@@ -184,8 +183,8 @@ func _hold_on(delta: float) -> void:
 
 ## True on the step he lets go of the button; _held_for and wind say how long he had wound up.
 func _winds(button: StringName, delta: float, seconds: float) -> bool:
-	var pressed := buttons.punch if button == &"punch" else buttons.throw
-	var held := buttons.punch_held if button == &"punch" else buttons.throw_held
+	var pressed := _intent.punch if button == &"punch" else _intent.throw
+	var held := _intent.punch_held if button == &"punch" else _intent.throw_held
 	if _winding == &"" and pressed:
 		_winding = button
 		_held_for = 0.0
@@ -211,7 +210,7 @@ func _with_thing(delta: float, thing: Thing, works: ThingDef.Work, swings: bool)
 		if _winds(&"punch", delta, _tuning.punch_seconds):
 			_strike(HandsMotion.Move.SWING, _hands.wind)
 	elif works == ThingDef.Work.TAKE:
-		if buttons.punch and _had_for > _tuning.tap and _hands.hand_for_one(thing) >= 0:
+		if _intent.punch and _had_for > _tuning.tap and _hands.hand_for_one(thing) >= 0:
 			_hands.ask(&"take_one", thing)
 	elif works == ThingDef.Work.NOTHING and (_had_for > _tuning.tap or _winding != &""):      # (the click that took it doesn't throw it)
 		if _winds(&"punch", delta, _tuning.throw_seconds):

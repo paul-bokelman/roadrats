@@ -82,7 +82,6 @@ func _ready() -> void:
 	add_child(receive)
 	if player.local != null:
 		acts = HandsActs.new(self)
-		add_child(acts.buttons)
 		player.local.process_priority = -4
 		player.local.view.process_priority = -3
 	for thing: Thing in Thing.all:
