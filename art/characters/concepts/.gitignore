@@ -1,0 +1,5 @@
+.cache/
+__pycache__/
+renders/
+# (the board the concepts were reviewed on)
+canvas/

@@ -108,6 +108,7 @@ class Cubic:
             A[i, i - 1:i + 2] = h[i - 1], 2 * (h[i - 1] + h[i]), h[i]
             b[i] = 6 * ((s.y[i + 1] - s.y[i]) / h[i] - (s.y[i] - s.y[i - 1]) / h[i - 1])
         A[0, :3] = h[1], -(h[0] + h[1]), h[0]; A[-1, -3:] = h[-1], -(h[-2] + h[-1]), h[-2]
+        if n == 3: A[0], A[-1] = np.eye(n)[0], np.eye(n)[-1]
         s.m = np.linalg.solve(A, b); s.h = h
     def __call__(s, q):
         q = np.asarray(q, float); c = np.clip(q, s.x[0], s.x[-1]); i = np.clip(np.searchsorted(s.x, c) - 1, 0, len(s.h) - 1)
