@@ -13,19 +13,19 @@ R = math.radians
 # name: colour. The name starts with one of the game's materials (docs/ART.md)
 COLOURS = {
     # glass and the jar
-    'glass': '#b9e2dc', 'eye_aqua': '#86c4bd', 'eye_aqua_deep': '#4f9a98', 'eye_shine': '#fbf6e4', 'paint_lid': '#cf4636', 'paint_lid_side': '#b83a30', 'steel_rust': '#8f5344', 'steel_bare': '#a9a3ab',
+    'glass': '#b9e2dc', 'eye_aqua': '#86c4bd', 'eye_aqua_deep': '#4f9a98', 'eye_shine': '#fbf6e4', 'eye_white': '#fff6e2', 'eye_yolk': '#ffb52e', 'paint_lid': '#cf4636', 'paint_lid_side': '#b83a30', 'steel_rust': '#8f5344', 'steel_bare': '#a9a3ab',
     'cloth_tape': '#f0dfb2', 'cloth_tape_edge': '#d9c08a', 'toy_ink': '#38283f', 'toy_dark': '#4a3350',
     # pills: candy
-    'toy_pink': '#f4569c', 'toy_turq': '#22c3bd', 'toy_sun': '#ffc527', 'toy_star': '#ffe04a', 'toy_lilac': '#a97be8', 'toy_lilac_d': '#6b3fae', 'toy_coral': '#ff6a45', 'toy_coral_d': '#d94328', 'toy_sky': '#8fd6ef', 'toy_plum': '#33233f', 'toy_heart': '#ee3150', 'toy_heart_in': '#ffd9c9', 'glow_lime': '#a4ff3c', 'glow_green': '#27c447', 'toy_green_d': '#1d7a48', 'toy_white': '#fdf3e0', 'cloth_thread': '#fbeecb',
+    'toy_pink': '#f4569c', 'toy_turq': '#22c3bd', 'toy_sun': '#ffc527', 'toy_star': '#ffe04a', 'toy_lilac': '#a97be8', 'toy_lilac_d': '#6b3fae', 'toy_coral': '#ff6a45', 'toy_coral_d': '#d94328', 'toy_sky': '#8fd6ef', 'toy_deep': '#4a2f4c', 'toy_plum': '#33233f', 'toy_heart': '#ee3150', 'toy_heart_in': '#ffd9c9', 'glow_lime': '#a4ff3c', 'glow_green': '#27c447', 'toy_green_d': '#1d7a48', 'toy_white': '#fdf3e0', 'cloth_thread': '#fbeecb',
     # the everyday set
-    'cloth_hay': '#edc67a', 'cloth_hay_dark': '#cf9f5a', 'cloth_hay_pale': '#f8dd9c', 'cloth_hay_deep': '#a87a45', 'cloth_twine': '#a4543f', 'cloth_rust': '#8e5647', 'toy_mustard': '#d9a63c', 'steel_rusty': '#7d5650', 'steel_frame': '#4d4452', 'paint_odd': '#b67f6c', 'rubber_lug': '#3b3543', 'cloth_rope': '#e2c78e', 'cloth_rope_dark': '#b98d58',
+    'cloth_hay': '#edc67a', 'cloth_hay_dark': '#cf9f5a', 'cloth_hay_pale': '#f8dd9c', 'cloth_hay_deep': '#a87a45', 'cloth_twine': '#a4543f', 'cloth_rust': '#8e5647', 'toy_mustard': '#d9a63c', 'steel_rusty': '#7d5650', 'steel_frame': '#4d4452', 'paint_main': '#3f978f', 'paint_second': '#e8d8b2', 'rubber_lug': '#3b3543', 'cloth_rope': '#e2c78e', 'cloth_rope_dark': '#b98d58',
     'wood': '#c49f76', 'wood_old': '#a8917c', 'wood_dark': '#7d5746', 'wood_new': '#e0bd88', 'wood_red': '#b5503f', 'wood_split': '#ecd0a0',
     'toy_red': '#c8483b', 'toy_red_d': '#a5372f', 'toy_cream': '#f2e4c6', 'toy_cream_d': '#d8c39c', 'toy_ice': '#cfeaf0', 'toy_ice_d': '#a3d3e2', 'chrome': '#d9d3c8',
     'paint_red': '#c23c33', 'paint_red_d': '#9c2f2c', 'paint_mustard': '#d9a63c', 'steel': '#94929b', 'steel_dark': '#5a4f60', 'rubber': '#4b4450', 'rubber_dark': '#352c3c', 'rubber_band': '#d8452f',
     'eye_water': '#6db9d8', 'eye_water_deep': '#4595bd', 'toy_blue': '#3a6ea8',
     'eye_amber': '#74371b', 'eye_amber_l': '#c97a2c', 'eye_amber_d': '#6d3222', 'toy_foam': '#fdf0d2',
     'toy_meat': '#c93b3b', 'toy_meat_d': '#9e2934', 'toy_meat_l': '#e4685a', 'toy_fat': '#fae3c4', 'toy_bone': '#f6e8c9', 'toy_bone_d': '#d9c096', 'toy_marrow': '#d98a6a', 'toy_skin': '#d98a5c', 'cloth_paper': '#e3b98a', 'cloth_paper_d': '#c99a6c', 'cloth_paper_in': '#f1d3a8',
-    'plaster_rock': '#cc8260', 'plaster_rock_l': '#e5a87e', 'plaster_rock_d': '#a9604c', 'rubber_cone': '#f0702a', 'rubber_white': '#f7ecd6', 'rubber_scuff': '#8d4738',
+    'plaster_red': '#b5614d', 'plaster_pale': '#dda07a', 'plaster_rock': '#cc7d5c', 'plaster_rock_l': '#e5a87e', 'plaster_rock_d': '#a9604c', 'rubber_cone': '#f0702a', 'rubber_white': '#f7ecd6', 'rubber_scuff': '#8d4738',
     'cloth_note': '#9db983', 'cloth_note_d': '#4c7556', 'cloth_note_l': '#dbe2b6', 'cloth_label': '#f5e4bd', 'glow_flame': '#ffd27a', 'paint_blue': '#3f7f96', 'paint_blue_d': '#2f6076',
 }
 ROUGH = {'glass': .1, 'eye': .22, 'toy': .45, 'cloth': .92, 'paint': .45, 'steel': .5, 'wood': .85, 'rubber': .75, 'plaster': .92, 'chrome': .34, 'glow': .5}

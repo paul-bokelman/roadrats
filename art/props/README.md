@@ -5,7 +5,7 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 | File | What |
 |---|---|
 | `jar.py` | The jar of fun pills, its eight pills, the heaps inside it |
-| `off_truck.py` | The truck's own loose things, taken over from `art/truck/things.py`: `hay_bale`, `crate`, `cooler`, `gas_can`, `rope_coil`, `spare_wheel`. Same shapes and names; added: straw, lids, cap, spout, eggs and ice apart, grips |
+| `off_truck.py` | The truck's own loose things, taken over from `art/truck/things.py`: `hay_bale`, `egg_crate` (his `crate`), `cooler`, `gas_can`, `rope_coil`; `spare_wheel` is the truck's own front wheel. Added: straw, lids, cap, spout, eggs and ice apart, grips. Also `egg`, `egg_broken` |
 | `everyday.py` | All the rest, one function each |
 | `base.py` | Colours, handwriting, labels, joining, export. Uses the tools in `art/truck/kit.py` and `art/tiger/lib.py` |
 | `build.py` | `blender -b --factory-startup -P build.py -- [start of a name...]` writes `out/<prop>.glb` |
@@ -16,10 +16,10 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 
 **Grips** are empty nodes: the middle of the fist, their +Y the way that is up in the fist. `grip_r`, `grip_l`: one hand. `grip_two_a` is on +X, `grip_two_b` on -X: where the two palms go.
 
-**Use these in the game, not `art/truck/out/things.glb`**: they stand on the truck's `spot_*` nodes the same way, but the rope coil here lies flat (his hangs) and the wheel lies on its side as his does.
+**Use these in the game, not `art/truck/out/things.glb`**: they stand on the truck's `spot_*` nodes the same way, but `egg_crate` goes on `spot_crate`, the rope coil here lies flat (his hangs), and the wheel is the size of the ones on the road (1.0 across, his loose one is 0.92).
 
 ## The jar
-**Approved by the owner as it is: don't change the jar or the pills.**
+**Approved by the owner as it is: don't change how the jar or the pills look.** As shown, full with its lid on, it is under 5,000 triangles.
 
 `jar_fun_pills.glb`, 0.09 x 0.12, 0.4 kg, glass. Collider: cylinder, radius 0.044, height 0.122.
 
@@ -28,7 +28,7 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 | `jar` | Foot, shoulder, neck, tape and writing, painted light. Always shown |
 | `glass` | The see-through wall. Always shown |
 | `lid` | Lift it 0.03 and take it away for the jar with its lid off. Origin at its foot, y 0.102 |
-| `pills_full`, `pills_half`, `pills_low` | **Show one, hide the other two** (none when empty). 46, 24 and 8 pills; 8,300, 4,300 and 1,400 triangles |
+| `pills_full`, `pills_half`, `pills_low` | **Show one, hide the other two** (none when empty). 46, 24 and 8 pills. They are simple ones, with the faces nobody can see taken out and a dark middle: never take a pill out of a heap, use `pill_1` to `pill_8` |
 
 `pill_1` to `pill_8`: capsule, star, face, button, glowing one, egg, stripes, bitten heart. 2.4 to 4.3 cm, 430 to 830 triangles each, 0.005 kg. Collider: a ball of radius 0.012 (0.009 lets them lie closer). They stand upright on their origin; spilled, turn 2, 3, 4 and 8 by 90 degrees about X so that they lie flat. Nothing about a pill says what it does: pick its effect without looking at its number.
 
@@ -37,8 +37,11 @@ Sizes are x, y, z. Triangles are with all parts.
 
 | Prop | Size | Triangles | Parts | Grips | Kilos | Stuff | Collider |
 |---|---|---|---|---|---|---|---|
-| `hay_bale` | 1.0 x 0.42 x 0.52 | 2,700 | | two | 18 | straw | box |
-| `crate` | 0.61 x 0.46 x 0.50, open box | 2,000 | `lid` lifts off (hide it for the truck's open crate); `eggs`, on straw at y 0.26 | two (its ends) | 7 | wood | box 0.60 x 0.40 x 0.48, 0.45 high with the lid; open: floor at 0.26 and four walls 0.03 thick |
+| `hay_bale` | 1.14 x 0.44 x 0.55, straws included | 2,200 | | two | 18 | straw | box 1.0 x 0.42 x 0.52 |
+| `crate` (SOCKS) | 0.67 x 0.44 x 0.52, hollow | 2,000 | `lid` lifts off | two (rope handles) | 7 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick, 0.39 high |
+| `egg_crate` | 0.61 x 0.40 x 0.50, open | 1,700 | `egg_1` to `egg_4`, on straw: hide one when it falls out or breaks, and put an `egg` or `egg_broken` in the world | two (its ends) | 5 | wood | floor at 0.26 and four walls 0.03 thick, 0.40 high |
+| `egg` | 0.11 x 0.09 x 0.09, on its side | 96 | | one | 0.06 | egg | ball, radius 0.043 |
+| `egg_broken` | 0.22 x 0.09 x 0.20 | 400 | the splat and two bits of shell | | | | none |
 | `cooler` | 0.79 x 0.42 x 0.47, hollow | 2,700 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.68 x 0.42 x 0.45; open: floor and four walls 0.035 thick, 0.34 high |
 | `gas_can` | 0.23 x 0.48 x 0.40 | 1,100 | `cap`; `spout`, carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.17 x 0.40 x 0.36, box 0.12 x 0.07 x 0.17 on top |
 | `water_jug` | 0.28 x 0.41 x 0.31 | 1,400 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.14, height 0.35 |
@@ -47,12 +50,12 @@ Sizes are x, y, z. Triangles are with all parts.
 | `beer_bottle_empty` | 0.07 x 0.21 | 860 | | one | 0.3 | glass | the same |
 | `beer_broken_neck` | 0.07 x 0.15 | 450 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.034, height 0.15 |
 | `beer_broken_base`, `beer_shard_1` to `3` | 0.07, 0.05, 0.04, 0.03 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |
-| `spare_wheel` | 0.94 x 0.27 x 0.94, lies flat | 1,800 | | two | 22 | rubber | cylinder, radius 0.46, height 0.27 |
+| `spare_wheel` | 1.02 x 0.32 x 1.02, lies flat, hubcap up | 1,700 | | two | 22 | rubber | cylinder, radius 0.50, height 0.32 |
 | `rope_coil` | 0.46 x 0.18 x 0.31, lies flat | 1,500 | | one | 3 | cloth | box 0.38 x 0.16 x 0.29 |
 | `plank` | 1.50 x 0.05 x 0.20 | 270 | | two, or a lance | 6 | wood | box |
 | `shovel` | 1.20 x 0.08 x 0.24, along x, blade at +x | 820 | | two | 2.5 | metal | box 0.90 x 0.05 x 0.05, box 0.34 x 0.05 x 0.24 at x 0.48 |
-| `rock_small` | 0.17 x 0.10 x 0.15 | 350 | | one | 3 | stone | convex |
-| `rock_big` | 0.46 x 0.31 x 0.37 | 630 | | two | 35 | stone | convex |
+| `rock_small` | 0.19 x 0.14 x 0.14 | 550 | | one | 3 | stone | convex |
+| `rock_big` | 0.51 x 0.37 x 0.38 | 1,400 | | two | 35 | stone | convex |
 | `traffic_cone` | 0.38 x 0.55 x 0.38 | 840 | | one (near the top) | 2 | rubber | box 0.38 x 0.04 x 0.38 and a cone |
 | `cattle_skull` | 0.67 x 0.36 x 0.44 | 2,100 | | two (the horns) | 4 | bone (stone) | box 0.22 x 0.22 x 0.42, box 0.66 x 0.10 x 0.08 at y 0.24 |
 | `cash_roll` | 0.13 x 0.09 x 0.10 | 1,600 | | one | 0.2 | paper | cylinder along x, radius 0.042, length 0.126 |

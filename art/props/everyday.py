@@ -9,16 +9,24 @@ def spike(p, d, l, r, mat): d = Vector(d).normalized(); p = Vector(p); return tu
 def chip(t, p, d, w, h, seed, mat, right=None, lift=.0006, rough=.4, n=9):
     """A worn or stained place on whatever lies at p, looking along d."""
     d = Vector(d).normalized(); right = Vector(right) if right else d.orthogonal(); return decal(t, Vector(p)-d*.25, d, right, blob(w, h, seed, n, rough), mat, 1, lift)
-def soft(size, k, planes, seed, squash=1.):
-    """A stone: a lump with a few flat faces, all its corners round."""
-    r = random.Random(seed); N = []
-    for i in range(planes): a, b = 2*math.pi*i/planes*1.618, math.asin(max(-1, min(1, 1-2*(i+.5)/planes))); v = Vector((math.cos(a)*math.cos(b), math.sin(a)*math.cos(b), math.sin(b))); v = (v+Vector((r.uniform(-.3, .3), r.uniform(-.3, .3), r.uniform(-.3, .3)))).normalized(); N.append((np.array(v), r.uniform(.80, .98)))
-    s = np.array(size)/2
-    def f(P):
-        q = P/s; m = min(s); d = np.full(len(P), -9.)
-        for n, h in N: d = lib.smax(d, (q @ n-h)*m, k)
-        return d
-    return f
+@prop
+def crate():
+    """Nailed together from whatever there was. 0.58 x 0.46 x 0.42, hollow; its lid lifts off."""
+    a, b, h = .56, .44, .385; P = []; r = random.Random(7)
+    for i in range(3):
+        z = .068+i*.127
+        for s in (-1, 1): P.append(board((0, s*(b/2), z), (a+.012, .028, .114), 'wood_new' if (i, s) == (1, 1) else 'wood', (0, R(r.uniform(-.8, .8)), 0), r.uniform(.88, 1.04), seg=1)); P.append(board((s*(a/2), 0, z), (.028, b-.03, .114), 'wood_old' if (i, s) == (2, 1) else 'wood', t=r.uniform(.86, 1.0), seg=1))
+    for x in (-1, 1):
+        for y in (-1, 1):
+            P.append(board((x*(a/2-.032), y*(b/2+.021), h/2+.003), (.072, .020, h), 'wood_dark', t=r.uniform(.95, 1.15), bevel=.007, seg=1)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.031), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0)) for i in range(3)]
+    P.append(board((0, 0, .022), (a-.02, b-.02, .024), 'wood_old', t=.7, bevel=0, seg=1))
+    for s in (-1, 1): P.append(tube(smooth_path([(s*(a/2+.012), -.075, .285), (s*(a/2+.040), -.060, .245), (s*(a/2+.046), 0, .232), (s*(a/2+.040), .060, .245), (s*(a/2+.012), .075, .285)], 2), .0125, 'cloth_rope', 6)); P += [box((s*(a/2+.016), y, .29), (.020, .032, .032), 'cloth_rope_dark', .008) for y in (-.075, .075)]
+    F = flat((0, -b/2-.0155, .195), (1, 0, 0), (0, 0, 1)); P += scrawl('SOCKS', F, (-.155, -.043), .088, .052, .017, .0155, 'toy_red_d', seed=4, wob=.05)
+    t = bvh(P); P += [chip(t, (.13, -b/2-.02, .075), (0, 1, 0), .011, .017, 3, 'wood_dark', (1, 0, 0), .001, .15), chip(t, (-a/2-.02, .06, .20), (1, 0, 0), .010, .016, 5, 'wood_dark', (0, 1, 0), .001, .15)]
+    o = part('crate', P); L = []
+    for i in range(4): L.append(board((0, -.174+i*.116, .012), (a+.02+r.uniform(-.012, .012), .108, .026), ('wood', 'wood_new', 'wood', 'wood_old')[i], (0, 0, R(r.uniform(-.8, .8))), r.uniform(.92, 1.06), seg=1))
+    for x in (-.17, .17): L.append(board((x, 0, .034), (.062, b-.03, .022), 'wood_dark', t=1.05, bevel=.007, seg=1)); L += [nail((x+r.uniform(-.012, .012), -.174+i*.116, .045), (0, 0, 1)) for i in range(4)]
+    part('lid', move(L, Matrix.Translation((0, 0, h+.003))), (0, 0, h+.003), o); grip('grip_two_a', (a/2+.046, 0, .232), (0, 1, 0), o); grip('grip_two_b', (-a/2-.046, 0, .232), (0, 1, 0), o); return o
 
 @prop
 def water_jug():
@@ -139,22 +147,37 @@ def shovel():
     tint(b, lambda p, n: 1.22 if p.x > .60 else .95); P.append(b); t = bvh([b]); P += [chip(t, (x, y, .2), (0, 0, -1), a, c, i, 'steel_rust', (1, .2, 0), .0012, .4) for i, (x, y, a, c) in enumerate(((.40, .055, .035, .022), (.47, -.06, .045, .020), (.36, -.03, .018, .012)))]; P.append(tube([(.34, 0, z-.012), (.46, 0, z-.034)], [.018, .008], 'steel', 8)); P += [nail((x, 0, z+.026), (0, 0, 1), .008) for x in (.205, .25)]
     o = part('shovel', P); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_two_a', (.10, 0, z-lo), (1, 0, 0), o); grip('grip_two_b', (-.522, 0, z-lo), (0, 1, 0), o); return o
 
-def rock(name, size, tr, seed, k):
+def rock(name, size, layers, seed, tilt, n):
+    """A piece of the desert's red rock: beds of hard and soft stone, one shoved out, one worn back, a corner gone."""
     def f():
-        s = Vector(size); o = sdf(soft(size, k, 24, seed), tuple(-s*.62), tuple(s*.62), min(size)/44, tr, 'plaster_rock'); lo = min(v.co.z for v in o.data.vertices); cutz = lo+s.z*.15
-        for v in o.data.vertices: v.co.z = max(v.co.z, cutz)-cutz
-        tint(o, lambda p, n: (.74+.36*max(0, min(1, p.z/s.z*1.1)))*(1.12 if n.z > .75 else 1.0)); P = [o]; t = bvh(P)
-        def on(a, z, l=0): d = Vector((math.sin(a), -math.cos(a), 0)); h, n, *_ = t.ray_cast(d*2+Vector((0, 0, z*s.z)), -d); return h+n*(.0006+l)
-        for a0, pts, w in ((-.35, [(0, .74), (.10, .60), (.04, .46), (.16, .30)], .016), (.12, [(-.42, .56), (-.36, .50)], .012), (2.6, [(0, .66), (-.10, .52), (0, .40)], .016)):     # a crack or two
-            for c in range(len(pts)-1): q = [w*s.z*(1-m/(len(pts)-1))*.9+.0008 for m in (c, c+1)]; P.append(mesh([on(a0+pts[c][0]-q[0]/s.x*2.2, pts[c][1]), on(a0+pts[c][0]+q[0]/s.x*2.2, pts[c][1]), on(a0+pts[c+1][0]+q[1]/s.x*2.2, pts[c+1][1]), on(a0+pts[c+1][0]-q[1]/s.x*2.2, pts[c+1][1])], [(0, 1, 2, 3)], 'plaster_rock_d', None, .72, fix=False))
-        for o in P[1:]:
-            if o.data.polygons[0].normal.dot(o.data.polygons[0].center-Vector((0, 0, s.z*.4))) < 0: o.data.flip_normals()
+        r = random.Random(seed); X, Y, Z = size; tot = sum(h for h, *_ in layers); z = 0; P = []; c0 = r.uniform(0, 6.28)
+        cn = [(2*math.pi*(i+r.uniform(-.22, .22))/7, r.uniform(.90, 1.06)) for i in range(7)]; cn = [Vector((math.cos(a)*q, math.sin(a)*q)) for a, q in cn]
+        base = []                                                                         # seven straight broken sides, corners a little blunt
+        for i in range(7):
+            u, v = cn[i], cn[(i+1) % 7]; base += [u.lerp(v, t) for t in ((.08, .5, .92) if n == 21 else (.07, .93))]
+        for li, (h, k, m) in enumerate(layers):
+            h = h/tot*Z; e = [1+r.uniform(-.014, .014) for _ in base]; dx, dy = r.uniform(-.012, .012)*X, r.uniform(-.012, .012)*Y; q = min(h*.16, X*.026); rows = []; last = li == len(layers)-1
+            def ring(inset, zz):
+                out = []
+                for a in range(n):
+                    t = math.atan2(base[a].y, base[a].x); c, s_ = math.cos(t), math.sin(t); w = base[a].length*e[a]*k
+                    gone = max(0, math.cos(t-c0)-.45)/.55*(0, .06, .30, .36, .52)[li+(5-len(layers) if len(layers) > 3 else li)]; w *= 1-gone
+                    out.append(Vector(((X/2*w-inset)*c+dx, (Y/2*w-inset)*s_+dy, zz)))
+                return out
+            rows = [ring(q*1.3, z-.002), ring(q*.3, z+q*.35), ring(0, z+q), ring(X*.004, z+h-q), ring(q*.35, z+h-q*.3), ring(q*1.3, z+h)]
+            top = ring(q*1.3, z+h); mid = sum(top, Vector())/n; rows.append([v.lerp(mid, .5)+Vector((0, 0, r.uniform(-.004, .008)*Z*2)) for v in top]); mid = mid+Vector((0, 0, .012*Z))
+            o = kit.grid(rows, m, wrap=True, cap=mid); tint(o, lambda p, nn, z=z, h=h: (.86+.16*max(0, min(1, (p.z-z)/h)))*(1.07 if nn.z > .8 else 1.0)); P.append(o); z += h*.985
+        T = Matrix.Rotation(R(tilt), 4, 'Y') @ Matrix.Rotation(R(tilt*.5), 4, 'X'); move(P, T)
+        lo = min(v.co.z for o in P for v in o.data.vertices); g = lo+Z*.10
+        for o in P:                                                                       # it has settled: a flat foot
+            for v in o.data.vertices: v.co.z = max(0, v.co.z-g)
         o = part(name, P, sharp=80)
-        if s.x < .25: grip('grip_r', (0, 0, s.z*.45), parent=o); grip('grip_l', (0, 0, s.z*.45), parent=o)
-        else: grip('grip_two_a', (s.x*.45, 0, s.z*.4), parent=o); grip('grip_two_b', (-s.x*.45, 0, s.z*.4), parent=o)
+        if X < .25: grip('grip_r', (0, 0, Z*.42), parent=o); grip('grip_l', (0, 0, Z*.42), parent=o)
+        else: grip('grip_two_a', (X*.47, 0, Z*.4), parent=o); grip('grip_two_b', (-X*.47, 0, Z*.4), parent=o)
         return o
     return f
-PROPS['rock_small'] = rock('rock_small', (.17, .15, .125), 340, 4, .006); PROPS['rock_big'] = rock('rock_big', (.46, .38, .36), 620, 9, .013)
+PROPS['rock_small'] = rock('rock_small', (.175, .150, .120), ((.42, .99, 'plaster_red'), (.13, .955, 'plaster_pale'), (.45, 1.0, 'plaster_rock')), 5, 11, 14)
+PROPS['rock_big'] = rock('rock_big', (.50, .41, .35), ((.36, 1.0, 'plaster_red'), (.08, .965, 'plaster_pale'), (.27, 1.0, 'plaster_rock'), (.07, .955, 'plaster_pale'), (.26, .97, 'plaster_red')), 11, 10, 21)
 
 @prop
 def traffic_cone():
