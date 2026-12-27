@@ -27,6 +27,15 @@ func _init(tiger: Tiger) -> void:
 	_tuning = Tiger.TUNING
 
 
+## Put there, facing the door (1) or the back (-1).
+func begins(facing: float) -> void:
+	_faces = facing
+	_turns = -1.0
+	_leaves = false
+	_meal = null
+	_eats = 0.0
+
+
 ## It has just come in, for this.
 func comes_in(meal: Node3D) -> void:
 	_faces = 1.0 if cos(_tiger.moves.yaw) > 0.0 else -1.0

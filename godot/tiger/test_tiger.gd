@@ -102,7 +102,7 @@ func test_meat_brings_it_back_and_the_door_shuts_behind_it() -> void:
 	yard.track.ride(me, 0.6, -2.0, 0.0, truck)
 	await let_out()
 	await seconds(3.0)
-	var meat := yard.cargo.throw_meat(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.3, -1.1)), Vector3.ZERO)
+	var meat := yard.throw_meat(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.3, -1.1)), Vector3.ZERO)
 	await seconds(0.4)
 	check(cage.holds(meat.global_position), "the meat lies in the cage")
 	check(await until(func() -> bool: return tiger.inside, 12.0), "it goes in after it")
@@ -112,20 +112,9 @@ func test_meat_brings_it_back_and_the_door_shuts_behind_it() -> void:
 	check(not cage.door_open, "the door shuts behind it")
 	cage.handled.emit(&"bolt", me)
 	check(cage.latched, "and is bolted")
-	check(await until(func() -> bool: return Meat.all.is_empty(), 8.0), "the meat is eaten")
+	check(await until(func() -> bool: return Thing.all.is_empty(), 8.0), "the meat is eaten")
 	await seconds(3.0)
 	check(tiger.inside, "it stays")
-
-
-func test_meat_through_the_hatch_calms_it() -> void:
-	yard.make_hungry(0.5)
-	cage.set_hatch(true)
-	await steps(3)
-	var hunger := run.tiger.hunger
-	var meat := yard.cargo.throw_meat(cage.global_transform * Transform3D(Basis.IDENTITY, TigerCage.HATCH_AT + Vector3.UP * 0.4), Vector3.ZERO)
-	check(await until(func() -> bool: return run.tiger.hunger < hunger, 3.0), "fed")
-	check(cage.holds(meat.global_position), "it fell in")
-	check(await until(func() -> bool: return tiger.act == Tiger.Act.EAT, 5.0), "it eats it")
 
 
 func test_whoever_hits_it_is_the_one_it_wants() -> void:
@@ -167,9 +156,47 @@ func test_beside_the_planks_it_never_sticks() -> void:
 
 
 func test_meat_taken_away_while_it_eats_is_no_trouble() -> void:
-	var meat := yard.cargo.throw_meat(cage.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.4, 0.3)), Vector3.ZERO)
+	var meat := yard.throw_meat(cage.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.4, 0.3)), Vector3.ZERO)
 	check(await until(func() -> bool: return tiger.act == Tiger.Act.EAT, 8.0), "it eats")
 	meat.queue_free()
 	check(await until(func() -> bool: return tiger.act != Tiger.Act.EAT, 1.0), "it stops")
 	await seconds(1.0)
 	check(not tiger.is_busy() or tiger.act != Tiger.Act.EAT, "and goes on with its life")
+
+
+func test_put_somewhere_it_goes_on_from_there() -> void:
+	var seen: Array[Tiger.Act] = []
+	tiger.acts.connect(func(what: Tiger.Act) -> void: seen.append(what))
+	yard.track.ride(me, 0.7, -1.8, 0.0, truck)
+	var at := Vector3(0.0, truck.deck_height, 0.2)
+	tiger.put_on(truck, Transform3D(Basis.IDENTITY, at))
+	check(tiger.ride == truck and not tiger.inside and tiger.in_frame().origin.distance_to(at) < 0.01, "there at once")
+	await steps(Cargo.LOOKS_EVERY + 1)
+	check(not run.tiger.in_cage and not run.tiger.door_open, "the rules know, and the door is still shut")
+	check(await until(func() -> bool: return me in yard.swiped or me in yard.killed, 15.0), "loose among them")
+	check(Tiger.Act.ROAR in seen, "it roared first")
+	tiger.put_in_cage()
+	check(tiger.inside and tiger.act == Tiger.Act.NONE, "and back at once")
+	await steps(Cargo.LOOKS_EVERY + 1)
+	check(run.tiger.in_cage, "the rules know")
+
+
+func test_shut_in_for_a_crew_that_starts_anew() -> void:
+	await let_out()
+	yard.make_hungry(1.0)
+	yard.cargo.shut_in()
+	check(tiger.inside and not cage.door_open and cage.latched, "in there, bolted")
+	await seconds(2.0)
+	check(tiger.inside and run.tiger.in_cage and run.tiger.mood() < RunTiger.Mood.ANGRY, "and there it stays")
+
+
+func test_meat_through_the_hatch() -> void:
+	yard.rules.meat_feeds = 0.2
+	yard.make_hungry(0.6)
+	cage.set_hatch(true)
+	await steps(Cargo.LOOKS_EVERY + 1)
+	yard.throw_meat(cage.global_transform * Transform3D(Basis.IDENTITY, TigerCage.HATCH_AT + Vector3.UP * 0.5), Vector3.ZERO)
+	check(await until(func() -> bool: return run.tiger.hunger < 0.6, 3.0), "it falls in")
+	near(run.tiger.hunger, 0.6 - yard.rules.meat_feeds, "and feeds it once", 0.02)
+	check(await until(func() -> bool: return Thing.all.is_empty(), 15.0), "eaten")
+	near(run.tiger.hunger, 0.6 - yard.rules.meat_feeds, "still once", 0.02)

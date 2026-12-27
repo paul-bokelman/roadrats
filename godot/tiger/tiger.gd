@@ -5,8 +5,11 @@ extends Traveller
 ##   mood, wants_out, breaks_soon:  the host's Cargo says them, from the rules (RunTiger)
 ##   offer_meat(what), hit_by(who): anybody's on the host
 ##   knock, hunts: how somebody is knocked over, and whom it may go for: whoever keeps the crew sets them
-## The signals come on the host only.
+##   put_in_cage(), put_on(ride, at), put_at(at): there at once, on the host; it goes on from there. Where it is: inside, ride,
+##                                  in_frame(). Cargo tells the rules
+## The signals come on the host only, but for `acts`.
 
+signal acts(what: Act)                  ## every machine: it begins that. NONE: somebody has cut it short
 signal swiped(who: Player)              ## and sent flying
 signal killed(who: Player)
 signal came_in                          ## all of it is in the cage again, for the meat there
@@ -28,7 +31,7 @@ static var everyone: Array[Tiger] = []
 var mood := RunTiger.Mood.CALM
 var wants_out := false
 var breaks_soon := false
-var knock := func(who: Player, seconds: float, push: Vector3) -> void: who.knock_down(seconds, push)
+var knock: Callable = strikes
 var hunts := func(_who: Player) -> bool: return true
 
 var cage: TigerCage                          ## set before it is added
@@ -101,6 +104,9 @@ func put_in_cage(facing := 1.0) -> void:
 	inside = true
 	ride = null
 	_settle(Transform3D(Basis(Vector3.UP, 0.0 if facing > 0.0 else PI), Vector3(0.0, 0.0, 0.0)))
+	if _captive != null:
+		does(Act.NONE)
+		_captive.begins(facing)
 
 
 ## Meat it could go for: something loose, or what somebody holds. Say it once; it forgets what is gone.
@@ -127,11 +133,23 @@ func is_in_door() -> bool:
 	return most > TigerCage.DOOR_AT and least < TigerCage.DOOR_AT + 0.3
 
 
+## A blow like any other (Hits), as hard as it takes for so many seconds on the floor.
+static func strikes(who: Player, seconds: float, push: Vector3) -> void:
+	if push.is_zero_approx():
+		who.knock_down(seconds, push)              # (it lies on him)
+		return
+	var hits := Hits.TUNING
+	Hits.strike(who, push.normalized() * remap(seconds, hits.down_least, hits.down_most, hits.hit_floors, hits.hit_most))
+
+
 func does(what: Act, side := 1.0) -> void:
+	if what == Act.NONE and act == Act.NONE:
+		return
 	act = what
 	acted = 0.0
 	act_side = side
 	_acts += 1
+	acts.emit(what)
 
 
 ## All of it is in the cage again, for this.
@@ -239,15 +257,20 @@ func _settle(at: Transform3D) -> void:
 
 
 func put_at(at: Transform3D, _speed := Vector3.ZERO) -> void:
-	inside = false
-	ride = null
-	_settle(at)
+	_put_out(null, at)
 
 
 func put_on(onto: Ride, at: Transform3D) -> void:
+	_put_out(onto, at)
+
+
+func _put_out(onto: Ride, at: Transform3D) -> void:
 	inside = false
 	ride = onto
-	_settle(at)
+	_settle(_upright(at))
+	if _hunter != null:
+		does(Act.NONE)
+		_hunter.comes_out()
 
 
 static func _upright(at: Transform3D) -> Transform3D:
@@ -291,7 +314,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_hunter.step(delta)
 	elif not _news.is_empty():
-		_show(_news)
+		TigerNews.show(self, _news)
 		_news = []
 	_strike_cage()
 	_set_body(_now)
@@ -360,62 +383,20 @@ func _on_number() -> int:
 
 
 func net_state() -> Array:
-	return [_on_number(), _now.origin, velocity, _now.basis.get_rotation_quaternion(), bend, watches, temper, low, lies, act, _acts, acted, act_side, turning]
+	return TigerNews.of(self)
 
 
 func net_apply(state: Array) -> void:
 	_news = state
 
 
-func _show(state: Array) -> void:
-	var number := state[0] as int
-	var at := Transform3D(Basis(state[3] as Quaternion), state[1] as Vector3)
-	if number != _on_number() and _known:
-		var seen := _slip.on(_really())
-		_take_floor(number)
-		_before = at
-		_slip.begin(seen, _really_at(at))
-	elif not _known:
-		_known = true
-		_take_floor(number)
-		_before = at
-	_now = at
-	velocity = state[2]
-	bend = state[4]
-	watches = state[5]
-	temper = state[6]
-	low = state[7]
-	lies = state[8]
-	act = state[9] as Act
-	if _acts != state[10]:
-		_acts = state[10]
-		_was_acted = 0.0
-	acted = state[11]
-	act_side = state[12]
-	turning = state[13]
-
-
-func _take_floor(number: int) -> void:
+func take_floor(number: int) -> void:
 	inside = number == IN_CAGE
 	ride = null if inside or number == 0 else Ride.numbered(number)
 
 
-## What it does runs on by the clock: between two states of different acts the old one goes on until the new one began.
 func net_between(a: Array, b: Array, amount: float, seconds: float) -> Array:
-	if a[0] != b[0]:
-		return a if amount < 1.0 else b
-	var out := StateBuffer.blend_plain(a, b, amount, Net.TUNING.snap_distance)
-	out[4] = lerp_angle(a[4] as float, b[4] as float, amount)
-	var before_b := (1.0 - amount) * seconds
-	if a[10] == b[10] and a[9] == b[9]:
-		out[11] = lerpf(a[11] as float, b[11] as float, amount)
-	else:
-		var newer := (b[11] as float) >= before_b
-		var from := b if newer else a
-		for i: int in [9, 10, 12]:
-			out[i] = from[i]
-		out[11] = (b[11] as float) - before_b if newer else (a[11] as float) + amount * seconds
-	return out
+	return TigerNews.between(a, b, amount, seconds)
 
 
 func net_after(last: Array, seconds: float) -> Array:

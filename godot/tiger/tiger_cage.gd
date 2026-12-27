@@ -4,7 +4,7 @@ extends LooseThing
 ## moves it. Its door, bolt, straps and hatch can be used by anybody; what comes of it the rules say (Cargo), and the cage
 ## shows it: set_state(). The tiger inside is measured from it.
 
-signal handled(what: StringName, by: Node)      ## host: &"bolt", &"door", &"strap", or &"heave": back onto the trailer
+signal handled(what: StringName, by: Node, which: int)      ## host: &"bolt", &"door", &"strap" (which one), or &"heave": back into its place
 signal knocked(speed: float)                    ## host: something hit it, or it hit something, this hard
 
 const INSIDE := Vector3(0.48, 1.14, 0.95)       ## its room: half of it to the sides and along, and how high
@@ -18,11 +18,13 @@ var numbers: CageTuning                         ## tuning, as what it is
 var door_open := false
 var latched := true
 var hatch_open := false
-var straps := 0                                 ## done up
+var straps := 0                                 ## done up, so the rules say. Which of them: is_tight()
 var mount: Ride = null                          ## what the straps are fixed to
 var belts: Array[CageStrap] = []
 
 var _heaves: Array[Interactable] = []           ## to lift it back up, on its sides
+var _chosen := 0                                ## which straps somebody left done up, a bit for each
+var _springs := false                           ## the next time the door opens, it flies open
 var _lifts := false                             ## it is on its way back up
 var _looks := 0
 
@@ -66,7 +68,9 @@ func _ready() -> void:
 		var use := part[0] as Interactable
 		use.seen_at = part[2] as Node3D
 		use.used.connect(_on_used.bind(part[1] as StringName))
-	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"set_hatch", [hatch_open]))
+	Net.player_ready.connect(func(id: int) -> void:
+		Net.tell(id, self, &"set_hatch", [hatch_open])
+		Net.tell(id, self, &"choose", [_chosen]))
 	for part: Node in look.find_children("*", "MeshInstance3D", true, false):
 		if (part as MeshInstance3D).find_blend_shape_by_name(&"Rack") >= 0:
 			_bends.append(part as MeshInstance3D)
@@ -98,9 +102,9 @@ func _on_used(by: Node, what: StringName) -> void:
 	if what == &"hatch":
 		Net.tell_all(self, &"set_hatch", [not hatch_open])
 	elif what == &"door" and latched and not door_open:
-		handled.emit(&"bolt", by)
+		handled.emit(&"bolt", by, -1)
 	else:
-		handled.emit(what, by)
+		handled.emit(what, by, -1)
 
 
 # --- What the rules say, on every machine ------------------------------------------------------------------------------------------------
@@ -108,8 +112,8 @@ func _on_used(by: Node, what: StringName) -> void:
 ## burst: the tiger did it.
 func set_state(is_open: bool, is_latched: bool, done_up: int, burst := false) -> void:
 	if is_open != door_open:
-		_door_time = numbers.burst_seconds if burst else numbers.door_seconds
-		Audio.play(&"impact_hard" if burst else &"impact_soft", global_position)
+		_door_time = numbers.burst_seconds if burst or _springs else numbers.door_seconds
+		_springs = false
 	door_open = is_open
 	latched = is_latched
 	if done_up != straps:
@@ -132,6 +136,42 @@ func _show_uses() -> void:
 		belt.show_use()
 
 
+func springs() -> void:
+	_springs = true
+
+
+## Which straps are meant, a bit for each. The rules only count them: too many here, and the last ones are off; too few, and the first are on.
+func choose(which: int) -> void:
+	_chosen = which
+	_show_belts()
+
+
+func tight_ones() -> int:
+	var out := 0
+	for i in belts.size():
+		out |= 1 << i if belts[i].is_tight() else 0
+	return out
+
+
+func first_undone() -> int:
+	for i in belts.size():
+		if not belts[i].is_tight():
+			return i
+	return 0
+
+
+func _show_belts() -> void:
+	var on: Array[bool] = []
+	for i in belts.size():
+		on.append(_chosen & 1 << i != 0)
+	while on.count(true) > straps:
+		on[on.rfind(true)] = false
+	while on.count(true) < straps:
+		on[on.find(false)] = true
+	for i in belts.size():
+		belts[i].set_tight(on[i])
+
+
 ## Held: the straps carry it, and it is no loose thing until the last of them is off.
 func is_held() -> bool:
 	return straps > 0
@@ -140,8 +180,7 @@ func is_held() -> bool:
 func _strap(done_up: int) -> void:
 	var was := is_held()
 	straps = done_up
-	for i in belts.size():
-		belts[i].set_tight(i < straps)
+	_show_belts()
 	if not is_mine or was == is_held():
 		return
 	if is_held():
@@ -170,7 +209,7 @@ func holds(place_there: Vector3) -> bool:
 
 # --- Moving --------------------------------------------------------------------------------------------------------------------------------------
 
-## Host: back onto the trailer, in an arc, if that is near enough. Returns false if it isn't.
+## Host: back into its place on the trailer, in an arc, if that is near enough. Returns false if it isn't.
 func heave() -> bool:
 	if not can_heave():
 		return false
@@ -183,7 +222,7 @@ func heave() -> bool:
 
 
 func can_heave() -> bool:
-	return mount != null and ride != mount and not mount.is_tipped() and not _lifts \
+	return mount != null and not can_strap() and not mount.is_tipped() and not _lifts \
 			and global_position.distance_to(mount.global_transform * stands().origin) < numbers.heave_within
 
 
@@ -235,7 +274,6 @@ func _turned(by: float) -> void:
 func strike(way: Vector3) -> void:
 	_tip_speed += Vector2(way.x, way.z).normalized() * sqrt(numbers.stiff)
 	_rattles = 1.0
-	Audio.play(&"impact_hard", global_position)
 	if is_mine and not is_held():
 		solid.apply_impulse(global_basis.orthonormalized() * Vector3(way.x, 0.25, way.z) * numbers.strike if ride == null else solid.global_basis * Vector3(way.x, 0.25, way.z) * numbers.strike, Vector3.UP * 0.8)
 

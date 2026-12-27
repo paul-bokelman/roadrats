@@ -10,6 +10,7 @@ var cage: TigerCage
 var tiger: Tiger
 var run: Run
 var cargo: Cargo
+var things := Things.new()
 var me: Player
 var people: Array[Player] = []      ## besides me, on this machine
 var rules: RunTuning
@@ -35,6 +36,8 @@ static func make(truck_kind := "flat", from := STANDS) -> TigerYard:
 func _ready() -> void:
 	add_child((load("res://look/desert_air.tscn") as PackedScene).instantiate())
 	add_child(track)
+	things.name = "Things"
+	add_child(things)
 	track.place(get_meta(&"from") as float)
 	track.box.queue_free()
 	me = track.players.me()
@@ -51,11 +54,12 @@ func _ready() -> void:
 	cargo.name = "Cargo"
 	add_child(cargo)
 	cargo.setup(run, rules, cage, tiger, func(at: Vector3) -> float: return 100.0 + track.truck.global_position.distance_to(at))
+	cargo.feeds_on(things)
 	tiger.knock = func(who: Player, seconds: float, push: Vector3) -> void:
 		if who in people:
 			who.fall(seconds, push)            # (nobody else plays them)
 		else:
-			who.knock_down(seconds, push)
+			Tiger.strikes(who, seconds, push)
 	tiger.hunts = func(who: Player) -> bool: return who not in killed
 	if Net.is_host():
 		run.changed.connect(_tell)
@@ -92,6 +96,11 @@ func let_out() -> void:
 	run.set_latch(false)
 	run.open_door()
 	run.advance(rules.notices_seconds + 0.1, 0.0, 100.0)
+
+
+## Host. from, speed: in the world.
+func throw_meat(from: Transform3D, speed: Vector3) -> Thing:
+	return things.put_out(Cargo.MEAT, from, speed)
 
 
 ## Somebody else on this machine, who does what his intent says.

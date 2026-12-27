@@ -1,12 +1,12 @@
 extends Node3D
 ## The tiger, its cage and people on a trailer, to look at: tools/film.sh /abs/out.mp4 res://tiger/viewer.tscn --show=angry
-##   --show=calm restless angry breaks out pounce lure roofs loose    what happens (also keys 1 to 8, in that order)
+##   --show=calm restless angry breaks out pounce lure roofs loose stop    what happens (also keys 1 to 8, in that order)
 ##   --view=beside door above far player    from where: a player's eyes beside the cage, from the truck's open back, ...
 ##               eyes: of whoever stands at the cage's side
 ##   --drive    over the test track, so that the trailer sways     --truck=box    the one with a room and a roof
 ##   --cost     says at the end what the tiger costs
 
-const SHOWS: Array[String] = ["calm", "restless", "angry", "breaks", "out", "pounce", "lure", "roofs", "loose"]
+const SHOWS: Array[String] = ["calm", "restless", "angry", "breaks", "out", "pounce", "lure", "roofs", "loose", "stop"]
 const HUNGERS := {"calm": 0.1, "restless": 0.5, "angry": 0.72, "breaks": 0.98}
 const VIEWS := {
 	"beside": [Vector3(2.35, 2.75, 0.9), Vector3(0.0, 1.75, -0.55)],
@@ -73,11 +73,11 @@ func _play(what: String) -> void:
 			yard.let_out()
 			if what == "lure":
 				await _wait(6.0)
-				yard.cargo.throw_meat(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.9, -0.2)), trailer.velocity + trailer.global_basis * Vector3(0.0, 0.5, -0.8))
+				yard.throw_meat(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.9, -0.2)), trailer.velocity + trailer.global_basis * Vector3(0.0, 0.5, -0.8))
 				await _until_in()
-				yard.cage.handled.emit(&"door", yard.me)
+				yard.cage.handled.emit(&"door", yard.me, -1)
 				await _wait(0.7)
-				yard.cage.handled.emit(&"bolt", yard.me)
+				yard.cage.handled.emit(&"bolt", yard.me, -1)
 		"pounce":
 			yard.track.ride(yard.me, 0.0, 1.6, 0.0, trailer)
 			yard.track.ride(yard.people[0], 0.0, 0.0, 0.0, truck)
@@ -90,10 +90,20 @@ func _play(what: String) -> void:
 			yard.track.ride(yard.people[0], 0.4, -2.4, 0.0, truck)
 			yard.make_hungry(0.75)
 			yard.let_out()
+		"stop":                                    # (loose, and the truck brakes as hard as it can)
+			yard.make_hungry(0.3)
+			yard.track.ride(yard.people[0], 0.6, -0.6, 0.0, truck)
+			for i in 2:
+				yard.cage.handled.emit(&"strap", yard.me, i)
+			yard.track.place(1300.0, 18.0)
+			var driver := yard.track.drive(1300.0)
+			driver.top = 18.0
+			await _wait(1.5)
+			driver.stop_at = driver.gone
 		"loose":
 			yard.make_hungry(0.72)
 			for i in 2:
-				yard.cage.handled.emit(&"strap", yard.me)
+				yard.cage.handled.emit(&"strap", yard.me, i)
 
 
 func _wait(seconds: float) -> void:

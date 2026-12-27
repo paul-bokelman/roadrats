@@ -50,7 +50,7 @@ func so_far() -> String:
 		out += ", leaps %s, parts %d, here %d" % [tiger.ground._leaps, tiger.ground._edges.size(), tiger.ground.nearest(tiger.ride, at, 0.9)]
 	for who: Player in Player.everyone:
 		out += "; %s on %s at %s%s" % [who.name, who.ride, who.in_frame().origin.snappedf(0.01), " down" if who.down else ""]
-	for meat: Meat in Meat.all:
+	for meat: Thing in Thing.all:
 		out += "; meat %s from the trailer%s" % [(yard.track.trailer.global_transform.affine_inverse() * meat.global_position).snappedf(0.01), ", in the cage" if yard.cage.holds(meat.global_position) else ""]
 	return out
 
@@ -87,7 +87,7 @@ func _host() -> void:
 	check(await until(func() -> bool: return yard.killed.size() > 0, 20.0), "somebody is pounced on")
 	await pause(1.0)
 	_tell("lure")
-	yard.cargo.throw_meat(yard.track.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, yard.track.trailer.deck_height + 0.35, -1.1)), yard.track.trailer.velocity)
+	yard.throw_meat(yard.track.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, yard.track.trailer.deck_height + 0.35, -1.1)), yard.track.trailer.velocity)
 	check(await until(func() -> bool: return yard.tiger.inside, 20.0), "meat brings it back in")
 	check(await until(func() -> bool: return not yard.cage.door_open and yard.cage.latched, 10.0), "the client shuts and bolts the door")
 	await pause(1.5)

@@ -3,7 +3,7 @@ extends LooseTuning
 ## How the cage rides and rocks: cage_tuning.tres. What it shares with every loose thing is in LooseTuning.
 
 @export_group("On the trailer")
-@export var stands_at := Vector3(0.0, 0.0, -0.95)       ## the middle of its floor, seen from the middle of the planks; its door is to the front
+@export var stands_at := Vector3(0.0, 0.0, -0.82)       ## the middle of its floor, seen from the middle of the planks; its door is to the front
 @export var straps_at: PackedFloat32Array = [-0.52, 0.75]      ## along it, in the order the rules count them
 @export var straps_within := 0.45           ## metres from its place that a strap still reaches it
 @export var pulled_seconds := 0.6           ## the first strap done up pulls it into its place
@@ -13,6 +13,7 @@ extends LooseTuning
 @export_group("Knocks")
 @export var knock_from := 1.2               ## a change of speed in one step that counts as a knock (metres a second)
 @export var knock_every := 0.4              ## seconds
+@export var bursts_from := 3.0              ## loose and thrown against something that fast, its door flies open
 @export var strike := 260.0                 ## loose, the tiger's weight against the bars pushes it (newton seconds)
 @export_group("Rocking")
 @export var tips := 0.055                   ## radians, when the tiger hits the side

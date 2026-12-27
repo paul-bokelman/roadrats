@@ -1,7 +1,7 @@
 class_name CageStrap
 extends Node3D
 ## One of the straps over the cage. It belongs to what the cage is strapped to and stays there when the cage goes. Tight it runs
-## over the roof; undone it lies beside it. Whoever uses it undoes it or does it up (TigerCage.handled).
+## over the roof; undone it lies beside it. Whoever uses it undoes it or does it up (TigerCage.handled: which one).
 
 var cage: TigerCage
 
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_solid.top_level = true
 	_solid.global_transform = Transform3D(Basis.IDENTITY, Deck.origin_of(cage.mount)) * _place()
 	_use.seen_at = $Place as Node3D
-	_use.used.connect(func(by: Node) -> void: cage.handled.emit(&"strap", by))
+	_use.used.connect(func(by: Node) -> void: cage.handled.emit(&"strap", by, _index))
 	set_tight(true)
 
 
@@ -44,10 +44,12 @@ func set_tight(on: bool) -> void:
 	show_use()
 
 
-## The rules count straps, not which: the last one done up comes off, the first one undone goes on.
+func is_tight() -> bool:
+	return _tight
+
+
 func show_use() -> void:
 	_use.prompt = "Undo" if _tight else "Tie down"
-	_use.enabled = _index == cage.straps - 1 if _tight else _index == cage.straps
 
 
 func _place() -> Transform3D:

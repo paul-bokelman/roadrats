@@ -79,10 +79,10 @@ extends Resource
 @export var swipe_hits := 0.44
 @export var swipe_every := 1.9          ## seconds
 @export var swipe_push := Vector2(6.0, 3.4)      ## metres a second: away, up
-@export var swipe_downs := 1.8          ## seconds on the floor
+@export var swipe_downs := 6.6          ## seconds on the floor: a blow of 150 (Hits)
 @export var barges_from := 0.95         ## metres before its chest: coming out, it bowls over whoever stands there
 @export var barge_push := Vector3(1.6, 1.6, 1.0)      ## metres a second: to his side, up, on
-@export var barge_downs := 1.0          ## seconds: he is up again before it has done roaring
+@export var barge_downs := 1.1          ## seconds: he is up again before it has done roaring
 @export var pleased_seconds := 1.0      ## it looks after whoever it has just sent flying
 @export var pounce_near := 0.9
 @export var pounce_far := 3.2

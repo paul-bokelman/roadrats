@@ -33,19 +33,56 @@ func test_unstrapped_it_slides_about_on_a_rough_road() -> void:
 	print("[measured] unstrapped, it %s" % ("fell off" if cage.ride == null else "slid to %s" % cage.in_frame().origin))
 
 
-func test_unstrapped_a_hard_stop_throws_it_forward() -> void:
+func test_unstrapped_a_hard_stop_slams_it_open() -> void:
 	run.undo_strap()
 	run.undo_strap()
 	yard.track.place(1300.0, 18.0)
 	var driver := yard.track.drive(1300.0)
 	driver.top = 18.0
 	await seconds(1.5)
-	var from := cage.global_position
-	from = trailer.global_transform.affine_inverse() * from
+	check(not cage.door_open and not cage.can_heave(), "driving straight on it stays")
 	driver.stop_at = driver.gone
-	var slid := func() -> float: return (trailer.global_transform.affine_inverse() * cage.global_position).z - from.z
-	check(await until(func() -> bool: return slid.call() > 1.5, 6.0), "along the planks: %.2f m" % slid.call())
-	check(tiger.inside, "with the tiger in it")
+	check(await until(func() -> bool: return cage.door_open, 6.0), "it slides against the truck, and its door flies open")
+	check(cage.ride != null and run.tiger.cage == RunTiger.Cage.ABOARD, "still aboard")
+	await until(func() -> bool: return truck.velocity.length() < 0.1, 6.0)
+	check(cage.heave(), "somebody heaves it back")
+	check(await until(func() -> bool: return cage.can_strap() and not cage.solid.freeze, 3.0), "into its place")
+
+
+func test_he_undoes_the_strap_he_looks_at() -> void:
+	(cage.belts[0].get_node("Solid/Interactable") as Interactable).use(me)
+	check(not cage.belts[0].is_tight() and cage.belts[1].is_tight(), "the first, not the last")
+	eq(run.tiger.straps, 1, "the rules count one")
+	(cage.belts[1].get_node("Solid/Interactable") as Interactable).use(me)
+	check(not cage.is_held(), "and the other")
+	(cage.belts[1].get_node("Solid/Interactable") as Interactable).use(me)
+	check(cage.belts[1].is_tight() and not cage.belts[0].is_tight(), "that one again")
+
+
+func test_somebody_shut_in_there_stays_until_the_bolt_is_drawn() -> void:
+	tiger.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0.0, truck.deck_height, 0.0)))
+	tiger.hunts = func(_who: Player) -> bool: return false
+	wants.crouch = true
+	me.set_crouching(true)
+	me.move_to(trailer, cage.in_frame().origin + Vector3(0.0, TigerCage.FLOOR, 0.0), 0.0)
+	await seconds(0.3)
+	wants.crouch = false
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		wants.move = way
+		wants.jump = true
+		await seconds(0.7)
+		check(cage.holds(me.global_position), "the bars hold him: %s" % (cage.global_transform.affine_inverse() * me.global_position))
+	check(me.crouching, "too low to stand in")
+	wants.move = Vector2.ZERO
+	wants.jump = false
+	var to := (cage.get_node("BoltPlace") as Node3D).global_position - me.eyes()
+	me.yaw = atan2(-to.x, -to.z)
+	me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+	await steps(6)
+	check(me.local.reach.usable() != null, "he reaches it from inside")
+	wants.use = true
+	await steps(4)
+	check(not cage.latched, "and draws it")
 
 
 func test_fallen_off_it_is_heaved_back_up() -> void:
