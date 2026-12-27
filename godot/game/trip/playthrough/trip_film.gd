@@ -68,7 +68,7 @@ func _shop() -> void:
 	if _driver != null:
 		_driver.queue_free()
 		_driver = null
-	else:
+	if place.truck.global_position.distance_to(place.stops[STOP].global_position) > 60.0:
 		_sit()
 		place.truck.put_at(place.stops[STOP].parked(RigWay.nose_of(place.truck)).translated_local(Vector3.UP * 0.05))
 		place.trailer.put_behind(place.truck)
