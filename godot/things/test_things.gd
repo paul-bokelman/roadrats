@@ -122,6 +122,33 @@ func test_a_kept_spare_sits_in_its_bracket() -> void:
 	check(bracket.kept == null and not rope.solid.freeze, "and comes out")
 
 
+func test_he_kicks_what_is_small() -> void:
+	var beer := put(&"beer", YARD + Vector3(0, 0.02, -1.0))
+	var crate := put(&"crate", YARD + Vector3(1.5, 0.02, -1.0))
+	await seconds(1.5)
+	wants.move = Vector2(0, -1)
+	wants.run = true
+	await seconds(0.6)
+	check(is_instance_valid(beer), "the bottle is whole")
+	check(not is_instance_valid(beer) or YARD.z - beer.global_position.z > 1.6, "the bottle goes along: %.2f" % (YARD.z - beer.global_position.z if is_instance_valid(beer) else 0.0))
+	near(crate.global_position.z, YARD.z - 1.0, "what he doesn't meet stays", 0.05)
+
+
+func test_what_is_hit_wakes_up() -> void:
+	var crate := put(&"crate", YARD + Vector3(2, 0.02, 0))
+	await seconds(3.0)
+	check(not crate.is_physics_processing(), "asleep")
+	put(&"hay_bale", YARD + Vector3(2, 0.2, 2), Vector3(0, 0, -7))
+	await seconds(1.5)
+	check(crate.global_position.z < YARD.z - 0.2, "and shoved: %.2f" % (YARD.z - crate.global_position.z))
+	near(crate.global_position.distance_to(crate.solid.global_position), 0.0, "it is where its body is", 0.05)
+
+
+func test_what_falls_on_him_hits_him() -> void:
+	put(&"crate", YARD + Vector3(0, 6.0, 0))
+	check(await until(func() -> bool: return me.down, 2.0), "a crate from above")
+
+
 func test_sixty_asleep_cost_nothing() -> void:
 	var all: Array[Thing] = []
 	for i in 60:

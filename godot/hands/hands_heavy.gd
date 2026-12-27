@@ -35,8 +35,7 @@ func take(what: Thing) -> void:
 		return
 	what.holders.append(_hands)
 	what.leave_socket()
-	what.solid.sleeping = false
-	what._wake()
+	what.stir()
 	var off := _middle() - _feet()
 	off.y = 0.0
 	var close := HoldPose.reach_to(what.solid, _at().basis, off) + _hands.player.tuning.radius + 0.12

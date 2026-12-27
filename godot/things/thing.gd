@@ -113,7 +113,7 @@ func knock(impulse: Vector3, by: Player = null) -> void:
 	if held_by != null or solid.freeze:
 		return
 	thrown_by = by
-	solid.sleeping = false
+	stir()
 	var push := (impulse / def.mass).limit_length(16.0)
 	solid.linear_velocity += frame().basis.inverse() * push
 	var over := push.length() * 0.5
@@ -150,6 +150,7 @@ func in_hand_at(on: Ride, at: Transform3D) -> void:
 func fly(velocity: Vector3, turning: Vector3, by: Player) -> void:
 	thrown_by = by
 	_spared.clear()
+	stir()
 	solid.linear_velocity = velocity
 	solid.angular_velocity = turning
 	_speed = velocity
@@ -212,6 +213,12 @@ func _put_into_physics() -> void:
 
 
 # --- Every step -----------------------------------------------------------------------------------------------------------------
+
+## Host: whoever moves it by hand wakes it first (its body only tells when something else does).
+func stir() -> void:
+	solid.sleeping = false
+	_wake()
+
 
 func _wake() -> void:
 	_calm = 0.0
@@ -312,7 +319,7 @@ func _blow(delta: float) -> void:
 func _sound(delta: float) -> void:
 	_heard -= delta
 	_unheard -= delta
-	var velocity := (_now.origin - _before.origin) / delta
+	var velocity := (_now.origin - _before.origin) / maxf(delta, 0.001)
 	var jolt := (velocity - _was).length()
 	_was = velocity
 	if jolt < TUNING.heard_from or _unheard > 0.0:

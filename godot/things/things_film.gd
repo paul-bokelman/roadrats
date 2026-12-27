@@ -3,7 +3,7 @@ extends Node3D
 ## What hands and things look like, for tools/film.sh (res://things/things_film.tscn):
 ##   --view=carry    picks up a bale and walks with it          --view=throw   winds up and throws a rock at a friend
 ##   --view=two      two carry the spare tyre                   --view=punch   a shove, a punch, and he is out
-##   --view=drag     drags a friend who is out and throws him   --view=brake   things on the deck as the truck brakes
+##   --view=drag     knocks a friend out, drags him and throws him   --view=brake   things on the deck as the truck brakes
 ##   --view=all      one of everything in his hands, a moment each (--kind=beer: only that)
 ## --eyes=me: through his own eyes (else from beside; brake is always from beside).
 
@@ -169,11 +169,14 @@ func _punch() -> void:
 
 func _drag() -> void:
 	_friend(me.global_position + Vector3(0, 0, -1.1))
-	_look.y = -0.8
-	await _wait(0.4)
-	Hits.strike(friend, Vector3(0, 0, -30))
-	friend.local.movement._down_left = 9.0
-	await _wait(1.2)
+	_look.y = -0.12
+	await _wait(0.5)
+	await _press("punch", 0.7)
+	while not friend.down:
+		await _wait(0.02)
+	friend.local.movement._down_left = 12.0
+	await _wait(1.4)
+	_look.y = -0.5
 	_wants.move = Vector2(0, -1)
 	while me.global_position.distance_to(friend.global_position) > 1.0:
 		await _wait(0.02)

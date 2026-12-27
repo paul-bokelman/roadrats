@@ -145,5 +145,4 @@ func _physics_process(_delta: float) -> void:
 			_kicked[thing.get_instance_id()] = _steps
 			var light := clampf(sqrt(tuning.kick_mass / thing.def.mass), 0.5, 1.4)
 			var way := (speed.normalized() * 0.6 + flat.normalized() * 0.4).normalized()
-			thing.solid.sleeping = false
 			thing.fly(way * speed.length() * tuning.kick * light + Vector3.UP * tuning.kick_up * light, Vector3(randf_range(-4, 4), randf_range(-4, 4), randf_range(-4, 4)), player)
