@@ -50,13 +50,15 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 
 **Colour:** faded turquoise, chosen by the owner. The other two are still in `truck.py` (`PALETTES`) for pictures.
 
-## Trailer (`out/trailer.glb`, 9,500 triangles, 18 surfaces). Origin: on the ground under the middle of the deck
+## Trailer (`out/trailer.glb`, 10,400 triangles, 21 surfaces). Origin: on the ground under the middle of the deck
 | | |
 |---|---|
 | Hitched | Its origin is 7.00 behind the truck's; the whole rig is 12.7 long |
 | Deck | Top at 1.00, 2.30 wide, 3.70 long (z ±1.85). Open in front and behind |
 | Sides | Stakes to 1.43, one board from 1.22 to 1.40 |
 | Wheels | Radius 0.42 at (±0.98, 0.42, 0.10) and (±0.98, 0.42, -0.80) |
+| `nose_wheel` | Radius 0.15; its origin is its middle. Up (towed, as modelled): (0.57, 0.45, 2.13). Down (standing): (0.57, 0.15, 2.13). Rolls about X; it sits crooked on its hub, so it wobbles |
+| `nose_leg` | What carries the wheel: same origin, goes up and down with it (0.30), never rolls |
 | `eye` | (0, 0.55, 3.20): lies on the truck's `hitch` |
 | `toolbox_lid` | The stepping stone: top at 0.92, 0.76 x 0.54, middle at z 2.38. Opens about X: -100 |
 | `strap_LF LB RF RB` | Strap points at x ±0.86, y 1.05, z 0.30 (F) and -0.42 (B): behind the tiger's face; `cage` is where the cage's floor stands |

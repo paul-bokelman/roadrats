@@ -31,6 +31,7 @@ VIEWS = {  # mood, eye, at, lens, w/h, people, pose, exposure
     'seat': ('noon', (.42, -1.30, 1.90), (.20, -2.6, 1.72), 15, 1.6, '', {}, .7), 'dials': ('noon', (.30, -1.35, 1.84), (.08, -2.2, 1.50), 30, 1.6, '', {}, .7), 'bench': ('noon', (-.55, -2.00, 2.02), (.10, -1.05, 1.18), 15, 1.6, '', {}, .7), 'visor': ('noon', (.30, -1.02, 1.80), (.22, -2.0, 2.18), 24, 1.6, '', {}, .9),
     'hitch': ('noon', (2.5, 5.3, 1.95), (0, 4.35, .8), 42, 1.6, '', {}, 0), 'cross': ('golden', (4.6, 7.2, 2.5), (0, 4.45, 1.35), 40, 1.6, 'cross', {}, 0), 'gateup': ('noon', (-3.6, 7.0, 2.9), (0, 3.2, 1.1), 38, 1.6, 'nocargo', {'gate': 90}, 0),
     'four': ('noon', (6.2, 9.4, 6.6), (.1, 2.2, 1.0), 38, 1.6, 'four', {}, 0), 'above': ('noon', (0, 2.55, 30), (0, 2.55, 0), 60, 2.2, 'four', {}, 0), 'hood': ('noon', (3.6, -6.2, 3.0), (.2, -2.5, 1.4), 44, 1.6, '', {'hood': 50, 'door_L': 62}, 0),
+    'nosedown': ('noon', (3.1, 2.6, 1.25), (.25, 5.0, .52), 44, 1.6, 'nocrew', {'stand': 1}, 0), 'noseup': ('noon', (2.5, 3.75, .95), (.42, 4.87, .52), 50, 1.6, 'nocrew', {}, 0),
     'gas': ('noon', (-4.3, -.9, 1.75), (-.9, .15, .95), 42, 1.6, '', {}, 0), 'pills': ('noon', (.36, -1.20, 1.98), (-.12, -2.2, 1.62), 26, 1.6, '', {}, .7),
     'things': ('noon', (0, -5.6, 2.0), (0, 0, .25), 52, 2.2, 'things', {}, 0),
 }
@@ -57,8 +58,13 @@ for v in want:
     show(cargo, rig and who != 'nocargo'); strap.hide_render = not rig or who == 'nocargo'
     for i, o in enumerate(TH.values()): o.hide_render = rig; o.matrix_world = Matrix.Translation(((-1.75, -.72, .12, .80, 1.32, 2.0)[i], 0, .5 if o.name == 'rope_coil' else 0)) @ Matrix.Rotation(.35, 4, 'Z')
     for n, m in rest.items(): P[n].matrix_world = m
+    alone = 'stand' in pose                                                            # the trailer without its truck, on its nose wheel
+    for n in ('nose_wheel', 'nose_leg'): T[n].matrix_world = Matrix.Translation((0, OFF, 0)) @ Matrix.Translation(trailer.NOSE-Vector((0, 0, trailer.NOSE_DROP*alone)))
+    for o in [*P.values(), *loose]: o.hide_render = not rig or alone
+    T['safety_chain'].hide_render = not rig or alone
     bpy.context.view_layer.update()
     for n, a in pose.items():
+        if n == 'stand': continue
         a = math.radians(a)
         if n == 'steer':
             for w in ('wheel_FL', 'wheel_FR'): P[w].matrix_world = Matrix.Translation(rest[w].translation) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation(-rest[w].translation) @ rest[w]

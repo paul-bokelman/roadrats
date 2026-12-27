@@ -5,6 +5,7 @@ from kit import *
 from truck import board, nail, wheel, broken
 DECK, L, W = 1.00, 3.70, 1.15           # floor's top, length, half the width
 EYE = Vector((0, -(L/2+1.35), .55)); R_WHEEL, AXLES, X = .42, (-.10, .80), .98
+NOSE = Vector((.57, -(L/2+.28), .45)); NOSE_R, NOSE_DROP = .15, .30     # the nose wheel's middle, wound up; standing it is NOSE_DROP lower
 def build():
     rnd = random.Random(11); parts = {}; root = link(bpy.data.objects.new('trailer', None)); bpy.context.view_layer.update()
     def add(name, objs, pivot=(0, 0, 0), parent=root, basis=None): parts[name] = join(name, objs, pivot, parent, basis); return parts[name]
@@ -35,8 +36,15 @@ def build():
     for s in (1, -1): D.append(tube(smooth_path([(s*.62, f+.35, DECK-.15), (s*.60, f-.02, DECK-.24), (s*.34, f-.55, .60), (s*.045, e.y+.22, .55)], 2), .048, 'steel_rust', 7, flat=1.0))
     D += [tube([(0, f+.2, DECK-.22), (0, f-.35, .62), (0, e.y+.16, .55)], .040, 'steel_rust', 8), box((0, e.y+.20, .55), (.17, .20, .11), 'steel', .025, seg=2), box((0, f-.56, .615), (.72, .07, .07), 'steel_rust', .014)]
     D.append(tube([e+Vector((.072*math.cos(t), .072*math.sin(t), 0)) for t in [i*math.pi/8 for i in range(16)]], .028, 'steel', 8, True))
-    D += [tube([(.44, f-.28, .92), (.44, f-.28, .30)], .036, 'steel', 8), box((.44, f-.28, .28), (.17, .17, .035), 'steel_frame', .012), box((.44, f-.28, .72), (.13, .11, .16), 'steel_rust', .02, seg=2), tube([(.44, f-.28, .90), (.54, f-.28, .92), (.54, f-.28, 1.0)], .015, 'steel', 6)]
+    D += [tube([(.44, f-.28, .92), (.44, f-.28, .50)], .040, 'steel', 10), tube([(.44, f-.28, .53), (.44, f-.28, .495)], .050, 'steel_rust', 10), box((.44, f-.28, .72), (.13, .11, .16), 'steel_rust', .02, seg=2), tube([(.44, f-.28, .90), (.54, f-.28, .92), (.54, f-.28, 1.0)], .015, 'steel', 6)]
     add('drawbar', D, e)
+    # the nose wheel on its jack: the leg slides in the sleeve, the wheel turns on the leg's stub
+    c = NOSE; add('nose_leg', [tube([(.44, c.y, c.z+.45), (.44, c.y, c.z+.10), (.436, c.y+.012, c.z+.03), (.440, c.y+.006, c.z-.012)], .026, 'steel', 10), tube([(.425, c.y, c.z), (c.x+.056, c.y, c.z)], .017, 'steel_rust', 8), box((.444, c.y, c.z+.012), (.052, .085, .10), 'steel_rust', .014, (.06, 0, 0), seg=2)], c)
+    r = NOSE_R; h = .045; ax = Vector((1, .035, .05)); P = [lathe([(r*.60, -h*.80), (r*.80, -h), (r*.94, -h*.82), (r, -h*.35), (r, h*.35), (r*.94, h*.82), (r*.80, h), (r*.60, h*.80)], 20, c, ax, 'rubber_tyre')]      # it sits a little crooked on its hub, so it wobbles
+    P += [lathe([(0, -h*.62), (r*.30, -h*.62), (r*.62, -h*.84), (r*.66, -h*.70)], 18, c, ax, 'paint_second'), lathe([(r*.66, h*.70), (r*.62, h*.84), (r*.52, h*.66), (r*.30, h*.45), (0, h*.45)], 18, c, ax, 'paint_second'), lathe([(.036, -.050), (.036, .036), (.026, .050), (0, .052)], 10, c, (1, 0, 0), 'steel_rust')]
+    q = ax.normalized(); u = q.orthogonal().normalized(); v = q.cross(u)
+    for i in range(4): t = i*math.pi/2+.4; P.append(lathe([(.011, 0), (.011, .010), (0, .014)], 6, c+(u*math.cos(t)+v*math.sin(t))*r*.40+q*h*.52, q, 'steel_rust'))
+    add('nose_wheel', P, c)
     # the box on it: the stepping stone
     by, bz, bh = f-.53, .665, .20; T = [box((0, by, bz+bh/2), (.72, .50, bh), 'paint_odd', .028, seg=2), box((0, by-.258, bz+bh-.03), (.10, .02, .09), 'chrome', .01)]
     for s in (1, -1): T.append(box((s*.24, by-.004, bz+bh/2), (.045, .512, bh+.004), 'steel_rust', .008))

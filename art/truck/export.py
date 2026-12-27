@@ -11,7 +11,7 @@ def kind(part, name):
     k = name.split('_')[0]
     if k == 'toy': return 'wood' if part.startswith('wall') else 'paint'
     if name in ('cloth_rust', 'cloth_primer', 'cloth_tape') or k == 'cloth' and part not in BIG: return 'paint'
-    if k == 'steel' and part.startswith(('door', 'mirror', 'bumper', 'handbrake', 'wheel', 'dash', 'toolbox_lid', 'needle')): return 'paint'
+    if k == 'steel' and part.startswith(('door', 'mirror', 'bumper', 'handbrake', 'wheel', 'nose_wheel', 'dash', 'toolbox_lid', 'needle')): return 'paint'
     if part.startswith(('visor', 'dash', 'needle')) and k in ('eye', 'chrome'): return 'paint'
     return k
 def bake(o, part):
