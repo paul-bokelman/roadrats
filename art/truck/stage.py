@@ -58,6 +58,7 @@ def guy(colour, at, yaw=0, pose='stand', hat='cap'):
     for o in new:
         n = o.name.split('.')[0]
         if o.type != 'MESH' or n.startswith('Icosphere'): o.hide_render = o.type == 'MESH'; continue
+        if n == 'Lap' or n.endswith('_near'): bpy.data.objects.remove(o); continue             # only what he sees of himself
         if n.startswith(('Hat_', 'Top_', 'Extra')) and n not in ('Hat_'+hat, 'Top_undershirt'): bpy.data.objects.remove(o); continue
         for sl in o.material_slots:
             k = sl.material.name.split('.')[0]; tint = k == 'toy' and n in ('Head', 'Body'); nm = f'guy_{k}_{colour if tint else ""}'; m = bpy.data.materials.get(nm)
