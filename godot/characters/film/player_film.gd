@@ -4,6 +4,8 @@ extends Node3D
 ##   --do=body    the guy walks about the deck, changes his clothes, is shoved          (--seconds=7)
 ##   --do=ghost   he dies and is gone; from 3 s on, what he sees himself; back at 7 s   (--seconds=9)
 ##   --do=small   half his size and back                                               (--seconds=8)
+##   --do=steps   he walks from the truck to the trailer and back; then again, as he sees it himself   (--seconds=9)
+##   --do=side    the truck stands: up its side step and over the wall, as he sees it, then as a friend beside it does (--seconds=9)
 ##   --do=lift    he floats off the back, and the truck drives on                       (--seconds=9)
 
 const ALONG := 940.0
@@ -24,8 +26,12 @@ func _ready() -> void:
 		if arg.begins_with("--do="):
 			_do = arg.get_slice("=", 1)
 	process_physics_priority = -1
-	_track.place(ALONG, 14.0)
-	_track.drive(ALONG)
+	if _do == "side":
+		_track.place(ALONG)
+		_track.truck.handbrake_on = true
+	else:
+		_track.place(ALONG, 14.0)
+		_track.drive(ALONG)
 	_track.box.hide()
 	_track.box.put_at(Transform3D(Basis.IDENTITY, Vector3(-20, 0.1, -20)))
 	_me = _track.players.me()
@@ -79,9 +85,38 @@ func _physics_process(delta: float) -> void:
 			if _at(5.0):
 				_me.yaw = PI
 				_me.set_size(1.0)
+		"steps":
+			if _at(0.0):
+				_track.ride(_friend, 0.75, -2.9, 0.0)
+				_track.ride(_me, -0.3, -2.4, 0.0)
+			if _at(4.6):
+				_seen_by(_me)
+			_across(fmod(_time, 4.6))
+		"side":
+			if _at(0.0):
+				_seen_by(_me)
+			if _at(4.5):
+				_seen_by(_friend)
+			if _at(0.1) or _at(4.6):
+				_me.put_at(Transform3D(Basis.IDENTITY, _track.truck.global_transform * Vector3(2.4, 0.05, -0.94)))
+				_me.yaw = _track.truck.global_basis.get_euler().y + PI * 0.5
+				_friend.put_at(Transform3D(Basis.IDENTITY, _track.truck.global_transform * Vector3(4.2, 0.05, 0.6)))
+			_up_the_side(fmod(_time, 4.5))
 		"lift":
 			if _at(1.0):
 				_me.lift(0.9, 6.0)
+
+
+func _across(time: float) -> void:
+	_me.yaw = lerp_angle(_me.yaw, 0.0 if time < 2.2 else PI, 0.06)
+	_wants.move = Vector2(0, -1) if time > 0.3 and time < 1.7 or time > 2.7 and time < 4.1 else Vector2.ZERO
+	_me.pitch = -0.45
+
+
+func _up_the_side(time: float) -> void:
+	_me.pitch = lerpf(_me.pitch, -0.3 if time < 1.4 else 0.15, 0.05)
+	_wants.move = Vector2(0, -1) if time > 0.4 and time < 1.1 or time > 2.3 and time < 3.4 else Vector2.ZERO
+	_wants.jump = absf(time - 0.55) < 0.005 or absf(time - 2.35) < 0.005
 
 
 func _watch() -> void:
