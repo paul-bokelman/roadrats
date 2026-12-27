@@ -174,6 +174,13 @@ func jolt(much: float) -> void:
 		_elbow[side].speed += 6.0 * much
 
 
+## Whether that hand has been sent somewhere; or, with a place: to about there.
+func is_told(side: int, there := Transform3D(Basis.IDENTITY, Vector3.INF)) -> bool:
+	if _wanted[side] == 0.0 or not there.origin.is_finite():
+		return _wanted[side] > 0.0
+	return _in_world[side] and _place[side].origin.distance_to(there.origin) < 0.4
+
+
 func let_go(which: int) -> void:
 	for side in SIDES:
 		if which < 0 or which == side:

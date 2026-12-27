@@ -11,6 +11,7 @@ const HIDE_LEAN := 0.2              ## his own eyes would see his chest come up
 const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
 const BRACES := 0.03                ## radians he leans against what pushes him, for each metre a second per second
 const BRACES_MOST := 0.26
+const SITS_LOOSE := 0.8
 const OVER_TO_WHEEL := 0.42         ## radians a passenger leans over to the steering wheel
 const DRUMS := 13.0                 ## radians a second: his feet on the floor, when his legs run away while he sits
 const RUNS_AWAY := 4.0              ## treads from which they do that with all their might
@@ -285,7 +286,9 @@ func _float(delta: float) -> void:
 
 ## What moves under him: he leans against it, stands wider and gives in his knees.
 func _brace(back: Basis, delta: float) -> void:
-	var push := back * _figure.pushed if _figure.on_floor and seat < 0.0 else Vector3.ZERO
+	var push := back * _figure.pushed if _figure.on_floor else Vector3.ZERO
+	if seat >= 0.0:                         # (a seat holds his hips, and the rest of him goes along with the push)
+		push = -push * SITS_LOOSE
 	_braced.follow(clampf(-push.x * BRACES, -BRACES_MOST, BRACES_MOST), 70.0, 10.0, delta)
 	_braced_ahead.follow(clampf(push.z * BRACES, -BRACES_MOST, BRACES_MOST), 70.0, 10.0, delta)
 	var much := clampf((Vector2(push.x, push.z).length() + absf(push.y) * 0.5) * 0.3, 0.0, 1.0)

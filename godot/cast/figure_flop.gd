@@ -13,6 +13,9 @@ const SWINGS: Array[float] = [0.0, 42.0, 38.0, 85.0, 75.0, 85.0, 75.0, 75.0, 65.
 const TOUCHES := Layers.WORLD | Layers.TRUCK | Layers.DECK | Layers.THINGS
 const STILL := 0.3                  ## metres a second: slower than this for a while, and he lies where he lies
 const STILL_SECONDS := 0.5
+const LIES := 0.16                  ## metres from the middle of his trunk down to the floor the player is on, at least: over an edge
+                                    ## that he hasn't left he hangs no lower, and slides back over it
+const BACK := 0.2                   ## metres from the player: he is back on the deck
 const LOST := 5.0                   ## metres from the player: it is put back
 
 var _figure: Figure
@@ -26,6 +29,7 @@ var _lay_at := Vector3.ZERO
 var _held_at := Vector3.INF         ## where the player was in the last picture, while a friend has him
 var _calm := 0.0                    ## seconds that he has hardly moved
 var _rests_by := Vector3.ZERO       ## where the player was then
+var _over_edge := false             ## he hangs beyond the edge of a deck and comes back: no rail holds him out there
 var _joins := false                 ## he has just left the truck, or got on it: he flies on as fast as the player does
 
 
@@ -72,9 +76,12 @@ func step(at: Vector3, delta: float) -> bool:
 		return false
 	_held_at = Vector3.INF
 	off.y = 0.0
+	var hangs := _figure.on_floor and _keep_up(place)
+	_come_back(hangs and (_over_edge or off.length() > _tuning.tether) and off.length() > BACK)
+	var tether := 0.0 if _over_edge else _tuning.tether
 	_settle(place, delta)
-	if _calm < STILL_SECONDS and off.length() > _tuning.tether:
-		var pull := off.normalized() * (off.length() - _tuning.tether) * _tuning.tether_pull
+	if _calm < STILL_SECONDS and off.length() > tether:
+		var pull := off.normalized() * (off.length() - tether) * _tuning.tether_pull
 		for i in 3:
 			_bodies[i].linear_velocity += (pull - _bodies[i].linear_velocity * Vector3(2.0, 0.0, 2.0)) * delta
 	if _joins:
@@ -84,6 +91,26 @@ func step(at: Vector3, delta: float) -> bool:
 			body.linear_velocity += change
 	_follow()
 	return false
+
+
+## Beyond the edge of a deck there is nothing to lie on, and the player is still on it: his trunk and head don't drop away from him. Whether he hung there.
+func _keep_up(place: Vector3) -> bool:
+	var hangs := false
+	for i in 3:
+		var low := place.y + (LIES if i < 2 else 0.0) - _bodies[i].global_position.y
+		if low > 0.0:
+			hangs = true
+			_bodies[i].global_position.y += low
+			_bodies[i].linear_velocity.y = maxf(_bodies[i].linear_velocity.y, 0.0)
+	return hangs
+
+
+func _come_back(on: bool) -> void:
+	if on == _over_edge:
+		return
+	_over_edge = on
+	for body: RigidBody3D in _bodies:
+		body.collision_mask = 0 if on else TOUCHES
 
 
 ## A friend has hold of him by the chest: that goes where the player is, however high, and the rest of him hangs from it.

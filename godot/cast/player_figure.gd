@@ -19,12 +19,14 @@ var _went := Vector3.ZERO           ## his velocity in the last picture
 var _touched: Node3D = null         ## in the cab: what his free hand goes to
 var _touches := 0.0                 ## for so many seconds more
 var _thick := 0.0
+var _brace: FigureBrace
 
 
 func setup(player: Player) -> void:
 	super(player)
 	figure = Figure.create(Outfit.for_slot(player.slot))      # (until he chooses)
 	add_child(figure)
+	_brace = FigureBrace.new(figure)
 
 
 func wear(outfit: Outfit) -> void:
@@ -76,6 +78,8 @@ func pose(at: Transform3D, delta: float) -> void:
 	elif limp and _player.velocity.length() > THROWN and _player.velocity.distance_to(_went) > THROWN:
 		figure.fall(_player.velocity)       # (hit again as he lies there, or thrown by a friend)
 	_went = _player.velocity
+	var sits_free := _player.seat != null and not _player.seat.drives and not _player.controls.holds_wheel and _touches <= 0.0
+	_brace.step(ride != null and not limp and not _player.ghost and (sits_free or _player.seat == null and _player.on_floor), delta)
 	var velocity := Vector3.ZERO if _player.seat != null else _player.velocity
 	figure.pose(frame.affine_inverse() * at.origin, _player.yaw, velocity, delta)
 

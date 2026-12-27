@@ -48,3 +48,45 @@ func test_at_a_flash_his_hands_are_before_his_face_and_drop_again() -> void:
 	_go(figure, 1.5)
 	near(figure.palm(Figure.Hand.RIGHT).origin.y, hung, "and down", 0.08)
 	figure.free()
+
+
+func test_limp_beyond_the_edge_he_stays_with_the_player() -> void:
+	var figure := _made()             # (nothing at all to lie on here)
+	figure.fall(Vector3(0.0, 2.0, 3.0))
+	var lowest := INF
+	for i in 150:
+		await get_tree().physics_frame
+		figure.pose(Vector3.ZERO, 0.0, Vector3.ZERO, STEP)
+		lowest = minf(lowest, figure.bones.pose_of(FigureBones.CHEST).origin.y)
+	check(lowest > 0.0, "his chest went down to %.2f" % lowest)
+	figure.free()
+
+
+func test_in_a_hard_bend_his_hand_goes_to_the_wall_and_back() -> void:
+	var figure := _made()
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.DECK
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(0.1, 2.0, 4.0)
+	wall.add_child(shape)
+	add_child(wall)
+	wall.position = Vector3(0.75, 1.0, 0.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var brace := FigureBrace.new(figure)
+	figure.pushed = Vector3(6.0, 0.0, 0.0)
+	for i in 40:
+		figure.arms.let_go(-1)            # (as Hands does in every picture)
+		brace.step(true, STEP)
+		_go(figure, STEP * 1.5)
+	near(figure.palm(Figure.Hand.RIGHT).origin.x, 0.70, "his right hand is on the wall", 0.06)
+	check(not figure.arms.is_told(Figure.Hand.LEFT), "the other one hangs")
+	figure.hold_out(Figure.Hand.RIGHT)
+	brace.step(true, STEP)
+	check(figure.arms.is_told(Figure.Hand.RIGHT) and not figure.arms.is_told(Figure.Hand.RIGHT, Transform3D(Basis.IDENTITY, Vector3(0.7, 0.86, 0.0))), "it does what somebody else asks of it")
+	figure.arms.let_go(-1)
+	brace.step(false, STEP)
+	check(not figure.arms.is_told(Figure.Hand.RIGHT), "and lets go")
+	wall.free()
+	figure.free()
