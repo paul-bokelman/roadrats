@@ -1,16 +1,23 @@
 class_name TripShops
 extends Node
 ## Buying and stealing at the stops: look at a thing, use it, and the crew's cash pays; with a hand out as well, nobody pays.
-## What was taken is gone for everybody. The keepers are stand-ins who only stare at whoever robbed them.
-## Beer, pills and plates of food lie there, but nobody hands them out yet.
+## What he gets is a Thing in his hand, and gone from the shelf for everybody; a plate of food is eaten on the spot. A jug stands
+## at every water barrel and is filled there. The keepers are stand-ins who only stare at whoever robbed them.
+## What somebody drinks or swallows goes to the rules from here.
 
-const SELLS: Array[StringName] = [&"gas", &"repair", &"can", &"meat"]
+## What the goods are once somebody has them in his hand.
+const KINDS: Dictionary[StringName, StringName] = {&"can": &"gas_can", &"meat": &"meat", &"beer": &"beer", &"pills": &"pills"}
+const FOOD := &"food"
+const JUG := &"water_jug"
+const JUG_BESIDE := 0.75             ## metres from the barrel's middle, towards the road
 const STARES_FROM := 40.0            ## metres: nearer than this a keeper moves
 
 var _place: TripPlace
 var _goods: Dictionary[Interactable, GoodsSpot] = {}
 var _shelves: Array[GoodsSpot] = []  ## all that can be taken away, the same order everywhere
 var _taken: Array[int] = []          ## of those
+var _barrels: Dictionary[int, Node3D] = {}        ## by stop
+var _offers_water: Dictionary[int, Interactable] = {}
 var _keepers: Dictionary[int, Figure] = {}        ## by stop
 var _marks: Dictionary[int, Transform3D] = {}
 
@@ -25,6 +32,8 @@ func setup(place: TripPlace) -> void:
 	place.run.stop_reached.connect(func(stop: int) -> void: place.hud.say(place.run.route.stops[stop].title))
 	if Net.is_host():
 		Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"clear", [_taken]))
+		place.run.stop_reached.connect(_put_jug)
+		place.things.used_up.connect(_on_used_up)
 
 
 ## What lies there, for the prompt. null: it isn't goods.
@@ -35,8 +44,9 @@ func goods_of(use: Interactable) -> GoodsSpot:
 func _lay_out(stop: int, goods: GoodsSpot) -> void:
 	if goods.item == GoodsSpot.WATER:
 		var barrel := _barrel(_place.stops[stop], goods)
-		_goods[_offer(barrel, barrel, "Take water", _draw_water)] = goods
-	elif goods.item in SELLS:
+		_barrels[stop] = barrel
+		_offers_water[stop] = _offer(barrel, barrel, "Fill the jug", _draw_water)
+	else:
 		var model := goods.get_child(0) as Node3D
 		_goods[_offer(model, goods, "Buy", _sell.bind(stop, goods))] = goods
 		if goods.item not in Run.SERVICES:
@@ -63,29 +73,53 @@ func _barrel(stop: Stop, mark: GoodsSpot) -> Node3D:
 
 # --- The host sells -----------------------------------------------------------------------------------------------------
 
-func _draw_water(by: Player, _other: bool) -> void:
-	if _has_room(by):
-		_place.hands.give(by, TripHands.WATER)
+## The ground there is solid now that the truck is near.
+func _put_jug(stop: int) -> void:
+	if _barrels.has(stop):
+		var at := _barrels[stop].global_position + _place.stops[stop].global_basis.z * JUG_BESIDE
+		at.y = maxf(_place.stops[stop].global_position.y, _place.desert.height(at.x, at.z)) + 0.08
+		_place.things.put_out(JUG, Transform3D(Basis.IDENTITY, at))
 
 
-func _sell(by: Player, steals: bool, stop: int, goods: GoodsSpot) -> void:
+func _draw_water(by: Player) -> void:
+	for hold: HandsHold in Hands.of(by).holds:
+		if hold.thing != null and hold.thing.kind == JUG:
+			hold.thing.contents.left = hold.thing.def.amount
+			return
+	_place.hud.tell(by, "Bring the jug.")
+
+
+func _sell(by: Player, stop: int, goods: GoodsSpot) -> void:
 	var run := _place.run
-	var carried := goods.item not in Run.SERVICES
-	if carried and not _has_room(by):
+	var who := str(by.slot)
+	if KINDS.has(goods.item) and not _has_room(by):
 		return
-	if not (run.steal(stop, goods.item) if steals else run.buy(stop, goods.item)):
-		_place.hud.tell(by, _why_not(stop, goods, steals))
-	elif carried:
-		_place.hands.give(by, goods.item)
-		_taken.append(_shelves.find(goods))
-		Net.tell_all(self, &"clear", [_taken])
+	if not (run.steal(stop, goods.item) if by.steals else run.buy(stop, goods.item)):
+		_place.hud.tell(by, _why_not(stop, goods, by.steals))
+		return
+	if goods.item in Run.SERVICES:
+		return
+	_taken.append(_shelves.find(goods))
+	Net.tell_all(self, &"clear", [_taken])
+	if goods.item == FOOD:
+		run.eat(who)
+	else:
+		var at := goods.global_transform.orthonormalized()
+		Hands.of(by).perform(&"pick_up", _place.things.put_out(KINDS[goods.item], at))
 
 
 func _has_room(by: Player) -> bool:
-	if _place.hands.item(by) == &"":
+	var hands := Hands.of(by)
+	if hands.heavy.thing == null and hands.haul.friend == null and not hands.has_both_full():
 		return true
 	_place.hud.tell(by, "Your hands are full.")
 	return false
+
+
+func _on_used_up(thing: Thing, by: Player) -> void:
+	match thing.kind:
+		&"beer": _place.run.drink_beer(str(by.slot))
+		&"pills": _place.run.swallow_pill(str(by.slot))
 
 
 func _why_not(stop: int, goods: GoodsSpot, steals: bool) -> String:

@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	if not Net.is_host() or run == null:
 		return
 	_since += delta
-	_worked += _place.engine.load_now * delta
+	_worked += _place.truck.load * delta
 	if _since >= _tuning.tick:
 		run.advance(_since, _worked / _since, _truck_metres(), _place.people.on_foot())
 		_since = 0.0

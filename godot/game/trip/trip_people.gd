@@ -1,38 +1,38 @@
 class_name TripPeople
 extends Node
 ## The crew's fates: knocked down, dead and a ghost, left behind, back on their feet. knock_down() and kill() are the doors for
-## whatever hurts people (the tiger, cattle, the ravine).
-## (A bridge: a ghost is this machine's player held over the truck, his body hidden. A state of the Player's own replaces it.)
+## whatever hurts people (the tiger, cattle, the ravine). The rules decide; the host moves the bodies.
 
 var _place: TripPlace
 var _tuning: TripTuning
-var _ghosts: Dictionary[String, bool] = {}
 
 
 func setup(place: TripPlace) -> void:
 	_place = place
 	_tuning = place.tuning
-	process_physics_priority = Traveller.PRIORITY - 1        # (after the truck has moved, before he is looked at)
-	place.run.person_changed.connect(_on_person_changed)
-	place.run.turned_up.connect(_on_turned_up)
+	if not Net.is_host():
+		return
+	# (a player who has only just come stands there at the end of the step)
+	place.run.person_changed.connect(func(who: String) -> void: _on_person_changed.call_deferred(who))
+	place.run.turned_up.connect(func(who: String) -> void: _on_turned_up.call_deferred(who))
 	for drop: Node in get_tree().get_nodes_in_group(Drop.GROUP):
 		(drop as Drop).body_entered.connect(_on_fallen)
 
 
-# --- The host -------------------------------------------------------------------------------------------------------------
+# --- Orders, on the host --------------------------------------------------------------------------------------------------
 
 ## push: a speed he gets, in the world.
 func knock_down(player: Player, seconds: float, push := Vector3.ZERO) -> void:
 	var person := _place.person(player)
 	if person != null and _place.run.knock_down(person.who, seconds):
+		Hands.of(player).let_go_of_everything(push)
 		player.knock_down(seconds / person.toughness(), push)
 
 
 func kill(player: Player) -> void:
 	var person := _place.person(player)
-	if person != null and _place.run.die(person.who):
-		_place.hands.take(player)
-		_place.truck.seats.empty(player)
+	if person != null:
+		_place.run.die(person.who)
 
 
 ## Who isn't on the rig, and where along the route: for the rules. Whoever lies on his back is told to them too.
@@ -41,7 +41,7 @@ func on_foot() -> Dictionary[String, float]:
 	for id: int in _place.players.of_id:
 		var player := _place.players.of_id[id]
 		var person := _place.person(player)
-		if person == null:
+		if person == null or player.ghost:
 			continue
 		if player.down and person.state == RunPerson.State.UP:
 			_place.run.knock_down(person.who, _tuning.down_told * person.toughness())
@@ -50,9 +50,9 @@ func on_foot() -> Dictionary[String, float]:
 	return out
 
 
+# --- What happens then --------------------------------------------------------------------------------------------------------
+
 func _on_fallen(body: Node3D) -> void:
-	if not Net.is_host():
-		return
 	var run := _place.run
 	var player := Player.of(body)
 	if player != null:
@@ -65,58 +65,39 @@ func _on_fallen(body: Node3D) -> void:
 		run.tiger_in_ravine()
 
 
-# --- Every machine ------------------------------------------------------------------------------------------------------------
-
 func _on_person_changed(who: String) -> void:
 	var player := _place.player_of(who)
-	if player == null:
-		return
-	var dead := not _place.run.person(who).is_alive()
-	if dead == _ghosts.get(who, false):
-		return
-	_ghosts[who] = dead
-	player.look.visible = not dead
-	if player.is_mine:
-		player.local.movement.forget()
-		player.set_physics_process(not dead)
-
-
-## Ghosts go where the truck goes.
-func _physics_process(_delta: float) -> void:
-	if _place == null:
-		return
-	var me := _place.players.me()
-	if me != null and _ghosts.get(str(me.slot), false):
-		var at := _tuning.ghost_at + Vector3.RIGHT * _tuning.ghost_apart * (me.slot - 1.5)
-		me.put_on(_place.truck, Transform3D(Basis.IDENTITY, at))
+	if player != null and not player.ghost and not _place.run.person(who).is_alive():
+		player.become_ghost()
 
 
 ## The rules put him on his feet: at the stop the truck has reached, beside the truck, or on it if it is moving.
 func _on_turned_up(who: String) -> void:
 	var player := _place.player_of(who)
-	if player == null or not player.is_mine:
+	if player == null or (player.seat != null and not player.ghost):
 		return
-	_on_person_changed(who)
-	if player.seat != null:
-		return
-	player.local.movement.forget()
 	var truck := _place.truck
 	var stop := _place.run.stop_here()
 	if stop > 0:
-		var at := _place.stops[stop].global_transform * (_tuning.at_stop + Vector3.RIGHT * _tuning.apart * player.slot)
-		_put(player, at)
+		_put(player, _place.stops[stop].global_transform * (_tuning.at_stop + Vector3.RIGHT * _tuning.apart * player.slot))
 	elif truck.velocity.length() > _tuning.moving:
-		player.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0.6 if player.slot % 2 == 0 else -0.6, truck.deck_height + 0.05, -0.4 - 0.5 * player.slot)))
-		player.yaw = PI
+		_bring(player, truck, Vector3(0.0, truck.deck_height + 0.05, -0.4 - 0.5 * player.slot), PI)
 	else:
 		_put(player, _beside(truck, player.slot))
 
 
+## In the world, looking at the truck.
 func _put(player: Player, at: Vector3) -> void:
 	_place.desert.prepare_solid(at)
-	player.put_at(Transform3D(Basis.IDENTITY, at))
 	var to := _place.truck.global_position - at
-	player.yaw = atan2(-to.x, -to.z)
+	_bring(player, null, at, atan2(-to.x, -to.z))
+
+
+func _bring(player: Player, on: Ride, at: Vector3, heading: float) -> void:
+	if player.ghost:
+		player.come_back(on, at, heading)
+	else:
+		player.move_to(on, at, heading)
 
 
 ## On the side where the road is: there may be a gorge on the other.

@@ -70,9 +70,8 @@ func _shop() -> void:
 		_driver = null
 	else:
 		_sit()
-		place.truck.put_at(place.stops[STOP].parked(place.tuning.nose).translated_local(Vector3.UP * 0.05))
+		place.truck.put_at(place.stops[STOP].parked(RigWay.nose_of(place.truck)).translated_local(Vector3.UP * 0.05))
 		place.trailer.put_behind(place.truck)
-		place.engine.forget()
 	place.truck.script_controls = null
 	place.truck.handbrake_on = true
 	place.run.truck.gas = minf(place.run.truck.gas, 38.0)
@@ -132,7 +131,6 @@ func _drive(stop: Stop, out: bool) -> void:
 		_driver.leg = RigDriver.Leg.PARKED
 		_driver.waits = 0.0
 		_driver._at = _driver._mark
-	place.engine.forget()
 	me.pitch = -0.08
 
 

@@ -5,15 +5,15 @@
 [ext_resource type="PackedScene" path="res://look/desert_air.tscn" id="3"]
 [ext_resource type="Script" path="res://game/trip/trip_link.gd" id="4"]
 [ext_resource type="Script" path="res://game/trip/trip_uses.gd" id="5"]
-[ext_resource type="Script" path="res://game/trip/trip_hands.gd" id="6"]
+[ext_resource type="Script" path="res://things/things.gd" id="6"]
 [ext_resource type="Script" path="res://game/trip/trip_engine.gd" id="7"]
-[ext_resource type="Script" path="res://game/trip/trip_push.gd" id="8"]
 [ext_resource type="PackedScene" path="res://game/trip/trip_hood.tscn" id="9"]
 [ext_resource type="Script" path="res://game/trip/trip_shops.gd" id="10"]
 [ext_resource type="Script" path="res://game/trip/trip_people.gd" id="11"]
 [ext_resource type="Script" path="res://game/trip/trip_cargo.gd" id="12"]
 [ext_resource type="Script" path="res://game/trip/trip_ending.gd" id="13"]
 [ext_resource type="Script" path="res://game/trip/trip_hud.gd" id="14"]
+[ext_resource type="Script" path="res://game/trip/trip_music.gd" id="15"]
 
 [node name="TripPlace" type="Node3D"]
 script = ExtResource("1")
@@ -29,14 +29,11 @@ script = ExtResource("4")
 [node name="Uses" type="Node" parent="."]
 script = ExtResource("5")
 
-[node name="Hands" type="Node" parent="."]
+[node name="Things" type="Node" parent="."]
 script = ExtResource("6")
 
 [node name="Engine" type="Node" parent="."]
 script = ExtResource("7")
-
-[node name="Push" type="Node" parent="."]
-script = ExtResource("8")
 
 [node name="Hood" parent="." instance=ExtResource("9")]
 
@@ -54,3 +51,6 @@ script = ExtResource("13")
 
 [node name="Hud" type="Node" parent="."]
 script = ExtResource("14")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("15")

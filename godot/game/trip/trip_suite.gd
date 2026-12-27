@@ -18,9 +18,32 @@ func _ready() -> void:
 	me.local.input.script_intent = wants
 
 
-## Puts him a step before it, looking at it, and has him use it.
+## The kinds of what he holds.
+func held(player := me) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for hold: HandsHold in Hands.of(player).holds:
+		if hold.thing != null:
+			out.append(hold.thing.kind)
+	return out
+
+
+## Out of his hands and out of the world.
+func empty_hands() -> void:
+	for hold: HandsHold in Hands.of(me).holds:
+		if hold.thing != null:
+			place.things.take_away(hold.thing)
+
+
+## In his hand, from nowhere.
+func give(kind: StringName) -> Thing:
+	var made := place.things.put_out(kind, Transform3D(Basis.IDENTITY, me.eyes() + me.facing() * 0.4))
+	Hands.of(me).perform(&"pick_up", made)
+	return made
+
+
+## Puts him a step before it, and has him use it.
 func use(what: Interactable, other := false) -> void:
-	var at := place.uses._offers[what].thing.global_position
+	var at := place.uses._offers[what].global_position
 	var from := me.global_position - at
 	from.y = 0.0
 	if from.length() > 1.4 or from.length() < 0.5:
@@ -32,7 +55,7 @@ func use(what: Interactable, other := false) -> void:
 
 ## What pressing the button does, without having to stand and look just right.
 func ask(what: Interactable, other := false) -> void:
-	Net.ask_host(place.uses, &"ask_do", [what, other])
+	Net.ask_host(me, &"ask_use", [what, other])
 
 
 func goods(stop: int, item: StringName) -> Interactable:
@@ -44,8 +67,6 @@ func goods(stop: int, item: StringName) -> Interactable:
 
 
 func rig_to(stop: int) -> void:
-	place.engine.forget()
 	place.put_rig(run.route.stops[stop].metres)
-	place.engine.forget()
 	place.truck.handbrake_on = true
 	await seconds(0.5)

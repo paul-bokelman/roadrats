@@ -25,6 +25,7 @@ var _load_sum := 0.0
 var _load_time := 0.0
 var _clock := Time.get_ticks_usec()
 var _heat_most := 0.0
+var _meat := 0                       ## pieces the crew has with it
 var _gas_used: Array[float] = []
 var _gas_before := 100.0
 var _trace: FileAccess = null
@@ -57,7 +58,6 @@ func _ready() -> void:
 	if _args.has("trace"):
 		_trace = FileAccess.open(_args["trace"], FileAccess.WRITE)
 	_driver.setup(_place.truck, _place.trailer, _place.way.road, _place.way.road.slot(&"start").metres)
-	_place.engine.forget()
 	_ride_along()
 	_began = Time.get_ticks_msec()
 
@@ -74,20 +74,19 @@ func _physics_process(delta: float) -> void:
 	var clock := Time.get_ticks_usec()
 	_steps.append((clock - _clock) * 0.001)
 	_clock = clock
-	_load_sum += _place.engine.load_now * delta
+	_load_sum += _place.truck.load * delta
 	_load_time += delta
 	_heat_most = maxf(_heat_most, _run.truck.heat)
 	if metres > _next_line:
 		_next_line += SAMPLE
-		_note("gas %.0f heat %.2f hunger %.2f cash %d load %.2f" % [_run.truck.gas, _run.truck.heat, _run.tiger.hunger, _run.cash, _place.engine.load_now])
+		_note("gas %.0f heat %.2f hunger %.2f cash %d load %.2f" % [_run.truck.gas, _run.truck.heat, _run.tiger.hunger, _run.cash, _place.truck.load])
 	if metres > _args.get("until", "1e9").to_float() or _run.now > 3600.0 or _driver.tipped:
 		_finish("tipped over" if _driver.tipped else "stopped")
 		return
 	_drive(metres)
 	if _trace != null and Engine.get_physics_frames() % 12 == 0:
-		_trace.store_line("%.2f,%.1f,%.2f,%.3f,%.3f,%d" % [_run.now, metres, _place.truck.forward_speed(), _place.engine._through.go, _place.engine.load_now, int(_busy)])
-	if not _busy:
-		_care()
+		_trace.store_line("%.2f,%.1f,%.2f,%.3f,%.3f,%d" % [_run.now, metres, _place.truck.forward_speed(), _driver._controls.go, _place.truck.load, int(_busy)])
+	_care()
 
 
 ## As fast as it may, and slower towards the next stop.
@@ -99,6 +98,9 @@ func _drive(metres: float) -> void:
 	elif left < 200.0:
 		may = minf(may, sqrt(maxf(left, 0.0) * 2.0 * 2.5))
 	_driver.top = may
+	_driver._controls.handbrake = _busy
+	if _busy:
+		_driver._controls.go = 0.0
 	if _args.has("floor") and _driver._controls.go > 0.0 and not _busy and left > 60.0:
 		_driver._controls.go = 1.0
 	if left < 6.0 and _place.truck.velocity.length() < 0.8 and not _busy and _next < _run.route.stops.size() - 1:
@@ -112,10 +114,10 @@ func _process(delta: float) -> void:
 
 ## On the way: water or a rest when it steams, meat when it is angry, straps that came off.
 func _care() -> void:
-	if _run.truck.boiled or _run.truck.heat > 0.92:
+	if not _busy and (_run.truck.boiled or _run.truck.heat > 0.92):
 		_rest()
-	if _run.tiger.mood() == RunTiger.Mood.ANGRY and _place.hands.item(_me) == &"meat" and _run.throw_meat():
-		_place.hands.take(_me)
+	if _run.tiger.mood() == RunTiger.Mood.ANGRY and _meat > 0 and _run.throw_meat():
+		_meat -= 1
 		_count("meals")
 	if _run.tiger.straps < 4 and _run.tiger.mood() < RunTiger.Mood.ANGRY and _run.tiger.cage == RunTiger.Cage.ABOARD:
 		_run.fasten_strap()
@@ -144,8 +146,8 @@ func _shop(stop: int) -> void:
 		while _run.truck.gas < 60.0 and _run.buy(stop, &"can") and _run.pour_can():
 			filled += 1
 	_count("fills", int(filled > 0))
-	if _place.hands.item(_me) == &"" and _run.buy(stop, &"meat"):
-		_place.hands.give(_me, &"meat")
+	if _meat == 0 and _run.buy(stop, &"meat"):
+		_meat += 1
 		_count("meat bought")
 	_run.pour_water()
 	_gas_before = _run.truck.gas

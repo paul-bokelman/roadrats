@@ -4,7 +4,7 @@ extends Node3D
 ## each rule real (the other nodes). Every machine builds the same from the seed; what has happened since comes from the host.
 ## The rig is these three scenes: the real ones go here.
 
-const TRUCK := "res://truck/box_truck.tscn"
+const TRUCK := "res://truck/truck.tscn"
 const TRAILER := "res://truck/trailer.tscn"
 const CAGE := "res://tiger/tiger_cage.tscn"
 
@@ -23,15 +23,15 @@ var run: Run:
 @onready var desert: Desert = $Desert
 @onready var link: TripLink = $Link
 @onready var uses: TripUses = $Uses
-@onready var hands: TripHands = $Hands
+@onready var things: Things = $Things
 @onready var engine: TripEngine = $Engine
-@onready var push: TripPush = $Push
 @onready var hood: TripHood = $Hood
 @onready var shops: TripShops = $Shops
 @onready var people: TripPeople = $People
 @onready var load_: TripCargo = $Load
 @onready var ending: TripEnding = $Ending
 @onready var hud: TripHud = $Hud
+@onready var music: TripMusic = $Music
 
 
 func _ready() -> void:
@@ -41,17 +41,18 @@ func _ready() -> void:
 	_park_the_rig()
 	_bring_the_crew()
 	link.setup(self)
-	hands.setup(self)
 	uses.setup(self)
 	engine.setup(self)
-	push.setup(self)
 	hood.setup(self)
 	shops.setup(self)
 	people.setup(self)
 	load_.setup(self)
 	ending.setup(self)
 	hud.setup(self)
+	if Net.is_host():
+		TripStart.load_up(truck, things)
 	App.run = run
+	TripJoins.join(self)
 
 
 func _exit_tree() -> void:
@@ -103,7 +104,7 @@ func _park_the_rig() -> void:
 	add_child(truck)
 	add_child(trailer)
 	add_child(cargo)
-	truck.put_at(stops[0].parked(tuning.nose).translated_local(Vector3.UP * 0.05))
+	truck.put_at(stops[0].parked(RigWay.nose_of(truck)).translated_local(Vector3.UP * 0.05))
 	truck.handbrake_on = true
 	trailer.put_behind(truck)
 	cargo.load_on(trailer)
@@ -125,6 +126,7 @@ func _bring_the_crew() -> void:
 		if child is Player:
 			_welcome.call_deferred(child as Player))
 	add_child(players)
+	Hands.give_all(players)
 
 
 func _welcome(player: Player) -> void:

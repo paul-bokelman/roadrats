@@ -66,7 +66,7 @@ func _host() -> void:
 	_tell("drive")
 	check(await until(func() -> bool: return place.truck.seats.driver() == friend), "the client takes the wheel")
 	me.put_on(place.truck, Transform3D(Basis.IDENTITY, Vector3(0.0, place.truck.deck_height + 0.02, -1.5)))
-	check(await until(func() -> bool: return place.engine.load_now > 0.3, 10.0), "the host hears how hard the engine works")
+	check(await until(func() -> bool: return place.truck.load > 0.3, 10.0), "the host hears how hard the engine works")
 	check(await until(func() -> bool: return run.truck.metres > DRIVES, 60.0), "300 metres")
 	check(run.truck.gas < 97.0 and run.stage == Run.Stage.ROAD, "gas was burnt: %.1f" % run.truck.gas)
 	check(place.cargo.ride == place.trailer and place.tiger.inside, "the cage is still on, the tiger in it")
@@ -80,7 +80,7 @@ func _host() -> void:
 	check(run.last_stop == 1, "the next stop")
 	var gas := run.truck.gas
 	_tell("shop")
-	check(await until(func() -> bool: return place.hands.item(friend) == &"can"), "the client buys a can")
+	check(await until(func() -> bool: return _held(friend) == [&"gas_can"]), "the client buys a can")
 	check(run.cash == 215, "from the shared cash: %d" % run.cash)
 	check(await until(func() -> bool: return run.truck.gas > gas + 5.0), "and pours it in")
 	await _both("poured")
@@ -104,9 +104,7 @@ func _host() -> void:
 
 
 func _put_rig(stop: int) -> void:
-	place.engine.forget()
 	place.put_rig(place.run.route.stops[stop].metres)
-	place.engine.forget()
 	place.truck.handbrake_on = true
 
 
@@ -138,7 +136,7 @@ func _state() -> Dictionary:
 	return {
 		"stage": run.stage, "cash": run.cash, "stop": run.last_stop, "gas": run.truck.gas, "straps": run.tiger.straps, "damage": snappedf(run.truck.damage, 0.001),
 		"people": run.crew.map(func(each: RunPerson) -> Array: return [each.who, each.here, each.state, each.is_left, each.turned_up]),
-		"hands": place.hands._held.values().map(func(what: StringName) -> String: return String(what)),
+		"hands": _held(place.players.me()) + _held(_friend()) if Net.is_host() else _held(_friend()) + _held(place.players.me()),
 		"ending": run.ending.to_data() if run.ending != null else {}, "route": hash(run.route.to_data()),
 		"truck": place.truck.global_position, "trailer": place.trailer.global_position, "cargo": place.cargo.global_position, "tiger": place.tiger.global_position,
 	}
@@ -173,7 +171,6 @@ func _client() -> void:
 	var driver := RoadDriver.new()
 	add_child(driver)
 	driver.setup(place.truck, place.trailer, place.way.road, place.way.road.slot(&"start").metres)
-	place.engine.forget()
 	check(await until(func() -> bool: return "out" in _parts, 90.0), "driven")
 	driver.queue_free()
 	place.truck.script_controls = null
@@ -184,13 +181,12 @@ func _client() -> void:
 	check(await until(func() -> bool: return me.seat == null), "out")
 	check(await until(func() -> bool: return "shop" in _parts, 40.0), "at the stop")
 	await _use(_can())
-	check(await until(func() -> bool: return place.hands.item(me) == &"can"), "I have the can")
-	await _use(place.hood._use)
-	check(await until(func() -> bool: return place.hands.item(me) == &""), "poured")
+	check(await until(func() -> bool: return _held(me) == [&"gas_can"]), "I have the can")
+	await _pour()
 	check(await until(func() -> bool: return "dead" in _parts, 40.0), "dead")
-	check(not me.look.visible and me.ride == place.truck, "a ghost over the truck")
+	check(me.ghost and me.ride == place.truck, "a ghost over the truck")
 	check(await until(func() -> bool: return "back" in _parts, 40.0), "back")
-	check(me.look.visible and me.ride == null, "with a body")
+	check(not me.ghost and me.ride == null, "with a body")
 	check(await until(func() -> bool: return "ending" in _parts, 40.0), "the end")
 	check(await until(func() -> bool: return place.ending.board != null), "the board is there")
 	var old := place
@@ -208,11 +204,33 @@ func _can() -> Interactable:
 
 
 func _use(what: Interactable) -> void:
-	var at := place.uses._offers[what].thing.global_position
+	var at := place.uses._offers[what].global_position
 	place.desert.prepare_solid(at)
 	me.put_at(Transform3D(Basis.IDENTITY, at + Vector3(0.0, -0.6, 0.0) + place.stops[1].global_basis.z * 1.0))
 	await pause(0.7)
-	Net.ask_host(place.uses, &"ask_do", [what, false])
+	Net.ask_host(me, &"ask_use", [what, false])
+
+
+func _held(player: Player) -> Array:
+	if player == null or Hands.of(player) == null:
+		return []
+	return Hands.of(player).holds.filter(func(hold: HandsHold) -> bool: return hold.thing != null).map(func(hold: HandsHold) -> StringName: return hold.thing.kind)
+
+
+## Beside the filler, the button held.
+func _pour() -> void:
+	var filler := place.hood.filler
+	var side := place.truck.global_basis.x * signf(filler.position.x)
+	me.put_at(Transform3D(Basis.IDENTITY, Vector3(filler.global_position.x, place.truck.global_position.y + 0.1, filler.global_position.z) + side * 1.1))
+	await pause(0.4)
+	var to := filler.global_position - me.eyes()
+	me.yaw = atan2(-to.x, -to.z)
+	me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+	var buttons := Hands.of(me).acts.buttons
+	buttons.scripted = true
+	buttons.punch_held = true
+	await pause(4.0)
+	buttons.punch_held = false
 
 
 func so_far() -> String:
