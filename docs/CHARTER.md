@@ -54,4 +54,3 @@ More regions (farm country, deep woods, snow, the border) and cargo (a grand pia
 
 ## Not decided yet
 - The name.
-- The truck and trailer: the direction is set (see the table); the model is in review.
