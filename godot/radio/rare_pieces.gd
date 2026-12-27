@@ -17,7 +17,7 @@ var played: Array[int] = []             ## in this run
 var chance: Callable = randf            ## (tests)
 
 var _tuning := RadioTuning.standard()
-var _pieces := MusicFiles.numbered(&"rare")
+var _pieces := Audio.tracks(&"rare")
 var _air := MusicAir.new()
 var _wait := 0.0
 var _quiet := 0.0                       ## seconds without any music

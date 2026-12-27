@@ -10,8 +10,8 @@ var programme := Programme.new()
 static func all(draw: int, tuning: RadioTuning) -> Array[Station]:
 	var out: Array[Station] = []
 	for of: StringName in [&"old", &"twang", &"night"]:
-		out.append(_make(of, MusicFiles.numbered(of), MusicFiles.numbered(StringName("host_%s" % of)), draw, tuning))
-	var owners := MusicFiles.own()
+		out.append(_make(of, Audio.tracks(of), Audio.tracks(StringName("host_%s" % of)), draw, tuning))
+	var owners := OwnMusic.all()
 	if not owners.is_empty():
 		out.append(_make(&"own", owners, [] as Array[AudioStream], draw, tuning))
 	return out

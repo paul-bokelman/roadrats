@@ -8,8 +8,8 @@ var source: MusicSource
 var _tuning: RadioTuning
 var _clock: MusicClock
 var _stations: Array[Station] = []
-var _knob := MusicFiles.one("switch")
-var _dial := MusicFiles.numbered(&"tune")
+var _knob := Audio.tracks(&"switch")[0]
+var _dial := Audio.tracks(&"tune")
 var _on := false
 var _wanted := 0                       ## the station
 var _playing := 0                      ## the one still heard while the next is looked for
@@ -23,7 +23,7 @@ func setup(tuning: RadioTuning, clock: MusicClock, stations: Array[Station]) -> 
 	_tuning = tuning
 	_clock = clock
 	_stations = stations
-	source = MusicSource.create(tuning.cab, MusicFiles.one("static"))
+	source = MusicSource.create(tuning.cab, Audio.tracks(&"static")[0])
 	add_child(source)
 
 

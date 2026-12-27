@@ -132,12 +132,12 @@ func test_a_station_only_the_host_has() -> void:
 
 
 func test_the_owners_tracks() -> void:
-	eq(MusicFiles.own("res://no/such/folder").size(), 0, "a build without the folder")
+	eq(OwnMusic.all("res://no/such/folder").size(), 0, "a build without the folder")
 	var folder := "user://own_music_test"
 	DirAccess.make_dir_recursive_absolute(folder)
 	DirAccess.copy_absolute("res://audio/music/switch.ogg", folder.path_join("b_radio.ogg"))
 	DirAccess.copy_absolute("res://audio/music/tune_1.ogg", folder.path_join("a.ogg"))
-	var found := MusicFiles.own(folder)
+	var found := OwnMusic.all(folder)
 	eq(found.map(func(stream: AudioStream) -> String: return stream.resource_name), ["a", "b_radio"], "by name")
 	check(found[0].get_length() > 0.1, "and they load")
 	for file: String in DirAccess.get_files_at(folder):

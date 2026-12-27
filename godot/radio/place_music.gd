@@ -23,7 +23,7 @@ static func create(group: StringName, reach: MusicReach, waits: Vector2, clock: 
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash([draw, group])
 	music.silent = dice.randf() < tuning.silent_visits
-	for stream: AudioStream in MusicFiles.numbered(group):
+	for stream: AudioStream in Audio.tracks(group):
 		music._programme.add(stream, dice.randf_range(waits.x, waits.y))
 	music._programme.starts_at = dice.randf() * music._programme.length
 	music.source = MusicSource.create(reach)

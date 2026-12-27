@@ -4,7 +4,7 @@ extends Node
 
 const SILENT := -60.0                   ## where a fade begins and ends
 
-var _player := AudioStreamPlayer.new()
+var _player: AudioStreamPlayer
 var _level := 0.0
 var _seconds_in := 1.0
 var _seconds_out := 1.0
@@ -12,9 +12,8 @@ var _time := 0.0
 var _leaves := INF                      ## when, of its own time, the fade out begins
 
 
-func _init() -> void:
-	_player.bus = &"Music"
-	add_child(_player)
+func _ready() -> void:
+	_player = Audio.source(self) as AudioStreamPlayer
 
 
 func is_playing() -> bool:

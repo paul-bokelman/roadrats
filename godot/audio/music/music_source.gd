@@ -14,20 +14,21 @@ var level := 0.0                        ## dB, of all of it
 var tune_level := 0.0                   ## dB
 var noise_level := SILENT
 
+var _static: AudioStream
 var _open := -1.0
 var _heard := false
 var _bus := &""
 var _low := AudioEffectHighPassFilter.new()
 var _high := AudioEffectLowPassFilter.new()
-var _tune := AudioStreamPlayer3D.new()
-var _noise := AudioStreamPlayer3D.new()   ## a radio's static
-var _click := AudioStreamPlayer3D.new()   ## its knobs
+var _tune: AudioStreamPlayer3D
+var _noise: AudioStreamPlayer3D   ## a radio's static
+var _click: AudioStreamPlayer3D   ## its knobs
 
 
 static func create(the_reach: MusicReach, static_noise: AudioStream = null) -> MusicSource:
 	var source := MusicSource.new()
 	source.reach = the_reach
-	source._noise.stream = static_noise
+	source._static = static_noise
 	return source
 
 
@@ -41,12 +42,18 @@ func _ready() -> void:
 		filter.resonance = 0.5
 		filter.db = AudioEffectFilter.FILTER_12DB
 		AudioServer.add_bus_effect(bus, filter)
-	for player: AudioStreamPlayer3D in [_tune, _noise, _click] as Array[AudioStreamPlayer3D]:
-		player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED      # (reach says it better)
-		player.attenuation_filter_db = 0.0
-		player.panning_strength = SPREAD
-		player.bus = _bus
-		add_child(player)
+	_tune = _player()
+	_noise = _player()
+	_click = _player()
+	_noise.stream = _static
+
+
+func _player() -> AudioStreamPlayer3D:
+	var player := Audio.source(self, _bus) as AudioStreamPlayer3D
+	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED      # (reach says it better)
+	player.attenuation_filter_db = 0.0
+	player.panning_strength = SPREAD
+	return player
 
 
 func _exit_tree() -> void:
