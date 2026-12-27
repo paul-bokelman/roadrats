@@ -14,7 +14,7 @@ from look import PIECES, Model  # noqa: E402
 
 # (every other .py file here is a group of pieces: tools/kit/<group>.py)
 for file in sorted(HERE.glob("*.py")):
-    if file.stem not in ("build", "brush", "look", "palette", "scenes"):
+    if file.stem not in ("build", "look", "palette", "scenes"):
         importlib.import_module(file.stem)
 
 GODOT = HERE.parent.parent / "godot"

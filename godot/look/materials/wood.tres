@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://look/shaders/soft.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://look/textures/marks.png" id="marks"]
+
+[resource]
+resource_name = "wood"
+shader = ExtResource("shader")
+shader_parameter/marks = ExtResource("marks")
+shader_parameter/rough = 0.9
+shader_parameter/shine = 0.2
+shader_parameter/wrap = 0.2
+shader_parameter/rim = 0.3
+shader_parameter/grain = 0.8
+shader_parameter/mottle = 0.4
+shader_parameter/mottle_size = 0.5
+shader_parameter/fade = 0.25
+shader_parameter/wear = 0.7
+shader_parameter/worn = Color(0.86, 0.7, 0.52, 1)

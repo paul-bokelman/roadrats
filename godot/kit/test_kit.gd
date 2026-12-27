@@ -2,12 +2,12 @@ extends TestSuite
 ## Every piece is sound and inside kit_budget.tres. A new piece is checked without adding anything here.
 
 const BUDGET: KitBudget = preload("res://kit/kit_budget.tres")
-const MATERIALS := "res://kit/materials/"
+const MATERIALS := "res://look/materials/"
 
 
 func test_every_group_is_known() -> void:
 	for folder: String in DirAccess.get_directories_at(Kit.ROOT):
-		if folder not in ["materials", "models", "effects"]:
+		if folder not in ["models", "effects"]:
 			check(StringName(folder) in Kit.GROUPS, "kit/%s is not in Kit.GROUPS: nobody finds or checks its pieces" % folder)
 	for group: StringName in Kit.GROUPS:
 		check(BUDGET.triangles.has(group), "%s has no budget in kit_budget.tres" % group)

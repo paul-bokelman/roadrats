@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://look/shaders/soft.gdshader" id="shader"]
+
+[resource]
+resource_name = "rubber"
+shader = ExtResource("shader")
+shader_parameter/rough = 0.75
+shader_parameter/shine = 0.3
+shader_parameter/wrap = 0.15
+shader_parameter/rim = 0.5

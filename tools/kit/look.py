@@ -1,7 +1,7 @@
-"""How every kit model is built: chunky parts with soft bevels, slightly uneven, flat tones. Runs inside Blender.
+"""How every kit model is built: chunky parts with round, soft edges, slightly uneven, plain strong colours. Runs inside Blender.
 
 Coordinates are Godot's: metres, x right, y up, z to the front. A box or cylinder stands on `at` (the middle of its foot).
-Colour goes in the vertex colours (sRGB); their alpha marks bevels, where the shader puts the dry-brushed edges.
+Colour goes in the vertex colours (sRGB); their alpha is 1, and 0 on bevels, where the shader wears the edge.
 UVs are in metres, u along the part's longest side, shifted at random so no two parts show the same brush marks.
 """
 import math
@@ -12,7 +12,7 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-MATERIALS = ("paint", "steel", "wood", "concrete", "block", "sheet", "glow", "glass", "wire")
+MATERIALS = ("toy", "paint", "steel", "wood", "cloth", "rubber", "plaster", "eye", "glow", "glass", "wire", "rock", "sand")   # godot/look/materials/
 SHARP = math.radians(40)
 TO_BLENDER = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 PIECES = {}
@@ -182,7 +182,7 @@ class Model:
                 axes = [0, 1]
             for old, loop in zip(face.loops, new.loops):
                 loop[self.normal] = TO_BLENDER @ (turn @ _soft_normal(face, old.vert, rims, sharp))
-                loop[self.color] = tuple(min(1.0, c * shade) for c in color) + (1.0 if face in rims else 0.0,)
+                loop[self.color] = tuple(min(1.0, c * shade) for c in color) + (0.0 if face in rims else 1.0,)
                 co = old.vert.co
                 loop[self.uv].uv = (co[axes[0]] + shift[0], co[axes[1]] + shift[1]) if not flat else (co[0], co[1])
         part.free()

@@ -1,25 +1,31 @@
-"""The kit's colours (sRGB). Every model picks from here, so the game keeps one palette. Nothing is black: darks are plum."""
-PLUM = (0.20, 0.165, 0.26)
-NAVY = (0.17, 0.21, 0.36)
-SLATE = (0.31, 0.33, 0.46)
-STEEL = (0.50, 0.51, 0.58)
-PALE_STEEL = (0.62, 0.63, 0.68)
-SHEET = (0.47, 0.48, 0.56)
-CONCRETE = (0.46, 0.43, 0.47)
-ASPHALT = (0.27, 0.25, 0.33)
-BLOCKWORK = (0.54, 0.52, 0.53)
-PLASTER = (0.64, 0.59, 0.53)
-CREAM = (0.80, 0.76, 0.68)
-ORANGE = (0.72, 0.38, 0.20)
-YELLOW = (0.80, 0.60, 0.25)
-RED = (0.58, 0.23, 0.21)
-GREEN = (0.27, 0.44, 0.34)
-TEAL = (0.24, 0.45, 0.48)
-BLUE = (0.26, 0.36, 0.60)
-WOOD = (0.57, 0.44, 0.32)
-WOOD_DARK = (0.42, 0.30, 0.24)
-CARD = (0.63, 0.49, 0.36)
-TAPE = (0.76, 0.62, 0.43)
-SCREEN = (0.15, 0.18, 0.29)
-WARM = (1.0, 0.80, 0.50)      # lamplight
-COOL = (0.80, 0.92, 0.95)     # tube light
+"""The colours (sRGB) every model is made from, so the game keeps one palette. The land's and the players' are the same as in
+godot/look/palette.gd (a test holds the two together). Nothing is black or grey: darks are plum, pale things are cream."""
+# The land
+SAND = (0.90, 0.63, 0.44)
+SAND_PALE = (0.95, 0.76, 0.58)
+SAND_RED = (0.85, 0.48, 0.33)
+DIRT = (0.74, 0.50, 0.35)
+ROCK = (0.84, 0.47, 0.32)
+ROCK_RED = (0.74, 0.35, 0.26)
+ROCK_PALE = (0.93, 0.72, 0.54)
+SAGE = (0.52, 0.62, 0.42)
+CACTUS = (0.30, 0.55, 0.36)
+STRAW = (0.90, 0.74, 0.38)
+# Things: strong and few
+PLUM = (0.17, 0.14, 0.21)      # the darkest: tyres, pupils, print
+CAGE = (0.27, 0.25, 0.33)      # dark iron
+CREAM = (0.95, 0.90, 0.80)
+PLASTER = (0.94, 0.88, 0.78)
+CONCRETE = (0.72, 0.66, 0.64)
+STEEL = (0.62, 0.61, 0.66)
+RED = (0.84, 0.23, 0.19)
+ORANGE = (0.95, 0.50, 0.16)
+YELLOW = (0.97, 0.74, 0.20)
+MINT = (0.42, 0.74, 0.64)
+TEAL = (0.12, 0.55, 0.60)
+NAVY = (0.16, 0.22, 0.46)
+WOOD = (0.72, 0.51, 0.34)
+WOOD_PALE = (0.84, 0.66, 0.47)
+WOOD_DARK = (0.50, 0.33, 0.24)
+CARD = (0.78, 0.60, 0.42)
+WARM = (1.0, 0.80, 0.50)       # lamplight

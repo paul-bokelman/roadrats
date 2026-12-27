@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://look/desert_air.gd" id="script"]
+[ext_resource type="Shader" path="res://look/shaders/sky.gdshader" id="sky"]
+[ext_resource type="Texture2D" path="res://look/textures/clouds.png" id="clouds"]
+
+[sub_resource type="ShaderMaterial" id="sky_paint"]
+shader = ExtResource("sky")
+shader_parameter/clouds = ExtResource("clouds")
+
+[sub_resource type="Sky" id="sky_1"]
+sky_material = SubResource("sky_paint")
+process_mode = 1
+radiance_size = 1
+
+[sub_resource type="Environment" id="air"]
+resource_local_to_scene = true
+background_mode = 2
+sky = SubResource("sky_1")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_white = 3.0
+fog_enabled = true
+fog_mode = 1
+fog_sky_affect = 0.0
+glow_intensity = 0.35
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 1.05
+ssao_radius = 0.7
+ssao_intensity = 2.2
+ssao_power = 1.4
+ssao_light_affect = 0.12
+adjustment_enabled = true
+adjustment_saturation = 1.12
+adjustment_contrast = 1.06
+
+[node name="DesertAir" type="Node3D"]
+script = ExtResource("script")
+
+[node name="World" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+directional_shadow_blend_splits = true
+shadow_bias = 0.09
+shadow_normal_bias = 2.2

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://look/shaders/soft.gdshader" id="shader"]
+
+[resource]
+resource_name = "cloth"
+shader = ExtResource("shader")
+shader_parameter/rough = 0.95
+shader_parameter/shine = 0.15
+shader_parameter/wrap = 0.35
+shader_parameter/rim = 0.55

@@ -9,12 +9,17 @@ const FULL_SIZE_FROM := 0.84             ## closer than this to the real size, d
 @export var fxaa: Array[bool]                                     ## smooth edges, cheaply (not in Compatibility)
 @export var msaa: Array[Viewport.MSAA]                            ## smooth edges, well
 @export var lamp_shadow_size: Array[int]                          ## 0: lamps cast none
-@export var moon_shadow_size: Array[int]
-@export var moon_shadow_pieces: Array[DirectionalLight3D.ShadowMode]   ## each piece draws the scene again (moon.gd)
+@export var sun_shadow_size: Array[int]
+@export var sun_shadow_pieces: Array[DirectionalLight3D.ShadowMode]   ## each piece draws the scene again
+@export var sun_shadow_reach: Array[float]                        ## metres; beyond, nothing casts one
 @export var shadow_softness: Array[RenderingServer.ShadowQuality]
+@export var contact_shade: Array[bool]                            ## SSAO: the soft dark where things meet
+@export var contact_shade_quality: Array[RenderingServer.EnvironmentSSAOQuality]
+@export var shadow_blur: Array[float]                             ## of the sun's
+@export var bloom: Array[bool]                                    ## lamps and the sun glow a little
 
 
-## Everything but the moon's pieces, which the moon sets itself. height: of what `view` is shown in.
+## Everything but the sun and the air (apply_air). height: of what `view` is shown in.
 func apply(level: int, view: Viewport, height: float) -> void:
 	var scale := clampf(picture_height[level] / maxf(height, 1.0), 0.0, 1.0)
 	var sharpened := scale <= FULL_SIZE_FROM and RenderingServer.get_current_rendering_method() == "forward_plus"
@@ -24,6 +29,16 @@ func apply(level: int, view: Viewport, height: float) -> void:
 	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
 		view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if fxaa[level] else Viewport.SCREEN_SPACE_AA_DISABLED
 	view.positional_shadow_atlas_size = lamp_shadow_size[level]
-	RenderingServer.directional_shadow_atlas_set_size(moon_shadow_size[level], true)
+	RenderingServer.directional_shadow_atlas_set_size(sun_shadow_size[level], true)
 	RenderingServer.positional_soft_shadow_filter_set_quality(shadow_softness[level])
 	RenderingServer.directional_soft_shadow_filter_set_quality(shadow_softness[level])
+
+
+## The part that belongs to a place's sun and air (look/desert_air.gd).
+func apply_air(level: int, air: Environment, sun: DirectionalLight3D) -> void:
+	air.ssao_enabled = contact_shade[level]
+	RenderingServer.environment_set_ssao_quality(contact_shade_quality[level], level < 2, 0.5, 4, 40.0, 120.0)
+	air.glow_enabled = bloom[level]
+	sun.directional_shadow_mode = sun_shadow_pieces[level]
+	sun.shadow_blur = shadow_blur[level]
+	sun.directional_shadow_max_distance = sun_shadow_reach[level]

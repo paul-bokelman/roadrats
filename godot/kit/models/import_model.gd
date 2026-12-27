@@ -2,7 +2,7 @@
 extends EditorScenePostImport
 ## Runs when a kit model is imported: hands it the materials of the library by name, and keeps only its one mesh.
 
-const MATERIALS := "res://kit/materials/%s.tres"
+const MATERIALS := "res://look/materials/%s.tres"
 
 
 func _post_import(scene: Node) -> Object:
