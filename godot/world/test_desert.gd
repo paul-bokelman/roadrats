@@ -236,6 +236,16 @@ func test_nothing_stands_on_the_road() -> void:
 		check(count < 6000, "seed %d: %d things" % [number, count])
 
 
+## Empty desert is the look, but never for more than about 40 seconds.
+func test_there_is_something_to_look_at() -> void:
+	SceneryModels.load_all()
+	for number in range(1, 11):
+		var road := Road.make(number)
+		var seen := ScenerySights.along(SceneryPlan.new(Land.new(road)))
+		for k in range(1, seen.size()):
+			check(seen[k] - seen[k - 1] < 800.0, "seed %d: nothing beside the road from %d to %d m" % [number, seen[k - 1], seen[k]])
+
+
 func _solid_at(at: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 9.0, Layers.WORLD)
 	return get_viewport().world_3d.direct_space_state.intersect_ray(query)

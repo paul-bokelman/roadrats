@@ -15,6 +15,7 @@ const BOULDERS: Array[StringName] = [&"boulder_a", &"boulder_b", &"boulder_c"]
 const GIANTS: Dictionary[StringName, float] = {&"butte_a": 90.0, &"butte_b": 67.0, &"mesa_a": 240.0, &"mesa_b": 172.0}   ## how far their foot reaches
 const POLES_APART := 46.0
 const POLES_OUT := 12.5
+const MOST_EMPTY := 680.0                 ## metres of road with nothing to look at: 34 s at 20 m/s
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]
 
 
@@ -56,6 +57,7 @@ func _init(new_land: Land) -> void:
 	_signs()
 	_finds()
 	_edges()
+	_break_up()
 
 
 # --- Rock walls ---
@@ -256,28 +258,29 @@ func _growing(i: int, kind: StringName, other: StringName, count: int, nearest: 
 				_dice.randf_range(0.75, 1.25), 7.0)
 
 
-## Puts something on the ground, if the place is free: off the road, the stops, the cuts, and where the herd crosses.
-func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> void:
+## Puts something on the ground and says so, if the place is free: off the road, the stops, the cuts, and where the herd crosses.
+func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> bool:
 	var metres := road.nearest(at)
 	var on := road.at(metres).origin
 	var away := Vector2(on.x - at.x, on.z - at.z).length()
 	if away < off_road or land.is_on_pad(at.x, at.z) or kind not in SceneryModels.NOT_SOLID and _is_by_a_stop(at):
-		return
+		return false
 	for event: RoadSlot in road.events:
 		if event.id != &"ravine" and kind not in [&"bush_a", &"bush_b"] and metres > event.from - 40.0 and metres < event.to + 40.0:
-			return
+			return false
 	for gash: Gash in road.gashes:
 		if gash.outside(Vector2(at.x, at.z)) < 8.0:
-			return
+			return false
 	at.y = land.height(at.x, at.z)
 	var least := at.y
 	if kind in STACKS or kind in BOULDERS:
 		for turn in 4:
 			least = minf(least, land.height(at.x + cos(turn * PI * 0.5) * 2.6 * size, at.z + sin(turn * PI * 0.5) * 2.6 * size))
 		if at.y - least > 1.4 * size:              # (too steep for it)
-			return
+			return false
 	at.y = least - (0.22 if kind in SceneryModels.NOT_SOLID else 0.08) * size
 	_put(kind, at, _dice.randf() * TAU, size)
+	return true
 
 
 ## Room for truck and trailer to turn round on both sides of the road, and to pull in before a stop and out after it.
@@ -348,6 +351,22 @@ func _edges() -> void:
 			post.place.basis = post.place.basis * Basis(Vector3.BACK, _dice.randf_range(-0.12, 0.12))
 		else:
 			_on_ground(&"boulder_b", at + (at - road.points[i]).normalized() * 0.6, _dice.randf_range(0.3, 0.45), 4.5)
+
+
+## Where nothing would be seen beside the road for more than about half a minute, a stack of rock in the middle of it.
+func _break_up() -> void:
+	var seen := ScenerySights.along(self)
+	for k in range(1, seen.size()):
+		if seen[k] - seen[k - 1] > MOST_EMPTY:
+			_stack_between(seen[k - 1], seen[k])
+
+
+## (not where the herd crosses: so the middle first, then to either side of it)
+func _stack_between(from: float, to: float) -> void:
+	for share: float in [0.5, 0.4, 0.6, 0.3, 0.7]:
+		for out: float in [30.0, -30.0, 50.0, -50.0]:
+			if _on_ground(_one_of(STACKS), _beside(roundi(lerpf(from, to, share) / Road.STEP), out), 1.3, 9.0):
+				return
 
 
 # --- Placing ---
