@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/kit/ui_row.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/kit/ui_key_row.gd" id="2"]
+
+[node name="UiKeyRow" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Word" type="Label" parent="Line/Value"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+horizontal_alignment = 1

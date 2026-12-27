@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="KitBudget" format=3]
+
+[ext_resource type="Script" path="res://kit/kit_budget.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+triangles = Dictionary[StringName, int]({
+&"props": 1300,
+&"structure": 1500
+})

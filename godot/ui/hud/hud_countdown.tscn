@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/hud_countdown.gd" id="1"]
+
+[node name="HudCountdown" type="PanelContainer"]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_type_variation = &"TightColumn"
+
+[node name="Seconds" type="Label" parent="Column"]
+unique_name_in_owner = true
+theme_type_variation = &"CountText"
+horizontal_alignment = 1
+
+[node name="Words" type="Label" parent="Column"]
+unique_name_in_owner = true
+horizontal_alignment = 1

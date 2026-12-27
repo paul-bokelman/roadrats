@@ -1,0 +1,69 @@
+class_name Hud
+extends CanvasLayer
+## What the player sees while playing. It knows no game rules: the game calls these and it shows them.
+
+@onready var _prompt: HudPrompt = %Prompt
+@onready var _crosshair: UiCrosshair = %Crosshair
+@onready var _carry: HudCarry = %Carry
+@onready var _crew: HudCrew = %Crew
+@onready var _notice: UiNotice = %Notice
+@onready var _countdown: HudCountdown = %Countdown
+
+
+## What the buttons do to what he looks at: "E Open", a line each.
+func show_prompt(lines: Array[UiKeyLine]) -> void:
+	_prompt.show_lines(lines)
+
+
+## What they do with what he holds ("Drop", "Throw"), in the corner above its name. None: nothing.
+func show_held(lines: Array[UiKeyLine]) -> void:
+	_carry.show_lines(lines)
+
+
+## The prompt stands beside this thing, with its name and what it is worth. Null: under the middle again.
+func name_thing(thing: Node3D, what := "", worth := 0) -> void:
+	_prompt.name_thing(thing, what, worth)
+
+
+func hide_prompt() -> void:
+	_prompt.hide()
+
+
+## How far he has wound up for a throw or a punch, 0..1. 0: only the crosshair shows.
+func set_power(much: float) -> void:
+	_crosshair.value = much
+
+
+func show_carried(what: String, worth: int) -> void:
+	_carry.show_item(what, worth)
+
+
+func hide_carried() -> void:
+	_carry.show_item("", 0)
+
+
+## One line at the top that goes away by itself: "There is a sandstorm ahead".
+func say(message: String) -> void:
+	_notice.say(message)
+
+
+## Big seconds at the top, until told otherwise. words: what happens then. urgent: he has to do something about it.
+func show_countdown(seconds: int, words: String, urgent := false) -> void:
+	_countdown.show_left(seconds, words, urgent)
+
+
+func hide_countdown() -> void:
+	_countdown.hide()
+
+
+## Adds or updates a crew member. Leave the player themselves out: an empty list shows nothing.
+func set_member(id: int, member_name: String) -> void:
+	_crew.set_member(id, member_name)
+
+
+func remove_member(id: int) -> void:
+	_crew.remove_member(id)
+
+
+func set_talking(id: int, talking: bool) -> void:
+	_crew.set_talking(id, talking)

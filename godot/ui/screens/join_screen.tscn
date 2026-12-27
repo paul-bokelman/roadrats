@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/kit/ui_screen.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/screens/join_screen.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_text_field.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_menu.tscn" id="4"]
+
+[node name="JoinScreen" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Join"
+
+[node name="FriendsTitle" type="Label" parent="Root/Edge/Panel/Column/Content"]
+text = "Friends who are playing"
+theme_type_variation = &"HeadingText"
+
+[node name="NoFriends" type="Label" parent="Root/Edge/Panel/Column/Content"]
+unique_name_in_owner = true
+text = "Nobody on Steam right now."
+theme_type_variation = &"QuietText"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Edge/Panel/Column/Content"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
+
+[node name="Friends" parent="Root/Edge/Panel/Column/Content/Scroll" instance=ExtResource("4")]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="AddressTitle" type="Label" parent="Root/Edge/Panel/Column/Content"]
+text = "Or by address"
+theme_type_variation = &"HeadingText"
+
+[node name="Address" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("3")]
+unique_name_in_owner = true
+placeholder_text = "100.64.0.2"
+
+[node name="Menu" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
+unique_name_in_owner = true
+items = Dictionary[StringName, String]({&"join": "Join", &"back": "Back"})

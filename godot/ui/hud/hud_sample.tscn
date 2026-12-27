@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/hud/hud_sample.gd" id="2"]
+
+[node name="HudSample" type="Node"]
+script = ExtResource("2")
+
+[node name="Hud" parent="." instance=ExtResource("1")]
+unique_name_in_owner = true

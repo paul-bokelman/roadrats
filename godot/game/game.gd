@@ -1,0 +1,97 @@
+class_name Game
+extends Node
+## Joins the systems into a game. For now only the bare flow: the session, and going from place to place together. The real
+## one grows here: a start menu, players, the truck, stops, a score.
+## Only the host decides; every machine builds the places it is told to go to.
+
+## id: its scene.
+const PLACES: Dictionary[StringName, String] = {
+	&"empty_place": "res://game/empty_place.tscn",
+}
+const FIRST := &"empty_place"
+
+var here: Node3D                          ## the place that is built; null: none
+
+
+func setup() -> void:
+	add_child(FriendList.new())
+	Net.place_requested.connect(_on_place_requested)
+	Net.session_started.connect(_on_session_started)
+	Net.session_failed.connect(to_menu)
+	Net.session_ended.connect(to_menu)
+	Net.progress.connect(_tell)
+	Net.player_joined.connect(func(who: NetPlayer) -> void: _tell("%s is here." % who.name))
+	Net.player_left.connect(func(who: NetPlayer) -> void: _tell("%s left." % who.name))
+	Net.player_refused.connect(func(who: String, _reason: String) -> void: _tell("%s tried to join and couldn't." % who))
+	Net.join_requested.connect(join)
+	Net.invited.connect(func(by: String, _target: String) -> void: _tell("%s invites you." % by))
+
+
+# --- Starting and stopping ---
+
+func play_solo() -> void:
+	_leave()
+	go(FIRST)
+
+
+func join(target: String) -> void:
+	_leave()
+	Net.join(target)
+
+
+## There is no start menu yet: whoever leaves is alone in the first place.
+func to_menu(why := "") -> void:
+	play_solo()
+	if not why.is_empty():
+		_tell(why)
+
+
+## Not for whoever plays nothing: tests and pictures.
+static func may_use_steam() -> bool:
+	return DisplayServer.get_name() != "headless" and Net.start_steam().is_empty()
+
+
+func _leave() -> void:
+	_drop_place()
+	if Net.state != NetSession.State.SOLO or not Net.place.is_empty():
+		Net.leave()
+
+
+func _on_session_started() -> void:
+	if Net.is_host():                     # (whoever joins is told where to go)
+		go(FIRST)
+
+
+## On the screen that is open. Without one, in the log: the HUD comes with the player.
+func _tell(text: String) -> void:
+	if UiScreen.any_open():
+		get_tree().call_group(UiScreen.SCREENS, &"say_on_top", text)
+	else:
+		print(text)
+
+
+# --- Going somewhere ---
+
+## Host: everybody goes there. joinable: friends may still come in there.
+func go(id: StringName, joinable := true) -> void:
+	Net.go_to(id, {"seed": randi()}, joinable)
+
+
+func _on_place_requested(id: StringName, _data: Dictionary) -> void:
+	_drop_place()
+	if not PLACES.has(id):
+		push_error("Game: there is no place called '%s'" % id)
+		return
+	here = (load(PLACES[id]) as PackedScene).instantiate() as Node3D
+	here.name = "Place"                   # (its path is the same on every machine)
+	add_child(here)
+	App.place = id
+	Net.place_ready()
+
+
+func _drop_place() -> void:
+	App.place = App.MENU
+	if here != null:
+		remove_child(here)
+		here.queue_free()
+		here = null

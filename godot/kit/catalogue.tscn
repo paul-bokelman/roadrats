@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/catalogue.gd" id="1"]
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0.13, 0.14, 0.32, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.62, 0.95, 1)
+ambient_light_energy = 0.55
+
+[node name="Catalogue" type="Node3D"]
+script = ExtResource("1")
+closeness = 0.76
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 40.0
+near = 0.02
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Lamplight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, 0.6, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 90.0

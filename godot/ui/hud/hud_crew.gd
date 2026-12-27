@@ -1,0 +1,27 @@
+class_name HudCrew
+extends PanelContainer
+## The rest of the crew, one line each. Hidden when there is nobody else.
+
+const MEMBER := preload("res://ui/hud/hud_member.tscn")
+
+var _members: Dictionary[int, HudMember] = {}
+
+
+func set_member(id: int, member_name: String) -> void:
+	if not _members.has(id):
+		_members[id] = MEMBER.instantiate() as HudMember
+		(%Members as Node).add_child(_members[id])
+	_members[id].show_member(member_name)
+	show()
+
+
+func remove_member(id: int) -> void:
+	if _members.has(id):
+		_members[id].queue_free()
+		_members.erase(id)
+	visible = not _members.is_empty()
+
+
+func set_talking(id: int, talking: bool) -> void:
+	if _members.has(id):
+		_members[id].set_talking(talking)

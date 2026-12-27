@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GraphicsTuning" format=3]
+
+[ext_resource type="Script" path="res://core/graphics_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+picture_height = Array[float]([720.0, 1080.0, 1440.0])
+fxaa = Array[bool]([true, true, false])
+msaa = Array[int]([0, 0, 2])
+lamp_shadow_size = Array[int]([0, 2048, 4096])
+moon_shadow_size = Array[int]([2048, 2048, 4096])
+moon_shadow_pieces = Array[int]([0, 0, 2])
+shadow_softness = Array[int]([1, 2, 3])

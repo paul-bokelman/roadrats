@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="VoiceTuning" format=3]
+
+[ext_resource type="Script" path="res://net/voice/voice_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

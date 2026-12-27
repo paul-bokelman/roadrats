@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/kit/ui_panel.gd" id="1"]
+
+[node name="UiPanel" type="PanelContainer"]
+theme_type_variation = &"ScreenPanel"
+script = ExtResource("1")

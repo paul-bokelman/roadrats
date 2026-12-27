@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/kit/ui_row.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/kit/ui_choice.gd" id="2"]
+
+[node name="UiChoice" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Previous" type="Label" parent="Line/Value"]
+unique_name_in_owner = true
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+theme_type_variation = &"QuietText"
+text = "  <  "
+
+[node name="Word" type="Label" parent="Line/Value"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Next" type="Label" parent="Line/Value"]
+unique_name_in_owner = true
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+theme_type_variation = &"QuietText"
+text = "  >  "

@@ -1,0 +1,19 @@
+class_name UiNotice
+extends PanelContainer
+## A short message that comes and goes by itself; a long one wraps. A new one replaces the one showing.
+
+var _tween: Tween
+
+@onready var _words: Label = %Words
+
+
+func _ready() -> void:
+	hide()
+
+
+func say(message: String, time := UiLook.NOTICE_TIME) -> void:
+	_words.text = message
+	_words.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_words.custom_minimum_size.x = minf(_words.get_minimum_size().x, UiLook.NOTICE_WIDE)
+	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tween = UiFade.show_for(self, time, _tween)

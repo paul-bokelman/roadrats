@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/kit/ui_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/theme/ui_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_panel.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_hints.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_notice.tscn" id="5"]
+[ext_resource type="Script" path="res://ui/input/ui_navigation.gd" id="6"]
+
+[node name="UiScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+
+[node name="Shade" type="Panel" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"Shade"
+
+[node name="Edge" type="MarginContainer" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"ScreenEdge"
+
+[node name="Panel" parent="Root/Edge" instance=ExtResource("3")]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Column" type="VBoxContainer" parent="Root/Edge/Panel"]
+theme_type_variation = &"WideColumn"
+
+[node name="Title" type="Label" parent="Root/Edge/Panel/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"TitleText"
+autowrap_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="Root/Edge/Panel/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"WideColumn"
+size_flags_vertical = 3
+
+[node name="Hints" parent="Root/Edge/Panel/Column" instance=ExtResource("4")]
+unique_name_in_owner = true
+
+[node name="Notice" parent="Root/Edge" instance=ExtResource("5")]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+size_flags_vertical = 8
+
+[node name="Navigation" type="Node" parent="."]
+script = ExtResource("6")

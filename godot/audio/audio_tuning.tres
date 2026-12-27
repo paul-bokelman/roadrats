@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AudioTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://audio/audio_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+flat_players = 12
+world_players = 24
+same_sound_max = 4
+same_sound_gap = 0.035
+pitch_variation = 0.06
+full_volume_distance = 5.0
+silent_distance = 55.0
+crossfade = 1.2
+tension_fade = 0.6
+tension_mix = Array[Vector3]([Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(0.7, 0.5, 1)])

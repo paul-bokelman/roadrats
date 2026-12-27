@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/hud_crew.gd" id="1"]
+
+[node name="HudCrew" type="PanelContainer"]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+
+[node name="Members" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"TightColumn"

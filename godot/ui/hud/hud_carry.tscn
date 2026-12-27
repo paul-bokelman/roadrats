@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/hud_carry.gd" id="1"]
+[ext_resource type="Script" path="res://ui/kit/ui_key_list.gd" id="2"]
+
+[node name="HudCarry" type="PanelContainer"]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_type_variation = &"WideColumn"
+
+[node name="Keys" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_type_variation = &"TightColumn"
+script = ExtResource("2")
+keys_last = true
+
+[node name="Item" type="HBoxContainer" parent="Column"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_type_variation = &"WideLine"
+alignment = 2
+
+[node name="What" type="Label" parent="Column/Item"]
+unique_name_in_owner = true
+
+[node name="Worth" type="Label" parent="Column/Item"]
+unique_name_in_owner = true
+theme_type_variation = &"GoodText"

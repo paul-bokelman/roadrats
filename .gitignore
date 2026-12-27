@@ -1,0 +1,10 @@
+.DS_Store
+# Godot
+godot/.godot/
+godot/export/
+# Blender's backups
+art/**/*.blend1
+# Python
+__pycache__/
+# Agent work copies
+.claude/worktrees/

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/kit/ui_screen.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/kit/ui_confirm.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/kit/ui_menu.tscn" id="3"]
+
+[node name="UiConfirm" instance=ExtResource("1")]
+script = ExtResource("2")
+width = 2
+
+[node name="More" type="Label" parent="Root/Edge/Panel/Column/Content"]
+unique_name_in_owner = true
+visible = false
+autowrap_mode = 3
+
+[node name="Menu" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("3")]
+unique_name_in_owner = true
+wraps = true

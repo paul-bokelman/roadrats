@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/empty_place.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/film_sample.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.72, 0.38, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("paint")
+
+[node name="FilmSample" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Place" parent="." instance=ExtResource("1")]
+
+[node name="Box" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+mesh = SubResource("box")

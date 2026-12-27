@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/kit/ui_row.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/kit/ui_slider.gd" id="2"]
+
+[node name="UiSlider" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Slider" type="HSlider" parent="Line/Value"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+mouse_filter = 1
+scrollable = false
+
+[node name="Number" type="Label" parent="Line/Value"]
+unique_name_in_owner = true
+horizontal_alignment = 2
