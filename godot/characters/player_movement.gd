@@ -4,6 +4,8 @@ extends RefCounted
 ## he changes from one frame to another: he is on a Ride as soon as he stands on it, and off once he has nothing of one near.
 
 const FLAT := 0.7                   ## a floor's normal points up at least this much
+const HANGS := 0.02                 ## metres: in the air, and for so many steps no higher or lower than this, he is wedged
+const WEDGED := 30                  ## (at the top of a jump it is 13)
 const SLOW := 1.0                   ## metres a second: he doesn't get up before he has nearly stopped rolling
 
 var lift: PlayerLift
@@ -18,6 +20,8 @@ var _coyote := 0.0
 var _jump_wait := 0.0               ## a jump pressed a moment ago
 var _fall := 0.0                    ## how fast he came down
 var _down_left := 0.0
+var _hangs := 0                     ## steps in which he was in the air and stayed as high as he was
+var _hangs_at := 0.0
 var _braced := 0.0                  ## 1: he has caught himself, and stands firm however hard it brakes
 var _peeks := 0
 var _around := PhysicsShapeQueryParameters3D.new()
@@ -94,7 +98,7 @@ func step(delta: float, intent: PlayerIntent) -> void:
 			return
 		if grounded and _mover.velocity.y <= 0.0:
 			_ledge.step_up(_way, delta)
-	if not grounded or _mover.velocity.y > 0.0:
+	if not grounded or _mover.velocity.y > 0.0 or _hangs > 0:      # (wedged he still weighs something: he falls when the gap opens)
 		_mover.velocity.y = maxf(_mover.velocity.y - _tuning.gravity * delta, -_tuning.most_fall)
 		_fall = maxf(_fall, -_mover.velocity.y)
 	_move()
@@ -128,6 +132,14 @@ func _move() -> void:
 	var wanted := _mover.velocity
 	_mover.move_and_slide()
 	var stands := _mover.is_on_floor() and _mover.velocity.y <= 0.1 and not _player.floating
+	if stands or _player.floating or absf(_mover.global_position.y - _hangs_at) > HANGS:
+		_hangs = 0
+		_hangs_at = _mover.global_position.y
+	else:
+		_hangs += 1
+	if _hangs > WEDGED:              # (in a gap narrower than he is: that holds him like a floor)
+		stands = true
+		_fall = 0.0
 	_player.pushing = false
 	for i in _mover.get_slide_collision_count():
 		var hit := _mover.get_slide_collision(i)
