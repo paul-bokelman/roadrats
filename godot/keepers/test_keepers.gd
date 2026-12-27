@@ -31,6 +31,17 @@ func test_paid_he_points_and_nods() -> void:
 	check(keepers.of_stop.values().filter(func(each: Keeper) -> bool: return each.show._sign >= 0).size() == 1, "nobody else does")
 
 
+func test_paid_at_the_pump_he_waves() -> void:
+	var stop := await come_to(&"gas_station")
+	run.truck.gas = 40.0
+	await stand(Vector3(0.7, 0.1, -1.7), stop)
+	check(run.buy(stop, &"gas"), "bought")
+	await steps(3)
+	eq(keeper.show._sign, Keeper.Sign.WAVES, "from behind his window")
+	await seconds(1.8)
+	eq(keeper.show._sign, Keeper.Sign.NODS, "then nods")
+
+
 func test_robbed_and_asked_to_sell_he_shakes_his_head() -> void:
 	var stop := await come_to(&"stall")
 	keepers.refused(stop, me)

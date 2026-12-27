@@ -15,6 +15,7 @@ extends Resource
 @export_group("Calm")
 @export var looks_from := 7.0               ## he turns to whoever is this near
 @export var talks_from := 3.6
+@export var waves_from := 5.0                ## whoever pays from further off (at the pump) is waved at: a finger is not seen
 @export var talks_every := Vector2(7.0, 15.0)
 @export var talks_for := 1.4
 @export var glances_every := Vector2(2.5, 6.0)

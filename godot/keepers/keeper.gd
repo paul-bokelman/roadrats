@@ -6,7 +6,7 @@ signal content                      ## the buyer, on every machine: he has looke
 signal mumbled(angry: bool)         ## he says something, on every machine: his mouth moves for KeeperTuning.talks_for
 
 enum Doing { STANDS, WALKS, CHASES, SHAKES, LIES, PEERS }
-enum Sign { NODS, REFUSES, POINTS, SWINGS }
+enum Sign { NODS, REFUSES, POINTS, SWINGS, WAVES }
 
 const TUNING: KeeperTuning = preload("res://keepers/keeper_tuning.tres")
 

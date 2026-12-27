@@ -7,6 +7,7 @@ const CRATE := preload("res://kit/models/stops/beer_crate.glb")
 const HELD_AT := 0.87                           ## metres from the bristles' end to the middle of his grip
 const SECONDS: Dictionary[Keeper.Sign, float] = {
 	Keeper.Sign.NODS: 0.9, Keeper.Sign.REFUSES: 1.1, Keeper.Sign.POINTS: 1.3, Keeper.Sign.SWINGS: 0.75,
+	Keeper.Sign.WAVES: 1.7,
 }
 
 var figure: Figure
@@ -90,7 +91,7 @@ func _lift(at: Vector3) -> float:
 
 
 func _move_hands(delta: float, calm: bool) -> void:
-	var sweeps := calm and _tuning.sweepers.has(_keeper.kind) and _sign != Keeper.Sign.POINTS
+	var sweeps := calm and _tuning.sweepers.has(_keeper.kind) and _sign not in [Keeper.Sign.POINTS, Keeper.Sign.WAVES]
 	broom.visible = _keeper.is_cross or sweeps
 	figure.twist = 0.0
 	if figure.is_limp():
@@ -99,6 +100,8 @@ func _move_hands(delta: float, calm: bool) -> void:
 		_wield(delta)
 	elif _sign == Keeper.Sign.POINTS:
 		_point()
+	elif _sign == Keeper.Sign.WAVES:
+		_wave()
 	elif sweeps:
 		_hold_broom(0.0)
 	elif not (calm and _tuning.counters.has(_keeper.kind) and _wipe(delta)):
@@ -138,6 +141,18 @@ func _point() -> void:
 	var part := smoothstep(0.0, 0.2, _since) * (1.0 - smoothstep(1.1, 1.3, _since))
 	figure.reach(Figure.Hand.RIGHT, Transform3D(Basis.looking_at(way, Vector3.UP), shoulder + way * lerpf(0.2, 0.5, part)))
 	figure.shape_hand(Figure.Hand.RIGHT, HandPoses.Pose.POINT)
+	_busy = true
+
+
+## An open hand high over his head, from side to side.
+func _wave() -> void:
+	var body := figure.global_transform
+	var up := smoothstep(0.0, 0.25, _since) * (1.0 - smoothstep(1.45, 1.7, _since))
+	var side := sin(_since * 13.0) * 0.5 * up
+	var shoulder := body * Vector3(0.24, 0.86, 0.0)
+	var way := (body.basis * Vector3(0.45 + side, lerpf(-0.6, 1.3, up), -0.25)).normalized()
+	figure.reach(Figure.Hand.RIGHT, Transform3D(Basis.looking_at(way, body.basis.z), shoulder + way * 0.44))
+	figure.shape_hand(Figure.Hand.RIGHT, HandPoses.Pose.OPEN)
 	_busy = true
 
 

@@ -2,11 +2,13 @@ class_name KeepersFilm
 extends Node3D
 ## The keepers through a player's eyes: tools/film.sh /abs/out.mp4 res://keepers/film/keepers_film.tscn
 ##   --do=buy     he buys at the gas station, and the keeper nods                       (--seconds=11)
+##   --do=gas     he fills up at the pump, and the keeper nods behind his window         (--seconds=11)
+##   --do=block   he has stolen at the stall; two friends get in the keeper's way       (--seconds=14)
 ##   --do=steal   he takes a beer at the diner and runs                                 (--seconds=17)
 ##   --do=buyer   the rig is parked, and the buyer looks at the tiger                   (--seconds=16)
 ##   --beside     from outside, a few metres off the keeper
 
-const STOPS: Dictionary[String, StringName] = {"buy": &"gas_station", "steal": &"diner", "buyer": &"buyer"}
+const STOPS: Dictionary[String, StringName] = {"buy": &"gas_station", "gas": &"gas_station", "block": &"stall", "steal": &"diner", "buyer": &"buyer"}
 
 var place: TripPlace
 var keepers: Keepers
@@ -15,6 +17,8 @@ var me: Player
 var wants := PlayerIntent.new()
 
 var _stop: Stop
+var _friends: Array[Player] = []
+var _blocks := false
 var _number := 0
 var _beside := Camera3D.new()
 
@@ -42,15 +46,13 @@ func _ready() -> void:
 	place.truck.put_at(_stop.parked(RigWay.nose_of(place.truck)).translated_local(Vector3.UP * 0.05))
 	place.trailer.put_behind(place.truck)
 	place.truck.handbrake_on = true
-	for stop: Stop in place.stops:                 # (the shops' stand-ins, while they are still there)
-		var stands_in := stop.get_node_or_null(^"Keeper") as Node3D
-		if stands_in != null:
-			stands_in.hide()
 	add_child(_beside)
 	if "--beside" in OS.get_cmdline_user_args():
 		_beside.make_current()
 	match what:
 		"buy": await _buy()
+		"gas": await _gas()
+		"block": await _block()
 		"steal": await _steal()
 		"buyer": await _buyer()
 
@@ -70,6 +72,63 @@ func _buy() -> void:
 	await _until_he_looks()
 	await _use(&"meat", false)
 	await _face(4.5)
+
+
+func _gas() -> void:
+	place.run.truck.gas = 40.0
+	_put(Vector3(0.7, 0.1, -1.7))
+	_look(_stop.global_transform * Vector3(1.6, 1.24, 0.0), 1.0)
+	await _seconds(0.8)
+	await _use(&"gas", false)
+	await _face(3.5)
+	await _walk(Vector3(-1.6, 0.0, -4.6))
+	await _face(4.0)
+
+
+## The friends stand between the two of them, and shove him by turns.
+func _block() -> void:
+	for i in 2:
+		_friends.append(_friend(2 + i, Vector3(-0.6 + i * 1.3, 0.1, 1.0)))
+	me.local.view.make_current()
+	_put(Vector3(-0.6, 0.1, -1.2))
+	await _look_for(func() -> Vector3: return keeper.mouth(), 0.8)
+	for item: StringName in [&"beer", &"can", &"meat", &"pills"] as Array[StringName]:
+		if not place.run.is_angry(_number):
+			await _use(item, true)
+	_blocks = true
+	wants.run = true
+	await _walk(Vector3(-3.4, 0.0, 1.6))
+	wants.run = false
+	await _face(12.0)
+
+
+func _friend(slot: int, at: Vector3) -> Player:
+	place.run.join(str(slot))
+	var made := Player.create(slot)
+	made.name = "Friend%d" % slot
+	place.players.add_child(made)
+	ThingsLab.dress(made)
+	(made.look as PlayerFigure).figure.set_own(false)          # (seen by me, not by himself)
+	made.local.input.script_intent = PlayerIntent.new()
+	made.put_at(Transform3D(Basis.IDENTITY, _stop.global_transform * at))
+	return made
+
+
+func _physics_process(_delta: float) -> void:
+	if not _blocks:
+		return
+	for i in _friends.size():
+		var each := _friends[i]
+		var does := each.local.input.script_intent
+		var to := keeper.global_position - each.global_position
+		each.yaw = lerp_angle(each.yaw, atan2(-to.x, -to.z), 0.15)
+		each.pitch = -0.1
+		var between := keeper.global_position.lerp(me.global_position, 0.25) + Basis(Vector3.UP, keeper.yaw) * Vector3(-0.55 + i * 1.1, 0.0, 0.0)
+		var gap := between - each.global_position
+		gap.y = 0.0
+		var way := Basis(Vector3.UP, each.yaw).inverse() * gap
+		does.move = Vector2(way.x, way.z).limit_length(1.0) if gap.length() > 0.2 else Vector2.ZERO
+		does.punch_held = to.length() < 1.5 and Engine.get_physics_frames() % 150 < 45 + i * 20
 
 
 func _steal() -> void:

@@ -44,10 +44,11 @@ func paid(by: Player, what: Vector3) -> void:
 		return
 	_faces = by.eyes()
 	_glance_in = 1.5
-	_tell(Keeper.Sign.POINTS, what)
+	var far := by.global_position.distance_to(_keeper.global_position) > _tuning.waves_from
+	_tell(Keeper.Sign.WAVES if far else Keeper.Sign.POINTS, what)
 	_speak()
 	_errands.append(func() -> void: _tell(Keeper.Sign.NODS))
-	_left = 1.1
+	_left = 1.7 if far else 1.1
 
 
 func refuses(by: Player) -> void:

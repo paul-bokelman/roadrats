@@ -375,7 +375,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 ## The keepers at the stops (`keepers/`)
 One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `Keepers` makes them when a run is joined up, and the host tells them what happened.
 
-- **Calm** he looks at whoever is near, mumbles, wipes his counter or sweeps. When the cash falls and somebody is close by, he points at what was bought and nods.
+- **Calm** he looks at whoever is near, mumbles, wipes his counter or sweeps. When the cash falls and somebody is close by, he points at what was bought (waves, if it is paid at the pump) and nods.
 - **Robbed** (`run.keeper_angered`) he comes out with a broom after the thief, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop (`run.stop_here()`). He sells nothing for the rest of the run: `refused(stop, by)` shakes his head and shouts.
 - **Knocked about:** a shove or a punch pushes him; a thrown thing or the truck floors him, and he gets up angrier.
 - **The buyer** walks to the cage when the tiger is delivered, looks at it, nods (`Keepers.buyer_content`, on every machine, about 8 s after the delivery) and goes to stand beside the crew's photo.
