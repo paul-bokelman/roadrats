@@ -46,6 +46,8 @@ class Model:
         self.solids = []      # (kind, size, centre, degrees)
         self.occluders = []   # (size, centre)
         self.stack = [Matrix.Identity(4)]
+        self.rounds = 1       # strips of polygons in a rounded edge: 2 or 3 for what is seen close up or against the sky
+        self.worn = True      # False: the edges of the parts that follow keep their colour
 
     # --- Parts ---------------------------------------------------------------------------------
 
@@ -163,7 +165,7 @@ class Model:
         rims = set()
         if bevel > 0.0:
             edges = [e for e in part.edges if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > sharp]
-            rims = set(bmesh.ops.bevel(part, geom=edges, offset=bevel, segments=1, profile=0.5, affect="EDGES", clamp_overlap=True)["faces"])
+            rims = set(bmesh.ops.bevel(part, geom=edges, offset=bevel, segments=self.rounds, profile=0.5, affect="EDGES", clamp_overlap=True)["faces"])
             part.normal_update()
         spans = [max(v.co[i] for v in part.verts) - min(v.co[i] for v in part.verts) for i in range(3)]
         shift = (self.rnd.uniform(0, 2), self.rnd.uniform(0, 2))
@@ -182,7 +184,7 @@ class Model:
                 axes = [0, 1]
             for old, loop in zip(face.loops, new.loops):
                 loop[self.normal] = TO_BLENDER @ (turn @ _soft_normal(face, old.vert, rims, sharp))
-                loop[self.color] = tuple(min(1.0, c * shade) for c in color) + (0.0 if face in rims else 1.0,)
+                loop[self.color] = tuple(min(1.0, c * shade) for c in color) + (0.0 if face in rims and self.worn else 1.0,)
                 co = old.vert.co
                 loop[self.uv].uv = (co[axes[0]] + shift[0], co[axes[1]] + shift[1]) if not flat else (co[0], co[1])
         part.free()
@@ -230,8 +232,9 @@ def _place(at, rot):
 def _soft_normal(face, vert, rims, sharp):
     """Big faces stay flat; a bevel bends from one big face to the next, so an edge looks round for one strip of polygons."""
     around = [f for f in vert.link_faces if f not in rims]
-    if not around:
-        return face.normal
+    if not around:  # (inside an edge of several strips)
+        middle = sum((f.normal for f in vert.link_faces), Vector())
+        return middle.normalized() if middle.length > 0 else face.normal
     if face in rims:
         near = max(around, key=lambda f: f.normal.dot(face.normal))
     else:
