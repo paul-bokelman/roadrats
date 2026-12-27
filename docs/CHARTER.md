@@ -23,7 +23,7 @@ One full run, start to delivery, about 15 minutes, for 1 to 4 players online wit
 |---|---|
 | Start | A desert pit stop. The cargo is already loaded. Get in and drive |
 | Region | One: the desert |
-| Truck | A 1940s stake-bed: a small cab for two and an open wooden deck. Walk on it, climb it, fall off it |
+| Truck | A big old 1960s farm truck: a cab for two, and behind it a long wooden body with tall plank walls and an open back, big enough for four, with hay bales and a few things in it. It tows an old wooden trailer that carries the cage. Walk on both, cross between them, climb them, fall off them; the trailer sways and can come uncoupled |
 | Cargo | A tiger in a cage. It gets hungry. Unfed, it shakes the cage, then breaks out and rampages on the truck: it swipes people off and kills whoever it corners. Meat in the cage lures it back |
 | Truck trouble | The cage comes loose and slides off. Out of gas: push. Overheating: pour water in |
 | On the road | A cattle stampede. A dust devil. A rickety, narrow bridge over a deep and deadly ravine |
@@ -53,4 +53,4 @@ More regions (farm country, deep woods, snow, the border) and cargo (a grand pia
 
 ## Not decided yet
 - The name.
-- The truck: the first one was too small for four; bigger kinds are in review.
+- The truck and trailer: the direction is set (see the table); the model is in review.
