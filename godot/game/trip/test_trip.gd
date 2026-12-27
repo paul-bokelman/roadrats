@@ -39,7 +39,6 @@ func test_an_empty_tank_stops_it_and_people_push_it() -> void:
 	await seconds(1.5)
 	check(absf(place.truck.forward_speed()) < 0.4, "the pedal does nothing: %.2f" % place.truck.forward_speed())
 	place.truck.script_controls = null
-	place.truck.handbrake_on = true
 	var behind := place.trailer.global_transform * Vector3(0.0, 0.3, -2.75)
 	me.put_at(Transform3D(Basis.IDENTITY, behind))
 	me.yaw = place.trailer.global_rotation.y + PI
@@ -50,6 +49,7 @@ func test_an_empty_tank_stops_it_and_people_push_it() -> void:
 	var moved := place.truck.global_position.distance_to(from)
 	check(moved > 2.0 and moved < 8.0, "and it moves: %.1f m in 6 s" % moved)
 	wants.move = Vector2.ZERO
+	place.truck.handbrake_on = true
 	await seconds(2.0)
 	eq(place.truck.push.strength, 0, "he stops")
 	check(place.truck.velocity.length() < 0.1, "and so does it")
