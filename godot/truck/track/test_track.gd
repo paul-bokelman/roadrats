@@ -30,6 +30,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	for ride: Ride in [truck, trailer]:
+		if ride != null:
+			ride.process_priority = -1      # (drawn before who sits in it, as in the game: or at speed his hands trail behind the wheel)
 	place(20.0)
 	if Net.is_host():
 		if trailer != null:

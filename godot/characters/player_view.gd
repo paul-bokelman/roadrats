@@ -11,6 +11,7 @@ var _player: Player
 var _tuning: PlayerTuning
 var _lean := Quaternion.IDENTITY    ## the tilt of what he stands on, seen from its heading
 var _height := 0.0
+var _ahead := Vector3.ZERO          ## leaning over the wheel, seen from what he is on
 var _low := 0.0                     ## 1: on his back
 var _steps := 0.0
 var _dip := 0.0
@@ -52,7 +53,8 @@ func _process(delta: float) -> void:
 	_steps += speed * delta * 1.9 / _player.size
 	var bob := absf(sin(_steps)) * _tuning.bob * clampf(speed / _tuning.walk_speed, 0.0, 1.4)
 	var lies := smoothstep(0.0, 1.0, _low)
-	global_position = at.origin + up * (lerpf(_height, DOWN_EYES * _player.size, lies) + _dip - bob)
+	_ahead = _ahead.lerp(_player.leaning(), 1.0 - exp(-14.0 * delta))
+	global_position = at.origin + (Basis(Vector3.UP, heading) * Basis(lean) if _player.ride != null else Basis.IDENTITY) * _ahead + up * (lerpf(_height, DOWN_EYES * _player.size, lies) + _dip - bob)
 	var level := Quaternion.IDENTITY.slerp(_lean, 1.0 - _tuning.level)
 	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch, _player.yaw, DOWN_ROLL * lies))
 	var fast := clampf((speed - _tuning.walk_speed) / (_tuning.run_speed - _tuning.walk_speed), 0.0, 1.0)

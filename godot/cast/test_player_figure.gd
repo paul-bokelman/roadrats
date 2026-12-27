@@ -97,6 +97,24 @@ func test_the_driver_reaches_the_pill_jar_before_his_own_eyes_too() -> void:
 	near(look.figure.palm(Figure.Hand.RIGHT).origin.distance_to(jar.global_position), 0.05, "his palm is on its side", 0.015)
 
 
+func test_the_drivers_hands_stay_on_the_rim_in_a_bend_too() -> void:
+	var look := _as_a_guy(me)
+	truck.seats.sit(0, me)
+	var wheel := (truck.look as TruckLook).steering_wheel
+	truck.script_controls = TruckControls.new()
+	for own: bool in [false, true]:
+		look.figure.set_own(own)
+		for looks: float in [0.0, -0.27, -0.7]:
+			me.pitch = looks
+			for steer: float in [-1.0, 0.0, 1.0]:
+				truck.script_controls.steer = steer
+				await seconds(1.2)
+				for side: Figure.Hand in Figure.Hand.values():
+					var at := wheel.global_transform.affine_inverse() * look.figure.palm(side).origin
+					var off := Vector2(Vector2(at.x, at.y).length() - look._wheel, at.z).length()
+					check(off < 0.04, "own eyes %s, looking %.2f, steering %.0f (%.2f), hand %d: %.3f m off the rim" % [own, looks, steer, wheel.rotation.z, side, off])
+
+
 func test_his_palms_are_on_the_end_of_what_he_pushes() -> void:
 	var look := _as_a_guy(me)
 	box_away()

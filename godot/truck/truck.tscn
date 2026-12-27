@@ -209,7 +209,8 @@ script = ExtResource("2")
 [node name="Driver" type="Marker3D" parent="Seats" node_paths=PackedStringArray("door")]
 position = Vector3(0.42, 0.9, 1.41)
 script = ExtResource("3")
-looks_down = 12.0
+looks_down = 15.5
+leans = 0.1
 door = NodePath("../../DoorLeft/Interactable")
 drives = true
 way_out = Vector3(1.6, 0, 1.6)
@@ -217,7 +218,8 @@ way_out = Vector3(1.6, 0, 1.6)
 [node name="Passenger" type="Marker3D" parent="Seats" node_paths=PackedStringArray("door")]
 position = Vector3(-0.42, 0.9, 1.41)
 script = ExtResource("3")
-looks_down = 11.0
+looks_down = 14.0
+leans = 0.1
 door = NodePath("../../DoorRight/Interactable")
 way_out = Vector3(-1.6, 0, 1.6)
 

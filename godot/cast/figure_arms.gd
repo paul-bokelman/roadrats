@@ -7,6 +7,7 @@ enum Busy { HANGS, RESTS, WHEEL, TOLD }
 const SIDES := 2
 const HANDS_AT := 0.35              ## radians over the middle of a steering wheel
 const ON_WHEEL := 1.0               ## and this far they go with it
+const LOWEST := 0.1                ## radians under the middle: from there on the rim slides through that hand, or it would be in his belly
 const AROUND := 1.28                ## to a wheel his arms go round his belly: this much longer than straight there
 const OWN_SEATED := 1.5             ## before his own eyes his body sits further back than his friends see it: his arms get this much longer
 const WHEEL_THICK := 0.045           ## metres across the rim he grips
@@ -208,7 +209,7 @@ func _rest(side: int) -> void:
 	_wanted[side] = 0.0
 
 
-## At a quarter to three and a bit higher, and along with the wheel as it turns.
+## At a quarter to three and a bit higher (higher still they would hide the gas gauge from him), and along with the wheel as it turns.
 func _hold_wheel(side: int) -> void:
 	var up := _figure.global_basis.y.normalized()
 	var to_him := _wheel.basis.z.normalized()
@@ -218,6 +219,7 @@ func _hold_wheel(side: int) -> void:
 	var right := up.cross(to_him)
 	var turned := clampf(atan2(-_wheel.basis.y.dot(right), _wheel.basis.y.dot(up)), -ON_WHEEL, ON_WHEEL)
 	var angle := (PI - HANDS_AT if side == 0 else HANDS_AT) + turned
+	angle = maxf(angle, -LOWEST) if side == 1 else minf(angle, PI + LOWEST)
 	if _wheel_side >= 0:                    # (from beside it: where the rim is nearest to him)
 		var near := _figure.global_position + _figure.global_basis.y * _figure.gait.hips_on_seat() * 1.6 - _wheel.origin
 		angle = atan2(near.dot(up), near.dot(right)) + (0.35 if _wheel_side == 0 else -0.35) + turned * 0.6
@@ -307,12 +309,13 @@ func _reach(side: int, chest: Transform3D, amount: float) -> void:
 	var wrist := place.origin - hand * _palm_now(side)
 	var turned := chest.basis.get_rotation_quaternion()
 	var elbow_goes := Vector3(-0.6 if side == 0 else 0.6, -1.0, 0.3)
-	var slack := OWN_SEATED if _figure.gait.is_own and _figure.gait.seat >= 0.0 else 1.0
+	var longest := _tuning.arm_stretch * (OWN_SEATED if _figure.gait.is_own and _figure.gait.seat >= 0.0 else 1.0)
+	var slack := 1.0
 	var steers := _wheel_radius > 0.0 and _wanted[side] == 0.0
 	if steers:
 		elbow_goes = Vector3(-1.0 if side == 0 else 1.0, 0.25, 0.0)
 		slack = AROUND
-	var limb := FigureLimb.solve(chest * _bones.offset[upper], wrist, _bones.offset[upper + 1], _bones.offset[upper + 2], turned, elbow_goes, _tuning.arm_stretch * slack, slack if steers else 1.0)
+	var limb := FigureLimb.solve(chest * _bones.offset[upper], wrist, _bones.offset[upper + 1], _bones.offset[upper + 2], turned, elbow_goes, longest * slack, slack)
 	# half of the wrist's turn is in the forearm, or the wrist would be wrung
 	var axis := _bones.offset[upper + 2].normalized()
 	var bend := limb.lower.inverse() * hand

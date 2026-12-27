@@ -128,7 +128,12 @@ func facing() -> Vector3:
 
 
 func eyes() -> Vector3:
-	return place().origin + frame().basis * Vector3.UP * eye_height()
+	return place().origin + frame().basis * (Vector3.UP * eye_height() + leaning())
+
+
+## In a seat his eyes are a little ahead of where he sits, seen from what he is on.
+func leaning() -> Vector3:
+	return Vector3.BACK * seat.leans if seat != null else Vector3.ZERO
 
 
 func eye_height() -> float:
