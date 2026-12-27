@@ -40,6 +40,22 @@ func test_steps_sound_like_what_is_underfoot() -> void:
 	eq(Audio._world.playing(&"step_wood"), 1, "planks")
 
 
+func test_beer_and_pills_are_heard() -> void:
+	_wire()
+	var effects := place.get_node("Effects") as Effects
+	await seconds(0.1)                       # (until his eyes are in his head)
+	CleanSlate.silence()
+	effects.hiccuped.emit(me)
+	effects.changed_places.emit(me, place.tiger)
+	eq(Audio._world.playing(&"hiccup"), 1, "a hiccup")
+	eq(Audio._world.playing(&"pill_places_on"), 1, "he is somewhere else")
+	effects.effect_started.emit(me, &"float")
+	await seconds(2.5)
+	check(sounds.people._hover[me.authority].level > 0.9, "he hovers")
+	effects.effect_ended.emit(me, &"float")
+	check(sounds.people._hover.is_empty(), "and no more")
+
+
 func test_the_cage_bursting_is_heard_and_the_music_told() -> void:
 	_wire()
 	Audio._hero_at = -INF
@@ -68,6 +84,25 @@ func test_the_truck_is_heard_and_stops_being() -> void:
 	place.truck.set_engine(false)
 	await seconds(1.0)
 	check(sounds.truck._engine.loops.all(func(sound: SoundLoop) -> bool: return sound.level == 0.0), "off")
+
+
+func test_the_road_events_are_heard() -> void:
+	_wire()
+	var events := place.get_node_or_null("Events") as RoadEvents
+	if events == null:
+		events = RoadEvents.new()
+		events.name = "Events"
+		place.add_child(events)
+		events.setup(place.desert, place.truck, place.trailer)
+	await seconds(0.1)
+	events.bridge.plank_broke.emit(Vector3.ZERO)
+	events.bridge.groaned.emit(0.8)
+	events.stampede.begin()
+	events.devil.begin()
+	await seconds(6.0)
+	check(sounds.events._hooves.level > 0.9, "hooves")
+	check(sounds.events._herd.global_position.distance_to(events.stampede.centre) < 1.0, "from where the herd is")
+	near(sounds.events._roar.level, events.devil.strength, "the whirl as strong as it is", 0.2)
 
 
 func test_nothing_is_left_behind() -> void:

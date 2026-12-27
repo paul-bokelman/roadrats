@@ -65,6 +65,9 @@ extends Resource
 @export var dusk_from := 0.0               ## DesertAir.evening
 @export var dusk := 0.0
 
+@export_group("Events")
+@export var moos_every := Vector2.ZERO
+
 @export_group("Stops")
 @export var stop_near := 0.0               ## metres from its middle: then its sounds are there
 @export var room := 0.0                    ## level of its loops

@@ -63,7 +63,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
 | **tyres_road, tyres_dirt**, tyres_sand | By what is under the wheels | loop | middle | 2 |
-| tyres_planks, bridge_groan | On the bridge; every 3 to 6 s there | loop, 3 | far | 2 |
+| tyres_planks, bridge_groan | On the bridge; when the load on the bridge shifts | loop, 3 | far | 2 |
 | tyres_skid, gravel_spit | Wheels slide; a spin or a hard turn on dirt | loop, 3 | middle | 1 |
 
 ### Tiger
@@ -101,6 +101,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
 | wood_soft, wood_hard; metal_soft, metal_hard | Crates, planks; tools, wheels, barrels | 4, 5; 4, 5 | near, middle | 0, 1 |
+| wood_break, egg_break, pill_scatter | It breaks: a crate or a bridge plank, an egg, the jar of pills | 3 each | middle, near, near | 2, 1, 1 |
 | glass_clink, glass_break | Jars, bottles | 4, 3 | near, middle | 0, 2 |
 | soft_hit, meat_slap, hay_drop | Sacks and seats; meat; bales | 4, 3, 2 | near | 0 |
 | jerry_slosh | A jerry can moved | 3 | near | 0 |
@@ -143,6 +144,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | pill_float_on, float_hover, pill_float_off | His feet leave the ground; while he hangs there (fade in 2 s); he drops, 1.3 s, then `fall_*` | 1, loop, 1 | near | 2 |
 | pill_strange_on, pill_strange_off | Only he hears them, before and after the filter on everything | 1, 1 | flat | 2 |
 | pill_legs_on | His legs run off with him; then his own steps, faster and up to 15% higher | 1 | near | 2 |
+| pill_places_on | He and somebody near, or the tiger, are in each other's place; heard at both ends. The air is sucked in, a pop, and the note | 1 | near | 2 |
 | pill_swapped_on, pill_swapped_off | Both who swapped | 1, 1 | flat | 2 |
 
 A pill's accent is a small hero sound: one steel gesture on A and E that does what the pill does. He hears it flat, friends hear it from him. They don't count towards the hero sounds' 20 seconds.
@@ -166,5 +168,4 @@ The interface keeps its own (`ui_*`, `tools/make_audio.py`).
 - Only CC0, public domain, or CC-BY with credit. Never from a game, film or video.
 
 ## Not decided yet
-- The pill `places` borrows `pill_swapped`; each swap itself is still silent.
-- Nobody has listened by ear yet: levels, the engine and the tiger are measured, not judged.
+- The owner has heard the first mixes and wants no changes (2026-12-27). What was made since, and the mix in the game, are measured, not judged.

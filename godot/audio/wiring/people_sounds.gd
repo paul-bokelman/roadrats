@@ -5,7 +5,6 @@ extends SoundPart
 
 const PILLS: Dictionary[StringName, StringName] = {         ## RunPerson.pill -> the sounds' family
 	&"small": &"pill_small", &"float": &"pill_float", &"strange": &"pill_strange", &"legs": &"pill_legs", &"swapped": &"pill_swapped",
-	&"places": &"pill_swapped",
 }
 const ONLY_HIS: Array[StringName] = [&"pill_strange", &"pill_swapped"]
 const VOICE_NEAR := 15.0
@@ -14,7 +13,7 @@ var _run: Run
 var _body_of := Callable()                 ## (who: String) -> Player
 var _was: Dictionary[String, Array] = {}   ## state, beers, pill
 var _seated: Array[int] = []
-var _hover: Dictionary[String, SoundLoop] = {}
+var _hover: Dictionary[int, SoundLoop] = {}
 
 
 func setup(run: Run, body_of: Callable) -> void:
@@ -112,9 +111,8 @@ func _on_person_changed(who: String) -> void:
 		Audio.play(&"gulp", at + Vector3.UP * 1.5)
 		if randf() < T.burps:
 			after(randf_range(1.5, 3.5), func() -> void: Audio.play(&"burp", body.eyes()))
-	if person.pill != was[2]:
-		_pill(who, body, was[2] as StringName, false)
-		_pill(who, body, person.pill, true)
+	if person.pill != &"" and person.pill != was[2]:
+		Audio.play(&"pill_swallow", body.eyes())
 
 
 func _falls(body: Player) -> void:
@@ -125,10 +123,19 @@ func _falls(body: Player) -> void:
 			Audio.play(&"fall_wood" if body.ride != null else &"fall_ground", body.global_position))
 
 
-func _pill(who: String, body: Player, pill: StringName, on: bool) -> void:
+## What beer and pills do then, they say themselves.
+func follow(effects: Effects) -> void:
+	effects.hiccuped.connect(func(who: Player) -> void: Audio.play(&"hiccup", who.eyes()))
+	effects.effect_started.connect(_pill.bind(true))
+	effects.effect_ended.connect(_pill.bind(false))
+	effects.changed_places.connect(func(who: Player, with: Node3D) -> void:
+		if with != null:
+			Audio.play(&"pill_places_on", who.global_position + Vector3.UP)
+			after(0.05, func() -> void: Audio.play(&"pill_places_on", with.global_position + Vector3.UP)))
+
+
+func _pill(body: Player, pill: StringName, on: bool) -> void:
 	var family: StringName = PILLS.get(pill, &"")
-	if on and pill != &"":
-		Audio.play(&"pill_swallow", body.eyes())
 	if family == &"" or family in ONLY_HIS and not body.is_mine:
 		return
 	var id := StringName("%s_%s" % [family, "on" if on else "off"])
@@ -137,8 +144,8 @@ func _pill(who: String, body: Player, pill: StringName, on: bool) -> void:
 			if is_instance_valid(body):
 				Audio.play(id, null if body.is_mine else body.global_position))
 	if pill == &"float" and on:
-		_hover[who] = Audio.loop(&"float_hover", body)
-		_hover[who].to(1.0, 2.0)
-	elif pill == &"float" and _hover.has(who):
-		_hover[who].end(0.3)
-		_hover.erase(who)
+		_hover[body.authority] = Audio.loop(&"float_hover", body)
+		_hover[body.authority].to(1.0, 2.0)
+	elif pill == &"float" and _hover.has(body.authority):
+		_hover[body.authority].end(0.3)
+		_hover.erase(body.authority)

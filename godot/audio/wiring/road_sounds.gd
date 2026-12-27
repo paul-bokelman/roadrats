@@ -12,7 +12,6 @@ var _skid: SoundLoop
 var _rattle: SoundLoop
 var _bump_in := 2.0
 var _creak_in := 5.0
-var _groan_in := 2.0
 var _speed := 0.0
 var _speeds_up := 0.0
 var _under_now := &"tyres_road"
@@ -72,11 +71,6 @@ func _roll(delta: float, fast: float) -> void:
 		var behind := absf(_trailer.forward_speed())
 		_rattle.pitch = 0.7 + 0.3 * behind / T.made_at
 		_rattle.to(minf(_by_speed(behind) * T.trailer_rattle, 1.4), LOOKS_EVERY)
-	if _under_now == &"tyres_planks" and fast > 0.5:
-		_groan_in -= delta
-		if _groan_in < 0.0:
-			_groan_in = randf_range(3.0, 6.0)
-			Audio.play(&"bridge_groan", _truck.global_position + Vector3.DOWN * 2.0)
 
 
 ## Pulling off and braking take up the slack in the hitch.

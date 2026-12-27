@@ -12,6 +12,7 @@ var tiger := TigerSounds.new()
 var people := PeopleSounds.new()
 var world := WorldSounds.new()
 var run := RunSounds.new()
+var events := EventSounds.new()
 var stops: Array[StopSounds] = []
 
 var _place: TripPlace
@@ -34,7 +35,7 @@ static func hear(who: Object, what: StringName, then: Callable) -> bool:
 
 
 func _ready() -> void:
-	for part: SoundPart in [truck, road, tiger, people, world, run] as Array[SoundPart]:
+	for part: SoundPart in [truck, road, tiger, people, world, run, events] as Array[SoundPart]:
 		part.name = (part.get_script() as Script).get_global_name()
 		add_child(part)
 	var way := _place.way
@@ -49,7 +50,18 @@ func _ready() -> void:
 		add_child(part)
 		part.setup(_place.stops[i], TripWay.def_of(way.road.stops[i]).id)
 		stops.append(part)
+	_place.child_entered_tree.connect(_on_joined)
+	for child: Node in _place.get_children():
+		_on_joined(child)
 	run.setup(_place.run, _place.truck, _place.trailer, truck, stops, str(Net.me().slot))
+
+
+## Some systems join the place after the sounds do.
+func _on_joined(what: Node) -> void:
+	if what is RoadEvents:
+		events.setup.call_deferred(what as RoadEvents)
+	elif what is Effects:
+		people.follow(what as Effects)
 
 
 ## What the truck's wheels roll on.

@@ -390,9 +390,9 @@ Everything audible except voice goes through `Audio`. What there is and when it 
 - A sound is a file found by its id: `audio/sounds/<group>/<id>.ogg`, or `<id>_1.ogg`, `<id>_2.ogg`... for takes (never the same one twice running). The interface's are in `assets/audio/sfx/`. Files carry their own level: volume 1 is right.
 - `Audio.play(&"land", position)` once; without a position flat. `Audio.knock(&"metal", position, strength)` for something hit, by what it is made of; `Audio.break_up(&"glass", position)`. `Audio.hero(&"hero_arrive")` for the few big moments: rationed, never two at once, and `hero_started` tells the music.
 - `Audio.loop(&"horn", truck)` returns a `SoundLoop`, silent until `to(level, seconds)`; it follows its parent and ends with it, or with `end(seconds)`. `Audio.blend({&"engine_idle": 33.0, ...}, truck)` makes one sound of several loops by a value.
-- For the music: `tracks(group)`, `source(parent, bus)`, `muffle(source)` (walls), `hero_started`.
+- For the music: `tracks(group)`, `source(parent, bus)`, `hero_started`.
 - How far, how important, how many of each, how much its pitch varies: `audio/audio_tuning.tres`, by id, or by group, or for all.
-- Buses: `World` is what happens outside (dull and quieter in the cab, echoes in a canyon), `Bed` and `Ambience` go on and on and give way to voices, as `Music` does; `Speaker` sounds like a radio. `SoundRoom` moves them; the player's sliders lie underneath.
+- Buses: `World` is what happens outside (dull and quieter in the cab, echoes in a canyon), `Bed` and `Ambience` go on and on and give way to voices, as `Music` does. `SoundRoom` moves them; the player's sliders lie underneath.
 - **`audio/wiring/` joins the sounds to a run**: `SoundWiring` holds one `SoundPart` for each system, which listens to its signals and never changes anything. Numbers: `wiring_tuning.tres`. A system plays a sound itself only where nobody else could know (a step, a knock).
 - Only this machine hears a call: play it where the event reaches every machine.
 - **To add a sound:** a recipe in `audio/tools/build.py`, `check.py`, `tools/check.sh --import`, a line in `docs/SOUND.md` and in `audio_tuning.tres`. The interface's: `tools/make_audio.py`.

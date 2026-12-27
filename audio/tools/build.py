@@ -320,7 +320,7 @@ def metal_soft(): return each(ev("R15_07", 2, 6, 9, 11), lambda x: lp(short(x, .
 def metal_hard(): return body(each(ev("R27_37", 14, 22, 28), lambda x: lp(x, 6500)) + each(ev("R26_14", 3, 13), lambda x: lp(x, 6500)), 90, 55, .16, -10)
 @sound("things", -17)
 def wood_break():                                  # a crate bursts, and its slats come down
-    s = ev("R26_23", 3, 10, 3); return [mix(peak(x), (peak(lp(short(pitch(s[i], (.9, .85, 1.1)[i]), 1.0, .4), 5000)), .22, -9), (thump(80, 45, .2), .004, -8)) for i, x in enumerate(ev("R26_23", 5, 11, 17, most=.7))]
+    s = ev("R26_23", 3, 10, 3); return [mix(peak(x), (peak(lp(short(pitch(s[i], (.9, .85, 1.1)[i]), 1.0, .4), 5000)), .22, -9), (thump(80, 45, .2), .004, -8)) for i, x in enumerate(each(ev("R26_23", 5, 11, 17, most=.7), lambda x: fade(x[max(0, int((np.argmax(level(x, .01, .002) > level(x, .01, .002).max() - 9) * .002 - .012) * SR)):])))]
 @sound("things", -24)
 def egg_break():                                   # a thin shell gives, and what was in it lands
     c = ev("R04_32", 0, 2, 1); w = ev("R15_28", 6, 10, 14); out = []
