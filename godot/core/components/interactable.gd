@@ -8,6 +8,7 @@ signal used(by: Node)
 @export var prompt := ""            ## what using it does, in two or three words ("Open", "Drive"); after a colon a small remark ("Locked: ask the driver")
 @export var enabled := true
 @export var reach := 2.2            ## metres
+@export var seen_at: Node3D         ## where it is, if its shapes are somewhere else: on the still copy of what it rides on (Traveller)
 
 
 func can_use(_by: Node) -> bool:

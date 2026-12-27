@@ -21,6 +21,8 @@ static func of(hit: Node, type: Script) -> Node:
 
 ## Metres from a point to the nearest part of the thing a block sits on. INF: it isn't in the world.
 static func distance(from: Vector3, block: Node) -> float:
+	if block is Interactable and (block as Interactable).seen_at != null:
+		return from.distance_to((block as Interactable).seen_at.global_position)
 	var thing := block.get_parent() as Node3D
 	if thing == null or not thing.is_inside_tree():
 		return INF

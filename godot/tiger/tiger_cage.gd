@@ -1,0 +1,234 @@
+class_name TigerCage
+extends LooseThing
+## The tiger's cage, on every machine: a heavy loose thing, held in its place on the trailer while a strap is done up. The host
+## moves it. Its door, bolt, straps and hatch can be used by anybody; what comes of it the rules say (Cargo), and the cage
+## shows it: set_state(). The tiger inside is measured from it.
+
+signal handled(what: StringName, by: Node)      ## host: &"bolt", &"door", &"hatch" or &"strap"
+signal knocked(speed: float)                    ## host: something hit it, or it hit something, this hard
+
+const INSIDE := Vector3(0.49, 0.0, 0.94)        ## half its room
+const FLOOR := 0.115
+const MIDDLE_UP := 0.63
+const DOOR_AT := 0.97                           ## its door, along +Z
+const HATCH_AT := Vector3(0.0, 1.21, 0.42)
+
+var numbers: CageTuning                         ## tuning, as what it is
+var door_open := false
+var latched := true
+var hatch_open := false
+var straps := 0                                 ## done up
+var mount: Ride = null                          ## what the straps are fixed to
+var belts: Array[CageStrap] = []
+
+var _door := 0.0                                ## 0 shut, 1 open, as seen
+var _door_time := 0.5
+var _bolt := 0.0
+var _hatch := 0.0
+var _tip := Vector2.ZERO                        ## how far over it leans: to its left, to its front
+var _tip_speed := Vector2.ZERO
+var _pull := 0.0                                ## 1: just caught by a strap, 0: in its place
+var _pulled_from := Transform3D.IDENTITY
+var _speed := Vector3.ZERO
+var _quiet := 0.5
+
+@onready var _door_part: Node3D = look.find_child("Door", true, false) as Node3D
+@onready var _bolt_part: Node3D = look.find_child("Bolt", true, false) as Node3D
+@onready var _hatch_part: Node3D = look.find_child("Hatch", true, false) as Node3D
+@onready var _door_shape: CollisionShape3D = $Body/Door
+@onready var _hatch_shape: CollisionShape3D = $Body/Hatch
+@onready var _door_use: Interactable = $Body/Door/Interactable
+@onready var _bolt_use: Interactable = $Body/Bolt/Interactable
+@onready var _hatch_use: Interactable = $Body/Hatch/Interactable
+@onready var _bolt_rest: Vector3 = _bolt_part.position
+
+
+func _ready() -> void:
+	numbers = tuning as CageTuning
+	super()
+	for part: Array in [[_door_use, &"door", $DoorPlace], [_bolt_use, &"bolt", $BoltPlace], [_hatch_use, &"hatch", $HatchPlace]]:
+		var use := part[0] as Interactable
+		use.seen_at = part[2] as Node3D
+		use.used.connect(_on_used.bind(part[1] as StringName))
+	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"set_hatch", [hatch_open]))
+	_show_uses()
+
+
+## In its place on the trailer, with this many straps there and all of them done up. On every machine.
+func load_on(onto: Ride, how_many: int) -> void:
+	mount = onto
+	for i in how_many:
+		var belt := CageStrap.create(self, i)
+		add_child(belt)
+		belts.append(belt)
+	if is_mine:
+		put_on(onto, stands())
+	set_state(false, true, how_many)
+
+
+## Where it stands, seen from what it is strapped to.
+func stands() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, numbers.stands_at + Vector3(0.0, mount.deck_height, 0.0))
+
+
+func _on_used(by: Node, what: StringName) -> void:
+	if what == &"hatch":
+		Net.tell_all(self, &"set_hatch", [not hatch_open])
+	elif what == &"door" and latched and not door_open:
+		handled.emit(&"bolt", by)
+	else:
+		handled.emit(what, by)
+
+
+# --- What the rules say, on every machine ------------------------------------------------------------------------------------------------
+
+## burst: the tiger did it.
+func set_state(is_open: bool, is_latched: bool, done_up: int, burst := false) -> void:
+	if is_open != door_open:
+		_door_time = numbers.burst_seconds if burst else numbers.door_seconds
+		Audio.play(&"impact_hard" if burst else &"impact_soft", global_position)
+	door_open = is_open
+	latched = is_latched
+	if done_up != straps:
+		_strap(done_up)
+	_show_uses()
+
+
+func set_hatch(on: bool) -> void:
+	hatch_open = on
+	_hatch_shape.set_deferred(&"disabled", on)
+	_show_uses()
+
+
+func _show_uses() -> void:
+	_door_use.prompt = "Shut" if door_open else "Unbolt" if latched else "Open"
+	_bolt_use.prompt = "Unbolt" if latched else "Bolt"
+	_bolt_use.enabled = not door_open
+	_hatch_use.prompt = "Shut" if hatch_open else "Open"
+	for belt: CageStrap in belts:
+		belt.show_use()
+
+
+## Held: the straps carry it, and it is no loose thing until the last of them is off.
+func is_held() -> bool:
+	return straps > 0
+
+
+func _strap(done_up: int) -> void:
+	var was := is_held()
+	straps = done_up
+	for i in belts.size():
+		belts[i].set_tight(i < straps)
+	if not is_mine or was == is_held():
+		return
+	if is_held():
+		solid.freeze = true
+		_pulled_from = in_frame()
+		_pull = 1.0
+	else:
+		solid.freeze = false
+		solid.sleeping = false
+		_quiet = 0.5
+
+
+## Near enough to its place, on its feet and still: a strap reaches over it.
+func can_strap() -> bool:
+	if mount == null or ride != mount:
+		return false
+	var off := stands().affine_inverse() * in_frame()
+	return is_held() or (off.origin.length() < numbers.straps_within and off.basis.y.y > 0.94 and off.basis.z.z > 0.85)
+
+
+## Whether a place in the world is in its room.
+func holds(place_there: Vector3) -> bool:
+	var at := global_transform.affine_inverse() * place_there
+	return absf(at.x) < INSIDE.x and absf(at.z) < INSIDE.z and at.y > 0.0 and at.y < 1.2
+
+
+# --- Moving --------------------------------------------------------------------------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if is_mine and is_held():
+		begin_step()
+		_pull = move_toward(_pull, 0.0, delta / numbers.pulled_seconds)
+		_set_body(stands().interpolate_with(_pulled_from, smoothstep(0.0, 1.0, _pull)))
+		end_step(delta)
+	else:
+		super(delta)
+		if is_mine:
+			_feel_knocks(delta)
+	_rock(delta)
+
+
+## Held to a trailer that tips over it stays on it.
+func has_left(margin: float) -> bool:
+	return not is_held() and super(margin)
+
+
+func _feel_knocks(delta: float) -> void:
+	_quiet -= delta
+	var now_speed := solid.linear_velocity
+	var knock := now_speed.distance_to(_speed)
+	_speed = now_speed
+	if knock > numbers.knock_from and _quiet <= 0.0:
+		_quiet = numbers.knock_every
+		knocked.emit(knock)
+
+
+func _turned(by: float) -> void:
+	super(by)
+	_quiet = 0.2
+
+
+## The tiger throws itself against it. way: seen from the cage. On every machine.
+func strike(way: Vector3) -> void:
+	_tip_speed += Vector2(way.x, way.z).normalized() * sqrt(numbers.stiff)
+	Audio.play(&"impact_hard", global_position)
+	if is_mine and not is_held():
+		solid.apply_impulse(global_basis.orthonormalized() * Vector3(way.x, 0.25, way.z) * numbers.strike if ride == null else solid.global_basis * Vector3(way.x, 0.25, way.z) * numbers.strike, Vector3.UP * 0.8)
+
+
+func _rock(delta: float) -> void:
+	_tip_speed += (-_tip * numbers.stiff - _tip_speed * numbers.drag) * delta
+	_tip += _tip_speed * delta
+
+
+## Over on its edge and bent out of true, about where it stands.
+func _rocked() -> Transform3D:
+	if _tip.length_squared() < 0.00001:
+		return Transform3D.IDENTITY
+	var tip := _tip.limit_length(1.2)
+	var loose := 0.45 if is_held() else 0.8
+	var edge := Vector3(0.5 * signf(tip.x), 0.0, 0.0)
+	var over := Basis(Vector3.BACK, -tip.x * numbers.tips * loose)
+	var out := Transform3D(over, edge - over * edge)
+	edge = Vector3(0.0, 0.0, 0.95 * signf(tip.y))
+	over = Basis(Vector3.RIGHT, tip.y * numbers.tips * 0.5 * loose)
+	out = Transform3D(over, edge - over * edge) * out
+	return out * Transform3D(Basis(Vector3.RIGHT, Vector3(tip.x * numbers.racks, 1.0, tip.y * numbers.racks * 0.5), Vector3.BACK), Vector3.ZERO)
+
+
+func shown_transform() -> Transform3D:
+	return super() * _rocked()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	_move_parts(delta)
+
+
+func _move_parts(delta: float) -> void:
+	var was := _door
+	_door = move_toward(_door, 1.0 if door_open else 0.0, delta / _door_time)
+	_bolt = move_toward(_bolt, 0.0 if latched and not door_open else 1.0, delta / 0.15)
+	_hatch = move_toward(_hatch, 1.0 if hatch_open else 0.0, delta / 0.4)
+	if _door_time == numbers.burst_seconds and _door > 0.99:
+		_tip_speed.y += 6.0
+		_door_time = numbers.door_seconds
+	_door_part.rotation.y = smoothstep(0.0, 1.0, _door) * numbers.door_open
+	_bolt_part.position.x = _bolt_rest.x + _bolt * numbers.bolt_slides
+	_hatch_part.rotation.x = -smoothstep(0.0, 1.0, _hatch) * numbers.hatch_open
+	if _door != was:
+		_door_shape.position = _door_part.position + Basis(Vector3.UP, _door_part.rotation.y) * Vector3(-INSIDE.x, 0.64, 0.0)
+		_door_shape.rotation.y = _door_part.rotation.y
+		_door_shape.disabled = _door > 0.02 and _door < 0.98
