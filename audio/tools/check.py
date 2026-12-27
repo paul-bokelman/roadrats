@@ -1,0 +1,63 @@
+"""Doubts every finished sound: check.py [group...]. Draws a sheet per group (level, spectrogram, numbers) into
+src/sheets/ and lists what looks wrong. Exit code 1 if anything does. Reads what the game will read: the .ogg files."""
+import glob, os, re, sys
+import numpy as np, soundfile as sf
+from scipy import signal
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from dsp import SR, HERE, loud, level, alike
+from listen import bands, centroid
+from build import ALL, OUT
+SHEETS = os.path.join(HERE, "..", "src", "sheets")
+# id: (shortest, longest seconds, lowest, highest middle of the spectrum in Hz): what its name promises. Others: by group
+KIND = {"radiator_burst": (.5, 2.5, 1000, 6000), "truck_crash": (.6, 4, 60, 2500), "tiger_roar": (1.8, 6, 80, 1100), "tiger_growl": (.8, 5, 60, 900), "tiger_snarl": (.8, 3.5, 80, 1300), "tiger_lunge": (.6, 2.2, 80, 1300),
+        "cage_slam": (.3, 2, 50, 1200), "cage_burst": (.5, 4, 50, 1800), "metal_tick": (.02, .3, 900, 4500), "shop_bell": (.4, 2.5, 1500, 6000), "thunder_far": (5, 14, 30, 300), "bridge_groan": (1.5, 5, 50, 700), "engine_start": (1.5, 7, 60, 1500),
+        "engine_fail": (1, 7, 60, 1500), "engine_stop": (1, 6, 40, 1200), "hero_delivered": (4, 11, 50, 500), "wind_gust": (3, 6, 40, 900), "glass_break": (.2, 2.5, 1200, 6500), "horn": (.8, 3, 250, 1800), "bird_hawk": (1, 4, 1200, 4500),
+        "bird_raven": (.4, 4, 600, 3500), "insects_dusk": (10, 40, 1500, 6000), "truck_door_open": (.05, 1.4, 100, 3500), "cattle_moo": (.6, 4, 100, 1500)}
+ONE_NOTE = ("horn_tap", "metal_tick", "gulp")            # made from one tone: their takes are alike on purpose
+GROUP = {"truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "tiger": (.05, 4, 40, 2500), "cage": (.08, 3, 50, 3500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
+         "hands": (.03, .9, 60, 2500), "world": (.5, 40, 30, 3000), "stops": (.03, 2, 60, 6000), "hero": (.3, 9, 40, 5500)}
+def seam(x):
+    """How much a loop's join stands out: the step from last to first against its own steps, and the level and
+    spectrum just before against just after, against how much they change anywhere else in it."""
+    y = np.concatenate([x[-SR // 2:], x[:SR // 2]]); m = SR // 2; step = abs(y[m] - y[m - 1]) / (np.percentile(np.abs(np.diff(x)), 99.5) + 1e-9)
+    w = int(.08 * SR); f = lambda a: 10 * np.log10(np.abs(np.fft.rfft(a * np.hanning(w)))[4:400].reshape(-1, 12).__pow__(2).mean(1) + 1e-12)
+    d = lambda z, k: np.abs(f(z[k - w:k]) - f(z[k:k + w])).mean(); usual = [d(x, k) for k in np.linspace(w, len(x) - w, 60).astype(int)]
+    return step, d(y, m) / np.percentile(usual, 95)
+if __name__ == "__main__":
+    os.makedirs(SHEETS, exist_ok=True); bad = 0; total = 0; heard = {}
+    for group in dict.fromkeys(s["group"] for s in ALL.values()):
+        if sys.argv[1:] and group not in sys.argv[1:]: continue
+        rows = [(n, f) for n, s in ALL.items() if s["group"] == group for f in sorted(glob.glob(f"{OUT}/{group}/{n}*.ogg")) if re.fullmatch(re.escape(n) + r"(_\d+)?", os.path.basename(f)[:-4])]
+        cols = 6; fig, axes = plt.subplots(2 * -(-len(rows) // cols), cols, figsize=(24, 3.1 * -(-len(rows) // cols)), height_ratios=[1, 2] * -(-len(rows) // cols), squeeze=False)
+        for a in axes.flat: a.axis("off")
+        for i, (name, path) in enumerate(rows):
+            s = ALL[name]; x, sr = sf.read(path); said = []; total += 1; sec = len(x) / SR; lo, hi, fl, fh = KIND.get(name, GROUP[group])
+            twin = [os.path.basename(q)[:-4] for q in heard.get(name, {}) if alike(x, heard[name][q]) > .6] if not s['loop'] and name not in ONE_NOTE else []; heard.setdefault(name, {})[path] = x
+            if twin: said.append('the same as ' + twin[0])
+            if x.ndim > 1 or sr != SR: said.append("not mono 44.1k")
+            pk = 20 * np.log10(np.abs(x).max() + 1e-9); l = loud(x, s["loop"]); c = centroid(x); b = bands(x)
+            if pk > -.5: said.append(f"clips ({pk:.1f})")
+            if abs(x.mean()) > .004: said.append("DC offset")
+            if abs(l - s["lufs"]) > (1.5 if s["loop"] else 2.5): said.append(f"loudness {l:.0f}, wanted {s['lufs']}")
+            if s["loop"]:
+                st, sp = seam(x); lv = level(x, .4, .1)[4:-4]
+                if st > 2.5 or sp > 1.35: said.append(f"seam (step {st:.1f}, change {sp:.2f})")
+                if sec < 1.2: said.append("loop too short")
+            else:
+                e = level(x, .01, .002); first = np.argmax(e > e.max() - 30) * .002
+                if first > .07 and name not in ("wind_gust", "thunder_far", "photo") and group != "hero": said.append(f"starts late ({first*1000:.0f} ms)")
+                if e[-3:].max() > e.max() - 28: said.append(f"cut off at the end ({e[-3:].max()-e.max():.0f})")
+                if not lo <= sec <= hi: said.append(f"length {sec:.2f} s")
+                fl_ = np.percentile(e, 8) - e.max()
+                if fl_ > -9 and sec > .6 and name != "horn_tap": said.append(f"noisy or never still ({fl_:.0f})")
+            if not fl <= c <= fh: said.append(f"middle at {c:.0f} Hz")
+            r, k = divmod(i, cols); a, q = axes[2 * r, k], axes[2 * r + 1, k]; a.axis("on"); q.axis("on")
+            lv = level(x, .02, .004); a.plot(np.arange(len(lv)) * .004, lv, lw=.8, c="crimson" if said else "teal"); a.set_ylim(-75, 0); a.set_xlim(0, sec); a.tick_params(labelsize=5)
+            a.set_title(f"{os.path.basename(path)[:-4]}  {l:.0f} LUFS pk {pk:.0f} mid {c:.0f} Hz", fontsize=7, color="crimson" if said else "black", pad=2)
+            np_ = 1024 if sec > .3 else 256; f, t, z = signal.spectrogram(x, SR, nperseg=np_, noverlap=np_ - max(32, len(x) // 700) if len(x) // 700 < np_ else 0); d = 10 * np.log10(z + 1e-14)
+            q.pcolormesh(t, f, d, vmin=d.max() - 70, vmax=d.max(), cmap="magma", shading="auto", rasterized=True); q.set_yscale("log"); q.set_ylim(45, 14000); q.tick_params(labelsize=5)
+            if said: bad += 1; print(f"{group}/{os.path.basename(path)[:-4]}: " + "; ".join(said))
+        fig.tight_layout(pad=.4); fig.savefig(f"{SHEETS}/{group}.png", dpi=62); plt.close(fig)
+    missing = [n for n, s in ALL.items() if not glob.glob(f"{OUT}/{s['group']}/{n}*.ogg")]
+    print(f"{total} files, {bad} with something to look at", "missing: " + ", ".join(missing) if missing else ""); sys.exit(bool(bad or missing))

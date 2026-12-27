@@ -1,0 +1,154 @@
+# Where the sounds come from
+Everything in the game is CC0 or public domain, or made from scratch by `tools/build.py`. No credit is owed; we give it anyway.
+- **USC film sound archive** (Gold, Red and Sunset Editorial libraries), restored from the tapes by Craig Smith, on the Internet Archive: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+- **LibriVox** short prose collection (`spc280_2610_librivox`): public domain. The keepers' mumbling is cut from its syllables.
+- `study/` is for listening only: its videos are git-ignored and nothing in the game is sampled from them.
+
+`tools/credits.py` writes this table from what the build really used.
+
+| Recording | Source | By | Licence | Used in |
+|---|---|---|---|---|
+| AMBInd_Factory interior with large exhaust fan;_CS_USC.wav | https://archive.org/details/SSE_Library_AMBIENCE | USC film sound archive | CC0 1.0 | pump_run |
+| ANMLWcat_Lion eating with a low growl_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_eat |
+| ANMLWcat_Lion growl & snarl_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_lunge, tiger_roar, tiger_snarl |
+| ANMLWcat_Lion growls close up_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_chuff, tiger_swipe |
+| ANMLWcat_Lion roars & snarls 1_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_lunge |
+| ANMLWcat_Short lion roars_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_roar |
+| ANMLWcat_Two lions roaring; medium distance_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_roar |
+| BIRDMisc_Raven scolding_CS_USC.wav | https://archive.org/details/SSE_Library_BIRDS | USC film sound archive | CC0 1.0 | bird_raven |
+| CHAINMvmt_Hitting chain with metal object; dragging_CS_USC.wav | https://archive.org/details/SSE_Library_CHAINS | USC film sound archive | CC0 1.0 | hitch_off, strap_off |
+| CHAINMvmt_Rattling chains or spurs; high metal clinks_CS_USC.wav | https://archive.org/details/SSE_Library_CHAINS | USC film sound archive | CC0 1.0 | chain_swing |
+| CREAMnstr_Deep throated growls of a big cat slowed_CS_USC.wav | https://archive.org/details/SSE_Library_CREATURES | USC film sound archive | CC0 1.0 | tiger_breath, tiger_roar |
+| DIRTMvmt_Falling rock & dirt debris_CS_USC.wav | https://archive.org/details/SSE_Library_DIRT_SAND | USC film sound archive | CC0 1.0 | gravel_spit |
+| DOORPrisn_Jail door squeak; could be other large door_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_door, sign_squeak |
+| DOORPrisn_Shaking prison cell door; or other metal_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_rattle, cage_slam |
+| DOORWood_Old shack screen door; opens & closes with_CHS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | shop_door |
+| FGHTBf_Body falls on dirt; grunts_CS_USC.wav | https://archive.org/details/SSE_Library_FIGHT | USC film sound archive | CC0 1.0 | fall_ground |
+| FOODDrnk_Opening a can of beer or soda with opener;_CS_USC.wav | https://archive.org/details/SSE_Library_FOOD_DRINK | USC film sound archive | CC0 1.0 | can_open |
+| G12-16-Cows Mooing.wav | https://archive.org/details/GOLD_TAPE_12_Animals | USC film sound archive | CC0 1.0 | cattle_moo |
+| G12-45-Tiger Hiss and Growl.wav | https://archive.org/details/GOLD_TAPE_12_Animals | USC film sound archive | CC0 1.0 | tiger_hiss |
+| G12-46-Growls and Snarls.wav | https://archive.org/details/GOLD_TAPE_12_Animals | USC film sound archive | CC0 1.0 | tiger_growl |
+| G13-37-Squeaky Brakes.wav | https://archive.org/details/GOLD_TAPE_13_13.1_Cars | USC film sound archive | CC0 1.0 | brake_squeal |
+| G13.1-04-Old Car Gearshift Grind.wav | https://archive.org/details/GOLD_TAPE_13_13.1_Cars | USC film sound archive | CC0 1.0 | gear_grind |
+| G14-16-Old Truck with Sputtering Idle.wav | https://archive.org/details/GOLD_TAPE_14_Trucks | USC film sound archive | CC0 1.0 | engine_cough, engine_stop |
+| G24-02-Body Fall on Dirt.wav | https://archive.org/details/GOLD_TAPE_24_Body_Falls | USC film sound archive | CC0 1.0 | fall_ground |
+| G24-10-Hard Fall on Wood.wav | https://archive.org/details/GOLD_TAPE_24_Body_Falls | USC film sound archive | CC0 1.0 | cage_slam, fall_wood |
+| G24-10a-Various Falls onto Wood.wav | https://archive.org/details/GOLD_TAPE_24_Body_Falls | USC film sound archive | CC0 1.0 | fall_wood |
+| G26-09-Jars Break.wav | https://archive.org/details/GOLD_TAPE_26_Crashes | USC film sound archive | CC0 1.0 | glass_break |
+| G26-12a-Wood Splinters.wav | https://archive.org/details/GOLD_TAPE_26_Crashes | USC film sound archive | CC0 1.0 | cage_burst |
+| G27-01-Ratchet Crank.wav | https://archive.org/details/GOLD_TAPE_27_Creaks | USC film sound archive | CC0 1.0 | handbrake_on, strap_on, wrench |
+| G31-44-Car Door Opening Twice.wav | https://archive.org/details/GOLD_TAPE_31_Doors | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
+| G37-03-1951 Plymouth Horn.wav | https://archive.org/details/GOLD_TAPE_37_Horns | USC film sound archive | CC0 1.0 | horn, horn_tap |
+| G39-17-Flashbulb.wav | https://archive.org/details/GOLD_TAPE_39_Miscellaneous | USC film sound archive | CC0 1.0 | photo |
+| G39-23-Steam Hiss.wav | https://archive.org/details/GOLD_TAPE_39_Miscellaneous | USC film sound archive | CC0 1.0 | radiator_hiss |
+| G39-24-Steam Hiss.wav | https://archive.org/details/GOLD_TAPE_39_Miscellaneous | USC film sound archive | CC0 1.0 | radiator_burst |
+| G46-04-Distant Storm.wav | https://archive.org/details/GOLD_TAPE_46_Thunderstorm_Rain | USC film sound archive | CC0 1.0 | thunder_far |
+| G52-16-Buckboard Creaking.wav | https://archive.org/details/GOLD_TAPE_52_Wagons | USC film sound archive | CC0 1.0 | trailer_creak, tyres_planks |
+| G54-01-Water Splash and Splosh.wav | https://archive.org/details/GOLD_TAPE_53_54_Water | USC film sound archive | CC0 1.0 | jerry_slosh |
+| G55-10-Slow Howling Wind.wav | https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind | USC film sound archive | CC0 1.0 | wind_canyon |
+| MECHClik_Metal clicks; several takes_CS_USC.wav | https://archive.org/details/SSE_Library_MECHANICAL | USC film sound archive | CC0 1.0 | nozzle, photo, pump_run |
+| MECHLock_Lock opens; could be door; gun or other small_CS_USC.wav | https://archive.org/details/SSE_Library_MECHANICAL | USC film sound archive | CC0 1.0 | cage_bolt, handbrake_off |
+| METLCrsh_Car crash; no motor sound; metallic_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
+| METLCrsh_Large hard metal crash; optical_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
+| METLImpt_Metal hits against metal; foley_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_slam |
+| METLMvmt_Mtetal objects spilling out of car; beer_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | can_knock |
+| R03-15-Old Auto Door Open and Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
+| R03-20-Footsteps, Open Auto Door, Enter, Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
+| R04-62-Shop Bell.wav | https://archive.org/details/Red_Library_Bells_Horns_Whistles | USC film sound archive | CC0 1.0 | shop_bell |
+| R09-01-Metal Door Slam.wav | https://archive.org/details/Red_Library_Doors | USC film sound archive | CC0 1.0 | cage_burst, cage_slam |
+| R10-09-Heavy Boots on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_wood |
+| R10-24-Footsteps on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_floor |
+| R11-01-Footsteps on Gravel.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | tyres_dirt |
+| R11-22-Uneven Footsteps on Dirt.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | land, step_ground |
+| R13-65-Small Herd of Horses Running.wav | https://archive.org/details/Red_Library_Animals_Horses_2 | USC film sound archive | CC0 1.0 | stampede |
+| R15-03-Boxing Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
+| R15-06-Hitting the Back of an Axel.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | handbrake_off, wrench |
+| R15-07-Metal Clangs and Hollow Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | metal_soft |
+| R15-14-Soft Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | meat_slap, punch |
+| R15-19-Muffled Body Fall.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | soft_hit |
+| R15-28-Chewing Sounds.wav | https://archive.org/details/Red_Library_Voices_Mixed | USC film sound archive | CC0 1.0 | bite, meat_slap |
+| R15-29-Man Grunting in Pain.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | grunt_hurt |
+| R15-31-Man Growling and Grunting.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | grunt_hurt |
+| R15-34-Man Straining.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | grunt_effort |
+| R15-81-Metal Clanking Coins.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | coins, till |
+| R16-26-Water Pump.wav | https://archive.org/details/Red_Library_Machines_1 | USC film sound archive | CC0 1.0 | water_pour |
+| R16-30-Large Metal Squeak.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | brake_squeal |
+| R16-35-Metal Thump.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | engine_stop, hitch_clank, hitch_on |
+| R16-39-Handling Plastic Objects.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | pill_rattle |
+| R16-56-Loud Sputtering Engine with Squeaks.wav | https://archive.org/details/Red_Library_Trucks | USC film sound archive | CC0 1.0 | engine_coast, engine_high, engine_idle, engine_low, engine_mid, engine_start |
+| R17-26-Canvas Bag.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | grab |
+| R17-40-Padded Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | shove |
+| R17-54-Turning Magazine Pages.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | money |
+| R18-06-Straw or Brush Rattles and Crackles.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | hay_drop |
+| R18-47-Drag Large Object Over Wood.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | load_slide |
+| R19-09-Putting Objects onto Wooden Table.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | wood_soft |
+| R19-16-Male Grunts.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | drag_out, grunt_effort, grunt_hurt |
+| R19-27-Big Fight Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
+| R21-63-Wooden Wagon Rattles and Rolls.wav | https://archive.org/details/Red_Library_Wagons | USC film sound archive | CC0 1.0 | trailer_rattle |
+| R22-35-Wood Foley - Hollow Flat Surface.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | body_knock, tiger_step, tyres_planks |
+| R22-37-Wooden Drawer Slide and Close.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | till |
+| R22-45-Big Wood Creaks.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | trailer_creak, wood_creak |
+| R24-14-Cricket Chirps Outside.wav | https://archive.org/details/Red_Library_Animals_Misc | USC film sound archive | CC0 1.0 | insects_dusk |
+| R24-18-Tent or Tarp Whoosh.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | throw, tiger_swipe |
+| R25-09-Big Sustained Crash - Wood and Metal.wav | https://archive.org/details/Red_Library_Crashes | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
+| R26-06-Large Wood Object Put onto Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | wood_hard |
+| R26-07-Large Wooden Object Dragged on Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | cage_slide, load_slide |
+| R26-08-Man Grunts and Strains.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | grunt_effort |
+| R26-10-Shaking Heavy Cloth.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | climb, drag_out, shove, strap_off |
+| R26-14-Hitting Metal with Wood..wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, hitch_off, hitch_on, metal_hard |
+| R27-36-Crickets and Flies.wav | https://archive.org/details/Red_Library_Animals_Misc | USC film sound archive | CC0 1.0 | flies |
+| R27-37-Metal Clanks and Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, metal_hard |
+| R28-03-Large Wood Ship Creaking.wav | https://archive.org/details/Red_Library_Creaks | USC film sound archive | CC0 1.0 | bridge_groan |
+| R28-10-Many Bottles Break.wav | https://archive.org/details/Red_Library_Crashes | USC film sound archive | CC0 1.0 | glass_break |
+| R28-32-Bottles Moving on Wood Surface.wav | https://archive.org/details/Red_Library_Foley_Props_5 | USC film sound archive | CC0 1.0 | glass_clink |
+| R28-55-Thumps on Large Hollow Wooden Surface.wav | https://archive.org/details/Red_Library_Impacts | USC film sound archive | CC0 1.0 | land_wood, tiger_step |
+| R28-56-Sand Bags Dropped onto Wood Floor.wav | https://archive.org/details/Red_Library_Impacts | USC film sound archive | CC0 1.0 | hay_drop, soft_hit |
+| R30-34-Red Tailed Hawk.wav | https://archive.org/details/Red_Library_Animals_Birds | USC film sound archive | CC0 1.0 | bird_hawk |
+| THUN_Thunder; long distant rolling sound_CS_USC.wav | https://archive.org/details/SSE_Library_WEATHER | USC film sound archive | CC0 1.0 | thunder_far |
+| VEHCar_Car engine tries to start with week battery;_CS_USC.wav | https://archive.org/details/SSE_Library_VEHICLES | USC film sound archive | CC0 1.0 | engine_fail, engine_start |
+| VEHMisc_Car gear shift lever_CS_USC.wav | https://archive.org/details/SSE_Library_VEHICLES | USC film sound archive | CC0 1.0 | gear_shift |
+| VEHSkid_Car skid on dirt; no engine_CS_USC.wav | https://archive.org/details/SSE_Library_VEHICLES | USC film sound archive | CC0 1.0 | tyres_skid |
+| WINDDsgn_Tornado wind; canvas wind machine_CS_USC.wav | https://archive.org/details/SSE_Library_WIND | USC film sound archive | CC0 1.0 | dust_devil |
+| WIND_Gusty desert wind_CS_USC.wav | https://archive.org/details/SSE_Library_WIND | USC film sound archive | CC0 1.0 | wind_gust |
+| WIND_Jim Cook?s wind; bluster; prairie wind_CS_USC.wav | https://archive.org/details/SSE_Library_WIND | USC film sound archive | CC0 1.0 | wind_flats |
+| WIND_Whistling wind; good rumble_CS_USC.wav | https://archive.org/details/SSE_Library_WIND | USC film sound archive | CC0 1.0 | wind_ledge |
+| WOODImpt_Wooden barrel drop; several_CS_USC.wav | https://archive.org/details/SSE_Library_WOOD | USC film sound archive | CC0 1.0 | wood_hard |
+| spc280_carrie_mlm_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_diner |
+| spc280_demeterchorus1_rfs_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_stall |
+| spc280_fatalimpress_td_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_gas |
+| spc280_garden_ids_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_mechanic |
+| spc280_liberty_ehb_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_buyer |
+
+## Music
+All of it was cut, levelled and (except the rare pieces) made to sound like a small speaker: `audio/music/tracks.py` says exactly how. This list: `python3 audio/music/tracks.py`.
+
+The old records are free in the United States, where a recording is protected for 100 years: those published up to 1925 (those of 1926 from 1 January 2027). Elsewhere the rules differ; nearly all of these tunes are traditional.
+
+- "Ragtime Annie", Eck Robertson. Public domain (US recording published 1923, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/Eck_Robertson_Ragtime_Annie> (`old_1`)
+- "Don't Let Your Deal Go Down Blues", Charlie Poole and the North Carolina Ramblers. Public domain (US recording published 1925, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/loc-jukebox-676700-don-t-let-your-deal-go-down-blues> (`old_2`)
+- "Arkansaw Traveler", Henry C. Gilliland and Eck Robertson. Public domain (US recording published 1922, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/Gilliland_and_Robertson-Arkansaw_Traveler> (`old_3`)
+- "Hayseed Rag", The Dizzy Trio (with Borrah Minevitch, harmonica). Public domain (US recording published 1924, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/loc-jukebox-70859-hayseed-rag> (`old_4`)
+- "Jesse James", Riley Puckett. Public domain (US recording published 1925, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/jesse-james_202311> (`old_5`)
+- "Done Gone", Eck Robertson. Public domain (US recording published 1923, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/loc-jukebox-63079-done-gone> (`old_6`)
+- "Desert Wind", Mr Smith. CC BY 4.0. <https://freemusicarchive.org/music/mr-smith/guitarista/desert-wind/> (`twang_1`)
+- "Mission Bucharest", The Pharaos. Public domain (dedicated by the label, Kryptonit). <https://archive.org/details/krypto002> (`twang_2`)
+- "Sundown In Twang Town", Mr Smith. CC BY 4.0. <https://freemusicarchive.org/music/mr-smith/guitarista/sundown-in-twang-town/> (`twang_3`)
+- "Lap Steel Blue", Neil Fernandes. CC BY 4.0. <https://freemusicarchive.org/music/neil-fernandes/single/lap-steel-blue/> (`twang_4`)
+- "The Pharaos' Theme", The Pharaos. Public domain (dedicated by the label, Kryptonit). <https://archive.org/details/krypto002> (`twang_5`)
+- "Desert Soul", Mr Smith. CC BY 4.0. <https://freemusicarchive.org/music/mr-smith/kerplunk/desert-soul/> (`twang_6`)
+- "Bright Moon Waltz", Frank Ferera and Anthony Franchini. Public domain (US recording published 1920, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/loc-jukebox-36843-bright-moon-waltz> (`night_1`)
+- "Week Seventeen", Ben von Wildenhaus. CC BY 3.0. <https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_2/07_Week_Seventeen/> (`night_2`)
+- "Palakiko Blues", Frank Ferera and Anthony Franchini. Public domain (US recording published 1922, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/78_palakiko-blues_ferera-franchini_gbia3019180a> (`night_3`)
+- "Week Twelve", Ben von Wildenhaus. CC BY 3.0. <https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_2/03_Week_Twelve/> (`night_4`)
+- "Monalua Hula", Frank Ferera and Anthony Franchini. Public domain (US recording published 1922, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/78_monalua-hula_ferera-and-franchini_gbia0331552b> (`night_5`)
+- "Maui Aloha", Helen Louise and Frank Ferera. Public domain (US recording published 1916, 17 U.S.C. 1401; traditional or pre-1931 tune). <https://archive.org/details/loc-jukebox-17954-maui-aloha> (`night_6`)
+- "En croisière", Juanitos. CC BY 2.0 FR. <https://freemusicarchive.org/music/Juanitos/Exotica/juanitos_-_08_-_en_croisiere_1004/> (`diner_1`)
+- "Ranchero", Mr Smith. CC BY 4.0. <https://freemusicarchive.org/music/mr-smith/synchromatic/ranchero/> (`diner_2`)
+- "Apprenons le cha-cha-cha", Juanitos. CC BY 2.0 FR. <https://freemusicarchive.org/music/Juanitos/Exotica/juanitos_-_11_-_apprenons_le_cha_cha_cha/> (`stall_1`)
+- "Week Two", Ben von Wildenhaus. CC BY 3.0. <https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_1/02_Week_Two/> (`rare_1`, `rare_2`)
+- "Week Twenty Three", Ben von Wildenhaus. CC BY 3.0. <https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_3/03_Week_Twenty_Three/> (`rare_3`)
+- "Week One", Ben von Wildenhaus. CC BY 3.0. <https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_1/01_Week_One/> (`rare_4`)
+- "Week Thirteen", Ben von Wildenhaus. CC BY 3.0. <https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_2/04_Week_Thirteen/> (`rare_5`)
+- "I am the Coyote", Monplaisir. CC0 1.0. <https://freemusicarchive.org/music/Monplaisir/American_Dreams_Soundtrack/Monplaisir_-_American_Dreams_Original_Soundtrack_-_11_I_am_the_Coyote/> (`rare_6`)
+- The radio hosts (`host_*`): syllables from "The Story of the Pony Express", a LibriVox recording. Public domain. <https://archive.org/details/story_pony_express_rm_librivox>. Behind them, scraps of the pieces above.
+- `static`, `tune_*`, `switch`: made here (`audio/music/sounds.py`); in `tune_*`, scraps of the pieces above.

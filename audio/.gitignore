@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+# Reference listening: never committed, never shipped
+study/video/
+study/clips/
+study/pictures/
+# Raw downloads: CREDITS.md says where each came from
+src/raw/
+# The contact sheets: check.py draws them again
+src/sheets/
