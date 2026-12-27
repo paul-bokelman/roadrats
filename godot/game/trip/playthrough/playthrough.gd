@@ -2,13 +2,14 @@ extends Node
 ## Plays a whole run by itself, on the real road and by the real rules: the scripted driver at the wheel, stops where the crew
 ## shops, meat and gas and water used as a sensible crew would. It writes down how it went and quits.
 ##   tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=3
-##   --top=22   how fast it drives where it can        --floor   the pedal down wherever nothing is in the way
+##   --top=25   how fast it drives where it can        --floor   the pedal down wherever nothing is in the way
 ##   --until=2000   only so many metres                --tuning=res://...   other numbers than the rules' own
 ##   --shops=60  seconds at every stop            --trace=/abs/file.csv  what the engine did, ten times a second
 ## With a picture (tools/film.sh, or without --headless) it also measures the frames.
 
 const SAMPLE := 500.0                 ## metres between two lines of the log
 const POURS_AT := 15.0                ## litres: then the spare can goes in
+const LOW := 30.0                     ## and at a stop already then, before it buys the next
 
 var _args: Dictionary[String, String] = {}
 var _place: TripPlace
@@ -98,7 +99,7 @@ func _physics_process(delta: float) -> void:
 ## As fast as it may, and slower towards the next stop.
 func _drive(metres: float) -> void:
 	var left := _run.route.stops[_next].metres - metres if _next < _run.route.stops.size() else INF
-	var may: float = _args.get("top", "22").to_float()
+	var may: float = _args.get("top", "25").to_float()
 	if _busy:
 		may = 0.0
 	elif left < 200.0:
@@ -122,16 +123,20 @@ func _process(delta: float) -> void:
 func _care() -> void:
 	if not _busy and (_run.truck.boiled or _run.truck.heat > 0.92):
 		_rest()
-	if _can and _run.truck.gas < POURS_AT and _run.pour_can():
-		_can = false
-		_count("fills")
-		_gas_before += 50.0
+	_pour(POURS_AT)
 	if _run.tiger.mood() == RunTiger.Mood.ANGRY and _meat > 0 and _run.throw_meat():
 		_meat -= 1
 		_count("meals")
 	if _run.tiger.straps < _run._tuning.straps and _run.tiger.mood() < RunTiger.Mood.ANGRY and _run.tiger.cage == RunTiger.Cage.ABOARD:
 		_run.fasten_strap()
 		_count("straps fastened")
+
+
+func _pour(below: float) -> void:
+	if _can and _run.truck.gas < below and _run.pour_can():
+		_can = false
+		_count("fills")
+		_gas_before += 50.0
 
 
 func _rest() -> void:
@@ -153,6 +158,7 @@ func _shop(stop: int) -> void:
 	while _run.buy(stop, &"gas"):
 		filled += 1
 	_count("fills", int(filled > 0))
+	_pour(LOW)
 	_can = _can or _run.buy(stop, &"can")
 	while _meat < 2 and _run.buy(stop, &"meat"):
 		_meat += 1

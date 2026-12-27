@@ -1,13 +1,16 @@
 extends TestSuite
 ## Plays the whole run at the game's own numbers with a simple crew, to see that it can be won but not without thinking.
-## The way and what the engine does on it are recorded from the real rig on three real roads (recorded_drives.json): when the
-## road, the truck or how it pulls changes much, record them again (how is written in the file).
+## The way and what the engine does on it are recorded from the real rig on three real roads (recorded_drives.json).
+## (The same drives by the real rules, with the events on the way, at up to 25 m/s and with a minute at every stop: seed 1 in 14:27,
+## seed 3 in 15:45, seed 7 in 15:48; three fills each, one rest or two.)
+## When the road, the truck or how it pulls changes much, record them again (how is written in the file).
 
 const DRIVES := "res://rules/recorded_drives.json"
 const KINDS: Array[StringName] = [&"pit_stop", &"gas_station", &"scrapyard", &"diner", &"stall", &"buyer"]
 const STEP := 0.1
 const RESTS_TO := 0.35
 const POURS_AT := 15.0         ## litres: when the gauge is that low it stops and pours its spare can
+const LOW := 30.0              ## and at a stop already then, before it buys the next
 const HALF := 50.0
 
 
@@ -122,13 +125,17 @@ func _care(run: Run, crew: Crew, meat: int) -> int:
 		crew.rests += 1
 		while run.truck.heat > RESTS_TO:
 			RunTestKit.wait(run, 1.0)
-	if crew.can and run.truck.gas < POURS_AT and run.pour_can():
-		crew.can = false
-		crew.fills += 1
+	_pour(run, crew, POURS_AT)
 	if meat > 0 and run.tiger.mood() == RunTiger.Mood.ANGRY and run.throw_meat():
 		crew.meals += 1
 		return 1
 	return 0
+
+
+func _pour(run: Run, crew: Crew, below: float) -> void:
+	if crew.can and run.truck.gas < below and run.pour_can():
+		crew.can = false
+		crew.fills += 1
 
 
 ## At a stop. It buys what it thinks it needs. Returns the meat bought.
@@ -142,6 +149,7 @@ func _shop(run: Run, crew: Crew, stop: int, had: int) -> int:
 			run.pour_can()
 			crew.fills += 1
 		elif crew.plans:
+			_pour(run, crew, LOW)
 			crew.can = crew.can or run.buy(stop, &"can")
 	var bought := 0
 	while crew.feeds and had + bought < 2 and run.buy(stop, &"meat"):

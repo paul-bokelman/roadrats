@@ -118,6 +118,21 @@ func _host() -> void:
 	check(_person(1).is_alive(), "back at the next stop")
 	await _both("back")
 	check(friend.global_position.distance_to(place.stops[2].global_position) < 20.0, "in it")
+	while run.undo_strap():
+		pass
+	place.cargo.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
+	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.OFF, 5.0), "the cage is off")
+	await pause(1.5)
+	await _both("off")
+	_tell("heave")
+	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.ABOARD, 15.0), "the client heaves it back on")
+	await pause(2.0)
+	for belt: CageStrap in place.cargo.belts:
+		me.put_at(Transform3D(Basis.IDENTITY, belt._use.seen_at.global_position + place.trailer.global_basis.x * 0.9 + Vector3.DOWN * 0.8))
+		await pause(0.3)
+		Net.ask_host(me, &"ask_use", [belt._use])
+	check(await until(func() -> bool: return run.tiger.straps == 2, 3.0), "the host ties it down")
+	await _both("tied")
 	_put_rig(5)
 	check(await until(func() -> bool: return run.is_over()), "delivered")
 	await _both("ending")
@@ -188,7 +203,7 @@ func ask_count_me(number: int) -> void:
 func begin(part: String) -> void:
 	_part = part
 	_parts.append(part)
-	if _role == "client" and place != null and part not in ["board", "drive", "grab", "shop"]:
+	if _role == "client" and place != null and part not in ["board", "drive", "grab", "shop", "heave"]:
 		Net.ask_host(self, &"ask_note", [part, _number, _state()])
 
 
@@ -267,6 +282,13 @@ func _client() -> void:
 	check(me.ghost and me.ride == place.truck, "a ghost over the truck")
 	check(await until(func() -> bool: return "back" in _parts, 40.0), "back")
 	check(not me.ghost and me.ride == null, "with a body")
+	check(await until(func() -> bool: return "heave" in _parts, 60.0), "the cage lies on the ground")
+	check(place.run.tiger.cage == RunTiger.Cage.OFF, "and I know")
+	var hold := place.cargo._heaves[0]
+	me.put_at(Transform3D(Basis.IDENTITY, hold.seen_at.global_position + place.cargo.global_basis.x * 1.2 + Vector3.DOWN * 0.8))
+	await pause(0.7)
+	Net.ask_host(me, &"ask_use", [hold])
+	check(await until(func() -> bool: return "tied" in _parts, 60.0), "tied down")
 	check(await until(func() -> bool: return "ending" in _parts, 40.0), "the end")
 	check(await until(func() -> bool: return place.ending.board != null, 40.0), "the board is there")
 	await _drive_again()

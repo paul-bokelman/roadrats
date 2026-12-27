@@ -353,3 +353,40 @@ func test_a_friend_isnt_called_what_was_looked_at_before() -> void:
 	me.pitch = 1.4
 	prompt.look(me)
 	check(prompt.names == null and prompt.title == "" and prompt.worth == 0, "nothing of it is left")
+
+
+## The whole of it on the real road: up the climb with no strap on, stop, back up, heave, tie down, and on to the buyer.
+func test_a_loose_cage_slides_off_on_the_climb_and_the_run_goes_on() -> void:
+	var road := place.way.road
+	var from := 60.0
+	while not (road.kind_at(from) == RoadStretch.Kind.CLIMB and road.at(from + 10.0).origin.y - road.at(from).origin.y > 0.8):
+		from += 10.0
+	place.put_rig(place.way.metres(road.at(from).origin))
+	await seconds(0.5)
+	while run.undo_strap():
+		pass
+	var driver := RoadDriver.new()
+	add_child(driver)
+	driver.setup(place.truck, place.trailer, road, from)
+	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.OFF, 25.0), "it slides off by itself")
+	check(place.hud.hud._notice._words.text.begins_with("The cage slid off!"), "the crew is told")
+	print("    off after %.0f m, at %.1f m/s" % [road.nearest(place.truck.global_position) - from, place.truck.forward_speed()])
+	driver.queue_free()
+	var controls := TruckControls.new()
+	controls.handbrake = true
+	place.truck.script_controls = controls
+	await until(func() -> bool: return place.truck.velocity.length() < 0.3, 8.0)
+	controls.handbrake = place.cargo.can_heave()
+	controls.go = 0.0 if place.cargo.can_heave() else -0.6
+	check(await until(place.cargo.can_heave, 20.0), "near enough again: %.1f m" % place.cargo.global_position.distance_to(place.trailer.global_position))
+	controls.go = 0.0
+	controls.handbrake = true
+	place.cargo.handled.emit(&"heave", me, -1)
+	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.ABOARD, 4.0), "heaved back on")
+	await seconds(2.0)
+	place.cargo.handled.emit(&"strap", me, 0)
+	place.cargo.handled.emit(&"strap", me, 1)
+	eq(run.tiger.straps, 2, "tied down")
+	await rig_to(5)
+	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 3.0), "and delivered")
+	check(run.tiger.in_cage and place.cargo.ride == place.trailer, "with the tiger on the trailer")
