@@ -9,6 +9,7 @@ var _truck: Truck
 var _players: Players
 var _tuning: MenuTuning
 var _slots: Dictionary[int, int] = {}
+var _only := 0                        ## show_only
 var _up := 0.0                        ## 0: they sit, 1: they have got up
 var _up_in := 0.0
 
@@ -28,6 +29,7 @@ func add(id: int) -> void:
 	var figure := Figure.create(player.outfit)
 	add_child(figure)
 	figures[id] = figure
+	figure.visible = _only in [0, id]
 	_slots[id] = player.slot
 	player.dressed.connect(_dress.bind(id))
 
@@ -46,6 +48,13 @@ func place_of(id: int) -> Transform3D:
 ## How high he sits over that; -1: he stands.
 func cushion_of(id: int) -> float:
 	return _tuning.cushion[_which(id)]
+
+
+## While he dresses the others aren't in the picture. 0: everybody is seen.
+func show_only(id: int) -> void:
+	_only = id
+	for each: int in figures:
+		figures[each].visible = id in [0, each]
 
 
 func _which(id: int) -> int:

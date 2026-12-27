@@ -1,7 +1,7 @@
 class_name InviteScreen
 extends UiScreen
 ## Asking friends in. Over Steam: whoever is online, asked by picking them. Without Steam: the address they
-## type in Join. The game flow (game/) fills the list: get_tree().call_group(InviteScreen.GROUP, &"show_friends", {id: name}).
+## type in Join a friend. The game flow (game/) fills the list: get_tree().call_group(InviteScreen.GROUP, &"show_friends", {id: name}).
 
 const GROUP := &"invite_screen"
 const LONG := 8                             ## friends: more than this scroll

@@ -1,9 +1,9 @@
 extends Node
 ## The start menu to look at, with friends who aren't there.
-##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
+##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--sun=130] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
 ## --eye, --look: another first view, seen from the truck.
 
-const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Mo"]
+const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Wolfeschlegelsteinhausenberger M"]
 
 var place: TripPlace
 var menu: StartMenu
@@ -26,6 +26,9 @@ func _ready() -> void:
 		Net.players[friend.id] = friend
 		Net.player_joined.emit(friend)
 	menu = place.get_node(^"Menu") as StartMenu
+	if _args.has("sun"):
+		menu.tuning.sun_turned = _args["sun"].to_float()
+		menu._light(1.0)
 	if _args.has("eye"):
 		menu.tuning.from = _point("eye")
 		menu.tuning.at = _point("look")

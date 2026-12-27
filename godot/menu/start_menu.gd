@@ -32,7 +32,8 @@ func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	_place = place
 	wardrobe = clothes
 	_air = place.get_node("Air") as DesertAir
-	_air.evening = tuning.evening
+	_bend_the_rig()
+	_light(1.0)
 	add_child(crew)
 	crew.setup(place.truck, place.players, tuning)
 	add_child(camera)
@@ -77,10 +78,25 @@ func begin() -> void:
 	_place.players.me().pitch = -tuning.looks_down
 	camera.into(_place.players.me().local.view)
 	camera.arrived.connect(_on_arrived)
-	create_tween().tween_property(_air, ^"evening", 0.0, tuning.day_comes).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	create_tween().tween_method(_light, 1.0, 0.0, tuning.day_comes).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await get_tree().create_timer(tuning.gets_up, false, true).timeout
 	_show_players(true)
 	crew.queue_free()
+
+
+## The trailer stands at an angle, so that both the cab and the cage are seen from their side. On every machine alike.
+func _bend_the_rig() -> void:
+	var truck := _place.truck
+	var trailer := _place.trailer
+	var bend := Basis(Vector3.UP, deg_to_rad(tuning.trailer_turned))
+	trailer.put_at(truck.global_transform * Transform3D(bend, truck.hitch.position - bend * trailer.eye.position))
+
+
+## share 1: the menu's own light, the same on the rig whichever way its road goes. 0: the run's.
+func _light(share: float) -> void:
+	_air.evening = tuning.evening * share
+	var wanted := _place.truck.global_basis.get_euler().y + deg_to_rad(tuning.sun_turned)
+	_air.rotation.y = wrapf(wanted - _air.sun.rotation.y, -PI, PI) * share
 
 
 func _on_arrived() -> void:
@@ -105,6 +121,8 @@ func _dress(outfits: OutfitScreen) -> void:
 	outfits.picked.connect(wardrobe.choose)
 	outfits.tree_exiting.connect(func() -> void: wardrobe.changed.disconnect(offer))
 	outfits.closed.connect(camera.show_all)
+	outfits.tree_exiting.connect(crew.show_only.bind(0))
+	crew.show_only(Net.my_id())
 	camera.show_one(crew.place_of(Net.my_id()), crew.cushion_of(Net.my_id()))
 
 

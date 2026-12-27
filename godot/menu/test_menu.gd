@@ -77,8 +77,15 @@ func test_the_outfit_shows_at_once() -> void:
 	get_viewport().push_input(right)
 	eq(place.players.me().outfit.ids[WearDef.Place.HAT], &"bucket_hat", "the next hat")
 	eq(menu.crew.figures[Net.HOST].outfit.ids[WearDef.Place.HAT], &"bucket_hat", "and he wears it")
+	menu.crew.show_only(Net.my_id())
+	var friend := NetPlayer.make(2, 1, "Friend")
+	Net.players[2] = friend
+	Net.player_joined.emit(friend)
+	check(not menu.crew.figures[2].visible, "a friend who comes meanwhile doesn't sit behind the rows")
 	outfits.close()
 	await steps(2)
+	check(menu.crew.figures[2].visible, "but does afterwards")
+	Net.players.erase(2)
 	check(menu.screen.visible, "back at the menu")
 
 
