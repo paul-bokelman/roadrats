@@ -44,8 +44,8 @@ func hide_carried() -> void:
 
 
 ## One line at the top that goes away by itself: "There is a sandstorm ahead".
-func say(message: String) -> void:
-	_notice.say(message)
+func say(message: String, time := UiLook.NOTICE_TIME) -> void:
+	_notice.say(message, time)
 
 
 ## Big seconds at the top, until told otherwise. words: what happens then. urgent: he has to do something about it.
@@ -57,7 +57,8 @@ func hide_countdown() -> void:
 	_countdown.hide()
 
 
-## The corner with the trip, until told otherwise. gas and heat: 0 to 1. steams: the heat is too much. metres: to the next stop.
+## The corner with the trip, until told otherwise. gas and heat: 0 to 1. steams: the heat is too much. next: where to; metres:
+## how far, less than 0: not said.
 func show_trip(gas: float, heat: float, steams: bool, cash: int, next: String, metres: float) -> void:
 	_trip.show_trip(gas, heat, steams, cash, next, metres)
 

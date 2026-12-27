@@ -10,6 +10,8 @@ var hatch: Socket:
 var _place: TripPlace
 var _cargo := Cargo.new()
 var _off := false
+var _straps := 0
+var _was_out := false
 var _all_dead := false               ## host
 
 
@@ -22,6 +24,7 @@ func setup(place: TripPlace) -> void:
 	place.run.mood_changed.connect(_on_mood)
 	place.run.cage_changed.connect(_on_cage)
 	_off = _lies_off()
+	_straps = place.run.tiger.straps
 	place.tiger.hunts = _may_hunt
 	if Net.is_host():
 		place.tiger.killed.connect(place.people.kill)
@@ -32,17 +35,24 @@ func setup(place: TripPlace) -> void:
 
 func _on_mood(mood: RunTiger.Mood) -> void:
 	match mood:
-		RunTiger.Mood.RESTLESS: _place.hud.say("It is getting hungry.")
-		RunTiger.Mood.ANGRY: _place.hud.say("It shakes the cage!")
-		RunTiger.Mood.OUT: _place.hud.say("It is out!")
+		RunTiger.Mood.RESTLESS: _place.hud.say("The tiger is getting hungry. It wants meat.")
+		RunTiger.Mood.ANGRY: _place.hud.say("The tiger is shaking the cage! Feed it.")
+		RunTiger.Mood.OUT: _place.hud.say("The tiger is out! Meat in the cage lures it back.")
+		RunTiger.Mood.CALM: pass
+	if _was_out and mood != RunTiger.Mood.OUT and _place.run.tiger.door_open:
+		_place.hud.say("The tiger is back in. Shut the door!")
+	_was_out = mood == RunTiger.Mood.OUT
 
 
-## (A strap that comes off is only heard: a friend may have done it.)
+## (A strap that comes off is only heard, a friend may have done it; but the last one lets the cage slide.)
 func _on_cage() -> void:
 	var tiger := _place.run.tiger
 	if _lies_off() and not _off:
 		_place.hud.say("The cage slid off! Go back and heave it on." if tiger.in_cage else "The cage slid off!")
+	elif tiger.straps == 0 and _straps > 0 and tiger.cage == RunTiger.Cage.ABOARD:
+		_place.hud.say("The cage is loose! Tie it down.")
 	_off = _lies_off()
+	_straps = tiger.straps
 
 
 func _lies_off() -> bool:

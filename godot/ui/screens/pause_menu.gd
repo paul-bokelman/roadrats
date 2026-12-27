@@ -13,7 +13,7 @@ func _ready() -> void:
 	super()
 	var menu := %Menu as UiMenu
 	var items := menu.items.duplicate()
-	if not Net.is_joinable():
+	if not Net.is_joinable() and Net.state != NetSession.State.SOLO:      # (alone, it opens the game first)
 		items.erase(&"invite")
 	if _ends_it():
 		items[&"leave"] = "End it for everybody"

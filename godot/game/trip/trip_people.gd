@@ -5,6 +5,7 @@ extends Node
 
 var _place: TripPlace
 var _tuning: TripTuning
+var _awaited: Dictionary[String, float] = {}   ## host: who was put beside the truck, and until when his body may take to get there
 
 
 func setup(place: TripPlace) -> void:
@@ -45,9 +46,22 @@ func on_foot() -> Dictionary[String, float]:
 			continue
 		if player.down and person.state == RunPerson.State.UP:
 			_place.run.knock_down(person.who, _tuning.down_told * person.toughness())
+		if _is_on_his_way(player, person.who):
+			continue
 		if player.ride == null or (player.ride == _place.trailer and _place.trailer.truck == null):
 			out[person.who] = _place.way.metres(player.global_position)
 	return out
+
+
+## Whoever has just come in, or was brought along, still stands far behind until his own machine has heard where he belongs: he
+## isn't left behind.
+func _is_on_his_way(player: Player, who: String) -> bool:
+	if not _awaited.has(who):
+		return false
+	if _place.run.now > _awaited[who] or player.global_position.distance_to(_place.truck.global_position) < _tuning.arrived_within:
+		_awaited.erase(who)
+		return false
+	return true
 
 
 # --- What happens then --------------------------------------------------------------------------------------------------------
@@ -76,6 +90,7 @@ func _on_turned_up(who: String) -> void:
 	var player := _place.player_of(who)
 	if player == null or (player.seat != null and not player.ghost):
 		return
+	_awaited[who] = _place.run.now + _tuning.arrives_seconds
 	var truck := _place.truck
 	var stop := _place.run.stop_here()
 	if stop > 0:

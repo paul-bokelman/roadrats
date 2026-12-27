@@ -93,8 +93,7 @@ func load_on(onto: Ride) -> void:
 		var belt := CageStrap.create(self, i)
 		add_child(belt)
 		belts.append(belt)
-	if is_mine:
-		put_on(onto, stands())
+	put_on(onto, stands())                  # (on the others until they hear where it really is: they may join late, and the line is bad)
 	set_state(false, true, belts.size())
 
 

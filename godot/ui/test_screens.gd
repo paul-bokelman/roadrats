@@ -144,7 +144,12 @@ func test_a_friend_coming_in_ends_the_pause() -> void:
 
 func test_invite_is_only_offered_where_a_friend_can_come_in() -> void:
 	var pause := await _opened("res://ui/screens/pause_menu.tscn")
+	check((pause.get_node(^"%Menu") as UiMenu).button(&"invite") != null, "alone: it opens the game to friends")
+	await _gone(pause)
+	Net.state = NetSession.State.CONNECTING
+	pause = await _opened("res://ui/screens/pause_menu.tscn")
 	check((pause.get_node(^"%Menu") as UiMenu).button(&"invite") == null, "not when nobody can join")
+	Net.state = NetSession.State.SOLO
 	await _gone(pause)
 
 
