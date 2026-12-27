@@ -1,0 +1,124 @@
+extends TestSuite
+## The start menu, the outfit and the credits.
+
+var place: TripPlace
+var menu: StartMenu
+var wardrobe: Wardrobe
+
+
+func _open() -> void:
+	App.begin()
+	App.game.next_seed = 1
+	App.play_solo()
+	place = App.game.here as TripPlace
+	wardrobe = Wardrobe.new()
+	wardrobe.name = "Wardrobe"
+	place.add_child(wardrobe)
+	wardrobe.setup(place.players)
+	menu = StartMenu.new()
+	menu.name = "Menu"
+	place.add_child(menu)
+	menu.setup(place, wardrobe)
+	await steps(2)
+
+
+func _button(which: String) -> UiButton:
+	return menu.screen.get_node("%" + which) as UiButton
+
+
+func test_he_sits_on_the_truck_until_play() -> void:
+	await _open()
+	var me := place.players.me()
+	eq(menu.crew.figures.size(), 1, "alone, one sits there")
+	check(not me.look.visible and menu.camera.is_current(), "seen from outside")
+	check(UiScreen.any_open(), "his buttons wait")
+	_button("Play").pressed.emit()
+	await seconds(menu.tuning.swings + 0.3)
+	check(menu.screen == null and not UiScreen.any_open(), "the menu is gone")
+	check(me.local.view.is_current() and me.look.visible, "he looks out of his own eyes")
+	eq(me.ride, place.truck as Ride, "on the truck")
+	check(me.on_floor and me.in_frame().origin.y > 2.3, "on its roof: %s" % me.in_frame().origin)
+	check(place.hud.hud.visible, "and has his HUD")
+
+
+func test_every_place_can_be_stood_on() -> void:
+	await _open()
+	var me := place.players.me()
+	for slot in 4:
+		var feet := menu.tuning.stands[slot]
+		if feet.y > 0.5:
+			me.move_to(place.truck, feet, 0.0)
+		else:
+			me.move_to(null, place.truck.global_transform * feet, 0.0)
+		await seconds(0.6)
+		var now := place.truck.global_transform.affine_inverse() * me.global_position
+		check(me.on_floor and now.distance_to(feet) < 0.35, "place %d: he stands at %s, wanted %s" % [slot + 1, now, feet])
+
+
+func test_only_the_host_plays() -> void:
+	await _open()
+	Net.asking = 2
+	menu.ask_begin()
+	Net.asking = Net.HOST
+	check(menu.screen.is_waiting(), "a friend can't start it")
+
+
+func test_the_outfit_shows_at_once() -> void:
+	await _open()
+	_button("Outfit").pressed.emit()
+	await steps(2)
+	var outfits := get_tree().get_nodes_in_group(UiScreen.SCREENS).back() as OutfitScreen
+	check(outfits != null, "it opens")
+	(outfits.get_node(^"%Hat") as UiChoice).grab_focus()
+	var right := InputEventAction.new()
+	right.action = &"ui_right"
+	right.pressed = true
+	get_viewport().push_input(right)
+	eq(place.players.me().outfit.ids[WearDef.Place.HAT], &"bucket_hat", "the next hat")
+	eq(menu.crew.figures[Net.HOST].outfit.ids[WearDef.Place.HAT], &"bucket_hat", "and he wears it")
+	outfits.close()
+	await steps(2)
+	check(menu.screen.visible, "back at the menu")
+
+
+func test_no_two_have_one_colour() -> void:
+	var all := Outfit.choices(WearDef.Place.COLOUR)
+	eq(Wardrobe.free_colour(&"red", []), &"red", "free")
+	eq(Wardrobe.free_colour(all[0].id, [all[0].id, all[1].id]), all[2].id, "the next free one")
+	eq(Wardrobe.free_colour(all[-1].id, [all[-1].id]), all[0].id, "round to the first")
+	await _open()
+	var friend := NetPlayer.make(2, 1, "Friend")
+	Net.players[2] = friend
+	place.players._add(friend)
+	var his := place.players.of_id[2].outfit.ids[WearDef.Place.COLOUR]
+	wardrobe.choose(his)
+	check(place.players.me().outfit.ids[WearDef.Place.COLOUR] != his, "a friend's colour isn't given")
+	check(his in wardrobe.taken(), "and is known to be taken")
+	Net.players.erase(2)
+
+
+func test_the_outfit_is_kept() -> void:
+	await _open()
+	eq(wardrobe.folder, "", "tests never touch the player's file")
+	var folder := OS.get_cache_dir().path_join("roadrats_test_outfit")
+	DirAccess.make_dir_recursive_absolute(folder)
+	wardrobe.folder = folder
+	wardrobe.choose(&"polo")
+	wardrobe.choose(&"sunglasses")
+	eq(wardrobe._read().packed(), wardrobe.wanted.packed(), "read back")
+	Save.new(folder).write(Wardrobe.FILE, Wardrobe.VERSION, {"wears": ["nonsense", 7, {}]})
+	eq(wardrobe._read().packed(), Outfit.for_slot(0).packed(), "nonsense is ignored")
+	Save.new(folder).erase(Wardrobe.FILE)
+	DirAccess.remove_absolute(folder)
+
+
+## The licences ask for it: whoever adds a track adds its line.
+func test_the_credits_name_everybody_they_must() -> void:
+	var list := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../audio/CREDITS.md"))
+	var shown := "\n".join(CreditsScreen.MUSIC)
+	var line := RegEx.create_from_string("(?m)^- \"(.+?)\", (.+?)\\. (CC BY [^.]+\\.\\d(?: \\w\\w)?)\\.")
+	var found := line.search_all(list)
+	check(found.size() > 10, "there are some: %d" % found.size())
+	for each: RegExMatch in found:
+		for part in [1, 2, 3]:
+			check(each.get_string(part) in shown, "%s: %s" % [each.get_string(1), each.get_string(part)])

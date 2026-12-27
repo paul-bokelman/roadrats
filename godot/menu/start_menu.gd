@@ -10,12 +10,15 @@ var crew := MenuCrew.new()
 var camera := MenuCamera.new()
 var screen: StartScreen = null            ## null once the run has begun
 
+var wardrobe: Wardrobe
+
 var _place: TripPlace
 var _air: DesertAir
 
 
-func setup(place: TripPlace) -> void:
+func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	_place = place
+	wardrobe = clothes
 	_air = place.get_node("Air") as DesertAir
 	_air.evening = tuning.evening
 	add_child(crew)
@@ -28,6 +31,7 @@ func setup(place: TripPlace) -> void:
 	screen = SCREEN.instantiate() as StartScreen
 	add_child(screen)
 	screen.play.connect(Net.ask_host.bind(self, &"ask_begin"))
+	screen.dresses.connect(_dress)
 	place.hud.hud.hide()
 
 
@@ -39,7 +43,7 @@ func ask_begin() -> void:
 	for id: int in _place.players.of_id:
 		var player := _place.players.of_id[id]
 		var feet := tuning.stands[player.slot]
-		var heading := deg_to_rad(tuning.turned[player.slot])
+		var heading := deg_to_rad(tuning.looks[player.slot])
 		if feet.y > 0.5:
 			player.move_to(_place.truck, feet, heading)
 		else:
@@ -54,6 +58,7 @@ func begin() -> void:
 		return
 	screen.leave_off()
 	crew.stand_up(tuning.gets_up)
+	_place.players.me().pitch = -tuning.looks_down
 	camera.into(_place.players.me().local.view)
 	camera.arrived.connect(_on_arrived)
 	create_tween().tween_property(_air, ^"evening", 0.0, tuning.day_comes).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -68,6 +73,17 @@ func _on_arrived() -> void:
 	_place.players.me().local.view.make_current()
 	camera.queue_free()
 	_place.hud.hud.show()
+
+
+## Close to him, and what he picks is on him at once.
+func _dress(outfits: OutfitScreen) -> void:
+	var offer := func() -> void: outfits.offer(_place.players.me().outfit, wardrobe.taken())
+	offer.call()
+	wardrobe.changed.connect(offer)
+	outfits.picked.connect(wardrobe.choose)
+	outfits.tree_exiting.connect(func() -> void: wardrobe.changed.disconnect(offer))
+	outfits.closed.connect(camera.show_all)
+	camera.show_one(crew.place_of(Net.my_id()), tuning.cushion[_place.players.me().slot])
 
 
 func _on_joined(who: NetPlayer) -> void:

@@ -103,6 +103,10 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 text = "Reset all settings"
 
+[node name="Credits" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("5")]
+unique_name_in_owner = true
+text = "Credits"
+
 [node name="Back" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("5")]
 unique_name_in_owner = true
 text = "Back"

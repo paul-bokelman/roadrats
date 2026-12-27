@@ -12,10 +12,12 @@ const SETTINGS := preload("res://ui/screens/settings_screen.tscn")
 func _ready() -> void:
 	super()
 	var menu := %Menu as UiMenu
+	var items := menu.items.duplicate()
 	if not Net.is_joinable():
-		var items := menu.items.duplicate()
 		items.erase(&"invite")
-		menu.items = items
+	if _ends_it():
+		items[&"leave"] = "End it for everybody"
+	menu.items = items
 	menu.chosen.connect(_chosen)
 	if stops_game:
 		get_tree().paused = true
@@ -33,7 +35,16 @@ func _chosen(id: StringName) -> void:
 		&"resume": close()
 		&"invite": push(INVITE)
 		&"settings": push(SETTINGS)
-		&"leave": UiConfirm.ask(self, "Leave the game?", "Leave", _leave)
+		&"leave":
+			if _ends_it():
+				UiConfirm.ask(self, "End it for all?", "End it", _leave, "You are the host: when you leave, the game is over for everybody.")
+			else:
+				UiConfirm.ask(self, "Leave the game?", "Leave", _leave)
+
+
+## The host takes the game with him.
+func _ends_it() -> bool:
+	return Net.is_host() and not Net.is_alone()
 
 
 func _leave() -> void:

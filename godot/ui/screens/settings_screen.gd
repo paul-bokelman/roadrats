@@ -3,6 +3,7 @@ extends UiScreen
 ## The player's options. Each row's `key` is the name of a value in the Settings autoload; changes apply at once.
 
 const KEY_ROW := preload("res://ui/kit/ui_key_row.tscn")
+const CREDITS := preload("res://ui/screens/credits_screen.tscn")
 const BINDINGS := &"key_bindings"
 
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 	_show_keys()
 	Settings.changed.connect(_setting_changed)
 	(%Reset as UiButton).pressed.connect(_ask_reset)
+	(%Credits as UiButton).pressed.connect(push.bind(CREDITS))
 	(%Back as UiButton).pressed.connect(close)
 	_make_pages()
 

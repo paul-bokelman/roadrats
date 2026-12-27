@@ -34,9 +34,9 @@ func show_all() -> void:
 	_begin(View.ALL)
 
 
-## feet: his place, seen from the truck.
-func show_one(feet: Transform3D) -> void:
-	_one = feet
+## feet: his place, seen from the truck. cushion: how high he sits over it.
+func show_one(feet: Transform3D, cushion: float) -> void:
+	_one = feet.translated_local(Vector3.UP * maxf(cushion, 0.0) * _tuning.near_seat)
 	_begin(View.ONE)
 
 

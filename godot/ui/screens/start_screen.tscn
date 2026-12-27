@@ -40,14 +40,18 @@ text = "Join"
 
 [node name="More" type="HBoxContainer" parent="Root/Edge/Panel/Column/Content"]
 
+[node name="Outfit" parent="Root/Edge/Panel/Column/Content/More" instance=ExtResource("4")]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Outfit"
+
 [node name="Settings" parent="Root/Edge/Panel/Column/Content/More" instance=ExtResource("4")]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 text = "Settings"
 
-[node name="Quit" parent="Root/Edge/Panel/Column/Content/More" instance=ExtResource("4")]
+[node name="Quit" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
 text = "Quit"
 
 [node name="Hints" parent="Root/Edge/Panel/Column" index="2"]
