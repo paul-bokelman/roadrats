@@ -344,3 +344,12 @@ func test_water_without_a_jug_sobers() -> void:
 	run.drink_beer("0")
 	place.shops._draw_water(me)
 	eq(run.person("0").beers, 1, "one beer less")
+
+
+func test_a_friend_isnt_called_what_was_looked_at_before() -> void:
+	var prompt := TripPrompt.new(place)
+	prompt._use(goods(1, &"meat"), false)
+	check(prompt.title != "" and prompt.worth > 0, "goods have a name and a price")
+	me.pitch = 1.4
+	prompt.look(me)
+	check(prompt.names == null and prompt.title == "" and prompt.worth == 0, "nothing of it is left")

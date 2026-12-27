@@ -17,6 +17,8 @@ func _init(place: TripPlace) -> void:
 func look(me: Player) -> void:
 	lines = []
 	names = null
+	title = ""
+	worth = 0
 	var use := _place.uses.looked_at if _place.uses.looked_at != null else me.local.reach.usable()
 	if me.seat != null:
 		use = me.local.at_hand
@@ -73,4 +75,3 @@ func _hands(me: Player) -> void:
 	if aim.thing != null and (main == null or aim.friend == null):
 		names = aim.thing
 		title = aim.thing.def.title
-		worth = 0

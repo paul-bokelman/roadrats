@@ -66,6 +66,8 @@ static func failed(run: Run, how: Loss, tuning: RunTuning) -> RunEnding:
 	ending._add("How", LOST[how][1] as String)
 	ending._add("Where", run.route.describe(run.truck.metres, tuning.event_near))
 	ending._add("After", clock(ending.seconds))
+	var tiger_lost := how == Loss.TIGER_IN_RAVINE or how == Loss.TIGER_LEFT
+	ending._add("Left", "%d%% of a truck" % roundi((1.0 - run.truck.damage) * 100.0) if tiger_lost else "A tiger, no truck")
 	return ending
 
 
