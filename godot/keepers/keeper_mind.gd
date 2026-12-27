@@ -53,7 +53,7 @@ func paid(by: Player, what: Vector3) -> void:
 func refuses(by: Player) -> void:
 	_faces = by.eyes()
 	_tell(Keeper.Sign.REFUSES)
-	_speak()
+	_speak(true)
 
 
 ## by: whoever robbed him, or threw something at him.
@@ -119,6 +119,7 @@ func receive(cage: TigerCage, aside: Transform3D) -> void:
 		func() -> void:
 			_tell(Keeper.Sign.NODS)
 			_speak()
+			Net.tell_all(_keeper, &"has_seen_it")
 			_left = 1.2,
 		func() -> void:
 			_faces = Vector3.INF
@@ -387,9 +388,9 @@ func _push(speed: Vector3) -> void:
 
 # --- What he says ---------------------------------------------------------------------------------------------------------------------
 
-func _speak() -> void:
+func _speak(shouts := anger > 0.0) -> void:
 	_talk_in = randf_range(_tuning.talks_every.x, _tuning.talks_every.y)
-	Net.tell_all(_keeper, &"speaks", [anger > 0.0])
+	Net.tell_all(_keeper, &"speaks", [shouts])
 
 
 func _tell(what: Keeper.Sign, at := Vector3.ZERO) -> void:
