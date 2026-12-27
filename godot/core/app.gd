@@ -6,6 +6,7 @@ const MENU := &"menu"
 
 var place := MENU                         ## MENU, or the id of a place (Game.PLACES)
 var game: Game                            ## null until begin()
+var run: Run                              ## the run that is on, the same on every machine; null: none. Read it, listen to it
 
 
 func begin() -> void:
@@ -25,6 +26,12 @@ func play_solo() -> void:
 func join(target: String) -> void:
 	if game != null:
 		game.join(target)
+
+
+## The host takes everybody back to the start, for another run.
+func drive_again() -> void:
+	if game != null:
+		game.drive_again()
 
 
 ## Leaves whatever is going on.

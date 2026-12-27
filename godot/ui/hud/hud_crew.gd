@@ -7,11 +7,11 @@ const MEMBER := preload("res://ui/hud/hud_member.tscn")
 var _members: Dictionary[int, HudMember] = {}
 
 
-func set_member(id: int, member_name: String) -> void:
+func set_member(id: int, member_name: String, state := "") -> void:
 	if not _members.has(id):
 		_members[id] = MEMBER.instantiate() as HudMember
 		(%Members as Node).add_child(_members[id])
-	_members[id].show_member(member_name)
+	_members[id].show_member(member_name, state)
 	show()
 
 

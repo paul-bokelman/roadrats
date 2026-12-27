@@ -1,0 +1,69 @@
+class_name TripPush
+extends Node
+## Walking against a rig whose engine is dead moves it: from behind onwards, from the front back. Each machine says when its
+## own player does; the host adds them up and everybody knows (whoever's machine moves the truck uses it: TripEngine).
+
+var strength := 0                    ## how many push it on, less how many push it back
+
+var _place: TripPlace
+var _mine := 0
+var _all: Dictionary[int, int] = {}  ## host: by player id
+
+
+func setup(place: TripPlace) -> void:
+	_place = place
+	process_physics_priority = Traveller.PRIORITY + 1
+	if Net.is_host():
+		Net.player_left.connect(func(member: NetPlayer) -> void: _count(member.id, 0))
+		Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"add_up", [strength]))
+
+
+func _physics_process(_delta: float) -> void:
+	var me := _place.players.me()
+	if me == null or me.local == null:
+		return
+	var way := _pushes(me)
+	if way != _mine:
+		_mine = way
+		Net.ask_host(self, &"ask_push", [way])
+
+
+## 1: he pushes it on; -1: back; 0: neither.
+func _pushes(me: Player) -> int:
+	if _place.engine.runs() or me.ride != null or me.seat != null or not _place.uses.may(me) or me.local.intent.move.length() < 0.5:
+		return 0
+	var move := me.local.intent.move
+	var goes := Basis(Vector3.UP, me.yaw) * Vector3(move.x, 0.0, move.y)
+	for ride: Ride in [_place.truck, _place.trailer]:
+		if ride == _place.trailer and _place.trailer.truck == null:
+			continue
+		var at := ride.global_transform.affine_inverse() * me.global_position
+		var touch := ride.deck.nearest_to(at, me.body_height())
+		var to := (touch - at) * Vector3(1.0, 0.0, 1.0)
+		if at.y < -1.0 or at.y > ride.deck_height or to.length() > me.tuning.radius + _place.tuning.push_near:
+			continue
+		var along := (ride.global_basis.inverse() * goes).z
+		if absf(along) > 0.6 and signf(to.z) == signf(along) and absf(to.z) > absf(to.x):
+			return int(signf(along))
+	return 0
+
+
+func ask_push(way: int) -> void:
+	var by: Player = _place.players.of_id.get(Net.asking)
+	if by != null and by.global_position.distance_to(_place.truck.global_position) < 14.0:
+		_count(Net.asking, clampi(way, -1, 1))
+	else:
+		_count(Net.asking, 0)
+
+
+func _count(id: int, way: int) -> void:
+	_all[id] = way
+	var sum := 0
+	for each: int in _all.values():
+		sum += each
+	if sum != strength:
+		Net.tell_all(self, &"add_up", [sum])
+
+
+func add_up(sum: int) -> void:
+	strength = sum

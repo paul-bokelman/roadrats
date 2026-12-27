@@ -8,6 +8,7 @@ extends CanvasLayer
 @onready var _crew: HudCrew = %Crew
 @onready var _notice: UiNotice = %Notice
 @onready var _countdown: HudCountdown = %Countdown
+@onready var _trip: HudTrip = %Trip
 
 
 ## What the buttons do to what he looks at: "E Open", a line each.
@@ -56,9 +57,15 @@ func hide_countdown() -> void:
 	_countdown.hide()
 
 
+## The corner with the trip, until told otherwise. gas and heat: 0 to 1. steams: the heat is too much. metres: to the next stop.
+func show_trip(gas: float, heat: float, steams: bool, cash: int, next: String, metres: float) -> void:
+	_trip.show_trip(gas, heat, steams, cash, next, metres)
+
+
 ## Adds or updates a crew member. Leave the player themselves out: an empty list shows nothing.
-func set_member(id: int, member_name: String) -> void:
-	_crew.set_member(id, member_name)
+## state: what is wrong with him ("Down"); empty: nothing.
+func set_member(id: int, member_name: String, state := "") -> void:
+	_crew.set_member(id, member_name, state)
 
 
 func remove_member(id: int) -> void:

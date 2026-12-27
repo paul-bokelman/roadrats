@@ -12,5 +12,6 @@ func _ready() -> void:
 	hud.say("There is a sandstorm ahead")
 	hud.set_member(1, "Alex")
 	hud.set_member(2, "Sam")
-	hud.set_member(3, "Robin")
+	hud.set_member(3, "Robin", "Left behind")
+	hud.show_trip(0.62, 0.8, true, 185, "Mostly Fixed", 1240.0)
 	hud.set_talking(1, true)
