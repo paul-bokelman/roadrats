@@ -8,6 +8,7 @@ extends LooseThing
 signal impact(strength: float, stuff: ThingDef.Stuff)    ## on every machine: it hit something. strength: 0 to 1
 
 const TUNING: ThingsTuning = preload("res://things/things_tuning.tres")
+const GLINT: Material = preload("res://things/glint.tres")
 const SMALL_SIGHT := 60.0             ## metres: something small is no longer drawn
 const NO_SHADOW := 0.7                ## metres: anything smaller all round casts none
 const CALM := 0.4                     ## seconds without news, on the other machines
@@ -65,6 +66,7 @@ func _build() -> void:
 	piece.free()
 	if not def.looks.is_empty():
 		look.add_child(def.looks[posmod(String(name).hash(), def.looks.size())].instantiate())
+	_glint(true)
 	parts = ThingParts.new(self)
 	if def.empty_look != null:
 		parts.add_empty(self)
@@ -138,6 +140,12 @@ func knock(impulse: Vector3, by: Player = null) -> void:
 		Things.here(self).break_up(self)
 
 
+func _glint(on: bool) -> void:
+	if def.glints:
+		for model: GeometryInstance3D in look.find_children("*", "GeometryInstance3D", true, false):
+			model.material_overlay = GLINT if on else null
+
+
 ## What is in it knocks about: heard on this machine, so whoever calls it is on every one.
 func rattle() -> void:
 	if def.rattles != &"" and contents != null and not contents.is_empty():
@@ -153,12 +161,14 @@ func let_through(player: Player) -> void:
 func enter_hand(hands: Hands) -> void:
 	leave_socket()
 	held_by = hands
+	_glint(false)
 	rattle()
 	_take_out_of_physics()
 
 
 func leave_hand() -> void:
 	held_by = null
+	_glint(true)
 	_put_into_physics()
 
 

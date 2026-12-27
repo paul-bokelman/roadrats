@@ -83,6 +83,7 @@ func step(delta: float) -> void:
 	var body := figure()
 	if body == null:
 		return
+	body.drinks = maxf(_hands.holds[0].sips(), _hands.holds[1].sips())
 	for side in 2:
 		_place(body, side, view, shown, delta)
 
@@ -114,6 +115,8 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		palm = HoldPose.Palm.new(at, way, view.basis * Vector3(0.35 * out, 0.9, 0.2))
 		doing = &"haul"
 		closed = 0.75
+		if _hands.haul.friend.floating:
+			thick = HandsHaul.ANKLE
 	if doing == &"" and is_instance_valid(_hands.rail) and side == _free_hand():
 		var frame := HandRail.shown(_hands.rail)
 		palm = HoldPose.Palm.new(frame * _hands.rail_at, view.basis * Vector3(-0.2 * out, -0.1, -1.0), frame.basis.y)

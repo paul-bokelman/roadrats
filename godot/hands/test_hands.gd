@@ -404,3 +404,22 @@ func test_from_his_seat_he_takes_what_lies_in_the_cab() -> void:
 	await seconds(0.3)
 	check(me.seat != null, "he keeps his seat")
 	check(beer.held_by == hands, "and has the bottle")
+
+
+func test_a_friend_flung_with_all_he_has_lands_on_the_truck() -> void:
+	lab.track.trailer.coupling.use(me)
+	lab.track.trailer.put_at(Transform3D(Basis.IDENTITY, Vector3(-40, 1, 0)))
+	await seconds(0.3)
+	var place := truck.global_transform
+	stand(me, place * Vector3(0, 0.05, -6.1), place.basis.get_euler().y + PI, 0.7)
+	var other := friend(place * Vector3(0, 0.05, -5.5))
+	other.knock_down(6.0)
+	Net.tell_all(hands, &"has_friend", [other])
+	wants.reach_held = true
+	await seconds(1.2)
+	check(hands.haul.friend == other, "I have him")
+	await press("punch", 1.8)
+	wants.reach_held = false
+	await seconds(1.8)
+	print("    hands: flung from 2 m behind the tailgate he lies at %s of the truck" % (place.affine_inverse() * other.global_position).snappedf(0.1))
+	check(other.ride == truck, "he lies on the truck")

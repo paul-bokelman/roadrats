@@ -11,9 +11,15 @@ const PARTS: Dictionary[int, float] = {
 }
 const CHANGES := 0.3                ## metres nearer another one has to be before he lets go of this one for it
 
-var friend: Player = null
+const ANKLE := 0.13                 ## metres across
+
+var friend: Player = null:
+	set(value):
+		friend = value
+		_leg = -1
 
 var _part: int = FigureBones.CHEST  ## of him, that his hands are on
+var _leg := -1                      ## the ankle he caught him by, as he floats: he keeps to it
 var _hands: Hands
 var _tuning := Hands.TUNING
 
@@ -30,11 +36,14 @@ func pace() -> float:
 
 ## Where his hands are on him, in the world as drawn: at his chest; on one who is out, on whatever of him lies nearest.
 func grip(eyes: Vector3) -> Vector3:
-	if friend.floating:                     # (his shins)
-		return friend.shown_transform() * (Vector3.UP * 0.22 * friend.size)
 	var figure := HandsMotion.figure_of(friend)
 	if figure == null:
 		return friend.shown_transform() * (Vector3.UP * friend.body_height() * 0.6)
+	if friend.floating:
+		if _leg < 0:
+			_leg = 0 if eyes.distance_to(figure.ankle(Figure.Hand.LEFT)) < eyes.distance_to(figure.ankle(Figure.Hand.RIGHT)) else 1
+		return figure.ankle(_leg as Figure.Hand).move_toward(eyes, ANKLE * 0.5 * friend.size)
+	_leg = -1
 	if not friend.down:
 		_part = FigureBones.CHEST
 	else:

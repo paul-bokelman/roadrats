@@ -78,6 +78,11 @@ func palm(side: float) -> HoldPose.Palm:
 	return _left if side < 0.0 else _right
 
 
+## Metres across, for a hand that reaches out for it.
+func across() -> float:
+	return clampf(thick, 0.03, THIN) if thick < OPEN else 0.03
+
+
 ## Where it is in view. All from 0 to 1 but swung (-1 drawn back, 1 all the way through): he has wound up, has it at his
 ## mouth, pours it out, swings it.
 func drawn(wind: float, sip := 0.0, tips := 0.0, swung := 0.0) -> Transform3D:
@@ -234,7 +239,8 @@ func _cup(body: RigidBody3D, turned: float) -> void:
 	var middle := _sided(CUP_AT) + Vector3.UP * maxf(0.0, all.size.y * 0.5 - CUP_LOW)       # (what is tall stands on his palm)
 	on = Transform3D(turn, middle - turn * all.get_center())
 	var back := _sided(Vector3(0.72, -0.66, 0.20) if thick < BROAD else Vector3(0.22, -0.95, 0.20)).normalized()     # (what is broad lies on his flat hand)
-	var skin := on * HoldPose.skin(body, Transform3D.IDENTITY, on.affine_inverse() * (middle + back * 0.5))
+	var under := middle + back * 0.5 if thick < BROAD else middle + Vector3(0.0, -0.5, 0.02)
+	var skin := on * HoldPose.skin(body, Transform3D.IDENTITY, on.affine_inverse() * under)
 	_mine(HoldPose.Palm.new(skin, _sided(Vector3(-0.30, 0.12, -0.95)), back))
 
 

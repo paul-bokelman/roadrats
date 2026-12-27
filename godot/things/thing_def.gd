@@ -11,6 +11,7 @@ enum Food { NOBODY, PEOPLE, TIGER }
 
 @export var piece: PackedScene            ## its shapes, and its model (things/pieces)
 @export var looks: Array[PackedScene]     ## models it may have besides: which one follows from its name, and means nothing
+@export var glints := false               ## tiny: loose, it has a pale rim from a few metres off, so that one finds it
 @export var size := Size.ONE_HAND
 @export var stuff := Stuff.WOOD
 @export var mass := 1.0

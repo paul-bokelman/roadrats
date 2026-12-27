@@ -135,6 +135,8 @@ func _hand_for(def: ThingDef) -> int:
 		return -1
 	if not def.is_small():
 		return RIGHT if main() == null and not is_too_small() else -1
+	if player.seat != null and not player.seat.drives and holds[LEFT].thing == null:
+		return LEFT                    # (what there is to take in the cab is on that side of him)
 	if holds[RIGHT].thing == null:
 		return RIGHT
 	return LEFT if holds[LEFT].thing == null and holds[RIGHT].grip.one else -1
@@ -315,7 +317,9 @@ func took(thing: Thing, side: int) -> void:
 		thing.held_by.forget(thing)
 	holds[side].take(thing)
 	work.begin()
-	Audio.play(&"grab", thing.global_position)
+	Audio.play(&"pill_rattle" if thing.def.work == ThingDef.Work.SWALLOW else &"grab", thing.global_position)
+	if player.seat != null and player.look is PlayerFigure:
+		(player.look as PlayerFigure).touch(thing.look, holds[side].grip.across())
 
 
 func lost(thing: Thing, thrown: bool) -> void:

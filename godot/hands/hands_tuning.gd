@@ -42,17 +42,17 @@ extends Resource
 @export var heave_seconds := 0.6            ## the other has this long to throw his end, too
 
 @export_group("Friends")
-@export var haul_arm := 0.75                ## metres before him that he holds him
+@export var haul_arm := 0.6                 ## metres before him that he holds him
 @export var haul_breaks := 3.4
 @export var haul_speed := 5.5
 @export var haul_force := 60.0              ## metres a second, per second
-@export var haul_lift := 0.45               ## he holds a limp one this high over his own feet
+@export var haul_lift := 0.6                ## he holds a limp one this high over his own feet
 @export var haul_small := 0.75              ## and one who is awake but small
 @export var haul_slow := 0.6
 @export var haul_legs := 0.8                ## one who floats he has by the legs: his feet are this high over his own
 @export var haul_tied := 1.3                ## and if he floats himself, he hangs this high over whoever he has hold of
 @export var fling_soft := 3.5               ## metres a second he throws him
-@export var fling_hard := 9.5
+@export var fling_hard := 8.0
 @export var fling_down := 1.2               ## seconds he is down after it, at least
 
 @export_group("Fists")

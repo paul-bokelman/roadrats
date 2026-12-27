@@ -5,6 +5,7 @@ extends RefCounted
 ## when he picks it up, and close to a wall he draws it in.
 
 const POP_SECONDS := 0.13           ## from where it lay into his hands
+const SEATED_POP := 0.55            ## in the cab one sees his hand go there and come back with it
 const SPARE := 0.05                 ## metres he keeps between it and a wall
 const WALLS := Layers.WORLD | Layers.TRUCK
 
@@ -16,6 +17,7 @@ var swung := 0.0                    ## HandsMotion: how far he swings it, -1 to 
 var _hands: Hands
 var _from := Transform3D.IDENTITY   ## where it lay, as drawn, seen from what he stands on
 var _since := 0.0
+var _pops := POP_SECONDS
 var _near := 0.0                    ## 0: held out, 1: drawn in as far as it goes
 var _sip := 0.0
 var _tips := 0.0
@@ -33,6 +35,7 @@ func take(what: Thing) -> void:
 	thing = what
 	grip = HoldGrip.of(what, side)
 	_since = 0.0
+	_pops = POP_SECONDS if _hands.player.seat == null else SEATED_POP
 	_near = 0.0
 	_from = _frame_shown().affine_inverse() * what.look.global_transform
 	what.enter_hand(_hands)
@@ -44,6 +47,11 @@ func clear() -> void:
 	swung = 0.0
 	_sip = 0.0
 	_tips = 0.0
+
+
+## 0 to 1: it is at his mouth.
+func sips() -> float:
+	return _sip
 
 
 func use(how: ThingDef.Work, delta: float) -> void:
@@ -74,8 +82,8 @@ func in_view() -> Transform3D:
 ## Every picture. view: his eyes as drawn. Returns where it is drawn now.
 func show(view: Transform3D, sway: Transform3D) -> Transform3D:
 	var to := view * sway * in_view()
-	if _since < POP_SECONDS:
-		var much := 1.0 - pow(1.0 - _since / POP_SECONDS, 2.0)
+	if _since < _pops:
+		var much := 1.0 - pow(1.0 - _since / _pops, 2.0) if _hands.player.seat == null else smoothstep(0.4, 1.0, _since / _pops)
 		to = (_frame_shown() * _from).orthonormalized().interpolate_with(to.orthonormalized(), much)
 	thing.look.global_transform = to
 	return to

@@ -23,5 +23,6 @@ worth = 1.0
 food_for = 1
 work = 4
 drag = 0.0002
+glints = true
 id = &"pills"
 title = "Pill"
