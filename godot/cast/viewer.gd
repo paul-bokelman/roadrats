@@ -1,7 +1,7 @@
 extends Node3D
 ## The six guys doing what they do, for pictures and films:
 ##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--guy=gary] [--view=front|side|back|three] [--evening=1]
-## --do=stand, look, walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
+## --do=stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
 ## --do=cost prints what they take of a frame.
 
 const APART := 1.15
@@ -27,12 +27,18 @@ var _view := 0.0
 var _far := 1.0
 var _time := 0.0
 var _spent: Array[int] = []
+var _steps: Array[float] = []
+var _awake: Array[int] = []
 
 
 func _ready() -> void:
 	var only := ""
 	var ground := ($Ground/Mesh as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial
 	ground.set_shader_parameter(&"base", Palette.SAND)
+	for thing: Node3D in _things:
+		var own := (thing as MeshInstance3D).mesh.surface_get_material(0).duplicate() as ShaderMaterial
+		own.set_shader_parameter(&"base", Color(0.78, 0.55, 0.33) if thing != _things[2] else Palette.PLAYERS[1])
+		(thing as MeshInstance3D).material_override = own
 	for arg: String in OS.get_cmdline_user_args():
 		var value := arg.get_slice("=", 1)
 		match arg.get_slice("=", 0):
@@ -126,9 +132,11 @@ func _act(i: int, what: String, delta: float) -> void:
 	if what == "fall":
 		var beat := fmod(_time + (0.0 if _do == "fall" else 1.0), 4.0)
 		if beat > 0.6 and beat < 0.7 and not fell:
-			figure.fall(Vector3(sin(i * 2.0) * 1.5, 2.6, 4.5 if i % 2 == 0 else -4.0).rotated(Vector3.UP, _yaw))
+			_speed[i] = Vector3(sin(i * 2.0) * 1.5, 0.0, 5.0 if i % 2 == 0 else -4.5).rotated(Vector3.UP, _yaw)
+			_up[i] = 3.4
+			figure.on_floor = false
+			figure.fall(_speed[i] + Vector3.UP * _up[i])
 		elif beat > 3.0 and fell:
-			_at[i] = _lies(figure, i)
 			figure.get_up()
 	if what == "carry":
 		figure.carry(0.42, figure.guy.eye_height * 0.52)
@@ -136,9 +144,17 @@ func _act(i: int, what: String, delta: float) -> void:
 		figure.hold_out(Figure.Hand.RIGHT)
 	elif what == "sit":
 		figure.sit(0.45)
+	elif what in ["grip", "hand"]:
+		figure.hold_out(Figure.Hand.RIGHT)
+		figure.hold_out(Figure.Hand.LEFT)
+		figure.close_hand(Figure.Hand.RIGHT, 0.5 - 0.5 * cos(_time * TAU))
+		figure.close_hand(Figure.Hand.LEFT, 0.5 - 0.5 * cos(_time * TAU))
 	elif what != "hands":
 		figure.let_go()
-	_speed[i] = _speed[i].move_toward(wanted.rotated(Vector3.UP, _yaw), 32.0 * delta)
+	if figure.is_limp():
+		_speed[i] = _speed[i].move_toward(Vector3.ZERO, (7.0 if figure.on_floor else 0.0) * delta)
+	else:
+		_speed[i] = _speed[i].move_toward(wanted.rotated(Vector3.UP, _yaw), 32.0 * delta)
 	_at[i] += _speed[i] * delta
 	figure.look_pitch = pitch
 	if what == "hands":
@@ -151,20 +167,14 @@ func _act(i: int, what: String, delta: float) -> void:
 	_show_things(figure, i, what)
 
 
-## (In the game the player rolls along under him; here he gets up where he lies.)
-func _lies(figure: Figure, i: int) -> Vector3:
-	var hips := figure.bones.skeleton.global_transform * figure.bones.pose_of(FigureBones.PELVIS).origin
-	return Vector3(hips.x, 0.0, hips.z) if hips.distance_to(_at[i]) < 6.0 else _at[i]
-
-
 ## What he does to his own hands, before his own eyes.
 func _own(figure: Figure) -> void:
 	var eyes := _camera.global_transform
 	for side in 2:
 		var out := -1.0 if side == 0 else 1.0
-		var at := Transform3D(Basis.looking_at(Vector3(-out * 0.35, 0.25, -1.0), Vector3(out * 0.5, 1.0, 0.0)), Vector3(out * 0.2, -0.2, -0.46))
+		var at := Transform3D(Basis.looking_at(Vector3(-out * 0.2, 0.3, -1.0), Vector3(out * 0.3, 1.0, 0.2)), Vector3(out * 0.21, -0.17, -0.5))
 		if _time > 1.5:
-			at = Transform3D(Basis.looking_at(Vector3(-out * 0.3, 0.3, -1.0), Vector3(out, 0.2, 0.0)), Vector3(out * 0.17, -0.18, -0.44))
+			at = Transform3D(Basis.looking_at(Vector3(-out * 0.3, 0.35, -1.0), Vector3(out, 0.45, 0.1)), Vector3(out * 0.19, -0.17, -0.48))
 		figure.reach(side as Figure.Hand, eyes * at)
 		figure.close_hand(side as Figure.Hand, 0.05 if _time < 1.5 else 0.5 - 0.5 * cos((_time - 1.5) * 4.0))
 
@@ -180,7 +190,7 @@ func _show_things(figure: Figure, i: int, what: String) -> void:
 	_things[0].global_position = (left + right.origin) * 0.5 + Vector3.UP * 0.17
 	_things[0].rotation.y = _yaw
 	_things[1].rotation.y = _yaw
-	_things[1].global_position = _at[i] + Vector3(0, 0.225, 0.08).rotated(Vector3.UP, _yaw)
+	_things[1].global_position = _middle() + Vector3(0, 0.225, 0.08).rotated(Vector3.UP, _yaw)
 	_things[2].global_transform = Transform3D(Basis.IDENTITY, right.origin + right.basis * Vector3(0, -0.035, 0))
 
 
@@ -190,28 +200,52 @@ func _place_camera() -> void:
 		_camera.fov = 75.0
 		_camera.global_transform = Transform3D(Basis.from_euler(Vector3(-0.12 if _time < 3.5 else -1.0, _yaw, 0)), from)
 		return
-	var middle := Vector3(0, 0.82, 0)
-	for at: Vector3 in _at:
-		middle += Vector3(at.x, 0.0, at.z) / _at.size()
+	if _do == "hand":                       # one of his hands from all round, once a second
+		var hand := _figures[0].palm(Figure.Hand.RIGHT)
+		var way: Vector3 = [Vector3(0, 1, 0.4), Vector3(0, -1, 0.4), Vector3(-1, 0.3, 0.3), Vector3(0.1, 0.3, -1)][int(_time) % 4]
+		_camera.fov = 28.0
+		_camera.look_at_from_position(hand * (way.normalized() * 0.75), hand.origin, hand.basis * (Vector3.FORWARD if absf(way.y) > 0.9 else Vector3.UP))
+		return
+	var middle := _middle() + Vector3(0, 0.82, 0)
+	if _do == "grip":
+		middle.y = _figures[0].guy.eye_height * 0.72
 	var width := maxf(_figures.size() * APART * absf(cos(_view)), 1.9) + 0.5
 	_camera.fov = 28.0
 	var from := middle + Vector3(-sin(_view), 0.14, -cos(_view)).normalized().rotated(Vector3.UP, _yaw) * (width / 1.77 / 0.499 + 1.2) * _far
 	_camera.look_at_from_position(from, middle)
 
 
+func _middle() -> Vector3:
+	var out := Vector3.ZERO
+	for at: Vector3 in _at:
+		out += Vector3(at.x, 0.0, at.z) / _at.size()
+	return out
+
+
 func _count(spent: int) -> void:
 	_spent.append(spent)
+	_steps.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+	var awake := 0
+	for figure: Figure in _figures:
+		awake += figure.flop.awake() if figure.flop != null else 0
+	_awake.append(awake)
 	if _spent.size() == 200:
 		for i in _figures.size():
 			_figures[i].fall(Vector3(1.0, 2.0, 3.0))
-	if _spent.size() < 400:
+	if _spent.size() < 700:
 		return
 	var walking := _spent.slice(40, 199)
-	var lying := _spent.slice(210, 400)
+	var lying := _spent.slice(210, 300)
+	var most: int = _awake.slice(200).max()
 	walking.sort()
 	lying.sort()
-	print("COST four walking: %.3f ms a frame (middle), %.3f ms (one in ten is worse). Four knocked down: %.3f ms, and %d bodies" % [
-		walking[walking.size() / 2] / 1000.0, walking[walking.size() * 9 / 10] / 1000.0, lying[lying.size() / 2] / 1000.0,
-		Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)])
-	print("COST physics step: %.3f ms" % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0))
+	print("COST script, four walking: %.3f ms a frame (middle), %.3f (one in ten is worse); tumbling: %.3f" % [
+		walking[walking.size() / 2] / 1000.0, walking[walking.size() * 9 / 10] / 1000.0, lying[lying.size() / 2] / 1000.0])
+	print("COST physics step: walking %.3f ms, tumbling %.3f, at rest %.3f; awake bodies at most %d, at the end %d; bodies in one: %d" % [
+		_middle_of(_steps.slice(100, 199)), _middle_of(_steps.slice(210, 300)), _middle_of(_steps.slice(600)), most, _awake[-1], FigureFlop.LIMP.size()])
 	get_tree().quit()
+
+
+func _middle_of(all: Array[float]) -> float:
+	all.sort()
+	return all[all.size() / 2]

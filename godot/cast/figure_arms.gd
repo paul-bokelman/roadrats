@@ -3,6 +3,7 @@ extends RefCounted
 ## His arms: they hang and swing loosely, or a hand is somewhere it was asked to be.
 
 const SIDES := 2
+const FITS_ON_KNEES := 0.33         ## a bigger belly than this, and his hands lie beside him on the seat
 
 var _figure: Figure
 var _bones: FigureBones
@@ -48,7 +49,10 @@ func step(delta: float) -> void:
 	var chest := _bones.pose_of(FigureBones.CHEST)
 	for side in SIDES:
 		_hang(side, delta)
-		_amount[side] = move_toward(_amount[side], _wanted[side], delta / _tuning.hand_seconds)
+		var rests := _figure.gait.seat >= 0.0 and _wanted[side] == 0.0
+		if rests:
+			_rest(side)
+		_amount[side] = move_toward(_amount[side], 1.0 if rests else _wanted[side], delta / _tuning.hand_seconds)
 		if _amount[side] > 0.0:
 			_reach(side, chest, smoothstep(0.0, 1.0, _amount[side]))
 		else:
@@ -98,6 +102,20 @@ func close(side: int, amount: float) -> void:
 func palm(side: int) -> Transform3D:
 	var hand := _bones.pose_of(FigureBones.HAND_L + side * FigureBones.ARM)
 	return Transform3D(hand.basis * Basis(_grip[side]), hand * _palm[side])
+
+
+## Sitting, with nothing to do.
+func _rest(side: int) -> void:
+	var out := -1.0 if side == 0 else 1.0
+	var guy := _figure.guy
+	var knee := _bones.offset[FigureBones.SHIN_L].length()
+	var hips := _figure.gait.seat + guy.girth.x * 0.42
+	if guy.belly < FITS_ON_KNEES:
+		_put(side, Vector3(out * 0.17, hips + 0.075, -knee - 0.07), Vector3(-out * 0.3, -0.35, -1.0), Vector3(0.0, 1.0, -0.3))
+	else:
+		_put(side, Vector3(out * (guy.girth.x + 0.1), _figure.gait.seat + 0.03, -0.1), Vector3(out * 0.35, -0.1, -1.0), Vector3.UP)
+	_place[side].origin.y -= _figure.gait.rise
+	_wanted[side] = 0.0
 
 
 func _put(side: int, at: Vector3, fingers: Vector3, back: Vector3) -> void:
@@ -185,6 +203,8 @@ func _fingers(side: int, delta: float) -> void:
 	var across := _grip[side] * Vector3.RIGHT
 	_bones.turn[FigureBones.FINGERS_L + arm] = Quaternion(across, -amount * 1.2)
 	_bones.turn[FigureBones.TIPS_L + arm] = Quaternion(across, -amount * 1.5)
-	var over := Quaternion(_grip[side] * Vector3.BACK, amount * (1.0 if side == 1 else -1.0) * 0.95)
-	_bones.turn[FigureBones.THUMB_L + arm] = over
-	_bones.turn[FigureBones.THUMB_TIP_L + arm] = Quaternion(across, -amount * 0.7)
+	# open, his thumb stands off; shut, it lies across the fingers
+	var out := 1.0 if side == 1 else -1.0
+	var aside := Quaternion(_grip[side] * Vector3.UP, out * lerpf(0.45, -0.2, amount))
+	_bones.turn[FigureBones.THUMB_L + arm] = Quaternion(_grip[side] * Vector3.BACK, out * amount * 1.05) * aside
+	_bones.turn[FigureBones.THUMB_TIP_L + arm] = Quaternion(_grip[side] * Vector3.UP, -out * amount * 0.35)

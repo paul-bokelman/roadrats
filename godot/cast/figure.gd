@@ -168,6 +168,7 @@ func palm(side: Hand) -> Transform3D:
 ## Whether this machine's player looks out of him: then his head is only seen by the others. His shadow stays whole.
 func set_own(on: bool) -> void:
 	gait.is_own = on
+	bones.skeleton.position.z = guy.girth.z + 0.05 if on else 0.0      # (he looks out of the front of his face, down along his belly)
 	for part: GeometryInstance3D in _head_parts:
 		part.layers = OWN_BODY if on else 1
 

@@ -151,7 +151,7 @@ func _walk(speed: float, turned: float, delta: float) -> float:
 				_slide(side, turned, delta)
 			_foot[side].y = 0.0
 			_foot[side] = middle + (_foot[side] - middle).limit_length(reach * 1.5)
-			_pitch[side] = lerpf(0.25, -0.55, part / duty) * run
+			_pitch[side] = lerpf(0.22, -0.42, part / duty) * run
 			_round[side] *= exp(-10.0 * delta)
 		else:
 			if not _swings[side]:
@@ -163,7 +163,7 @@ func _walk(speed: float, turned: float, delta: float) -> float:
 			out += ahead * _leg * 0.4 * sin(PI * clampf(along * 1.7 - 0.7, 0.0, 1.0))
 			out.y = lift * sin(PI * pow(along, 0.85))
 			_foot[side] = out
-			_pitch[side] = lerpf(-1.1, 0.45, smoothstep(0.1, 0.85, along)) * minf(run * 1.6, 1.0)
+			_pitch[side] = lerpf(-0.7, 0.4, smoothstep(0.1, 0.85, along)) * minf(run * 1.6, 1.0)
 			_round[side] *= exp(-12.0 * delta)
 	return duty
 
@@ -268,7 +268,7 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	var pitch := _lean.at
 	var hunch := -0.55 * _crouch * quiet + 0.012 * sin(_time * 2.1) + (0.08 if seat >= 0.0 else 0.0)
 	var bow := _tilt.at
-	var trails := (_lag.at - _tilt.at) * 1.6
+	var trails := (_lag.at - _tilt.at) * 1.1
 	_turn(FigureBones.PELVIS, pitch * 0.5, twist, bow * 0.7)
 	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5, -twist * 1.1, trails * 0.5)
 	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5, -twist * 0.7 + aim * 0.16, trails * 0.5 - bow * 0.15)

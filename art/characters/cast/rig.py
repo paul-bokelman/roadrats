@@ -87,7 +87,7 @@ class Rig:
             dh, th = seg(P, wr, tip); near = np.minimum(np.minimum(da, db), dh); lu = np.linalg.norm(el - sh)
             a = S(.0, .085, b) * S(s.ar + .15, s.ar + .07, near) * (P[:, 0] * sg > 0) * S(-.03, .05, ta)
             if s.extra: a = a * S(.02, -.02, P[:, 2] - .72)
-            e = S(-.075, .075, np.where(tb > .1, tb, (ta - lu + tb) / 2)); w = S(-.03, .03, th)
+            e = S(-.11, .11, np.where(tb > .1, tb, (ta - lu + tb) / 2)); w = S(-.03, .03, th)
             hand = a * w; W[:, I['upper_' + sd]] += a * (1 - e); W[:, I['fore_' + sd]] += a * e * (1 - w); left = left - a
             q = (P - H['W']) / H['s']; along, side = q @ H['d'], q @ H['t']
             d1, u1 = seg(P, H['th'][0], H['th'][1]); d2, u2 = seg(P, H['th'][1], H['th'][2]); dt = np.minimum(d1, d2)

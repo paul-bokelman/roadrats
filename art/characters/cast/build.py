@@ -8,8 +8,8 @@ import numpy as np, sdf, guys, glb
 OUT = os.path.join(H, '..', '..', '..', 'godot', 'cast', 'models'); CA = os.path.join(H, '.cache'); os.makedirs(CA, exist_ok=True)
 src = open(H + '/rig.py').read().split('def _bones')[0] + ''.join(open(f'{H}/../concepts/{p}.py').read() for p in ('guys', 'sdf'))
 # triangles for each part (of what is left once the hidden ones are gone)
-SKIN = dict(A=5400, B=5800, C=6400, D=5400, E=5600, F=5000)
-COUNT = dict(tash=560, hat=1500, hatband=400, sock=330, stripe=170, sandal=560, mouth=130, tongue=130, eye=110, vest=1300, cap=760, button=40, badge=90, bill=560, lid=420, strap=260, bag=330, zip=170, pull=50,
+SKIN = dict(A=6900, B=7300, C=7600, D=7000, E=6600, F=6400)
+COUNT = dict(tash=560, hat=1500, hatband=400, sock=330, stripe=300, sandal=560, mouth=130, tongue=130, eye=110, vest=1300, cap=760, button=40, badge=90, bill=560, lid=420, strap=260, bag=330, zip=170, pull=50,
              chat=800, chatband=180, hair=1500, shorts=1300, waist=300, pocket=150, polo=1300, cuff=230, cuffs=440, collar=520, btn=40, shoe=300, tooth=130, jacket=1600, hem=420, string=60, tag=120, price=30)
 def count(k, n):
     if n == 'skin': return SKIN[k]
@@ -21,6 +21,8 @@ def material(n, look):
     if n.startswith('eye'): return 'eye'
     if n.startswith('sandal'): return 'rubber'
     return 'cloth' if float(look[1]) >= .5 and n not in ('mouth', 'bag', 'shoe0', 'shoe1') else 'toy'
+# the game's sky is bluer than the light he was approved in: these two are warmed so that they look as approved
+TINT = dict(A='#F2A42A', C='#2FA88A')
 def rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 def dense(k, n, f, res):
     p = f'{CA}/{k}_{n}_{hashlib.md5((src + k + n + str(res) + ('+' if n in ('hatband', 'chatband', 'zip') else '')).encode()).hexdigest()[:12]}.npz'
@@ -45,7 +47,7 @@ def thin(X, T, want, keep=None):
 def drop(X, T, gone):
     T = T[~gone[T].all(1)]; u, i = np.unique(T, return_inverse=True); return X[u], i.reshape(-1, 3)
 def build(k):
-    t0 = time.time(); r = Rig(k); fs = {n: f for n, f, _, _ in r.parts}; skin = fs['skin']; col = guys.GUYS[k][2]; out = {'Body': {}, 'Head': {}}; total = 0; log = []
+    t0 = time.time(); r = Rig(k); fs = {n: f for n, f, _, _ in r.parts}; skin = fs['skin']; col = TINT.get(k, guys.GUYS[k][2]); out = {'Body': {}, 'Head': {}}; total = 0; log = []
     cloth = [f for n, f, _, l in r.parts if l != 'skin' and not n.startswith(('eye', 'tash', 'tag', 'string', 'price', 'tooth', 'btn', 'zip', 'hair', 'tongue', 'pull', 'lid')) and not (n == 'mouth' and k != 'B')]
     for n, f, res, look in r.parts:
         if n == 'hatband': f = (lambda q: lambda P: q(P - np.array([0, 0, .009], np.float32)) - .005)(f)
@@ -58,6 +60,10 @@ def build(k):
             X, T = drop(X, T, hid)
             keep = np.zeros(len(X))                                      # finer where he bends and in his hands
             for h in r.hands: keep = np.maximum(keep, .55 * S(-.02, .03, (X - h['W']) @ h['d']) * (np.linalg.norm(X - h['W'], axis=1) < .25))
+            keep = np.maximum(keep, .4 * (r.weights(n, X)[:, [i for i, b in enumerate(r.bones) if b[0][:4] in ('fore', 'uppe')]].sum(1) > .3))
+            if k == 'E': keep = np.maximum(keep, .6 * (r.weights(n, X)[:, [i for i, b in enumerate(r.bones) if b[0][:3] == 'ear']].sum(1) > .2))
+            if k == 'D': keep = np.maximum(keep, .7 * (np.linalg.norm(X - [0, -.23, 1.235], axis=1) < .1))
+            if k == 'A': keep = np.maximum(keep, .9 * (np.linalg.norm(X * [1, 0, 1] - [0, 0, 1.42], axis=1) < .075) * (X[:, 1] < -.1))      # (his nose)
         elif n in ('vest', 'shorts', 'polo', 'jacket', 'waist', 'collar', 'hem', 'strap', 'mouth', 'hat', 'bill', 'cap', 'bag', 'chat') or n.startswith(('sock', 'cuff', 'stripe', 'pocket')):
             if not (n == 'mouth' and k != 'B'): X, T = drop(X, T, skin(X) < -.007)
             over = [f2 for n2, f2, _, _ in r.parts if (n, n2) in (('hat', 'hatband'), ('chat', 'chatband'), ('polo', 'collar'), ('polo', 'waist'), ('polo', 'shorts'), ('shorts', 'waist'), ('jacket', 'collar'), ('jacket', 'hem'), ('polo', 'cuffs')) or (n == 'jacket' and n2.startswith('cuff')) or (n[:4] == 'sock' and n2 == 'sandal' + n[4:])]

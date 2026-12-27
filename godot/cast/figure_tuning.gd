@@ -15,7 +15,7 @@ extends Resource
 @export var lean_change := 0.022        ## more for each metre a second per second he speeds up
 @export var bounce := 0.03
 @export var bounce_fast := 0.075
-@export var waddle := 0.11              ## from side to side
+@export var waddle := 0.095             ## from side to side
 @export var twist := 0.3                ## of the hips, and the chest the other way
 @export var shuffle := 0.17             ## seconds for a step on the spot
 

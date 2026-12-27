@@ -23,7 +23,7 @@ size = Vector3(0.42, 0.28, 0.3)
 
 [sub_resource type="BoxMesh" id="seat"]
 material = ExtResource("4")
-size = Vector3(0.7, 0.45, 0.45)
+size = Vector3(7.0, 0.45, 0.45)
 
 [sub_resource type="CylinderMesh" id="can"]
 material = ExtResource("5")

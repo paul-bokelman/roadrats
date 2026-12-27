@@ -22,6 +22,9 @@ var _head := Vector3.ZERO
 var _head_speed := Vector3.ZERO
 var _time := 0.0
 var _known := false
+var _sleeve := Vector3.ZERO
+var _sleeve_speed := Vector3.ZERO
+var _sleeve_known := 0
 
 
 func _init(figure: Figure) -> void:
@@ -132,10 +135,11 @@ func _ears(jolt: Vector3, delta: float) -> void:
 func _tag(delta: float) -> void:
 	var sleeve := _bones.pose_of(FigureBones.FORE_L)
 	var at := _figure.global_basis * (sleeve * _bones.offset[_odd[0]]) + _figure.position
-	var speed := (at - _head) / maxf(delta, 0.001)
-	var change := (speed - _head_speed).limit_length(6.0) if _known else Vector3.ZERO
-	_head_speed = speed
-	_head = at
+	var speed := (at - _sleeve) / maxf(delta, 0.001)
+	var change := (speed - _sleeve_speed).limit_length(6.0) if _sleeve_known > 1 else Vector3.ZERO
+	_sleeve_known += 1
+	_sleeve_speed = speed
+	_sleeve = at
 	change = change * _figure.global_basis
 	_sway.speed -= change.x * 5.0
 	_nod.speed += change.z * 5.0

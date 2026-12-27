@@ -93,8 +93,12 @@ func rise() -> void:
 	free_bodies()
 
 
-func is_asleep() -> bool:
-	return _bodies.all(func(body: RigidBody3D) -> bool: return body.sleeping)
+## How many of his bodies physics still moves. 0: he has come to rest.
+func awake() -> int:
+	var count := 0
+	for body: RigidBody3D in _bodies:
+		count += 0 if body.sleeping else 1
+	return count
 
 
 func free_bodies() -> void:
