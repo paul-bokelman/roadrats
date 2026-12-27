@@ -18,6 +18,7 @@ var ball: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector
 var home: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]      ## where each belongs, seen from the tiger
 var heel: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]      ## how far the back of the paw is up, radians
 var carries: PackedFloat32Array = [1.0, 1.0, 1.0, 1.0]   ## how much weight is on it
+var room := Vector3.ZERO             ## half the room for its feet, seen from what it stands on: +-X, -Z, +Z. Zero: the open
 var landed := 0                     ## paws put down since the last picture, as a mask
 
 var _tuning: TigerTuning
@@ -57,6 +58,9 @@ func step(place: Transform3D, velocity: Vector3, turning: float, bend: float, ly
 	if not _started:
 		plant(place, bend, lying)
 	_find_homes(bend, lying)
+	if room != Vector3.ZERO:
+		for leg in 4:
+			home[leg] = place.affine_inverse() * _between_the_bars(place * home[leg])
 	landed = 0
 	var speed := Vector2(velocity.x, velocity.z).length()
 	run = move_toward(run, smoothstep(_tuning.bounds_from, _tuning.bounds_from * 1.35, speed), delta * 5.0)
@@ -74,8 +78,14 @@ func step(place: Transform3D, velocity: Vector3, turning: float, bend: float, ly
 			foot[leg] = place * asks.paw[leg]
 			_from[leg] = foot[leg]
 			heel[leg] = asks.toes[leg]
+		elif room != Vector3.ZERO and asks.free[leg] <= 0.0:
+			foot[leg] = foot[leg].lerp(_between_the_bars(foot[leg]), 1.0 - exp(-20.0 * delta))
 		ball[leg] = back * foot[leg]
 		carries[leg] = move_toward(carries[leg], 1.0 if _step[leg] >= 1.0 and asks.free[leg] < 0.5 else 0.0, delta * 9.0)
+
+
+func _between_the_bars(at: Vector3) -> Vector3:
+	return Vector3(clampf(at.x, -room.x, room.x), at.y, clampf(at.z, -room.y, room.z))
 
 
 func _find_homes(bend: float, lying: float) -> void:

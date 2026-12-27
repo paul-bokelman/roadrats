@@ -12,6 +12,7 @@ const VIEWS := {
 	"beside": [Vector3(2.35, 2.75, 0.9), Vector3(0.0, 1.75, -0.55)],
 	"door": [Vector3(-0.35, 2.75, 3.0), Vector3(0.0, 1.75, -0.4)],
 	"above": [Vector3(2.4, 5.6, 2.6), Vector3(0.0, 1.2, 0.9)],
+	"top": [Vector3(0.9, 3.6, -0.8), Vector3(0.0, 1.3, -0.8)],
 	"far": [Vector3(6.4, 3.2, 2.4), Vector3(0.0, 1.6, 1.5)],
 	"rear": [Vector3(2.2, 2.9, -3.4), Vector3(0.0, 1.6, 0.4)],
 }

@@ -18,6 +18,7 @@ const ANKLE := Vector3(0.0, 0.065, -0.12)      ## from the ball of a hind paw
 const HOCK := Vector3(0.0, 0.17, -0.06)        ## and up from there
 const HEAD_MIDDLE := Vector3(0.0, 0.02, 0.1)       ## from the head bone
 const HEAD_ROUND := 0.25
+const PAW := 0.08                                 ## half as wide as it is
 const RUMP := Vector3(0.0, 0.0, -0.42)            ## from the hips'
 const NOSE := Vector3(0.0, -0.02, 0.37)
 
@@ -86,6 +87,7 @@ func pose(place: Transform3D, velocity: Vector3, turning: float, bend: float, ac
 	asks.clear()
 	asks.ears = maxf(temper - 0.45, 0.0) * 1.1
 	TigerActs.add(asks, act, acted, side, self)
+	gait.room = Vector3(room.x - PAW, room.z - PAW, 9.0 if room_open else room.z - PAW) if room != Vector3.ZERO else room
 	gait.step(place, Vector3.ZERO if in_air else velocity, turning, bend, lying, asks, delta)
 	_carry(velocity, turning, bend, delta, place)
 	head.step(delta)
