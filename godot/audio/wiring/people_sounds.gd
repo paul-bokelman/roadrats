@@ -1,10 +1,14 @@
 class_name PeopleSounds
 extends SoundPart
-## The crew: steps by what is underfoot, landing, being knocked over, and what beer and pills are heard to do. And whether a
+## The crew and the keepers: steps by what is underfoot, landing, being knocked over, and what beer and pills are heard to do. And whether a
 ## friend talks near by: then the beds and the music make way.
 
 const PILLS: Dictionary[StringName, StringName] = {         ## RunPerson.pill -> the sounds' family
 	&"small": &"pill_small", &"float": &"pill_float", &"strange": &"pill_strange", &"legs": &"pill_legs", &"swapped": &"pill_swapped",
+}
+const KEEPERS: Dictionary[StringName, StringName] = {       ## the kind of stop -> its keeper's voice. Angry: <voice>_angry
+	&"gas_station": &"keeper_gas", &"scrapyard": &"keeper_mechanic", &"diner": &"keeper_diner", &"stall": &"keeper_stall",
+	&"buyer": &"keeper_buyer", &"pit_stop": &"keeper_gas",
 }
 const ONLY_HIS: Array[StringName] = [&"pill_strange", &"pill_swapped"]
 const VOICE_NEAR := 15.0
@@ -122,6 +126,11 @@ func _falls(body: Player) -> void:
 	after(T.falls_after, func() -> void:
 		if is_instance_valid(body):
 			Audio.play(&"fall_wood" if body.ride != null else &"fall_ground", body.global_position))
+
+
+func keeper_speaks(keeper: Keeper, angry: bool) -> void:
+	var voice: StringName = KEEPERS.get(keeper.kind, &"keeper_gas")
+	Audio.play(StringName("%s_angry" % voice) if angry else voice, keeper.mouth())
 
 
 ## What beer and pills do then, they say themselves.

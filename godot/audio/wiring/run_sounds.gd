@@ -40,7 +40,6 @@ func setup(run: Run, truck: Truck, trailer: Trailer, sounds: TruckSounds, stops:
 	run.cash_changed.connect(_on_cash_changed)
 	run.truck_changed.connect(_on_truck_changed)
 	run.changed.connect(_mind_gas)
-	run.keeper_angered.connect(func(stop: int) -> void: _stops[stop].speaks())
 
 
 # --- Hero sounds -------------------------------------------------------------------------------------------------------

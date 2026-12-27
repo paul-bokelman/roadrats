@@ -59,6 +59,20 @@ func test_beer_and_pills_are_heard() -> void:
 	check(sounds.people._hover.is_empty(), "and no more")
 
 
+func test_the_keepers_speak_and_shout() -> void:
+	_wire()
+	var keepers := place.get_node("Keepers") as Keepers
+	var keeper := keepers.of_stop[1]
+	me.put_at(Transform3D(Basis.IDENTITY, keeper.global_position + Vector3(0.0, 0.1, 2.0)))
+	await seconds(0.1)
+	CleanSlate.silence()
+	var voice := PeopleSounds.KEEPERS[keeper.kind]
+	keepers.mumbled.emit(keeper, false)
+	eq(Audio._world.playing(voice), 1, "he mumbles")
+	keepers.mumbled.emit(keeper, true)
+	eq(Audio._world.playing(StringName("%s_angry" % voice)), 1, "he shouts")
+
+
 func test_the_cage_bursting_is_heard_and_the_music_told() -> void:
 	_wire()
 	Audio._hero_at = -INF

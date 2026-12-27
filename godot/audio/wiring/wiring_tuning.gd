@@ -73,8 +73,6 @@ extends Resource
 @export var room := 0.0                    ## level of its loops
 @export var scrap_every := Vector2.ZERO
 @export var pump_seconds := 0.0
-@export var greets_within := 0.0
-@export var greets_every := 0.0            ## seconds before the same keeper greets again
 
 @export_group("Hero sounds")
 @export var arrives_after := 0.0           ## seconds with the engine off: first the quiet, then the note

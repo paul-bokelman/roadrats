@@ -1,11 +1,7 @@
 class_name StopSounds
 extends SoundPart
-## One stop, while somebody is near: its rooms and signs, its keeper, and what is paid and done there.
+## One stop, while somebody is near: its rooms and signs, and what is paid and done there.
 
-const KEEPERS: Dictionary[StringName, StringName] = {
-	&"gas_station": &"keeper_gas", &"scrapyard": &"keeper_mechanic", &"diner": &"keeper_diner", &"stall": &"keeper_stall",
-	&"buyer": &"keeper_buyer", &"pit_stop": &"keeper_gas",
-}
 const LOOPS: Dictionary[StringName, StringName] = {         ## something in the stop's scene by the start of its name -> its loop
 	&"IceBox": &"fridge_hum", &"SodaMachine": &"fridge_hum", &"SignGas": &"neon_buzz", &"SignDiner": &"neon_buzz",
 	&"Meat": &"flies", &"TyreHeap": &"flies",
@@ -19,8 +15,6 @@ var _loops: Array[SoundLoop] = []
 var _is_near := false
 var _scrap_in := 3.0
 var _sign_in := 6.0
-var _greeted := -INF
-var _time := 0.0
 
 
 func setup(stop: Stop, kind: StringName) -> void:
@@ -38,7 +32,6 @@ func setup(stop: Stop, kind: StringName) -> void:
 func look(delta: float) -> void:
 	if _stop == null:
 		return
-	_time += delta
 	var here := ears()
 	var near := here.distance_to(_stop.global_position) < T.stop_near
 	if near != _is_near:
@@ -57,14 +50,6 @@ func look(delta: float) -> void:
 			_scrap_in = any(T.scrap_every)
 			var at := _stop.global_transform * Vector3(randf_range(-14.0, 14.0), 2.0, randf_range(-12.0, 2.0))
 			Audio.play(&"tin_creak" if randf() < 0.6 else &"spanner_chime", at)
-	if _keeper != null and here.distance_to(_keeper.global_position) < T.greets_within and _time - _greeted > T.greets_every:
-		speaks()
-
-
-func speaks() -> void:
-	if _keeper != null and KEEPERS.has(_kind):
-		_greeted = _time
-		Audio.play(KEEPERS[_kind], _keeper.global_position + Vector3.UP * 1.5)
 
 
 ## Money changed hands here.

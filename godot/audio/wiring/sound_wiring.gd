@@ -52,6 +52,8 @@ func _on_joined(what: Node) -> void:
 		events.setup.call_deferred(what as RoadEvents)
 	elif what is Effects:
 		people.follow(what as Effects)
+	elif what is Keepers:
+		(what as Keepers).mumbled.connect(people.keeper_speaks)
 
 
 ## What the truck's wheels roll on.

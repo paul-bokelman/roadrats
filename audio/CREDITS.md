@@ -87,8 +87,9 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R17-40-Padded Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | shove |
 | R17-54-Turning Magazine Pages.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | money |
 | R18-06-Straw or Brush Rattles and Crackles.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | hay_drop |
+| R18-41-Push Broom, Dirty Floor.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | broom_hit, broom_swing |
 | R18-47-Drag Large Object Over Wood.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | load_slide |
-| R19-09-Putting Objects onto Wooden Table.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | wood_soft |
+| R19-09-Putting Objects onto Wooden Table.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | broom_hit, wood_soft |
 | R19-16-Male Grunts.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | drag_out, grunt_effort, grunt_hurt |
 | R19-27-Big Fight Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
 | R21-63-Wooden Wagon Rattles and Rolls.wav | https://archive.org/details/Red_Library_Wagons | USC film sound archive | CC0 1.0 | trailer_rattle |
@@ -96,7 +97,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R22-37-Wooden Drawer Slide and Close.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | till |
 | R22-45-Big Wood Creaks.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | trailer_creak, wood_creak |
 | R24-14-Cricket Chirps Outside.wav | https://archive.org/details/Red_Library_Animals_Misc | USC film sound archive | CC0 1.0 | insects_dusk |
-| R24-18-Tent or Tarp Whoosh.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | throw, tiger_swipe |
+| R24-18-Tent or Tarp Whoosh.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | broom_swing, throw, tiger_swipe |
 | R25-09-Big Sustained Crash - Wood and Metal.wav | https://archive.org/details/Red_Library_Crashes | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
 | R26-06-Large Wood Object Put onto Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | wood_hard |
 | R26-07-Large Wooden Object Dragged on Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | cage_slide, load_slide |
@@ -122,11 +123,11 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | WIND_Jim Cook?s wind; bluster; prairie wind_CS_USC.wav | https://archive.org/details/SSE_Library_WIND | USC film sound archive | CC0 1.0 | wind_flats |
 | WIND_Whistling wind; good rumble_CS_USC.wav | https://archive.org/details/SSE_Library_WIND | USC film sound archive | CC0 1.0 | wind_ledge |
 | WOODImpt_Wooden barrel drop; several_CS_USC.wav | https://archive.org/details/SSE_Library_WOOD | USC film sound archive | CC0 1.0 | wood_hard |
-| spc280_carrie_mlm_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_diner |
-| spc280_demeterchorus1_rfs_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_stall |
-| spc280_fatalimpress_td_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_gas |
-| spc280_garden_ids_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_mechanic |
-| spc280_liberty_ehb_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_buyer |
+| spc280_carrie_mlm_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_diner, keeper_diner_angry |
+| spc280_demeterchorus1_rfs_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_stall, keeper_stall_angry |
+| spc280_fatalimpress_td_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_gas, keeper_gas_angry |
+| spc280_garden_ids_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_mechanic, keeper_mechanic_angry |
+| spc280_liberty_ehb_128kb | https://archive.org/details/spc280_2610_librivox | LibriVox volunteer | Public domain | keeper_buyer, keeper_buyer_angry |
 
 ## Music
 All of it was cut, levelled and (except the rare pieces) made to sound like a small speaker: `audio/music/tracks.py` says exactly how. This list: `python3 audio/music/tracks.py`.

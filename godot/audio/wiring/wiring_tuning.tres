@@ -70,7 +70,5 @@ stop_near = 60.0
 room = 1.0
 scrap_every = Vector2(8, 25)
 pump_seconds = 2.5
-greets_within = 4.0
-greets_every = 45.0
 arrives_after = 5.0
 ghost_after = 1.0

@@ -283,19 +283,20 @@ def climb(): return each(ev("R26_10", 4, 5, 8, 11), lambda x: lp(short(x, .45, .
 @sound("people", -20)
 def drag_out():                                    # a friend pulled in over the edge
     a = ev("R19_16", 6)[0]; c = ev("R26_10", 22)[0]; return [mix(peak(lp(c, 5000)), (peak(lp(a, 5000)), .05, -2))]
-def mumble(pat, rate, seed, dark, count=5):
-    """Somebody real, cut into syllables and put together again as nonsense, with his mouth half shut."""
+def mumble(pat, rate, seed, dark, count=5, cross=False):
+    """Somebody real, cut into syllables and put together again as nonsense, with his mouth half shut. cross: he shouts it."""
     x = raw(pat); x = x[int(22 * SR):] if len(x) > 40 * SR else x[int(12 * SR):]
     lv = ndimage.gaussian_filter1d(level(x, .03, .01), 2); lo, hi = np.percentile(lv, 60), np.percentile(lv, 99)
     dips = signal.argrelmin(lv, order=5)[0]; syl = [(a, b) for a, b in zip(dips, dips[1:]) if 11 <= b - a <= 30 and lv[a:b].max() > hi - 12 and lv[a:b].max() - max(lv[a], lv[b]) > 5]
     r = rng(seed); out = []
     for k in range(count):
-        n = r.integers(3, 8); y = np.zeros(int(.02 * SR)); base = 1.
+        n = r.integers(3, 6) if cross else r.integers(3, 8); y = np.zeros(int(.02 * SR)); base = 1.
         for i in range(n):
             a, b = syl[r.integers(len(syl))]; s = x[int((a * .01 - .015) * SR):int((b * .01 + .015) * SR)]
-            tune = rate * (1 + .07 * np.sin(i * 1.9 + k) + (.10 if i == n - 1 and k % 2 else -.07 if i == n - 1 else 0)); s = fade(peak(pitch(s, tune), r.uniform(-4, 0)), .012, .025)
+            tune = rate * (1 + .07 * np.sin(i * 1.9 + k) + (.10 if i == n - 1 and k % 2 else -.07 if i == n - 1 else 0)); s = fade(peak(pitch(s, tune * (1.2 + .12 * np.sin(np.pi * (i + .5) / n)) if cross else tune), r.uniform(-1, 0) if cross else r.uniform(-4, 0)), .006 if cross else .012, .025)
             y = mix(y, (s, max(0, len(y) / SR - .022), 0))
             if i == n // 2 and n > 5: y = np.pad(y, (0, int(.09 * SR)))
+        if cross: out.append(end(bell(lp(np.tanh(2.6 * peak(hp(y, 140))), dark * 1.7, 2), 1100, 5))); continue        # (a throat under strain)
         out.append(end(bell(lp(hp(y, 90), dark, 2), 420, 3)))
     return out
 @sound("people", -22)
@@ -308,6 +309,26 @@ def keeper_diner(): return mumble("carrie_mlm", .97, 3, 2100)      # she
 def keeper_stall(): return mumble("demeterchorus1", 1.13, 4, 2000)  # quick and shifty
 @sound("people", -22)
 def keeper_buyer(): return mumble("liberty_ehb", .88, 5, 1600)
+@sound("people", -17)
+def keeper_gas_angry(): return mumble("fatalimpress", .96, 11, 1500, 4, True)
+@sound("people", -17)
+def keeper_mechanic_angry(): return mumble("garden_ids", 1.02, 12, 1700, 4, True)
+@sound("people", -17)
+def keeper_diner_angry(): return mumble("carrie_mlm", .97, 13, 2100, 4, True)
+@sound("people", -17)
+def keeper_stall_angry(): return mumble("demeterchorus1", 1.13, 14, 2000, 4, True)
+@sound("people", -17)
+def keeper_buyer_angry(): return mumble("liberty_ehb", .88, 15, 1600, 4, True)
+@sound("people", -21)
+def broom_swing():                                 # the handle through the air, the bristles after it
+    b = ev("R18_41", 10, 12, 16); return [mix(peak(lp(x, 4500)), (peak(hp(short(b[i], .3, .15), 1200)), .06, -8)) for i, x in enumerate(whoosh((2, 3, 8), 1.25))]
+@sound("people", -21)
+def broom_hit():                                   # the bristles' slap and the wood of it; the blow itself is Hands' punch
+    out = []
+    for i, x in enumerate(ev("R18_41", 8, 11, 13)):
+        k = int(np.argmax(level(x, .01, .001)) * .001 * SR); slap = x[max(0, k - int(.004 * SR)):][:int(.16 * SR)]; slap = slap * np.exp(-np.arange(len(slap)) / SR * 22)
+        out.append(mix((peak(hp(slap, 600)), 0, 0), (peak(lp(short(ev("R19_09", (5, 9, 15)[i])[0], .12, .07), 5000)), .003, -5)))
+    return out
 
 # ---------------------------------------------------------------- things
 @sound("things", -26)

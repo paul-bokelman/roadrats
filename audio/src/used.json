@@ -160,10 +160,15 @@
  "R_Foley_Props_2_R18_06_Straw_or_Brush_Rattles_and_Crackles.wav": [
   "hay_drop"
  ],
+ "R_Foley_Props_2_R18_41_Push_Broom_Dirty_Floor.wav": [
+  "broom_hit",
+  "broom_swing"
+ ],
  "R_Foley_Props_2_R18_47_Drag_Large_Object_Over_Wood.wav": [
   "load_slide"
  ],
  "R_Foley_Props_2_R19_09_Putting_Objects_onto_Wooden_Table.wav": [
+  "broom_hit",
   "wood_soft"
  ],
  "R_Foley_Props_3_R22_37_Wooden_Drawer_Slide_and_Close.wav": [
@@ -174,6 +179,7 @@
   "wood_creak"
  ],
  "R_Foley_Props_3_R24_18_Tent_or_Tarp_Whoosh.wav": [
+  "broom_swing",
   "throw",
   "tiger_swipe"
  ],
@@ -401,18 +407,23 @@
   "wood_hard"
  ],
  "spc280_carrie_mlm_128kb.mp3": [
-  "keeper_diner"
+  "keeper_diner",
+  "keeper_diner_angry"
  ],
  "spc280_demeterchorus1_rfs_128kb.mp3": [
-  "keeper_stall"
+  "keeper_stall",
+  "keeper_stall_angry"
  ],
  "spc280_fatalimpress_td_128kb.mp3": [
-  "keeper_gas"
+  "keeper_gas",
+  "keeper_gas_angry"
  ],
  "spc280_garden_ids_128kb.mp3": [
-  "keeper_mechanic"
+  "keeper_mechanic",
+  "keeper_mechanic_angry"
  ],
  "spc280_liberty_ehb_128kb.mp3": [
-  "keeper_buyer"
+  "keeper_buyer",
+  "keeper_buyer_angry"
  ]
 }
