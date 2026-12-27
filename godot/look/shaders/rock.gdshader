@@ -24,7 +24,7 @@ void fragment() {
 	float far = smoothstep(60.0, 260.0, -VERTEX.z);
 	vec3 colour = rock * mix(vec3(0.80, 0.70, 0.78), vec3(1.14, 1.12, 1.06), smoothstep(0.30, 0.70, band));
 	colour *= mix(mix(0.90, 1.06, smoothstep(0.25, 0.6, thin)), 1.0, far);
-	float brush = texture(marks, vec2(round_it, world.y) * 0.21).r;
+	float brush = mix(texture(marks, vec2(round_it, world.y) * 0.21).r, 0.5, far);      // (far off it would show as a weave)
 	colour *= mix(mix(0.93, 1.06, smoothstep(0.3, 0.7, brush)), 1.0, far);
 	colour = mix(colour, rock * 1.22 + 0.05, (1.0 - COLOR.a) * smoothstep(0.15, 0.55, brush));
 	float lying = smoothstep(0.62, 0.82, way.y + (brush - 0.5) * 0.28);

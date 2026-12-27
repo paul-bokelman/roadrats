@@ -244,6 +244,8 @@ What things should look like is in [ART.md](ART.md); this is how it works.
 | `dirt` | the same | the same | the same |
 
 A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_width`), a crumbling edge, then a shoulder that has turned into the sand by 5.3 m. So its outer edge is the terrain, if colour, height and normal agree there. `dirt` is hard for 2.6 m.
+`dirt` is clearly darker than the sand (`top`), so the way is seen from the driver's seat at midday and at golden hour.
+`rock` loses its brush marks between 60 and 260 m: far off they show as a regular weave.
 
 **What it costs** (graphics card, the lab at 1920x1080, Apple M5; a basic laptop is several times slower and starts on Low):
 
