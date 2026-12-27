@@ -12,6 +12,7 @@ var people := PeopleSounds.new()
 var world := WorldSounds.new()
 var run := RunSounds.new()
 var events := EventSounds.new()
+var menu := MenuSounds.new()
 var stops: Array[StopSounds] = []
 
 var _place: TripPlace
@@ -25,7 +26,7 @@ static func create(place: TripPlace) -> SoundWiring:
 
 
 func _ready() -> void:
-	for part: SoundPart in [truck, road, tiger, people, world, run, events] as Array[SoundPart]:
+	for part: SoundPart in [truck, road, tiger, people, world, run, events, menu] as Array[SoundPart]:
 		part.name = (part.get_script() as Script).get_global_name()
 		add_child(part)
 	var way := _place.way
@@ -40,6 +41,7 @@ func _ready() -> void:
 		add_child(part)
 		part.setup(_place.stops[i], TripWay.def_of(way.road.stops[i]).id)
 		stops.append(part)
+	menu.setup(truck, _place.ending, stops[0])
 	_place.child_entered_tree.connect(_on_joined)
 	for child: Node in _place.get_children():
 		_on_joined(child)
@@ -52,6 +54,8 @@ func _on_joined(what: Node) -> void:
 		events.setup.call_deferred(what as RoadEvents)
 	elif what is Effects:
 		people.follow(what as Effects)
+	elif what is StartMenu:
+		menu.follow(what as StartMenu)
 	elif what is Keepers:
 		(what as Keepers).mumbled.connect(people.keeper_speaks)
 

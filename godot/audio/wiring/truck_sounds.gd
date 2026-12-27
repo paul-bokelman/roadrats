@@ -14,6 +14,7 @@ var _squealed := false
 var _ran := 0.0                            ## seconds it has driven since the engine started
 var _horn: SoundLoop
 var _honks := false
+var _rests := false                       ## parked for the start menu: whatever the rules say, nobody has started it yet
 var _front := Vector3(0.0, 1.0, 1.9)
 
 
@@ -54,7 +55,7 @@ func _process(delta: float) -> void:
 	var speed := _truck.forward_speed()
 	_slows = lerpf(_slows, (absf(_speed) - absf(speed)) / delta, 1.0 - exp(-8.0 * delta))
 	_speed = speed
-	var on := _truck.engine_on
+	var on := _truck.engine_on and not _rests
 	var pedal := _truck.load > 0.0 or _slows < _truck.tuning.engine_brake * 0.4 and absf(speed) > _truck.tuning.top_speed * 0.6
 	revs.step(delta, speed, _truck.load, pedal and on, _truck.tuning.top_speed)
 	if revs.changed and on:
@@ -69,6 +70,14 @@ func _process(delta: float) -> void:
 	_ran = _ran + delta if on and absf(speed) > 1.0 else _ran
 
 
+func rest(on: bool) -> void:
+	_rests = on
+	if on:
+		_tick(0.0)
+	elif _truck.engine_on:
+		_turned(true)
+
+
 func _turned(on: bool) -> void:
 	if on:
 		_ran = 0.0
@@ -81,9 +90,9 @@ func _turned(on: bool) -> void:
 
 ## Hot metal, slower and slower.
 func _tick(gone: float) -> void:
-	if _truck.engine_on or gone > T.cools:
+	if _truck.engine_on and not _rests or gone > T.cools:
 		return
-	Audio.play(&"metal_tick", at_engine(), randf_range(0.4, 1.0))
+	Audio.play(&"metal_tick", near_ears(at_engine()) if _rests else at_engine(), randf_range(0.4, 1.0))
 	var wait := lerpf(T.ticks.x, T.ticks.y, gone / T.cools) * randf_range(0.5, 1.5)
 	after(wait, _tick.bind(gone + wait))
 

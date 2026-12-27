@@ -9,7 +9,7 @@ const LOOPS: Dictionary[StringName, StringName] = {         ## something in the 
 
 var _stop: Stop
 var _kind := &""
-var _sign: Node3D = null
+var sign_here: Node3D = null
 var _keeper: Node3D = null
 var _loops: Array[SoundLoop] = []
 var _is_near := false
@@ -22,7 +22,7 @@ func setup(stop: Stop, kind: StringName) -> void:
 	_kind = kind
 	_keeper = stop.spot(StopSpot.KEEPER)
 	var signs := stop.find_children("Sign*", "Node3D", true, false)
-	_sign = signs[0] as Node3D if not signs.is_empty() else null
+	sign_here = signs[0] as Node3D if not signs.is_empty() else null
 	for begins: StringName in LOOPS:
 		var found := stop.find_children(String(begins) + "*", "Node3D", true, false)
 		if not found.is_empty():
@@ -41,9 +41,9 @@ func look(delta: float) -> void:
 	if not near:
 		return
 	_sign_in -= delta
-	if _sign_in < 0.0 and _sign != null:
+	if _sign_in < 0.0 and sign_here != null:
 		_sign_in = randf_range(6.0, 18.0)
-		Audio.play(&"sign_squeak", _sign.global_position + Vector3.UP * 3.0)
+		Audio.play(&"sign_squeak", sign_here.global_position + Vector3.UP * 3.0)
 	if _kind == &"scrapyard":
 		_scrap_in -= delta
 		if _scrap_in < 0.0:

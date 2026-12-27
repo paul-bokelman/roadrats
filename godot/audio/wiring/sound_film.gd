@@ -1,6 +1,7 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
 ##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop [--seed=1] [--music]
+##   --moment=leg: from one stop to the next, through the herd (about 150 s). --buses=/abs/folder: what each bus sent, as files.
 ## It is seen and heard through the driver's eyes. With --music he turns the radio on after a while; without it, no music at all.
 
 var _args: Dictionary[String, String] = {}
@@ -23,6 +24,8 @@ func _ready() -> void:
 	if not _args.has("music"):
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true)
 	Audio.hero_started.connect(func(id: StringName) -> void: print("[sound] %s at %.1f" % [id, Audio._now]))
+	if _args.has("buses"):
+		_record_buses(_args["buses"])
 	if _args.has("loops"):
 		_tell_loops()
 	await _seconds(2.0)                       # (until the cover is gone)
@@ -37,7 +40,8 @@ func _ready() -> void:
 			await _seconds(7.0)
 			_place.run.tiger.hunger = 0.95
 			_place.run.set_latch(false)
-		"stop": await _stop()
+		"stop": await _stop(1)
+		"leg": await _leg()
 
 
 func _radio_on() -> void:
@@ -77,7 +81,7 @@ func _stretch(_kind: StringName) -> float:
 	return 100.0
 
 
-func _drive(from: float) -> void:
+func _drive(from: float) -> RoadDriver:
 	_sit()
 	var driver := RoadDriver.new()
 	add_child(driver)
@@ -87,11 +91,36 @@ func _drive(from: float) -> void:
 	_place.truck.handbrake_on = false
 	_place.truck.set_off(_place.truck.global_basis.z * 12.0)
 	_place.trailer.set_off(_place.truck.global_basis.z * 12.0)
+	return driver
 
 
-func _stop() -> void:
+## The whole way between two stops, the one with the herd, and in at the second.
+func _leg() -> void:
+	var metres := _place.way.road.slot(&"stampede").metres
+	var next := 1
+	while _place.run.route.stops[next].metres < metres:
+		next += 1
+	var driver := _drive(_place.run.route.stops[next - 1].metres + 80.0)
+	while driver.along < _place.run.route.stops[next].metres - 60.0:
+		await get_tree().physics_frame
+	driver.queue_free()
+	await _stop(next)
+
+
+## Everything a bus sends on, written down until the end: for finding out what hides what.
+func _record_buses(folder: String) -> void:
+	for i in AudioServer.bus_count:
+		var recorder := AudioEffectRecord.new()
+		recorder.format = AudioStreamWAV.FORMAT_16_BITS
+		AudioServer.add_bus_effect(i, recorder)
+		recorder.set_recording_active(true)
+		var bus := AudioServer.get_bus_name(i)
+		tree_exiting.connect(func() -> void: recorder.get_recording().save_to_wav(folder.path_join(bus + ".wav")))
+
+
+func _stop(number: int) -> void:
 	_sit()
-	var stop := _place.stops[1]
+	var stop := _place.stops[number]
 	_place.desert.prepare(stop.global_position)
 	var driver := RigDriver.new()
 	add_child(driver)

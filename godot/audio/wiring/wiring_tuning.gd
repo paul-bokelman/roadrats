@@ -65,6 +65,12 @@ extends Resource
 @export var dusk_from := 0.0               ## DesertAir.evening
 @export var dusk := 0.0
 
+@export_group("Menu")
+@export var starts_after := 0.0            ## seconds from the door to the starter
+@export var menu_birds := Vector2.ZERO
+@export var menu_signs := Vector2.ZERO
+@export var menu_near := 0.0
+
 @export_group("Events")
 @export var moos_every := Vector2.ZERO
 

@@ -31,6 +31,11 @@ static func any(between: Vector2) -> float:
 	return randf_range(between.x, between.y)
 
 
+## The menu's eye stands far from the truck: what is small there is brought this near, from its own side.
+func near_ears(what: Vector3) -> Vector3:
+	return ears().move_toward(what, T.menu_near)
+
+
 ## Where this machine's ears are.
 func ears() -> Vector3:
 	var camera := get_viewport().get_camera_3d()

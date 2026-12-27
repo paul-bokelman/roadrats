@@ -404,10 +404,11 @@ echo_seconds = 0.5
 ducks = Dictionary[StringName, float]({
 &"Bed": -4.0,
 &"Ambience": -4.0,
-&"Music": -6.0
+&"Music": -9.0,
+&"World": -3.0
 })
 duck_in = 0.2
-duck_out = 1.5
+duck_out = 2.0
 hero_apart = 20.0
 hero_always = Array[StringName]([&"hero_wrong", &"hero_delivered"])
 hero_cut = 0.6

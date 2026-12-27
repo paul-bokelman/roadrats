@@ -73,6 +73,27 @@ func test_the_keepers_speak_and_shout() -> void:
 	eq(Audio._world.playing(StringName("%s_angry" % voice)), 1, "he shouts")
 
 
+func test_the_menu_is_a_quiet_morning_until_play() -> void:
+	_wire()
+	var menu := place.get_node_or_null("Menu") as StartMenu
+	if menu == null:
+		menu = StartMenu.new()
+		menu.name = "Menu"
+		place.add_child(menu)
+		menu.setup(place, place.get_node("Wardrobe") as Wardrobe)
+	await seconds(2.5)
+	check(sounds.truck._engine.loops.all(func(sound: SoundLoop) -> bool: return sound.level < 0.01), "the engine rests")
+	check(Audio._world._last_start.has(&"metal_tick"), "and ticks")
+	check(Audio._world._last_start.has(&"sign_squeak"), "the sign creaks")
+	CleanSlate.silence()
+	menu.wardrobe.changed.emit()
+	eq(Audio._flat.playing(&"outfit_change"), 1, "cloth")
+	menu.begin()
+	await seconds(1.8)
+	check(Audio._world._last_start.has(&"truck_door_close"), "a door")
+	check(Audio._world._last_start.has(&"engine_start"), "and it starts")
+
+
 func test_the_cage_bursting_is_heard_and_the_music_told() -> void:
 	_wire()
 	Audio._hero_at = -INF
