@@ -4,7 +4,7 @@ extends Node3D
 ##   tools/film.sh /abs/out.mp4 res://effects/lab.tscn --do=beer [--beers=4] [--since=20] [--where=ground|deck|drive] [--seen=self|friend]
 ## --do: beer, or a pill's id. --since: seconds ago. --food=5: he eats after so many seconds. --steady: with less wobble of the
 ## screen. --speech=/abs/16khz_mono.wav: he says this, through the codec and the jitter buffer, as a friend would hear it.
-## --costs: what the screen effect takes on the graphics card. --far=1.5: the friend's camera, further off.
+## --costs: what the screen effect takes on the graphics card. --far=1.5: the friend's camera, further off. --watched=bed|road: at the wheel, seen from the bed or from beside the truck.
 ## The friend's view is a real one: a second copy of him that only gets the states the network would send, and its own Effects.
 
 const KEYS: Dictionary[Key, StringName] = {KEY_1: &"swapped", KEY_2: &"small", KEY_3: &"strange", KEY_4: &"legs",
@@ -19,6 +19,7 @@ var friend_sees: Effects = null
 var _do := _option("do", "")
 var _where := _option("where", "ground")
 var _seen := _option("seen", "self")
+var _post_at := _option("watched", "")
 var _far := _option("far", "1.0").to_float()
 var _me: Player
 var _friend: Player
@@ -223,6 +224,15 @@ func _process(delta: float) -> void:
 	if _do == "float" and _where == "ground":
 		var side := track.truck.shown_transform()
 		_camera.look_at_from_position(side * Vector3(-10.5, 1.9, 5.0), Vector3(at.x, maxf(at.y * 0.8, 0.9), at.z).lerp(side.origin + Vector3.UP * 1.2, 0.3))
+		return
+	if _where == "drive" and _post_at == "bed":      # (as whoever stands in the bed sees him, through the back window)
+		var bed := track.truck.shown_transform()
+		_camera.fov = 60.0
+		_camera.look_at_from_position(bed * Vector3(0.1, track.truck.deck_height + 1.15, -0.7), at + Vector3.UP * 0.95)
+		return
+	if _where == "drive" and _post_at == "road":     # (from a car beside him, in at his window)
+		_camera.fov = 40.0
+		_camera.look_at_from_position(at + _me.ride.shown_transform().basis * Vector3(3.6, 1.3, 0.5) * _far, at + Vector3.UP * 0.85)
 		return
 	if _where == "drive" and _do == "legs":       # (from beside the dashboard, down to his feet)
 		var cab := _me.ride.shown_transform().basis
