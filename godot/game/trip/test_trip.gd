@@ -90,11 +90,9 @@ func _pour(into: Socket, time: float) -> void:
 	await seconds(0.3)
 	_look_at(into.global_position)
 	await steps(20)
-	var buttons := Hands.of(me).acts.buttons
-	buttons.scripted = true
-	buttons.punch_held = true
+	wants.punch_held = true
 	await seconds(time)
-	buttons.punch_held = false
+	wants.punch_held = false
 	await steps(3)
 
 
