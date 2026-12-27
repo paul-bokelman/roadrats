@@ -269,9 +269,9 @@ def skull(m):
 
 @piece("desert")
 def ravine_deck(m):
-    """A plain deck of planks, 3 m wide and 10 m long: what crosses the ravine until the real bridge does. Its top is its foot + 0.3."""
-    for x in (-1.1, 1.1):
+    """A plain deck of planks, 3.6 m wide and 10 m long: what crosses the ravine until the real bridge does. Its top is its foot + 0.3."""
+    for x in (-1.35, 1.35):
         m.box((0.3, 0.2, 10.0), (x, 0, 0), WOOD_DARK, "wood", bevel=0.03, wob=0)
     for k in range(20):
-        m.box((3.0, 0.1, 0.47), (m.rnd.uniform(-0.03, 0.03), 0.2, -4.75 + k * 0.5), WOOD, "wood", bevel=0.02, wob=0.005)
-    m.solid((3.0, 0.3, 10.0))
+        m.box((3.6, 0.1, 0.47), (m.rnd.uniform(-0.03, 0.03), 0.2, -4.75 + k * 0.5), WOOD, "wood", bevel=0.02, wob=0.005)
+    m.solid((3.6, 0.3, 10.0))

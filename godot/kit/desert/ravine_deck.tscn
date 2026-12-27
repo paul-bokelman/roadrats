@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/ravine_deck.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(3, 0.3, 10)
+size = Vector3(3.6, 0.3, 10)
 
 [node name="RavineDeck" type="StaticBody3D"]
 

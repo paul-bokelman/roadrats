@@ -1,5 +1,7 @@
 extends WorldView
 ## The road with the real truck on it, driven by itself. The options of world_view.gd, and:
+##   --alone      without the trailer; --old  the short truck
+##   --careless wanders over the road and corners too fast, as people do
 ##   --view=deck  from its deck; --view=side  from beside it; otherwise from behind
 ##   --check  drives to the end, says how it went and quits: tools/godot.sh --headless --path godot
 ##            --fixed-fps 120 res://world/world_drive.tscn -- --check --seed=3
@@ -7,21 +9,34 @@ extends WorldView
 var _driver := RoadDriver.new()
 var _truck: Truck
 var _worst_step := 0.0
+var _last_step := 0.0
 
 
 func _begin() -> void:
-	_truck = (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
+	_truck = (load("res://truck/truck.tscn" if _args.has("old") else "res://truck/box_truck.tscn") as PackedScene).instantiate() as Truck
 	add_child(_truck)
+	var trailer: Trailer = null
+	if not _args.has("alone"):
+		trailer = (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
+		add_child(trailer)
 	_driver.top = _number("speed", 22.0)
+	if _args.has("careless"):
+		_driver.top = 25.0
+		_driver.sideways = 6.0
+		_driver.wanders = 1.3
 	add_child(_driver)
-	_driver.setup(_truck, _desert.road, _metres)
+	_driver.setup(_truck, trailer, _desert.road, _metres)
 	_desert.follow(_truck)
 
 
 func _physics_process(_delta: float) -> void:
 	if not _args.has("check"):
 		return
-	_worst_step = maxf(_worst_step, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+	var step := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+	if step > 8.0 and not is_equal_approx(step, _last_step):
+		print("  slow: %.1f ms at %.0f m, frame %d, %s" % [step, _driver.along, Engine.get_physics_frames(), _desert.loaded()])
+	_last_step = step
+	_worst_step = maxf(_worst_step, step)
 	if not (_driver.is_there() or _driver.tipped or _driver.strayed > 14.0 or Engine.get_physics_frames() > 120 * 60 * 20):
 		return
 	var seconds := 0.0
@@ -32,6 +47,11 @@ func _physics_process(_delta: float) -> void:
 	print("%s: %.0f m in %.0f s (%s); strayed %.1f m at %.0f m; lightest %.2f; slowest step %.1f ms" % [
 			"arrived" if _driver.is_there() else "FAILED", _driver.along, seconds, ", ".join(each), _driver.strayed, _driver.strayed_at,
 			_driver.lightest, _worst_step])
+	for kind: RoadStretch.Kind in _driver.out_there:
+		var out := _driver.out_there[kind]
+		var fold: Vector2 = _driver.folded.get(kind, Vector2.ZERO)
+		print("  %-7s trailer's wheels %.2f m from the centre line at %.0f m; folds %.1f degrees at %.0f m" % [KINDS[kind], out.x, out.y, fold.x, fold.y])
+	print("  touched: ", _driver.touched)
 	get_tree().quit()
 
 

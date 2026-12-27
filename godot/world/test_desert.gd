@@ -87,13 +87,88 @@ func test_stops_are_level() -> void:
 					if off > worst:
 						worst = off
 						where = Vector3(x, 0.0, z)
-			check(worst < 0.02, "seed %d, %s: the ground is %.3f m off its floor at %s" % [number, stop.id, worst, where])
+			check(worst < 0.01, "seed %d, %s: the ground is %.3f m off its floor at %s" % [number, stop.id, worst, where])
 			var apart := 0.0
 			for metres in range(int(stop.from), int(stop.to) + 1, 2):
 				apart = maxf(apart, absf(desert.road.at(metres).origin.y - stop.place.origin.y))
-			check(apart < 0.1, "seed %d, %s: the road is %.2f m above or below it" % [number, stop.id, apart])
+			check(apart < 0.16, "seed %d, %s: the road is %.2f m above or below it" % [number, stop.id, apart])
 		somebody.free()
 		desert.free()                     # (or the next seed's stops stand in this one's hills)
+
+
+## The same by numbers, for more seeds: the solid ground's own corners, two metres apart, and what lies between them.
+func test_stops_are_level_on_ten_roads() -> void:
+	const CELL := SolidGround.CELL
+	for number in range(11, 21):
+		var road := Road.make(number)
+		var land := Land.new(road)
+		for stop: RoadSlot in road.stops:
+			var from := Vector2(floorf(stop.place.origin.x / CELL) - 16.0, floorf(stop.place.origin.z / CELL) - 16.0) * CELL
+			var patch := land.patch(from, CELL, 34)
+			var worst := 0.0
+			for x in range(-20, 21):
+				for z in range(-15, 16):
+					var at := stop.place * Vector3(x, 0.0, z)
+					var on := (Vector2(at.x, at.z) - from) / CELL
+					var corner := Vector2i(on.floor())
+					var share := on - on.floor()
+					var i := corner.y * patch.side + corner.x
+					var h := patch.heights
+					var one := h[i] + share.x * (h[i + 1] - h[i]) + share.y * (h[i + patch.side] - h[i]) if share.x + share.y < 1.0 \
+							else h[i + patch.side + 1] + (1.0 - share.x) * (h[i + patch.side] - h[i + patch.side + 1]) + (1.0 - share.y) * (h[i + 1] - h[i + patch.side + 1])
+					worst = maxf(worst, absf(one - at.y))
+			check(worst < 0.01, "seed %d, %s: %.3f m off" % [number, stop.id, worst])
+
+
+## No rock hangs in the air: the foot of every cliff piece is in the ground all along its front.
+func test_rock_stands_on_the_ground() -> void:
+	SceneryModels.load_all()
+	for number: int in [1, 3, 5, 8]:
+		var land := Land.new(Road.make(number))
+		var hanging := 0
+		var plan := SceneryPlan.new(land)
+		for wall: SceneryPlan.Thing in plan.walls:
+			for foot: Vector3 in SceneryPlan.FEET:
+				var at := wall.place * foot
+				if at.y > land.height(at.x, at.z) - 0.2:
+					hanging += 1
+					break
+		eq(hanging, 0, "seed %d: pieces that hang, of %d" % [number, plan.walls.size()])
+
+
+## Falling off the climb is noticed; driving, walking and jumping about on the road under it isn't.
+func test_falls_between_the_legs_are_marked() -> void:
+	var desert := _desert(3)
+	var fall: SceneryPlan.Fall = null
+	for one: SceneryPlan.Fall in SceneryPlan.new(desert.land).falls:
+		if fall == null or one.top.y - one.foot.y > fall.top.y - fall.foot.y:
+			fall = one
+	check(fall != null and fall.top.y - fall.foot.y > 10.0, "there is a cliff to fall from")
+	var right := Vector3(fall.beside.basis.x.x, 0.0, fall.beside.basis.x.z).normalized() * fall.side
+	var fallen: Array[Node] = []
+	for drop: Node in get_tree().get_nodes_in_group(Drop.GROUP):
+		(drop as Drop).body_entered.connect(func(who: Node3D) -> void: fallen.append(who))
+	var below := _somebody(fall.beside.origin + right * fall.foot.x + Vector3.UP * (fall.foot.y - fall.beside.origin.y + 4.9))
+	below.freeze = true
+	await steps(30)
+	check(below not in fallen, "somebody jumping on the truck's roof is left alone")
+	var faller := _somebody(fall.beside.origin + right * (fall.foot.x - 1.5) + Vector3.UP * (fall.top.y - fall.beside.origin.y + 1.0))
+	check(await until(func() -> bool: return faller in fallen, 4.0), "whoever falls off the road above is noticed")
+
+
+func _somebody(at: Vector3) -> RigidBody3D:
+	var body := RigidBody3D.new()
+	body.collision_layer = Layers.PEOPLE
+	body.collision_mask = 0
+	var solid := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.3
+	shape.height = 1.6
+	solid.shape = shape
+	body.add_child(solid)
+	add_child(body)
+	body.global_position = at
+	return body
 
 
 func test_the_ravine_is_deep_and_marked() -> void:
@@ -102,7 +177,7 @@ func test_the_ravine_is_deep_and_marked() -> void:
 	var beside := ravine.place * Vector3(9.0, 0.0, 0.0)
 	check(ravine.place.origin.y - desert.land.height(beside.x, beside.z) > 38.0, "it is deep")
 	var drops := get_tree().get_nodes_in_group(Drop.GROUP)
-	eq(drops.size(), 2, "the ravine and the gorge are marked")
+	eq(drops.size(), 3, "the ravine, the gorge and the climb are marked")
 	var faller := RigidBody3D.new()
 	faller.collision_layer = Layers.PEOPLE
 	var shape := CollisionShape3D.new()

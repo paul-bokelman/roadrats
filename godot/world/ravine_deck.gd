@@ -1,6 +1,6 @@
 class_name RavineDeck
 extends Node3D
-## A plain deck over the ravine, three metres wide, until the real bridge stands there. It goes from the end of one road to
+## A plain deck over the ravine, a little wider than the trailer, until the real bridge stands there. It goes from the end of one road to
 ## the beginning of the other: take it out (it is in the group RavineDeck.GROUP) and use road.slot(&"ravine").
 
 const GROUP := &"ravine_decks"

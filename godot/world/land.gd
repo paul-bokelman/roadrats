@@ -149,8 +149,8 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 				if flat > 0.0:
 					land = lerpf(land, stop.place.origin.y, flat)
 					if cell <= 4.0:                    # (before a stop the dip under the road ends where the road does)
-						sinks_to = lerpf(sinks_to, 4.6, flat)
-						sinks_out = lerpf(sinks_out, 5.2, flat)
+						sinks_to = lerpf(sinks_to, 4.1, flat)
+						sinks_out = lerpf(sinks_out, 4.65, flat)
 			if away < sinks_out:
 				land -= sink * (1.0 - smoothstep(sinks_to, sinks_out, away))
 			out.heights[row * side + column] = land

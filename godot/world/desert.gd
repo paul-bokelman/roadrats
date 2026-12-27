@@ -43,6 +43,7 @@ func build(seed_to_use: int, eye := Vector3.INF) -> void:
 	_scenery.build_giants()
 	for gash: Gash in road.gashes:
 		add_child(Drop.along(gash, land))
+	add_child(Drop.between_legs(_scenery.plan.falls))
 	add_child(RavineDeck.new(road))
 	prepare(eye if eye.is_finite() else road.slot(&"start").place.origin)
 

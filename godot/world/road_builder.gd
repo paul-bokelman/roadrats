@@ -7,7 +7,7 @@ const T: WorldTuning = preload("res://world/world_tuning.tres")
 const Kind := RoadStretch.Kind
 const MOST_TRIES := 60
 const LOOK_AHEAD := 320.0                 ## how far along the sweep it steers for
-const UNDER_ROAD := 0.06                 ## a stop's ground lies this far under the middle of the road
+const UNDER_ROAD := 0.09                 ## a stop's ground lies this far under the middle of the road
 
 var _dice := RandomNumberGenerator.new()
 var _road: Road
@@ -206,7 +206,7 @@ func _mark_places() -> void:
 			var half := 150.0
 			if stretch.event == &"ravine":
 				half = T.ravine_half + 2.5
-				event.size = Vector2(3.0, half * 2.0)
+				event.size = Vector2(T.ravine_deck, half * 2.0)
 				_ravine(middle)
 			event.from = middle - half
 			event.to = middle + half

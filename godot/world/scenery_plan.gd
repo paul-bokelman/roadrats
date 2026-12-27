@@ -8,6 +8,8 @@ const Kind := RoadStretch.Kind
 const CELL := 128.0
 const WALLS: Array[StringName] = [&"wall_a", &"wall_b", &"wall_c", &"wall_d"]
 const WALL_HEIGHT := 13.5                 ## of a wall piece, about
+const FEET: Array[Vector3] = [Vector3(-7.4, 0.0, 5.2), Vector3(-3.7, 0.0, 5.5), Vector3(0.0, 0.0, 5.6), Vector3(3.7, 0.0, 5.5), Vector3(7.4, 0.0, 5.2),
+		Vector3(-7.4, 0.0, 0.0), Vector3(7.4, 0.0, 0.0)]                 ## of a wall piece: under its front and its ends
 const STACKS: Array[StringName] = [&"stack_a", &"stack_b", &"stack_c"]
 const BOULDERS: Array[StringName] = [&"boulder_a", &"boulder_b", &"boulder_c"]
 const GIANTS: Dictionary[StringName, float] = {&"butte_a": 90.0, &"butte_b": 67.0, &"mesa_a": 240.0, &"mesa_b": 172.0}   ## how far their foot reaches
@@ -21,10 +23,20 @@ class Thing:
 	var place: Transform3D
 
 
+## A cliff between two legs of the climb: seen from the lower one.
+class Fall:
+	var beside: Transform3D                                ## the lower road there: X to its right
+	var side: float                                        ## of that road
+	var foot: Vector2                                      ## metres out, height
+	var top: Vector2
+
+
 var land: Land
 var road: Road
 var cells: Dictionary[Vector2i, Array] = {}                ## Things, by CELL
 var wires: Dictionary[Vector2i, Array] = {}                ## pairs of points, by CELL
+var walls: Array[Thing] = []                               ## the rock that stands on the ground (not what lines a cut)
+var falls: Array[Fall] = []
 var giants: Array[Thing] = []                              ## buttes and mesas: always seen
 var _dice := RandomNumberGenerator.new()
 
@@ -98,14 +110,24 @@ func _climb_walls() -> void:
 			var tall := heights[top] - heights[foot]
 			if tall < 5.0:
 				continue
-			var out := FIRST + (foot + top) * 0.5 * APART + tall / WALL_HEIGHT
-			var front := _on_land(i, side * (out - 5.0 * tall / WALL_HEIGHT))      # (it goes down to the ground it hangs over)
-			var base := minf(heights[foot], front.y) - 0.7
-			var size := clampf((heights[top] - base) * 1.02 / WALL_HEIGHT, 0.4, 1.35)
-			var at := _beside(i, side * out)
-			at.y = base
-			if at.distance_to(last[side]) > 8.0 * size and _wall(at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size):
-				last[side] = at
+			var fall := Fall.new()
+			fall.beside = road.at(i * Road.STEP)
+			fall.side = side
+			fall.foot = Vector2(FIRST + foot * APART, heights[foot])
+			fall.top = Vector2(FIRST + top * APART, heights[top])
+			falls.append(fall)
+			# (its front stands where the ground begins to rise, so that no sand shows under it)
+			var size := clampf((tall + 1.6) / WALL_HEIGHT, 0.4, 1.35)
+			var at := _beside(i, side * (fall.foot.x + 1.0 + 5.0 * size))
+			at.y = heights[foot] - 1.2
+			if at.distance_to(last[side]) < 8.0 * size:
+				continue
+			var turn := _facing_road(i, side) + _dice.randf_range(-0.2, 0.2)
+			for attempt in 4:
+				if _wall(at, turn, size):
+					last[side] = at
+					break
+				at += (at - road.points[i]).normalized() * Vector3(1.2, 0.0, 1.2)
 
 
 ## Rock along the cliffs in the open land, shoulder to shoulder.
@@ -142,7 +164,7 @@ func _rock_edge(middle: Vector2i, stand: Dictionary[Vector2i, bool]) -> void:
 			var way := Vector3(down.x, 0.0, down.y).normalized()
 			var foot := at + way * (5.4 * size + 1.5)
 			at.y = land.height(foot.x, foot.z) - _dice.randf_range(0.5, 2.0) * size
-			_put(_one_of(WALLS), at, atan2(down.x, down.y) + _dice.randf_range(-0.2, 0.2), size)
+			_standing_wall(at, atan2(down.x, down.y) + _dice.randf_range(-0.2, 0.2), size)
 			stand[Vector2i(x, z)] = true
 			if _dice.randf() < 0.16:
 				_on_ground(_one_of(BOULDERS), at + way * _dice.randf_range(9.0, 16.0), _dice.randf_range(0.8, 1.6), 12.0)
@@ -170,10 +192,8 @@ func _rims(gash: Gash) -> void:
 			for row in 3:
 				var at := gash.points[i] + out * (gash.halves[i] + 2.4 - row * 2.6)
 				var place := Vector3(at.x, rim - (row + 1) * WALL_HEIGHT * size + _dice.randf_range(-1.6, -0.4), at.y)
-				if row > 0:
+				if row > 0 or road.distance(place) > 5.0 + 9.0 * size or road.distance(place) > 5.6 + 5.6 * size:
 					_put(_one_of(WALLS), place, atan2(-out.x, -out.y) + _dice.randf_range(-0.2, 0.2), size)
-				else:
-					_wall(place, atan2(-out.x, -out.y) + _dice.randf_range(-0.2, 0.2), size)
 
 
 # --- Far off ---
@@ -209,13 +229,11 @@ func _beside_the_road() -> void:
 		var open := kind in [Kind.FLATS, Kind.HILLS, Kind.RAVINE, Kind.SLOT]
 		if _dice.randf() < {Kind.FLATS: 0.045, Kind.HILLS: 0.075, Kind.RAVINE: 0.05}.get(kind, 0.0):
 			_rocks(i)
-		if _dice.randf() < (0.055 if open else 0.012):
-			for one in _dice.randi_range(1, 3):
-				_growing(i, &"cactus_a" if _dice.randf() < 0.6 else &"cactus_b", 11.0, 80.0)
-		var bushy := smoothstep(-0.15, 0.5, sin(i * 0.011) + 0.6 * sin(i * 0.031 + 2.0))
-		if _dice.randf() < 0.75 * bushy and open or _dice.randf() < 0.10:
-			for one in _dice.randi_range(1, 4):
-				_growing(i, &"bush_a" if _dice.randf() < 0.55 else &"bush_b", 7.5, 55.0)
+		if open and _dice.randf() < 0.032:
+			_growing(i, &"cactus_a", &"cactus_b", _dice.randi_range(1, 3), 11.0, 70.0)
+		var bushy := smoothstep(0.35, 0.9, sin(i * 0.011) + 0.6 * sin(i * 0.031 + 2.0))
+		if _dice.randf() < 0.22 * bushy and open or _dice.randf() < 0.012:
+			_growing(i, &"bush_a", &"bush_b", _dice.randi_range(2, 5), 7.5, 45.0)
 
 
 func _rocks(i: int) -> void:
@@ -228,9 +246,13 @@ func _rocks(i: int) -> void:
 		_on_ground(_one_of(BOULDERS), middle + Vector3(cos(turn), 0.0, sin(turn)) * _dice.randf_range(6.0, 13.0), _dice.randf_range(0.6, 1.3), 9.0)
 
 
-func _growing(i: int, kind: StringName, nearest: float, farthest: float) -> void:
-	var out := lerpf(nearest, farthest, pow(_dice.randf(), 1.6)) * (1.0 if _dice.randf() < 0.5 else -1.0)
-	_on_ground(kind, _beside(i, out) + Vector3(_dice.randf_range(-5.0, 5.0), 0.0, _dice.randf_range(-5.0, 5.0)), _dice.randf_range(0.75, 1.25), 7.0)
+## A few plants close together, with empty sand round them.
+func _growing(i: int, kind: StringName, other: StringName, count: int, nearest: float, farthest: float) -> void:
+	var middle := _beside(i, lerpf(nearest, farthest, pow(_dice.randf(), 1.6)) * (1.0 if _dice.randf() < 0.5 else -1.0))
+	for one in count:
+		var turn := _dice.randf() * TAU
+		_on_ground(kind if _dice.randf() < 0.6 else other, middle + Vector3(cos(turn), 0.0, sin(turn)) * _dice.randf_range(1.5, 6.0) * minf(one, 1.0),
+				_dice.randf_range(0.75, 1.25), 7.0)
 
 
 ## Puts something on the ground, if the place is free: off the road, the stops, the cuts, and where the herd crosses.
@@ -246,7 +268,14 @@ func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> 
 	for gash: Gash in road.gashes:
 		if gash.outside(Vector2(at.x, at.z)) < 8.0:
 			return
-	at.y = land.height(at.x, at.z) - (0.22 if kind in SceneryModels.NOT_SOLID else 0.08) * size
+	at.y = land.height(at.x, at.z)
+	var least := at.y
+	if kind in STACKS or kind in BOULDERS:
+		for turn in 4:
+			least = minf(least, land.height(at.x + cos(turn * PI * 0.5) * 2.6 * size, at.z + sin(turn * PI * 0.5) * 2.6 * size))
+		if at.y - least > 1.4 * size:              # (too steep for it)
+			return
+	at.y = least - (0.22 if kind in SceneryModels.NOT_SOLID else 0.08) * size
 	_put(kind, at, _dice.randf() * TAU, size)
 
 
@@ -312,6 +341,16 @@ func _one_of(list: Array[StringName]) -> StringName:
 	return list[_dice.randi_range(0, list.size() - 1)]
 
 
+## The lowest ground under the front and the ends of a wall piece.
+func _lowest(at: Vector3, turn: float, size: float) -> float:
+	var across := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
+	var low := INF
+	for foot: Vector3 in FEET:
+		var place := at + across * foot
+		low = minf(low, land.height(place.x, place.z))
+	return low
+
+
 ## A wall piece, unless a corner of it would stand on the road.
 func _wall(at: Vector3, turn: float, size: float) -> bool:
 	if road.distance(at) < 5.0 + 9.0 * size:
@@ -319,8 +358,17 @@ func _wall(at: Vector3, turn: float, size: float) -> bool:
 		for corner: Vector3 in [Vector3(-7.4, 0.0, 5.2), Vector3(0.0, 0.0, 5.6), Vector3(7.4, 0.0, 5.2), Vector3(-7.4, 0.0, -5.2), Vector3(7.4, 0.0, -5.2)]:
 			if road.distance(at + across * corner) < 5.6:
 				return false
-	_put(_one_of(WALLS), at, turn, size)
+	_standing_wall(at, turn, size)
 	return true
+
+
+## A wall piece with its foot in the ground all along its front: where the ground falls away under it, it grows down to it.
+func _standing_wall(at: Vector3, turn: float, size: float) -> void:
+	var top := at.y + WALL_HEIGHT * size
+	at.y = minf(at.y, _lowest(at, turn, size) - 0.4)
+	var thing := _put(_one_of(WALLS), at, turn, size)
+	thing.place.basis.y = Vector3.UP * minf((top - at.y) / WALL_HEIGHT, size * 1.8)
+	walls.append(thing)
 
 
 func _put(kind: StringName, at: Vector3, turn: float, size: float) -> Thing:
