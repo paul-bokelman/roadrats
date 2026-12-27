@@ -24,13 +24,16 @@ func show_bends(double: float, roll: float, lids: float) -> void:
 	paint.set_shader_parameter(&"lids", lids)
 
 
-## much: 0 to 1. The colours wander, slowly. swims: 0 to 1, how much the picture moves with them.
-func show_strange(much: float, now: float, swims: float) -> void:
+## much: 0 to 1. hue: radians round the colour wheel. swims: 0 to 1, how much the picture waves.
+func show_strange(much: float, hue: float, now: float, swims: float) -> void:
 	if much <= LEAST and _strange <= LEAST:
 		return
 	_strange = much
 	var paint := _sheet.material as ShaderMaterial
 	var tuning := Effect.TUNING
-	paint.set_shader_parameter(&"hue", much * (tuning.strange_hue + sin(now * TAU / tuning.strange_wanders) * tuning.strange_hue_more))
+	paint.set_shader_parameter(&"hue", hue)
+	paint.set_shader_parameter(&"tones", tuning.strange_tones)
+	paint.set_shader_parameter(&"flat_", tuning.strange_flat * much)
+	paint.set_shader_parameter(&"vivid", 1.0 + (0.2 + sin(now * 0.8) * tuning.strange_breathes) * much)
 	paint.set_shader_parameter(&"swims", much * swims * tuning.strange_swims)
 	paint.set_shader_parameter(&"wave", now * 0.9)

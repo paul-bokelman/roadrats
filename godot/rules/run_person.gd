@@ -3,16 +3,6 @@ class_name RunPerson
 
 enum State { UP, DOWN, DEAD }
 
-## What players read when a pill starts to work.
-const PILL_WORDS: Dictionary[StringName, String] = {
-	&"huge_head": "Your head feels enormous",
-	&"tiny_voice": "Your voice has shrunk",
-	&"deep_voice": "Your voice has sunk",
-	&"upside_down": "The sky is down there now",
-	&"moon_jumps": "You weigh nothing",
-	&"cactus_friends": "Your friends are cacti",
-}
-
 var who: String             ## the player's id, the same whenever he comes back
 var here := true            ## false while he is disconnected: his record waits for him
 var state := State.UP       ## DEAD: a ghost until the next stop
@@ -96,11 +86,19 @@ func drink(now: float) -> void:
 	beers = mini(beers + 1, _tuning.beers_most)
 
 
-## chance: any whole number; it picks what happens, never the same as what he has already.
-func swallow(now: float, chance: int) -> void:
-	var others := _tuning.pills.filter(func(each: StringName) -> bool: return each != pill)
+## chance: any whole number; it picks what happens, never the same as what he has already. alone: nobody else is here.
+func swallow(now: float, chance: int, alone := false) -> void:
+	var others := _tuning.pills.filter(func(each: StringName) -> bool: return each != pill and not (alone and each in _tuning.pills_for_two))
 	pill = others[posmod(chance, others.size())]
-	pill_until = now + _tuning.pill_seconds
+	pill_until = now + _tuning.pill_lasts(pill)
+
+
+## One beer less.
+func water_down() -> bool:
+	if beers == 0:
+		return false
+	beers -= 1
+	return true
 
 
 func sober_up() -> void:

@@ -9,18 +9,21 @@ extends Node
 ##
 ## It works after everything else in a picture has been placed, so it adds to the camera and the body without either knowing.
 
-static var steady := false          ## the player's setting: less motion of the camera, the same trouble with his hands
+signal hiccuped(player: Player)
+signal effect_started(player: Player, pill: StringName)
+signal effect_ended(player: Player, pill: StringName)       ## the pill is over; what is left of it fades
+signal changed_places(player: Player, with: Node3D)         ## a friend or the tiger. null: nobody was near
 
 var tuning: RunTuning
 var voices := EffectVoices.new()
 var says := Callable()              ## (words): on this machine's screen
-var road_ahead := Callable()        ## (from: Vector3, metres) -> Vector3: a place further along the road; without it, straight ahead
 var loudness := Callable()          ## (player_id) -> float: how loud he talks now
 
 var _run: Run
 var _players: Players
 var _affected: Dictionary[int, Affected] = {}
 var _now := 0.0
+var _blinked := -INF
 
 @onready var screen: EffectScreen = $Screen
 
@@ -67,6 +70,23 @@ func tiger() -> Tiger:
 ## Host: the rules hear where it is now.
 func move_tiger(into_cage: bool) -> void:
 	_run.move_tiger(into_cage)
+
+
+## Every machine: two have just been put in each other's place, or nobody was there to do it with.
+func hear_places(who: Player, with: Node3D) -> void:
+	if who == null:
+		return
+	changed_places.emit(who, with)
+	if with == null:
+		if who.is_mine:
+			say("Nothing. How sad.")
+	elif who.is_mine or with is Player and (with as Player).is_mine:
+		_blinked = _now
+
+
+## 0 to 1: how far his eyes are shut, because he has just been put somewhere else.
+func blinks() -> float:
+	return clampf(1.0 - (_now - _blinked) / Effect.TUNING.places_blink, 0.0, 1.0)
 
 
 func of(player: Player) -> Affected:

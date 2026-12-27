@@ -159,9 +159,15 @@ func drink_beer(who: String) -> bool:
 func swallow_pill(who: String) -> bool:
 	if not _can_act(who):
 		return false
-	person(who).swallow(now, hash([_seed, _swallowed]))
+	var alone := crew.all(func(each: RunPerson) -> bool: return each.who == who or not each.here or not each.is_alive())
+	person(who).swallow(now, hash([_seed, _swallowed]), alone)
 	_swallowed += 1
 	return _did(true)
+
+
+## A cup of water: one beer less.
+func drink_water(who: String) -> bool:
+	return _can_act(who) and _did(person(who).water_down())
 
 
 ## A plate of food sobers him up at once.
@@ -232,6 +238,11 @@ func drop_cage(metres: float) -> bool:
 
 func load_cage() -> bool:
 	return not is_over() and _did(tiger.load_cage())
+
+
+## Something has put it out of the cage, or into it, without the door: a pill that swaps places.
+func move_tiger(into_cage: bool) -> bool:
+	return not is_over() and _did(tiger.put(into_cage, now))
 
 
 ## An empty one is only a pity.

@@ -9,6 +9,7 @@ class View:
 	var up := 0.0                   ## metres
 	var double := 0.0               ## the second picture: how far off, of the screen's width
 	var strange := 0.0              ## 0 to 1: the wrong colours, and the wrong sounds
+	var hue := 0.0                  ## radians round the colour wheel
 	var lids := 0.0                 ## 0 open, 1 shut
 
 	func clear() -> void:
@@ -17,6 +18,7 @@ class View:
 		up = 0.0
 		double = 0.0
 		strange = 0.0
+		hue = 0.0
 		lids = 0.0
 
 

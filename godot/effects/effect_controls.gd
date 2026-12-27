@@ -25,7 +25,8 @@ func see(sight: Sight, delta: float) -> void:
 	view.clear()
 	for effect: Effect in _affected.effects:
 		effect.see(view, delta)
-	var much := Effect.TUNING.steady_sway if Effects.steady else 1.0
+	view.lids = maxf(view.lids, _affected.all.blinks())
+	var much := Effect.TUNING.steady_sway if Settings.steady_screen else 1.0
 	sight.turn += view.turn * much
 	sight.offset += Vector3(view.aside * much, view.up, 0.0)
 

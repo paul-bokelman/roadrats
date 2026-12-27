@@ -178,6 +178,27 @@ func test_pills_do_something_else_each_time() -> void:
 	eq(run.person("a").pill, &"", "over")
 
 
+func test_some_pills_need_a_friend_and_some_are_short() -> void:
+	var tuning := RunTestKit.tuning()
+	tuning.pills = [&"swapped", &"float"]
+	tuning.pills_for_two = [&"swapped"]
+	tuning.pill_seconds_of = {&"float": 5.0}
+	var run := Run.start(RunTestKit.route(), ["a"], 7, tuning)
+	run.swallow_pill("a")
+	eq(run.person("a").pill, &"float", "alone, only that one")
+	RunTestKit.wait(run, 6.0)
+	eq(run.person("a").pill, &"", "over sooner than others")
+
+
+func test_water_takes_one_beer_away() -> void:
+	var run := RunTestKit.on_road(1)
+	check(not run.drink_water("a"), "sober already")
+	run.drink_beer("a")
+	run.drink_beer("a")
+	check(run.drink_water("a"), "drinks")
+	eq(run.person("a").beers, 1, "one less")
+
+
 func test_a_good_delivery() -> void:
 	var run := RunTestKit.on_road(2)
 	var ends: Array[RunEnding] = []

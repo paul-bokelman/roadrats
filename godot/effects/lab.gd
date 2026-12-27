@@ -46,7 +46,7 @@ static func _option(called: String, otherwise: String) -> String:
 
 
 func _ready() -> void:
-	Effects.steady = "--steady" in OS.get_cmdline_user_args()
+	Settings.steady_screen = "--steady" in OS.get_cmdline_user_args()
 	($Track/Air as Node).queue_free()
 	($Track/Sun as Node).queue_free()
 	_me = track.players.me()
@@ -74,7 +74,6 @@ func _effects_for(whom: Players) -> Effects:
 	var made := Effects.create()
 	add_child(made)
 	made.setup(run, whom, run._tuning)
-	made.road_ahead = func(_from: Vector3, metres: float) -> Vector3: return track.road.at((track.driver.along if track.driver != null else 20.0) + metres)
 	return made
 
 
@@ -167,9 +166,6 @@ func _physics_process(delta: float) -> void:
 		_act(delta)
 	if _copy != null:
 		_copy.net_apply(_me.net_state())
-		for tiger: Node in effects.get_children():
-			if tiger is TigerBody:
-				(tiger as TigerBody).hide()  # (a friend sees nothing there)
 	if not _speech.is_empty():
 		_say()
 
@@ -186,23 +182,12 @@ func _act(delta: float) -> void:
 			_turn_to(spot - _me.in_frame().origin, delta)
 		_ when _do == "swapped" or _do == "places" or _do == "float":
 			pass
-		_ when _do == "strange":
-			_face_the_tiger(delta)
 		_:
 			var to := POSTS[_post] - _me.global_position
 			if to.length() < 1.2:
 				_post = (_post + 1) % POSTS.size()
 			_wants.move = Vector2(0.0, -1.0)
 			_turn_to(to, delta)
-
-
-## He stands about; when it is there he looks at it and backs off.
-func _face_the_tiger(delta: float) -> void:
-	var seen: TigerBody = null
-	for effect: Effect in effects.of(_me).effects:
-		seen = (effect as SecondTigerEffect).body
-	_wants.move = Vector2(0.0, 0.22) if seen != null and _time > 6.6 else Vector2.ZERO
-	_turn_to((seen.global_position if seen != null else _friend.global_position) - _me.global_position, delta)
 
 
 ## As somebody with a mouse would: he looks to where he wants to go.
@@ -287,7 +272,7 @@ func _costs() -> void:
 	var best: Dictionary[String, float] = {"without": INF, "double": INF, "lids too": INF, "strange too": INF}
 	for turn in 6:
 		for what: String in best:
-			effects.screen.show_strange(1.0 if what == "strange too" else 0.0, _time, 1.0)
+			effects.screen.show_strange(1.0 if what == "strange too" else 0.0, 2.0, _time, 1.0)
 			effects.screen.show_bends(0.0 if what == "without" else 0.03, 0.05, 0.3 if what.ends_with("too") else 0.0)
 			for i in 70:
 				await get_tree().process_frame

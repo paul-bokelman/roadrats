@@ -113,7 +113,7 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 | Hands on the cage | `set_latch(on)`, `open_door()`, `shut_door()`, `undo_strap()`, `fasten_strap()` |
 | The cage is knocked, slides off, is loaded, falls | `hit_cage(speed)`, `drop_cage(metres)`, `load_cage()`, `cage_in_ravine()`; the tiger alone: `tiger_in_ravine()` |
 | Shopping | `buy(stop, item)`, `steal(stop, item)`: `gas` and `repair` work on the truck at once, the rest is a thing to hand over |
-| Something is used up | `drink_beer(id)`, `swallow_pill(id)`, `eat(id)` |
+| Something is used up | `drink_beer(id)`, `drink_water(id)`, `swallow_pill(id)`, `eat(id)` |
 
 - **Not kept here:** the things people carry. Whoever hands them out makes them, and takes one away when its call returns true.
 - `turned_up(id)`: put his body beside the truck, before the next `advance`. It comes for somebody new, at the next stop, and when the whole crew was dead.
@@ -346,8 +346,9 @@ var effects := Effects.create()
 add_child(effects)
 effects.setup(run, players)
 effects.says = hud.say                              # his words when a pill starts
-effects.road_ahead = func(from: Vector3, metres: float) -> Vector3: return road.at(road.nearest(from) + metres).origin
+effects.loudness = Net.voice.loudness_of            # for his mouth
 effects.voices.place = Net.voice.speak_from         # whose mouth
+effects.voices.route = Net.voice.sound_through      # how high he sounds
 effects.voices.tiger_mouth = tiger                  # the real one: also for swapping places
 ```
 
@@ -357,16 +358,17 @@ effects.voices.tiger_mouth = tiger                  # the real one: also for swa
 | `swapped` | Nothing, until somebody laughs | His voice comes out of a friend, the friend's out of him |
 | `small` | Half his size, looks through the wheel; everybody else rumbles | He is tiny and squeaks |
 | `float` | Goes up slowly for half a minute, then falls; the wind takes him once he is over the walls | He hangs askew, running on air; somebody has to hold on to him |
-| `strange` | Wrong colours that wander, every sound bends, and a tiger only he sees comes for him, or stands on the road ahead | He throws himself down before nothing |
-| `places` | Three times in a minute he and somebody near him, or the tiger, are in each other's place, seat and all | He swells, then he is a friend. The tiger is out, and he is in its cage |
+| `strange` | Wrong colours in flat tones, one set after another; everything he hears is low, bends and echoes; worst in the middle | They sound wrong to him, and hear him ask |
+| `places` | He swells, and he and a friend nearby, or the tiger, are in each other's place, seat and all | A friend at the wheel who wasn't. Or the tiger is out, and he is in its cage |
 | `legs` | They run; at the wheel the foot stays on the gas, only the handbrake helps | He runs, on the spot if he must |
 
 - **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
 - **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him; where the host has to (size, `lift()`, `move_to()`, `Run.move_tiger()`), its copy of the effect asks.
 - `EffectControls` is his `PlayerModifier`; his size is `Player.set_size()`, asked for by the host.
-- `Effects.steady`: about a tenth of the camera's motion is left; the trouble with his hands stays.
+- `Settings.steady_screen` ("Reduce screen wobble"): about a tenth of the camera's motion is left; the trouble with his hands stays.
 - A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts. `strange` warps Master.
-- Numbers: `effects_tuning.gd`. Try and film it: `effects/lab.tscn` (its script says how).
+- **For the sounds:** `hiccuped`, `effect_started`, `effect_ended`, `changed_places`, on every machine. Nothing here plays a sound.
+- Numbers: `effects_tuning.gd`; how long each lasts, and which need a friend: `RunTuning`. Try and film it: `effects/lab.tscn` (its script says how).
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.

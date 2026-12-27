@@ -15,6 +15,7 @@ func test_values_survive_a_round_trip() -> void:
 	first.volume_music = 0.35
 	first.push_to_talk = true
 	first.look_speed = 1.7
+	first.steady_screen = true
 	first.field_of_view = 90.0
 	first.graphics = first.Graphics.HIGH
 	first.window_mode = first.WindowMode.FULL_SCREEN

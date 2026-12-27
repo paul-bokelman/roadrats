@@ -67,6 +67,15 @@ func feed(now: float) -> bool:
 	return true
 
 
+## Inside, it stays a moment if the door is open.
+func put(into_cage: bool, now: float) -> bool:
+	if cage == Cage.GONE or in_cage == into_cage:
+		return false
+	in_cage = into_cage
+	stays_until = now + _tuning.notices_seconds
+	return true
+
+
 func set_latch(on: bool) -> bool:
 	if cage == Cage.GONE or door_open or latched == on:
 		return false

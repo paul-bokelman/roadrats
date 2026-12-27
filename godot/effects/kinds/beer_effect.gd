@@ -19,7 +19,7 @@ var _out_left := 0.0
 var _was_out := -1
 var _fell := false                  ## he lies there because of that
 var _lids := 0.0
-var _heard := -1                   ## the number of the last hiccup that was played
+var _heard := -1                   ## the number of the last hiccup that was told
 
 
 func _init() -> void:
@@ -151,7 +151,7 @@ func show(body: Bends.Body) -> void:
 	var one := _hiccup()
 	if one.x < TUNING.hiccup_seconds and int(one.y) != _heard:
 		_heard = int(one.y)
-		Audio.play(&"hiccup", player.eyes())
+		effects.hiccuped.emit(player)
 	if one.x < TUNING.hiccup_seconds * 2.0:
 		var part := one.x / TUNING.hiccup_seconds
 		body.taller += TUNING.hiccup_jump * (sin(PI * part) if part < 1.0 else -0.4 * sin(PI * (part - 1.0)))

@@ -4,6 +4,7 @@ extends Node
 
 var last_heard := -INF             ## seconds, by our clock
 var jitter: VoiceJitter
+var level := 0.0                   ## how loud what is coming out now is, 0 to 1
 var played := 0                    ## packets, for tests
 
 var _tuning: VoiceTuning
@@ -43,6 +44,13 @@ func speak_from(place: Node3D) -> void:
 	place.add_child(_placed)
 
 
+## Through which audio bus: for a voice that has been bent.
+func sound_through(bus: StringName) -> void:
+	_flat.bus = bus
+	if is_instance_valid(_placed):
+		_placed.bus = bus
+
+
 func hear(packet: PackedByteArray, now: float) -> void:
 	last_heard = now
 	jitter.put(VoiceCodec.number_of(packet), VoiceCodec.decode(packet))
@@ -52,6 +60,7 @@ func _process(delta: float) -> void:
 	var length := _tuning.sample_rate * _tuning.frame_ms / 1000
 	if not jitter.has_enough():
 		_due = 0.0
+		level = 0.0
 		return
 	if not jitter.playing:
 		_due = length * 2.0        # two at once to begin with, so the speaker never runs dry
@@ -67,6 +76,7 @@ func _process(delta: float) -> void:
 
 func _play(samples: PackedFloat32Array) -> void:
 	played += 1
+	level = VoiceCodec.loudness(samples)
 	var playback := _playback()
 	if playback == null or playback.get_frames_available() < samples.size():
 		return                     # the sound card fell behind: lose this one rather than lag

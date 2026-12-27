@@ -57,38 +57,28 @@ extends Resource
 @export var small_pitch := 1.55
 @export var giants_pitch := 0.78            ## everybody else, as he hears them
 @export_group("Float")
-@export var float_first := 1.5              ## seconds until his feet leave the ground
-@export var float_seconds := 30.0
-@export var float_speed := 0.5              ## metres a second, up
-@export var float_treads := 2.4             ## metres a second his legs run, on nothing
+@export var float_speed := 0.35             ## metres a second, up
 @export var float_leans := 0.22             ## radians
 @export var float_rolls := 0.05
 @export_group("Places")
-@export var places_first := 5.0             ## seconds until the first time
-@export var places_every := 18.0
-@export var places_times := 3
-@export var places_reach := 14.0            ## metres: from the cab to the cage
-@export var places_warns := 1.1             ## seconds he swells before
+@export var places_after := 4.0             ## seconds
+@export var places_reach := 25.0            ## metres
+@export var places_warns := 1.6             ## seconds he swells before
 @export var places_swells := 0.3            ## of his height
+@export var places_blink := 0.4             ## seconds until they see where they are
 @export var places_planks := -1.0           ## metres along the truck: where the tiger stands if he sat in the cab
 @export_group("Strange")
-@export var strange_seconds := 3.0          ## until everything is as wrong as it gets
-@export var strange_hue := 2.5              ## radians round the colour wheel
-@export var strange_hue_more := 0.9         ## and back and forth
-@export var strange_wanders := 14.0         ## seconds there and back
+@export var strange_comes := 9.0            ## seconds until it is at its worst
+@export var strange_goes := 14.0            ## seconds before the end it begins to ease off
+@export var strange_each := 9.0             ## seconds from one set of colours to the next
+@export var strange_hues: Array[float] = [2.3, -1.9, 3.0, -2.6, 1.6]       ## radians round the colour wheel
+@export var strange_tones := 7.0            ## the steps left between dark and light
+@export var strange_flat := 0.6             ## how much of the picture is in those steps
+@export var strange_breathes := 0.35        ## of the colours' strength, more and less
 @export var strange_swims := 0.0035         ## of the screen
-@export var strange_low := 0.8              ## the pitch of everything
-@export var strange_bends := 0.16           ## and how far that goes up and down
-@export_group("Strange: the second tiger")
-@export var tiger_first := 5.0              ## seconds until it is there
-@export var tiger_again := 9.0              ## and again, after it has gone
-@export var tiger_far := 9.0                ## metres, on the ground
-@export var tiger_road := 48.0              ## metres ahead of whoever drives
-@export var tiger_stares := 1.6             ## seconds
-@export var tiger_walks := 2.3              ## metres a second
-@export var tiger_strikes := 1.35           ## from this near
-@export var tiger_floors := 1.5             ## seconds he lies there
-@export var tiger_push := Vector2(3.4, 2.4) ## metres a second he throws himself back, and up
+@export var strange_low := 0.76             ## the pitch of everything
+@export var strange_bends := 0.18           ## and how far that goes up and down
+@export var strange_echo := 0.3
 @export_group("Reduce screen wobble")
 @export var steady_sway := 0.12             ## of the camera's motion that is left
 @export var steady_double := 0.35           ## of the second picture's distance

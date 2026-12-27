@@ -7,6 +7,9 @@ uniform vec2 apart = vec2(0.0);     // of the screen: from one picture to the ot
 uniform float turn = 0.0;           // radians the second is turned
 uniform float second = 0.0;         // how strong it is
 uniform float hue = 0.0;            // radians round the colour wheel
+uniform float tones = 7.0;          // steps between dark and light
+uniform float flat_ = 0.0;          // how much of the picture is in those steps; 0: the right colours
+uniform float vivid = 1.0;
 uniform float swims = 0.0;          // of the screen: how far the picture waves
 uniform float wave = 0.0;
 uniform float lids = 0.0;           // 0 open, 1 shut
@@ -21,9 +24,11 @@ void fragment() {
 	vec3 seen = texture(screen, at + 0.5 - apart * 0.5).rgb;
 	vec3 other = texture(screen, at + at.yx * vec2(-turn, turn) + 0.5 + apart * 0.5).rgb;
 	seen = mix(seen, other, second);
-	if (hue != 0.0) {
-		float c = cos(hue);
-		seen = clamp(seen * c + cross(vec3(0.57735), seen) * sin(hue) + vec3(dot(seen, vec3(0.33333))) * (1.0 - c), 0.0, 1.0);
+	if (flat_ > 0.0) {
+		float grey = dot(seen, vec3(0.33333));
+		seen = seen * cos(hue) + cross(vec3(0.57735), seen) * sin(hue) + vec3(grey) * (1.0 - cos(hue));
+		seen = clamp(mix(vec3(grey), seen, vivid), 0.0, 1.0);
+		seen = mix(seen, floor(seen * tones + 0.5) / tones, flat_);
 	}
 	if (lids > 0.0) {
 		float x = SCREEN_UV.x * 2.0 - 1.0;

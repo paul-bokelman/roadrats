@@ -12,6 +12,7 @@ var strength := 0.0                 ## 0 to 1, as it is felt now
 var wanted := 0.0                   ## where that goes
 var comes := 1.5                    ## seconds from 0 to 1
 var goes := 1.5
+var lasts := INF                    ## seconds from its beginning until the rules end it (a pill)
 var age := 0.0                      ## seconds since it began, by the run's clock
 
 var _began := 0.0

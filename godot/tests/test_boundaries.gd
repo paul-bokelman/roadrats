@@ -6,6 +6,7 @@ extends TestSuite
 ## to come. Take them off as somebody listens (the test asks for it), and keep it empty then.
 const UNLISTENED: Array[StringName] = [&"dropped", &"taken",
 	&"stage_changed", &"cash_changed",   # (Run's)
+	&"hiccuped", &"effect_started", &"effect_ended", &"changed_places",   # (Effects': for the sounds)
 	&"impact", &"broke", &"floored"]     # (Thing's, Things', Hands': for the rules and the tiger)
 ## Actions nothing reads yet: they wait for the player. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = [

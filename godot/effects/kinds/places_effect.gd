@@ -1,9 +1,7 @@
 class_name PlacesEffect
 extends Effect
-## Every now and then he and somebody near him are in each other's place: whoever was asleep on the planks has the wheel, and he
-## lies on the planks. Or it is the tiger, and he is in the cage. The host picks who; everybody sees him swell just before.
-
-const BLINK := 0.4                  ## seconds until he sees where he is
+## He swells, and then he and somebody near him are in each other's place: whoever dozed on the planks has the wheel, and he is on
+## the planks. Or it is the tiger, and he is in the cage. The host picks who, once.
 
 
 ## Where somebody is, to put another there.
@@ -32,43 +30,27 @@ class Spot:
 			seat.door.use(who)
 
 
-var _done := 0                      ## swaps so far
+var _done := false
 
 
 func begin(since: float) -> void:
 	super(since)
-	_done = _due()
+	_done = since > TUNING.places_after
 
 
 func step(delta: float) -> void:
 	super(delta)
-	if wanted <= 0.0 or _due() <= _done:
+	if _done or wanted <= 0.0 or age < TUNING.places_after:
 		return
-	_done = _due()
-	Audio.play(&"pill_swapped_on", player.global_position)
+	_done = true
 	if Net.is_host():
 		_swap()
 
 
-func _due() -> int:
-	return clampi(floori((age - TUNING.places_first) / TUNING.places_every) + 1, 0, TUNING.places_times)
-
-
-func _next() -> float:
-	return TUNING.places_first + _done * TUNING.places_every if _done < TUNING.places_times and wanted > 0.0 else INF
-
-
 func show(body: Bends.Body) -> void:
-	var left := _next() - age
-	if left < TUNING.places_warns:
-		var part := 1.0 - maxf(left, 0.0) / TUNING.places_warns
+	var part := 1.0 - (TUNING.places_after - age) / TUNING.places_warns
+	if not _done and part > 0.0:
 		body.taller += part * TUNING.places_swells * sin(part * part * 30.0)
-
-
-func see(view: Bends.View, _delta: float) -> void:
-	var ago := age - (_next() - TUNING.places_every) if _next() < INF else age - TUNING.places_first - (_done - 1) * TUNING.places_every
-	if _done > 0 and ago < BLINK:
-		view.lids = maxf(view.lids, 1.0 - ago / BLINK)
 
 
 # --- The host ------------------------------------------------------------------------------------------------------------------
@@ -82,12 +64,14 @@ func _swap() -> void:
 	if tiger != null and _is_near(tiger) and not tiger.is_busy():
 		near.append(tiger)
 	if near.is_empty() or player.ghost:
+		Net.tell_all(effects, &"hear_places", [player, null])
 		return
 	var one := near[floori(chance(&"places", roundi(effects.now() * 10.0)) * near.size())]
 	if one is Player:
 		_with_friend(one as Player)
 	else:
 		_with_tiger(one as Tiger)
+	Net.tell_all(effects, &"hear_places", [player, one])
 
 
 func _is_near(one: Node3D) -> bool:

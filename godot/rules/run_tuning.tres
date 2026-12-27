@@ -62,7 +62,12 @@ beers_most = 4
 beer_seconds = 60.0
 beer_tough = 0.25
 pill_seconds = 60.0
-pills = Array[StringName]([&"huge_head", &"tiny_voice", &"deep_voice", &"upside_down", &"moon_jumps", &"cactus_friends"])
+pill_seconds_of = Dictionary[StringName, float]({
+&"float": 30.0,
+&"places": 8.0
+})
+pills = Array[StringName]([&"swapped", &"small", &"legs", &"float", &"strange", &"places"])
+pills_for_two = Array[StringName]([&"swapped"])
 points_mood = Array[int]([400, 250, 100, 25])
 points_cage = 200
 points_crew = 300

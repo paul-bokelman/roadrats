@@ -64,8 +64,10 @@ extends Resource
 @export var beers_most: int                  ## more than these change nothing but the time
 @export var beer_seconds: float              ## until one beer has worn off
 @export var beer_tough: float                ## tougher by this share with every beer
-@export var pill_seconds: float
-@export var pills: Array[StringName]         ## what a pill can do; the names are RunPerson.PILL_WORDS
+@export var pill_seconds: float              ## how long one works
+@export var pill_seconds_of: Dictionary[StringName, float]      ## those that last another time
+@export var pills: Array[StringName]         ## what a pill can do; each is a PillDef in effects/defs
+@export var pills_for_two: Array[StringName] ## of those: nothing happens without somebody else
 
 @export_group("Score")
 @export var points_mood: Array[int]          ## the tiger calm, restless, angry, out
@@ -80,3 +82,7 @@ extends Resource
 
 static func standard() -> RunTuning:
 	return load("res://rules/run_tuning.tres") as RunTuning
+
+
+func pill_lasts(pill: StringName) -> float:
+	return pill_seconds_of.get(pill, pill_seconds)

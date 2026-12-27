@@ -14,7 +14,7 @@ const FILE := "user://settings.json"
 const SAVE_DELAY := 0.4   ## dragging a slider saves once
 const KEYS: Array[StringName] = [
 	&"volume_master", &"volume_music", &"volume_effects", &"volume_voice", &"push_to_talk",
-	&"look_speed", &"field_of_view", &"graphics", &"renderer", &"window_mode", &"key_bindings",
+	&"look_speed", &"field_of_view", &"steady_screen", &"graphics", &"renderer", &"window_mode", &"key_bindings",
 ]
 const LOOK_SPEED := Vector2(0.2, 3.0)        ## lowest, highest
 const FIELD_OF_VIEW := Vector2(60.0, 105.0)
@@ -55,6 +55,11 @@ var field_of_view := 75.0:
 		var was := field_of_view
 		field_of_view = clampf(value, FIELD_OF_VIEW.x, FIELD_OF_VIEW.y)
 		_after(&"field_of_view", was)
+var steady_screen := false:                 ## beer and pills move the camera much less (effects/)
+	set(value):
+		var was := steady_screen
+		steady_screen = value
+		_after(&"steady_screen", was)
 var graphics := Graphics.MEDIUM:
 	set(value):
 		var was := graphics

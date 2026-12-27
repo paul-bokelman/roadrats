@@ -2,9 +2,10 @@ class_name VoiceChat
 extends Node
 ## Talking to the crew: Net.voice. Your voice comes out of your character for the others, and fades with distance.
 ##   speak_from(player_id, head)   every machine, for every character it creates (also your own): where they are
+##   sound_through(player_id, bus)  a voice through a bus of its own (effects/)
 ##   muted                                            the mute key (whoever reads it sets this)
 ##   push_to_talk, talk_held                          the player's setting, and the talk key: both read here
-##   is_talking(player_id), level, mic.status             what the screen can show
+##   is_talking(player_id), loudness_of(player_id), level, mic.status             what the screen can show
 ## The microphone is only open in a session with somebody else in it, and never while muted. While nobody talks, what it
 ## hears only gets a quick look. How loud voices are is the Voice bus: Audio.set_volume.
 
@@ -26,6 +27,7 @@ var _hold_left := 0
 var _sending := false
 var _speakers: Dictionary[int, Node3D] = {}
 var _talkers: Dictionary[int, VoiceTalker] = {}
+var _buses: Dictionary[int, StringName] = {}      ## only of those who have one of their own
 var _talking: Dictionary[int, bool] = {}
 
 
@@ -55,6 +57,23 @@ func speak_from(player_id: int, head: Node3D) -> void:
 		_talkers[player_id].speak_from(head)
 
 
+## Without a bus: as everybody.
+func sound_through(player_id: int, bus := BUS) -> void:
+	if bus == BUS:
+		_buses.erase(player_id)
+	else:
+		_buses[player_id] = bus
+	if _talkers.has(player_id):
+		_talkers[player_id].sound_through(bus)
+
+
+## Of what he says now, 0 to 1: for his mouth.
+func loudness_of(player_id: int) -> float:
+	if player_id == Net.my_id():
+		return level if is_talking(player_id) else 0.0
+	return _talkers[player_id].level if _talkers.has(player_id) else 0.0
+
+
 func is_talking(player_id: int) -> bool:
 	return _talking.has(player_id)
 
@@ -65,6 +84,7 @@ func talker(player_id: int) -> VoiceTalker:
 
 func forget(player_id: int) -> void:
 	_speakers.erase(player_id)
+	_buses.erase(player_id)
 	_set_talking(player_id, false)
 	if _talkers.has(player_id):
 		_talkers[player_id].queue_free()
@@ -150,7 +170,7 @@ func _said(packet: PackedByteArray) -> void:
 	if not Net.players.has(player_id) or VoiceCodec.samples_in(packet) != frame_samples():
 		return
 	if not _talkers.has(player_id):
-		var talker_new := VoiceTalker.new().setup(TUNING, BUS)
+		var talker_new := VoiceTalker.new().setup(TUNING, _buses.get(player_id, BUS))
 		add_child(talker_new)
 		_talkers[player_id] = talker_new
 	_talkers[player_id].speak_from(_speaker(player_id))

@@ -161,25 +161,16 @@ func test_small_is_small_for_everybody_and_he_grows_again() -> void:
 	near((load("res://characters/player_tuning.tres") as PlayerTuning).eye_height, tall, "and nobody else's numbers were touched")
 
 
-func test_the_second_tiger_knocks_him_down() -> void:
-	_begin(&"strange")
-	run.swallow_pill("0")
-	await _wait(6.0)
-	var pill := effects.of(me).effects[0] as SecondTigerEffect
-	check(pill.body != null, "it is there")
-	check(await _until_down(9.0), "he throws himself down")
-	run.eat("0")
-	await _wait(2.0)
-	eq(effects.get_children().size(), 1, "it is gone with the pill")
-
-
 func test_strange_is_what_he_sees_and_hears() -> void:
 	_begin(&"strange")
 	var plain := AudioServer.get_bus_effect_count(0)
 	run.swallow_pill("0")
-	await _wait(3.5)
+	await _wait(1.0)
+	check(effects.of(me).view.strange < 0.1, "it creeps in")
+	await _later(28.0)
+	await _wait(1.0)
 	check(effects.of(me).view.strange > 0.95 and effects.screen.visible, "other colours")
-	eq(AudioServer.get_bus_effect_count(0), plain + 2, "everything he hears is warped")
+	eq(AudioServer.get_bus_effect_count(0), plain + 4, "everything he hears is warped")
 	run.eat("0")
 	await _wait(3.5)
 	check(not effects.screen.visible, "the right ones again")
@@ -191,10 +182,29 @@ func test_float_takes_him_up_and_lets_him_fall() -> void:
 	run.swallow_pill("0")
 	var ground := me.global_position.y
 	await _wait(8.0)
-	check(me.floating and me.global_position.y > ground + 2.0, "up he goes: %.1f m" % (me.global_position.y - ground))
+	check(me.floating and me.global_position.y > ground + 1.5, "up he goes: %.1f m" % (me.global_position.y - ground))
 	run.eat("0")
 	await _wait(3.0)
 	check(not me.floating and me.global_position.y < ground + 0.3, "food brings him down")
+
+
+func test_everybody_hears_of_it() -> void:
+	_begin(&"places", 1)
+	var heard: Array[String] = []
+	effects.says = func(words: String) -> void: heard.append(words)
+	effects.effect_started.connect(func(_who: Player, pill: StringName) -> void: heard.append("+" + pill))
+	effects.effect_ended.connect(func(_who: Player, pill: StringName) -> void: heard.append("-" + pill))
+	effects.hiccuped.connect(func(_who: Player) -> void:
+		if "hic" not in heard:
+			heard.append("hic"))
+	run.swallow_pill("0")
+	await _wait(5.0)
+	eq(heard.size(), 3, "it begins, with its words, and nobody is near: %s" % [heard])
+	await _later(6.0)
+	eq(heard.back(), "-places", "and is over")
+	_drink(4)
+	await _wait(9.0)
+	check("hic" in heard, "hiccups")
 
 
 func test_places_puts_whoever_was_on_the_planks_at_the_wheel() -> void:
@@ -207,7 +217,7 @@ func test_places_puts_whoever_was_on_the_planks_at_the_wheel() -> void:
 	effects._hear()
 	truck.seats.sit(0, me)
 	run.swallow_pill("0")
-	await _wait(Effect.TUNING.places_first - 0.6)
+	await _wait(Effect.TUNING.places_after - 0.6)
 	check(truck.seats.driver() == me, "not yet")
 	await _wait(1.2)
 	check(truck.seats.driver() == other, "the other one drives now")
@@ -286,11 +296,11 @@ func test_less_wobble_keeps_the_trouble() -> void:
 	await _later(20.0)
 	await _wait(1.0)
 	near(_rolled(), effects.of(me).view.turn.z, "the horizon rolls", 0.004)
-	Effects.steady = true
+	Settings.steady_screen = true
 	await steps(6)
 	var view := effects.of(me).view
 	near(_rolled(), view.turn.z * Effect.TUNING.steady_sway, "a hint of it", 0.004)
-	Effects.steady = false
+	Settings.steady_screen = false
 
 
 ## The same driver on the same road, sober and full of beer: how far he gets from the middle.

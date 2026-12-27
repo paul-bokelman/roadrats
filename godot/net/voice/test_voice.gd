@@ -138,3 +138,24 @@ func _talk_key(down: bool) -> void:
 	key.physical_keycode = KeyBindings.code_of(&"push_to_talk").to_int() as Key
 	key.pressed = down
 	get_viewport().push_input(key)
+
+
+func test_a_voice_can_go_through_a_bus_of_its_own() -> void:
+	var chat := VoiceChat.new()
+	add_child(chat)
+	var talker := VoiceTalker.new().setup(chat.TUNING, chat.BUS)
+	chat.add_child(talker)
+	chat._talkers[7] = talker
+	var head := Node3D.new()
+	add_child(head)
+	chat.speak_from(7, head)
+	chat.sound_through(7, &"Music")
+	eq([talker._flat.bus, talker._placed.bus], [&"Music", &"Music"], "both of its speakers")
+	chat.speak_from(7, null)
+	chat.speak_from(7, head)
+	eq(talker._placed.bus, &"Music", "out of another mouth too")
+	chat.sound_through(7)
+	eq([talker._placed.bus, chat._buses.size()], [chat.BUS, 0], "as everybody again")
+	near(chat.loudness_of(7), 0.0, "silent")
+	talker._play(_tone(FRAME))
+	check(chat.loudness_of(7) > 0.1, "he talks: %.2f" % chat.loudness_of(7))

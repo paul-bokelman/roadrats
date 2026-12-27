@@ -5,6 +5,7 @@ extends RefCounted
 
 const UNDER := &"Voice"
 const LOUDER := 5.4                 ## decibels the pitch shift adds of its own: measured, and taken off again
+const PHASED := 5.5                 ## and the phaser
 const PLAIN := 0.005                ## less than this off its own pitch, a voice needs no bus
 
 var route := Callable()             ## (player_id, bus): Net.voice.sound_through
@@ -61,13 +62,21 @@ func warp(much: float, now: float) -> void:
 		return
 	if _warps.is_empty():
 		var softer := AudioEffectAmplify.new()
-		softer.volume_db = -LOUDER
-		_warps.assign([_shift(), softer])
+		softer.volume_db = -LOUDER - PHASED
+		var phaser := AudioEffectPhaser.new()
+		phaser.rate_hz = 0.3
+		phaser.feedback = 0.15
+		var echo := AudioEffectReverb.new()
+		echo.room_size = 0.75
+		echo.predelay_msec = 90.0
+		_warps.assign([_shift(), phaser, echo, softer])
 		for i in _warps.size():
 			AudioServer.add_bus_effect(0, _warps[i], i)
 	var tuning := Effect.TUNING
 	var bent := tuning.strange_low + (sin(now * 1.1) + 0.5 * sin(now * 2.7)) / 1.5 * tuning.strange_bends
 	(_warps[0] as AudioEffectPitchShift).pitch_scale = lerpf(1.0, bent, much)
+	(_warps[1] as AudioEffectPhaser).depth = maxf(much, 0.1)
+	(_warps[2] as AudioEffectReverb).wet = much * tuning.strange_echo
 
 
 func _unwarp() -> void:

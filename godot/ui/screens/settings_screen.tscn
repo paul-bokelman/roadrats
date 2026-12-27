@@ -66,6 +66,10 @@ step = 5.0
 shown_times = 1.0
 unit = "°"
 
+[node name="SteadyScreen" parent="Root/Edge/Panel/Column/Content/Scroll/List" instance=ExtResource("6")]
+text = "Reduce screen wobble"
+key = &"steady_screen"
+
 [node name="Graphics" parent="Root/Edge/Panel/Column/Content/Scroll/List" instance=ExtResource("4")]
 text = "Graphics"
 key = &"graphics"
