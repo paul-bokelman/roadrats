@@ -201,9 +201,16 @@ func test_he_is_put_anywhere_at_once() -> void:
 	me.move_to(null, Vector3(8, 0.05, 30))
 	await seconds(0.2)
 	check(me.ride == null and me.on_floor and me.global_position.distance_to(Vector3(8, 0, 30)) < 0.2, "and in the world")
-	me.move_to(truck, Vector3(0, 1.3, 1.2))
-	await seconds(0.1)
-	check(me.local.sizing.fits(me.mover.global_position, 1.0), "never inside something")
+	for spot: Vector3 in [Vector3(0, 1.3, 1.2), (truck.find_child("Driver") as Node3D).position]:
+		me.move_to(truck, spot)
+		await steps(2)
+		check(me.local.sizing.fits(me.mover.global_position, 1.0, true), "never stuck in the cab: %s" % on_deck())
+		var from := me.in_frame().origin
+		wants.move = Vector2(0, 1)
+		me.yaw = PI
+		await seconds(0.8)
+		wants.move = Vector2.ZERO
+		check(me.ride == null or me.in_frame().origin.distance_to(from) > 0.5, "he can walk away")
 
 
 func test_modifiers_bend_his_controls_and_his_sight() -> void:

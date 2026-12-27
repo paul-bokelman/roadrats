@@ -59,17 +59,19 @@ func fits(feet: Vector3, size: float, stands := false) -> bool:
 	return _player.get_world_3d().direct_space_state.intersect_shape(_shape, 1).is_empty()
 
 
-## Puts him on the nearest free spot, if he doesn't fit where he is: never through a wall. False: there is none.
-func make_room(size: float) -> bool:
+## Puts him on the nearest free spot, if he doesn't fit where he is. False: there is none. He grows where he can crouch, and is
+## never pushed through a wall. Whoever has just been put there needs room to stand (not in the cab, between bench and
+## dashboard), and walls don't matter.
+func make_room(size: float, was_put := false) -> bool:
 	var feet := _player.mover.global_position
-	if fits(feet, size):
+	if fits(feet, size, was_put):
 		return true
 	var middle := Vector3.UP * Player.TUNING.crouch_height * size * 0.5
 	for ring in range(0, 13):
 		for higher: float in HEIGHTS:
 			for i in (AROUND if ring > 0 else 1):
 				var spot := feet + Vector3.UP * higher + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / AROUND) * ring * 0.2
-				if fits(spot, size) and _is_open(feet + middle, spot + middle):
+				if fits(spot, size, was_put) and (was_put or _is_open(feet + middle, spot + middle)):
 					_player.shift_to(spot)
 					return true
 	return false

@@ -10,6 +10,7 @@ var view := PlayerView.new()
 var sizing: PlayerSize
 var haunt: PlayerGhost
 var modifiers: Array[PlayerModifier] = []
+var at_hand: Interactable = null    ## in the cab: a knob he looks at. Use turns that; otherwise he gets out
 
 var _player: Player
 var _turned := Vector2.ZERO        ## what a script turned him, on its way through the modifiers
@@ -85,5 +86,7 @@ func _work_the_cab() -> void:
 	controls.steer = intent.move.x
 	controls.go = -intent.move.y if _player.seat.drives else 0.0
 	controls.holds_wheel = intent.reach_held and not _player.seat.drives
-	if intent.use:
+	if intent.use and at_hand != null:
+		Net.ask_host(_player, &"ask_use", [at_hand])
+	elif intent.use:
 		Net.ask_host(Truck.here(_player).seats, &"ask_get_out")

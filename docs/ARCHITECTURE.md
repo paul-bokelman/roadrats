@@ -235,7 +235,7 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 |---|---|
 | Knock him over | `knock_down(seconds, push)`; for a blow `Hits.strike` |
 | Make him a ghost; give him his body back, there | `become_ghost()`, `come_back(ride, at, heading)`; ask `ghost`. No body, no use, no hands; he hangs about the truck, drifts with the move keys, jump and crouch, and still has his voice |
-| Put him somewhere at once (`null`: the world) | `move_to(ride, at, heading, speed)`: all seen from that; another's are his `ride`, `in_frame().origin`, `yaw`, `velocity`. He leaves his seat and whoever has hold of him; small things he carries come along. If there is no room: the nearest free spot |
+| Put him somewhere at once (`null`: the world) | `move_to(ride, at, heading, speed)`: all seen from that; another's are his `ride`, `in_frame().origin`, `yaw`, `velocity`. He leaves his seat and whoever has hold of him; small things he carries come along. If he has no room to stand (in the cab, too: for that, `truck.seats`): the nearest free spot |
 | Shrink him, and back | `set_size(0.5, seconds)`; ask `size`. Everything of his goes with it, but not his climbing a truck. He grows only where he fits, or beside it |
 | Make him float up | `lift(speed, seconds)`; `lift(0, 0)` ends it; ask `floating`. The wind takes him once he is over the walls; holding on keeps him there |
 

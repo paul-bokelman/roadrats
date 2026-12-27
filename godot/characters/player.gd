@@ -243,7 +243,7 @@ func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
 	on_floor = false
 	if is_finite(heading):
 		yaw = wrapf(heading, -PI, PI)
-	local.sizing.make_room(size)
+	local.sizing.make_room(size, true)
 
 
 func grow(factor: float, seconds: float) -> void:

@@ -30,6 +30,8 @@ func begin() -> void:
 		_off = _wants
 		_player.put_on(truck, Transform3D(Basis.IDENTITY, _off))
 	_player.change_to(truck)
+	_player.yaw = PI                 # (he sees them drive on)
+	_player.pitch = -0.3
 
 
 func step(delta: float, intent: PlayerIntent) -> void:
