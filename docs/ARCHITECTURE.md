@@ -480,7 +480,7 @@ A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_wid
 `dirt` is clearly darker than the sand (`top`), so the way is seen from the driver's seat at midday and at golden hour.
 `rock` loses its brush marks between 60 and 260 m: far off they show as a regular weave.
 
-**What it costs** (graphics card, the lab at 1920x1080, Apple M5; a basic laptop is several times slower and starts on Low):
+**What it costs** (graphics card, the lab at 1920x1080, before the real models stood in it, Apple M5; a basic laptop is several times slower and starts on Low):
 
 | | Low | Medium | High |
 |---|---|---|---|
