@@ -134,11 +134,11 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 					var wall := road.walls_right[i] if right > 0.0 else road.walls_left[i]
 					if wall > 0.1:
 						var foot := wall_foot(x, z)
-						var step := smoothstep(foot, foot + 5.0, away) * 0.55 + smoothstep(foot + 9.0, foot + 15.0, away) * 0.45
+						var step := smoothstep(foot + 2.5, foot + 7.5, away) * 0.55 + smoothstep(foot + 11.0, foot + 16.5, away) * 0.45
 						land += wall * step * (0.86 + 0.5 * _dunes.get_noise_2d(x * 1.6 + 500.0, z * 1.6)) * (1.0 - (shaped if road.kinds[i] == RoadStretch.Kind.CANYON else smoothstep(70.0, NEAR, away)))
 			land += _bench(x, z) * smoothstep(T.bench_from, T.bench_from + 34.0, away) * _calmness(calm, x, z)
 			for gash: Gash in cuts:
-				var outside := gash.outside(Vector2(x, z)) + 3.0 * _dunes.get_noise_2d(x * 5.0, z * 5.0) * smoothstep(8.0, 20.0, away)
+				var outside := gash.outside(Vector2(x, z)) + 1.0 * _dunes.get_noise_2d(x * 5.0, z * 5.0) * smoothstep(8.0, 20.0, away)
 				if outside < 1.0:
 					var deep := (1.0 - smoothstep(-9.0, 1.0, outside)) * 0.88 + (1.0 - smoothstep(-15.0, -7.0, outside)) * 0.12
 					land -= gash.depth * deep

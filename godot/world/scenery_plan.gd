@@ -95,9 +95,15 @@ func _climb_walls() -> void:
 			var top := steepest + 1
 			while top < 13 and heights[top + 1] - heights[top] > 0.8:
 				top += 1
-			var size := clampf((heights[top] - heights[foot]) * 1.08 / WALL_HEIGHT, 0.3, 1.35)
-			var at := _beside(i, side * (FIRST + (foot + top) * 0.5 * APART + size))
-			at.y = heights[foot] - 0.5
+			var tall := heights[top] - heights[foot]
+			if tall < 5.0:
+				continue
+			var out := FIRST + (foot + top) * 0.5 * APART + tall / WALL_HEIGHT
+			var front := _on_land(i, side * (out - 5.0 * tall / WALL_HEIGHT))      # (it goes down to the ground it hangs over)
+			var base := minf(heights[foot], front.y) - 0.7
+			var size := clampf((heights[top] - base) * 1.02 / WALL_HEIGHT, 0.4, 1.35)
+			var at := _beside(i, side * out)
+			at.y = base
 			if at.distance_to(last[side]) > 8.0 * size and _wall(at, _facing_road(i, side) + _dice.randf_range(-0.2, 0.2), size):
 				last[side] = at
 
@@ -134,7 +140,7 @@ func _rock_edge(middle: Vector2i, stand: Dictionary[Vector2i, bool]) -> void:
 					or road.gashes.any(func(gash: Gash) -> bool: return gash.outside(Vector2(at.x, at.z)) < 12.0):
 				continue
 			var way := Vector3(down.x, 0.0, down.y).normalized()
-			var foot := at + way * 6.0
+			var foot := at + way * (5.4 * size + 1.5)
 			at.y = land.height(foot.x, foot.z) - _dice.randf_range(0.5, 2.0) * size
 			_put(_one_of(WALLS), at, atan2(down.x, down.y) + _dice.randf_range(-0.2, 0.2), size)
 			stand[Vector2i(x, z)] = true
@@ -240,7 +246,7 @@ func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> 
 	for gash: Gash in road.gashes:
 		if gash.outside(Vector2(at.x, at.z)) < 8.0:
 			return
-	at.y = land.height(at.x, at.z) - 0.08 * size
+	at.y = land.height(at.x, at.z) - (0.22 if kind in SceneryModels.NOT_SOLID else 0.08) * size
 	_put(kind, at, _dice.randf() * TAU, size)
 
 
