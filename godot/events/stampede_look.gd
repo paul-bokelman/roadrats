@@ -57,7 +57,7 @@ func setup(herd: Herd) -> void:
 	near.owner.free()
 	far.owner.free()
 	for i: int in DUST_AT:
-		_dust.append(DustPuff.trail(self, 44, Vector3(4.5, 0.3, 6.0), 1.0 + 0.35 * _dust.size(), 1.0 + 0.45 * _dust.size()))     # (the thickest hangs behind)
+		_dust.append(DustPuff.trail(self, 44, Vector3(4.5, 0.3, 6.0), 1.0 + 0.45 * _dust.size(), 1.0 + 0.8 * _dust.size()))     # (the highest hangs behind: a driver sees it over the bonnet)
 		_dust[-1].preprocess = 2.0
 		_dust[-1].emitting = true
 	show_herd(0.0)

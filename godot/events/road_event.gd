@@ -5,7 +5,6 @@ extends Node3D
 ## beginning is told, to late joiners too. Before and after, it costs nothing.
 
 signal started                              ## on every machine
-signal ended
 
 const T: EventsTuning = preload("res://events/events_tuning.tres")
 
@@ -62,7 +61,6 @@ func _physics_process(delta: float) -> void:
 		set_physics_process(false)
 		set_process(false)
 		_stop()
-		ended.emit()
 		return
 	_step(delta)
 

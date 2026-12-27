@@ -192,6 +192,28 @@ func test_walking_over_it_is_safe_and_running_is_not() -> void:
 			check(bridge.broken.size() > 0, "a weak one gives under somebody running (he is at %.1f)" % along)
 
 
+func test_the_ropes_can_be_held_when_the_planks_go() -> void:
+	await _stage(&"ravine", 60.0)
+	stage.stand(stage.me, 0.0, 0.0)
+	var bridge := stage.events.bridge
+	var hands := Hands.of(stage.me)
+	var on_deck := bridge.global_transform * Vector3(1.35, BridgePlan.height(0.5) + 0.2, 0.5)
+	stage.me.put_at(Transform3D(Basis.IDENTITY, on_deck))
+	var out := bridge.global_basis.x
+	stage.me.yaw = atan2(-out.x, -out.z)
+	stage.me.pitch = -0.75
+	await seconds(0.5)
+	stage.me.local.input.script_intent.reach_held = true
+	check(await until(func() -> bool: return hands.rail != null, 2.0), "he has the rope")
+	var rows := range(BridgePlan.row_at(0.5) - 4, BridgePlan.row_at(0.5) + 5)
+	bridge.give(rows)
+	await seconds(2.0)
+	check(stage.me.global_position.y > on_deck.y - 2.5, "he hangs from it, %.1f m lower" % (on_deck.y - stage.me.global_position.y))
+	stage.me.local.input.script_intent.reach_held = false
+	await seconds(2.0)
+	check(stage.me.global_position.y < on_deck.y - 6.0, "and falls when he lets go")
+
+
 func test_the_gate_clears_the_rig_and_not_who_stands_on_it() -> void:
 	await _stage(&"ravine", 45.0)
 	stage.ride(stage.me, 0.0, 0.0, stage.truck)

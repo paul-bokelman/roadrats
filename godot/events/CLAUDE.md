@@ -8,3 +8,5 @@ What happens on the way of one run: the stampede, the dust devil, the bridge. De
 - Slow and straight, the bridge holds: that is the promise. Test at 4, 6, 8, 10 and 13 m/s after touching its numbers: none, a few, a dozen, stuck or nearly, gone.
 - Numbers: `events_tuning.tres`. Models and the bridge's plan: `tools/make_events.sh`, from `art/events/out`.
 - Look at it: `tools/film.sh /abs/out.mp4 res://events/events_film.tscn --seconds=12 --event=ravine --view=seat` (options at the top of `events_film.gd`).
+- Judge a view from `--view=seat` and `--view=bed` first: they are the players' own eyes, and the bonnet hides most of the road. What must be seen from far off has to be tall.
+- After touching the herd or the bridge: `events/drive.tscn` on seeds 1, 3 and 7. The rig gets through all of them.

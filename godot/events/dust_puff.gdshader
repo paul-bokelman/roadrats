@@ -26,6 +26,7 @@ void fragment() {
 	vec2 out_from = UV * 2.0 - 1.0;
 	float lumps = texture(marks, UV * 0.35 + vec2(seed * 7.0, seed * 3.0)).r;
 	float body = 1.0 - smoothstep(0.45, 0.95, length(out_from) + (lumps - 0.5) * 0.7);
+	body *= 1.0 - smoothstep(0.75, 1.0, length(out_from));       // (nothing left where the square ends)
 	float depth = texture(depth_picture, SCREEN_UV).r;
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	float room = VERTEX.z - behind.z / behind.w;

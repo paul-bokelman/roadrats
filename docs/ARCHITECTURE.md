@@ -156,8 +156,8 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 
 | Event | What it does | For others |
 |---|---|---|
-| `Stampede` | 32 cattle: three strays, the mass, a calf that is late. About 45 s, on the road for some 20. They run round whatever stands; at speed they can't get out of the way, and a hit takes up to 4 m/s. Whoever is on the ground is run over | `started`, `ended`, `centre`, `pace` |
-| `DustDevil` | 32 s, wandering over the road and towards the rig. Shoves and twists the trailer, takes up to 7 loose things and flings them, lifts whoever holds on to nothing 6 m up and drops him; inside, sight ends after a few metres | `started`, `ended`, `centre`, `strength`, `where(seconds)`, `caught(body)` |
+| `Stampede` | 32 cattle: three strays, the mass, a calf that is late. About 45 s, on the road for some 20. They run round whatever stands; at speed they can't get out of the way, and a hit takes up to 4 m/s. Whoever is on the ground is run over | `started`, `centre`, `pace` |
+| `DustDevil` | 32 s, wandering over the road and towards the rig. Shoves and twists the trailer, takes up to 7 loose things and flings them, lifts whoever holds on to nothing 6 m up and drops him; inside, sight ends after a few metres | `started`, `centre`, `strength`, `where(seconds)`, `caught(body)` |
 | `Bridge` | At 4 m/s it holds, at 6 a couple of planks go, at 8 a dozen, from 10 on the rig falls through or into the ravine (`Drop`). Hard braking and a trailer that stands across count too, and so does somebody running over a weak plank. The gate's beam clears the rig and sweeps the cab's roof. Its hand ropes can be held (`HandRail`): who holds one hangs there when the planks go | `plank_broke(at)`, `groaned(amount)`, `gate_hit(body)`, `broken`, `angle` |
 
 - `cargo_battered(speed)` (host): what the herd and the dust devil do to the trailer; the run hears it as `hit_cage`.
@@ -376,9 +376,9 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `Keepers` makes them when a run is joined up, and the host tells them what happened.
 
 - **Calm** he looks at whoever is near, mumbles, wipes his counter or sweeps. When the cash falls and somebody is close by, he points at what was bought and nods.
-- **Robbed** (`run.keeper_angered`) he comes out with a broom after the thief, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop (`run.stop_here()`). `refused(stop, by)`: he shakes his head at who wants to pay after that.
+- **Robbed** (`run.keeper_angered`) he comes out with a broom after the thief, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop (`run.stop_here()`). He sells nothing for the rest of the run: `refused(stop, by)` shakes his head and shouts.
 - **Knocked about:** a shove or a punch pushes him; a thrown thing or the truck floors him, and he gets up angrier.
-- **The buyer** walks to the cage when the tiger is delivered, looks at it, nods and goes to stand beside the crew's photo.
+- **The buyer** walks to the cage when the tiger is delivered, looks at it, nods (`Keepers.buyer_content`, on every machine, about 8 s after the delivery) and goes to stand beside the crew's photo.
 - `KeeperMind` thinks, on the host; `KeeperMap` is the lot as squares, for the way out from behind a counter; `KeeperShow` is what is seen, on every machine.
 - **For sound:** `Keepers.mumbled(keeper, angry)`, `keeper.kind`, `keeper.mouth()`.
 - Two copies: `tools/net_smoke.sh keepers`. Films: `res://keepers/film/keepers_film.tscn`.

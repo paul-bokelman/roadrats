@@ -1,7 +1,7 @@
 class_name BridgeDeck
 extends Node3D
 ## What is solid of the bridge: a box for every row of planks, in one body for each bay so that it can sway, the low logs
-## along its edges, and the hand ropes, which only stop people. The gates stand still.
+## along its edges, and the hand ropes, which only stop people and can be held (HandRail). The gates stand still.
 
 const BAYS := 24
 const PER_BAY := BridgePlan.ROWS / BAYS
@@ -26,6 +26,7 @@ func _init() -> void:
 	for bay in BAYS:
 		var body := _body(Layers.WORLD)
 		var ropes := _body(Layers.PEOPLE_ONLY)
+		ropes.add_to_group(HandRail.GROUP)
 		_bodies.append(body)
 		_ropes.append(ropes)
 		for i in PER_BAY:
