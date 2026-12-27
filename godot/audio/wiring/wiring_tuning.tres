@@ -13,6 +13,7 @@ grinds = 0.125
 revs_follow = 7.0
 load_follow = 5.0
 unloaded = 0.355
+strained = 1.4
 holds_speed = 0.8
 coast_from = Vector2(45, 70)
 outside = 1.35
@@ -65,6 +66,7 @@ echoes = Dictionary[int, StringName]({
 1: &"canyon"
 })
 wind = 1.0
+wind_still = 1.6
 wind_fades = 6.0
 wind_breathes = 0.8
 gusts_every = Vector2(20, 60)

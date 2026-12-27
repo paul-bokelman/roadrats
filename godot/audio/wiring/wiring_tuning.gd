@@ -13,6 +13,7 @@ extends Resource
 @export var revs_follow := 0.0             ## a second: how fast the revs get where they belong
 @export var load_follow := 0.0
 @export var unloaded := 0.0                ## level of the pulling loops with no load
+@export var strained := 0.0                ## and with all of it: up a hill, pulling away
 @export var holds_speed := 0.0             ## load that is heard at top speed, when the pull itself is nearly nothing
 @export var coast_from := Vector2.ZERO     ## hertz: the coasting loop comes in between these
 @export var outside := 0.0                 ## level of the truck's own loops for whoever isn't in its cab (there: 1)
@@ -64,6 +65,7 @@ extends Resource
 @export var winds: Dictionary[int, StringName] = {}        ## by RoadStretch.Kind
 @export var echoes: Dictionary[int, StringName] = {}       ## AudioTuning.echoes, by the same
 @export var wind := 0.0
+@export var wind_still := 0.0             ## as many times as loud for whoever stands still
 @export var wind_fades := 0.0
 @export var wind_breathes := 0.0           ## how much it comes and goes
 @export var gusts_every := Vector2.ZERO

@@ -83,7 +83,7 @@ func look(delta: float) -> void:
 	_towed = towed
 	# First the engine stops, and it is quiet, and the metal ticks. Then the note.
 	var stop := _run.stop_here()
-	var rests := stop > _arrived and _truck.velocity.length() < 0.2
+	var rests := not _run.is_over() and stop > _arrived and _truck.velocity.length() < 0.2
 	_quiet_for = _quiet_for + delta if rests else 0.0
 	if _quiet_for > T.arrives_after:
 		if Audio.hero(&"hero_arrive") or _quiet_for > T.arrives_after * 3.0:      # (another may just have sounded)

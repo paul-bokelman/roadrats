@@ -1,6 +1,8 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
 ##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop [--seed=1] [--music]
+##   --at=stampede|dust_devil|ravine|climb|canyon|hills: drive and escape begin a little before that, not on the flats (--before=metres).
+##   --from=bed: heard from the truck's bed, not from the driver's seat.
 ##   --moment=slide: from the truck's bed, the cage without a strap going off the back on a climb.
 ##   --moment=delivered|lost: the end, by the rules, with its board and photo.
 ##   --moment=leg: from one stop to the next, through the herd (about 150 s). --buses=/abs/folder: what each bus sent, as files.
@@ -34,9 +36,9 @@ func _ready() -> void:
 	if _args.has("music"):
 		_radio_on()
 	match _args.get("moment", "drive"):
-		"drive": _drive(_stretch(&"flats"))
+		"drive": _drive(_where())
 		"escape":
-			_drive(_stretch(&"flats"))
+			_drive(_where())
 			await _seconds(4.0)
 			_place.run.tiger.hunger = 0.72
 			await _seconds(7.0)
@@ -79,15 +81,29 @@ func _process(_delta: float) -> void:
 				_begun.append("%s %.1f" % [id, _known[id]])
 
 
-func _stretch(_kind: StringName) -> float:
-	for one: RoadStretch in _place.way.road.stretches:
+func _where() -> float:
+	var road := _place.way.road
+	var before := (_args.get("before", "150") as String).to_float()
+	match _args.get("at", ""):
+		"stampede", "dust_devil", "ravine": return road.slot(StringName(_args["at"])).metres - before
+		"climb": return _first(RoadStretch.Kind.CLIMB) - before
+		"canyon": return _first(RoadStretch.Kind.CANYON) - before
+		"hills": return _first(RoadStretch.Kind.HILLS) - before
+	for one: RoadStretch in road.stretches:
 		if one.kind == RoadStretch.Kind.FLATS and one.paved:
 			return one.from + 60.0
 	return 100.0
 
 
+func _first(kind: RoadStretch.Kind) -> float:
+	for one: RoadStretch in _place.way.road.stretches:
+		if one.kind == kind:
+			return one.from
+	return 300.0
+
+
 func _drive(from: float, sits := true) -> RoadDriver:
-	if sits:
+	if sits and _args.get("from", "seat") == "seat":
 		_sit()
 	var driver := RoadDriver.new()
 	add_child(driver)
@@ -97,7 +113,25 @@ func _drive(from: float, sits := true) -> RoadDriver:
 	_place.truck.handbrake_on = false
 	_place.truck.set_off(_place.truck.global_basis.z * 12.0)
 	_place.trailer.set_off(_place.truck.global_basis.z * 12.0)
+	_fill_up()
+	if _args.get("from", "") == "bed":
+		_stand_in_the_bed()
 	return driver
+
+
+## The rules think it drove here.
+func _fill_up() -> void:
+	for i in 6:
+		await _seconds(0.25)
+		_place.run.truck.gas = 80.0
+
+
+## Looking back over the trailer, as everybody there does.
+func _stand_in_the_bed() -> void:
+	var me := _place.players.me()
+	me.put_on(_place.truck, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0.0, _place.truck.deck_height + 0.05, -1.8)))
+	me.yaw = 0.0
+	me.pitch = -0.1
 
 
 ## The whole way between two stops, the one with the herd, and in at the second.
@@ -122,11 +156,7 @@ func _slide() -> void:
 	_place.cargo.load_on(_place.trailer)
 	for i in _place.run.tiger.straps:
 		_place.run.undo_strap()
-	var me := _place.players.me()
-	me.put_on(_place.truck, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0.0, _place.truck.deck_height + 0.05, -1.8)))
-	me.pitch = -0.1
-	await _seconds(0.5)
-	_place.run.truck.gas = 100.0            # (the way here was no driving)
+	_stand_in_the_bed()
 	while is_inside_tree():
 		await _seconds(1.0)
 		var cage := _place.cargo

@@ -48,7 +48,8 @@ func look(delta: float) -> void:
 	var kind := _road.kind_at(_road.nearest(here))
 	Audio.room.echo(T.echoes.get(kind, &""))
 	_time += delta
-	var breath := 1.0 + T.wind_breathes * _breeze.get_noise_1d(_time * 12.0)
+	# (on the road the truck has the word; whoever stands still hears the desert)
+	var breath := (1.0 + T.wind_breathes * _breeze.get_noise_1d(_time * 12.0)) * lerpf(T.wind_still, 1.0, clampf(_fast / T.made_at, 0.0, 1.0))
 	for id: StringName in _winds:
 		_winds[id].to(T.wind * breath if id == T.winds[kind] else 0.0, T.wind_fades)
 	_hear_the_ride(here, delta, cab)

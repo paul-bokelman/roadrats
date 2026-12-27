@@ -33,7 +33,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Truck
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them | loop | far | 3 |
+| **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them, and wanders by 2%; up to 1.4 times as loud under full load | loop | far | 3 |
 | engine_coast | Fades in as the foot comes off; the pulling loops drop 9 dB | loop | middle | 2 |
 | **engine_start** | The key, when it catches: on Play, and when somebody takes the wheel of a truck left standing | 3 | far | 3 |
 | engine_fail | The key, no gas or too hot: every 4.5 s while he keeps his foot down (only he hears it) | 3 | middle | 3 |
@@ -118,7 +118,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### World
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| **wind_flats**, wind_canyon, wind_ledge | One of the three, by the kind of road; 6 s crossfade | loop | all | 3 |
+| **wind_flats**, wind_canyon, wind_ledge | One of the three, by the kind of road; 6 s crossfade; up to 1.6 times as loud for whoever stands still | loop | all | 3 |
 | **wind_ride** | Air round your ears by speed; louder on the bed, almost none in the cab | loop | all | 2 |
 | wind_gust | Every 20 to 60 s in the open | 3 | all | 0 |
 | dust_devil, stampede | The events | loop | far | 3 |
@@ -156,7 +156,7 @@ A pill's accent is a small hero sound: one steel gesture on A and E that does wh
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
 | **hero_start** | The truck first pulls out | 1 | all | 3 |
-| hero_arrive | Engine off at a stop, 5 s later: first the quiet and the ticking metal | 1 | all | 3 |
+| hero_arrive | The truck has stood at a new stop for 5 s; never over the results | 1 | all | 3 |
 | **hero_wrong** | The cage opens, the trailer is loose, somebody is left behind | 1 | all | 3 |
 | **hero_delivered** | The tiger is handed over | 1 | all | 3 |
 | hero_lost | The trip is over | 1 | all | 3 |

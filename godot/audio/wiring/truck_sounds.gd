@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 		var grinds := revs.up and _truck.load > 0.7 and randf() < T.grinds
 		Audio.play(&"gear_grind" if grinds else &"gear_shift", at_engine())
 	var level := lerpf(T.outside, 1.0, Audio.room.cab) if on else 0.0
-	var pulling := lerpf(T.unloaded, 1.0, revs.pull)
+	var pulling := lerpf(T.unloaded, T.strained, pow(revs.pull, 1.4))
 	var idles := clampf(inverse_lerp(T.gears[0] * 2.6, T.idle_hz, revs.hz), 0.0, 1.0)
 	_time += delta
 	var hz := revs.hz * (1.0 + T.hunts * _hunt.get_noise_1d(_time * 40.0))

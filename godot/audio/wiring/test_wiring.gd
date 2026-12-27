@@ -193,6 +193,17 @@ func test_hands_at_work_are_heard() -> void:
 	check(Audio._world._last_start.has(&"grunt_effort"), "he groans as he heaves")
 
 
+func test_the_end_has_the_last_note() -> void:
+	_wire()
+	await rig_to(1)
+	run.stage = Run.Stage.DELIVERED
+	Audio._hero_at = -INF
+	sounds.run._arrived = 0
+	sounds.run._quiet_for = SoundPart.T.arrives_after * 4.0
+	sounds.run.look(0.25)
+	eq(sounds.run._arrived, 0, "no note of arriving over the results")
+
+
 func test_the_road_events_are_heard() -> void:
 	_wire()
 	var events := place.get_node_or_null("Events") as RoadEvents
