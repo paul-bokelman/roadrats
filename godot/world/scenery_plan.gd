@@ -55,6 +55,7 @@ func _init(new_land: Land) -> void:
 	_poles()
 	_signs()
 	_finds()
+	_edges()
 
 
 # --- Rock walls ---
@@ -279,11 +280,11 @@ func _on_ground(kind: StringName, at: Vector3, size: float, off_road: float) -> 
 	_put(kind, at, _dice.randf() * TAU, size)
 
 
-## Room for truck and trailer to come off the road, turn round and go back, on both sides of it.
+## Room for truck and trailer to turn round on both sides of the road, and to pull in before a stop and out after it.
 func _is_by_a_stop(at: Vector3) -> bool:
 	for stop: RoadSlot in road.stops:
 		var there := stop.place.affine_inverse() * at
-		if absf(there.x) < 34.0 and there.z > -26.0 and there.z < 40.0:
+		if absf(there.x) < 34.0 and there.z > -26.0 and there.z < 40.0 or absf(there.x) < 66.0 and there.z > -4.0 and there.z < 20.0:
 			return true
 	return false
 
@@ -327,6 +328,26 @@ func _finds() -> void:
 			if road.kinds[i] in [Kind.FLATS, Kind.HILLS]:
 				_on_ground(kind, _beside(i, _dice.randf_range(9.0, 17.0) * (1.0 if _dice.randf() < 0.7 else -1.0)), 1.0, 8.0)
 				break
+
+
+## Along the dirt road, now and then: one post or one stone, on the outside of the bend where there is one.
+func _edges() -> void:
+	var metres := 40.0
+	while metres < road.length - 40.0:
+		var i := roundi(metres / Road.STEP)
+		metres += _dice.randf_range(70.0, 150.0)
+		var bend := wrapf(road.headings[mini(i + 12, road.points.size() - 1)] - road.headings[i], -PI, PI)
+		var side := signf(bend) if absf(bend) > 0.12 else (1.0 if _dice.randf() < 0.5 else -1.0)
+		var at := _on_land(i, side * _dice.randf_range(4.7, 5.3))
+		var turn := _dice.randf() * TAU
+		var is_post := _dice.randf() < 0.55
+		if road.paved[i] == 1 or _is_by_a_stop(at):
+			continue
+		if is_post:
+			var post := _put(&"edge_post", at + Vector3.DOWN * 0.1, road.headings[i], 1.0)
+			post.place.basis = post.place.basis * Basis(Vector3.BACK, _dice.randf_range(-0.12, 0.12))
+		else:
+			_on_ground(&"boulder_b", at + (at - road.points[i]).normalized() * 0.6, _dice.randf_range(0.3, 0.45), 4.5)
 
 
 # --- Placing ---

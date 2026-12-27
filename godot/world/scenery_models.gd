@@ -4,7 +4,8 @@ class_name SceneryModels
 const FOLDER := "res://kit/desert/%s.tscn"
 const ROCKS: Array[StringName] = [&"wall_a", &"wall_b", &"wall_c", &"wall_d", &"stack_a", &"stack_b", &"stack_c", &"boulder_a", &"boulder_b",
 	&"boulder_c", &"butte_a", &"butte_b", &"mesa_a", &"mesa_b"]
-const THINGS: Array[StringName] = [&"cactus_a", &"cactus_b", &"bush_a", &"bush_b", &"pole", &"sign_left", &"sign_right", &"wreck", &"skull"]
+const THINGS: Array[StringName] = [&"cactus_a", &"cactus_b", &"bush_a", &"bush_b", &"pole", &"sign_left", &"sign_right", &"wreck", &"skull",
+	&"edge_post"]
 const NOT_SOLID: Array[StringName] = [&"bush_a", &"bush_b"]
 
 static var _models: Dictionary[StringName, Model] = {}

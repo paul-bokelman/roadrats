@@ -194,8 +194,9 @@ func _mark_places() -> void:
 			stop.to = middle + T.pad.x * 0.5
 			stop.size = T.pad
 			var road := _road.at(middle)
-			var right := 1.0 if _dice.randf() < 0.7 else -1.0
-			var out := Vector3(road.basis.x.x, 0.0, road.basis.x.z).normalized() * right
+			_dice.randf()                      # (it used to choose the side; without it every seed would be another road)
+			# always on the right: truck and trailer pull in, park and leave forwards
+			var out := Vector3(road.basis.x.x, 0.0, road.basis.x.z).normalized()
 			stop.place = Transform3D(Basis.looking_at(out), road.origin + out * (T.pad_gap + T.pad.y * 0.5) + Vector3.DOWN * Road.OVER_LAND)
 			_road.stops.append(stop)
 		if stretch.event != &"":

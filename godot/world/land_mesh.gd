@@ -4,8 +4,6 @@ class_name LandMesh
 
 const CELLS := 32                         ## a square of ground is this many cells each way
 const FAR_CELLS := 16                     ## and the biggest, far off, this many
-const ACROSS: Array[float] = [-7.6, -5.3, -3.5, 0.0, 3.5, 5.3, 7.6]        ## the ribbon, metres from the centre line
-const DOWN: Array[float] = [-1.6, -0.10, -0.01, 0.03, -0.01, -0.10, -1.6]  ## its edges run under the ground
 
 static var _indices := _make_indices(CELLS)
 static var _far_indices := _make_indices(FAR_CELLS)
@@ -62,18 +60,23 @@ static func ribbon(land: Land, first: int, last: int) -> Array:
 	var colours := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
-	var width := ACROSS.size()
+	var is_paved := road.paved[first] == 1
+	var shape := RoadShape.paved if is_paved else RoadShape.dirt
+	var width := shape.out.size()
 	for i in range(first, last + 1):
 		var point := road.points[i]
 		var heading := road.headings[i]
 		var right := Vector3(cos(heading), 0.0, -sin(heading))
 		var up := (right.cross(road.points[mini(i + 1, road.points.size() - 1)] - road.points[maxi(i - 1, 0)])).normalized()
+		# (a ribbon ends on the first sample of the next one, which may be the other kind)
+		var rutted := 0.0 if is_paved or road.paved[i] == 1 else RoadShape.rutted(road, i)
 		for k in width:
-			var place := point + right * ACROSS[k] + Vector3.UP * DOWN[k]
+			var out := shape.out[k]
+			var place := point + right * out + Vector3.UP * shape.height(k, rutted)
 			vertices.append(place - origin)
-			normals.append(up)
-			colours.append(land.colour(place.x, place.z, 1.0, absf(ACROSS[k])))
-			uvs.append(Vector2(ACROSS[k], i * Road.STEP))
+			normals.append((up - right * shape.slope[k] * rutted).normalized())
+			colours.append(land.colour(place.x, place.z, 1.0, absf(out)))
+			uvs.append(Vector2(lerpf(out, shape.known_as[k], rutted), i * Road.STEP))
 		if i < last:
 			var at := (i - first) * width
 			for k in width - 1:

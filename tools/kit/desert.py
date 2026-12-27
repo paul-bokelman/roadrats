@@ -215,6 +215,14 @@ def pole(m):
     m.solid_round(0.15, 8.0)
 
 
+@piece("desert")
+def edge_post(m):
+    """A weathered post at the edge of a dirt road, its head painted once."""
+    m.box((0.22, 0.95, 0.20), (0, 0, 0), WOOD, "cloth", bevel=0.025)
+    m.box((0.23, 0.34, 0.21), (0, 0.95, 0), CREAM, "cloth", bevel=0.03)
+    m.solid_round(0.11, 1.28)
+
+
 def _bend_sign(m, side):
     """A yellow warning diamond with an arrow, facing +z."""
     m.box((0.09, 2.3, 0.07), (0, 0, 0), STEEL)
