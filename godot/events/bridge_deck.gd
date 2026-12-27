@@ -27,6 +27,8 @@ func _init() -> void:
 		var body := _body(Layers.WORLD)
 		var ropes := _body(Layers.PEOPLE_ONLY)
 		ropes.add_to_group(HandRail.GROUP)
+		body.name = "Bay%d" % bay
+		ropes.name = "Ropes%d" % bay         # (the same path on every machine: friends see his hand on it)
 		_bodies.append(body)
 		_ropes.append(ropes)
 		for i in PER_BAY:

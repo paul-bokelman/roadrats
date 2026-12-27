@@ -205,6 +205,7 @@ func test_the_ropes_can_be_held_when_the_planks_go() -> void:
 	await seconds(0.5)
 	stage.me.local.input.script_intent.reach_held = true
 	check(await until(func() -> bool: return hands.rail != null, 2.0), "he has the rope")
+	check(not "@" in str(bridge.get_path_to(hands.rail)), "which has the same path everywhere: %s" % bridge.get_path_to(hands.rail))
 	var rows := range(BridgePlan.row_at(0.5) - 4, BridgePlan.row_at(0.5) + 5)
 	bridge.give(rows)
 	await seconds(2.0)
