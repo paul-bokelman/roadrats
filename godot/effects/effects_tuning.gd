@@ -7,7 +7,9 @@ extends Resource
 @export var beer_goes := 4.0                ## and back, when food sobers him up
 @export var answers := Vector2(26.0, 4.6)   ## how quickly steps and the wheel answer: sober, and full of beer
 @export var settles := Vector2(1.0, 0.34)   ## and how well they stop there: 1 at once, less overshoots
-@export var wheel_wanders := 0.62           ## of the whole way round: how far the wheel goes off by itself
+@export var wheel_answers := Vector2(26.0, 3.1)        ## the same at the wheel
+@export var wheel_settles := Vector2(1.0, 0.26)
+@export var wheel_wanders := 0.8            ## of the whole way round: how far the wheel goes off by itself
 @export var wheel_seconds := 4.6            ## there and back
 @export var look_answers := Vector2(60.0, 13.0)       ## the same for his eyes
 @export var look_settles := Vector2(1.0, 0.5)
@@ -31,7 +33,6 @@ extends Resource
 @export var leans := 0.24                   ## radians
 @export var hiccup_every := 6.5
 @export var hiccup_seconds := 0.2
-@export var hiccup_jump := 0.13             ## he is taller by this share, for a moment
 @export var hiccup_pitch := 1.75
 @export var beer_pitch := 0.82              ## his voice, full of beer
 @export var beer_wobble := 0.085            ## up and down, of its pitch
@@ -49,6 +50,7 @@ extends Resource
 @export var legs_warm_up := 2.2             ## seconds in which they twitch
 @export var legs_aside := 0.7               ## how much he can still steer them
 @export var legs_gas := 1.0
+@export var legs_drum := 0.007              ## radians his head nods with his feet, in the cab
 @export_group("Small")
 @export var small_size := 0.5
 @export var small_stretch := 0.23           ## metres: in the cab he cranes his neck, and just sees the road over the dashboard

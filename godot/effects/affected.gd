@@ -116,5 +116,7 @@ func _bend_body() -> void:
 	var figure := look.figure
 	figure.treads = body.treads
 	figure.lean = body.lean
+	if body.hiccup > 0.0:
+		figure.hiccup(body.hiccup)
 	if body.taller != 0.0:
 		figure.global_basis *= Basis.from_scale(Vector3(1.0 - body.taller * 0.5, 1.0 + body.taller, 1.0 - body.taller * 0.5))

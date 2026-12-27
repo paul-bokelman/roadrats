@@ -32,3 +32,9 @@ func show(body: Bends.Body) -> void:
 	body.treads = player.tuning.run_speed
 	if player.seat != null:
 		body.taller += absf(sin(effects.now() * 13.0)) * 0.05
+
+
+## His feet drum on the floor of the cab.
+func see(view: Bends.View, _delta: float) -> void:
+	if player.seat != null and _runs():
+		view.turn.x += sin(effects.now() * 13.0) * TUNING.legs_drum

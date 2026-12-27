@@ -356,13 +356,13 @@ effects.voices.tiger_mouth = tiger                  # the real one: also for swa
 
 | What | He | His friends |
 |---|---|---|
-| Beer | Two of everything, the horizon rolls; feet, wheel and eyes answer late and go too far; stumbles, hiccups. Four bottles: he passes out, walks on and wakes up elsewhere; at the wheel he nods off | He leans, hiccups, falls; his voice is lower and wobbles |
+| Beer | Two of everything, the horizon rolls; feet, wheel and eyes answer late and go too far; stumbles, hiccups. At the wheel every bottle is worse than the last. Four bottles: he passes out, walks on and wakes up elsewhere; at the wheel he nods off | He leans, hiccups, falls; his voice is lower and wobbles |
 | `swapped` | Nothing, until somebody laughs | His voice comes out of a friend, the friend's out of him |
 | `small` | Half his size, looks through the wheel; everybody else rumbles | He is tiny and squeaks |
 | `float` | Goes up slowly for half a minute, then falls; the wind takes him once he is over the walls | He hangs askew, running on air; somebody has to hold on to him |
 | `strange` | Wrong colours in flat tones, one set after another; everything he hears is low, bends and echoes; worst in the middle | They sound wrong to him, and hear him ask |
 | `places` | He swells, and he and a friend nearby, or the tiger, are in each other's place, seat and all | A friend at the wheel who wasn't. Or the tiger is out, and he is in its cage |
-| `legs` | They run; at the wheel the foot stays on the gas, only the handbrake helps | He runs, on the spot if he must |
+| `legs` | They run; at the wheel the foot stays on the gas for as long as the pill lasts, only the handbrake helps | He runs, on the spot if he must |
 
 - **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
 - **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him; where the host has to (size, `lift()`, `move_to()`, `Run.move_tiger()`), its copy of the effect asks.
@@ -371,6 +371,7 @@ effects.voices.tiger_mouth = tiger                  # the real one: also for swa
 - A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts. `strange` warps Master.
 - **For the sounds:** `hiccuped`, `effect_started`, `effect_ended`, `changed_places`, on every machine. Nothing here plays a sound.
 - Numbers: `effects_tuning.gd`; how long each lasts, and which need a friend: `RunTuning`. Try and film it: `effects/lab.tscn` (its script says how).
+- Two copies over a bad line, every pill and a late joiner: `tools/net_smoke.sh effects`.
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.

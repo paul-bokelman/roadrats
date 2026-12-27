@@ -30,14 +30,18 @@ func _init() -> void:
 # --- His own machine --------------------------------------------------------------------------------------------------------
 
 func steer(intent: PlayerIntent, delta: float) -> void:
-	_feet.follow(intent.move, lerpf(TUNING.answers.x, TUNING.answers.y, _eased()), lerpf(TUNING.settles.x, TUNING.settles.y, _eased()), delta)
+	var drives := player.seat != null
+	var answers := TUNING.wheel_answers if drives else TUNING.answers
+	var settles := TUNING.wheel_settles if drives else TUNING.settles
+	var much := strength if drives else _eased()
+	_feet.follow(intent.move, lerpf(answers.x, answers.y, much), lerpf(settles.x, settles.y, much), delta)
 	intent.move = _feet.at.limit_length(1.0)
 	_stumble(intent)
 	_twitch(intent)
 	_pass_out(intent, delta)
 
 
-## The first bottles are felt the most.
+## The first bottles are felt the most; at the wheel every one is worse than the last.
 func _eased() -> float:
 	return pow(strength, 0.6)
 
@@ -60,7 +64,7 @@ func _stumble(intent: PlayerIntent) -> void:
 func _twitch(intent: PlayerIntent) -> void:
 	if player.seat != null:
 		var turn := effects.now() * TAU / TUNING.wheel_seconds
-		var wanders := (sin(turn) + 0.6 * sin(turn * 0.57 + 1.3)) / 1.6 * TUNING.wheel_wanders * _eased()
+		var wanders := (sin(turn) + 0.6 * sin(turn * 0.57 + 1.3)) / 1.6 * TUNING.wheel_wanders * strength
 		intent.move.x = clampf(intent.move.x + wanders, -1.0, 1.0)
 	var one := _hiccup()
 	if player.seat != null and one.x < TUNING.hiccup_seconds:
@@ -151,11 +155,8 @@ func show(body: Bends.Body) -> void:
 	var one := _hiccup()
 	if one.x < TUNING.hiccup_seconds and int(one.y) != _heard:
 		_heard = int(one.y)
+		body.hiccup = strength
 		effects.hiccuped.emit(player)
-	if one.x < TUNING.hiccup_seconds * 2.0:
-		var part := one.x / TUNING.hiccup_seconds
-		body.taller += TUNING.hiccup_jump * (sin(PI * part) if part < 1.0 else -0.4 * sin(PI * (part - 1.0)))
-		body.lean.y -= 0.12 * sin(PI * minf(part, 1.0))
 
 
 func speak(voice: Bends.Voice) -> void:

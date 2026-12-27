@@ -26,11 +26,13 @@ class View:
 class Body:
 	var lean := Vector2.ZERO        ## radians, over his feet: to his right, forward
 	var treads := 0.0               ## metres a second: his legs run at least this fast, wherever he is
+	var hiccup := 0.0               ## more than 0: he has one now
 	var taller := 0.0               ## a jolt: this share of his height
 
 	func clear() -> void:
 		lean = Vector2.ZERO
 		treads = 0.0
+		hiccup = 0.0
 		taller = 0.0
 
 

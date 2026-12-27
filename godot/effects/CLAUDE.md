@@ -7,4 +7,5 @@ What beer and the pills do to a player. Details: `docs/ARCHITECTURE.md` (Beer an
 - Numbers: `effects_tuning.gd` (its values are the defaults; the `.tres` holds only what differs).
 - Comfort: nothing flickers. What moves the camera goes through `Bends.View`, so "less wobble" can take it out; the trouble with his hands stays.
 - The screen effect stays crisp: two pictures, no blur (`docs/ART.md`).
-- After a change: film it from both sides, `tools/film.sh /abs/x.mp4 res://effects/lab.tscn --do=beer --since=20 --where=deck --seen=friend` (see `lab.gd`), look at it, then `tools/test.sh --only=effects`.
+- After a change: film it from both sides, `tools/film.sh /abs/x.mp4 res://effects/lab.tscn --do=beer --since=20 --where=deck --seen=friend` (see `lab.gd`), look at it, then `tools/test.sh --only=effects` and `tools/net_smoke.sh effects`.
+- Voices in films and samples (`docs/pictures/effects/`) come from the public-domain LibriVox readings in `audio/CREDITS.md`, passed with `--speech=`. Never the Mac's own voice: the repository is public.

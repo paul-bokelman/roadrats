@@ -3,6 +3,8 @@ extends TrackSuite
 
 const DELTA := 1.0 / 120.0
 
+const DRIVES := 3000              ## steps: 25 s, several times there and back
+
 var run: Run
 var effects: Effects
 
@@ -143,6 +145,10 @@ func test_legs_keep_the_foot_on_the_gas() -> void:
 	run.swallow_pill("0")
 	await _wait(5.0)
 	check(truck.forward_speed() > 8.0, "off it goes: %.1f" % truck.forward_speed())
+	var before := truck.forward_speed()
+	wants.move = Vector2(0, 1)
+	await _wait(1.5)
+	check(truck.forward_speed() > before, "his foot won't go to the brake")
 	wants.jump_held = true
 	check(await until(func() -> bool: return truck.forward_speed() < 2.0, 10.0), "only the handbrake helps")
 
@@ -303,15 +309,17 @@ func test_less_wobble_keeps_the_trouble() -> void:
 	Settings.steady_screen = false
 
 
-## The same driver on the same road, sober and full of beer: how far he gets from the middle.
-func test_a_drunk_driver_weaves() -> void:
-	var sober := await _drive(0)
-	var drunk := await _drive(3)
-	print("  off the middle of the road: sober %.1f m, three beers %.1f m" % [sober, drunk])
-	check(drunk > sober + 0.5, "sober %.1f m, drunk %.1f m" % [sober, drunk])
+## The same driver on the same road, with more and more beer: how far he gets from the middle.
+func test_a_drunk_driver_weaves_more_with_every_bottle() -> void:
+	var off := PackedVector2Array()
+	for bottles in 4:
+		off.append(await _drive(mini(bottles, 1)))
+	print("  off the middle of the road with 0, 1, 2 and 3 beers, on average and at worst: ", off)
+	check(off[1].x > off[0].x and off[2].x > off[1].x and off[3].x > off[2].x, "worse with every bottle")
+	check(off[3].y > 1.5, "three: all over the road")
 
 
-func _drive(bottles: int) -> float:
+func _drive(bottles: int) -> Vector2:
 	if effects == null:
 		_begin()
 		truck.seats.sit(0, me)
@@ -321,15 +329,18 @@ func _drive(bottles: int) -> float:
 	var driver := track.drive(700.0)
 	var hands := truck.script_controls
 	var most := 0.0
-	for i in 1200:
+	var sum := 0.0
+	for i in DRIVES:
 		truck.script_controls = null
 		wants.move = Vector2(hands.steer, -hands.go)
 		if i % 12 == 0:
 			run.advance(0.1, 0.0, 100.0)
 		await steps(1)
-		most = maxf(most, truck.global_position.distance_to(track.road.at(driver.along)))
+		var off := truck.global_position.distance_to(track.road.at(driver.along))
+		most = maxf(most, off)
+		sum += off
 	driver.let_go()
-	return most
+	return Vector2(sum / DRIVES, most)
 
 
 func _rolled() -> float:
