@@ -12,3 +12,4 @@ friction = 0.7
 bounce = 0.1
 id = &"rock"
 title = "Rock"
+hold_on_palm = true
