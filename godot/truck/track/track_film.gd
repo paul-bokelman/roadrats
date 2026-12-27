@@ -70,6 +70,7 @@ func _ready() -> void:
 		track.ride(me, 0.5, 1.2, PI, track.trailer)
 	elif _view == "horn":
 		track.truck.seats.sit(0, me)
+		(me.look as PlayerFigure).figure.set_own(false)      # (as his friends see him: his own body sits further back)
 		var sounds := TruckSounds.new()
 		add_child(sounds)
 		sounds.setup(track.truck)
