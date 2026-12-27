@@ -54,13 +54,46 @@ func test_the_ground_is_solid() -> void:
 		await steps(2)
 
 
+func _is_solid(space: PhysicsDirectSpaceState3D, place: Transform3D) -> bool:
+	for x in range(-20, 21, 5):
+		for z in range(-15, 16, 5):
+			var at := place * Vector3(x, 3.0, z)
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 3.5, Layers.WORLD)).is_empty():
+				return false
+	return true
+
+
+## Floors, people and wheels stand at the height a slot says: the solid ground itself, over a stop's 40 x 30 m.
 func test_stops_are_level() -> void:
-	var desert := _desert(2)
-	for stop: RoadSlot in desert.road.stops:
-		for corner: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5), Vector2.ZERO]:
-			var at := stop.place * Vector3(corner.x * stop.size.x, 0.0, corner.y * stop.size.y * 0.8)
-			near(desert.land.height(at.x, at.z), stop.place.origin.y, "%s, corner %s" % [stop.id, corner], 0.35)
-		check(desert.land.height(stop.place.origin.x, stop.place.origin.z) < stop.place.origin.y + 0.01, "%s: sand over its floor" % stop.id)
+	for number: int in [2, 3, 7]:
+		var desert := _desert(number)
+		var somebody := Node3D.new()
+		add_child(somebody)
+		somebody.global_position = desert.road.stops[0].place.origin
+		desert.follow(somebody)
+		var space := desert.get_world_3d().direct_space_state
+		for stop: RoadSlot in desert.road.stops:
+			somebody.global_position = stop.place.origin
+			desert.prepare_solid(stop.place.origin)
+			check(await until(_is_solid.bind(space, stop.place), 8.0), "seed %d, %s: all of it is solid soon" % [number, stop.id])
+			var worst := 0.0
+			var where := Vector3.ZERO
+			for x in range(-20, 21):
+				for z in range(-15, 16):
+					var at := stop.place * Vector3(x, 0.0, z)
+					var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 3.0, Layers.WORLD)
+					var found := space.intersect_ray(ray)
+					var off := absf((found.position as Vector3).y - at.y) if not found.is_empty() else INF
+					if off > worst:
+						worst = off
+						where = Vector3(x, 0.0, z)
+			check(worst < 0.02, "seed %d, %s: the ground is %.3f m off its floor at %s" % [number, stop.id, worst, where])
+			var apart := 0.0
+			for metres in range(int(stop.from), int(stop.to) + 1, 2):
+				apart = maxf(apart, absf(desert.road.at(metres).origin.y - stop.place.origin.y))
+			check(apart < 0.1, "seed %d, %s: the road is %.2f m above or below it" % [number, stop.id, apart])
+		somebody.free()
+		desert.free()                     # (or the next seed's stops stand in this one's hills)
 
 
 func test_the_ravine_is_deep_and_marked() -> void:

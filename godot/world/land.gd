@@ -142,12 +142,17 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 				if outside < 1.0:
 					var deep := (1.0 - smoothstep(-9.0, 1.0, outside)) * 0.88 + (1.0 - smoothstep(-15.0, -7.0, outside)) * 0.12
 					land -= gash.depth * deep
+			var sinks_to := sink_to - 0.4
+			var sinks_out := sink_to + 1.5 * cell
 			for stop: RoadSlot in pads:
 				var flat := _on_pad(stop, x, z)
 				if flat > 0.0:
-					land = lerpf(land, stop.place.origin.y - 0.06, flat)
-			if away < sink_to + 1.5 * cell:
-				land -= sink * (1.0 - smoothstep(sink_to - 0.4, sink_to + 1.5 * cell, away))
+					land = lerpf(land, stop.place.origin.y, flat)
+					if cell <= 4.0:                    # (before a stop the dip under the road ends where the road does)
+						sinks_to = lerpf(sinks_to, 4.6, flat)
+						sinks_out = lerpf(sinks_out, 5.2, flat)
+			if away < sinks_out:
+				land -= sink * (1.0 - smoothstep(sinks_to, sinks_out, away))
 			out.heights[row * side + column] = land
 			out.away[row * side + column] = away
 	return out

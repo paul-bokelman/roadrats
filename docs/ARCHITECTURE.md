@@ -104,12 +104,12 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 | The road at a distance from the start (-Z ahead) | `road.at(metres)`, `road.length` |
 | How far along something is, and how far off the road | `road.nearest(position)`, `road.distance(position)` |
 | What kind of road it is | `road.kind_at(metres)`, `road.stretch_at(metres)` (`RoadStretch`: kind, `paved`, `event`, `slot`) |
-| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, +Z towards the road |
+| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 2 cm over 40 x 30 m), +Z towards the road |
 | Where an event happens | `road.slot(&"stampede")`, `&"dust_devil"`, `&"ravine"`: `from`, `to`, `place` (-Z ahead) |
 | The next stop | `road.next_stop(metres)` |
 | Height of the ground or road | `desert.height(x, z)` |
 | Keep the ground solid round something that moves | `desert.follow(node)`: every player and the truck |
-| Put somebody down far from everyone | `desert.prepare_solid(place)` first; `prepare(place)` if the camera goes too |
+| Put somebody down far from everyone | `desert.prepare_solid(place)` first (solid within 12 m at once), then `follow`; `prepare(place)` if the camera goes too |
 | Has it fallen into the ravine or the gorge | `Drop`, an `Area3D` in group `drops` |
 
 - **The order** of stretches differs by seed: flats, canyon, climb (switchbacks, then a ledge over a gorge), hills, ravine, with quiet road past stops and through events. Stops and events never share a stretch.
@@ -178,17 +178,25 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. What rides on the 
 - **To plug in:** hands and carrying read `local.intent` and `local.reach`; the HUD shows `local.reach.usable().prompt`; the real model replaces the scene at `Player.LOOK`.
 
 ## The cast (`cast/`)
-A `Figure` is the body of any of the six guys (`Content.all(&"guy")`, a `GuyDef` each). Whoever drives it says plain things; how he moves is worked out from them. **No clips, no second model for first person.**
+A `Figure` is the body of the one guy everybody plays. Whoever drives it says plain things; how he moves is worked out from them. **No clips, no second model for first person.**
 
 ```gdscript
-var figure := Figure.create(Content.find(&"guy", &"gary") as GuyDef)    # become(def) changes who he is
-figure.stand_on(truck.shown_transform(), Transform3D(Basis.IDENTITY, Deck.ORIGIN))    # every picture while he rides; stand_on() for the world
+var figure := Figure.create(Outfit.for_slot(slot))
+figure.stand_on(ride.shown_transform(), Transform3D(Basis.IDENTITY, Deck.origin_of(ride)))    # every picture while he rides; stand_on() for the world
 figure.pose(at, yaw, velocity, delta)                                   # every picture, seen from what he stands on
 ```
 
+**What he wears** is an `Outfit`: one `WearDef` (`Content.all(&"wear")`, `cast/wear/*.tres`) for each place: colour, hat, top, extra.
+
+| To | Use |
+|---|---|
+| List what there is, in order | `Outfit.choices(WearDef.Place.HAT)` |
+| Change one thing, and show it | `outfit.with(&"polo")`, `figure.wear(outfit)` (or `PlayerFigure.wear`) |
+| Send it, and take what came | `outfit.packed()` (four short names), `Outfit.unpacked(anything, slot)`: what isn't known is ignored |
+
 | To say | Use |
 |---|---|
-| In the air, crouched, where he looks, how loud he talks, the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
+| In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
 | He sits, on a cushion this high over his feet's place | `sit(height)`, `stand()` |
 | Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()` |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
@@ -201,7 +209,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
 - Feet assume a flat floor. Four of them walking cost about 0.2 ms of a frame.
-- Models: `art/characters/cast`, `tools/make_cast.sh`. Look at them: `res://cast/viewer.tscn`.
+- The model: `art/characters/cast`, `tools/make_cast.sh`. Look at them: `res://cast/viewer.tscn`.
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
