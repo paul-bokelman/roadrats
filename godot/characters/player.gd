@@ -263,6 +263,7 @@ func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
 		return
 	_times_put = (_times_put + 1) % 100
 	local.movement.leave_off()
+	var was := ride
 	if on != null:
 		put_on(on, Transform3D(Basis.IDENTITY, at))
 		velocity = speed
@@ -271,7 +272,7 @@ func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
 	on_floor = false
 	if is_finite(heading):
 		yaw = wrapf(heading, -PI, PI)
-	local.sizing.make_room(size, true)
+	local.sizing.put(on != null and on != was)
 
 
 func grow(factor: float, seconds: float) -> void:

@@ -219,7 +219,7 @@ func _bump() -> void:
 
 
 func _crouch(wanted: bool) -> void:
-	if wanted == _player.crouching:
+	if wanted == _player.crouching or _player.local.sizing.settling > 0:
 		return
 	if wanted or not _mover.test_move(_mover.global_transform, Vector3.UP * (_tuning.height - _tuning.crouch_height)):
 		_player.set_crouching(wanted)

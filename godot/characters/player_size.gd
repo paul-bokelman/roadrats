@@ -9,8 +9,10 @@ const ELBOWS := 1.35                ## of his radius: so much room around who is
 const LIFTED := 0.05                ## metres: the floor he stands on is not in his way
 const HEIGHTS: Array[float] = [0.0, 0.35, 0.8, 1.4]
 const AROUND := 12
+const SETTLES := 3                  ## steps until the ride he has just been put on is solid for him
 
 var goal := 1.0
+var settling := 0                   ## steps left in which he stays low
 
 var _player: Player
 var _per_second := 1.0
@@ -36,6 +38,10 @@ func go_to(factor: float, seconds: float) -> void:
 
 
 func step(delta: float) -> void:
+	if settling > 0:
+		settling -= 1
+		if settling == 0:
+			make_room(_player.size, true)
 	if _player.size == goal:
 		return
 	var next := move_toward(_player.size, goal, _per_second * delta)
@@ -49,6 +55,14 @@ func step(delta: float) -> void:
 	if next > _player.size and not _player.crouching and _player.seat == null and not fits(_player.mover.global_position, next, true):
 		_player.set_crouching(true)      # (PlayerMovement lets him up again where he can)
 	_player.resize(next)
+
+
+## He has just been put where he is. onto_ride: one he wasn't on. He is low until it is solid, and then gets his room.
+func put(onto_ride: bool) -> void:
+	make_room(_player.size, true)
+	if onto_ride:
+		_player.set_crouching(true)
+		settling = SETTLES
 
 
 ## Whether somebody this big can be there (his feet, where physics has him): crouching at least, or standing.
