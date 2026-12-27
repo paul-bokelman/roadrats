@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-id = &"cream"
-title = "Cream"
+id = &"navy"
+title = "Navy"
 order = 7
-colour = Color(0.96, 0.89, 0.76, 1)
+colour = Color(0.17, 0.26, 0.64, 1)

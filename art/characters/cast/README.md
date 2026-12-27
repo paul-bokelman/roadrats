@@ -1,7 +1,8 @@
-# The guys as game models
-`tools/make_cast.sh [ABCDEF]` turns the approved shapes (`../concepts/guys.py`) into `godot/cast/models/<id>.glb`. A gary, B doug, C neil, D keith, E pete, F kevin.
-- `rig.py`: arms held out, where the joints are, and which bone moves what.
-- `build.py`: each part meshed finely, thinned out, put back onto its exact shape. `SKIN` and `COUNT` are the triangle budgets (8,000 to 12,000 a guy). Skin under clothes is left out.
+# The guy as a game model
+`tools/make_cast.sh` turns his shapes into `godot/cast/guy.glb`. He is variant B of `../concepts`, with the mouth taken round his face.
+- `shapes.py`: his body and everything he can wear. The clothes are the other concepts', cut to him.
+- `rig.py`: where the joints are, and which bone moves what.
+- `build.py`: each part meshed finely, thinned out, put back onto its exact shape. `COUNT` is the triangle budget (under 12,000 with everything on). Skin that every top hides is left out.
 - `glb.py`: writes the file. All bones are unturned at rest.
 
-Three meshes: `Head` (with the skin of his trunk; hidden from his own eyes), `Body`, and `Lap`, the trunk as he sees it himself, looking down. `.cache/` can be deleted.
+Meshes: `Head` (with the skin of his trunk) and `Face`, hidden from his own eyes; `Body`; `Bare`, his upper arms, only without sleeves; `Lap`, his trunk as he sees it himself; and one for each thing to wear. Skin is white: the game gives it the player's colour. `.cache/` can be deleted.

@@ -18,7 +18,7 @@ func wear(outfit: Outfit) -> void:
 
 
 func hide_from_owner() -> void:
-	figure.set_own(true, _player.tuning.eye_height)
+	figure.set_own(true, _player.tuning.eye_height, _player.tuning.seat_eyes)
 
 
 func pose(at: Transform3D, delta: float) -> void:

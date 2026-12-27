@@ -48,7 +48,7 @@ extends Resource
 @export var blink_every := Vector2(1.6, 5.5)
 @export var blink_seconds := 0.13
 @export var eyes_turn := 0.34
-@export var jaw_travel := 0.115          ## metres from hanging open to shut
+@export var jaw_travel := 0.145          ## metres from hanging open to shut
 
 @export_group("Knocked down")
 @export var limb_mass := Vector3(12.0, 1.6, 2.4)   ## each part of the trunk, of an arm, of a leg

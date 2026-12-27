@@ -73,6 +73,10 @@ class Guy:
             if n == 'waist': f = sdf.grow(f, .007)
             o.append(('Top_polo', 'shorts' if n == 'shorts' else 'shorts_' + n, f, r, l))
         for n, f, r, l in guys.jacket(b, A, ar, .37, .80): o.append(('Top_jacket', {'jacket': 'jacket', 'string': 'tag_string', 'tag': 'tag', 'price': 'tag_price'}.get(n, 'jacket_' + n), f, r, l))
+        # behind the sleeves the shirt goes on, or he would be open there when an arm moves
+        side = lambda P: np.min([np.linalg.norm(P - (a[0] + v(0, 0, -.11)), axis=1) - .27 for a in A], axis=0)
+        for top, col, out in (('polo', '#F3E9D2', .013), ('jacket', next(l for n, _, _, l in guys.jacket(b, A, ar, .37, .80) if n == 'jacket')[0], .027)):
+            o.append(('Top_' + top, top + '_side', guys.shell(b, lambda P: np.maximum(side(P), P[:, 2] - .16 * P[:, 1] - .79), out, .007), .007, (col, .7, 0, .05)))
         return o
 
     def extras(s):

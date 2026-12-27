@@ -9,9 +9,9 @@ OUT = os.path.join(H, '..', '..', '..', 'godot', 'cast', 'guy.glb'); CA = os.pat
 src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', '../concepts/guys', '../concepts/sdf'))
 # triangles for each part (of what is left once the hidden ones are gone)
 COUNT = dict(skin=6300, lap=420, mouth=420, tongue=150, eye=90, hat=1000, hat_cap=700, hat_bill=460, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
-             shorts=700, shorts_waist=280, jacket=1100, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160)
-COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts', 'polo_cuffs'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem', 'jacket_cuff'), 'hat': ('hat_band',)}
-LOOSE = ('eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap')          # (nothing of these is inside him)
+             shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160)
+COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem'), 'hat': ('hat_band',)}
+LOOSE = ('eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
 def count(n): return COUNT[max((c for c in COUNT if n.startswith(c)), key=len)]
 def material(n, look):
     if look is None: return 'toy'
@@ -45,13 +45,13 @@ def build():
     skin = parts[0][2]; trunk = [i for i, b in enumerate(r.bones) if b[0] in ('pelvis', 'spine', 'chest', 'neck', 'head', 'jaw')]; arms = [i for i, b in enumerate(r.bones) if b[0][:4] in ('fore', 'uppe')]
     tops = {}
     for node, n, f, _, _ in parts:
-        if node.startswith('Top_') and not n.startswith(('tag', 'polo_btn', 'jacket_zip')): tops.setdefault(node, []).append(f)
+        if node.startswith('Top_') and not n.startswith(('tag', 'polo_btn', 'jacket_zip', 'polo_side', 'jacket_side')): tops.setdefault(node, []).append(f)
     # what he sees of himself, looking down: his trunk, closed at the top. Only his own eyes get it, instead of the real one
     parts.append(('Lap', 'lap', sdf.inter(sdf.grow(r.body, -.003), sdf.below(r.head_from + .01), k=.05), .012, None))
     for node, n, f, res, look in parts:
         X, Q = dense(node, n, f, res); T = np.concatenate([Q[:, :3], Q[:, [0, 2, 3]]]); keep = None
         if n == 'skin':
-            X, T = drop(X, T, np.max([np.min([c(X) for c in top], axis=0) for top in tops.values()], axis=0) < -.0065)
+            X, T = drop(X, T, np.max([np.min([c(X) for c in top], axis=0) for top in tops.values()], axis=0) < np.where(np.min([np.linalg.norm(X - a[0], axis=1) for a in r.A], axis=0) < .23, -9, -.0065))       # (round the shoulders it stays: a moving arm opens the shirt there)
             keep = .4 * (r.weights(n, X)[:, arms].sum(1) > .3)             # finer where he bends, in his hands and round his mouth
             for h in r.hands: keep = np.maximum(keep, .55 * S(-.02, .03, (X - h['W']) @ h['d']) * (np.linalg.norm(X - h['W'], axis=1) < .25))
             keep = np.maximum(keep, np.maximum(.75 * (parts[1][2](X) < .035), .6 * (r.weights(n, X)[:, r.index['jaw']] > .02)))
@@ -64,7 +64,9 @@ def build():
             g = sdf.grad(f, X, res * .35); s = f(X)[:, None] / np.maximum((g * g).sum(1, keepdims=True), .15); X = X - g * np.clip(s, -.004, .004)
         N = sdf.grad(f, X, res * .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
         W = r.weights(n, X) if n != 'lap' else r.field(X); C = np.tile(rgb(look[0]) if look else [255] * 3, (len(X), 1)); m = material(n, look); split = {node: np.ones(len(T), bool)}
-        if n == 'skin': h = (X[T].mean(1)[:, 2] > r.head_from) | (W[:, trunk].sum(1)[T] > .5).all(1); split = {'Head': h, 'Body': ~h}
+        if n == 'skin':
+            h = (X[T].mean(1)[:, 2] > r.head_from) | (W[:, trunk].sum(1)[T] > .5).all(1)
+            sleeve = np.max([np.min([c(X) for c in tops[top]], axis=0) for top in ('Top_polo', 'Top_jacket')], axis=0) < -.004; bare = sleeve[T].all(1) & (~h | (np.min([np.linalg.norm(X[T].mean(1) - a[0], axis=1) for a in r.A], axis=0) < .23)); split = {'Head': h & ~bare, 'Body': ~h & ~bare, 'Bare': bare}
         for where, pick in split.items():
             u, i = np.unique(T[pick], return_inverse=True); out.setdefault(where, {}).setdefault(m, []).append((X[u], N[u], C[u], W[u], i.reshape(-1, 3))); tris[where] = tris.get(where, 0) + int(pick.sum())
     for w in out:
@@ -73,5 +75,5 @@ def build():
             for p in ps: Ts.append(p[4] + o); o += len(p[0])
             out[w][m] = tuple(np.concatenate([p[i] for p in ps]) for i in range(4)) + (np.concatenate(Ts),)
     glb.write(OUT, r.bones, out); most = lambda a: max(v for q, v in tris.items() if q.startswith(a))
-    print('BUILT', 'most he can be', tris['Head'] + tris['Body'] + tris['Face'] + most('Hat') + most('Top') + most('Extra'), 'triangles,', len(r.bones), 'bones', round(time.time() - t0, 1), 's |', tris, flush=True)
+    print('BUILT', 'most he can be', tris['Head'] + tris['Body'] + tris['Face'] + most('Hat') + max(tris['Top_undershirt'] + tris['Bare'], most('Top')) + most('Extra'), 'triangles,', len(r.bones), 'bones', round(time.time() - t0, 1), 's |', tris, flush=True)
 if __name__ == '__main__': bpy.ops.wm.read_factory_settings(use_empty=True); build()

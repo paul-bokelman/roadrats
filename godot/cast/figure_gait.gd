@@ -215,7 +215,7 @@ func _hang(delta: float) -> void:
 
 
 func _sit() -> void:
-	var hips := _hips_on_seat()
+	var hips := hips_on_seat()
 	for side in 2:
 		var knee := _bones.offset[FigureBones.SHIN_L].length()
 		var place := Vector3(_home[side].x * 1.25, 0.0, -knee - 0.09)
@@ -227,7 +227,7 @@ func _sit() -> void:
 		_round[side] = 0.0
 
 
-func _hips_on_seat() -> float:
+func hips_on_seat() -> float:
 	return seat + Figure.TUNING.girth.x * 0.42
 
 
@@ -264,7 +264,7 @@ func _carry_trunk(duty: float, delta: float) -> void:
 		squash *= 0.3
 	var up := (0.35 - beat) * bounce * going - _crouch * _tuning.crouch * _leg - going * _tuning.sink * _leg
 	if seat >= 0.0:
-		up = _hips_on_seat() - _bones.rest[FigureBones.PELVIS].y
+		up = hips_on_seat() - _bones.rest[FigureBones.PELVIS].y
 	rise = _height.follow(up, 900.0, 48.0, delta)
 	var sway := Vector3(-over * 0.022 - _tilt.at * 0.06, rise, 0.0)
 

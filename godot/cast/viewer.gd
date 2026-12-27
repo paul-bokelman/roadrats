@@ -1,6 +1,6 @@
 extends Node3D
 ## The guy doing what he does, for pictures and films:
-##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--wear=red,polo,bum_bag | --row=colour|hat|top|extra|mixed] [--view=front|side|back|three] [--evening=1]
+##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--wear=red,polo,bum_bag/blue | --row=colour|hat|top|extra|mixed] [--view=front|side|back|three] [--evening=1]
 ## Without --wear or --row: four, as players start. --do=stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
 ## --do=cost prints what they take of a frame.
 
@@ -45,7 +45,10 @@ func _ready() -> void:
 		var value := arg.get_slice("=", 1)
 		match arg.get_slice("=", 0):
 			"--do": _do = value
-			"--wear": row = [_dressed(value.split(","))]
+			"--wear":
+				row.clear()
+				for each: String in value.split("/"):
+					row.append(_dressed(each.split(",")))
 			"--row": row = _row(value)
 			"--view": _view = VIEWS.get(value, 0.0)
 			"--far": _far = value.to_float()
@@ -81,7 +84,7 @@ func _row(what: String) -> Array[Outfit]:
 	var out: Array[Outfit] = []
 	if what == "mixed":
 		for each: String in ["blue", "red,polo,bucket_hat", "green,cowboy_hat,bum_bag", "yellow,leather_jacket,no_hat,sunglasses", "pink,leather_jacket,cowboy_hat",
-				"purple,polo,no_hat,bum_bag", "teal,bucket_hat,sunglasses", "cream,polo,cowboy_hat,sunglasses"]:
+				"purple,polo,no_hat,bum_bag", "teal,bucket_hat,sunglasses", "navy,polo,cowboy_hat,sunglasses"]:
 			out.append(_dressed(each.split(",")))
 		return out
 	for def: WearDef in Outfit.choices(WearDef.Place.keys().find(what.to_upper()) as WearDef.Place):

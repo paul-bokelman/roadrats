@@ -1,5 +1,5 @@
 extends TrackSuite
-## One of the guys in a player's place, on the truck.
+## The guy in a player's place, on the truck.
 
 
 func _as_a_guy(player: Player) -> PlayerFigure:

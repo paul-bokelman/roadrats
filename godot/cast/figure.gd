@@ -37,6 +37,8 @@ var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
 var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: Head, Body, Face, Lap (his trunk as he sees it himself), and all he can wear
 var _own := false
+var _eyes_at := -1.0
+var _seated_at := -1.0
 
 
 static func create(wears: Outfit) -> Figure:
@@ -57,12 +59,14 @@ func wear(what: Outfit) -> void:
 		on.append(fitted if _parts.has(fitted) else def.mesh)      # (what lies over a top may have a mesh for each)
 		if def.on_head:
 			hidden.append(def.mesh)
+	if outfit.worn(WearDef.Place.TOP).mesh == &"Top_undershirt":
+		on.append(&"Bare")                  # (his upper arms, which the other tops have sleeves over)
 	if _own:
 		on.append(&"Lap")
 	for part: StringName in _parts:
 		_parts[part].visible = on.has(part)
 		_parts[part].layers = OWN_BODY if _own and hidden.has(part) else 1
-	for skin: StringName in [&"Head", &"Body", &"Lap"]:
+	for skin: StringName in [&"Head", &"Body", &"Bare", &"Lap"]:
 		_parts[skin].set_instance_shader_parameter(&"tint", outfit.worn(WearDef.Place.COLOUR).colour)
 
 
@@ -122,11 +126,15 @@ func shown() -> Transform3D:
 
 ## height: of the cushion over his feet's place, as given to pose().
 func sit(height: float) -> void:
-	gait.seat = height
+	if gait.seat != height:
+		gait.seat = height
+		_fit_to_eyes()
 
 
 func stand() -> void:
-	gait.seat = -1.0
+	if gait.seat >= 0.0:
+		gait.seat = -1.0
+		_fit_to_eyes()
 
 
 ## He goes limp and flies off like this, seen from what he stands on. pose() goes on: he stays near the place it says.
@@ -183,13 +191,25 @@ func palm(side: Hand) -> Transform3D:
 # --- For his own eyes -----------------------------------------------------------------------------------------------------------------------------
 
 ## Whether this machine's player looks out of him: then his head and the skin of his trunk are only seen by the others. His shadow stays whole.
-## eyes_at: how high the camera is over his feet, when that isn't his own eye height: his body moves up or down to fit.
-func set_own(on: bool, eyes_at := -1.0) -> void:
+## eyes_at, seated_at: how high the camera is over his feet, standing and sitting, when that isn't where his own eyes are: his body
+## moves up or down to fit.
+func set_own(on: bool, eyes_at := -1.0, seated_at := -1.0) -> void:
 	_own = on
+	_eyes_at = eyes_at
+	_seated_at = seated_at
 	gait.is_own = on
-	var up := eyes_at - TUNING.eye_height if eyes_at > 0.0 else 0.0
-	bones.skeleton.position = Vector3(0.0, up, TUNING.girth.z + 0.05) if on else Vector3.ZERO     # (he looks out of the front of his face, down along his belly)
+	_fit_to_eyes()
 	wear(outfit)
+
+
+func _fit_to_eyes() -> void:
+	if not _own:
+		bones.skeleton.position = Vector3.ZERO
+		return
+	var up := _eyes_at - TUNING.eye_height if _eyes_at > 0.0 else 0.0
+	if gait.seat >= 0.0:
+		up = _seated_at - (gait.hips_on_seat() + TUNING.eye_height - bones.rest[FigureBones.PELVIS].y) if _seated_at > 0.0 else 0.0
+	bones.skeleton.position = Vector3(0.0, up, TUNING.girth.z + 0.05)      # (he looks out of the front of his face, down along his belly)
 
 
 ## Where his eyes are drawn, also while he tumbles.

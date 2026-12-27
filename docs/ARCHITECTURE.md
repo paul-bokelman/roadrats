@@ -22,7 +22,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `truck/` | The truck, whatever rides on it, and a test track |
 | `characters/` | The players |
-| `cast/` | The six guys a player can be, and how their bodies move |
+| `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `audio/` | Sound and music. The files are in `assets/audio/` |
@@ -205,13 +205,13 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
 | Fingers: 0 open, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
 | Where to put what he holds; where his eyes are, also while he tumbles | `palm(hand)`, `eyes()` |
-| This machine's player looks out of him | `set_own(true, eyes_at)` |
+| This machine's player looks out of him | `set_own(true, eyes_at, seated_at)` |
 
 - **He plays his own footsteps**, when a foot lands.
 - `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
 - Feet assume a flat floor. Four of them walking cost about 0.2 ms of a frame.
-- The model: `art/characters/cast`, `tools/make_cast.sh`. Look at them: `res://cast/viewer.tscn`.
+- The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
