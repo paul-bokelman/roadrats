@@ -47,21 +47,26 @@ func test_only_the_agreed_autoloads_exist() -> void:
 	eq(found, AUTOLOADS, "autoloads")
 
 
+## The interface's sounds are in assets/audio, all others in audio/sounds, by group.
 func test_every_sound_played_exists() -> void:
 	var known: Dictionary[String, bool] = {}
-	for folder: String in ["sfx", "ambience", "music"]:
-		for file: String in DirAccess.get_files_at("res://assets/audio/" + folder):
+	var folders: Array[String] = ["res://assets/audio/sfx"]
+	for group: String in DirAccess.get_directories_at("res://audio/sounds"):
+		folders.append("res://audio/sounds/" + group)
+	for folder: String in folders:
+		for file: String in DirAccess.get_files_at(folder):
 			if file.ends_with(".ogg"):
 				known[_TAKE.sub(file.get_basename(), "")] = true
-	var call := RegEx.create_from_string("Audio\\.(?:play|loop|music)\\(&\"(\\w+)\"")
+	var call := RegEx.create_from_string("Audio\\.(?:play|loop|hero)\\(&\"(\\w+)\"(?: if .+? else &\"(\\w+)\")?")
 	for file: String in SourceFiles.scripts():
 		if file.get_file().begins_with("test_"):
 			continue
 		for found: RegExMatch in call.search_all(FileAccess.get_file_as_string(file)):
-			check(known.has(found.get_string(1)), "%s plays '%s', which isn't in assets/audio" % [file, found.get_string(1)])
+			for id: String in [found.get_string(1), found.get_string(2)]:
+				check(id == "" or known.has(id), "%s plays '%s', which is in neither assets/audio nor audio/sounds" % [file, id])
 
 
-## The other way round. Takes count as one sound, a track's layers as part of its track.
+## The other way round, for assets/audio (the library in audio/sounds is made ahead of what plays it). Takes count as one sound.
 func test_every_sound_is_played() -> void:
 	var named := RegEx.create_from_string("&\"(\\w+)\"")
 	var played: Dictionary[String, bool] = {}
@@ -72,10 +77,9 @@ func test_every_sound_is_played() -> void:
 			if file.ends_with(".tres") or line.contains("Audio.") or line.begins_with("@export var"):  # (a thing's own sound)
 				for found: RegExMatch in named.search_all(line):
 					played[found.get_string(1)] = true
-	for folder: String in ["sfx", "ambience", "music"]:
-		for file: String in DirAccess.get_files_at("res://assets/audio/" + folder):
-			var id := _TAKE.sub(file.get_basename(), "").trim_suffix("_sus").trim_suffix("_chase")
-			check(not file.ends_with(".ogg") or played.has(id) or id in UNPLAYED_SOUNDS, "nothing plays %s/%s: play it or delete it" % [folder, file])
+	for file: String in DirAccess.get_files_at("res://assets/audio/sfx"):
+		var id := _TAKE.sub(file.get_basename(), "")
+		check(not file.ends_with(".ogg") or played.has(id) or id in UNPLAYED_SOUNDS, "nothing plays %s: play it or delete it" % file)
 	for id: String in UNPLAYED_SOUNDS:
 		check(not played.has(id), "'%s' is played now: take it off UNPLAYED_SOUNDS" % id)
 
@@ -85,7 +89,7 @@ func test_sound_goes_through_audio() -> void:
 		if file.begins_with("res://audio/") or file.begins_with("res://net/voice/") or file.begins_with("res://tests/"):
 			continue
 		check(not FileAccess.get_file_as_string(file).contains("AudioStreamPlayer"),
-				"%s makes its own audio player: use Audio.play, Audio.loop or Audio.music" % file)
+				"%s makes its own audio player: use Audio.play, Audio.loop or Audio.source" % file)
 
 
 func test_every_system_has_its_rules_for_agents() -> void:
