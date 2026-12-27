@@ -1,8 +1,8 @@
 extends Node3D
 ## The guy doing what he does, for pictures and films:
 ##   tools/film.sh /abs/out.mp4 res://cast/viewer.tscn --do=walk [--wear=red,polo,bum_bag/blue | --row=colour|hat|top|extra|mixed] [--view=front|side|back|three] [--evening=1]
-## Without --wear or --row: four, as players start. --do=stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
-## --do=cost prints what they take of a frame.
+## Without --wear or --row: four, as players start. --do=parade (one is knocked over), slope, drive, drunk, treads, stand, look, hand (one hand from all round), walk, run, strafe, jump, sit, carry, give, talk, crouch, wind, fall, hands (his own eyes), all, bend;
+## --close=1: his hands shut. --small=0.5: half as big. --do=cost prints what they take of a frame.
 
 const APART := 1.15
 const SUN_ASIDE := 0.75             ## they face the sun, turned this far from it
@@ -15,6 +15,7 @@ const BENDS: Dictionary[int, Vector3] = {
 }
 
 @onready var _camera := $Camera as Camera3D
+@onready var _wheel := $Wheel as Node3D
 @onready var _things: Array[Node3D] = [$Box as Node3D, $Seat as Node3D, $Can as Node3D]
 
 var _figures: Array[Figure] = []
@@ -25,6 +26,7 @@ var _yaw := 0.0
 var _do := "stand"
 var _view := 0.0
 var _far := 1.0
+var _close := -1.0                  ## --close: how far his hands stay shut
 var _time := 0.0
 var _spent: Array[int] = []
 var _steps: Array[float] = []
@@ -33,6 +35,7 @@ var _awake: Array[int] = []
 
 func _ready() -> void:
 	var row: Array[Outfit] = []
+	var small := 1.0
 	for slot in 4:
 		row.append(Outfit.for_slot(slot))
 	var ground := ($Ground/Mesh as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial
@@ -50,11 +53,14 @@ func _ready() -> void:
 				for each: String in value.split("/"):
 					row.append(_dressed(each.split(",")))
 			"--row": row = _row(value)
+			"--close": _close = value.to_float()
+			"--small": small = value.to_float()
 			"--view": _view = VIEWS.get(value, 0.0)
 			"--far": _far = value.to_float()
 			"--evening": ($Air as DesertAir).evening = value.to_float()
 	for outfit: Outfit in row:
 		var figure := Figure.create(outfit)
+		figure.size = small
 		add_child(figure)
 		_figures.append(figure)
 		_up.append(0.0)
@@ -69,6 +75,12 @@ func _ready() -> void:
 		thing.visible = false
 	if _do == "hands":
 		_figures[0].set_own(true)
+	if _do == "slope":
+		($Uneven as Node3D).global_transform = Transform3D(Basis(Vector3.UP, _yaw), _middle())
+		for part: Node in $Uneven.find_children("Mesh"):
+			(part as MeshInstance3D).material_override = (_things[0] as MeshInstance3D).material_override
+	else:
+		$Uneven.free()
 	_place_camera()
 
 
@@ -123,7 +135,13 @@ func _act(i: int, what: String, delta: float) -> void:
 		"look":
 			look = sin(_time * 1.7) * 1.4
 			pitch = sin(_time * 1.1) * 0.5
-		"walk", "cost":
+		"treads":
+			figure.treads = 5.4
+		"drunk":
+			figure.lean = Vector2(sin(_time * 1.6), cos(_time * 1.1)) * 0.4
+		"parade":
+			wanted = Vector3(0, 0, -2.9) if not figure.is_limp() else Vector3.ZERO
+		"walk", "cost", "slope":
 			wanted = Vector3(0, 0, -2.9)
 		"run":
 			wanted = Vector3(0, 0, -5.4)
@@ -150,6 +168,11 @@ func _act(i: int, what: String, delta: float) -> void:
 			_up[i] = 0.0
 			figure.on_floor = true
 	var fell := figure.is_limp()
+	if what == "parade" and i == 1 and _time > 2.5 and _time < 2.6 and not fell:
+		_speed[i] = Vector3(1.0, 0.0, -5.0).rotated(Vector3.UP, _yaw)
+		_up[i] = 3.0
+		figure.on_floor = false
+		figure.fall(_speed[i] + Vector3.UP * _up[i])
 	if what == "fall":
 		var beat := fmod(_time + (0.0 if _do == "fall" else 1.0), 4.0)
 		if beat > 0.6 and beat < 0.7 and not fell:
@@ -163,13 +186,13 @@ func _act(i: int, what: String, delta: float) -> void:
 		figure.carry(0.42, Figure.TUNING.eye_height * 0.52)
 	elif what == "give":
 		figure.hold_out(Figure.Hand.RIGHT)
-	elif what == "sit":
+	elif what in ["sit", "drive"]:
 		figure.sit(0.45)
 	elif what in ["grip", "hand"]:
 		figure.hold_out(Figure.Hand.RIGHT)
 		figure.hold_out(Figure.Hand.LEFT)
-		figure.close_hand(Figure.Hand.RIGHT, 0.5 - 0.5 * cos(_time * TAU))
-		figure.close_hand(Figure.Hand.LEFT, 0.5 - 0.5 * cos(_time * TAU))
+		for side: Figure.Hand in Figure.Hand.values():
+			figure.close_hand(side, _close if _close >= 0.0 else 0.5 - 0.5 * cos(_time * TAU))
 	elif what != "hands":
 		figure.let_go()
 	if figure.is_limp():
@@ -177,6 +200,8 @@ func _act(i: int, what: String, delta: float) -> void:
 	else:
 		_speed[i] = _speed[i].move_toward(wanted.rotated(Vector3.UP, _yaw), 32.0 * delta)
 	_at[i] += _speed[i] * delta
+	if what == "slope":
+		_at[i].y = move_toward(_at[i].y, _ground_at(_at[i]), delta * 3.0)
 	figure.look_pitch = pitch
 	if what == "hands":
 		_own(figure)
@@ -190,6 +215,10 @@ func _act(i: int, what: String, delta: float) -> void:
 
 ## What he does to his own hands, before his own eyes.
 func _own(figure: Figure) -> void:
+	if _time > 5.0:
+		figure.let_go(Figure.Hand.LEFT)
+		figure.hold_out(Figure.Hand.RIGHT)
+		return
 	var eyes := _camera.global_transform
 	for side in 2:
 		var out := -1.0 if side == 0 else 1.0
@@ -206,6 +235,11 @@ func _show_things(figure: Figure, i: int, what: String) -> void:
 	_things[0].visible = what == "carry"
 	_things[1].visible = what == "sit"
 	_things[2].visible = what == "give"
+	_wheel.visible = what in ["drive", "wheel"]
+	if what in ["drive", "wheel"]:
+		var turned := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, -0.6) * Basis(Vector3.BACK, sin(_time * 1.5) * 1.4)
+		_wheel.global_transform = Transform3D(turned, _at[0] + Vector3(0, 0.82, -0.66).rotated(Vector3.UP, _yaw))
+		figure.drive(_wheel.global_transform, 0.2)
 	var left := figure.palm(Figure.Hand.LEFT).origin
 	var right := figure.palm(Figure.Hand.RIGHT)
 	_things[0].global_position = (left + right.origin) * 0.5 + Vector3.UP * 0.17
@@ -215,11 +249,16 @@ func _show_things(figure: Figure, i: int, what: String) -> void:
 	_things[2].global_transform = Transform3D(Basis.IDENTITY, right.origin + right.basis * Vector3(0, -0.035, 0))
 
 
+func _ground_at(at: Vector3) -> float:
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 3, at.z), Vector3(at.x, -1, at.z)))
+	return (hit.position as Vector3).y if not hit.is_empty() else 0.0
+
+
 func _place_camera() -> void:
 	if _do == "hands":
 		var from := _at[0] + Vector3.UP * Figure.TUNING.eye_height
 		_camera.fov = 75.0
-		_camera.global_transform = Transform3D(Basis.from_euler(Vector3(-0.12 if _time < 3.5 else -1.0, _yaw, 0)), from)
+		_camera.global_transform = Transform3D(Basis.from_euler(Vector3(-0.12 if _time < 3.5 else (-1.0 if _time < 5.0 else -0.3), _yaw, 0)), from)
 		return
 	if _do == "hand":                       # one of his hands from all round, once a second
 		var hand := _figures[0].palm(Figure.Hand.RIGHT)

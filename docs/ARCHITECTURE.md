@@ -234,18 +234,20 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | To say | Use |
 |---|---|
 | In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
-| He sits, on a cushion this high over his feet's place | `sit(height)`, `stand()` |
+| He sits, on a cushion this high over his feet's place; and holds this steering wheel, every picture | `sit(height, eyes_at)`, `drive(wheel, radius)`, `stand()` |
+| Smaller or bigger; leaning (radians to his right, forward) with his feet planted; legs that run faster than he goes | `size`, `lean`, `treads` |
 | Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()` |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
 | Fingers: 0 open, 1 a fist; the arm drops again | `close_hand(hand, amount)`, `let_go(hand)` |
 | Where to put what he holds; where his eyes are, also while he tumbles | `palm(hand)`, `eyes()` |
-| This machine's player looks out of him | `set_own(true, eyes_at, seated_at)` |
+| This machine's player looks out of him | `set_own(true)` |
 
 - **He plays his own footsteps**, when a foot lands.
 - `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
-- Feet assume a flat floor. Four of them walking cost about 0.2 ms of a frame.
+- His feet find the ground under them, one ray each while it moves: slopes and steps up to 0.4 m. Four of them walking cost about 0.2 ms of a frame.
+- The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
 
 ## Beer and pills (`effects/`)

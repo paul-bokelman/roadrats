@@ -4,6 +4,8 @@ extends PlayerLook
 
 const CUSHION := 0.42               ## metres over the floor of a seat in the cab
 
+const WHEEL := 0.2                  ## metres from the middle of the steering wheel to its rim
+
 var figure: Figure
 
 
@@ -18,7 +20,7 @@ func wear(outfit: Outfit) -> void:
 
 
 func hide_from_owner() -> void:
-	figure.set_own(true, _player.tuning.eye_height, _player.tuning.seat_eyes)
+	figure.set_own(true)
 
 
 func pose(at: Transform3D, delta: float) -> void:
@@ -31,7 +33,10 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.look_pitch = _player.pitch
 	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:
-		figure.sit(CUSHION)
+		figure.sit(CUSHION, _player.tuning.seat_eyes)
+		var cab := ride.look as TruckLook if ride != null else null
+		if _player.seat.drives and cab != null and cab.steering_wheel != null:
+			figure.drive(cab.steering_wheel.global_transform, WHEEL)
 	else:
 		figure.stand()
 	if _player.down != figure.is_limp():

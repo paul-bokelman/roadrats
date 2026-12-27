@@ -4,3 +4,5 @@
 
 [resource]
 script = ExtResource("1")
+eye_height = 1.135
+crouch_eyes = 0.867

@@ -3,6 +3,12 @@ extends RefCounted
 ## His arms: they hang and swing loosely, or a hand is somewhere it was asked to be.
 
 const SIDES := 2
+const HANDS_AT := 0.35              ## radians over the middle of a steering wheel
+const ON_WHEEL := 1.0               ## and this far they go with it
+const THUMB_DOWN := Vector3(0.1, -0.8, -0.6)         ## where his right thumb points in a fist, in the hand's own directions
+const THUMB_ACROSS := Vector3(0.95, -0.15, -0.25)    ## and its end
+const AROUND := 1.28                ## to a wheel his arms go round his belly: this much longer than straight there
+const RIM := 0.025                  ## metres from the middle of what he grips to his palm
 
 var _figure: Figure
 var _bones: FigureBones
@@ -18,6 +24,8 @@ var _wanted := PackedFloat32Array([0.0, 0.0])       ## 1: the hand is somewhere
 var _amount := PackedFloat32Array([0.0, 0.0])
 var _place: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 var _in_world: Array[bool] = [false, false]
+var _wheel := Transform3D.IDENTITY
+var _wheel_radius := 0.0            ## 0: he holds none
 var _close := PackedFloat32Array([0.12, 0.12])
 var _closed := PackedFloat32Array([-1.0, -1.0])
 var _set_close := PackedFloat32Array([-1.0, -1.0])
@@ -49,7 +57,9 @@ func step(delta: float) -> void:
 	for side in SIDES:
 		_hang(side, delta)
 		var rests := _figure.gait.seat >= 0.0 and _wanted[side] == 0.0
-		if rests:
+		if rests and _wheel_radius > 0.0:
+			_hold_wheel(side)
+		elif rests:
 			_rest(side)
 		_amount[side] = move_toward(_amount[side], 1.0 if rests else _wanted[side], delta / _tuning.hand_seconds)
 		if _amount[side] > 0.0:
@@ -86,6 +96,15 @@ func reach(side: int, palm_at: Transform3D) -> void:
 	_wanted[side] = 1.0
 
 
+func drive(wheel: Transform3D, radius: float) -> void:
+	_wheel = wheel
+	_wheel_radius = radius
+
+
+func leave_wheel() -> void:
+	_wheel_radius = 0.0
+
+
 func let_go(which: int) -> void:
 	for side in SIDES:
 		if which < 0 or which == side:
@@ -108,6 +127,23 @@ func _rest(side: int) -> void:
 	var out := -1.0 if side == 0 else 1.0
 	_put(side, Vector3(out * (_tuning.girth.x + 0.1), _figure.gait.seat + 0.03, -0.1), Vector3(out * 0.35, -0.1, -1.0), Vector3.UP)
 	_place[side].origin.y -= _figure.gait.rise
+	_wanted[side] = 0.0
+
+
+## At a quarter to three and a bit higher, and along with the wheel as it turns.
+func _hold_wheel(side: int) -> void:
+	var up := _figure.global_basis.y.normalized()
+	var to_him := _wheel.basis.z.normalized()
+	if to_him.dot(_figure.global_position + up * _figure.gait.hips_on_seat() - _wheel.origin) < 0.0:
+		to_him = -to_him
+	up = (up - to_him * up.dot(to_him)).normalized()
+	var right := up.cross(to_him)
+	var turned := clampf(atan2(-_wheel.basis.y.dot(right), _wheel.basis.y.dot(up)), -ON_WHEEL, ON_WHEEL)
+	var angle := (PI - HANDS_AT if side == 0 else HANDS_AT) + turned
+	var out := right * cos(angle) + up * sin(angle)
+	var back := (out * 0.6 + to_him * 0.8).normalized()
+	_place[side] = Transform3D(Basis.looking_at(out * 0.8 - to_him * 0.6, back), _wheel.origin + out * _wheel_radius + back * RIM)
+	_in_world[side] = true
 	_wanted[side] = 0.0
 
 
@@ -166,7 +202,11 @@ func _reach(side: int, chest: Transform3D, amount: float) -> void:
 	var wrist := place.origin - hand * _palm[side]
 	var turned := chest.basis.get_rotation_quaternion()
 	var elbow_goes := Vector3(-0.6 if side == 0 else 0.6, -1.0, 0.3)
-	var limb := FigureLimb.solve(chest * _bones.offset[upper], wrist, _bones.offset[upper + 1], _bones.offset[upper + 2], turned, elbow_goes, _tuning.arm_stretch)
+	var slack := 1.0
+	if _wheel_radius > 0.0 and _wanted[side] == 0.0:
+		elbow_goes = Vector3(-1.0 if side == 0 else 1.0, 0.25, 0.0)
+		slack = AROUND
+	var limb := FigureLimb.solve(chest * _bones.offset[upper], wrist, _bones.offset[upper + 1], _bones.offset[upper + 2], turned, elbow_goes, _tuning.arm_stretch * slack, slack)
 	# half of the wrist's turn is in the forearm, or the wrist would be wrung
 	var axis := _bones.offset[upper + 2].normalized()
 	var bend := limb.lower.inverse() * hand
@@ -185,7 +225,9 @@ func _reach(side: int, chest: Transform3D, amount: float) -> void:
 
 func _fingers(side: int, delta: float) -> void:
 	var wanted := _set_close[side]
-	if wanted < 0.0:
+	if wanted < 0.0 and _wheel_radius > 0.0 and _wanted[side] == 0.0:
+		wanted = 0.8
+	elif wanted < 0.0:
 		wanted = 0.12 + 0.3 * _figure.gait.run * _figure.gait.going
 	_close[side] = lerpf(_close[side], wanted, 1.0 - exp(-18.0 * delta))
 	if absf(_close[side] - _closed[side]) < 0.004:
@@ -193,11 +235,17 @@ func _fingers(side: int, delta: float) -> void:
 	_closed[side] = _close[side]
 	var amount := _close[side]
 	var arm := side * FigureBones.ARM
-	var across := _grip[side] * Vector3.RIGHT
-	_bones.turn[FigureBones.FINGERS_L + arm] = Quaternion(across, -amount * 1.2)
-	_bones.turn[FigureBones.TIPS_L + arm] = Quaternion(across, -amount * 1.5)
-	# open, his thumb stands off; shut, it lies across the fingers
-	var out := 1.0 if side == 1 else -1.0
-	var aside := Quaternion(_grip[side] * Vector3.UP, out * lerpf(0.45, -0.2, amount))
-	_bones.turn[FigureBones.THUMB_L + arm] = Quaternion(_grip[side] * Vector3.BACK, out * amount * 1.05) * aside
-	_bones.turn[FigureBones.THUMB_TIP_L + arm] = Quaternion(_grip[side] * Vector3.UP, -out * amount * 0.35)
+	var bends := _grip[side] * Vector3.RIGHT
+	# (a bent knuckle would sink in: it comes up as much)
+	_bones.shift[FigureBones.FINGERS_L + arm] = _bones.offset[FigureBones.FINGERS_L + arm] + _grip[side] * Vector3(0.0, 0.012, 0.004) * amount
+	_bones.turn[FigureBones.FINGERS_L + arm] = Quaternion(bends, -amount * 1.2)
+	_bones.turn[FigureBones.TIPS_L + arm] = Quaternion(bends, -amount * 1.5)
+	# open, his thumb stands off; shut, it goes down beside the fingers and then across under them
+	var mirror := 1.0 if side == 1 else -1.0
+	var rest := (_bones.offset[FigureBones.THUMB_TIP_L + arm]).normalized()
+	var open := Quaternion(_grip[side] * Vector3.UP, mirror * 0.45)
+	var down := Quaternion(rest, _grip[side] * (THUMB_DOWN * Vector3(mirror, 1, 1)).normalized())
+	var across := Quaternion(rest, _grip[side] * (THUMB_ACROSS * Vector3(mirror, 1, 1)).normalized())
+	var shut := smoothstep(0.1, 1.0, amount)
+	_bones.turn[FigureBones.THUMB_L + arm] = open.slerp(down, shut)
+	_bones.turn[FigureBones.THUMB_TIP_L + arm] = Quaternion.IDENTITY.slerp(down.inverse() * across, shut)

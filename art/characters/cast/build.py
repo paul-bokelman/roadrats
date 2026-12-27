@@ -8,7 +8,7 @@ import numpy as np, sdf, glb
 OUT = os.path.join(H, '..', '..', '..', 'godot', 'cast', 'guy.glb'); CA = os.path.join(H, '.cache'); os.makedirs(CA, exist_ok=True)
 src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', '../concepts/guys', '../concepts/sdf'))
 # triangles for each part (of what is left once the hidden ones are gone)
-COUNT = dict(skin=6300, lap=420, mouth=420, tongue=150, eye=90, hat=1000, hat_cap=700, hat_bill=460, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
+COUNT = dict(skin=6450, lap=420, mouth=420, tongue=150, eye=90, hat=1000, hat_cap=700, hat_bill=460, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
              shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160)
 COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem'), 'hat': ('hat_band',)}
 LOOSE = ('eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
@@ -53,7 +53,7 @@ def build():
         if n == 'skin':
             X, T = drop(X, T, np.max([np.min([c(X) for c in top], axis=0) for top in tops.values()], axis=0) < np.where(np.min([np.linalg.norm(X - a[0], axis=1) for a in r.A], axis=0) < .23, -9, -.0065))       # (round the shoulders it stays: a moving arm opens the shirt there)
             keep = .4 * (r.weights(n, X)[:, arms].sum(1) > .3)             # finer where he bends, in his hands and round his mouth
-            for h in r.hands: keep = np.maximum(keep, .55 * S(-.02, .03, (X - h['W']) @ h['d']) * (np.linalg.norm(X - h['W'], axis=1) < .25))
+            for h in r.hands: keep = np.maximum(keep, .9 * S(-.02, .03, (X - h['W']) @ h['d']) * (np.linalg.norm(X - h['W'], axis=1) < .25))
             keep = np.maximum(keep, np.maximum(.75 * (parts[1][2](X) < .035), .6 * (r.weights(n, X)[:, r.index['jaw']] > .02)))
         elif not n.startswith(LOOSE):
             if n != 'mouth': X, T = drop(X, T, skin(X) < -.007)

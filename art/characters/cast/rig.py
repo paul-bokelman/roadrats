@@ -57,7 +57,7 @@ class Rig:
             d1, u1 = seg(P, H['th'][0], H['th'][1]); d2, u2 = seg(P, H['th'][1], H['th'][2]); dt = np.minimum(d1, d2)
             df = np.min([seg(P, H['W'] + H['t'] * (c * .036 * H['s']) + H['d'] * .03 * H['s'], H['W'] + (H['d'] * .17 + H['t'] * c * .052 + H['n'] * .03) * H['s'])[0] for c in (-1, 0, 1)], axis=0)
             tw = S(-.004, .018, (df - dt) / H['s']) * S(.02, .05, side) * hand; tt = S(-.012, .012, u2)
-            rest = hand - tw; fw = S(.045, .085, along) * rest; m = unit(H['f'][1] - H['f'][0]); ft = S(-.016, .016, (P - H['f'][1]) @ m)
+            rest = hand - tw; fw = S(.032, .1, along) * rest; m = unit(H['f'][1] - H['f'][0]); ft = S(-.024, .024, (P - H['f'][1]) @ m)
             for n, x in (('hand_', rest - fw), ('thumb_', tw * (1 - tt)), ('thumb_tip_', tw * tt), ('fingers_', fw * (1 - ft)), ('tips_', fw * ft)): W[:, I[n + sd]] += x
         for i, sd in enumerate('LR'):
             sg = 1 - 2 * i; h, kn, an = (np.asarray(q, float) for q in s.L[i][:3]); _, t1 = seg(P, h, kn); L1 = np.linalg.norm(kn - h); _, t2 = seg(P, kn, an); L2 = np.linalg.norm(an - kn)

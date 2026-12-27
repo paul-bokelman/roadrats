@@ -31,6 +31,29 @@ top_radius = 0.035
 bottom_radius = 0.035
 height = 0.13
 
+[sub_resource type="TorusMesh" id="ring"]
+material = ExtResource("5")
+inner_radius = 0.18
+outer_radius = 0.22
+
+[sub_resource type="BoxMesh" id="spoke"]
+material = ExtResource("5")
+size = Vector3(0.36, 0.03, 0.02)
+
+[sub_resource type="BoxMesh" id="ramp"]
+material = ExtResource("4")
+size = Vector3(6, 0.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="ramp_solid"]
+size = Vector3(6, 0.4, 2.4)
+
+[sub_resource type="BoxMesh" id="tread"]
+material = ExtResource("4")
+size = Vector3(6, 0.4, 0.45)
+
+[sub_resource type="BoxShape3D" id="tread_solid"]
+size = Vector3(6, 0.4, 0.45)
+
 [node name="Viewer" type="Node3D"]
 script = ExtResource("1")
 
@@ -57,3 +80,55 @@ mesh = SubResource("seat")
 
 [node name="Can" type="MeshInstance3D" parent="."]
 mesh = SubResource("can")
+
+[node name="Wheel" type="Node3D" parent="."]
+visible = false
+
+[node name="Ring" type="MeshInstance3D" parent="Wheel"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("ring")
+
+[node name="Spoke" type="MeshInstance3D" parent="Wheel"]
+mesh = SubResource("spoke")
+
+[node name="Uneven" type="StaticBody3D" parent="."]
+
+[node name="Up" type="CollisionShape3D" parent="Uneven"]
+position = Vector3(0, 0.12, -2.2)
+rotation = Vector3(0.3, 0, 0)
+shape = SubResource("ramp_solid")
+
+[node name="Mesh" type="MeshInstance3D" parent="Uneven/Up"]
+mesh = SubResource("ramp")
+
+[node name="Step0" type="CollisionShape3D" parent="Uneven"]
+position = Vector3(0, 0.44, -3.5)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("tread_solid")
+
+[node name="Mesh" type="MeshInstance3D" parent="Uneven/Step0"]
+mesh = SubResource("tread")
+
+[node name="Step1" type="CollisionShape3D" parent="Uneven"]
+position = Vector3(0, 0.3, -3.95)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("tread_solid")
+
+[node name="Mesh" type="MeshInstance3D" parent="Uneven/Step1"]
+mesh = SubResource("tread")
+
+[node name="Step2" type="CollisionShape3D" parent="Uneven"]
+position = Vector3(0, 0.16, -4.4)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("tread_solid")
+
+[node name="Mesh" type="MeshInstance3D" parent="Uneven/Step2"]
+mesh = SubResource("tread")
+
+[node name="Step3" type="CollisionShape3D" parent="Uneven"]
+position = Vector3(0, 0.02, -4.85)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("tread_solid")
+
+[node name="Mesh" type="MeshInstance3D" parent="Uneven/Step3"]
+mesh = SubResource("tread")

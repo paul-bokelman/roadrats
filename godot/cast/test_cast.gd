@@ -188,15 +188,75 @@ func test_his_own_eyes_do_not_see_his_head() -> void:
 
 func test_his_body_fits_under_the_camera_standing_and_sitting() -> void:
 	var figure := _made(Outfit.for_slot(0))
-	figure.set_own(true, 1.42, 1.12)
+	figure.set_own(true)
 	_go(figure, 0.5)
-	near(figure.eyes().origin.y, 1.42, "standing", 0.08)
-	figure.sit(0.42)
+	near(figure.eyes().origin.y, 1.135, "standing", 0.08)
+	figure.sit(0.42, 1.12)
 	_go(figure, 0.5)
 	near(figure.eyes().origin.y, 1.12, "sitting", 0.08)
 	figure.stand()
 	_go(figure, 0.5)
-	near(figure.eyes().origin.y, 1.42, "and up again", 0.08)
+	near(figure.eyes().origin.y, 1.135, "and up again", 0.08)
+
+
+func test_his_hands_hold_a_steering_wheel() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	figure.sit(0.45)
+	for turned: float in [0.0, 0.8, -2.5]:
+		var wheel := Transform3D(Basis(Vector3.RIGHT, -0.6) * Basis(Vector3.BACK, turned), FLOOR + Vector3(0, 0.82, -0.66))
+		for i in 60:
+			figure.drive(wheel, 0.2)
+			_go(figure, STEP)
+		for side: Figure.Hand in Figure.Hand.values():
+			near(figure.palm(side).origin.distance_to(wheel.origin), 0.2, "turned %.1f, hand %d" % [turned, side], 0.04)
+
+
+func test_his_feet_find_the_ground_on_a_step() -> void:
+	var block := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1, 0.2, 1)
+	shape.shape = box
+	block.add_child(shape)
+	block.collision_layer = Layers.WORLD
+	add_child(block)
+	block.global_position = FLOOR + Vector3(0.5, 0.1, 0)      # (under his right foot only)
+	await steps(2)
+	var figure := _made(Outfit.for_slot(0))
+	_go(figure, 0.5, Vector3.ZERO, FLOOR + Vector3(0, 0.2, 0))
+	near(_foot(figure, 1).y - _foot(figure, 0).y, 0.2, "one foot on it, one beside it", 0.03)
+	block.queue_free()
+
+
+func test_small_he_is_small_all_over_and_his_legs_can_run_on_the_spot() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	figure.size = 0.5
+	_go(figure, 0.5)
+	near(figure.eyes().origin.y, Figure.TUNING.eye_height * 0.5, "his eyes", 0.05)
+	near(minf(_foot(figure, 0).y, _foot(figure, 1).y), figure.bones.rest[FigureBones.FOOT_L].y * 0.5, "his feet are on the ground", 0.01)
+	figure.fall(Vector3(1, 2, 0))
+	_go(figure, 0.1)
+	near(figure.bones.skeleton.global_basis.get_scale().x, 0.5, "limp too", 0.02)
+	figure.get_up()
+	_go(figure, 1.0)
+	figure.treads = 5.0
+	var swung := 0
+	for i in 60:
+		_go(figure, STEP)
+		swung += 1 if figure.gait.is_swinging(0) else 0
+	check(swung > 5 and swung < 60, "his legs run while he stands: %d" % swung)
+
+
+func test_leaning_his_feet_stay() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	_go(figure, 0.5)
+	var foot := _foot(figure, 0)
+	var head := figure.eyes().origin
+	figure.lean = Vector2(0.4, 0.2)
+	_go(figure, 0.5)
+	check(foot.distance_to(_foot(figure, 0)) < 0.02, "his foot stays")
+	check(figure.eyes().origin.x - head.x > 0.2, "his head goes to his right")
+	check(figure.eyes().origin.z - head.z < -0.05, "and forward")
 
 
 func test_knocked_down_he_comes_to_rest_and_gets_up() -> void:

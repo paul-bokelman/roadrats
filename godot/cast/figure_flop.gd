@@ -183,13 +183,14 @@ func _make() -> void:
 		_bones.rest[FigureBones.SHIN_L], _bones.rest[FigureBones.FOOT_L] * Vector3(1, 0.6, 1), _bones.rest[FigureBones.SHIN_R], _bones.rest[FigureBones.FOOT_R] * Vector3(1, 0.6, 1),
 	]
 	var thick: Array[float] = [girth.x * 0.85, girth.y * 0.9, girth.z * 0.92, 0.045, 0.05, 0.045, 0.05, 0.06, 0.06, 0.06, 0.06]
-	var mass := _tuning.limb_mass
+	var size := _figure.size
+	var mass := _tuning.limb_mass * size
 	var heavy: Array[float] = [mass.x, mass.x, mass.x * 0.8, mass.y, mass.y, mass.y, mass.y, mass.z, mass.z, mass.z, mass.z]
 	var now: Array[Transform3D] = []
-	var out := _figure.solid() * _figure.shown().affine_inverse() * _bones.skeleton.global_transform.orthonormalized()
+	var out := _figure.solid() * _figure.shown().affine_inverse() * _bones.skeleton.global_transform
 	for i in LIMP.size():
 		now.append(out * _bones.pose_of(LIMP[i]))
-		_bodies.append(_body(_bones.rest[LIMP[i]], ends[i], thick[i], heavy[i]))
+		_bodies.append(_body(_bones.rest[LIMP[i]] * size, ends[i] * size, thick[i] * size, heavy[i]))
 	for i in range(1, LIMP.size()):
 		_joints.append(_joint(_bodies[HANGS_ON[i]], _bodies[i], (ends[i] - _bones.rest[LIMP[i]]).normalized(), SWINGS[i]))
 	for i in LIMP.size():

@@ -26,6 +26,9 @@ var crouching := false
 var look_pitch := 0.0               ## up is plus. Where he looks sideways is pose()'s yaw
 var loudness := 0.0                 ## of his voice, 0 to 1
 var wind := 0.0                     ## metres a second of air going past him, besides his own speed
+var size := 1.0                     ## 0.5: half as big, all of him
+var lean := Vector2.ZERO            ## radians he leans to his right and forward, from his ankles and hips: his feet stay
+var treads := 0.0                   ## metres a second: his legs run this fast when he goes slower
 
 var bones: FigureBones
 var gait: FigureGait
@@ -37,7 +40,6 @@ var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
 var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: Head, Body, Face, Lap (his trunk as he sees it himself), and all he can wear
 var _own := false
-var _eyes_at := -1.0
 var _seated_at := -1.0
 
 
@@ -90,10 +92,10 @@ func _build() -> void:
 ## from what he stands on.
 func pose(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 	delta = minf(delta, 0.05)
-	gait.step(yaw, velocity, delta)
+	gait.step(at / size, yaw, velocity / size, delta)
 	if flop != null:
 		gait.squash = 0.0
-	global_transform = _frame * Transform3D(Basis(Vector3.UP, gait.facing), at)
+	global_transform = _frame * Transform3D(Basis(Vector3.UP, gait.facing) * size, at)
 	bones.skeleton.scale = Vector3(1.0 - gait.squash * 0.5, 1.0 + gait.squash, 1.0 - gait.squash * 0.5)
 	if not is_limp():
 		arms.step(delta)
@@ -124,17 +126,26 @@ func shown() -> Transform3D:
 
 # --- What he does ---------------------------------------------------------------------------------------------------------------------
 
-## height: of the cushion over his feet's place, as given to pose().
-func sit(height: float) -> void:
-	if gait.seat != height:
-		gait.seat = height
+## height: of the cushion over his feet's place, as given to pose(). eyes_at: how high the camera is over that place, when it
+## isn't where his own eyes are: in his own view his body moves up or down to fit.
+func sit(height: float, eyes_at := -1.0) -> void:
+	if gait.seat != height / size or _seated_at != eyes_at / size:
+		gait.seat = height / size
+		_seated_at = eyes_at / size
 		_fit_to_eyes()
 
 
 func stand() -> void:
 	if gait.seat >= 0.0:
 		gait.seat = -1.0
+		arms.leave_wheel()
 		_fit_to_eyes()
+
+
+## Sitting: his hands hold this steering wheel, in the world as drawn, every picture. Its Z is the column, its Y the top when it
+## is straight. They turn with it as far as arms go. A hand that is told something else does that.
+func drive(wheel: Transform3D, radius: float) -> void:
+	arms.drive(wheel, radius)
 
 
 ## He goes limp and flies off like this, seen from what he stands on. pose() goes on: he stays near the place it says.
@@ -160,12 +171,12 @@ func is_limp() -> bool:
 
 ## Both hands under something this wide, its underside this high over his feet.
 func carry(width: float, height: float) -> void:
-	arms.carry(width, height)
+	arms.carry(width / size, height / size)
 
 
 ## One hand held out in front of him, to give or show what is in it.
 func hold_out(side: Hand, height := -1.0) -> void:
-	arms.hold_out(side, height)
+	arms.hold_out(side, height / size)
 
 
 ## Puts his palm here, in the world as drawn: every picture while it lasts. -Z: where the fingers point, +Y: the back of the hand.
@@ -191,12 +202,8 @@ func palm(side: Hand) -> Transform3D:
 # --- For his own eyes -----------------------------------------------------------------------------------------------------------------------------
 
 ## Whether this machine's player looks out of him: then his head and the skin of his trunk are only seen by the others. His shadow stays whole.
-## eyes_at, seated_at: how high the camera is over his feet, standing and sitting, when that isn't where his own eyes are: his body
-## moves up or down to fit.
-func set_own(on: bool, eyes_at := -1.0, seated_at := -1.0) -> void:
+func set_own(on: bool) -> void:
 	_own = on
-	_eyes_at = eyes_at
-	_seated_at = seated_at
 	gait.is_own = on
 	_fit_to_eyes()
 	wear(outfit)
@@ -206,9 +213,9 @@ func _fit_to_eyes() -> void:
 	if not _own:
 		bones.skeleton.position = Vector3.ZERO
 		return
-	var up := _eyes_at - TUNING.eye_height if _eyes_at > 0.0 else 0.0
-	if gait.seat >= 0.0:
-		up = _seated_at - (gait.hips_on_seat() + TUNING.eye_height - bones.rest[FigureBones.PELVIS].y) if _seated_at > 0.0 else 0.0
+	var up := 0.0
+	if gait.seat >= 0.0 and _seated_at > 0.0:
+		up = _seated_at - (gait.hips_on_seat() + TUNING.eye_height - bones.rest[FigureBones.PELVIS].y)
 	bones.skeleton.position = Vector3(0.0, up, TUNING.girth.z + 0.05)      # (he looks out of the front of his face, down along his belly)
 
 

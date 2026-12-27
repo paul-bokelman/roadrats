@@ -8,6 +8,8 @@ const LEFT := 0
 const RIGHT := 1
 const LET_IN := PI * 0.72           ## walking further round than this is walking backwards
 const HIDE_LEAN := 0.2              ## his own eyes would see his chest come up
+const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
+const FEELS := 0.4                  ## metres above and below where he is: his feet find ground this far
 
 var facing := 0.0                   ## where his feet point, seen from what he stands on
 var aim := 0.0                      ## how much further round he looks
@@ -34,6 +36,9 @@ var _foot: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]    ## where the soles a
 var _from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _swings: Array[bool] = [false, false]
 var _step := PackedFloat32Array([1.0, 1.0])     ## how far a step on the spot is; 1: it stands
+var _ground := PackedFloat32Array([0.0, 0.0])   ## how high the ground under each foot is, on what he stands on
+var _slope: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY]      ## and how it lies, seen from him
+var _at := Vector3.ZERO
 var _pitch := PackedFloat32Array([0.0, 0.0])    ## toes up is plus
 var _round := PackedFloat32Array([0.0, 0.0])
 var _velocity := Vector3.ZERO
@@ -62,9 +67,13 @@ func _init(figure: Figure) -> void:
 		_foot[side] = _home[side]
 
 
-func step(yaw: float, velocity: Vector3, delta: float) -> void:
+## at: his feet. Everything in his own metres: a small man's are small.
+func step(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
+	_at = at
 	if not _started:
 		_started = true
+		for side in 2:
+			_feel(side, 1.0)
 		facing = yaw
 		_velocity = velocity
 	_time += delta
@@ -77,6 +86,8 @@ func step(yaw: float, velocity: Vector3, delta: float) -> void:
 	change.y = 0.0
 	rush = rush.lerp(change.limit_length(40.0), 1.0 - exp(-12.0 * delta))
 	fall_speed = velocity.y
+	if _figure.treads > flat.length():      # (his legs run faster than he goes)
+		flat = (flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD) * _figure.treads
 	var speed := flat.length()
 	run = clampf(speed / _tuning.run_speed, 0.0, 1.2)
 	var walks := speed > STILL and _figure.on_floor and seat < 0.0
@@ -150,6 +161,7 @@ func _walk(speed: float, turned: float, delta: float) -> float:
 			if _swings[side]:
 				_swings[side] = false
 				_foot[side] = middle + ahead * (reach - part * 2.0 * stride)
+				_feel(side, 1.0)
 				_sound()
 			else:
 				_slide(side, turned, delta)
@@ -169,6 +181,7 @@ func _walk(speed: float, turned: float, delta: float) -> float:
 			_foot[side] = out
 			_pitch[side] = lerpf(-0.7, 0.4, smoothstep(0.1, 0.85, along)) * minf(run * 1.6, 1.0)
 			_round[side] *= exp(-12.0 * delta)
+			_feel(side, 1.0 - exp(-22.0 * delta))
 	return duty
 
 
@@ -184,6 +197,7 @@ func _stand(turned: float, delta: float) -> void:
 			_foot[side] = _from[side].lerp(_home[side], smoothstep(0.0, 1.0, _step[side]))
 			_foot[side].y += sin(PI * _step[side]) * _leg * 0.3
 			_round[side] *= exp(-16.0 * delta)
+			_feel(side, _step[side])
 			if _step[side] >= 1.0:
 				_sound(0.35)
 			continue
@@ -193,6 +207,29 @@ func _stand(turned: float, delta: float) -> void:
 		if (off > 0.055 or absf(_round[side]) > 0.4) and _step[other] >= 1.0 and off >= _foot[other].distance_to(_home[other]) - 0.02:
 			_step[side] = 0.0
 			_from[side] = _foot[side]
+
+
+## What is under a foot: one ray, only while it moves. One that stands keeps what it found.
+func _feel(side: int, much: float) -> void:
+	var solid := _figure.solid()
+	var size := _figure.size
+	var over := solid * ((_at + _foot[side].rotated(Vector3.UP, facing) * Vector3(1.0, 0.0, 1.0)) * size)
+	var up := solid.basis.y * FEELS * size
+	var hit := _figure.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(over + up, over - up, GROUND)) if _figure.is_inside_tree() else {}
+	var height := _at.y
+	var lies := Quaternion.IDENTITY
+	if not hit.is_empty():
+		height = (solid.affine_inverse() * (hit.position as Vector3)).y / size
+		var normal := (solid.basis.inverse() * (hit.normal as Vector3)).rotated(Vector3.UP, -facing)
+		if normal.y > 0.75:
+			lies = Quaternion(Vector3.UP, normal)
+	_ground[side] = lerpf(_ground[side], height, much)
+	_slope[side] = _slope[side].slerp(lies, much)
+
+
+## How much higher than he the ground under this foot is.
+func _uneven(side: int) -> float:
+	return clampf(_ground[side] - _at.y, -FEELS, FEELS) if _figure.on_floor and seat < 0.0 else 0.0
 
 
 ## Where a foot that stands goes, seen from him.
@@ -263,19 +300,22 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	if is_own:
 		squash *= 0.3
 	var up := (0.35 - beat) * bounce * going - _crouch * _tuning.crouch * _leg - going * _tuning.sink * _leg
+	up += minf(minf(_uneven(LEFT), _uneven(RIGHT)), 0.0) * 0.8       # (down to the lower foot)
 	if seat >= 0.0:
 		up = hips_on_seat() - _bones.rest[FigureBones.PELVIS].y
 	rise = _height.follow(up, 900.0, 48.0, delta)
 	var sway := Vector3(-over * 0.022 - _tilt.at * 0.06, rise, 0.0)
+	var drunk := _figure.lean * (0.3 if is_own else 1.0)            # (from his ankles, and the rest from his hips)
+	sway += Vector3(sin(drunk.x * 0.6), 0.0, -sin(drunk.y * 0.6)) * _bones.rest[FigureBones.PELVIS].y
 
 	var twist := -ahead * _tuning.twist * lerpf(0.5, 1.0, run)
 	var pitch := _lean.at
 	var hunch := -0.55 * _crouch * quiet + 0.012 * sin(_time * 2.1) + (0.08 if seat >= 0.0 else 0.0)
 	var bow := _tilt.at
 	var trails := (_lag.at - _tilt.at) * 1.1
-	_turn(FigureBones.PELVIS, pitch * 0.5, twist, bow * 0.7)
-	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5, -twist * 1.1, trails * 0.5)
-	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5, -twist * 0.7 + aim * 0.16, trails * 0.5 - bow * 0.15)
+	_turn(FigureBones.PELVIS, pitch * 0.5 - drunk.y * 0.5, twist, bow * 0.7 - drunk.x * 0.5)
+	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5 - drunk.y * 0.3, -twist * 1.1, trails * 0.5 - drunk.x * 0.3)
+	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5 - drunk.y * 0.2, -twist * 0.7 + aim * 0.16, trails * 0.5 - bow * 0.15 - drunk.x * 0.2)
 	trunk_pitch = pitch + hunch
 	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42)
 	_turn(FigureBones.NECK, nod, twist * 0.4 + aim * 0.4, trails * 0.3 - bow * 0.2)
@@ -294,12 +334,13 @@ func _turn(bone: int, pitch: float, yaw: float, roll: float) -> void:
 func _solve(side: int, hips: Transform3D) -> void:
 	var thigh := FigureBones.THIGH_L + side * FigureBones.LEG
 	var toes := _pitch[side]
-	var ankle := _foot[side] + Vector3(0.0, _ankle + maxf(-toes, 0.0) * 0.07, 0.0)
+	var lies := _slope[side] if _figure.on_floor and seat < 0.0 else Quaternion.IDENTITY
+	var ankle := _foot[side] + Vector3(0.0, maxf(-toes, 0.0) * 0.07 + _uneven(side), 0.0) + lies * Vector3(0.0, _ankle, 0.0)
 	var hip := hips * _bones.offset[thigh]
 	var turned := _bones.turn[FigureBones.PELVIS]
 	var bent := FigureLimb.solve(hip, ankle, _bones.offset[thigh + 1], _bones.offset[thigh + 2], turned, Vector3(signf(_home[side].x) * 0.25, 0.12, -1.0), 1.8)
 	_bones.turn[thigh] = turned.inverse() * bent.upper
 	_bones.turn[thigh + 1] = bent.upper.inverse() * bent.lower
-	_bones.turn[thigh + 2] = bent.lower.inverse() * Quaternion.from_euler(Vector3(toes, _round[side], 0.0))
+	_bones.turn[thigh + 2] = bent.lower.inverse() * lies * Quaternion.from_euler(Vector3(toes, _round[side], 0.0))
 	_bones.shift[thigh + 1] = _bones.offset[thigh + 1] * bent.stretch
 	_bones.shift[thigh + 2] = _bones.offset[thigh + 2] * bent.stretch
