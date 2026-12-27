@@ -65,6 +65,7 @@ class Guy:
         b, A, L, lr, ar = s.body, s.A, s.L, s.lr, s.ar; arms = sdf.union(*[sdf.ball(a[0], .115) for a in A])
         neck = sdf.union(sdf.ellipsoid((0, -.3, .845), (.205, .4, .145)), sdf.ellipsoid((0, .3, .82), (.2, .4, .11)))
         vest = lambda P: sdf.smax(sdf.smax(sdf.slab(.3, .85)(P), -neck(P), .012), -arms(P), .012)
+        s.vest = vest                       # (build.py: his skin lies deeper under it)
         o = [('Top_undershirt', 'vest', sdf.shell(sdf.union(b, sdf.union(*[guys.leg_tube(l, lr) for l in L]), k=.07), vest, .016, .014), .006, ('#F7F2E6', .75, 0, .12))]
         for n, f, r, l in guys.polo(b, A, ar, .47, .80, '#F3E9D2', '#2F6E73'):
             if n == 'polo': f = sdf.inter(f, lambda P: P[:, 2] - .16 * P[:, 1] - .782, k=.006)        # (the shoulders stay under the collar)

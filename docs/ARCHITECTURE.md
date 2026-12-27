@@ -336,7 +336,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - **He plays his own footsteps**, when a foot lands.
 - `PlayerFigure` (`player_figure.tscn`) is a `PlayerLook` that does all this for a `Player`: it goes in `Player.LOOK`.
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
-- His feet find the ground under them, one ray each while it moves: slopes and steps up to 0.4 m. Four of them walking cost about 0.2 ms of a frame.
+- His feet find the ground under them, one ray each while it moves: slopes and steps up to 0.4 m. Four of them walking cost 0.2 ms of script a frame, 0.4 on a Mac busy with other work.
 - The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
 

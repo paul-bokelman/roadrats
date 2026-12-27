@@ -11,6 +11,7 @@ src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', 'hand', '../concept
 COUNT = dict(skin=5500, lap=3000, mouth=420, tongue=150, eye=90, hat=1000, hat_cap=700, hat_bill=460, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
              shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160)
 NEAR = 15000                        # and the skin as he sees it himself
+SUNK = .026                         # metres his skin lies deeper under the undershirt
 COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem'), 'hat': ('hat_band',)}
 LOOSE = ('eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
 def count(n): return COUNT[max((c for c in COUNT if n.startswith(c)), key=len)]
@@ -67,12 +68,13 @@ def build():
         for _ in range(3):
             g = sdf.grad(f, X, res * .35); s = f(X)[:, None] / np.maximum((g * g).sum(1, keepdims=True), .15); X = X - g * np.clip(s, -.004, .004)
         N = sdf.grad(f, X, res * .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
+        deep = SUNK * S(-.004, .014, -r.guy.vest(X))[:, None] * (r.body(X) < .02)[:, None] if n == 'skin' else 0        # (under every shirt, or a moving shoulder would come through it)
         W = r.weights(n, X) if n != 'lap' else r.field(X, 0, 0); C = np.tile(rgb(look[0]) if look else [255] * 3, (len(X), 1)); m = material(n, look); split = {node: np.ones(len(T), bool)}      # (which triangles go to which mesh)
         if n == 'skin':
             h = (X[T].mean(1)[:, 2] > r.head_from) | (W[:, trunk].sum(1)[T] > .5).all(1)
             sleeve = np.max([np.min([c(X) for c in tops[top]], axis=0) for top in ('Top_polo', 'Top_jacket')], axis=0) < -.004; bare = sleeve[T].all(1) & (~h | (np.min([np.linalg.norm(X[T].mean(1) - a[0], axis=1) for a in r.A], axis=0) < .23)); split = {'Body_near': ~h & ~bare, 'Bare_near': bare} if near else {'Head': h & ~bare, 'Body': ~h & ~bare, 'Bare': bare}
         for where, pick in split.items():
-            u, i = np.unique(T[pick], return_inverse=True); out.setdefault(where, {}).setdefault(m, []).append((X[u], N[u], C[u], W[u], i.reshape(-1, 3))); tris[where] = tris.get(where, 0) + int(pick.sum())
+            u, i = np.unique(T[pick], return_inverse=True); out.setdefault(where, {}).setdefault(m, []).append(((X - N * deep)[u], N[u], C[u], W[u], i.reshape(-1, 3))); tris[where] = tris.get(where, 0) + int(pick.sum())
     for body, sides, rings, h, sd in [q + z for q in (('Body', 11, 2), ('Body_near', 24, 5)) for z in zip(r.hands, 'LR')]:
         for n in hand.FINGERS:
             at = hand.digit(n, 'rest'); ra = hand.LINKS[n][2]
