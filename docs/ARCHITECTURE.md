@@ -297,7 +297,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - **The jar of fun pills** is `fun_pills`, a pill `pills`: which of the eight looks it has follows from its name and says nothing.
 - **Asleep in the world it has no step at all**, on any machine. Whoever moves one by hand uses `fly`, `knock` or `stir`, which wake it. On a Ride it only goes along.
 - It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground.
-- **Cost** (`things/measure.tscn`, M5): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms. With 40 real things aboard at speed a whole physics step takes about 1.2 ms more, the graphics card nothing one could measure (`-- --frame`).
+- **Cost** (`things/measure.tscn`, M5): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms. A whole physics step with 40 tumbling takes 0.16 ms more than with 40 asleep, 0.12 of it scripts. (`Performance.TIME_PHYSICS_PROCESS` is the longest step of the last second, so on a busy computer it says far too much.)
 - What is round would roll on at 0.12 m/s for ever: on the ground, a second slower than `creeps` is lying still.
 
 ## Hands (`hands/`)
