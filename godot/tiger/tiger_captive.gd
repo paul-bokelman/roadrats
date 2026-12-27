@@ -43,6 +43,7 @@ func step(delta: float) -> void:
 	_watch(who, delta)
 	if angry or _tiger.cage.door_open:
 		_tiger.ground.step()                      # (it will want to know where to go)
+	_tiger.low = move_toward(_tiger.low, 0.35 + mood * 0.65, delta * 1.5)      # (its eyes under the door's top rail)
 	if _tiger.wants_out and _meal == null:
 		_leave(delta)
 		return
