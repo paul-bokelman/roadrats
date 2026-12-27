@@ -9,4 +9,6 @@ The desert for one run: the road, the land round it, what stands on it. Details:
 - Materials: `world_materials.gd` only, and they belong to `look/`. Models: `tools/kit/desert.py` (`tools/make_kit.sh desert`).
 - Empty desert is the look. Before adding a thing, take one away. Rock stands in long cliffs along the contours, not in dots.
 - No scenery above the road within 4.6 m of the centre line; a test holds it.
-- Look at it: `tools/film.sh /abs/out.mp4 res://world/world_view.tscn --seed=3 --kind=canyon --seconds=20` (options at the top of `world_view.gd`; `--tour=/abs/folder` for every stretch), for several seeds, from the seat and from above. `world_drive.tscn` has the real truck drive it; run its `--check` after changing slopes or bends.
+- Rock stands with its front at the foot of its slope, never half way up it, and no higher than the land behind it: otherwise it seems to hover (`_standing_wall`).
+- What is seen near and what is solid are the same ground. After changing how it meets the road, run the tests on the solid ground: it once had a ditch nobody saw.
+- Look at it: `tools/film.sh /abs/out.mp4 res://world/world_view.tscn --seed=3 --kind=canyon --seconds=20` (options at the top of `world_view.gd`; `--tour=/abs/folder` for every stretch), for several seeds, from the seat and from above. `world_drive.tscn` has the real truck and trailer drive it; run its `--check --careless` after changing slopes, bends or rock.

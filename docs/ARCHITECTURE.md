@@ -104,17 +104,18 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 | The road at a distance from the start (-Z ahead) | `road.at(metres)`, `road.length` |
 | How far along something is, and how far off the road | `road.nearest(position)`, `road.distance(position)` |
 | What kind of road it is | `road.kind_at(metres)`, `road.stretch_at(metres)` (`RoadStretch`: kind, `paved`, `event`, `slot`) |
-| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 2 cm over 40 x 30 m), +Z towards the road |
+| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 1 cm over 40 x 30 m), +Z towards the road |
 | Where an event happens | `road.slot(&"stampede")`, `&"dust_devil"`, `&"ravine"`: `from`, `to`, `place` (-Z ahead) |
 | The next stop | `road.next_stop(metres)` |
 | Height of the ground or road | `desert.height(x, z)` |
 | Keep the ground solid round something that moves | `desert.follow(node)`: every player and the truck |
 | Put somebody down far from everyone | `desert.prepare_solid(place)` first (solid within 12 m at once), then `follow`; `prepare(place)` if the camera goes too |
-| Has it fallen into the ravine or the gorge | `Drop`, an `Area3D` in group `drops` |
+| Has it fallen to its death: into the ravine or the gorge, or off the climb onto the leg below | `Drop`, an `Area3D` in group `drops` |
 
 - **The order** of stretches differs by seed: flats, canyon, climb (switchbacks, then a ledge over a gorge), hills, ravine, with quiet road past stops and through events. Stops and events never share a stretch.
-- **The ravine's deck** (`RavineDeck`, 3 m wide, group `ravine_decks`) is a stand-in for the bridge event: remove the node and put your own there.
-- **Falls between two switchback legs** (about 14 m) are not a `Drop`: they hurt, they don't have to kill.
+- **The ravine's deck** (`RavineDeck`, `ravine_deck` 3.6 m wide: the trailer is 2.4, group `ravine_decks`) is a stand-in for the bridge event: remove the node and put your own there.
+- **Off the climb:** its `Drop` is a band in the air before each cliff, 6 m over the lower road, so whoever drives, walks or jumps about down there never touches it.
+- **Truck and trailer:** the road is 3.5 m to each side and drivable to 5.3 m; no ditch beside it. A careless driver's trailer stays within 3 m of the middle. Near a stop nothing solid of the desert stands within 34 m to either side, from behind the pad to 17 m beyond the middle of the road, so the rig can turn round either way.
 - **Loading:** the ground is squares that get coarser with distance, seen to the horizon; it follows the camera. What is solid follows whatever is `follow`ed, 96 m round each. Everything is made in threads and shown when ready. The camera's `far` must be `Desert.SIGHT`.
 - **Budget** (tests hold the first two): built in 6 s at most (1.1 to 1.6 s on an M5), 330 squares of ground at most; about 230 draw calls and 1 million triangles in the canyon, the densest place.
 

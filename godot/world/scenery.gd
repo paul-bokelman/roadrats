@@ -30,7 +30,7 @@ func build_giants() -> void:
 	add_child(body)
 	for kind: StringName in SceneryPlan.GIANTS:
 		var places: Array[Transform3D] = []
-		for thing: SceneryPlan.Thing in plan.giants:
+		for thing: SceneryPlan.Placed in plan.giants:
 			if thing.kind == kind:
 				places.append(thing.place)
 				_add_shapes(body, thing)
@@ -76,7 +76,7 @@ func surround(places: PackedVector3Array, reach: float) -> void:
 			kept = kept or away < reach * 1.6
 		if near and not _solid.has(cell):
 			var body := _body()
-			for thing: SceneryPlan.Thing in plan.cells[cell]:
+			for thing: SceneryPlan.Placed in plan.cells[cell]:
 				_add_shapes(body, thing)
 			add_child(body)
 			_solid[cell] = body
@@ -123,7 +123,7 @@ func _make(job: Vector3i) -> void:
 	var origin := Transform3D(Basis.IDENTITY, -_corner(job))
 	var cell := Vector2i(job.x, job.y)
 	var woven: Dictionary[Material, SceneryModels.Part] = {}
-	for thing: SceneryPlan.Thing in plan.cells.get(cell, []):
+	for thing: SceneryPlan.Placed in plan.cells.get(cell, []):
 		var model := SceneryModels.of(thing.kind)
 		if model.is_rock == (job.z == 0):
 			for part: SceneryModels.Part in model.parts:
@@ -184,7 +184,7 @@ static func _body() -> StaticBody3D:
 	return body
 
 
-static func _add_shapes(body: StaticBody3D, thing: SceneryPlan.Thing) -> void:
+static func _add_shapes(body: StaticBody3D, thing: SceneryPlan.Placed) -> void:
 	var model := SceneryModels.of(thing.kind)
 	for i in model.shapes.size():
 		var solid := CollisionShape3D.new()

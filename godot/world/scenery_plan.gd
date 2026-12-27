@@ -18,7 +18,7 @@ const POLES_OUT := 12.5
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]
 
 
-class Thing:
+class Placed:
 	var kind: StringName
 	var place: Transform3D
 
@@ -33,11 +33,11 @@ class Fall:
 
 var land: Land
 var road: Road
-var cells: Dictionary[Vector2i, Array] = {}                ## Things, by CELL
+var cells: Dictionary[Vector2i, Array] = {}                ## what is Placed, by CELL
 var wires: Dictionary[Vector2i, Array] = {}                ## pairs of points, by CELL
-var walls: Array[Thing] = []                               ## the rock that stands on the ground (not what lines a cut)
+var walls: Array[Placed] = []                               ## the rock that stands on the ground (not what lines a cut)
 var falls: Array[Fall] = []
-var giants: Array[Thing] = []                              ## buttes and mesas: always seen
+var giants: Array[Placed] = []                              ## buttes and mesas: always seen
 var _dice := RandomNumberGenerator.new()
 
 
@@ -209,7 +209,7 @@ func _giants() -> void:
 			at = _beside(_dice.randi_range(0, road.points.size() - 1), out * (1.0 if _dice.randf() < 0.5 else -1.0))
 		else:
 			at = Vector3(_dice.randf_range(-5600.0, 5600.0), 0.0, _dice.randf_range(-5600.0, 5600.0))
-		if giants.any(func(other: Thing) -> bool: return Vector2(other.place.origin.x - at.x, other.place.origin.z - at.z).length() < foot + 480.0):
+		if giants.any(func(other: Placed) -> bool: return Vector2(other.place.origin.x - at.x, other.place.origin.z - at.z).length() < foot + 480.0):
 			continue
 		if maxf(absf(at.x), absf(at.z)) > 5700.0 or road.distance(at) < foot + 130.0 or road.gashes.any(func(gash: Gash) -> bool:
 				return gash.outside(Vector2(at.x, at.z)) < foot + 20.0):
@@ -383,14 +383,14 @@ func _standing_wall(at: Vector3, turn: float, size: float) -> void:
 	walls.append(thing)
 
 
-func _put(kind: StringName, at: Vector3, turn: float, size: float) -> Thing:
+func _put(kind: StringName, at: Vector3, turn: float, size: float) -> Placed:
 	var thing := _thing(kind, at, turn, size)
 	_list(cells, at).append(thing)
 	return thing
 
 
-func _thing(kind: StringName, at: Vector3, turn: float, size: float) -> Thing:
-	var thing := Thing.new()
+func _thing(kind: StringName, at: Vector3, turn: float, size: float) -> Placed:
+	var thing := Placed.new()
 	thing.kind = kind
 	thing.place = Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at)
 	return thing
