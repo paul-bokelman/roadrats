@@ -113,12 +113,16 @@ func _use(thing: Thing) -> void:
 ## The jar on the dashboard: use takes a pill, instead of getting out. (The radio's knobs come first: they are set before this.)
 func _look_in_the_cab() -> void:
 	var local := _player.local
-	if local.at_hand is ThingUse:
+	if local.at_hand is ThingUse or local.at_hand is HandReceive:
 		local.at_hand = null
 	if _player.seat == null or local.at_hand != null:
 		return
 	local.reach.step()
 	local.at_hand = local.reach.usable() as ThingUse
+	if local.at_hand == null and _hands.main() != null:
+		var friend := aim.beside_him()
+		if friend != null and Hands.of(friend) != null and Hands.of(friend).receive.can_use(_player):
+			local.at_hand = Hands.of(friend).receive
 
 
 func _reach_out(held: bool) -> void:

@@ -50,13 +50,18 @@ func struck() -> Node:
 	return null
 
 
-func _somebody(most: float, width: float) -> Player:
+## Whoever he could hand something to from his seat.
+func beside_him() -> Player:
+	return _somebody(Hands.TUNING.takes_from, Hands.TUNING.aim_width, true)
+
+
+func _somebody(most: float, width: float, seated := false) -> Player:
 	var eyes := _player.eyes()
 	var way := _player.facing()
 	var best: Player = null
 	var nearest := most
 	for other: Player in Player.everyone:
-		if other == _player or other.seat != null:
+		if other == _player or other.seat != null and not seated:
 			continue
 		var feet := other.place().origin
 		var up := other.frame().basis * Vector3.UP * other.body_height()

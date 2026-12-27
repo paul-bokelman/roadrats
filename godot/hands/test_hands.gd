@@ -423,3 +423,61 @@ func test_a_friend_flung_with_all_he_has_lands_on_the_truck() -> void:
 	await seconds(1.8)
 	print("    hands: flung from 2 m behind the tailgate he lies at %s of the truck" % (place.affine_inverse() * other.global_position).snappedf(0.1))
 	check(other.ride == truck, "he lies on the truck")
+
+
+func test_on_the_bridge_the_hand_rope_holds_him_when_the_planks_go() -> void:
+	var deck := BridgeDeck.new()
+	deck.position = YARD + Vector3(0, 8.0, 0)
+	lab.add_child(deck)
+	var row := BridgePlan.ROWS / 2
+	var z := BridgePlan.row_z(row)
+	var floor_ := BridgePlan.height(z) + BridgePlan.THICK
+	stand(me, deck.position + Vector3(1.2, floor_ + 0.05, z), -PI * 0.5, -0.6)
+	await seconds(0.4)
+	check(me.on_floor, "he stands on it")
+	look_at_it(me, deck.position + Vector3(BridgeDeck.ROPE_X, floor_ + 0.75, z))
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.rail != null and hands.rail.is_in_group(HandRail.GROUP), "he has the rope")
+	for i in range(row - 5, row + 6):
+		deck.open(i)
+	await seconds(1.5)
+	var hung := me.global_position.y - deck.position.y - floor_
+	check(hands.rail != null and not me.on_floor and hung > -1.6, "he hangs from it: %.2f m" % hung)
+	var most := 0.0
+	for i in 240:
+		deck.lean(0.12 * sin(i * 0.05))
+		await steps(1)
+		most = maxf(most, me.eyes().distance_to(hands.rail.global_transform * hands.rail_at) if hands.rail != null else INF)
+	check(most < 1.8, "and sways with it: %.2f m from the rope at most" % most)
+	wants.reach_held = false
+	await seconds(0.8)
+	check(me.global_position.y < deck.position.y - 2.0, "until he lets go")
+	print("    hands: on the bridge he hangs %.2f m lower, %.2f m from the rope at most" % [-hung, most])
+
+
+func test_from_his_seat_he_passes_the_jar_on() -> void:
+	var jar := lab.things.put_out(&"fun_pills", spot("spot_pills").translated(Vector3.UP * 0.01), Vector3.ZERO, truck)
+	var other := friend(YARD)
+	truck.seats.sit(1, me)
+	truck.seats.sit(0, other)
+	await seconds(0.8)
+	Net.tell_all(hands, &"took", [jar, hands.hand_for(jar)])
+	await seconds(0.7)
+	look_at_it(me, other.eyes() - Vector3.UP * 0.35)
+	await steps(6)
+	check(me.local.at_hand == Hands.of(other).receive, "he may give it to who sits beside him")
+	await use()
+	await seconds(0.3)
+	check(jar.held_by == Hands.of(other), "the driver has it")
+	check(me.seat != null and other.seat != null, "both still sit")
+	truck.seats.get_out(0)
+	Net.tell_all(hands, &"took", [jar, hands.hand_for(jar)])
+	other.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(-0.5, truck.deck_height + 0.03, 0.15)))
+	await seconds(0.7)
+	look_at_it(me, other.eyes() - Vector3.UP * 0.15)
+	await steps(6)
+	print("    hands: from the seat to who stands behind the cab, %.2f m away: %s" % [me.eyes().distance_to(other.eyes()), me.local.at_hand])
+	await use()
+	await seconds(0.3)
+	check(jar.held_by == Hands.of(other), "through the window")

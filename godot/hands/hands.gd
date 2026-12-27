@@ -23,6 +23,7 @@ var player: Player
 var holds: Array[HandsHold] = []          ## left, right. What takes both hands is in the right one's
 var heavy := HandsHeavy.new(self)
 var haul := HandsHaul.new(self)
+var receive := HandReceive.new()
 var motion := HandsMotion.new(self)
 var work := HandsWork.new(self)
 var acts: HandsActs = null                ## his own machine's only
@@ -77,6 +78,8 @@ func _ready() -> void:
 	process_priority = -2                 # (before he is drawn, after his view)
 	holds = [HandsHold.new(self, -1.0), HandsHold.new(self, 1.0)]
 	add_child(Synced.make(player.authority))
+	receive.setup(self)
+	add_child(receive)
 	if player.local != null:
 		acts = HandsActs.new(self)
 		add_child(acts.buttons)
