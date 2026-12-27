@@ -54,6 +54,9 @@ func _ready() -> void:
 	_run.truck_changed.connect(func() -> void: _note("truck: empty %s, steams %s, boiled %s, damage %.2f" % [_run.truck.is_empty(), _run.truck.is_steaming(), _run.truck.boiled, _run.truck.damage]))
 	_run.person_changed.connect(func(who: String) -> void: _note("he: %s, left behind %s, in a seat %s, %.0f m from the truck" % [
 			RunPerson.State.keys()[_run.person(who).state], _run.person(who).is_left, _me.seat != null, _me.global_position.distance_to(_place.truck.global_position)]))
+	(_place.get_node(^"Events") as RoadEvents).cargo_battered.connect(func(speed: float) -> void: _note("the trailer is battered: %.1f m/s" % speed))
+	_place.trailer.crashed.connect(func(speed: float) -> void: _note("the trailer crashes: %.1f m/s" % speed))
+	_place.truck.crashed.connect(func(speed: float) -> void: _note("the truck crashes: %.1f m/s" % speed))
 	_run.cage_changed.connect(func() -> void: _note("cage: straps %d, %s, damage %.2f" % [_run.tiger.straps, RunTiger.Cage.keys()[_run.tiger.cage], _run.tiger.damage]))
 	await get_tree().create_timer(2.0, false, true).timeout
 	_driver.process_physics_priority = -2      # (then this script, then the engine's)
