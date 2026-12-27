@@ -136,6 +136,13 @@ theme/custom_font="res://assets/fonts/body.tres"
 
 [layer_names]
 
+3d_physics/layer_1="world"
+3d_physics/layer_2="people"
+3d_physics/layer_3="things"
+3d_physics/layer_4="truck"
+3d_physics/layer_5="deck"
+3d_physics/layer_6="animals"
+3d_physics/layer_7="people_only"
 3d_render/layer_2="own_body"
 
 [rendering]

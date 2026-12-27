@@ -36,6 +36,9 @@ Outside the game: `tools/` (scripts), `art/` (sources of models), `docs/`.
 - **Autoloads:** only `Settings`, `Audio`, `Net`, `App`, in that order. Shared helpers are static functions on a named class.
 - **Comments:** say what a thing is for, briefly. No history.
 
+## Physics layers
+`Layers` (`core/layers.gd`) names them: `WORLD`, `PEOPLE`, `THINGS`, `TRUCK`, `DECK`, `ANIMALS`, `PEOPLE_ONLY`. Use the names, never a bare number.
+
 ## Content
 Every piece of content is a `Def`: one `.tres` file named after its id, in its kind's `defs/` folder. `Content.all(&"stop")` and `Content.find(&"stop", &"gas_station")` find them by folder; there is nothing to register per piece. **A new kind** is one line in `Content.KINDS` and a class `<Kind>Def` extending `Def` in its own system's folder. There are no kinds yet.
 
