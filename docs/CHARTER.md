@@ -54,3 +54,4 @@ More regions (farm country, deep woods, snow, the border) and cargo (a grand pia
 
 ## Not decided yet
 - The name.
+- Is the shared cash an object somebody carries? Today it is a number on the screen.

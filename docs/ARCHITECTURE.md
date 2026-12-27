@@ -169,6 +169,7 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 - **Made ready while loading:** the first time a surface is drawn the graphics card prepares it, which is felt as a jerk. `EventsRehearsal` draws the events' dust, funnel and haze, and a see-through friend, once behind the loading cover, too small to see. A new surface that first shows in the middle of a drive goes in there.
 - `EventsStage` is the desert with the rig before one event, for tests, `tools/net_smoke.sh events` and films (`events_film.tscn`; how it looks now: `docs/pictures/events/`). `events/drive.tscn -- --seeds=1,3,7` drives the rig through all three and says how each went.
 - **Cost** (1920x1080 on the Mac it is made on, against the same road without the herd): the stampede about 1 ms of GPU, 1 ms of a physics step, 120 draws and 0.35 million triangles at its worst; the dust devil about 0.5 ms and 30 draws. `events_film.tscn --measure` prints it.
+- **Not proven:** the rig getting through every event on seeds 1, 3 and 7 since the herd was made cheaper: that drive was not repeated.
 
 ## Stops (`stops/`)
 Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.
@@ -236,6 +237,7 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 2. The `CollisionShape3D`s right under it are what is solid: boxes and convex shapes. A door is one with `ride_door.gd` and an `Interactable`: `hinge`, `opens`, `pair`.
 3. A truck has `Seats` and a `Hitch`; a trailer an `Eye`, `coupling`, the `Interactable` on its drawbar, and a `NoseWheel` (its middle, let down), which carries the front while it stands alone and is up while towed; its model's wheel comes last in the look's `wheels`, on its `nose_leg`. Keep the drawbar's shape clear of the truck: the two bodies collide, and that is what stops it folding up any further.
 4. `Look` is an instance of the model's scene, with `TruckLook`, `TrailerLook` or `RideLook`: its wheels, doors (in the order of the shapes), steering wheel (its own Z towards the driver), needle, handbrake, hitch pin, what dangles. The film of `track_film.tscn` shows whether look and shapes agree.
+- **Known:** in a sharp bend the driver's arm covers the gas and heat dials; the screen shows both.
 
 ## The tiger and its cage (`tiger/`)
 - **`Cargo` joins them to a run:** add a `TigerCage`, a `Tiger.create(cage)` and a `Cargo` on every machine, `cage.load_on(trailer)`, then `cargo.setup(run, rules, cage, tiger, metres)` and `cargo.feeds_on(things)`. On the host what people, the road and the tiger do goes to `Run`; on every machine the cage shows what `RunTiger` says. Any `Thing` of the kind `meat` feeds it in the cage (the hatch is a `Socket`) and lures it anywhere else. `cargo.shut_in()` (host) puts it back in its bolted cage, no longer angry.
@@ -245,6 +247,7 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 - **`TigerCage`** is a `LooseThing` held in place while a strap is done up. On its last strap it shifts and bangs, but stays (`CageSlack`). Loose it creeps back on any slope or while the truck pulls away, and is over the open back in 5 to 10 seconds (`creeps` in its tuning); only a real swerve tips it over a side; a hard stop slams it against the truck's tailgate and its door flies open; from 23 m/s or more it lands on the truck's bed (`vaults_from`). Out of its place, it is heaved back from near it. It holds a crouching player. Door, bolt, hatch and straps are `Interactable`s. The rules count straps; which of its two are done up, and whether the hatch is open, the cage knows (`choose`, `set_hatch`).
 - **An `Interactable` on something that rides** needs `seen_at`: its shapes are on a still copy high above the world, and the reach is measured to that node.
 - Try it: `tiger/viewer.tscn` (`--show=`, `--view=`), `yard/road_trial.tscn` (the cage on the real road), `tools/net_smoke.sh tiger` (`FRIENDS=3`: four copies). A new act is a function in `TigerActs` and its length in `Tiger.LENGTHS`. Cost: about 0.2 ms a frame.
+- **Known, and kept:** meat held close to the cage pokes through its frame, because where it is held is where it is let go.
 
 ## The player (`characters/`)
 - `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`; `Player.everyone` is who has a body (no ghosts).
@@ -301,6 +304,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground.
 - **Cost** (`things/measure.tscn`, M5): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms. A whole physics step with 40 tumbling takes 0.16 ms more than with 40 asleep, 0.12 of it scripts. (`Performance.TIME_PHYSICS_PROCESS` is the longest step of the last second, so on a busy computer it says far too much.)
 - What is round would roll on at 0.12 m/s for ever: on the ground, a second slower than `creeps` is lying still.
+- **The cash roll** is a prop no run puts out: the shared money is the number on the screen.
 
 ## Hands (`hands/`)
 `Hands.give(player)` on every machine gives him hands; `Hands.of(player)` finds them. His own machine asks (`HandsActs` -> `ask`), the host checks and does it (`perform`), and everybody is told who holds what. States carry only how far he has wound up, a hand held out, what he works, and where he holds on.
@@ -319,6 +323,7 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 - What he carries slows him (`hands.pace()`). In the cab he has only what fits in one hand, and use gives it to who sits beside him or stands at the window behind (`HandReceive`).
 - **Something to hold on to in the world** is any body on `Layers.PEOPLE_ONLY` or `WORLD` in the group `HandRail.GROUP`: `body.add_to_group(HandRail.GROUP)`. It may move, and he goes along; of a box he holds the upper edge; with no floor under him he hangs from it by one long arm (`rail_hangs`). Name the body: its path is the same on every machine.
 - One who is out, or awake but small (`player.can_be_carried()`), is picked up off his feet; any other friend only comes along. He comes round when his time is up, held or not. He is held lower where he doesn't fit: so he goes in at the cage's door. Thrown from right before a deck, he is swung up over its edge and lands on it (`PlayerMovement.swing_over`).
+- **Not proven:** how grips, throws and carrying feel to a person, and over a slow connection.
 
 ## Blows and knockouts (`hands/hits.gd`)
 - **`Hits.strike(target, impulse, by)`**, on the host, is the one call for anything that hits a player, a thing or a `Punchable`. A blow is kilos times metres a second, in the world: a full punch 62, a rock thrown hard about 50, a tiger 150.
@@ -373,6 +378,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
 - **The keepers at the stops** are the same guy: `Outfit.for_keeper(&"gas_station")` (also `scrapyard`, `diner`, `stall`, `buyer`). What only they wear has `keepers = true` in its def, so no player can choose it or send it, and lies in `keepers.glb` (`art/characters/cast/keepers.py`), loaded with the first of them. Picture: `docs/pictures/cast/keepers.jpg`.
+- **Known:** the edge of a friend's shirt is jagged from very close.
 
 ## The keepers at the stops (`keepers/`)
 One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `Keepers` makes them when a run is joined up, and the host tells them what happened.
@@ -432,6 +438,7 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 - Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus. M switches your own microphone off and on (`muted`); the HUD says so for as long as it is off.
 - Lobbies are marked with `steam_key` (`net/net_tuning.gd`), this game's own.
 - Test: `tools/net_smoke.sh [clients]`; `tools/net_smoke.sh truck` rides the truck and trailer over a bad line (100 ms, jitter, 5% lost; `IDLE=300` stands still for five minutes). With a friend: [Playing together](PLAYING_TOGETHER.md).
+- **Not proven:** the mute key with a real microphone or a second player. It has no button on a pad.
 
 ## Audio
 Everything audible except voice goes through `Audio`. What there is and when it sounds: `docs/SOUND.md`.
@@ -445,6 +452,7 @@ Everything audible except voice goes through `Audio`. What there is and when it 
 - Only this machine hears a call: play it where the event reaches every machine.
 - **To add a sound:** a recipe in `audio/tools/build.py`, `check.py`, `tools/check.sh --import`, a line in `docs/SOUND.md` and in `audio_tuning.tres`.
 - **To hear the mix in the game:** `tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop --loops`, with `--music` for the radio too. That voices make the rest give way, between two copies: `tools/net_smoke.sh sound`.
+- **Not proven:** nobody has listened to the game since its sound was joined up; it is judged by measurements and pictures of the sound. A voice against the herd, which is about as loud as a voice for 4 s, was not recorded.
 
 ## Music (`radio/`, `audio/music/`)
 What plays when, and why: [MUSIC.md](MUSIC.md). `TripMusic` (`game/trip/`) joins it to the run: `place.music.radio`, `.rare`, `.places`, `.clock`.
@@ -495,6 +503,7 @@ A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_wid
 Of Medium in Forward+: the sun's shadow 1.0, contact shade 0.4, bloom 0.35.
 
 Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past 45 m, and draws at 720 lines. The sun's shadow, the colours, sky and haze are the same everywhere.
+- **Not proven:** that nothing pops into view on other roads: only one seed was watched for it.
 
 ## Performance
 `tools/perf.sh [seed] [--basic]` measures the game at its heaviest: at the diner, then 65 s of road through the stampede, with four on the rig, the tiger out, twenty loose things and the radio on; and what each part costs. Judged at the 99th percentile. Run it alone: other runs double the numbers. `--pictures=/abs/dir` shows what is measured.
@@ -512,9 +521,9 @@ Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past
 (The road, seed 1, 1920x1080, Apple M5, 2026-12-27; the stop is cheaper. Low draws 720 lines and enlarges them.)
 
 - **Not known:** a basic laptop. Its card and processor are several times slower than an M5's, so measure on a real one before promising anything.
-- **The physics step since then:** the 1.8 is from before the herd and the loose things were made cheaper; the Mac was never quiet enough to read it again. The step's own work through the herd, the same drive five times without drawing and each step's fastest kept, went from 0.93 to 0.86 ms at the 99th percentile (0.73 to 0.66 on average). So expect about 1.65 with drawing: read it again on a quiet Mac. Most of a step is Jolt, the loose things and the players; the herd is about a tenth.
+- **The physics step since then:** the 1.8 is from before the herd and the loose things were made cheaper; the Mac was never quiet enough to read it again. The step's own work through the herd, the same drive five times without drawing and each step's fastest kept, went from 0.93 to 0.86 ms at the 99th percentile (0.73 to 0.66 on average). So about 1.65 with drawing is an estimate, still over the 1.5: not confirmed on a quiet Mac. Most of a step is Jolt, the loose things and the players; the herd is about a tenth.
 - **What costs most** (the card, at the stop, Forward+): the ground, the road and the scenery 1.9 ms, the sun's shadows 0.9, contact shading 0.45 (the stops and bloom are close behind). On the processor three friends are the dearest: 0.25 ms of scripts a picture. All four players are this machine's own there; a friend over the network was not measured.
-- The pause of about 80 ms on Basic as the herd set off was most likely its dust: the only thing the graphics card had to prepare at that moment. It is now drawn once while the place loads (`EventsRehearsal`), and nothing is compiled any more when the herd or the dust devil begins, in either renderer.
+- The pause of about 80 ms on Basic as the herd set off was most likely its dust: the only thing the graphics card had to prepare at that moment. It is now drawn once while the place loads (`EventsRehearsal`), and nothing is compiled any more when the herd or the dust devil begins, in either renderer. The pause itself was not timed again.
 - The budget is the first one, taken from what a similar game on this machine holds; its numbers are the constants in `tests/perf_run.gd`: keep the two the same.
 
 ## Models and the kit
@@ -576,3 +585,4 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/heartbeat.sh`: what every Godot run on this Mac is doing, for whoever watches over several agents.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
+- **Never tried, by any of this:** a second person playing, a real pad, Steam, Windows, a basic laptop.
