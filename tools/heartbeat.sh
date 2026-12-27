@@ -33,3 +33,27 @@ git status --porcelain | awk '{print $NF}' | while read -r f; do
 done | awk '{ n[$1]++; if ($2 > o[$1]) o[$1] = $2 } END{ for (k in n) printf "%5d files, oldest %4d min  %s\n", n[k], o[k], k }' | sort -k6
 echo "== last commit"
 git log -1 --format="%ar: %s" | cut -c1-120
+# Who has gone quiet: per owner, minutes since the last commit in its folders and since a file there was last saved.
+# A long time since a commit with files still being saved = a long turn that isn't committing (others can't use it);
+# long on both = waiting or stuck. Either way its queued messages are unread: interrupt and resend as one.
+echo "== owners: minutes since last commit / since a file was last saved  (! = over 30 without a commit)"
+now=$(date +%s)
+while read -r who dirs; do
+	[ -z "$who" ] && continue
+	c=$(git log -1 --format=%ct -- $dirs 2>/dev/null); [ -z "$c" ] && c=0
+	f=$(find $dirs -type f ! -name '*.uid' ! -name '*.import' -mmin -1440 -exec stat -f %m {} + 2>/dev/null | sort -n | tail -1); [ -z "$f" ] && f=0
+	cm=$(( (now - c) / 60 )); fm=$(( (now - f) / 60 )); [ $c = 0 ] && cm=9999
+	printf "%s %-8s commit %4d  saved %4d\n" "$([ $cm -gt 30 ] && echo '!' || echo ' ')" "$who" "$cm" "$fm"
+done <<'OWNERS'
+world godot/world godot/events
+tiger godot/tiger
+flow godot/game godot/rules
+things godot/things godot/hands
+sound godot/audio/sounds godot/audio/wiring godot/audio
+effects godot/effects
+music godot/radio godot/audio/music
+trailer godot/truck
+player godot/characters godot/keepers
+cast godot/cast art/characters/cast
+menu godot/menu godot/ui
+OWNERS
