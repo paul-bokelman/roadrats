@@ -16,7 +16,7 @@ KIND = {"tin_creak": (.5, 4, 200, 2600), "spanner_chime": (.5, 4.5, 900, 5000), 
         "bird_raven": (.4, 4, 600, 3500), "insects_dusk": (10, 40, 1500, 6000), "truck_door_open": (.05, 1.4, 100, 3500), "cattle_moo": (.6, 4, 100, 1500)}
 ONE_NOTE = ("horn_tap", "metal_tick", "gulp", "pill_swallow", "spanner_chime")            # made from one tone: their takes are alike on purpose
 GROUP = {"pills": (.4, 4.5, 80, 1500), "truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "tiger": (.05, 4, 40, 2500), "cage": (.08, 3, 50, 3500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
-         "hands": (.03, .9, 60, 2500), "world": (.5, 40, 30, 3000), "stops": (.03, 2, 60, 6000), "hero": (.3, 9, 40, 5500)}
+         "hands": (.03, .9, 60, 2500), "world": (.5, 40, 30, 3000), "stops": (.03, 2, 60, 6000), "hero": (.3, 9, 40, 5500), "ui": (.02, .5, 60, 4500)}
 def seam(x):
     """How much a loop's join stands out: the step from last to first against its own steps, and the level and
     spectrum just before against just after, against how much they change anywhere else in it."""

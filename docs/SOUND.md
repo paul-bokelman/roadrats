@@ -161,8 +161,10 @@ A pill's accent is a small hero sound: one steel gesture on A and E that does wh
 | hero_lost | The trip is over | 1 | all | 3 |
 | hero_ghost | You wake as a ghost | 1 | all | 3 |
 | photo | The camera | 2 | near | 2 |
-
-The interface keeps its own (`ui_*`, `tools/make_audio.py`).
+| ui_hover, ui_click, ui_back, ui_open, ui_close, ui_deny | The interface: a fingernail or a knuckle on painted planks, never a beep | 1 to 3 | flat | 0 to 2 |
+| outfit_change | Somebody puts something else on, in the start menu | 4 | flat | 2 |
+| score_tick, score_sum | A line of the results comes in; the sum | 4, 1 | flat | 2 |
+| photo_land | The snapshot falls onto the board | 1 | flat | 2 |
 
 ## Making and checking
 - `audio/.venv/bin/python audio/tools/build.py [group or id]` makes them; `check.py` doubts them (clips, seams, late starts, repeated takes, wrong length or pitch for the name) and draws `audio/src/sheets/`; `credits.py` writes `audio/CREDITS.md`; `scenes.py` mixes three moments into `docs/pictures/sound/`.

@@ -2,10 +2,9 @@ extends TestSuite
 
 const OLD := "res://assets/audio"
 const SOUNDS := "res://audio/sounds"
-## The interface's, and those that come before the library: found in assets/audio/sfx.
+## Those that come before the library: found in assets/audio/sfx.
 const OLD_SOUNDS: Array[StringName] = [
 	&"footstep", &"jump", &"land", &"land_hard", &"impact_soft", &"impact_hard",
-	&"ui_hover", &"ui_click", &"ui_back", &"ui_deny", &"ui_open", &"ui_close",
 ]
 
 

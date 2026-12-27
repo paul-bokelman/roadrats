@@ -115,6 +115,9 @@
  "R_Crashes_R28_10_Many_Bottles_Break.wav": [
   "glass_break"
  ],
+ "R_Creaks_R27_16_Wood_Splinters_and_Creaks.wav": [
+  "ui_open"
+ ],
  "R_Doors_R09_01_Metal_Door_Slam.wav": [
   "cage_burst",
   "cage_slam"
@@ -137,6 +140,9 @@
  ],
  "R_Fights_R19_27_Big_Fight_Punches.wav": [
   "punch"
+ ],
+ "R_Foley_Props_1_R15_04_Newspaper_Being_Opened.wav": [
+  "photo_land"
  ],
  "R_Foley_Props_1_R15_06_Hitting_the_Back_of_an_Axel.wav": [
   "handbrake_off",
@@ -169,6 +175,15 @@
  ],
  "R_Foley_Props_2_R19_09_Putting_Objects_onto_Wooden_Table.wav": [
   "broom_hit",
+  "photo_land",
+  "score_sum",
+  "score_tick",
+  "ui_back",
+  "ui_click",
+  "ui_close",
+  "ui_deny",
+  "ui_hover",
+  "ui_open",
   "wood_soft"
  ],
  "R_Foley_Props_3_R22_37_Wooden_Drawer_Slide_and_Close.wav": [
@@ -193,6 +208,7 @@
  "R_Foley_Props_3_R26_10_Shaking_Heavy_Cloth.wav": [
   "climb",
   "drag_out",
+  "outfit_change",
   "shove",
   "strap_off"
  ],

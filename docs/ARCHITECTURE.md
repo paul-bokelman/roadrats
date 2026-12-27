@@ -156,16 +156,17 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 
 | Event | What it does | For others |
 |---|---|---|
-| `Stampede` | 32 cattle: three strays, the mass, a calf that is late. About 45 s, on the road for some 20. They run round whatever stands; at speed they can't get out of the way, and each takes up to 3 m/s. Whoever is on the ground is run over | `started`, `ended`, `centre`, `pace` |
+| `Stampede` | 32 cattle: three strays, the mass, a calf that is late. About 45 s, on the road for some 20. They run round whatever stands; at speed they can't get out of the way, and a hit takes up to 4 m/s. Whoever is on the ground is run over | `started`, `ended`, `centre`, `pace` |
 | `DustDevil` | 32 s, wandering over the road and towards the rig. Shoves and twists the trailer, takes up to 7 loose things and flings them, lifts whoever holds on to nothing 6 m up and drops him; inside, sight ends after a few metres | `started`, `ended`, `centre`, `strength`, `where(seconds)`, `caught(body)` |
-| `Bridge` | At 4 m/s it holds, at 6 a couple of planks go, at 8 a dozen, from 10 on the rig falls through or into the ravine (`Drop`). Hard braking and a trailer that stands across count too, and so does somebody running over a weak plank. The gate's beam clears the rig and sweeps the cab's roof | `plank_broke(at)`, `groaned(amount)`, `gate_hit(body)`, `broken`, `angle` |
+| `Bridge` | At 4 m/s it holds, at 6 a couple of planks go, at 8 a dozen, from 10 on the rig falls through or into the ravine (`Drop`). Hard braking and a trailer that stands across count too, and so does somebody running over a weak plank. The gate's beam clears the rig and sweeps the cab's roof. Its hand ropes can be held (`HandRail`): who holds one hangs there when the planks go | `plank_broke(at)`, `groaned(amount)`, `gate_hit(body)`, `broken`, `angle` |
 
 - `cargo_battered(speed)` (host): what the herd and the dust devil do to the trailer; the run hears it as `hit_cage`.
 - **Over the network** go: that it begins (a seed, and how long ago for whoever joins late), who is lifted, which planks broke. Each machine works out the rest. The rig is pushed by whoever moves it.
 - **Cattle are no bodies:** `Herd` says where each one runs, and it steps aside from the rig as this machine sees it. 32 of them share seven skeletons.
 - **The bridge:** `BridgePlan` (which part goes where, from `art/events` by `tools/make_events.sh`), `BridgeDeck` (solid: a box for each of 96 rows, one body a bay), `BridgeLook` (a multimesh for each kind of part), `BridgeStrain` (the host: what gives). A plank becomes something of its own only when it breaks.
 - **Dust:** `DustPuff.burst(from, at, strength)` and `.trail(...)`.
-- `EventsStage` is the desert with the rig before one event, for tests, `tools/net_smoke.sh events` and films (`events_film.tscn`).
+- `EventsStage` is the desert with the rig before one event, for tests, `tools/net_smoke.sh events` and films (`events_film.tscn`; how it looks now: `docs/pictures/events/`). `events/drive.tscn -- --seeds=1,3,7` drives the rig through all three and says how each went.
+- **Cost** (1920x1080 on the Mac it is made on, against the same road without the herd): the stampede about 1 ms of GPU, 1 ms of a physics step, 120 draws and 0.35 million triangles at its worst; the dust devil about 0.5 ms and 30 draws. `events_film.tscn --measure` prints it.
 
 ## Stops (`stops/`)
 Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.
@@ -430,7 +431,7 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 
 ## Audio
 Everything audible except voice goes through `Audio`. What there is and when it sounds: `docs/SOUND.md`.
-- A sound is a file found by its id: `audio/sounds/<group>/<id>.ogg`, or `<id>_1.ogg`, `<id>_2.ogg`... for takes (never the same one twice running). The interface's are in `assets/audio/sfx/`. Files carry their own level: volume 1 is right.
+- A sound is a file found by its id: `audio/sounds/<group>/<id>.ogg`, or `<id>_1.ogg`, `<id>_2.ogg`... for takes (never the same one twice running). Files carry their own level: volume 1 is right.
 - `Audio.play(&"land", position)` once; without a position flat. `Audio.knock(&"metal", position, strength)` for something hit, by what it is made of; `Audio.break_up(&"glass", position)`. `Audio.hero(&"hero_arrive")` for the few big moments: rationed, never two at once, and `hero_started` tells the music.
 - `Audio.loop(&"horn", truck)` returns a `SoundLoop`, silent until `to(level, seconds)`; it follows its parent and ends with it, or with `end(seconds)`. `Audio.blend({&"engine_idle": 33.0, ...}, truck)` makes one sound of several loops by a value.
 - For the music: `tracks(group)`, `source(parent, bus)`, `hero_started`.
@@ -438,7 +439,7 @@ Everything audible except voice goes through `Audio`. What there is and when it 
 - Buses: `World` is what happens outside (dull and quieter in the cab, echoes in a canyon), `Bed` and `Ambience` go on and on and give way to voices, as `Music` does. `SoundRoom` moves them; the player's sliders lie underneath.
 - **`audio/wiring/` joins the sounds to a run**: `SoundWiring` holds one `SoundPart` for each system, which listens to its signals and never changes anything. Numbers: `wiring_tuning.tres`. A system plays a sound itself only where nobody else could know (a step, a knock).
 - Only this machine hears a call: play it where the event reaches every machine.
-- **To add a sound:** a recipe in `audio/tools/build.py`, `check.py`, `tools/check.sh --import`, a line in `docs/SOUND.md` and in `audio_tuning.tres`. The interface's: `tools/make_audio.py`.
+- **To add a sound:** a recipe in `audio/tools/build.py`, `check.py`, `tools/check.sh --import`, a line in `docs/SOUND.md` and in `audio_tuning.tres`.
 - **To hear the mix in the game:** `tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop --loops`, with `--music` for the radio too. That voices make the rest give way, between two copies: `tools/net_smoke.sh sound`.
 
 ## Music (`radio/`, `audio/music/`)

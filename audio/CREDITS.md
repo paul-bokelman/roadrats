@@ -67,6 +67,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R13-05-Horse Breathing.wav | https://archive.org/details/Red_Library_Animals_Horses_1 | USC film sound archive | CC0 1.0 | tiger_breath |
 | R13-26-Horse Muffled Hooves on Dirt.wav | https://archive.org/details/Red_Library_Animals_Horses_1 | USC film sound archive | CC0 1.0 | stampede |
 | R15-03-Boxing Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
+| R15-04-Newspaper Being Opened.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | photo_land |
 | R15-06-Hitting the Back of an Axel.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | handbrake_off, wrench |
 | R15-07-Metal Clangs and Hollow Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | bottle_open, metal_soft |
 | R15-14-Soft Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | meat_slap, punch |
@@ -89,7 +90,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R18-06-Straw or Brush Rattles and Crackles.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | hay_drop |
 | R18-41-Push Broom, Dirty Floor.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | broom_hit, broom_swing |
 | R18-47-Drag Large Object Over Wood.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | load_slide |
-| R19-09-Putting Objects onto Wooden Table.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | broom_hit, wood_soft |
+| R19-09-Putting Objects onto Wooden Table.wav | https://archive.org/details/Red_Library_Foley_Props_2 | USC film sound archive | CC0 1.0 | broom_hit, photo_land, score_sum, score_tick, ui_back, ui_click, ui_close, ui_deny, ui_hover, ui_open, wood_soft |
 | R19-16-Male Grunts.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | drag_out, grunt_effort, grunt_hurt |
 | R19-27-Big Fight Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
 | R21-63-Wooden Wagon Rattles and Rolls.wav | https://archive.org/details/Red_Library_Wagons | USC film sound archive | CC0 1.0 | trailer_rattle |
@@ -102,9 +103,10 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R26-06-Large Wood Object Put onto Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | wood_hard |
 | R26-07-Large Wooden Object Dragged on Wood Floor.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | cage_slide, load_slide |
 | R26-08-Man Grunts and Strains.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | grunt_effort |
-| R26-10-Shaking Heavy Cloth.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | climb, drag_out, shove, strap_off |
+| R26-10-Shaking Heavy Cloth.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | climb, drag_out, outfit_change, shove, strap_off |
 | R26-14-Hitting Metal with Wood..wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, hitch_off, hitch_on, metal_hard |
 | R26-23-Smashing Wood on Wall.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | wood_break |
+| R27-16-Wood Splinters and Creaks.wav | https://archive.org/details/Red_Library_Creaks | USC film sound archive | CC0 1.0 | ui_open |
 | R27-36-Crickets and Flies.wav | https://archive.org/details/Red_Library_Animals_Misc | USC film sound archive | CC0 1.0 | flies |
 | R27-37-Metal Clanks and Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, metal_hard |
 | R28-10-Many Bottles Break.wav | https://archive.org/details/Red_Library_Crashes | USC film sound archive | CC0 1.0 | glass_break |

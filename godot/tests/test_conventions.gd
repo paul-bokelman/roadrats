@@ -47,7 +47,7 @@ func test_only_the_agreed_autoloads_exist() -> void:
 	eq(found, AUTOLOADS, "autoloads")
 
 
-## The interface's sounds are in assets/audio, all others in audio/sounds, by group.
+## The library is in audio/sounds, by group; a few old ones are in assets/audio.
 func test_every_sound_played_exists() -> void:
 	var known: Dictionary[String, bool] = {}
 	var folders: Array[String] = ["res://assets/audio/sfx"]

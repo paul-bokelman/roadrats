@@ -911,34 +911,6 @@ def sfx_impact(kind, seed):
     raise ValueError(kind)
 
 
-def sfx_ui_hover():
-    n = n_of(0.05)
-    return mul(add(sine(1500, n), scale(sine(3000, n), 0.2)), env_exp(n, 0.035, 0.001))
-
-
-def sfx_ui_click():
-    n = n_of(0.09)
-    f = glide([(0, 520), (0.04, 1150)], n)
-    s = mul(sine(f, n), adsr(n, 0.002, 0.03, 0.4, 0.04))
-    c = mul(svf(noise(n_of(0.006), 7), 3000, 1.0, "bp"), env_exp(n_of(0.006), 0.006, 0.0002))
-    return add(s, scale(c, 0.4))
-
-
-def sfx_ui_back():
-    n = n_of(0.1)
-    f = glide([(0, 900), (0.06, 420)], n)
-    return mul(sine(f, n), adsr(n, 0.002, 0.03, 0.4, 0.05))
-
-
-def sfx_ui_deny():
-    out = zeros(n_of(0.35))
-    for k, f in enumerate((240, 190)):
-        n = n_of(0.12)
-        s = lp1(add(scale(square(f, n, 0.5), 0.4), sine(f, n)), 1400)
-        mix_into(out, mul(s, adsr(n, 0.005, 0.03, 0.7, 0.04)), n_of(k * 0.14))
-    return out
-
-
 SFX = {  # file name: (builder, loudness trim in dB)
     "footstep_1": (lambda: step(1), -12), "footstep_2": (lambda: step(2), -12),
     "footstep_3": (lambda: step(3), -12), "footstep_4": (lambda: step(4), -12),
@@ -946,8 +918,6 @@ SFX = {  # file name: (builder, loudness trim in dB)
     "impact_soft_1": (lambda: sfx_impact("soft", 1), -6), "impact_soft_2": (lambda: sfx_impact("soft", 2), -6),
     "impact_soft_3": (lambda: sfx_impact("soft", 3), -6),
     "impact_hard_1": (lambda: sfx_impact("hard", 11), -3), "impact_hard_2": (lambda: sfx_impact("hard", 12), -3),
-    "ui_hover": (sfx_ui_hover, -20), "ui_click": (sfx_ui_click, -12), "ui_back": (sfx_ui_back, -12),
-    "ui_deny": (sfx_ui_deny, -10),
 }
 
 # Loops: no fade, trim or reverb, so they wrap cleanly.
