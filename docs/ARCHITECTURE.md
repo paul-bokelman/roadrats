@@ -22,6 +22,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `truck/` | The truck, the trailer, whatever rides on them, and a test track |
 | `characters/` | The players |
+| `effects/` | What beer and mystery pills do to a player |
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
@@ -223,6 +224,34 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - A tumble is this machine's own: only where the player is comes over the network, and the body stays near it.
 - Feet assume a flat floor. Four of them walking cost about 0.2 ms of a frame.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
+
+## Beer and pills (`effects/`)
+The rules say who has drunk or swallowed what, and until when (`RunPerson`); `Effects` shows it on every machine: his sight and controls on his own, his body and voice on all.
+
+```gdscript
+var effects := Effects.create()
+add_child(effects)
+effects.setup(run, players)
+effects.says = hud.say                              # his words when a pill starts
+effects.road_ahead = func(from: Vector3, metres: float) -> Vector3: return road.at(road.nearest(from) + metres).origin
+effects.voices.place = Net.voice.speak_from         # whose mouth
+effects.voices.tiger_mouth = tiger                  # with only two aboard
+```
+
+| What | He | His friends |
+|---|---|---|
+| Beer | Two of everything, the horizon rolls; feet, wheel and eyes answer late and go too far; stumbles, hiccups. Four bottles: he passes out, walks on and wakes up elsewhere; at the wheel he nods off | He leans, hiccups, falls; his voice is lower and wobbles |
+| `swapped` | Nothing, until somebody laughs | His voice comes out of a friend, the friend's out of him |
+| `small` | Half his size, looks through the wheel; everybody else rumbles | He is tiny and squeaks |
+| `second_tiger` | A tiger only he sees comes for him, or stands on the road ahead | He throws himself down before nothing |
+| `legs` | They run; at the wheel the foot stays on the gas, only the handbrake helps | He runs, on the spot if he must |
+
+- **An effect** is an `Effect` in `kinds/`: `steer()` and `aim()` change his controls, `see()`, `show()` and `speak()` add to `Bends.View`, `Body`, `Voice`. `Affected` adds them up and applies them, after the player and his camera are placed. A pill also has a `PillDef` in `defs/`, named as in `RunTuning.pills`.
+- **The same everywhere:** moments come from `effects.now()`, `last()` and `chance()`, never `randf()`. Only his own machine moves him.
+- `EffectInput` stands in for `LocalPlayer.input`. A small man gets his own copy of `PlayerTuning`.
+- `Effects.steady`: about a tenth of the camera's motion is left; the trouble with his hands stays.
+- A bent voice has a bus of its own under Voice, with a pitch shift, while it lasts.
+- Numbers: `effects_tuning.gd`. Try and film it: `effects/lab.tscn` (its script says how).
 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
