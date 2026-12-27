@@ -5,6 +5,7 @@ extends SoundPart
 
 const PILLS: Dictionary[StringName, StringName] = {         ## RunPerson.pill -> the sounds' family
 	&"small": &"pill_small", &"float": &"pill_float", &"strange": &"pill_strange", &"legs": &"pill_legs", &"swapped": &"pill_swapped",
+	&"places": &"pill_swapped",
 }
 const ONLY_HIS: Array[StringName] = [&"pill_strange", &"pill_swapped"]
 const VOICE_NEAR := 15.0

@@ -2,6 +2,7 @@
 Everything in the game is CC0 or public domain, or made from scratch by `tools/build.py`. No credit is owed; we give it anyway.
 - **USC film sound archive** (Gold, Red and Sunset Editorial libraries), restored from the tapes by Craig Smith, on the Internet Archive: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 - **LibriVox** short prose collection (`spc280_2610_librivox`): public domain. The keepers' mumbling is cut from its syllables.
+- **Wikimedia Commons**: one burp, public domain.
 - `study/` is for listening only: its videos are git-ignored and nothing in the game is sampled from them.
 
 `tools/credits.py` writes this table from what the build really used.
@@ -16,9 +17,10 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | ANMLWcat_Short lion roars_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_roar |
 | ANMLWcat_Two lions roaring; medium distance_CS_USC.wav | https://archive.org/details/SSE_Library_ANIMALS | USC film sound archive | CC0 1.0 | tiger_roar |
 | BIRDMisc_Raven scolding_CS_USC.wav | https://archive.org/details/SSE_Library_BIRDS | USC film sound archive | CC0 1.0 | bird_raven |
+| Burp.ogg | https://commons.wikimedia.org/wiki/File:Burp.ogg | ezwa | Public domain | burp |
 | CHAINMvmt_Hitting chain with metal object; dragging_CS_USC.wav | https://archive.org/details/SSE_Library_CHAINS | USC film sound archive | CC0 1.0 | hitch_off, strap_off |
 | CHAINMvmt_Rattling chains or spurs; high metal clinks_CS_USC.wav | https://archive.org/details/SSE_Library_CHAINS | USC film sound archive | CC0 1.0 | chain_swing |
-| CREAMnstr_Deep throated growls of a big cat slowed_CS_USC.wav | https://archive.org/details/SSE_Library_CREATURES | USC film sound archive | CC0 1.0 | tiger_breath, tiger_roar |
+| CREAMnstr_Deep throated growls of a big cat slowed_CS_USC.wav | https://archive.org/details/SSE_Library_CREATURES | USC film sound archive | CC0 1.0 | tiger_roar |
 | DIRTMvmt_Falling rock & dirt debris_CS_USC.wav | https://archive.org/details/SSE_Library_DIRT_SAND | USC film sound archive | CC0 1.0 | gravel_spit |
 | DOORPrisn_Jail door squeak; could be other large door_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_door, sign_squeak, tin_creak |
 | DOORPrisn_Shaking prison cell door; or other metal_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_rattle, cage_slam |
@@ -37,6 +39,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | G26-09-Jars Break.wav | https://archive.org/details/GOLD_TAPE_26_Crashes | USC film sound archive | CC0 1.0 | glass_break |
 | G26-12a-Wood Splinters.wav | https://archive.org/details/GOLD_TAPE_26_Crashes | USC film sound archive | CC0 1.0 | cage_burst |
 | G27-01-Ratchet Crank.wav | https://archive.org/details/GOLD_TAPE_27_Creaks | USC film sound archive | CC0 1.0 | handbrake_on, strap_on, wrench |
+| G27-11-Ship Creaks.wav | https://archive.org/details/GOLD_TAPE_27_Creaks | USC film sound archive | CC0 1.0 | bridge_groan |
 | G31-44-Car Door Opening Twice.wav | https://archive.org/details/GOLD_TAPE_31_Doors | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | G37-03-1951 Plymouth Horn.wav | https://archive.org/details/GOLD_TAPE_37_Horns | USC film sound archive | CC0 1.0 | horn, horn_tap |
 | G39-17-Flashbulb.wav | https://archive.org/details/GOLD_TAPE_39_Miscellaneous | USC film sound archive | CC0 1.0 | photo |
@@ -51,6 +54,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | METLCrsh_Car crash; no motor sound; metallic_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
 | METLCrsh_Large hard metal crash; optical_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_burst, truck_crash |
 | METLImpt_Metal hits against metal; foley_CS_USC.wav | https://archive.org/details/SSE_Library_METAL | USC film sound archive | CC0 1.0 | cage_slam |
+| R01-18-Animal Drinks Dripping Water Close Up.wav | https://archive.org/details/Red_Library_Water_1 | USC film sound archive | CC0 1.0 | gulp |
 | R03-15-Old Auto Door Open and Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R03-20-Footsteps, Open Auto Door, Enter, Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R04-62-Shop Bell.wav | https://archive.org/details/Red_Library_Bells_Horns_Whistles | USC film sound archive | CC0 1.0 | shop_bell |
@@ -59,7 +63,8 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R10-24-Footsteps on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_floor |
 | R11-01-Footsteps on Gravel.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | tyres_dirt |
 | R11-22-Uneven Footsteps on Dirt.wav | https://archive.org/details/Red_Library_Footsteps_3 | USC film sound archive | CC0 1.0 | land, step_ground, step_small |
-| R13-65-Small Herd of Horses Running.wav | https://archive.org/details/Red_Library_Animals_Horses_2 | USC film sound archive | CC0 1.0 | stampede |
+| R13-05-Horse Breathing.wav | https://archive.org/details/Red_Library_Animals_Horses_1 | USC film sound archive | CC0 1.0 | tiger_breath |
+| R13-26-Horse Muffled Hooves on Dirt.wav | https://archive.org/details/Red_Library_Animals_Horses_1 | USC film sound archive | CC0 1.0 | stampede |
 | R15-03-Boxing Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | punch |
 | R15-06-Hitting the Back of an Axel.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | handbrake_off, wrench |
 | R15-07-Metal Clangs and Hollow Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | bottle_open, metal_soft |
@@ -70,7 +75,6 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R15-29-Man Grunting in Pain.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | grunt_hurt |
 | R15-31-Man Growling and Grunting.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | grunt_hurt, hiccup |
 | R15-34-Man Straining.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | grunt_effort |
-| R15-37-Fart Noises.wav | https://archive.org/details/Red_Library_Voices_Mixed | USC film sound archive | CC0 1.0 | burp |
 | R15-46-Man Choking.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | hiccup |
 | R15-81-Metal Clanking Coins.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | coins, till |
 | R16-26-Water Pump.wav | https://archive.org/details/Red_Library_Machines_1 | USC film sound archive | CC0 1.0 | water_pour |
@@ -100,7 +104,6 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R26-14-Hitting Metal with Wood..wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, hitch_off, hitch_on, metal_hard |
 | R27-36-Crickets and Flies.wav | https://archive.org/details/Red_Library_Animals_Misc | USC film sound archive | CC0 1.0 | flies |
 | R27-37-Metal Clanks and Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, metal_hard |
-| R28-03-Large Wood Ship Creaking.wav | https://archive.org/details/Red_Library_Creaks | USC film sound archive | CC0 1.0 | bridge_groan |
 | R28-10-Many Bottles Break.wav | https://archive.org/details/Red_Library_Crashes | USC film sound archive | CC0 1.0 | glass_break |
 | R28-32-Bottles Moving on Wood Surface.wav | https://archive.org/details/Red_Library_Foley_Props_5 | USC film sound archive | CC0 1.0 | glass_clink |
 | R28-55-Thumps on Large Hollow Wooden Surface.wav | https://archive.org/details/Red_Library_Impacts | USC film sound archive | CC0 1.0 | land_wood, tiger_step |

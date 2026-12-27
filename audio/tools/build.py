@@ -186,21 +186,21 @@ def tyres_skid(): x = raw("Car_skid_on_dirt")[int(1 * SR):int(5 * SR)]; return l
 @sound("road", -27)
 def gravel_spit(): return each(ev("Falling_rock", 2, 10, 13), lambda x: short(hp(x, 200), .7, .2))
 @sound("road", -24)
-def bridge_groan():
-    x = raw("R28_03"); out = []
-    for a in (12, 33, 48): y = lp(pitch(clean(x[int(a * SR):int((a + 3) * SR)], x[:SR // 2], 14), .72), 1800); out.append(y * env(len(y), (0, 0), (.4, 1), (2.6, 1), (4.1, 0)))
+def bridge_groan():                                # a ship's timbers, larger
+    x = raw("G27_11"); out = []
+    for a, b in ((22.7, 25.4), (30.2, 32.9), (48.5, 51.2)):
+        y = lp(hp(pitch(clean(x[int(a * SR):int(b * SR)], noise_of("G27_11", 5.8, 7.0), 12), .6), 45), 1500); n = len(y) / SR
+        out.append(bell(y, 130, 5, .8) * env(len(y), (0, 0), (.25, 1), (n - 1.6, .8), (n, 0)))
     return out
-
 # ---------------------------------------------------------------- tiger
 def big(x, r=.86, low=3): return bell(pitch(x, r), 95, low, .8)                           # a larger throat
 @sound("tiger", -33, loop=True)
-def tiger_breath():
-    g = lp(big(raw("Deep_throated")[int(3.4 * SR):int(6.6 * SR)], 1.1), 900); g = steady(g, .4); g /= np.sqrt((g ** 2).mean()); n = int(5.2 * SR)
-    def breath(sec, seed, f, up): m = int(sec * SR); h = bp(hiss(sec, seed), f * .5, f * 2.2); h /= np.sqrt((h ** 2).mean()); return h * np.sin(np.linspace(0, np.pi, m)) ** up
-    y = np.zeros(n)
-    for at, sec, f, up, gain, rum in ((.1, 1.0, 900, 1.6, -7, -16), (1.25, 1.5, 480, 1.3, 0, -3), (2.8, .95, 950, 1.6, -8, -18), (3.85, 1.25, 460, 1.3, -1, -4)):
-        b = breath(sec, int(at * 100), f, up); r = g[int(at * SR) % (len(g) // 3):][:len(b)]; r = np.pad(r, (0, len(b) - len(r))) * np.sin(np.linspace(0, np.pi, len(b))) ** up
-        k = int(at * SR); y[k:k + len(b)] += b * db(gain) + r * db(rum)
+def tiger_breath():                                # a horse's slow breath in and out, in a larger chest
+    x = clean(raw("R13_05"), noise_of("R13_05"), 12); r = .64; into, out = x[int(.28 * SR):int(1.28 * SR)], x[int(1.40 * SR):int(2.42 * SR)]
+    into, out = (fade(bell(lp(hp(pitch(b, r), 55), t), 95, g, .8), .12, .3) for b, t, g in ((into, 2400, 1), (out, 1900, 5)))
+    y = np.zeros(int(7.6 * SR))
+    for at, b, gain, m in ((.1, into, -7, 1.), (1.75, out, 0, 1.), (4.0, into, -8, .96), (5.6, out, -2, .95)):
+        b = pitch(b, m); k = int(at * SR); b = b[:len(y) - k]; y[k:k + len(b)] += fade(b, .02, .2) * db(gain)
     return y
 @sound("tiger", -27)
 def tiger_chuff():                                 # the soft fluttering snort of a calm one
@@ -360,9 +360,11 @@ def dust_devil():                                  # a roaring column, and the s
     w = steady(lp(raw("Tornado")[int(3 * SR):int(27 * SR)], 3500), 4, .5); y = loop(w / np.sqrt((w ** 2).mean()), 16, 2); n = len(y)
     s = ring_noise((n + 1) / SR, 8, 0, (200, -30), (1500, -6), (4000, 0), (9000, -8))[:n]; return y + s * slow(len(s), 6, 3, 9, 17, 31) * 1.6
 @sound("world", -20, loop=True)
-def stampede():
-    h = raw("R13_65")[int(4 * SR):int(12.6 * SR)]; h = clean(h, noise_of("R13_65"), 14); a, b, c = steady(pitch(h, .62), 1), steady(pitch(h, .74), 1), steady(pitch(h, .86), 1); n = min(len(a), len(b), len(c))
-    y = lp(a[:n] + b[:n] + np.roll(c[:n], n // 3) * .7, 3800); y /= np.sqrt((y ** 2).mean()); r = lp(hiss(n / SR, 4, -6), 90); r /= np.sqrt((r ** 2).mean()); return loop(y + r * .9, 7.5, 1.2)
+def stampede():                                    # one horse on dirt, many times over and heavier, and the ground
+    x = raw("R13_26")[int(6.1 * SR):int(17.9 * SR)]; parts = []; n = int(10.5 * SR)
+    for i, r in enumerate((.56, .62, .68, .75, .6, .82)):
+        y = steady(np.tile(pitch(x, r), 2), 1, .7); k = int(rng(i).uniform(0, 3) * SR); parts.append(y[k:k + n] / np.sqrt((y ** 2).mean()) * db(-3 * (r > .7)))
+    y = bell(lp(sum(parts), 3000), 80, 5, .7); y /= np.sqrt((y ** 2).mean()); r = lp(hiss(n / SR, 4, -6), 80); r /= np.sqrt((r ** 2).mean()); return loop(y + r * .6 * slow(n, 3, 3, 2, 5), 8.5, 1.5)
 @sound("world", -24)
 def cattle_moo(): return each(ev("G12_16", 4, 6, 9, 10, gate=20), lambda x: lp(pitch(end(x), .9), 3500))
 @sound("world", -30)
@@ -432,17 +434,14 @@ def bottle_open():                                 # the cap bends, the neck pop
 def swallow(i, j=0):
     """The throat closes, the drink goes down: a dull knock, then a hollow note that rises."""
     n = int(.15 * SR); t = np.arange(n) / SR; f = 170 + 20 * j + (300 + 35 * i) * (t / .15) ** 2.2; g = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .15) ** 1.6
-    wet = bp(hiss(.15, i * 9 + j), 350, 1500) * np.sin(np.pi * t / .15) ** 3; return lp(mix((thump(125 + 8 * i, 80, .07), 0, -5), (peak(g), .025, -4), (peak(wet), .03, -3)), 1800)
+    w = ev("R01_18", (3, 7, 5)[(i + j) % 3])[0]; w = bp(pitch(np.pad(w, (0, n))[:2 * n], .7), 250, 1900)[:n]; wet = w * np.sin(np.pi * t / .15) ** 1.5; return lp(mix((thump(125 + 8 * i, 80, .07), 0, -5), (peak(g), .025, -4), (peak(wet), .02, -1)), 2000)
 @sound("stops", -26)
 def gulp(): return [mix(*[(swallow(i, j), .38 * j + .03 * (j * i % 2), -2 * j) for j in range(2 + i % 2)]) for i in range(3)]
 @sound("stops", -19)
-def burp():
-    """Lips and air from a real mouth, sent through a throat that opens and shuts."""
-    out = []
-    for i, (a, l, r, lo, hi) in enumerate(((5.42, .62, .74, 430, 980), (2.64, .72, .68, 380, 820), (12.46, .34, .8, 520, 1100))):
-        x = bp(pitch(clean(cut("R15_37", a, a + l), noise_of("R15_37"), 14), r), 70, 2600); x = peak(steady(x, .15, .6)); n = len(x); w = np.sin(np.linspace(0, np.pi, n)) ** .7
-        shut, wide = bell(bell(x, lo * .7, 11, 3), hi * .75, 7, 4), bell(bell(x, lo * 1.25, 12, 3), hi * 1.2, 9, 4); y = shut * (1 - w) + wide * w
-        ph = np.cumsum(np.linspace(88, 62, n) * (1 + .05 * ndimage.gaussian_filter1d(rng(i).standard_normal(n), 500) * 22)) / SR; buzz = bp((ph % 1) ** 3, 80, 1200); y = peak(y) + peak(bell(buzz, lo, 10, 3)) * .45; flutter = 1 - .55 * np.clip(ndimage.gaussian_filter1d(rng(i + 9).standard_normal(n), 420) * 26, 0, 1); q = n / SR; out.append(y * flutter * env(n, (0, 0), (.02, .55), (q * .3, 1), (q * .55, .6), (q * .7, .75), (q, 0)))
+def burp():                                        # a real one, as three people
+    x = start(raw("Commons_Burp")); out = []
+    for r, sec, throat in ((.92, .62, 420), (.8, .75, 340), (1.08, .5, 520)):
+        y = hp(pitch(x, r), 60)[:int(sec * SR)]; out.append(peak(bell(fade(y, .008, min(.25, sec * .4)), throat, 3, 1.2)))
     return out
 @sound("stops", -21)
 def hiccup():

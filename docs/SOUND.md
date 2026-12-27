@@ -25,7 +25,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 - **Takes:** never the same one twice running; pitch moves 6% (2% for horn, hero and keepers).
 - **Heard to:** near 15 m, middle 40 m, far 150 m, all: everywhere at one level. High notes fade first with distance.
 - **Priority:** 3 is never cut, 2 cuts 1 and 0, 0 is dropped first. Not more than 3 of one id at once.
-- **Inside the cab** everything outside is duller (low-pass at 1.5 kHz) and 6 dB down; the engine only 3 dB.
+- **Inside the cab** everything outside is duller (low-pass at 1.5 kHz) and 6 dB down. What the truck itself does isn't outside; its own loops are 3 dB louder for whoever is out of the cab.
 
 ## The sounds
 **Bold**: the 25 that matter most (a family, like the engine or the keepers, counts as one). Takes: how many files; "loop" repeats. Levels and recipes: `audio/tools/build.py`.
@@ -69,7 +69,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Tiger
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
-| tiger_breath | Calm, within 6 m | loop | near | 1 |
+| tiger_breath | Calm | loop | near | 1 |
 | tiger_chuff | Calm and fed; rare | 4 | near | 1 |
 | tiger_step | Pacing; each paw | 4 | near | 1 |
 | **tiger_growl** | Restless: every 6 to 15 s, closer together as it worsens | 6 | middle | 3 |
@@ -151,7 +151,7 @@ A pill's accent is a small hero sound: one steel gesture on A and E that does wh
 | Id | When | Takes | Heard to | Priority |
 |---|---|---|---|---|
 | **hero_start** | The truck first pulls out | 1 | all | 3 |
-| hero_arrive | Engine off at a stop, 2 s later | 1 | all | 3 |
+| hero_arrive | Engine off at a stop, 5 s later: first the quiet and the ticking metal | 1 | all | 3 |
 | **hero_wrong** | The cage opens, the trailer is loose, somebody is left behind | 1 | all | 3 |
 | **hero_delivered** | The tiger is handed over | 1 | all | 3 |
 | hero_lost | The trip is over | 1 | all | 3 |
@@ -166,5 +166,5 @@ The interface keeps its own (`ui_*`, `tools/make_audio.py`).
 - Only CC0, public domain, or CC-BY with credit. Never from a game, film or video.
 
 ## Not decided yet
-- The sixth pill in the charter (he swaps places with something nearby) has no sound yet.
+- The pill `places` borrows `pill_swapped`; each swap itself is still silent.
 - Nobody has listened by ear yet: levels, the engine and the tiger are measured, not judged.

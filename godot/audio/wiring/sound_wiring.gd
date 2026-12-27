@@ -24,12 +24,13 @@ static func create(place: TripPlace) -> SoundWiring:
 	return out
 
 
-## Listens to a signal that its owner may not have made yet.
-static func hear(who: Object, what: StringName, then: Callable) -> void:
+## Listens to a signal that its owner may not have made yet. Whether it is there.
+static func hear(who: Object, what: StringName, then: Callable) -> bool:
 	if who.has_signal(what):
 		who.connect(what, then)
 	elif String(what) not in waiting:
 		waiting.append(String(what))
+	return who.has_signal(what)
 
 
 func _ready() -> void:
