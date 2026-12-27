@@ -60,11 +60,6 @@ func _exit_tree() -> void:
 	AudioServer.remove_bus(AudioServer.get_bus_index(_bus))
 
 
-## Near enough to be worth playing.
-func is_heard() -> bool:
-	return _heard
-
-
 func is_playing() -> bool:
 	return _heard and _tune.playing
 

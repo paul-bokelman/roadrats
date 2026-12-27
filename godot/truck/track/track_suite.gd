@@ -41,9 +41,5 @@ func box_away() -> void:
 	track.box.put_at(Transform3D(Basis.IDENTITY, Vector3(-20, 0.1, -20)))
 
 
-func kmh() -> float:
-	return truck.forward_speed()
-
-
 func on_deck() -> Vector3:
 	return me.in_frame().origin

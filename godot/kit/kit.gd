@@ -1,10 +1,10 @@
 class_name Kit
 ## The list of ready-made pieces: every scene in a group's folder is one. Nothing to register.
-##   Kit.pieces()  ->  ["res://kit/props/barrel.tscn", ...]
+##   Kit.pieces()  ->  ["res://kit/stops/drum.tscn", ...]
 
 const ROOT := "res://kit"
 const SEE_THROUGH := &"see_through"  ## group of the solid things eyes go through and hands don't: glass, wire
-const GROUPS: Array[StringName] = [&"structure", &"props", &"desert", &"stops", &"things"]
+const GROUPS: Array[StringName] = [&"desert", &"stops", &"things"]
 
 
 static func pieces(group: StringName = &"") -> PackedStringArray:

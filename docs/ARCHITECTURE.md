@@ -29,7 +29,6 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `effects/` | What beer and mystery pills do to a player |
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `keepers/` | The people at the stops: who stands there, and what he does when he is paid or robbed |
-| `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
 | `menu/` | The start menu on the parked truck, what everybody wears, the end of a run and its group photo |
 | `radio/` | All music in a run: the truck's radio, the music of the stops, the rare pieces |
@@ -66,10 +65,9 @@ Small nodes added as children of the thing they describe. `Component.of(hit, Int
 |---|---|
 | `Interactable` | A player can use it (door, switch, wheel) |
 | `Punchable` | A player with empty hands can hit it |
-| `Ladder` | It can be climbed: where its foot is, how high, how wide |
 | `Synced` | Its parent's state is sent to the other machines (`net/`) |
 
-`Glow.on(thing)` puts a warm sheen on what this machine's player could take. **They only describe:** the player who looks, carries and climbs isn't there yet.
+They only describe: `characters/` and `hands/` do the looking, using and hitting. What can be carried is a `Thing` (`things/`).
 
 ## Game flow
 - `App` holds where the game is (`App.place`) and passes requests on (`play_solo`, `join`, `to_menu`); `Game` (`game/game.gd`) does the work. Boot and tests call `App.begin()`. A scene started on its own has no `Game`, and then the `App` calls do nothing.
@@ -513,7 +511,7 @@ Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past
 - The budget is the first one, taken from what a similar game on this machine holds; its numbers are the constants in `tests/perf_run.gd`: keep the two the same.
 
 ## Models and the kit
-Every model is a file made by a script, never drawn by game code. (The exception is `sets/`, drawn with `SetKit`.)
+Every model is a file made by a script, never drawn by game code. (The exceptions, each with its reason: `BUILDS_MESHES` in `tests/test_boundaries.gd`.)
 - **Source:** `tools/kit/<group>.py`, one `@piece("group")` function per model, built with `look.py` (shapes, bevels) and `palette.py` (colours); `m.solid(...)` adds collision. Blender writes the `.glb` and its piece `kit/<group>/<name>.tscn`, which is overwritten on every build: change the script. A piece that does something is declared with `scene=None` and its scene made by hand.
 - **Look:** colour is in the vertices (alpha 1 plain, 0 on bevels, where edges wear); the materials are `look/materials/`, by name. What to make: [ART.md](ART.md).
 - **Sizes:** metres, origin at the bottom centre, +Z is the front.
@@ -571,4 +569,3 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/heartbeat.sh`: what every Godot run on this Mac is doing, for whoever watches over several agents.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
-- `sets/` is skipped by the convention tests, and tests in it aren't run: they go in `tests/`.

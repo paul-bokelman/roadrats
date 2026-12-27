@@ -41,7 +41,6 @@ extends Resource
 @export_range(0.02, 0.6, 0.01) var react_seconds := 0.12
 @export_range(0.02, 1.0, 0.01) var enter_seconds := 0.24
 @export_range(0.0, 0.2, 0.005) var stagger := 0.035   ## between one part arriving and the next
-@export_range(0.1, 2.0, 0.05) var swing_seconds := 0.5  ## the start menu's camera, from choice to choice
 @export_range(0.0, 2.0, 0.05) var sway := 1.0         ## how much the hanging boards give when it moves
 
 

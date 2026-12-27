@@ -114,7 +114,7 @@ def tube(path, r, colour, material="toy", sides=14, ends=True):
 
 def words(text, size, at, colour, rot=(math.pi / 2, 0, 0), deep=0.03, material="toy"):
     curve = bpy.data.curves.new("t", "FONT"); curve.body = text; curve.size = size; curve.extrude = deep; curve.align_x = "CENTER"; curve.align_y = "CENTER"
-    curve.font = bpy.data.fonts.load(str(ROOT / "godot/sets/kit/LilitaOne-Regular.ttf")); curve.bevel_depth = deep * 0.3; curve.resolution_u = 4
+    curve.font = bpy.data.fonts.load(str(ROOT / "godot/assets/fonts/LilitaOne-Regular.ttf")); curve.bevel_depth = deep * 0.3; curve.resolution_u = 4
     ob = bpy.data.objects.new("t", curve); bpy.context.scene.collection.objects.link(ob); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
     bm = bmesh.new(); bm.from_mesh(me)

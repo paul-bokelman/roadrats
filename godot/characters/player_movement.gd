@@ -55,10 +55,6 @@ func leave_off() -> void:
 	_fall = 0.0
 
 
-func is_climbing() -> bool:
-	return _ledge.climbs()
-
-
 ## Down he goes. He rolls on as fast as he was, and stays there for so many seconds.
 func fall(seconds: float) -> void:
 	_down_left = maxf(_down_left if _player.down else 0.0, clampf(seconds, _tuning.down_least, _tuning.down_most))

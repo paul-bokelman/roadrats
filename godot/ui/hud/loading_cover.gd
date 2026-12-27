@@ -8,8 +8,6 @@ var _covers := 0                        ## counts them: who hides one checks it 
 
 func cover(words: String) -> void:
 	(%Words as Label).text = words
-	(%Words as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	(%View as TextureRect).hide()
 	_covers += 1
 	if _tween != null:
 		_tween.kill()
@@ -20,16 +18,6 @@ func cover(words: String) -> void:
 ## Goes away, softly.
 func lift() -> void:
 	_tween = UiFade.show_for(%Root as Control, 0.0, _tween)
-
-
-## Over what the player sees now, held still.
-func cover_with_view(words: String) -> void:
-	cover(words)
-	if DisplayServer.get_name() == "headless":
-		return
-	(%Words as Label).vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM      # (clear of what he looks at)
-	(%View as TextureRect).texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
-	(%View as TextureRect).show()
 
 
 ## Dark for a moment, unless something else covers the game meanwhile.

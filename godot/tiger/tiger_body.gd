@@ -207,8 +207,3 @@ func _stand_leg(leg: int) -> void:
 
 func _heading() -> float:
 	return (_frame.affine_inverse() * global_transform).basis.get_euler().y
-
-
-## Where the ball of a paw is drawn, in the world: for who is hit by it, for dust.
-func paw_at(leg: int) -> Vector3:
-	return global_transform * gait.ball[leg].lerp(asks.paw[leg], asks.free[leg])

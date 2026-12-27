@@ -1,8 +1,8 @@
 class_name SourceFiles
 ## The project's own files, for the tests that read them. What is skipped is decided here, once.
 
-## sets: places built by hand in code, in a designer's own style (sets/CLAUDE.md). addons: other people's. assets: no code.
-const SKIP: Array[String] = ["res://.godot", "res://addons", "res://assets", "res://sets"]
+## addons: other people's. assets: no code.
+const SKIP: Array[String] = ["res://.godot", "res://addons", "res://assets"]
 
 static var _COMMENT := RegEx.create_from_string("(^|\\s)#.*$")
 static var _code: Dictionary[String, PackedStringArray] = {}

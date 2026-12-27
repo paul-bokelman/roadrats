@@ -1,7 +1,7 @@
 # kit: rules for Claude
 Shared models and ready-made pieces. Details: `docs/ARCHITECTURE.md` (Models and the kit).
 - Everything here except pieces that do something is GENERATED. Never edit a generated `.glb` or `.tscn`: change `tools/kit/<group>.py` and run `tools/make_kit.sh <name>`.
-- Game code never builds a mesh. If something needs a shape, it is a kit piece. Exceptions are listed in `tests/test_boundaries.gd`; what is in `sets/` is drawn with `SetKit`.
+- Game code never builds a mesh. If something needs a shape, it is a kit piece. Exceptions are listed in `tests/test_boundaries.gd`.
 - Colour comes from `tools/kit/palette.py` and the materials in `look/materials/`. No new material for one piece. How things look: `docs/ART.md`.
 - A kit model is one mesh without a skeleton. What has parts that move is a scene made by hand from several models.
 - What eyes go through and hands don't (glass, wire) is a body in the group `see_through` (`Kit.SEE_THROUGH`; `@piece(..., see_through=True)`).
