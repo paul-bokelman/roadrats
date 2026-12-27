@@ -48,7 +48,7 @@ func _eased() -> float:
 
 func _stumble(intent: PlayerIntent) -> void:
 	var one := last(&"stumble", TUNING.stumble_every)
-	if strength < TUNING.stumbles_from or player.seat != null or player.down:
+	if strength < TUNING.stumbles_from or player.seat != null or player.down or _out >= 0:
 		return
 	if one.x < TUNING.stumble_seconds:
 		var side := -1.0 if chance(&"side", int(one.y)) < 0.5 else 1.0
