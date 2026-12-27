@@ -92,7 +92,7 @@ size = Vector3(0.22, 0.26, 0.3)
 
 [sub_resource type="BoxMesh" id="r23"]
 material = SubResource("r6")
-size = Vector3(0.1, 0.54, 0.1)
+size = Vector3(0.1, 0.28, 0.1)
 
 [sub_resource type="BoxMesh" id="r24"]
 material = SubResource("r7")
@@ -218,9 +218,16 @@ radial_segments = 28
 material = SubResource("r1")
 size = Vector3(0.34, 0.3, 0.07)
 
+[sub_resource type="CylinderMesh" id="nose"]
+material = SubResource("r5")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.12
+radial_segments = 20
+
 [node name="StandInTrailer" type="Node3D" node_paths=PackedStringArray("wheels")]
 script = ExtResource("1")
-wheels = [NodePath("W1"), NodePath("W2"), NodePath("W3"), NodePath("W4")]
+wheels = [NodePath("W1"), NodePath("W2"), NodePath("W3"), NodePath("W4"), NodePath("W5")]
 
 [node name="Plank1" type="MeshInstance3D" parent="."]
 position = Vector3(-1.045, 1.07, 0)
@@ -283,7 +290,7 @@ position = Vector3(0, 0.6, 3.02)
 mesh = SubResource("r22")
 
 [node name="Leg" type="MeshInstance3D" parent="."]
-position = Vector3(0.4, 0.52, 1.85)
+position = Vector3(0.4, 0.66, 1.9)
 mesh = SubResource("r23")
 
 [node name="RailL" type="MeshInstance3D" parent="."]
@@ -397,3 +404,10 @@ mesh = SubResource("r47")
 [node name="Mark" type="MeshInstance3D" parent="W4"]
 position = Vector3(0, 0, 0)
 mesh = SubResource("r48")
+
+[node name="W5" type="Node3D" parent="."]
+position = Vector3(0.4, 0.45, 1.9)
+
+[node name="Tyre" type="MeshInstance3D" parent="W5"]
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("nose")

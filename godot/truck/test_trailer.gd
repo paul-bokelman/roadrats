@@ -108,8 +108,24 @@ func test_undone_at_speed_it_rolls_on_and_stops() -> void:
 	while trailer.velocity.length() > 0.05 and time < 40.0:
 		await steps(12)
 		time += 0.1
-	print("    undone at %.0f m/s it rolls on %.0f m in %.1f s, nose down %.1f degrees" % [was.length(), trailer.global_position.distance_to(from), time, rad_to_deg(acos(trailer.global_basis.y.y))])
+	print("    undone at %.0f m/s it rolls on %.0f m in %.1f s, tilted %.1f degrees" % [was.length(), trailer.global_position.distance_to(from), time, rad_to_deg(acos(trailer.global_basis.y.y))])
 	check(time < 30.0 and not trailer.is_tipped() and me.ride == trailer and track.box.ride == trailer, "it stops, with all that is on it")
+
+
+func test_undone_over_the_bumps_it_stays_on_its_wheels() -> void:
+	track.place(1290.0, 22.0)
+	track.load_box(trailer)
+	track.drive(1290.0)
+	track.ride(me, 0.6, -1.4, PI, trailer)
+	check(await until(func() -> bool: return track.driver.along > 1362.0, 10.0), "at the bumps")
+	var speed := trailer.velocity.length()
+	trailer.coupling.use(me)
+	var least := 1.0
+	for i in 120 * 8:
+		await steps(1)
+		least = minf(least, trailer.global_basis.y.y)
+	print("    undone over the bumps at %.0f m/s: it tilts %.1f degrees at most" % [speed, rad_to_deg(acos(least))])
+	check(speed > 15.0 and least > 0.9 and me.ride == trailer and track.box.ride == trailer, "with all that is on it")
 
 
 func test_it_can_be_done_up_again() -> void:

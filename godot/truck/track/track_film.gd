@@ -1,18 +1,25 @@
 class_name TrackFilm
 extends Node3D
-## Views of the truck and its riders for tools/film.sh and tools/shot.sh (res://truck/track/track_film.tscn):
+## Views of the truck, the trailer and their riders for tools/film.sh and tools/shot.sh (res://truck/track/track_film.tscn):
 ##   --view=ride     what somebody on the deck sees, walking about      --view=drive   what the driver sees
 ##   --view=beside   the truck, two riders and the box from beside it   --view=brake   the box sliding when it brakes
+##   --view=cross    out of the back doors, over the hitch to the trailer and back, as he sees it (--truck=box)
+##   --view=room     from inside the room, out of the open doors at the trailer swinging behind
+##   --view=bumps    the trailer over bumps, from beside
+##   --view=fold     backwards, until it folds up
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
+## `--truck=box`, `--alone`: see TestTrack.
 ## --along=<metres along the track>.
 
 var _view := _option("view", "ride")
 var _camera := Camera3D.new()
 var _wants := PlayerIntent.new()
 var _time := 0.0
+var _level := INF
 var _steps: Array = []
 var _step := 0
 var _friend: Player
+var _controls := TruckControls.new()
 
 @onready var track: TestTrack = $Track
 
@@ -34,15 +41,28 @@ func _ready() -> void:
 	if _view == "friend":
 		_replay()
 		return
-	track.truck.put_at(track.road.spot(from, 0.02))
-	track.truck.linear_velocity = track.road.way(from) * 18.0
-	track.box.put_on(track.truck, Transform3D(Basis.IDENTITY, Vector3(-0.3, track.truck.deck_height + 0.01, -2.3 if _view == "brake" else -0.3)))
-	track.drive(from)
-	if _view == "drive":
+	if _view == "fold":
+		from = 100.0
+	track.place(from, 0.0 if _view == "fold" else 18.0)
+	if track.trailer == null:
+		track.load_box(track.truck, -0.3, -2.3 if _view == "brake" else -0.3)
+	else:
+		track.load_box(track.trailer, -0.45, -0.9)
+	if _view in ["fold", "room"]:
+		track.truck.script_controls = _controls
+	else:
+		track.drive(from)
+	if _view in ["cross", "room"]:
+		for door: RideDoor in track.truck.doors:
+			door.set_open.call_deferred(_view == "room")
+		track.ride(me, 0.25, -0.9, 0.0)
+	elif _view in ["bumps", "fold"]:
+		track.ride(me, 0.5, 1.2, PI, track.trailer)
+	elif _view == "drive":
 		track.truck.seats.sit(0, me)
 	else:
 		track.ride(me, 0.6, -2.0)
-	if _view in ["beside", "brake"]:
+	if _view in ["beside", "brake", "bumps", "fold"]:
 		me.look.find_children("*", "VisualInstance3D", true, false).map(func(part: VisualInstance3D) -> void: part.layers = 1)
 		_camera.make_current()
 
@@ -73,6 +93,16 @@ func _physics_process(delta: float) -> void:
 		var moves := ((one[4] as Vector3) - (before[4] as Vector3)) * 120.0
 		_friend.net_apply([one[3], one[4], moves.limit_length(6.0), Quaternion(Vector3.UP, one[11] as float), Player.Flag.DOWN if one[12] else 0, 0.0])
 		return
+	match _view:
+		"cross":
+			_cross_over()
+		"room":
+			_look_out()
+			_controls.go = 0.6
+			_controls.steer = cos((_time - 1.5) * 2.4) * 0.45 if _time > 1.5 else 0.0      # (weaving, so that it swings)
+		"fold":
+			_controls.go = 0.4 if _time < 1.5 else (-0.6 if _time < 8.0 else 0.7)
+			_controls.steer = 0.0 if _time < 3.0 or _time > 8.0 else 0.3
 	if _view == "ride" and track.players.me().truck == track.truck:
 		_walk_about()
 	if _view == "brake" and _time > 2.0:
@@ -94,10 +124,53 @@ func _walk_about() -> void:
 	me.pitch = -0.12
 
 
+## Opens the doors, walks out, jumps the hitch, looks about, and comes back.
+func _cross_over() -> void:
+	var me := track.players.me()
+	me.pitch = lerpf(me.pitch, -0.35 if _time > 1.8 else -0.1, 0.02)
+	_wants.use = absf(_time - 1.2) < 0.005
+	_wants.move = Vector2(0.0, -0.7) if _time > 0.4 and _time < 0.8 else Vector2.ZERO
+	var to := 0.0
+	if _time > 2.0 and me.ride == track.truck and _time < 6.0:
+		_wants.move = Vector2(-me.in_frame().origin.x * 0.8, -1.0)
+		_wants.jump = me.in_frame().origin.z < -2.95
+	elif _time < 6.0 and me.ride == track.trailer and me.in_frame().origin.z > 0.7:
+		_wants.move = Vector2(0.15, -0.8)
+	if _time > 5.0:
+		to = PI
+	if _time > 7.0 and me.ride == track.trailer:
+		_wants.move = Vector2(me.in_frame().origin.x * 0.8, -1.0)
+		_wants.jump = me.in_frame().origin.z > 1.9
+	elif _time > 7.0 and me.in_frame().origin.z < -1.8:
+		_wants.move = Vector2(0.0, -0.8)
+	me.yaw = lerp_angle(me.yaw, to, 0.03)
+
+
+func _look_out() -> void:
+	var me := track.players.me()
+	me.yaw = sin(_time * 0.5) * 0.12
+	me.pitch = -0.16
+
+
 func _process(_delta: float) -> void:
 	if not _camera.current:
 		return
-	var frame := track.truck.shown_transform()
+	var seen: Ride = track.trailer if _view in ["bumps", "fold"] else track.truck
+	var frame := seen.shown_transform()
 	var heading := Basis(Vector3.UP, frame.basis.get_euler().y)
-	var from := Vector3(5.5, 2.6, -5.5) if _view != "friend" else Vector3(3.4, 2.7, -5.6)
-	_camera.look_at_from_position(frame.origin + heading * from, frame.origin + heading * Vector3(0.0, 1.3, -1.2))
+	if _view == "bumps":
+		_level = lerpf(_level if _level != INF else frame.origin.y, frame.origin.y, 0.01)
+		frame.origin.y = _level              # (the camera doesn't bounce with it)
+	var from := Vector3(5.5, 2.6, -5.5)
+	var at := Vector3(0.0, 1.3, -1.2)
+	match _view:
+		"friend":
+			from = Vector3(3.4, 2.7, -5.6)
+		"bumps":
+			from = Vector3(6.5, 1.7, 0.5)
+			at = Vector3(0.0, 1.1, 0.8)
+		"fold":
+			heading = Basis.IDENTITY
+			from = Vector3(7.0, 6.5, -3.5)
+			at = Vector3(0.0, 0.8, 2.5)
+	_camera.look_at_from_position(frame.origin + heading * from, frame.origin + heading * at)

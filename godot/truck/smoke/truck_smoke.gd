@@ -276,6 +276,8 @@ func _say(what: String) -> void:
 func _compare(theirs: Dictionary) -> void:
 	for part: String in ["walk", "fold"]:
 		var walk := _errors(theirs[part], _seen[part])
+		if part == "walk":
+			_say("walk: the worst moments (m apart, seconds to the nearest change of ride): %s" % [_worst(theirs[part], _seen[part], walk[0])])
 		_say("%s: the friend, %.0f ms behind his own machine: %.1f cm off on average, %.1f cm in 95 of 100 steps, %.1f cm at worst" % [part, walk[0] * 1000.0, walk[1], walk[2], walk[3]])
 		check(walk[2] < 5.0, "%s: a friend is where he was a moment ago" % part)
 	var idle: Array = (_seen["idle"] as Array).slice(240, -60)
@@ -308,6 +310,36 @@ func _errors(own: Array, seen: Array) -> Array[float]:
 	return best
 
 
+## The five worst moments that lie apart, to see what they have in common.
+func _worst(own: Array, seen: Array, late: float) -> Array[String]:
+	var found: Array[Array] = []
+	var changes := PackedFloat64Array()
+	for i in range(1, own.size()):
+		if own[i][MY_RIDE] != own[i - 1][MY_RIDE]:
+			changes.append(own[i][TIME] as float)
+	var i := 0
+	for step: Array in seen.slice(240, -120):
+		var when: float = step[TIME] - late
+		while i < own.size() - 1 and own[i][TIME] < when:
+			i += 1
+		if own[i][MY_RIDE] == step[HIS_RIDE]:
+			found.append([(own[i][MY_PLACE] as Vector3).distance_to(step[HIS_PLACE]), when, own[i][MY_PLACE], step[HIS_PLACE]])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var out: Array[String] = []
+	var times := PackedFloat64Array()
+	for one: Array in found:
+		var apart := true
+		for time: float in times:
+			apart = apart and absf(time - (one[1] as float)) > 0.5
+		if apart and out.size() < 5:
+			times.append(one[1] as float)
+			var near := INF
+			for change: float in changes:
+				near = minf(near, absf(change - (one[1] as float)))
+			out.append("%.3f/%.2f" % [one[0], near])
+	return out
+
+
 ## How the truck and the friend moved in this copy's pictures, from one to the next.
 func _smoothness() -> void:
 	_gaps.sort()
@@ -334,7 +366,7 @@ func _smoothness() -> void:
 			before = step
 		_say("%s: in a step the truck is never more than %.1f cm off its speed, the trailer %.1f; the hitch gives %.1f cm; the friend changes frame %d times, jumping %.1f cm at most" % [part, truck_off * 100.0, trailer_off * 100.0, hitch * 100.0, changes, jump * 100.0])
 	var worst := 0.0
-	var rough := PackedFloat32Array()
+	var rough := PackedFloat64Array()
 	for i in range(1, _frames.size()):
 		var one: Array = _frames[i]
 		var was: Array = _frames[i - 1]
@@ -353,4 +385,6 @@ static func _uneven(before: Array, step: Array, what: int, speed: int) -> float:
 
 
 func so_far() -> String:
-	return "%s, part '%s'" % [_events, _part]
+	if track == null:
+		return "%s, part '%s'" % [_events, _part]
+	return "%s, part '%s', the truck at %s, I'm at %s seen from it, looking at %s" % [_events, _part, track.truck.now, track.truck.now.affine_inverse() * me.global_position, me.local.reach.hit]

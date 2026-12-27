@@ -4,4 +4,6 @@
 
 [resource]
 script = ExtResource("1")
-grip_answer = 0.025
+damping = 0.26
+grip_answer = 0.016
+roll_height = 0.15

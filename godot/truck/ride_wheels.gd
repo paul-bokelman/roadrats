@@ -5,12 +5,16 @@ extends RefCounted
 
 const HEADROOM := 0.3               ## metres above its highest that a wheel's ray begins
 const MOST_LOAD := 6.0              ## a spring never pushes harder than so many times what it carries standing
+const WOUND_UP := 0.3               ## metres that a wheel out of use is lifted
 const STANDING := 0.5               ## metres a second: slower than this it can change direction
 
 class Wheel:
 	var at := Vector3.ZERO           ## its middle, at rest, seen from the ride
 	var front := false               ## it steers
 	var share := 0.25                ## of the weight
+	var radius := 0.46
+	var casters := false             ## it carries, and turns whichever way it goes
+	var is_up := false               ## it doesn't touch the ground now
 	var height := 0.0                ## how far above that it is now
 	var spin := 0.0                  ## radians
 	var on_ground := false
@@ -23,7 +27,6 @@ var steer := 0.0                    ## where the steering wheel is: 1 all the wa
 
 var _ride: Ride
 var _numbers: RideNumbers
-var _radius := 0.46
 var _ray := PhysicsRayQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -31,11 +34,11 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _init(ride: Ride) -> void:
 	_ride = ride
 	_numbers = ride.numbers
-	_radius = ride.wheel_radius
 	_ray.collision_mask = Layers.WORLD
 	for middle: Vector3 in ride.wheel_middles:
 		var wheel := Wheel.new()
 		wheel.at = middle
+		wheel.radius = ride.wheel_radius
 		wheel.share = 1.0 / ride.wheel_middles.size()
 		wheels.append(wheel)
 
@@ -51,28 +54,35 @@ func feel(delta: float) -> void:
 	var space := _ride.get_world_3d().direct_space_state
 	var above := _numbers.bump + HEADROOM
 	for wheel: Wheel in wheels:
+		if wheel.is_up:
+			wheel.on_ground = false
+			wheel.height = move_toward(wheel.height, WOUND_UP, delta)
+			continue
 		_ray.from = frame * (wheel.at + Vector3.UP * above)
-		_ray.to = frame * (wheel.at + Vector3.DOWN * (_radius + _numbers.droop))
+		_ray.to = frame * (wheel.at + Vector3.DOWN * (wheel.radius + _numbers.droop))
 		var hit := space.intersect_ray(_ray)
 		wheel.on_ground = not hit.is_empty()
 		if wheel.on_ground:
 			wheel.ground = hit["position"]
 			wheel.normal = hit["normal"]
-			wheel.height = above + _radius - _ray.from.distance_to(wheel.ground)
+			wheel.height = above + wheel.radius - _ray.from.distance_to(wheel.ground)
 			var body := hit["collider"] as StaticBody3D
 			var feels := body.physics_material_override if body != null else null
 			wheel.friction = feels.friction if feels != null else 1.0
 		else:
 			wheel.height = move_toward(wheel.height, -_numbers.droop, 2.0 * delta)
-		wheel.spin = fposmod(wheel.spin + _ride.forward_speed() / _radius * delta, TAU)
+		wheel.spin = fposmod(wheel.spin + _ride.forward_speed() / wheel.radius * delta, TAU)
 
 
 
 ## stopping: what the brakes do at most. handbrake: held by the wheels that don't steer. Both in metres per second per second.
 func roll(delta: float, pushing: float, stopping: float, handbrake: bool) -> void:
 	for wheel: Wheel in wheels:
-		if wheel.on_ground:
-			_tyre(delta, wheel, _spring(wheel), pushing, stopping, handbrake)
+		if not wheel.on_ground:
+			continue
+		var load := _spring(wheel)
+		if not wheel.casters:
+			_tyre(delta, wheel, load, pushing, stopping, handbrake)
 
 
 ## Pushes it up, and returns how hard.

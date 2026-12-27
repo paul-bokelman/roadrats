@@ -12,9 +12,9 @@ extends Resource
 @export var load_seconds := 60.0            ## a player who takes longer than this to load a place is dropped
 
 @export_group("State")
-@export var sends_per_second := 25.0
+@export var sends_per_second := 60.0          ## often: a lost packet then leaves a small hole
 @export var packet_bytes := 1150            ## most bytes of state in one packet (networks split or drop above about 1,200)
-@export var delay_seconds := 0.1            ## how far behind the owner everybody else shows things
+@export var delay_seconds := 0.07            ## how far behind the owner everybody else shows things: three packets may be missing
 @export var snap_distance := 3.0            ## a jump longer than this between two packets is shown as a jump, not a glide
 
 @export_group("Steam")

@@ -63,9 +63,10 @@ func frame() -> Transform3D:
 
 
 ## Where it really is at this very moment of a step, also before its own turn has come: what it rides on has moved already, and
-## at 25 metres a second that is 20 cm. For whatever measures from one Traveller to another, or to a Ride.
+## at 25 metres a second that is 20 cm. For whatever measures from one Traveller to another, or to a
+## Ride. (global_position of a friend's may still be on its way there for a moment, as he is seen: Slip.)
 func place() -> Transform3D:
-	return _slip.on(_really())
+	return _really()
 
 
 ## Where it is drawn in this frame, for what is drawn: smooth, and together with what it rides on.
@@ -193,10 +194,16 @@ func _put(at: Transform3D, velocity: Vector3) -> void:
 # --- The network ---------------------------------------------------------------------------------------------------------------
 
 ## A state begins with the number of what it rides on (0: the world), and a place on one says nothing about the next: never glide
-## between them.
+## from one to the other as they are.
 func net_between(a: Array, b: Array, amount: float, seconds: float) -> Array:
 	if a[0] != b[0]:
-		return a if amount < 1.0 else b
+		var from := Ride.numbered(a[0] as int)
+		var to := Ride.numbered(b[0] as int)
+		if amount >= 1.0 or from == null or to == null:
+			return a if amount < 1.0 else b
+		var out := a.duplicate()                # (from one to the next: he is on his way there, seen from the first)
+		out[1] = (a[1] as Vector3).lerp(from.now.affine_inverse() * (to.now * (b[1] as Vector3)), amount)
+		return out
 	return StateBuffer.blend_plain(a, b, amount, Net.TUNING.snap_distance + (a[2] as Vector3).length() * seconds * 1.5)
 
 

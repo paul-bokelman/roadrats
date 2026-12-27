@@ -20,7 +20,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `look/` | The look: light, sky, haze, materials, palette, and the lab to judge them in |
 | `world/` | The road and the desert of a run |
 | `stops/` | The places along the road: the start, four stops, the buyer |
-| `truck/` | The truck, whatever rides on it, and a test track |
+| `truck/` | The truck, the trailer, whatever rides on them, and a test track |
 | `characters/` | The players |
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
@@ -145,39 +145,49 @@ Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `sce
 - `Save` writes versioned JSON; when the data changes, bump the version and add an upgrade. Tests use their own files, never the player's.
 - What Low, Medium and High set: `core/graphics_tuning.tres` (a place's sun and air too: `apply_air`). The renderer is Forward+; a new player with integrated graphics that aren't Apple's starts in Godot's Mobile renderer ("Basic") after one restart, and anyone can switch (`core/renderer_choice.gd`). Basic lights a mesh with at most 8 spots and 8 omnis.
 
-## Riding: the world and the truck
-At 25 m/s nobody can stand on a moving floor, so nobody does. What rides on the truck collides with `Deck`, a still, level copy of the truck's shapes 800 m above the world, and is shown on the truck. **No other system needs to know.** Everything that can be on the truck or off it is a `Traveller` (`Player`, `LooseThing`), and its node is where the thing really is:
+## Riding: the world, the truck and the trailer
+At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the `Truck`, the `Trailer`) is a rigid body that is ridden; what rides on it collides with its `Deck`, a still, level copy of all its shapes 800 m above the world, and is shown on the Ride. Floor, walls, roof and doors are one Ride. The other Rides move about beside it up there too, so one can walk, jump or be blocked from one to the next. **No other system needs to know.** Everything that can be on a Ride or off it is a `Traveller` (`Player`, `LooseThing`), and its node is where the thing really is:
 
 | To know or do | Use |
 |---|---|
-| Where it is, how fast it goes, in the world | `thing.global_position`, `thing.true_velocity()` |
-| Whether it rides, and where on the truck | `thing.truck` (null: no), `thing.in_frame()` |
-| Put it on the truck, or in the world (its own machine only) | `thing.put_on(truck, at)`, `thing.put_at(at, velocity)` |
-| Draw something with it (every picture) | `thing.shown_transform()` |
-| How fast a point of the truck goes | `truck.velocity_at(place)` |
+| Where it is, how fast it goes, in the world | `thing.global_position`, `thing.true_velocity()`; within a physics step, against a Ride or another Traveller: `thing.place()` |
+| What it rides on, and where on that | `thing.ride` (null: the world), `thing.in_frame()` |
+| Put it on a Ride, or in the world (its own machine only) | `thing.put_on(ride, at)`, `thing.put_at(at, velocity)` |
+| Draw something with it (every picture) | `thing.shown_transform()`; with a Ride: `ride.shown_transform()` |
+| The Rides | `Truck.here(node)`, `Trailer.here()`, `Ride.all`, `Ride.of(body)` |
+| How fast a point of one goes, whether it lies on its side | `ride.velocity_at(place)`, `ride.is_tipped()` |
 | What a player looks at, riding or not | `player.local.reach` (`hit`, `point`, `usable()`) |
 
-- **On the truck** a place is measured from its origin: on the ground, in the middle, +Z ahead, +X to the left, planks at `truck.deck_height`.
-- **Getting on and off** happens by itself: on, when it stands on the truck; off, when nothing of the truck is under it. Place and speed don't change.
-- **What the deck doesn't show** (braking, bends, slopes, bumps) is `truck.felt`. Loose things get it as a force; players stand firm up to `stands_firm`, then stagger, and in the air it takes them along. A thing at rest ignores little pushes, so it sleeps and costs nothing.
-- **A rider hits the world** (a low beam) through one check for this machine's player; loose things pass through it.
-- A truck tipped over 60 degrees throws everything off.
+- **On a Ride** a place is measured from its origin: on the ground, in the middle, +Z ahead, +X to the left, planks at `ride.deck_height`.
+- **From one to the next, on and off** is one step, `change_to()`, and happens by itself: a thing is measured from what it stands on; it is in the world once nothing of any Ride is near it. Place and speed don't change. Over the gap it still rides; under it, it is on the road, and the trailer comes.
+- **What the deck doesn't show** (braking, bends, slopes, bumps) is `ride.felt`. Loose things get it as a force; players stand firm up to `stands_firm`, then stumble a step until they have caught themselves (not at all with `player.holds_on`), and in the air it takes them along. A thing at rest ignores little pushes, so it sleeps and costs nothing.
+- **What is driven under or past** (a low sign, a rock wall) knocks off riders and loose things: they look for it in the world where they really are.
+- Tipped over 60 degrees, a Ride throws everything off. Whoever stands beside it can push it up (`Righting`): one alone slowly, several faster.
+- **Riders and loads weigh nothing** for the Ride's springs.
 - **A new loose thing:** a scene like `truck/heavy_box.tscn` (a `RigidBody3D` "Body", a "Look") with `LooseThing`. The host moves it.
-- States say which of the two they are measured from, and never glide from one to the other; where a friend changes, `Slip` hides the difference.
+- States begin with the number of the Ride they are measured from (`ride.number`; 0: the world). Where a friend changes, `Slip` hides the difference.
 
-## The truck (`truck/`)
-- `Truck.here(node)` finds it. It is a `RigidBody3D` on four spring rays with tyres of its own (`TruckDrive`); a ground's `PhysicsMaterial` friction is its grip (road 1, dirt about 0.65).
-- **Who moves it:** the machine of whoever sits at the wheel, so steering is instant; otherwise the host. `TruckSeats` decides (host) and hands it over. `truck.velocity`, `turning`, `felt`, `forward_speed()` are true on every machine; `linear_velocity` isn't.
+## The truck and the trailer (`truck/`)
+- Both roll on `RideWheels`: a spring ray at each wheel, and tyres of their own; a ground's `PhysicsMaterial` friction is their grip (road 1, dirt about 0.65).
+- **Who moves them:** the machine of whoever sits at the wheel, so steering is instant; otherwise the host. `TruckSeats` decides (host); `truck.hand_to(id)` hands over the truck and what is hitched to it. An uncoupled trailer is the host's. `velocity`, `turning`, `felt`, `forward_speed()` are true on every machine; `linear_velocity` isn't.
+- **The hitch:** the truck's `Hitch` and the trailer's `Eye` are held together by Jolt's pin joint, and no other (its soft limits aren't supported). `trailer.truck` and `truck.trailer` say whether they are. Looking at the head of the drawbar offers "Uncouple", also at speed, or "Couple" when the truck is near; the host decides. A place puts the trailer there with `trailer.put_behind(truck)`, on level ground, on every machine. On the machines that follow, the trailer is always drawn at the hitch.
 - **Seats:** a `Seat` with a door (an `Interactable` under one of the truck's shapes). `truck.seats.driver()`, `passenger()`. The passenger steers while holding `reach`, and `jump` is the handbrake for both.
 - `truck.script_controls` lets a script drive. `truck.handbrake_on`: left pulled when somebody got out of it standing.
 - **For engine trouble, gas and pushing:** scale what `TruckDrive._push()` returns; let people push through `Truck` on the machine that has it (`synced.is_mine()`).
-- Numbers: `truck_tuning.tres`, `loose_tuning.tres`. The look: `truck/look/`.
+- Numbers: `truck_tuning.tres`, `trailer_tuning.tres` (what they share: `RideNumbers`), `loose_tuning.tres`.
+
+**Another shape of truck or trailer** is another scene; no code knows a size. There are three stand-ins: `truck.tscn` (an open deck), `box_truck.tscn` (a room with back doors), `trailer.tscn`. In such a scene:
+1. The root has the script `truck.gd` or `trailer.gd`, a mass, centre of mass and inertia, and `wheel_middles`, `wheel_radius`, `deck_height`.
+2. The `CollisionShape3D`s right under it are what is solid: boxes and convex shapes. A door is one with `ride_door.gd` and an `Interactable`: `hinge`, `opens`, `pair`.
+3. A truck has `Seats` and a `Hitch`; a trailer an `Eye`, `coupling`, the `Interactable` on its drawbar, and a `NoseWheel` (its middle, let down), which carries the front while it stands alone; its model's wheel comes last in the look's `wheels`. Keep the drawbar's shape clear of the truck: the two bodies collide, and that is what stops it folding up any further.
+4. `Look` is an instance of the model's scene, with `TruckLook` or `RideLook`: its wheels, doors (in the order of the shapes) and steering wheel. The film of `track_film.tscn` shows whether look and shapes agree.
 
 ## The player (`characters/`)
 - `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`, `Player.everyone`.
-- `Player` has a `LocalPlayer` (controls, `PlayerMovement`, `PlayerLedge`, `PlayerView`, `PlayerReach`) or a `PuppetPlayer`. The view and the look are placed for every picture from the same truck that is drawn.
+- `Player` has a `LocalPlayer` (controls, `PlayerMovement`, `PlayerLedge`, `PlayerView`, `PlayerReach`) or a `PuppetPlayer`. The view and the look are placed for every picture from the same truck and trailer that are drawn.
 - `player.knock_down(seconds, push)` from the host. Landing fast, or being hit by the truck, does it too, longer the faster.
-- Players don't collide with each other.
+- Players are soft to each other: whoever walks into one shoves him along. Every machine moves only its own.
+- **For hands:** set `player.holds_on` while he has hold of the Ride; now it is `reach` held with something of it in front of him.
 - **To plug in:** hands and carrying read `local.intent` and `local.reach`; the HUD shows `local.reach.usable().prompt`; the real model replaces the scene at `Player.LOOK`.
 
 ## The cast (`cast/`)
@@ -217,7 +227,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 ## Network
 The host decides; clients ask. Solo is a host with nobody else. Gameplay code never mentions ENet or Steam.
 - `Net.ask_host(self, &"ask_open")` runs on the host; the host answers with `Net.tell_all(self, &"open")`. `Net.asking` is who asked. Arguments are plain values, nodes, and arrays of these. Node paths must match on every machine: name whatever is created while playing.
-- Things that move carry a `Synced` child (`Synced.make(player_id)`; without an id the host owns it); the parent has `net_state()` and `net_apply(state)`. Its owner sends changes 25 times a second; the others show them 0.1 s behind, gliding by an even clock: don't ease them again.
+- Things that move carry a `Synced` child (`Synced.make(player_id)`; without an id the host owns it); the parent has `net_state()` and `net_apply(state)`. Its owner sends changes 60 times a second; the others show them 0.07 s behind, gliding by an even clock: don't ease them again.
 - What doesn't glide in a straight line adds `net_between()` and `net_after()` beside `net_state()` (see `Synced`). `synced.hand_over(id)`, said on every machine, gives a thing to another machine.
 - States are stamped with the sender's even clock (`Net.sync.clock()`), not the wall's: at 25 m/s a few milliseconds are 20 cm.
 - `Net.go_to(place, data, joinable)` → each machine builds the place and calls `Net.place_ready()` → `place_started`. On `player_ready(id)`, tell a late joiner what has changed.
@@ -225,7 +235,7 @@ The host decides; clients ask. Solo is a host with nobody else. Gameplay code ne
 - Slots count from 0. `NetPlayer.key` says who somebody is each time they play (Steam id, or name).
 - Voice: `Net.voice.speak_from(id, head)`. Its volume is the Voice bus.
 - Lobbies are marked with `steam_key` (`net/net_tuning.gd`), this game's own.
-- Test: `tools/net_smoke.sh [clients]`; `tools/net_smoke.sh truck` rides the truck over a bad line (100 ms, jitter, 5% lost). With a friend: [Playing together](PLAYING_TOGETHER.md).
+- Test: `tools/net_smoke.sh [clients]`; `tools/net_smoke.sh truck` rides the truck and trailer over a bad line (100 ms, jitter, 5% lost; `IDLE=300` stands still for five minutes). With a friend: [Playing together](PLAYING_TOGETHER.md).
 
 ## Audio
 Everything audible except voice goes through `Audio`.

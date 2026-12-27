@@ -13,7 +13,10 @@ var _joint := RID()                  ## only where both are moved
 var _pull := 0.0                     ## 1: just hitched, the two halves are still apart; 0: together
 var _apart := Vector3.ZERO           ## how far then, seen from the trailer
 
+var _nose: RideWheels.Wheel          ## let down while it stands alone, or its drawbar would dig into the road
+
 @onready var eye: Marker3D = $Eye
+@onready var nose_wheel: Marker3D = $NoseWheel     ## its middle, let down
 
 
 static func here() -> Trailer:
@@ -27,6 +30,7 @@ func _ready() -> void:
 	process_physics_priority = 2        # (after the truck)
 	numbers = tuning
 	wheels = RideWheels.new(self)
+	_let_down_nose()
 	super()
 	coupling.used.connect(func(_by: Node) -> void: _on_used())
 	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"couple" if truck != null else &"uncouple"))
@@ -42,6 +46,19 @@ func put_behind(tows: Truck) -> void:
 	put_at(tows.global_transform * Transform3D(Basis.IDENTITY, tows.hitch.position - eye.position))
 	velocity = tows.velocity
 	couple()
+
+
+## It carries what the axles don't: how far the weight is ahead of them says how much.
+func _let_down_nose() -> void:
+	var axles := 0.0
+	for middle: Vector3 in wheel_middles:
+		axles += middle.z / wheel_middles.size()
+	_nose = RideWheels.Wheel.new()
+	_nose.at = nose_wheel.position
+	_nose.radius = nose_wheel.position.y
+	_nose.casters = true
+	_nose.share = clampf((center_of_mass.z - axles) / (nose_wheel.position.z - axles), 0.05, 0.5)
+	wheels.wheels.append(_nose)
 
 
 # --- The hitch --------------------------------------------------------------------------------------------------------
@@ -84,6 +101,7 @@ func uncouple() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_nose.is_up = truck != null
 	super(delta)
 	coupling.prompt = "Uncouple" if truck != null else "Couple"
 	coupling.enabled = truck != null or _can_couple()

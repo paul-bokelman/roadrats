@@ -19,9 +19,6 @@ size = Vector3(0.5, 0.14, 1)
 [sub_resource type="BoxShape3D" id="r5"]
 size = Vector3(0.24, 0.3, 0.14)
 
-[sub_resource type="BoxShape3D" id="r6"]
-size = Vector3(0.12, 0.54, 0.12)
-
 [sub_resource type="BoxShape3D" id="r7"]
 size = Vector3(0.09, 0.3, 4.3)
 
@@ -66,10 +63,6 @@ shape = SubResource("r4")
 position = Vector3(0, 0.6, 3)
 shape = SubResource("r5")
 
-[node name="Leg" type="CollisionShape3D" parent="."]
-position = Vector3(0.4, 0.52, 1.85)
-shape = SubResource("r6")
-
 [node name="RailLeft" type="CollisionShape3D" parent="."]
 position = Vector3(1.135, 1.25, 0)
 shape = SubResource("r7")
@@ -81,6 +74,9 @@ shape = SubResource("r8")
 [node name="RailRear" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.25, -2.1)
 shape = SubResource("r9")
+
+[node name="NoseWheel" type="Marker3D" parent="."]
+position = Vector3(0.4, 0.15, 1.9)
 
 [node name="Eye" type="Marker3D" parent="."]
 position = Vector3(0, 0.55, 3.15)
