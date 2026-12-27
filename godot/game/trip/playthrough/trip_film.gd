@@ -101,7 +101,8 @@ func _shop() -> void:
 func _buyer() -> void:
 	_sit()
 	_drive(place.stops[-1], false)
-	await _frames(3)
+	await _seconds(0.2)
+	place.run.truck.gas = 35.0            # (the rules think it drove here)
 	_from(place.stops[-1], Vector3(-14.0, 5.0, 20.0))
 	await _seconds(6.0)
 	_through_his_eyes()
