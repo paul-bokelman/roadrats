@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PillDef" format=3]
+
+[ext_resource type="Script" path="res://effects/pill_def.gd" id="1"]
+[ext_resource type="Script" path="res://effects/kinds/small_effect.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"small"
+title = "Small"
+words = "Has everything always been this big?"
+effect = ExtResource("2")
