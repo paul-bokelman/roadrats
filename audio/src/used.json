@@ -141,6 +141,7 @@
  ],
  "R_Foley_Props_1_R16_39_Handling_Plastic_Objects.wav": [
   "pill_rattle",
+  "pill_scatter",
   "pill_swallow"
  ],
  "R_Foley_Props_1_R17_26_Canvas_Bag.wav": [
@@ -182,10 +183,16 @@
   "shove",
   "strap_off"
  ],
+ "R_Foley_Props_4_R04_32_Wood_Sticks_Break.wav": [
+  "egg_break"
+ ],
  "R_Foley_Props_4_R22_35_Wood_Foley_Hollow_Flat_Surface.wav": [
   "body_knock",
   "tiger_step",
   "tyres_planks"
+ ],
+ "R_Foley_Props_4_R26_23_Smashing_Wood_on_Wall.wav": [
+  "wood_break"
  ],
  "R_Foley_Props_5_R28_32_Bottles_Moving_on_Wood_Surface.wav": [
   "glass_clink"
@@ -272,6 +279,7 @@
  ],
  "R_Voices_Mixed_R15_28_Chewing_Sounds.wav": [
   "bite",
+  "egg_break",
   "hiccup",
   "meat_slap",
   "pill_swallow"

@@ -96,6 +96,10 @@ heard_to = Dictionary[StringName, float]({
 &"glass_break": 40.0,
 &"punch": 40.0,
 &"shove": 40.0,
+&"wood_break": 40.0,
+&"egg_break": 15.0,
+&"pill_scatter": 15.0,
+&"pill_places_on": 15.0,
 &"wind_flats": 0.0,
 &"wind_canyon": 0.0,
 &"wind_ledge": 0.0,
@@ -239,6 +243,10 @@ priority = Dictionary[StringName, float]({
 &"glass_break": 2.0,
 &"punch": 2.0,
 &"shove": 2.0,
+&"wood_break": 2.0,
+&"egg_break": 1.0,
+&"pill_scatter": 1.0,
+&"pill_places_on": 2.0,
 &"wind_flats": 3.0,
 &"wind_canyon": 3.0,
 &"wind_ledge": 3.0,
@@ -333,12 +341,13 @@ world_lift = 1.41
 near_share = 0.15
 knocks = Dictionary[StringName, PackedStringArray]({
 &"": PackedStringArray("soft_hit", "soft_hit", ""),
-&"wood": PackedStringArray("wood_soft", "wood_hard", "wood_hard"),
+&"wood": PackedStringArray("wood_soft", "wood_hard", "wood_break"),
 &"metal": PackedStringArray("metal_soft", "metal_hard", "metal_hard"),
 &"glass": PackedStringArray("glass_clink", "glass_clink", "glass_break"),
 &"meat": PackedStringArray("meat_slap", "meat_slap", ""),
 &"straw": PackedStringArray("hay_drop", "hay_drop", ""),
-&"plastic": PackedStringArray("soft_hit", "wood_soft", ""),
+&"plastic": PackedStringArray("soft_hit", "wood_soft", "pill_scatter"),
+&"egg": PackedStringArray("soft_hit", "soft_hit", "egg_break"),
 &"stone": PackedStringArray("wood_soft", "wood_hard", ""),
 &"paper": PackedStringArray("", "", "")
 })
@@ -360,14 +369,6 @@ ducks = Dictionary[StringName, float]({
 })
 duck_in = 0.2
 duck_out = 1.5
-wall_cutoff = 900.0
-wall_db = -2.0
-wall_seconds = 0.3
-wall_every = 0.2
-wall_near = 0.4
 hero_apart = 20.0
 hero_always = Array[StringName]([&"hero_wrong", &"hero_delivered"])
 hero_cut = 0.6
-crossfade = 1.2
-tension_fade = 0.6
-tension_mix = Array[Vector3]([Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(0.7, 0.5, 1)])

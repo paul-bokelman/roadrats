@@ -37,7 +37,6 @@ func put_back() -> void:
 
 ## No sound playing, and none refused because the same one just played (the pool counts real time, tests run faster).
 static func silence() -> void:
-	Audio.music(&"")
 	for pool: SoundPool in [Audio._flat, Audio._world]:
 		pool._last_start.clear()
 		for player: Node in pool.get_children():

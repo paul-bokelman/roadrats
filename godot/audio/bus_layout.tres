@@ -13,17 +13,6 @@ cutoff_hz = 20500.0
 wet = 0.0
 hipass = 0.15
 
-[sub_resource type="AudioEffectHighPassFilter" id="speaker_low"]
-cutoff_hz = 220.0
-
-[sub_resource type="AudioEffectLowPassFilter" id="speaker_top"]
-cutoff_hz = 4500.0
-
-[sub_resource type="AudioEffectDistortion" id="speaker_drive"]
-mode = 3
-drive = 0.12
-post_gain = -1.0
-
 [resource]
 bus/0/name = &"Master"
 bus/0/solo = false
@@ -75,15 +64,3 @@ bus/6/mute = false
 bus/6/bypass_fx = false
 bus/6/volume_db = 0.0
 bus/6/send = &"Effects"
-bus/7/name = &"Speaker"
-bus/7/solo = false
-bus/7/mute = false
-bus/7/bypass_fx = false
-bus/7/volume_db = 0.0
-bus/7/send = &"Music"
-bus/7/effect/0/effect = SubResource("speaker_low")
-bus/7/effect/0/enabled = true
-bus/7/effect/1/effect = SubResource("speaker_drive")
-bus/7/effect/1/enabled = true
-bus/7/effect/2/effect = SubResource("speaker_top")
-bus/7/effect/2/enabled = true

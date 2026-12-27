@@ -34,23 +34,10 @@ extends Resource
 @export var duck_in := 0.0                  ## seconds
 @export var duck_out := 0.0
 
-@export_group("Walls")                      ## (Audio.muffle)
-@export var wall_cutoff := 0.0              ## hertz
-@export var wall_db := 0.0
-@export var wall_seconds := 0.0             ## to get there
-@export var wall_every := 0.0               ## seconds between two looks
-@export var wall_near := 0.0                ## metres: a hit this close to the source is what it stands in
-
 @export_group("Hero sounds")
 @export var hero_apart := 0.0               ## seconds from one to the next
 @export var hero_always: Array[StringName] = []            ## these don't wait: they cut the one that plays
 @export var hero_cut := 0.0                 ## seconds that takes
-
-@export_group("Music")
-@export var crossfade := 0.0                ## seconds from one track to the next
-@export var tension_fade := 0.0             ## seconds for a layer to come in or go
-## How loud each layer of a track is (calm, _sus, _chase), one row per level of tension.
-@export var tension_mix: Array[Vector3] = []
 
 
 ## The number of a sound in one of the dictionaries.

@@ -199,61 +199,12 @@ func test_the_cab_and_a_voice_change_the_buses() -> void:
 	near(AudioServer.get_bus_volume_db(music), was, "and it is back", 0.01)
 
 
-func test_a_wall_dulls_a_source_and_its_bus_goes_with_it() -> void:
-	var buses := AudioServer.bus_count
-	var camera := Camera3D.new()
-	add_child(camera)
-	camera.make_current()
-	var box := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	box.collision_layer = Layers.WORLD
-	box.position.z = -3.0
-	box.add_child(shape)
-	add_child(box)
-	var radio := Node3D.new()
-	radio.position.z = -6.0
-	add_child(radio)
-	var player := Audio.source(radio) as AudioStreamPlayer3D
-	eq(player.bus, &"Music", "on the music's bus")
-	Audio.muffle(player)
-	await seconds(0.8)
-	var index := AudioServer.get_bus_index(player.bus)
-	near(AudioServer.get_bus_volume_db(index), Audio.TUNING.wall_db, "behind the wall", 0.01)
-	box.position.x = 20.0
-	await seconds(0.8)
-	near(AudioServer.get_bus_volume_db(index), 0.0, "the wall is gone", 0.01)
-	radio.free()
-	eq(AudioServer.bus_count, buses, "no bus is left")
-	box.free()
-	camera.free()
-
-
 func test_tracks_come_in_order() -> void:
 	var stub := SoundLibrary.new([SOUNDS])
 	var steps := stub.takes(&"step_ground")
 	for i in steps.size():
 		check(steps[i].resource_path.ends_with("_%d.ogg" % (i + 1)), "take %d" % (i + 1))
 	eq(Audio.tracks(&"no_such_music").size(), 0, "none")
-
-
-## With effects for tracks, until there is music. (Layers can't be tried without a track that has them.)
-func test_music_crossfades() -> void:
-	var library := SoundLibrary.new([OLD.path_join("sfx")])
-	var music := MusicPlayer.new(library, Audio.TUNING)
-	add_child(music)
-	music.change(&"land")
-	music.change(&"land_hard")
-	var players := music._players
-	check(players[0].playing and players[1].playing, "both play during the crossfade")
-	await seconds(Audio.TUNING.crossfade + 0.2)
-	check(players[0].playing and not players[1].playing, "only the new one is left")
-	near(players[0].volume_linear, 1.0, "at full volume", 0.01)
-	music.change(&"")
-	await seconds(Audio.TUNING.crossfade + 0.2)
-	check(not players[0].playing and not players[1].playing, "silence")
-	for id: StringName in [&"land", &"land_hard"] as Array[StringName]:
-		(library.pick(id) as AudioStreamOggVorbis).loop = false
 
 
 ## Voices come through the network code, but their volume is this autoload's alone.

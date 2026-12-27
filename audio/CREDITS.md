@@ -57,6 +57,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R01-18-Animal Drinks Dripping Water Close Up.wav | https://archive.org/details/Red_Library_Water_1 | USC film sound archive | CC0 1.0 | gulp |
 | R03-15-Old Auto Door Open and Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
 | R03-20-Footsteps, Open Auto Door, Enter, Close.wav | https://archive.org/details/Red_Library_Cars_1 | USC film sound archive | CC0 1.0 | truck_door_close, truck_door_open |
+| R04-32-Wood Sticks Break.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | egg_break |
 | R04-62-Shop Bell.wav | https://archive.org/details/Red_Library_Bells_Horns_Whistles | USC film sound archive | CC0 1.0 | shop_bell |
 | R09-01-Metal Door Slam.wav | https://archive.org/details/Red_Library_Doors | USC film sound archive | CC0 1.0 | cage_burst, cage_slam |
 | R10-09-Heavy Boots on Wooden Floor.wav | https://archive.org/details/Red_Library_Footsteps_1 | USC film sound archive | CC0 1.0 | step_wood |
@@ -71,7 +72,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R15-14-Soft Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | meat_slap, punch |
 | R15-19-Muffled Body Fall.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | soft_hit |
 | R15-24-Man Clearing Throat and Coughing.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | hiccup |
-| R15-28-Chewing Sounds.wav | https://archive.org/details/Red_Library_Voices_Mixed | USC film sound archive | CC0 1.0 | bite, hiccup, meat_slap, pill_swallow |
+| R15-28-Chewing Sounds.wav | https://archive.org/details/Red_Library_Voices_Mixed | USC film sound archive | CC0 1.0 | bite, egg_break, hiccup, meat_slap, pill_swallow |
 | R15-29-Man Grunting in Pain.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | grunt_hurt |
 | R15-31-Man Growling and Grunting.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | grunt_hurt, hiccup |
 | R15-34-Man Straining.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | grunt_effort |
@@ -80,7 +81,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R16-26-Water Pump.wav | https://archive.org/details/Red_Library_Machines_1 | USC film sound archive | CC0 1.0 | water_pour |
 | R16-30-Large Metal Squeak.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | brake_squeal, tin_creak |
 | R16-35-Metal Thump.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | engine_stop, hitch_clank, hitch_on |
-| R16-39-Handling Plastic Objects.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | pill_rattle, pill_swallow |
+| R16-39-Handling Plastic Objects.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | pill_rattle, pill_scatter, pill_swallow |
 | R16-56-Loud Sputtering Engine with Squeaks.wav | https://archive.org/details/Red_Library_Trucks | USC film sound archive | CC0 1.0 | engine_coast, engine_high, engine_idle, engine_low, engine_mid, engine_start |
 | R17-26-Canvas Bag.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | grab |
 | R17-40-Padded Punches.wav | https://archive.org/details/Red_Library_Fights | USC film sound archive | CC0 1.0 | shove |
@@ -102,6 +103,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R26-08-Man Grunts and Strains.wav | https://archive.org/details/Red_Library_Voices_Men_2 | USC film sound archive | CC0 1.0 | grunt_effort |
 | R26-10-Shaking Heavy Cloth.wav | https://archive.org/details/Red_Library_Foley_Props_3 | USC film sound archive | CC0 1.0 | climb, drag_out, shove, strap_off |
 | R26-14-Hitting Metal with Wood..wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, hitch_off, hitch_on, metal_hard |
+| R26-23-Smashing Wood on Wall.wav | https://archive.org/details/Red_Library_Foley_Props_4 | USC film sound archive | CC0 1.0 | wood_break |
 | R27-36-Crickets and Flies.wav | https://archive.org/details/Red_Library_Animals_Misc | USC film sound archive | CC0 1.0 | flies |
 | R27-37-Metal Clanks and Hits.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | hitch_clank, metal_hard |
 | R28-10-Many Bottles Break.wav | https://archive.org/details/Red_Library_Crashes | USC film sound archive | CC0 1.0 | glass_break |

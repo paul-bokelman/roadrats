@@ -14,10 +14,8 @@ const MUSIC := "res://audio/music"
 var room: SoundRoom                         ## where the ears are: in the cab, in a canyon, beside a voice
 
 var _sounds := SoundLibrary.new(["res://audio/sounds", "res://assets/audio/sfx"])
-var _tracks := SoundLibrary.new(["res://assets/audio/music"])
 var _flat: SoundPool
 var _world: SoundPool
-var _music: MusicPlayer
 var _loops: Array[SoundLoop] = []
 var _unknown: Dictionary[StringName, bool] = {}    ## ids already warned about
 var _instead: Dictionary[StringName, Callable] = {}
@@ -40,10 +38,9 @@ func _init() -> void:
 		world.append(_world_player(&"World"))
 	_flat = SoundPool.new(flat)
 	_world = SoundPool.new(world)
-	_music = MusicPlayer.new(_tracks, TUNING)
 	for i in 2:
 		_heroes.append(_flat_player(&"Effects"))
-	for child: Node in [_flat, _world, _music, _heroes[0], _heroes[1]]:
+	for child: Node in [_flat, _world, _heroes[0], _heroes[1]]:
 		add_child(child)
 
 
@@ -68,7 +65,7 @@ func play(id: StringName, at: Variant = null, volume := 1.0, pitch := 1.0) -> vo
 		_instead[id].call(at, volume)
 		_answering = false
 		return
-	if not _known(_sounds, id):
+	if not _known(id):
 		return
 	var reach := _of(TUNING.heard_to, id)
 	var is_flat := at == null or reach <= 0.0
@@ -108,7 +105,7 @@ func _knock(made_of: StringName, at: Vector3, which: int, volume: float) -> void
 
 ## One of the few big moments (audio/sounds/hero): flat, never two at once, and not soon after another. Whether it is heard.
 func hero(id: StringName) -> bool:
-	if not _known(_sounds, id):
+	if not _known(id):
 		return false
 	var always := id in TUNING.hero_always
 	if not always and _now - _hero_at < TUNING.hero_apart:
@@ -141,7 +138,7 @@ func answer(id: StringName, what: Callable) -> void:
 ## comes from there; under any other node it is flat. Say how loud with to(): it begins silent unless volume says otherwise.
 ## bus: Bed for what goes on and on (it gives way to voices), World for what happens outside, Ambience for the air.
 func loop(id: StringName, parent: Node, volume := 0.0, bus := &"World") -> SoundLoop:
-	if not _known(_sounds, id):
+	if not _known(id):
 		return null
 	var stream := _sounds.takes(id)[0] as AudioStreamOggVorbis
 	stream.loop = true
@@ -172,29 +169,11 @@ func source(parent: Node, bus := &"Music") -> Node:
 	return player
 
 
-## From now on a wall between it and the ears dulls it. Once for each source; leave its bus alone afterwards.
-func muffle(what: Node) -> void:
-	var wall := SoundWall.new()
-	wall.setup(what as AudioStreamPlayer3D, TUNING)
-	what.add_child(wall)
-
-
 # --- Music ---------------------------------------------------------------------------------------------------------------
 
 ## audio/music/<group>_1.ogg, _2... in order; a name without a number: only that one.
 func tracks(called: StringName) -> Array[AudioStream]:
 	return SoundLibrary.new([MUSIC]).takes(called)
-
-
-## Crossfades to a track. An empty id is silence. Asking for the track that is playing changes nothing.
-func music(id: StringName) -> void:
-	if id == &"" or _known(_tracks, id):
-		_music.change(id)
-
-
-## How tense the music is (tracks with layers only): 0 calm, 1 tense, 2 all out. A new track starts calm.
-func music_tension(level: int) -> void:
-	_music.set_tension(level)
 
 
 ## For the settings screen: 0 is silent, 1 is the normal mix. Buses: Master, Music, Effects, Voice, Ambience.
@@ -243,8 +222,8 @@ func _from_ears(at: Vector3) -> float:
 	return ears.global_position.distance_to(at) if ears != null else INF
 
 
-func _known(library: SoundLibrary, id: StringName) -> bool:
-	if library.has(id):
+func _known(id: StringName) -> bool:
+	if _sounds.has(id):
 		return true
 	if not _unknown.has(id):
 		_unknown[id] = true

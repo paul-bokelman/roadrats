@@ -318,6 +318,26 @@ def wood_hard(): return body([*ev("R26_06", 5, 8, 12, 13), *ev("Wooden_barrel", 
 def metal_soft(): return each(ev("R15_07", 2, 6, 9, 11), lambda x: lp(short(x, .4, .2), 6000))
 @sound("things", -18)
 def metal_hard(): return body(each(ev("R27_37", 14, 22, 28), lambda x: lp(x, 6500)) + each(ev("R26_14", 3, 13), lambda x: lp(x, 6500)), 90, 55, .16, -10)
+@sound("things", -17)
+def wood_break():                                  # a crate bursts, and its slats come down
+    s = ev("R26_23", 3, 10, 3); return [mix(peak(x), (peak(lp(short(pitch(s[i], (.9, .85, 1.1)[i]), 1.0, .4), 5000)), .22, -9), (thump(80, 45, .2), .004, -8)) for i, x in enumerate(ev("R26_23", 5, 11, 17, most=.7))]
+@sound("things", -24)
+def egg_break():                                   # a thin shell gives, and what was in it lands
+    c = ev("R04_32", 0, 2, 1); w = ev("R15_28", 6, 10, 14); out = []
+    for i in range(3):
+        crack = hp(short(pitch(c[i], 1.7 + .15 * i), .07, .05), 700); wet = lp(short(pitch(w[i], .72), .22, .14), 2600); drip = lp(short(pitch(w[(i + 1) % 3], .95), .12, .08), 3500)
+        out.append(mix((peak(crack), 0, -3), (peak(wet), .012, 0), (peak(drip), .16 + .04 * i, -13), (thump(120, 70, .06), .012, -9)))
+    return out
+@sound("things", -25)
+def pill_scatter():                                # the jar is broken: they hop away over the floor
+    hits = [peak(hp(short(x, .06, .04), 900)) for x in ev("R16_39", 3, 5, 6, 9, 18)]; out = []
+    for i in range(3):
+        r = rng(80 + i); parts = []
+        for k in range(11):
+            at, gap, g, h = r.uniform(0, .07), r.uniform(.10, .17), r.uniform(-7, 0), hits[r.integers(5)]; p = r.uniform(.95, 1.35)
+            while gap > .02 and at < 1.1: parts.append((pitch(h, p * r.uniform(.97, 1.03)), at, g)); at += gap; gap *= .68; g -= 4.5
+        out.append(room(mix(*parts), .3, -14, 6000))
+    return out
 @sound("things", -28)
 def glass_clink(): return each(ev("R28_32", 1, 2, 10, 16), lambda x: lp(short(x, .5, .2), 9000))
 @sound("things", -20)
@@ -535,6 +555,11 @@ def pill_legs_on():                                # a patter that runs away, an
 def pill_swapped_on(): return accent((peak(slide([(0, A3), (.3, A3), (.75, E4)], 1.6, .01)), 0, 0), (peak(slide([(0, E4), (.3, E4), (.75, A3)], 1.6, .01, bright=.25)), .02, -1), (thump(66, 40, .2), 0, -10))   # two notes change places
 @sound("pills", -23)
 def pill_swapped_off(): return accent((peak(slide([(0, E4), (.12, E4), (.4, A3)], 1.4, .01)), 0, -2), (peak(slide([(0, A3), (.12, A3), (.4, A2)], 1.5, .01, bright=.3)), .02, 0), (thump(66, 38, .25), .36, -6))          # and both drop back home
+
+@sound("pills", -22)
+def pill_places_on():                              # the air is sucked in, a pop, and somebody else stands there
+    n = int(.42 * SR); t = np.arange(n) / n; suck = bp(hiss(.42, 71), 250, 1800) * t ** 3.5; suck[-300:] *= np.linspace(1, 0, 300); m = int(.07 * SR); u = np.arange(m) / SR; pop = np.sin(2 * np.pi * np.cumsum(210 + 520 * np.exp(-u * 70)) / SR) * np.exp(-u * 60)
+    return accent((peak(suck), 0, -9), (peak(slide([(0, A2), (.40, E4)], .5, .01, bright=.3)), 0, -8), (peak(pop), .42, -2), (thump(75, 45, .16), .42, -8), (peak(slide([(0, E4 * 1.06), (.09, E4)], 1.2, .004, bright=.55)), .43, 0), (peak(slide([(0, A3)], 1.3, .004, bright=.4)), .45, -4))
 
 # ----------------------------------------------------------------
 def make(name):
