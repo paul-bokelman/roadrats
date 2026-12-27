@@ -161,16 +161,7 @@ def lid():
     return move(P, Matrix.Translation((0, 0, LID)))
 LID = .1020
 
-def build_jar(way='clear'):
-    X = settle(46); print('PILLS settle to', X[:, 2].max())
-    if way == 'clear':
-        root = part('jar', solid_glass()+label()+shines(), sharp=40); g = part('glass', [shell()], parent=root)
-        heap(X, 'pills_full', root); heap(X[:24], 'pills_half', root); heap(X[:8], 'pills_low', root)
-    else:                                                                                # frosted: nothing see-through, the pills are coloured lumps under the skin
-        P = solid_glass()+label()+[shade(shell('eye_aqua'), .82, 1.12)]
-        root = part('jar', P, sharp=40); h = heap(X, 'pills_full', root); me = h.data; c = me.color_attributes['Col']; aq = [int('86c4bd'[i:i+2], 16)/255 for i in (0, 2, 4)]
-        for v in me.vertices:
-            q = math.hypot(v.co.x, v.co.y)
-            if q > .030: k = (RO-.0010+(q-RI)*.35+.0012)/q; v.co.x *= k; v.co.y *= k
-        for d in c.data: d.color = (*[d.color[i]*.62+aq[i]*.38 for i in range(3)], d.color[3])
+def build_jar():
+    X = settle(46); root = part('jar', solid_glass()+label()+shines(), sharp=40); part('glass', [shell()], parent=root)
+    heap(X, 'pills_full', root); heap(X[:24], 'pills_half', root); heap(X[:8], 'pills_low', root)
     part('lid', lid(), (0, 0, LID), root, 40); grip('grip_r', (0, 0, .040), parent=root); grip('grip_l', (0, 0, .040), parent=root); return root

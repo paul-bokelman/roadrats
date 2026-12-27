@@ -18,15 +18,15 @@ COLOURS = {
     # pills: candy
     'toy_pink': '#f4569c', 'toy_turq': '#22c3bd', 'toy_sun': '#ffc527', 'toy_star': '#ffe04a', 'toy_lilac': '#a97be8', 'toy_lilac_d': '#6b3fae', 'toy_coral': '#ff6a45', 'toy_coral_d': '#d94328', 'toy_sky': '#8fd6ef', 'toy_plum': '#33233f', 'toy_heart': '#ee3150', 'toy_heart_in': '#ffd9c9', 'glow_lime': '#a4ff3c', 'glow_green': '#27c447', 'toy_green_d': '#1d7a48', 'toy_white': '#fdf3e0', 'cloth_thread': '#fbeecb',
     # the everyday set
-    'cloth_hay': '#edc67a', 'cloth_hay_dark': '#cf9f5a', 'cloth_hay_pale': '#f8dd9c', 'cloth_twine': '#a4543f', 'cloth_rope': '#e2c78e', 'cloth_rope_dark': '#bf9a62',
+    'cloth_hay': '#edc67a', 'cloth_hay_dark': '#cf9f5a', 'cloth_hay_pale': '#f8dd9c', 'cloth_hay_deep': '#a87a45', 'cloth_twine': '#a4543f', 'cloth_rope': '#e2c78e', 'cloth_rope_dark': '#b98d58',
     'wood': '#c49f76', 'wood_old': '#a8876c', 'wood_dark': '#7d5746', 'wood_new': '#e0bd88', 'wood_red': '#b5503f', 'wood_split': '#ecd0a0',
     'toy_red': '#c8483b', 'toy_red_d': '#a5372f', 'toy_cream': '#f2e4c6', 'toy_cream_d': '#d8c39c', 'toy_ice': '#cfeaf0', 'toy_ice_d': '#a3d3e2', 'chrome': '#d9d3c8',
     'paint_red': '#c23c33', 'paint_red_d': '#9c2f2c', 'paint_mustard': '#d9a63c', 'steel': '#94929b', 'steel_dark': '#5a4f60', 'rubber': '#4b4450', 'rubber_dark': '#352c3c', 'rubber_band': '#d8452f',
     'eye_water': '#6db9d8', 'eye_water_deep': '#4595bd', 'toy_blue': '#3a6ea8',
-    'eye_amber': '#9a4f1f', 'eye_amber_l': '#c97a2c', 'eye_amber_d': '#6d3222', 'toy_foam': '#fdf0d2',
+    'eye_amber': '#74371b', 'eye_amber_l': '#c97a2c', 'eye_amber_d': '#6d3222', 'toy_foam': '#fdf0d2',
     'toy_meat': '#c93b3b', 'toy_meat_d': '#9e2934', 'toy_meat_l': '#e4685a', 'toy_fat': '#fae3c4', 'toy_bone': '#f6e8c9', 'toy_bone_d': '#d9c096', 'toy_marrow': '#d98a6a', 'toy_skin': '#d98a5c', 'cloth_paper': '#e3b98a', 'cloth_paper_d': '#c99a6c', 'cloth_paper_in': '#f1d3a8',
-    'plaster_rock': '#cc8260', 'plaster_rock_l': '#e5a87e', 'plaster_rock_d': '#a9604c', 'rubber_cone': '#f0702a', 'rubber_white': '#f7ecd6',
-    'cloth_note': '#8dba78', 'cloth_note_d': '#4f8257', 'cloth_note_l': '#d3e2ad', 'cloth_label': '#f5e4bd', 'glow_flame': '#ffd27a', 'paint_blue': '#3f7f96', 'paint_blue_d': '#2f6076',
+    'plaster_rock': '#cc8260', 'plaster_rock_l': '#e5a87e', 'plaster_rock_d': '#a9604c', 'rubber_cone': '#f0702a', 'rubber_white': '#f7ecd6', 'rubber_scuff': '#8d4738',
+    'cloth_note': '#9db983', 'cloth_note_d': '#4c7556', 'cloth_note_l': '#dbe2b6', 'cloth_label': '#f5e4bd', 'glow_flame': '#ffd27a', 'paint_blue': '#3f7f96', 'paint_blue_d': '#2f6076',
 }
 ROUGH = {'glass': .1, 'eye': .22, 'toy': .45, 'cloth': .92, 'paint': .45, 'steel': .5, 'wood': .85, 'rubber': .75, 'plaster': .92, 'chrome': .34, 'glow': .5}
 
@@ -102,14 +102,14 @@ STROKES = {
     'S': [[(.86, .84), (.55, 1.02), (.16, .82), (.42, .55), (.82, .32), (.6, -.01), (.1, .13)]], 'T': [[(.5, 0), (.5, 1)], [(.05, 1), (.96, .97)]], 'U': [[(.1, 1.0), (.14, .28), (.48, -.02), (.82, .24), (.9, 1.02)]], 'V': [[(.05, 1), (.45, 0)], [(.45, 0), (.95, 1)]], 'W': [[(.02, 1), (.25, 0)], [(.25, 0), (.5, .7)], [(.5, .7), (.75, 0)], [(.75, 0), (.98, 1)]], 'Y': [[(.05, 1), (.48, .5)], [(.95, 1), (.48, .5), (.42, 0)]], 'Z': [[(.1, 1), (.9, .96)], [(.9, .96), (.08, .04)], [(.08, .04), (.95, .02)]],
     '!': [[(.5, 1), (.46, .34)], [(.44, .02), (.46, .04)]], '$': [[(.86, .80), (.5, .95), (.16, .76), (.45, .52), (.82, .3), (.55, .05), (.1, .17)], [(.5, 1.15), (.48, -.15)]], '1': [[(.3, .8), (.55, 1), (.55, 0)]], '0': [[(.5, 1.), (.1, .5), (.5, 0), (.9, .5), (.52, 1.0)]], '5': [[(.85, 1), (.2, .98), (.18, .58)], [(.18, .58), (.8, .6), (.75, .05), (.12, .05)]],
 }
-def scrawl(text, place, at, h, w, gap, pen, mat='toy_ink', seed=3, wob=.06):
+def scrawl(text, place, at, h, w, gap, pen, mat='toy_ink', seed=3, wob=.06, n=4):
     """Handwritten words; at: (a, b) of the first letter's foot. h, w: a letter's size; pen: the marker's width."""
     r = random.Random(seed); a, b = at; out = []
     for ch in text:
         if ch == ' ': a += w*.7; continue
         cw = w*(.35 if ch in 'I!1' else 1); dy, s, sl = r.uniform(-wob, wob)*h, 1+r.uniform(-wob, wob), r.uniform(-wob, wob)*1.4
         for st in STROKES[ch]:
-            q = [(a+cw*(x-(.5 if cw < w else 0))+(cw*.5 if cw < w else 0)+sl*h*y, b+dy+h*s*y) for x, y in st]; out.append(ribbon(q, pen*r.uniform(.92, 1.1), place, mat, 4))
+            q = [(a+cw*(x-(.5 if cw < w else 0))+(cw*.5 if cw < w else 0)+sl*h*y, b+dy+h*s*y) for x, y in st]; out.append(ribbon(q, pen*r.uniform(.92, 1.1), place, mat, n))
         a += cw+gap
     return out
 
@@ -162,7 +162,7 @@ def export(name, root):
     objs = [root, *root.children_recursive]; bpy.context.view_layer.update()
     for m in list(bpy.data.materials):
         if not m.name.startswith('plain:'): bpy.data.materials.remove(m)
-        else: m.name = m.name[6:]
+    for m in list(bpy.data.materials): m.name = m.name[6:]
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]
     bpy.ops.export_scene.gltf(filepath=f'{D}/out/{name}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_animations=False, export_skins=False)
     v = [o.matrix_world @ v.co for o in objs if o.type == 'MESH' for v in o.data.vertices]; s = [max(p[i] for p in v)-min(p[i] for p in v) for i in range(3)]

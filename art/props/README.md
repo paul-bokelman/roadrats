@@ -1,0 +1,60 @@
+# The small things
+
+Everything people carry, throw, eat or fall over, built in Blender by script. `out/` is what the game takes.
+
+| File | What |
+|---|---|
+| `jar.py` | The jar of fun pills, its eight pills, the heaps inside it |
+| `everyday.py` | All the rest, one function each |
+| `base.py` | Colours, handwriting, labels, joining, export. Uses the tools in `art/truck/kit.py` and `art/tiger/lib.py` |
+| `build.py` | `blender -b --factory-startup -P build.py -- [start of a name...]` writes `out/<prop>.glb` |
+| `look.py` | `... -P look.py -- <view,view or all> [width] [samples]` writes `renders/`, from `out/`, with the game's materials imitated |
+| `canvas.py` | The pages of the Twombly canvas "Road Rats Props" |
+
+**Conventions** (as in Godot: metres, +Y up, the front faces +Z). Import with `look/dress.gd`: materials are the library's own, white, the colour is in the vertices (sRGB, alpha under 1 = worn edge). The origin is on the ground under the middle, as the thing stands or lies at rest. Lids, caps and the like are separate named parts, modelled shut, each with its origin where it turns or screws. No part of a prop is skinned or animated.
+
+**Grips** are empty nodes: the middle of the fist, their +Y the way that is up in the fist. `grip_r`, `grip_l`: one hand. `grip_two_a` is on +X, `grip_two_b` on -X: where the two palms go.
+
+## The jar
+`jar_fun_pills.glb`, 0.09 x 0.12, 0.4 kg, glass. Collider: cylinder, radius 0.044, height 0.122.
+
+| Part | What |
+|---|---|
+| `jar` | Foot, shoulder, neck, tape and writing, painted light. Always shown |
+| `glass` | The see-through wall. Always shown |
+| `lid` | Lift it 0.03 and take it away for the jar with its lid off. Origin at its foot, y 0.102 |
+| `pills_full`, `pills_half`, `pills_low` | **Show one, hide the other two** (none when empty). 46, 24 and 8 pills; 8,300, 4,300 and 1,400 triangles |
+
+`pill_1` to `pill_8`: capsule, star, face, button, glowing one, egg, stripes, bitten heart. 2.4 to 4.3 cm, 430 to 830 triangles each, 0.005 kg. Collider: a ball of radius 0.012 (0.009 lets them lie closer). They stand upright on their origin; spilled, turn 2, 3, 4 and 8 by 90 degrees about X so that they lie flat. Nothing about a pill says what it does: pick its effect without looking at its number.
+
+## Everything else
+Sizes are x, y, z. Triangles are with all parts.
+
+| Prop | Size | Triangles | Parts | Grips | Kilos | Stuff | Collider |
+|---|---|---|---|---|---|---|---|
+| `hay_bale` | 1.0 x 0.42 x 0.52 | 2,200 | | two | 18 | straw | box |
+| `crate` | 0.67 x 0.44 x 0.52, hollow | 2,000 | `lid` lifts off | two (rope handles) | 9 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick |
+| `cooler` | 0.74 x 0.44 x 0.46, hollow | 3,200 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.63 x 0.43 x 0.43; open: as the crate, walls 0.035 |
+| `gas_can` | 0.18 x 0.49 x 0.37 | 2,200 | `cap`; `spout`, carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.17 x 0.40 x 0.35, box 0.10 x 0.07 x 0.17 on top |
+| `water_jug` | 0.28 x 0.41 x 0.31 | 1,400 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.14, height 0.35 |
+| `meat` | 0.60 x 0.37 x 0.43 | 2,600 | | two | 7 | meat | capsule along x, radius 0.14, length 0.50 |
+| `beer_bottle` | 0.07 x 0.22 | 1,200 | `cap` | one | 0.6 | glass | cylinder, radius 0.036, height 0.21 |
+| `beer_bottle_empty` | 0.07 x 0.21 | 860 | | one | 0.3 | glass | the same |
+| `beer_broken_neck` | 0.07 x 0.15 | 450 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.034, height 0.15 |
+| `beer_broken_base`, `beer_shard_1` to `3` | 0.07, 0.05, 0.04, 0.03 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |
+| `spare_tyre` | 0.95 x 0.28 x 0.95, lies flat | 2,500 | | two | 22 | rubber | cylinder, radius 0.46, height 0.27 |
+| `rope_coil` | 0.48 x 0.18 x 0.38 | 990 | | one | 3 | cloth | cylinder, radius 0.19, height 0.15 |
+| `plank` | 1.50 x 0.05 x 0.20 | 270 | | two, or a lance | 6 | wood | box |
+| `shovel` | 1.20 x 0.08 x 0.24, along x, blade at +x | 820 | | two | 2.5 | metal | box 0.90 x 0.05 x 0.05, box 0.34 x 0.05 x 0.24 at x 0.48 |
+| `rock_small` | 0.17 x 0.10 x 0.15 | 350 | | one | 3 | stone | convex |
+| `rock_big` | 0.46 x 0.31 x 0.37 | 630 | | two | 35 | stone | convex |
+| `traffic_cone` | 0.38 x 0.55 x 0.38 | 840 | | one (near the top) | 2 | rubber | box 0.38 x 0.04 x 0.38 and a cone |
+| `cattle_skull` | 0.67 x 0.36 x 0.44 | 2,100 | | two (the horns) | 4 | bone (stone) | box 0.22 x 0.22 x 0.42, box 0.66 x 0.10 x 0.08 at y 0.24 |
+| `cash_roll` | 0.13 x 0.09 x 0.10 | 1,600 | | one | 0.2 | paper | cylinder along x, radius 0.042, length 0.126 |
+| `cash_note` | 0.15 x 0.02 x 0.07 | 540 | printed on both sides | one | 0.001 | paper | box |
+| `lantern` | 0.20 x 0.35 x 0.16 | 1,700 | `glass`; `flame`: hide it when out; `handle` swings about X | one (the handle) | 1.5 | metal | cylinder, radius 0.085, height 0.28 |
+
+The brand (Old Dust), the notes and the handwriting are our own; the letters are drawn stroke by stroke, no font.
+
+**Left out:** a frosted, solid jar was tried and dropped: the pills no longer showed.
+**Not checked:** nothing here has been in Godot yet, neither the materials nor the grips.

@@ -48,7 +48,7 @@ def dressed(kind):
     if kind == 'chrome': b.inputs['Metallic'].default_value = .6
     return m
 
-def get(name, at=(0, 0, 0), rot=(0, 0, 0), hide=(), folder=f'{D}/out', scale=1, only=None):
+def get(name, at=(0, 0, 0), rot=(0, 0, 0), hide=(), folder=f'{D}/out', scale=1, only=None, open=0):
     """A prop out of its .glb. rot in degrees; hide: parts to leave out."""
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{folder}/{name}.glb'); new = [o for o in bpy.data.objects if o not in old]
     e = put(bpy.data.objects.new('at_'+name, None))
@@ -60,16 +60,17 @@ def get(name, at=(0, 0, 0), rot=(0, 0, 0), hide=(), folder=f'{D}/out', scale=1, 
             if n in hide or n.startswith('Icosphere') or only and n not in only: o.hide_render = True
         if o.parent is None: o.parent = e
     e.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(R(rot[2]), 4, 'Z') @ Matrix.Rotation(R(rot[1]), 4, 'Y') @ Matrix.Rotation(R(rot[0]), 4, 'X') @ Matrix.Scale(scale, 4); bpy.context.view_layer.update()
-    e['parts'] = 1; return e
+    if open: l = kid(e, 'lid'); m = l.matrix_world.copy(); l.matrix_world = m @ Matrix.Rotation(R(-open), 4, 'X'); bpy.context.view_layer.update()
+    return e
 def kid(e, name): return next(o for o in e.children_recursive if o.name.split('.')[0] == name)
 
 SKIN = '#3f9be6'
 def skin(o, c=None): o.data.materials.clear(); o.data.materials.append(plain('skin'+(c or SKIN), c or SKIN, .5, .12)); return o
-def fist(rho, z=0, tips=185, thumb=-62, arm=(.20, -.34, -.24), spread=.027, seed=0):
+def fist(rho, z=0, tips=185, thumb=-62, arm=(.20, -.34, -.24), spread=.027, start=28):
     """A stand-in for the guy's right hand (three fat fingers and a thumb) round something upright `rho` thick, seen from the front."""
     f = []; rf = .0148; cy = lambda a, q, h: np.array([q*math.cos(R(a)), q*math.sin(R(a)), h])
     for i in range(3):
-        h = z+(i-1)*spread; e = tips-(10 if i == 2 else 0)-(6 if i == 0 else 0); an = np.linspace(28, e, 7)
+        h = z+(i-1)*spread; e = tips-(10 if i == 2 else 0)-(6 if i == 0 else 0); an = np.linspace(start, e, 7)
         for j in range(6): f.append((lib.cone(cy(an[j], rho+rf*.86, h), cy(an[j+1], rho+rf*.86, h), rf*(1.10-.03*j), rf*(1.10-.03*(j+1))), .006))
     palm = lib.ell(cy(4, rho+.022, z-.002), (.026, .040, .046)); at = np.linspace(-6, thumb, 5); th = [(lib.cone(cy(at[j], rho+.0170-.0006*j, z-.004+.006*j), cy(at[j+1], rho+.0164-.0006*j, z+.002+.006*j), .0185-.0007*j, .0178-.0007*j), .010) for j in range(4)]
     w = cy(8, rho+.030, z-.012); a = np.array(arm); arms = [(lib.cone(w, w+a*.25, .031, .030), .03), (lib.cone(w+a*.25, w+a, .030, .046), .02)]
@@ -123,10 +124,6 @@ def truck(mood='golden', at=(0, 0, 0)):
     """The farm truck itself, parked in the desert."""
     start(); stage.world(mood, S); return get('truck', folder=f'{ROOT}/art/truck/out')
 @view
-def jar():
-    reset('noon', S); card()
-    get('jar_fun_pills', (-.062, 0, 0), hide=FULL); get('jar_frosted_try', (.062, 0, 0)); snap('jar', (0, -.40, .15), (0, 0, .058), 50, 1.6)
-@view
 def pills():
     reset('noon', S); card('#d8b090')
     for i in range(8): get(f'pill_{i+1}', ((i-3.5)*.0385+(.002 if i == 7 else -.001 if i == 6 else 0), 0, 0), (-90 if i in (2, 3) else 0, 0, 0) if 0 else (0, 0, -8 if i in (2, 3) else 0))
@@ -154,12 +151,64 @@ def spill():
     snap('spill', (-.19, -.33, .31), (-.105, .035, .012), 38, 1.5, .1)
 @view
 def dash():
-    truck(); sun((-.70, .53, .36), 5.2); get('jar_fun_pills', (-.36, -2.128, 1.606), (-2, 0, 192), hide=FULL); get('pill_8', (-.445, -2.095, 1.612), (-86, 0, 165)); get('pill_1', (-.262, -2.09, 1.614), (84, 0, 60)); snap('dash', (-.30, -1.75, 1.745), (-.355, -2.13, 1.670), 36, 1.5, .25)
+    truck(); sun((-.70, .53, .36), 5.2); get('jar_fun_pills', (-.36, -2.128, 1.606), (-2, 0, 192), hide=FULL); get('pill_8', (-.445, -2.095, 1.612), (-86, 0, 200)); get('pill_1', (-.262, -2.09, 1.614), (84, 0, 60)); snap('dash', (-.30, -1.75, 1.745), (-.355, -2.13, 1.670), 36, 1.5, .25)
 @view
 def arm():
     """As he sees it in the game: 75 degrees, the fist where HoldGrip puts it."""
     truck(); sun((-.70, .53, .36), 5.2); eye = Vector((-.42, -1.50, 1.97)); M = Matrix.Translation(eye+Vector((-.21, -.52, -.225))) @ Matrix.Rotation(R(-14), 4, 'Z') @ Matrix.Rotation(R(180), 4, 'Z')
     e = get('jar_fun_pills', hide=FULL); T = M @ Matrix.Translation((0, 0, -.045)); e.matrix_world = T; h = fist(.044, .036, thumb=-50, arm=(.10, -.40, -.26)); h.matrix_world = T; snap('arm', eye, eye+Vector((0, -1, -.16)), 15, 1.6, .35)
+def each(name, items, eye, at, lens, asp=1.8, mood='noon', back='#e3b48e'):
+    reset(mood, S); card(back)
+    for i in items: get(*i[:3], **(i[3] if len(i) > 3 else {}))
+    snap(name, eye, at, lens, asp)
+@view
+def g_load(): each('g_load', [('hay_bale', (-.86, .10, 0), (0, 0, 16)), ('crate', (0, -.05, 0), (0, 0, -12)), ('gas_can', (.52, -.12, 0), (0, 0, 62)), ('spare_tyre', (1.02, .22, .47), (0, 0, 0))][:3]+[('spare_tyre', (1.05, .30, .46), (0, -80, 58))], (.0, -3.3, 1.15), (.03, 0, .33), 42)
+@view
+def g_food(): each('g_food', [('meat', (-.62, -.05, 0), (0, 0, -6)), ('cooler', (.06, .10, 0), (0, 0, 0), dict(open=80)), ('water_jug', (.62, 0, 0), (0, 0, -14))], (0, -2.0, 1.2), (-.02, 0, .22), 40)
+@view
+def g_beer(): each('g_beer', [('beer_bottle', (-.17, 0, 0), (0, 0, 8)), ('beer_bottle_empty', (-.06, .02, 0), (0, 0, -14)), ('beer_broken_neck', (.075, .0, 0), (0, 0, 20)), ('beer_broken_base', (.18, .02, 0), (0, 0, 0)), ('beer_shard_1', (.125, -.06, 0), (0, 0, 30)), ('beer_shard_2', (.03, -.07, 0), (0, 0, 110)), ('beer_shard_3', (.19, -.075, 0), (0, 0, 200))], (0, -.66, .30), (.01, 0, .085), 48, 1.5)
+@view
+def g_cash(): each('g_cash', [('cash_roll', (-.05, .02, 0), (0, 0, -16)), ('cash_note', (.12, .03, 0), (0, 0, 22)), ('cash_note', (.05, -.085, 0), (0, 0, -30)), ('cash_note', (.14, .02, .13), (55, 25, 30))], (0, -.44, .27), (.03, 0, .045), 46, 1.5)
+@view
+def g_tools(): each('g_tools', [('plank', (0, .30, 0), (0, 0, 4)), ('shovel', (.05, .02, 0), (0, 0, -8)), ('rope_coil', (-.48, -.18, 0), (0, 0, 20)), ('lantern', (.42, -.22, 0), (0, 0, 18))], (0, -1.7, 1.05), (0, .02, .08), 40)
+@view
+def g_road(): each('g_road', [('traffic_cone', (-.62, .05, 0), (0, 0, -16)), ('cattle_skull', (.0, 0, 0), (0, 0, -16)), ('rock_big', (.62, .08, 0), (0, 0, 20)), ('rock_small', (.40, -.24, 0), (0, 0, 50))], (0, -1.75, .85), (.02, 0, .20), 42)
+def mirrored(o):
+    c = o.copy(); c.data = o.data.copy(); put(c); c.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); c.data.flip_normals(); return c
+def eyes(items, hands, name, eye=(0, 0, 1.75), fall=-.42, ex=.05, sunny=(.55, .55, .8)):
+    """What he sees holding something: the desert ahead, 75 degrees."""
+    start(); stage.world('noon', S); sun(sunny); T = Matrix.Translation(Vector(eye)) @ Matrix.Rotation(R(180), 4, 'Z')
+    for n, at, rot, *kw in items: e = get(n, **(kw[0] if kw else {})); e.matrix_world = T @ Matrix.Translation(at) @ (rot if isinstance(rot, Matrix) else e_rot(rot))
+    for h, at, rot in hands: h = h(); h.matrix_world = T @ Matrix.Translation(at) @ (rot if isinstance(rot, Matrix) else e_rot(rot))
+    snap(name, eye, Vector(eye)+Vector((0, -1, fall)), 15, 1.6, ex)
+def e_rot(r_): return Matrix.Rotation(R(r_[2]), 4, 'Z') @ Matrix.Rotation(R(r_[1]), 4, 'Y') @ Matrix.Rotation(R(r_[0]), 4, 'X')
+def two(rho, arm=(.02, -.42, -.10)): f = lambda: fist(rho, 0, 46-rho*40, -30, arm, .029, 8); return f, lambda: gone(f())
+def gone(a): m = mirrored(a); bpy.data.objects.remove(a); return m
+@view
+def hold_meat(): a, b = two(.135); eyes([('meat', (.02, .50, -.52), (0, 0, -30))], [(a, (.075, .585, -.39), (0, 0, 14)), (b, (-.05, .50, -.40), (0, 0, 0))], 'hold_meat')
+@view
+def hold_bale(): a, b = two(.16); eyes([('hay_bale', (0, .62, -.74), (0, 0, 0))], [(a, (.33, .60, -.52), (0, 0, 0)), (b, (-.33, .60, -.52), (0, 0, 0))], 'hold_bale')
+@view
+def hold_beer(): eyes([('beer_bottle', (.20, .42, -.30), (0, 0, -10))], [(lambda: fist(.0350, .040, 200, -58, (.14, -.40, -.24)), (.20, .42, -.30), (0, 0, -8))], 'hold_beer', fall=-.25)
+@view
+def hold_cash(): eyes([('cash_roll', (.17, .38, -.245), (0, 0, 10))], [(lambda: pinch(.040), (.185, .38, -.20), (0, 0, 0))], 'hold_cash', fall=-.25)
+@view
+def hold_can(): eyes([('gas_can', (.27, .50, -.84), (0, 0, 12))], [(lambda: fist(.030, 0, 200, -70, (.16, .10, -.42)), (.275, .48, -.390), Matrix.Rotation(R(12), 4, 'Z') @ Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))))], 'hold_can', fall=-.6)
+@view
+def bed():
+    """Everything there is, in the back of the truck."""
+    truck(); sun((.55, .62, .62), 5.0); Z = 1.105; put_ = lambda n, x, y, yaw=0, z=0, rot=None, **k: get(n, (x, y, Z+z), rot or (0, 0, 180+yaw), **k)
+    put_('hay_bale', .62, -.58, 4); put_('hay_bale', .58, -.56, -5, .40); put_('cooler', -.30, .52, -8, open=95); put_('spare_tyre', -.98, .30, 0, .45, (0, 74, 12)); put_('crate', .78, .55, 14); put_('lantern', .66, .50, -20, .427); put_('jar_fun_pills', .92, .60, 10, .427, hide=FULL)
+    put_('water_jug', .30, .62, -16); put_('gas_can', -.50, 1.12, -62); put_('meat', .16, 1.22, 14); put_('traffic_cone', -.84, 1.50, 20); put_('cattle_skull', -.22, 1.62, -10); put_('rope_coil', .82, 1.35, 30); put_('rock_big', .72, 2.05, 40); put_('rock_small', .36, 2.02, 10); put_('shovel', -.28, 2.42, 6); put_('plank', .15, 2.72, -3)
+    put_('beer_bottle', .20, 1.62, 10); put_('beer_bottle_empty', .30, 1.68, 0, .0365, (90, 0, 60)); put_('beer_broken_neck', .02, 2.05, 30); put_('beer_shard_1', -.06, 2.10); put_('beer_shard_2', .09, 2.13); put_('cash_roll', -.38, 2.05, 10); put_('cash_note', -.52, 2.12, 30); put_('cash_note', -.24, 2.14, -30)
+    stage.guy('blue', (-.10, -.42, Z), 176, 'stand', 'cap'); snap('bed', (.02, 4.35, 3.05), (0, 1.02, 1.42), 25, 1.5, .1)
+@view
+def lineup():
+    """From ten metres: does each still say what it is?"""
+    start(); stage.world('noon', S); sun((-.5, -.75, .8)); x = -2.55; stage.guy('yellow', (-3.15, 0, 0), 0)
+    for n, w in (('hay_bale', 1.0), ('crate', .66), ('cooler', .74), ('gas_can', .34), ('water_jug', .36), ('meat', .62), ('traffic_cone', .42), ('cattle_skull', .68), ('spare_tyre', .92), ('rock_big', .5), ('lantern', .24), ('beer_bottle', .14), ('jar_fun_pills', .14)):
+        x += w/2+.05; get(n, (x, 0, .46 if n == 'spare_tyre' else 0), (78, 0, 0) if n == 'spare_tyre' else (0, 0, 62 if n == 'gas_can' else 0), hide=FULL); x += w/2
+    snap('lineup', (.65, -10, 1.6), (.60, 0, .66), 41, 4.6)
 if __name__ == '__main__':
     A = sys.argv[sys.argv.index('--')+1:]; W = int(A[1]) if len(A) > 1 else W; S = int(A[2]) if len(A) > 2 else S
     for v in (VIEWS if A[0] == 'all' else A[0].split(',')): VIEWS[v]()
