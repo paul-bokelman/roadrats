@@ -12,6 +12,8 @@ const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
 const BRACES := 0.03                ## radians he leans against what pushes him, for each metre a second per second
 const BRACES_MOST := 0.26
 const OVER_TO_WHEEL := 0.42         ## radians a passenger leans over to the steering wheel
+const DRUMS := 13.0                 ## radians a second: his feet on the floor, when his legs run away while he sits
+const RUNS_AWAY := 4.0              ## treads from which they do that with all their might
 const DANGLES := 0.12               ## metres over the floor: from here on the feet of somebody who sits hang free
 const FEELS := 0.4                  ## metres above and below where he is: his feet find ground this far
 
@@ -43,6 +45,7 @@ var _step := PackedFloat32Array([1.0, 1.0])     ## how far a step on the spot is
 var _ground := PackedFloat32Array([0.0, 0.0])   ## how high the ground under each foot is, on what he stands on
 var _slope: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY]      ## and how it lies, seen from him
 var _at := Vector3.ZERO
+var _drums := 0.0                   ## 0 to 1: his legs run while he sits
 var _size := 1.0                    ## Figure.size, when the ground was felt
 var _pitch := PackedFloat32Array([0.0, 0.0])    ## toes up is plus
 var _round := PackedFloat32Array([0.0, 0.0])
@@ -114,7 +117,7 @@ func step(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 	var duty := 0.6
 	_brace(back, delta)
 	if seat >= 0.0:
-		_sit()
+		_sit(delta)
 	elif _figure.floating:
 		_float(delta)
 	elif not _figure.on_floor:
@@ -302,17 +305,20 @@ func jolt(much: float) -> void:
 	_lean.speed += 1.6 * much
 
 
-func _sit() -> void:
+func _sit(delta: float) -> void:
 	var hips := hips_on_seat()
+	_drums = move_toward(_drums, clampf(_figure.treads / RUNS_AWAY, 0.0, 1.0), delta * 5.0)
 	for side in 2:
 		var knee := _bones.offset[FigureBones.SHIN_L].length()
 		var place := Vector3(_home[side].x * 1.25, 0.0, -knee - 0.09)
 		place.y = maxf(hips - _bones.offset[FigureBones.FOOT_L].length() * 0.92 - _ankle, 0.0)
 		var free := smoothstep(0.0, DANGLES, place.y)
 		place.z -= lerpf(0.035, 0.1, free) * sin(_time * lerpf(1.9, 2.7, free) + side * 2.1) + clampf(rush.z * 0.012, -0.1, 0.1)
+		var up := maxf(sin(_time * DRUMS + side * PI), 0.0) * _drums       # (his legs run although he sits: feet and knees go up in turn)
+		place += Vector3(0.0, 0.17, 0.06) * up
 		_foot[side] = place
 		_swings[side] = true
-		_pitch[side] = lerpf(0.2, -0.45 + 0.2 * sin(_time * 2.7 + side * 2.1), free)
+		_pitch[side] = lerpf(0.2, -0.45 + 0.2 * sin(_time * 2.7 + side * 2.1), free) - 0.5 * up
 		_round[side] = 0.0
 
 

@@ -63,3 +63,21 @@ func test_thrown_as_he_lies_there_his_body_flies_at_once() -> void:
 	await seconds(0.15)
 	var gone := look.figure.palm(Figure.Hand.LEFT).origin.distance_to(from)
 	check(gone > 0.5, "%.2f m in 0.15 s" % gone)
+
+
+func test_sitting_his_feet_drum_in_turn_when_his_legs_run_away() -> void:
+	var figure := Figure.create(Outfit.for_slot(0))
+	add_child(figure)
+	figure.on_floor = true
+	figure.sit(0.42)
+	var apart := Vector2.ZERO            # how far the left foot is over the right one, at most and at least
+	for i in 180:
+		figure.treads = 5.4 if i > 60 else 0.0
+		figure.pose(Vector3.ZERO, 0.0, Vector3.ZERO, 1.0 / 60.0)
+		var left := figure.bones.pose_of(FigureBones.FOOT_L).origin.y
+		var off := left - figure.bones.pose_of(FigureBones.FOOT_R).origin.y
+		if i <= 60:
+			near(off, 0.0, "they rest beside each other", 0.05)
+		apart = Vector2(maxf(apart.x, off), minf(apart.y, off))
+	check(apart.x > 0.1 and apart.y < -0.1, "one goes up, then the other: %s" % apart)
+	figure.free()
