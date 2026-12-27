@@ -29,6 +29,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `cast/` | The one guy everybody plays, what he can wear, and how he moves |
 | `sets/` | `SetKit`, for places drawn by hand in code, and `Gfx`, their light by graphics level |
 | `ui/` | The UI kit, the theme, screens and HUD |
+| `radio/` | All music in a run: the truck's radio, the music of the stops, the rare pieces |
 | `audio/` | Sound and music. The files are in `assets/audio/` |
 | `tests/` | The test runner, pictures and films (tests themselves sit next to the code they test) |
 
@@ -227,7 +228,7 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 - His look is the cast's guy (`Player.LOOK`). His eyes are at 1.135 m; close to a wall he looks at, he stretches to see over it (up to `tiptoe` higher).
 - Players are soft to each other: whoever walks into one shoves him along. Every machine moves only its own.
 - Coming down faster than `falls_from` is a blow: his machine tells the host, which calls `Hits.strike`.
-- Up a step (`PlayerLedge.step_up`) his body is there at once; he is seen, by himself and by friends, to follow (`Player.lag`): draw him at `shown_transform()`.
+- Up a step (`PlayerLedge.step_up`) his body is there at once; he is seen, by himself and by friends, to follow (`PlayerLag`): draw him at `shown_transform()`.
 - `player.tuning` is his own copy of the numbers, as big as he is; `Player.TUNING` is everybody's.
 
 **What the host does to a player:**
@@ -395,6 +396,15 @@ Everything audible except voice goes through `Audio`. What there is and when it 
 - Only this machine hears a call: play it where the event reaches every machine.
 - **To add a sound:** a recipe in `audio/tools/build.py`, `check.py`, `tools/check.sh --import`, a line in `docs/SOUND.md` and in `audio_tuning.tres`. The interface's: `tools/make_audio.py`.
 - **To hear the mix in the game:** `tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|escape|stop --loops`.
+
+## Music (`radio/`, `audio/music/`)
+What plays when, and why: [MUSIC.md](MUSIC.md). `TripMusic` (`game/trip/`) joins it to the run: `place.music.radio`, `.rare`, `.places`, `.clock`.
+- **One clock:** `MusicClock` counts seconds since the place began, the host's on every machine. A `Programme` (a station, a jukebox) works out from it and the run's seed what plays at which second. So only the radio's knobs travel, and whoever tunes in, walks up or joins late hears the same bar (about 130 ms apart over a bad line).
+- **`TruckRadio`:** its state is `power`, `station`, `turns`. The knobs are `Interactable`s; `LocalPlayer.at_hand` is the one looked at from a seat, and then use turns it instead of getting out. It takes `radio_knob_L` and `_R` from the truck's look, or adds a stand-in. `play_quietly()` (host) is for the menu. `RadioSound` mixes station and static; `Reception.at()` says how good it is.
+- **`MusicSource`** is music that comes from a thing: how far it carries and what walls take away is a `MusicReach`. It has a bus of its own under Music. `MusicAir` is music from nowhere.
+- **`RarePieces`:** the host waits for the moment and tells everybody; `make_way()` when a hero sound starts.
+- **The owner's tracks** (`audio/music/own/`): Godot ignores the folder, so no build has them; `OwnMusic` reads them from the disk. Friends hear static there.
+- **To add music:** `audio/music/tracks.py` makes `<group>_<n>.ogg`; the credit goes into `audio/CREDITS.md`. For a stop: a line in `TripMusic`.
 
 ## The look (`look/`)
 What things should look like is in [ART.md](ART.md); this is how it works.

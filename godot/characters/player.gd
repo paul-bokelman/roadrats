@@ -42,10 +42,9 @@ var controls := TruckControls.new() ## what he does with the truck's, in the cab
 var local: LocalPlayer = null       ## one of these two
 var puppet: PuppetPlayer = null
 var look: PlayerLook
+var lag := PlayerLag.new()
 
 var _capsule := CapsuleShape3D.new()
-var _behind := Vector3.ZERO         ## he is seen this far from where he is, for a moment: lag()
-var _was_behind := Vector3.ZERO
 var _times_put := 0                       ## how often he was put somewhere: then he doesn't glide there
 
 @onready var mover: CharacterBody3D = $Body
@@ -98,8 +97,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	begin_step()
-	_was_behind = _behind
-	_behind *= exp(-tuning.catches_up * delta)
+	lag.begin_step(tuning.catches_up, delta)
 	if local != null:
 		local.step(delta)
 	else:
@@ -151,11 +149,22 @@ func can_be_carried() -> bool:
 	return not ghost and seat == null and (down or size < tuning.carried_under)
 
 
+## That friend has hold of him, and moves him: they are not in each other's way.
+func is_held_by(other: Player) -> bool:
+	var hands := Hands.of(other)
+	return hands != null and hands.haul.friend == self
+
+
+## Anybody has.
+func is_held() -> bool:
+	return everyone.any(is_held_by)
+
+
 ## Where he is drawn. Up a step his body is at once, and he follows.
 func shown_transform() -> Transform3D:
 	var at := super()
 	var basis_now := ride.shown_transform().basis if ride != null else Basis.IDENTITY
-	at.origin += basis_now * _was_behind.lerp(_behind, Engine.get_physics_interpolation_fraction())
+	at.origin += basis_now * lag.shown()
 	return at
 
 
@@ -247,16 +256,6 @@ func pull(change: Vector3) -> void:
 	velocity += frame().basis.inverse() * change
 	if change.y > 0.0:
 		on_floor = false
-
-
-## His body has just moved up a step: by is from where it is now to where it was, in his frame.
-func lag(by: Vector3) -> void:
-	_behind = (_behind + by).limit_length(tuning.step_height * 2.0)
-
-
-func catch_up() -> void:
-	_behind = Vector3.ZERO
-	_was_behind = Vector3.ZERO
 
 
 func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
@@ -406,8 +405,7 @@ func _settled(at: Transform3D) -> Transform3D:
 
 func _turned(by: float) -> void:
 	yaw = wrapf(yaw + by, -PI, PI)
-	_behind = _behind.rotated(Vector3.UP, by)
-	_was_behind = _was_behind.rotated(Vector3.UP, by)
+	lag.turn(by)
 
 
 ## Host: whoever walks into something loose moves it.
@@ -433,7 +431,7 @@ func net_state() -> Array:
 	flags |= Flag.HANDBRAKE if controls.handbrake else 0
 	flags |= Flag.FLOATING if floating else 0
 	var turn := Quaternion.from_euler(Vector3(pitch, yaw, 0.0))
-	return [ride.number if ride != null else 0, _now.origin + _behind, velocity, turn, flags, controls.steer if seat != null else 0.0, size, _times_put]
+	return [ride.number if ride != null else 0, _now.origin + lag.now, velocity, turn, flags, controls.steer if seat != null else 0.0, size, _times_put]
 
 
 func net_apply(state: Array) -> void:

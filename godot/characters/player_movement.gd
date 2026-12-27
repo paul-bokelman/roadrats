@@ -45,7 +45,7 @@ func forget() -> void:
 ## He is somewhere else now: whatever he was in the middle of there is over.
 func leave_off() -> void:
 	_ledge.stop()
-	_player.catch_up()
+	_player.lag.stop()
 	_player.pushing = false
 	tiptoe = 0.0
 	_fall = 0.0
@@ -202,7 +202,7 @@ func _thrown() -> Vector3:
 func _bump() -> void:
 	var into := _player.frame().basis.inverse()
 	for other: Player in Player.everyone:
-		if other == _player or other.seat != null:
+		if other == _player or other.seat != null or _player.is_held_by(other) or other.is_held_by(_player):
 			continue
 		var from := into * (_player.place().origin - other.place().origin)
 		var apart := Vector3(from.x, 0.0, from.z)
