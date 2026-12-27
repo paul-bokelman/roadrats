@@ -20,9 +20,9 @@ func look(_delta: float) -> void:
 	pass
 
 
-## In a moment, unless it is gone by then.
-func after(seconds: float, what: Callable) -> void:
-	var wait := create_tween()
+## In a moment, unless this or who it is about is gone by then (a friend may leave in between).
+func after(seconds: float, what: Callable, about: Node = self) -> void:
+	var wait := create_tween().bind_node(about)
 	wait.tween_interval(maxf(seconds, 0.001))
 	wait.tween_callback(what)
 

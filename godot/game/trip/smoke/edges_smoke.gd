@@ -7,9 +7,20 @@ extends "res://game/trip/smoke/trip_smoke.gd"
 const MOVING := "moving: "            ## before a part's name: what is seen from the world isn't compared
 
 var _orders: Array[String] = []       ## client: still to do
+var _cage_was: Array[Array] = []      ## host: on which ride, and where on it, since shortly before the last question
 var _cage_on := 0                     ## client: where the host has the cage: on the ride of this number
 var _came := {}                       ## host: number: how often he has come in
 var _driver: RoadDriver = null
+
+
+func _ready() -> void:
+	add_child(LatePackets.new())
+	super()
+
+
+func _process(_delta: float) -> void:
+	if _role == "host" and is_instance_valid(place) and place.is_node_ready() and place.cargo != null:
+		_cage_was.append([place.cargo.ride.number if place.cargo.ride != null else 0, place.cargo.in_frame().origin])
 
 
 # --- The host ----------------------------------------------------------------------------------------------------------
@@ -203,6 +214,7 @@ func _ended(part: String) -> void:
 
 ## On the bad line word of the cage may take seconds: they wait for it, and say how long.
 func _tell(part: String) -> void:
+	_cage_was = _cage_was.slice(-40)                   # (half a second: what they are shown is that old)
 	Net.tell_all(self, &"expect_cage", [place.cargo.ride.number if place.cargo.ride != null else 0])
 	super(part)
 
@@ -262,14 +274,17 @@ func _compare(part: String, theirs: Dictionary) -> void:
 	if part.begins_with(MOVING):
 		for what: String in ["truck", "trailer", "cargo", "tiger", "gas", "damage", "people", "hands"]:
 			seen[what] = mine[what]
-	for what: String in ["cage_in"]:
-		var off := (mine[what] as Vector3).distance_to(theirs[what] as Vector3)
-		print("[measured] %s: the cage is %.1f cm apart, seen from what it is on" % [part, off * 100.0])
-		var most := 0.01
-		if part.begins_with(MOVING):
-			most = 0.3 if mine["cage_on"] != 0 else 2.0             # (slid off just now, it goes on sliding: they see that a moment later)
-		check(off < most, "%s: the cage is in the same place" % part)
-		seen[what] = mine[what]
+	var off := (mine["cage_in"] as Vector3).distance_to(theirs["cage_in"] as Vector3)
+	if part.begins_with(MOVING):
+		# (it may slide, or fall off, while their word is on its way: they saw it where it was a moment ago)
+		off = INF
+		for was: Array in _cage_was:
+			if was[0] == theirs["cage_on"]:
+				off = minf(off, (was[1] as Vector3).distance_to(theirs["cage_in"] as Vector3))
+		seen["cage_on"] = mine["cage_on"]
+	print("[measured] %s: the cage is %.1f cm apart, seen from what it is on" % [part, off * 100.0])
+	check(off < (0.3 if part.begins_with(MOVING) else 0.01), "%s: the cage is in the same place" % part)
+	seen["cage_in"] = mine["cage_in"]
 	super(part, seen)
 
 

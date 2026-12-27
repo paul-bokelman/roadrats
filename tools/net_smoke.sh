@@ -66,13 +66,22 @@ STATUS=0
 for job in "${JOBS_[@]}"; do wait "$job" || STATUS=1; done
 for log in "$OUT"/*; do
 	grep -q "\[smoke\] PASSED" "$log" || STATUS=1
-	if grep -E "SCRIPT ERROR|^ERROR" "$log" | without_noise | grep -q .; then STATUS=1; fi     # (music playing as it quits)
+	ERRORS=$(grep -E "SCRIPT ERROR|^ERROR" "$log" | without_noise)     # (music playing as it quits)
+	# A leaver's last packet may come in after the news that he left. The engine drops it with these two errors. Only as many of
+	# them pass as the copy itself could put down to somebody who had left within the last second (net/smoke/late_packets.gd).
+	if [ "$1" = edges ]; then
+		LATE=$(grep -c "^\[late\] a leaver's last packet" "$log")
+		for dropped in 'ERROR: Parameter "pinfo" is null.' 'ERROR: Invalid packet received. Requested node was not found.'; do
+			[ "$(grep -cxF "$dropped" <<<"$ERRORS")" -eq "$LATE" ] && ERRORS=$(grep -vxF "$dropped" <<<"$ERRORS")
+		done
+	fi
+	[ -z "$ERRORS" ] || STATUS=1
 done
 if [ $STATUS -eq 0 ]; then
-	grep -h "\[measured\]" "$OUT"/*
+	grep -hE "\[measured\]|\[late\]" "$OUT"/*
 	echo "ALL PASSED ($(cat "$OUT"/* | grep -c "\[smoke\] ok") checks, $((CLIENTS + 1)) copies)"; rm -rf "$OUT"
 else
-	for log in "$OUT"/*; do echo "--- $(basename "$log")"; grep -E "\[smoke\]|\[measured\]|ERROR|WARNING|^ +at:" "$log" | without_noise; done
+	for log in "$OUT"/*; do echo "--- $(basename "$log")"; grep -E "\[smoke\]|\[measured\]|\[late\]|\[lost\]|ERROR|WARNING|^ +at:" "$log" | without_noise; done
 	echo "FAILED (logs in $OUT)"
 fi
 exit $STATUS

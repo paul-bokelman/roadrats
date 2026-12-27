@@ -53,9 +53,7 @@ func _gets_in(player: Player) -> void:
 	if _run.is_over():                     # (he is only being put in line for the photo)
 		return
 	Audio.play(&"truck_door_open", player.eyes())
-	after(0.7, func() -> void:
-		if is_instance_valid(player):
-			Audio.play(&"truck_door_close", player.eyes()))
+	after(0.7, func() -> void: Audio.play(&"truck_door_close", player.eyes()), player)
 
 
 func _mind_voices() -> void:
@@ -116,7 +114,7 @@ func _on_person_changed(who: String) -> void:
 	if person.beers > (was[1] as int):
 		Audio.play(&"gulp", at + Vector3.UP * 1.5)
 		if randf() < T.burps:
-			after(randf_range(1.5, 3.5), func() -> void: Audio.play(&"burp", body.eyes()))
+			after(randf_range(1.5, 3.5), func() -> void: Audio.play(&"burp", body.eyes()), body)
 	if person.pill != &"" and person.pill != was[2]:
 		Audio.play(&"pill_swallow", body.eyes())
 
@@ -125,8 +123,7 @@ func _falls(body: Player) -> void:
 	if randf() < 0.5:
 		Audio.play(&"grunt_hurt", body.eyes())
 	after(T.falls_after, func() -> void:
-		if is_instance_valid(body):
-			Audio.play(&"fall_wood" if body.ride != null else &"fall_ground", body.global_position))
+		Audio.play(&"fall_wood" if body.ride != null else &"fall_ground", body.global_position), body)
 
 
 func keeper_speaks(keeper: Keeper, angry: bool) -> void:
@@ -142,7 +139,7 @@ func follow(effects: Effects) -> void:
 	effects.changed_places.connect(func(who: Player, with: Node3D) -> void:
 		if with != null:
 			Audio.play(&"pill_places_on", who.global_position + Vector3.UP)
-			after(0.05, func() -> void: Audio.play(&"pill_places_on", with.global_position + Vector3.UP)))
+			after(0.05, func() -> void: Audio.play(&"pill_places_on", with.global_position + Vector3.UP), with))
 
 
 func _pill(body: Player, pill: StringName, on: bool) -> void:
@@ -152,8 +149,7 @@ func _pill(body: Player, pill: StringName, on: bool) -> void:
 	var id := StringName("%s_%s" % [family, "on" if on else "off"])
 	if on or family != &"pill_legs":
 		after(0.4 if on else 0.0, func() -> void:
-			if is_instance_valid(body):
-				Audio.play(id, null if body.is_mine else body.global_position))
+			Audio.play(id, null if body.is_mine else body.global_position), body)
 
 
 ## By what he does, not by the pill: whoever joins late never hears that it began.
