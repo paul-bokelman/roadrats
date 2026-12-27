@@ -132,7 +132,7 @@ func _move() -> void:
 	var wanted := _mover.velocity
 	_mover.move_and_slide()
 	var stands := _mover.is_on_floor() and _mover.velocity.y <= 0.1 and not _player.floating
-	if stands or _player.floating or absf(_mover.global_position.y - _hangs_at) > HANGS:
+	if stands or _player.floating or _player.holds_on or absf(_mover.global_position.y - _hangs_at) > HANGS:      # (holds_on: from a rope)
 		_hangs = 0
 		_hangs_at = _mover.global_position.y
 	else:
