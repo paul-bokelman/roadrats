@@ -2,9 +2,9 @@
 
 Toys left out in the desert sun. Strong plain colours, big soft shapes, warm light, violet shade, clean air.
 
-![People at midday](pictures/look/05_midday_people.jpg)
-![The truck at midday](pictures/look/06_midday_truck.jpg)
-![Golden hour](pictures/look/09_golden_truck.jpg)
+![The crew, the cage and the buyer's hangar at midday](pictures/stops/buyer_1.jpg)
+![The truck at the gas station at midday](pictures/stops/gas_station_1.jpg)
+![Golden hour at the diner](pictures/look/12_golden_diner.jpg)
 
 ## Shapes
 - **Big shape first.** It reads as a silhouette from 30 m, by its outline and one or two colours.
