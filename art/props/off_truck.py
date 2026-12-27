@@ -1,0 +1,117 @@
+"""The truck's own loose things (art/truck/things.py), taken over as they were and made ready to be held, opened and looked at
+up close: hay bale, egg crate, cooler, gas can, rope coil, spare wheel. Same shapes, sizes and colours as in the truck's pictures."""
+from base import *
+from everyday import board, spike, chip, bottle
+PROPS = {}
+def prop(f): PROPS[f.__name__] = f; return f
+def dusty(P):
+    """The truck's things are dustier near the ground (kit.fade): the same here."""
+    for o in P: tint(fix(o), lambda p, n: (lambda d: (1-.03*d, 1-.12*d, 1-.24*d))(max(0, min(1, (.80-p.z)/.55))))
+    return P
+def straw(at, r, n, rnd, up=.35):
+    out = []
+    for i in range(n):
+        a, q = rnd.uniform(0, 6.28), r*rnd.random()**.6; p = Vector(at)+Vector((q*math.cos(a), q*math.sin(a), .010+.05*(1-q/r)*rnd.random())); b = rnd.uniform(0, 6.28); l = rnd.uniform(.07, .15); d = Vector((math.cos(b), math.sin(b), rnd.uniform(-.05, up)*(1-q/r)))*l
+        out.append(tube([p-d*.5, p+Vector((0, 0, .012)), p+d*.5], .0085, 'cloth_hay' if i % 3 else 'cloth_hay_dark', 3))
+    return out
+
+@prop
+def hay_bale():
+    """His, with the straw itself laid on it: strands in the pressed layers, which show from close by."""
+    r = random.Random(2); o = box((0, 0, .21), (1.0, .52, .42), 'cloth_hay', 0); s = o.modifiers.new('s', 'SUBSURF'); s.subdivision_type = 'SIMPLE'; s.levels = 3; apply(o)
+    for v in o.data.vertices:                                                          # pulled in by the string, bulging between
+        x, y, z = v.co.x/.5, v.co.y/.26, (v.co.z-.21)/.21; c = max(abs(y), abs(z)); k = 1-.10*math.exp(-((abs(v.co.x)-.24)/.05)**2); e = 1-.07*max(0, abs(y*z)-.55)/.45-.05*max(0, abs(x)-.8)/.2*c
+        v.co.y *= k*e; v.co.z = .21+(v.co.z-.21)*k*e; v.co.x *= 1-.05*max(0, c-.7)/.3; n = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1)))*.012; v.co += n; v.co.z = max(.0, v.co.z)
+    a = o.data.color_attributes['Col']; rows = {}
+    for i, d in enumerate(a.data): c = o.data.vertices[i].co; t = rows.setdefault((round(c.z/.052), round(c.y/.065)), r.uniform(.80, 1.08))*r.uniform(.95, 1.04); d.color = (t, t*.99, t*.95, 1)
+    P = [o]; t = bvh(P); q = random.Random(9)
+    for i in range(330):                                                                # strands, mostly along the layers
+        f = i % 11; u, v = q.uniform(-.47, .47), q.uniform(.03, .39)
+        if f < 4: o_, d, along = (u, -.5, v), (0, 1, 0), (1, 0, 0)
+        elif f < 6: o_, d, along = (u, .5, v), (0, -1, 0), (1, 0, 0)
+        elif f < 9: o_, d, along = (u, q.uniform(-.23, .23), .7), (0, 0, -1), (1, 0, 0)
+        else: s = 1 if f == 9 else -1; o_, d, along = (.8*s, q.uniform(-.23, .23), v), (-s, 0, 0), (0, 1, 0)
+        h, nn, *_ = t.ray_cast(Vector(o_), Vector(d))
+        if not h: continue
+        n = nn if nn.dot(Vector(d)) < 0 else -nn; w = R(q.gauss(0, 17)); e = Vector(along); e = (e-n*e.dot(n)).normalized(); e = e*math.cos(w)+n.cross(e)*math.sin(w); g = n.cross(e)*q.uniform(.0028, .0052); l = q.uniform(.035, .095)
+        c = h+n*.004; m = mesh([c-e*l-g*.4, c-e*l+g*.4, c+n*.003+g, c+e*l+g*.4, c+e*l-g*.4, c+n*.003-g], [(0, 1, 2, 5), (5, 2, 3, 4)], ('cloth_hay_pale', 'cloth_hay_dark', 'cloth_hay_deep', 'cloth_hay_pale', 'cloth_hay_dark')[i % 5], fix=False)
+        if m.data.polygons[0].normal.dot(n) < 0: m.data.flip_normals()
+        P.append(m)
+    for x in (-.24, .24): P.append(tube(smooth_path([(x, -.236, .02), (x, -.238, .40), (x, 0, .402), (x, .238, .40), (x, .236, .02)], 2), .011, 'cloth_rust', 5))
+    for i in range(56):                                                                 # ends sticking out
+        s = r.choice((-1, 1)); f = r.random()
+        p, d = (Vector((s*.49, r.uniform(-.2, .2), r.uniform(.05, .38))), Vector((s, r.uniform(-.7, .7), r.uniform(-.5, .7)))) if f < .5 else (Vector((r.uniform(-.44, .44), s*.23, r.uniform(.06, .38))), Vector((r.uniform(-1, 1), s*.7, r.uniform(-.4, .8)))) if f < .75 else (Vector((r.uniform(-.44, .44), r.uniform(-.2, .2), .40)), Vector((r.uniform(-1, 1), r.uniform(-1, 1), .5)))
+        d.normalize(); P.append(tube([p-d*.03, p+d*r.uniform(.05, .11)], [.011, .006], 'cloth_hay' if i % 3 else 'cloth_hay_dark', 3))
+    o = part('hay_bale', dusty(P), sharp=60); grip('grip_two_a', (.36, -.02, .17), parent=o); grip('grip_two_b', (-.36, -.02, .17), parent=o); return o
+
+@prop
+def crate():
+    """His egg crate, and a lid of the same boards."""
+    P = []; a, b, h = .58, .46, .40; r = random.Random(4)
+    for x in (-1, 1):
+        for y in (-1, 1): P.append(box((x*(a/2-.03), y*(b/2-.03), h/2), (.05, .05, h), 'wood_old', .008))
+    for i in range(3):
+        z = .07+i*.13
+        for y in (-1, 1): P.append(board((0, y*(b/2), z), (a, .026, .105), 'wood', t=.9+.05*i, seg=1, bevel=.009, wob=.004))
+        for x in (-1, 1): P.append(board((x*(a/2), 0, z), (.026, b+.02, .105), 'wood', t=.95, seg=1, bevel=.009, wob=.004))
+    P.append(box((0, 0, .03), (a-.03, b-.03, .03), 'wood_old', 0)); P += straw((0, 0, .27), .19, 26, r, .2); P.append(box((0, 0, .25), (a-.07, b-.07, .02), 'cloth_hay', 0)); P.append(words('EGGS', .13, 'toy_red', (0, -b/2-.013, .20), (1, 0, 0), (0, 0, 1), None, .003, seed=2))
+    o = part('crate', dusty(P)); E = [lathe([(0, -.05), (.028, -.04), (.043, -.008), (.040, .02), (.024, .05), (0, .062)], 12, (x, y, .305), (.4, .2, 1), 'toy_cream') for x, y in ((-.12, .02), (.05, -.07), (.14, .08), (-.02, .10))]; part('eggs', dusty(E), (0, 0, .26), o)
+    L = [board((0, -.174+i*.116, h+.014), (a+.03, .105, .026), 'wood', t=(.98, .92, 1.03, .95)[i], seg=1, bevel=.009, wob=.004) for i in range(4)]
+    for x in (-.17, .17): L.append(box((x, 0, h+.036), (.055, b-.02, .022), 'wood_old', .007)); L += [lathe([(.011, -.002), (0, .008)], 6, (x, -.174+i*.116, h+.047), (0, 0, 1), 'steel_rusty') for i in range(4)]
+    part('lid', dusty(L), (0, 0, h+.001), o); grip('grip_two_a', (a/2+.013, 0, .20), parent=o); grip('grip_two_b', (-a/2-.013, 0, .20), parent=o); return o
+
+@prop
+def cooler():
+    """His cooler, hollow now: the lid turns on its back edge, `inside` is ice and four beers."""
+    body = box((0, 0, .17), (.62, .40, .34), 'toy_red', .05, seg=3, taper=(1.04, 1.05)); band = box((0, 0, .305), (.650, .424, .035), 'toy_cream', .012)
+    for o in (body, band): cut(o, box((0, 0, .235), (.545, .325, .37), 'toy_cream', .035, seg=2))
+    P = [body, band]
+    for s in (1, -1): P.append(tube(smooth_path([(s*.325, -.10, .27), (s*.375, -.09, .22), (s*.375, .09, .22), (s*.325, .10, .27)], 2), .016, 'toy_cream', 6))
+    P.append(lathe([(.026, 0), (.026, .03), (0, .034)], 10, (.20, -.205, .07), (0, -1, 0), 'toy_cream')); t = bvh([body])
+    P += [chip(t, p, (0, 1, 0), w, h, i, 'toy_meat_l', (1, 0, q), .0010, .45) for i, (p, w, h, q) in enumerate((((-.23, -.25, .055), .045, .012, .2), ((.05, -.25, .11), .030, .006, -.35), ((-.10, -.25, .23), .020, .005, .1)))]
+    c = part('cooler', dusty(P)); L = [box((0, 0, .375), (.68, .455, .09), 'toy_cream', .034, seg=3), box((0, 0, .328), (.52, .30, .02), 'toy_cream', .006, tint=.94), box((0, -.232, .33), (.09, .02, .07), 'chrome', .008)]
+    t = bvh(L[:1]); L += [chip(t, p, (0, 0, -1), w, h, i, 'toy_cream_d', (1, q, 0), .001, .45) for i, (p, w, h, q) in enumerate((((-.2, .12, .43), .045, .010, .4), ((.18, -.14, .43), .055, .012, .1)))]
+    part('lid', dusty(L), (0, .206, .335), c); r = random.Random(3); I = [box((0, 0, .19), (.550, .330, .09), 'toy_ice', .012, tint=.9)]
+    for i in range(24): s = r.uniform(.052, .074); I.append(box((r.uniform(-.22, .22), r.uniform(-.115, .115), .235+r.uniform(-.006, .012)), (s, s*.95, s*.8), 'toy_ice' if i % 3 else 'toy_ice_d', .010, [r.uniform(0, 3) for _ in range(3)], r.uniform(.94, 1.08)))
+    for x, y, rx, ry in ((-.16, .02, 1.05, .25), (-.03, -.05, 1.15, -.5), (.09, .05, -1.0, .35), (.17, -.04, 1.1, -.25)): I += move(bottle(True, low=True), Matrix.Translation((x, y, .245)) @ Matrix.Rotation(ry, 4, 'Z') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Translation((0, 0, -.11)))
+    part('inside', I, (0, 0, .16), c); grip('grip_two_a', (.375, 0, .22), (0, 1, 0), c); grip('grip_two_b', (-.375, 0, .22), (0, 1, 0), c); return c
+
+@prop
+def gas_can():
+    """His can, chipped; `cap` screws off, `spout` rides on its side."""
+    P = [box((0, 0, .20), (.17, .36, .40), 'paint_red', .032, seg=3)]; t = bvh(P)
+    for s in (1, -1):
+        for a in (.62, -.62): P.append(box((s*.086, 0, .19), (.016, .30, .030), 'paint_red', .006, (a, 0, 0)))
+    for x in (-.045, 0, .045): P.append(tube(smooth_path([(x, -.09, .395), (x, -.075, .455), (x, .055, .455), (x, .07, .395)], 2), .0125, 'paint_red', 6))
+    P.append(tube([(0, .115, .385), (0, .150, .435)], .034, 'steel', 10)); P += [box((.090, -.135, z), (.014, .046, .020), 'steel', .004) for z in (.10, .27)]
+    P += [chip(t, p, d, w, h, i, m, n) for i, (p, d, w, h, m, n) in enumerate([((-.1, -.13, .33), (1, 0, 0), .020, .012, 'steel', (0, 1, 0)), ((-.1, .11, .045), (1, 0, 0), .032, .012, 'steel_rusty', (0, 1, .1)), ((.1, .13, .33), (-1, 0, 0), .014, .017, 'steel', (0, 1, 0)), ((.1, .05, .035), (-1, 0, 0), .042, .011, 'steel_rusty', (0, 1, 0)), ((.03, -.2, .33), (0, 1, 0), .013, .020, 'steel', (1, 0, 0)), ((-.02, -.2, .045), (0, 1, 0), .034, .012, 'steel_rusty', (1, 0, 0))])]
+    w = part('gas_can', dusty(P)); ax = Vector((0, .57, .82)).normalized()
+    def hang(o, M): o.matrix_world = M; bpy.context.view_layer.update(); o.parent = w; o.matrix_parent_inverse = w.matrix_world.inverted()
+    hang(part('cap', [lathe([(.042, 0), (.042, .03), (.03, .04), (0, .042)], 12, (0, 0, 0), (0, 0, 1), 'toy_mustard')]), Matrix.Translation((0, .150, .433)) @ kit.frame_to(ax))
+    hang(part('spout', [tube(smooth_path([(0, 0, .02), (0, 0, .15), (0, -.012, .20), (0, -.055, .245)], 3), [.0165]*7+[.0145, .0130, .0120], 'steel', 9), lathe([(.018, 0), (.026, .002), (.026, .026), (.018, .032)], 12, (0, 0, 0), (0, 0, 1), 'toy_mustard')]), Matrix.Translation((.114, -.135, .055)))
+    grip('mouth', (0, .150, .435), ax, w); grip('grip_r', (0, -.01, .452), (0, 1, 0), w); grip('grip_l', (0, -.01, .452), (0, 1, 0), w); return w
+
+@prop
+def rope_coil():
+    """His coil, laid down flat, its strands showing."""
+    def rope(p, r, closed=False):
+        o = tube(p, r, 'cloth_rope', 6, closed, twist=2*math.pi/28 if closed else .3); o.data.materials.append(MATS['cloth_rope_dark'])
+        for i, f in enumerate(o.data.polygons):
+            if len(f.vertices) == 4 and i % 6 in (0, 3): f.material_index = 1
+        return o
+    P = []
+    for i in range(4): q = .145+.014*(i % 2); P.append(rope([(q*1.2*math.sin(t*math.pi/14), q*math.cos(t*math.pi/14)*.85, .024+.034*i+.004*math.sin(t*math.pi/7+i)) for t in range(28)], .022, True))
+    z = .148; P.append(rope(smooth_path([(-.02, -.02, z-.03), (.045, -.075, z+.004), (.13, -.115, z+.012), (.205, -.10, z-.03), (.225, -.09, z-.115)], 3), .019)); P.append(lathe([(.021, -.014), (.023, 0), (.021, .014)], 9, (.223, -.092, z-.098), (.1, .05, -1), 'cloth_rust'))
+    o = part('rope_coil', dusty(P), sharp=70); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_r', (.178, 0, .075), (0, 1, 0), o); grip('grip_l', (-.178, 0, .075), (0, 1, 0), o); return o
+
+@prop
+def spare_wheel():
+    """His spare, off a fourth truck. Lies flat."""
+    h = .135; Z = (0, 0, h); up = (0, 0, 1)
+    P = [lathe([(.265, -h*.60), (.34, -h*.99), (.405, -h*.96), (.440, -h*.74), (.452, -h*.35), (.452, h*.35), (.440, h*.74), (.405, h*.96), (.34, h*.99), (.285, h*.86), (.265, h*.55)], 24, Z, up, 'rubber')]
+    for i in range(10):
+        for s in (-1, 1): b = box((0, 0, 0), (.10, h*.84, .040), 'rubber_lug', .006, taper=(.74, .84)); P += move([b], Matrix.Translation(Z) @ Matrix.Rotation(2*math.pi*(i+(.25 if s > 0 else -.25))/10, 4, 'Z') @ Matrix.Translation((.449, 0, s*h*.50)) @ Matrix.Rotation(math.pi/2, 4, 'Y') @ Matrix.Rotation(math.pi/2, 4, 'Z'))
+    rim = lathe([(.285, h*.60), (.283, h*.86), (.262, h*.90), (.240, h*.70), (.205, h*.41), (0, h*.40)], 22, Z, up, 'paint_odd'); back = lathe([(.28, -h*.55), (.24, -h*.2), (0, -h*.2)], 14, Z, up, 'steel_frame')
+    k = [a/b for a, b in zip(kit.srgb('#8a4f45'), kit.srgb('#b67f6c'))]; tint(rim, lambda p, n: tuple(1 if n.z > .8 else x+(1-x)*max(0, n.z) for x in k)); P += [rim, back, lathe([(.085, h*.40), (.085, h*.72), (.06, h*.84), (0, h*.86)], 12, Z, up, 'steel_rusty')]
+    P += [lathe([(.026, 0), (.026, .035), (0, .042)], 6, (.150*math.cos(a), .150*math.sin(a), h+h*.42), up, 'steel') for a in (2*math.pi*i/6 for i in range(6))]
+    o = part('spare_wheel', dusty(P)); grip('grip_two_a', (.42, 0, h), parent=o); grip('grip_two_b', (-.42, 0, h), parent=o); return o

@@ -18,8 +18,8 @@ COLOURS = {
     # pills: candy
     'toy_pink': '#f4569c', 'toy_turq': '#22c3bd', 'toy_sun': '#ffc527', 'toy_star': '#ffe04a', 'toy_lilac': '#a97be8', 'toy_lilac_d': '#6b3fae', 'toy_coral': '#ff6a45', 'toy_coral_d': '#d94328', 'toy_sky': '#8fd6ef', 'toy_plum': '#33233f', 'toy_heart': '#ee3150', 'toy_heart_in': '#ffd9c9', 'glow_lime': '#a4ff3c', 'glow_green': '#27c447', 'toy_green_d': '#1d7a48', 'toy_white': '#fdf3e0', 'cloth_thread': '#fbeecb',
     # the everyday set
-    'cloth_hay': '#edc67a', 'cloth_hay_dark': '#cf9f5a', 'cloth_hay_pale': '#f8dd9c', 'cloth_hay_deep': '#a87a45', 'cloth_twine': '#a4543f', 'cloth_rope': '#e2c78e', 'cloth_rope_dark': '#b98d58',
-    'wood': '#c49f76', 'wood_old': '#a8876c', 'wood_dark': '#7d5746', 'wood_new': '#e0bd88', 'wood_red': '#b5503f', 'wood_split': '#ecd0a0',
+    'cloth_hay': '#edc67a', 'cloth_hay_dark': '#cf9f5a', 'cloth_hay_pale': '#f8dd9c', 'cloth_hay_deep': '#a87a45', 'cloth_twine': '#a4543f', 'cloth_rust': '#8e5647', 'toy_mustard': '#d9a63c', 'steel_rusty': '#7d5650', 'steel_frame': '#4d4452', 'paint_odd': '#b67f6c', 'rubber_lug': '#3b3543', 'cloth_rope': '#e2c78e', 'cloth_rope_dark': '#b98d58',
+    'wood': '#c49f76', 'wood_old': '#a8917c', 'wood_dark': '#7d5746', 'wood_new': '#e0bd88', 'wood_red': '#b5503f', 'wood_split': '#ecd0a0',
     'toy_red': '#c8483b', 'toy_red_d': '#a5372f', 'toy_cream': '#f2e4c6', 'toy_cream_d': '#d8c39c', 'toy_ice': '#cfeaf0', 'toy_ice_d': '#a3d3e2', 'chrome': '#d9d3c8',
     'paint_red': '#c23c33', 'paint_red_d': '#9c2f2c', 'paint_mustard': '#d9a63c', 'steel': '#94929b', 'steel_dark': '#5a4f60', 'rubber': '#4b4450', 'rubber_dark': '#352c3c', 'rubber_band': '#d8452f',
     'eye_water': '#6db9d8', 'eye_water_deep': '#4595bd', 'toy_blue': '#3a6ea8',

@@ -21,90 +21,6 @@ def soft(size, k, planes, seed, squash=1.):
     return f
 
 @prop
-def hay_bale():
-    """Pressed in slices, tied too tight, shedding everywhere. 1.0 x 0.52 x 0.42."""
-    r = random.Random(2); P = []; xs = [-.5]
-    while xs[-1] < .43: xs.append(xs[-1]+r.uniform(.105, .145))
-    xs[-1] = .5
-    for i, (a, b) in enumerate(zip(xs, xs[1:])):
-        w, h = .50*r.uniform(.98, 1.02), .405*r.uniform(.98, 1.02); o = box(((a+b)/2, r.uniform(-.008, .008), h/2), (b-a+.014, w, h), ('cloth_hay', 'cloth_hay_pale', 'cloth_hay')[i % 3], 0); s = o.modifiers.new('s', 'SUBSURF'); s.subdivision_type = 'SIMPLE'; s.levels = 1; apply(o); m = o.modifiers.new('b', 'BEVEL'); m.width = .013; m.segments = 1; m.limit_method = 'ANGLE'; apply(o)
-        for v in o.data.vertices:
-            k = 1-.085*math.exp(-((abs(v.co.x)-.25)/.05)**2); v.co.y *= k; v.co.z = .20+(v.co.z-.20)*k; v.co += Vector((0, r.uniform(-1, 1), r.uniform(-1, 1)))*.006; v.co.z = max(.002, v.co.z)
-        g = r.uniform(.93, 1.03); tint(o, lambda p, n: g*(.80+.24*min(1, p.z/.36)))
-        P.append(o)
-    t = bvh(P)
-    for i in range(300):                                                                 # straw lying flat on every side
-        f = i % 5; u, v = r.uniform(-.47, .47), r.uniform(.03, .37); o_, d, a = ((u, -.4, v), (0, 1, 0), (1, 0, 0)) if f < 2 else ((u, .4, v), (0, -1, 0), (1, 0, 0)) if f == 2 else ((u, r.uniform(-.22, .22), .6), (0, 0, -1), (1, 0, 0)) if f == 3 else ((.7*(1 if i % 2 else -1), r.uniform(-.2, .2), v), (-1 if i % 2 else 1, 0, 0), (0, 1, 0))
-        h, *_ = t.ray_cast(Vector(o_), Vector(d))
-        if not h: continue
-        n = -Vector(d); q = R(r.gauss(90, 30)); e = Vector(a)*math.cos(q)+n.cross(Vector(a))*math.sin(q); w = n.cross(e)*r.uniform(.0024, .0044); e = e*r.uniform(.030, .080); h = h+n*.005; o = mesh([h-e-w, h-e+w, h+e+w*.6, h+e-w*.6], [(0, 1, 2, 3)], ('cloth_hay_dark', 'cloth_hay_pale', 'cloth_hay_dark', 'cloth_hay_deep')[i % 4], fix=False)
-        if o.data.polygons[0].normal.dot(n) < 0: o.data.flip_normals()
-        P.append(o)
-    for x in (-.25, .25): P.append(tube(smooth_path([(x, -.236, .012), (x+.004, -.244, .20), (x, -.232, .385), (x-.004, 0, .392), (x, .232, .385), (x, .244, .20), (x, .236, .012)], 1), .0115, 'cloth_twine', 5))
-    P += [tube([(.25, -.03, .398), (.29, -.09, .425), (.33, -.08, .404)], .009, 'cloth_twine', 4), tube([(.25, -.03, .398), (.215, -.085, .42), (.17, -.10, .402)], .009, 'cloth_twine', 4), box((.25, -.03, .404), (.034, .03, .024), 'cloth_twine', .009)]
-    for i in range(70):                                                                 # loose ends
-        s = r.choice((-1, 1)); f = r.random(); m = ('cloth_hay_pale', 'cloth_hay_dark', 'cloth_hay')[i % 3]
-        if f < .42: p, d = (s*.492, r.uniform(-.21, .21), r.uniform(.04, .37)), (s, r.uniform(-.9, .9), r.uniform(-.7, .8))
-        elif f < .72: p, d = (r.uniform(-.46, .46), s*.244, r.uniform(.03, .38)), (r.uniform(-1.4, 1.4), s*.55, r.uniform(-.5, .9))
-        else: p, d = (r.uniform(-.46, .46), r.uniform(-.23, .23), .398), (r.uniform(-1, 1), r.uniform(-1, 1), .32)
-        P.append(spike(p, d, r.uniform(.07, .15), r.uniform(.006, .010), m))
-    o = part('hay_bale', P, sharp=60); grip('grip_two_a', (.36, -.02, .17), parent=o); grip('grip_two_b', (-.36, -.02, .17), parent=o); return o
-
-@prop
-def crate():
-    """Nailed together from whatever there was. 0.58 x 0.46 x 0.42, hollow; its lid lifts off."""
-    a, b, h = .56, .44, .385; P = []; r = random.Random(7)
-    for i in range(3):
-        z = .068+i*.127
-        for s in (-1, 1): P.append(board((0, s*(b/2), z), (a+.012, .028, .114), 'wood_new' if (i, s) == (1, 1) else 'wood', (0, R(r.uniform(-.8, .8)), 0), r.uniform(.88, 1.04), seg=1)); P.append(board((s*(a/2), 0, z), (.028, b-.03, .114), 'wood_old' if (i, s) == (2, 1) else 'wood', t=r.uniform(.86, 1.0), seg=1))
-    for x in (-1, 1):
-        for y in (-1, 1):
-            P.append(board((x*(a/2-.032), y*(b/2+.021), h/2+.003), (.072, .020, h), 'wood_dark', t=r.uniform(.95, 1.15), bevel=.007, seg=1)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.031), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0)) for i in range(3)]
-    P.append(board((0, 0, .022), (a-.02, b-.02, .024), 'wood_old', t=.7, bevel=0, seg=1))
-    for s in (-1, 1): P.append(tube(smooth_path([(s*(a/2+.012), -.075, .285), (s*(a/2+.040), -.060, .245), (s*(a/2+.046), 0, .232), (s*(a/2+.040), .060, .245), (s*(a/2+.012), .075, .285)], 2), .0125, 'cloth_rope', 6)); P += [box((s*(a/2+.016), y, .29), (.020, .032, .032), 'cloth_rope_dark', .008) for y in (-.075, .075)]
-    F = flat((0, -b/2-.0155, .195), (1, 0, 0), (0, 0, 1)); P += scrawl('SOCKS', F, (-.155, -.043), .088, .052, .017, .0155, 'toy_red_d', seed=4, wob=.05)
-    t = bvh(P); P += [chip(t, (.13, -b/2-.02, .075), (0, 1, 0), .011, .017, 3, 'wood_dark', (1, 0, 0), .001, .15), chip(t, (-a/2-.02, .06, .20), (1, 0, 0), .010, .016, 5, 'wood_dark', (0, 1, 0), .001, .15)]
-    o = part('crate', P); L = []
-    for i in range(4): L.append(board((0, -.174+i*.116, .012), (a+.02+r.uniform(-.012, .012), .108, .026), ('wood', 'wood_new', 'wood', 'wood_old')[i], (0, 0, R(r.uniform(-.8, .8))), r.uniform(.92, 1.06), seg=1))
-    for x in (-.17, .17): L.append(board((x, 0, .034), (.062, b-.03, .022), 'wood_dark', t=1.05, bevel=.007, seg=1)); L += [nail((x+r.uniform(-.012, .012), -.174+i*.116, .045), (0, 0, 1)) for i in range(4)]
-    part('lid', move(L, Matrix.Translation((0, 0, h+.003))), (0, 0, h+.003), o); grip('grip_two_a', (a/2+.046, 0, .232), (0, 1, 0), o); grip('grip_two_b', (-a/2-.046, 0, .232), (0, 1, 0), o); return o
-
-def scuffs(P, spots, mat): t = bvh(P); return [chip(t, p, d, w, h, i, mat, n, .0010, .45) for i, (p, d, w, h, n) in enumerate(spots)]
-@prop
-def cooler():
-    """Somebody's dad's. 0.70 x 0.46 x 0.44; the lid turns on its back edge; `inside` is ice and beer."""
-    o = box((0, 0, .172), (.60, .39, .344), 'toy_red', .05, seg=3, taper=(1.045, 1.055)); cut(o, box((0, 0, .235), (.535, .320, .37), 'toy_cream', .035, seg=2)); tint(o, lambda p, n: .82+.22*min(1, p.z/.30)); P = [o]
-    F = flat((0, -.2075, .19), (1, 0, 0), (0, .035, 1)); P.append(sheet([(-.024, -.262, .262), (.024, -.264, .264)], lambda a, b, l=0: F(a, b, l+.0012), 'toy_cream', 1)); P.append(sheet([(-.040, -.261, .261), (-.031, -.261, .261)], lambda a, b, l=0: F(a, b, l+.0012), 'toy_cream', 1))
-    for s in (1, -1): P += [tube(smooth_path([(s*.306, -.105, .275), (s*.352, -.098, .232), (s*.356, 0, .222), (s*.352, .098, .232), (s*.306, .105, .275)], 2), .0155, 'toy_cream', 7)]+[lathe([(.027, 0), (.027, .012), (.016, .020), (0, .021)], 9, (s*.304, y, .277), (s, 0, 0), 'toy_cream_d') for y in (-.105, .105)]
-    P += [lathe([(.026, 0), (.028, .012), (.028, .030), (.018, .036), (0, .036)], 10, (.215, -.195, .062), (0, -1, 0), 'toy_cream'), box((0, -.214, .305), (.050, .014, .036), 'chrome', .005), box((0, .2075, .326), (.46, .016, .030), 'toy_cream_d', .005)]
-    P += scuffs(P, [((-.24, -.25, .05), (0, 1, 0), .050, .014, (1, 0, .2)), ((.12, -.25, .10), (0, 1, 0), .032, .007, (1, 0, -.35)), ((.08, -.25, .285), (0, 1, 0), .020, .006, (1, 0, .1)), ((.32, .1, .07), (-1, 0, 0), .045, .015, (0, 1, .2)), ((-.32, -.05, .06), (1, 0, 0), .05, .012, (0, 1, .1))], 'toy_meat_l'); c = part('cooler', P)
-    L = [box((0, 0, .046), (.685, .452, .078), 'toy_cream', .032, seg=3), box((0, 0, .006), (.640, .410, .022), 'toy_cream_d', .006), box((0, 0, .086), (.50, .27, .012), 'toy_cream', .006, tint=.94), box((0, -.2285, .010), (.066, .012, .070), 'chrome', .005)]; L[0].data.transform(Matrix.Translation((0, 0, 0))); shade(L[0], .86, 1.03); kit.move_near(L[0], (.30, -.20, .085), .09, (-.008, .010, -.020)); L += scuffs(L, [((-.2, .12, .09), (0, 0, -1), .045, .010, (1, .4, 0)), ((.18, -.16, .09), (0, 0, -1), .055, .012, (1, .1, 0)), ((.30, .05, .09), (0, 0, -1), .020, .026, (1, 0, 0))], 'toy_cream_d')
-    Z = .344; part('lid', move(L, Matrix.Translation((0, 0, Z))), (0, .204, Z-.004), c); r = random.Random(3); I = [box((0, 0, .205), (.540, .325, .09), 'toy_ice', .012, tint=.9)]
-    for i in range(26): s = r.uniform(.052, .076); I.append(box((r.uniform(-.23, .23), r.uniform(-.125, .125), .252+r.uniform(-.006, .018)), (s, s*.95, s*.8), 'toy_ice' if i % 3 else 'toy_ice_d', .010, [r.uniform(0, 3) for _ in range(3)], r.uniform(.94, 1.08)))
-    for x, y, rx, ry in ((-.17, .02, .55, .25), (-.02, -.05, .42, -.5), (.10, .06, -.35, .45), (.19, -.05, .45, .20)): I += move(bottle(True, low=True), Matrix.Translation((x, y, .180)) @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Rotation(r.uniform(-1, 1), 4, 'Z'))
-    part('inside', I, (0, 0, .18), c); grip('grip_two_a', (.356, 0, .222), (0, 1, 0), c); grip('grip_two_b', (-.356, 0, .222), (0, 1, 0), c); return c
-
-@prop
-def gas_can():
-    """Dented on every trip so far. 0.18 x 0.36 x 0.48; `cap` screws off, `spout` rides on its side."""
-    o = box((0, 0, .198), (.168, .35, .396), 'paint_red', .034, seg=3); s = o.modifiers.new('s', 'SUBSURF'); s.subdivision_type = 'SIMPLE'; s.levels = 1; apply(o); shade(o, .84, 1.05)
-    kit.move_near(o, (.095, -.09, .30), .10, (-.032, 0, 0)); kit.move_near(o, (-.09, .10, .10), .11, (.030, 0, 0)); kit.move_near(o, (0, -.19, .06), .08, (0, .026, .006)); P = [o]
-    t0 = bvh(P)
-    for sx in (1, -1):                                                                   # the pressed cross, following the dents
-        for q in (1, -1):
-            pts = []
-            for i in range(6): u = -1+2*i/5; h, *_ = t0.ray_cast(Vector((sx*.3, u*.115, .195+q*u*.128)), Vector((-sx, 0, 0))); pts.append(h+Vector((sx*.001, 0, 0)))
-            P.append(tube(pts, .0125, 'paint_red', 6, up=(sx, 0, 0)))
-    P.append(tube([(0, y, z) for y, z in [(.1785*math.copysign(min(1, abs(1.35*math.cos(a))), math.cos(a)), .198+.2005*math.copysign(min(1, abs(1.35*math.sin(a))), math.sin(a))) for a in [2*math.pi*(i+.5)/16 for i in range(16)]]], .0085, 'paint_red_d', 5, True))   # the seam
-    for x in (-.046, 0, .046): P.append(tube(smooth_path([(x, -.115, .390), (x, -.098, .452), (x, -.02, .461), (x, .050, .452), (x, .066, .390)], 2), .0130, 'paint_red', 7))
-    P.append(tube([(0, .112, .378), (0, .142, .428)], .034, 'steel', 12)); P.append(tube([(.05, .03, .395), (.055, .07, .405), (.045, .10, .418), (.02, .128, .425)], .0045, 'steel_dark', 4))
-    P += [box((.087, -.128, z), (.014, .050, .022), 'steel_dark', .004) for z in (.10, .27)]
-    t = bvh(P[:1]); P += [chip(t, p, d, w, h, i, m, n) for i, (p, d, w, h, m, n) in enumerate([((-.1, -.10, .32), (1, 0, 0), .020, .012, 'steel', (0, 1, 0)), ((-.1, .12, .06), (1, 0, 0), .030, .013, 'steel_rust', (0, 1, .1)), ((.1, .11, .33), (-1, 0, 0), .014, .017, 'steel', (0, 1, 0)), ((.1, .06, .04), (-1, 0, 0), .040, .011, 'steel_rust', (0, 1, 0)), ((.03, -.2, .32), (0, 1, 0), .014, .020, 'steel', (1, 0, 0)), ((-.02, -.2, .05), (0, 1, 0), .035, .013, 'steel_rust', (1, 0, 0))])]
-    w = part('gas_can', P); ax = Vector((0, .050, .050)).normalized(); part('cap', [lathe([(.036, 0), (.043, .002), (.043, .026), (.038, .034), (0, .035)], 12, (0, 0, 0), (0, 0, 1), 'paint_mustard'), box((0, 0, .040), (.016, .066, .020), 'paint_mustard', .006)], (0, 0, 0)); c = bpy.data.objects['cap']; c.matrix_world = Matrix.Translation((0, .140, .426)) @ kit.frame_to(ax); bpy.context.view_layer.update(); c.parent = w; c.matrix_parent_inverse = w.matrix_world.inverted()
-    S = [tube(smooth_path([(0, 0, .02), (0, 0, .15), (0, -.012, .20), (0, -.055, .245)], 3), [.0165]*7+[.0145, .0130, .0120], 'steel', 9), lathe([(.018, 0), (.026, .002), (.026, .026), (.018, .032)], 12, (0, 0, 0), (0, 0, 1), 'paint_mustard')]; e = part('spout', S); e.matrix_world = Matrix.Translation((.112, -.128, .055)); bpy.context.view_layer.update(); e.parent = w; e.matrix_parent_inverse = w.matrix_world.inverted()
-    m = grip('mouth', (0, .142, .428), ax, w); grip('grip_r', (0, -.022, .456), (0, 1, 0), w); grip('grip_l', (0, -.022, .456), (0, 1, 0), w); return w
-
-@prop
 def water_jug():
     """A big soft plastic one, more than half full. 0.28 wide, 0.42 high."""
     pr = [(0, .012), (.105, .012), (.122, 0), (.134, .006), (.140, .022), (.140, .115), (.134, .125), (.140, .135), (.140, .222), (.1395, .228), (.140, .234), (.134, .246), (.140, .258), (.139, .285), (.124, .318), (.085, .346), (.050, .358), (.043, .366), (.043, .392)]
@@ -200,34 +116,6 @@ def meat():
     o = part('meat', P, sharp=55); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_two_a', (.13, 0, .15), parent=o); grip('grip_two_b', (-.20, 0, .13), parent=o); return o
 
 # ---------- off the truck ----------
-@prop
-def spare_tyre():
-    """More patch than tyre. Lies flat; 0.92 across, 0.27 thick."""
-    h = .135; Z = (0, 0, h); k = 1.; P = [lathe([(.265, -h*.60), (.34, -h*.99), (.405, -h*.96), (.440, -h*.74), (.450, -h*.35), (.450, h*.35), (.440, h*.74), (.405, h*.96), (.385, h*.985), (.375, h*1.03), (.352, h*1.03), (.340, h*.99), (.285, h*.86), (.262, h*.55)], 26, Z, (0, 0, 1), ['rubber', 'toy_cream_d'], [0]*8+[1, 1, 1]+[0, 0])]
-    for i in range(12):
-        for s in (-1, 1): a = 2*math.pi*(i+(.25 if s > 0 else -.25))/12; b = box((0, 0, 0), (.036, h*.86, .088), 'rubber_dark', .008, taper=(.8, .9)); b.data.transform(Matrix.Rotation(R(90), 4, 'X')); P += move([b], Matrix.Translation(Z) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation((.455, 0, s*h*.48)) @ Matrix.Rotation(R(s*12), 4, 'X'))
-    P += [lathe([(.287, h*.60), (.287, h*.88), (.272, h*.93), (.250, h*.84), (.235, h*.55), (.150, h*.42), (.125, h*.62), (.090, h*.66), (.078, h*.40), (0, h*.36)], 24, Z, (0, 0, 1), ['paint_blue', 'steel_dark'], [0]*7+[1, 1]), lathe([(.28, h*.55), (.15, -h*.1), (0, -h*.1)][::-1], 14, Z, (0, 0, 1), 'steel_dark'), lathe([(.270, -h*.62), (.24, -h*.2), (0, -h*.2)], 14, Z, (0, 0, 1), 'steel_dark')]
-    for i in range(5): a = 2*math.pi*i/5; P.append(lathe([(.020, 0), (.020, .016), (0, .020)], 6, (.108*math.cos(a), .108*math.sin(a), h+h*.60), (0, 0, 1), 'steel'))
-    t = bvh(P); c = Vector((.30*math.cos(-1.0), .30*math.sin(-1.0), 0)); d = c.normalized(); c = d*.398; P.append(decal(t, c+Vector((0, 0, .5)), (0, 0, -1), (d.y, -d.x, 0), kit.rrect(.058, .036, .010), 'cloth_twine', 2, .004)); c2 = d*.398
-    for q in (-1, 1): e = Vector((d.y, -d.x, 0)); P += [tube([Vector((v.x, v.y, z)) for v, z in ((c2+e*(q*.040+s*.010)-d*.020*s, 2*h*.985+.006), (c2+e*(q*.040-s*.010)+d*.020*s, 2*h*.96+.006))], .0045, 'toy_cream', 4) for s in (-1, 1)]
-    P += [chip(t, (.262*math.cos(a), .262*math.sin(a), .3), (0, 0, -1), w, .014, i, 'steel_rust', (-math.sin(a), math.cos(a), 0), .001) for i, (a, w) in enumerate(((.5, .05), (2.6, .035), (4.0, .05)))]+[chip(t, (.18*math.cos(a), .18*math.sin(a), .3), (0, 0, -1), w, .016, i+7, 'steel_rust', (1, .3, 0), .001) for i, (a, w) in enumerate(((1.6, .035), (5.3, .028)))]
-    o = part('spare_tyre', P); grip('grip_two_a', (.42, 0, h), parent=o); grip('grip_two_b', (-.42, 0, h), parent=o); return o
-
-def twisted(pts, r, closed=False, k=6, tw=.55):
-    """Rope: three strands, two tones."""
-    o = tube(pts, r, 'cloth_rope', k, closed, twist=tw); o.data.materials.append(MATS['cloth_rope_dark'])
-    for i, p in enumerate(o.data.polygons):
-        if len(p.vertices) == 4 and i % k in (0, 3): p.material_index = 1
-    return o
-@prop
-def rope_coil():
-    """Thrown down in a heap. 0.44 across."""
-    r = random.Random(4); pts = []; n = 17
-    for i in range(n*4+3): a = 2*math.pi*i/n; t = i/n; q = (.160, .185, .150, .172, .16)[int(t)]*(1-(t % 1))+(.185, .150, .172, .160, .16)[int(t)]*(t % 1); pts.append(Vector((q*math.cos(a)+.012*math.sin(t*3), q*math.sin(a)*.94, .021+.0315*max(0, t-.35)+.004*math.sin(a*2+t))))
-    e = pts[0]; pts = [e+Vector((.10, -.15, 0)), e+Vector((.065, -.085, 0))]+pts; P = [twisted(pts, .0215)]; f = pts[-1]
-    P.append(twisted([f+Vector((-.004, 0, -.004)), f+Vector((-.03, .055, .020)), f+Vector((-.09, .075, .004)), f+Vector((-.125, .03, -.045)), f+Vector((-.140, .0, -.090))], .0200)); P += [lathe([(.026, -.018), (.028, 0), (.026, .018)], 9, pts[0]+Vector((-.012, .024, 0)), (pts[0]-pts[1]), 'cloth_twine')]
-    P += [spike(pts[0]+Vector((.006*i-.01, -.004, .004*i)), (.5+.2*i-.2, -1, .15*i-.1), .045, .009, 'cloth_rope') for i in range(3)]; o = part('rope_coil', P, sharp=70); grip('grip_r', (.168, 0, .075), (0, 1, 0), o); grip('grip_l', (-.168, 0, .075), (0, 1, 0), o); return o
-
 @prop
 def plank():
     """1.5 x 0.2 x 0.045, along x. Split at one end, two bent nails."""

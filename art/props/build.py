@@ -6,9 +6,7 @@ PROPS = {'jar_fun_pills': jar.build_jar}
 def pill(i):
     o = part(f'pill_{i+1}', jar.PILLS[i](True), sharp=48); low = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -low))); return o
 for i in range(8): PROPS[f'pill_{i+1}'] = lambda i=i: pill(i)
-try:
-    import everyday; PROPS.update(everyday.PROPS)
-except ImportError as e: print('no everyday set yet', e)
+import everyday, off_truck; PROPS.update(everyday.PROPS); PROPS.update(off_truck.PROPS)
 A = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 for n, f in PROPS.items():
     if A and not any(n.startswith(a) for a in A): continue

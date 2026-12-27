@@ -5,6 +5,7 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 | File | What |
 |---|---|
 | `jar.py` | The jar of fun pills, its eight pills, the heaps inside it |
+| `off_truck.py` | The truck's own loose things, taken over from `art/truck/things.py`: `hay_bale`, `crate`, `cooler`, `gas_can`, `rope_coil`, `spare_wheel`. Same shapes and names; added: straw, lids, cap, spout, eggs and ice apart, grips |
 | `everyday.py` | All the rest, one function each |
 | `base.py` | Colours, handwriting, labels, joining, export. Uses the tools in `art/truck/kit.py` and `art/tiger/lib.py` |
 | `build.py` | `blender -b --factory-startup -P build.py -- [start of a name...]` writes `out/<prop>.glb` |
@@ -15,7 +16,11 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 
 **Grips** are empty nodes: the middle of the fist, their +Y the way that is up in the fist. `grip_r`, `grip_l`: one hand. `grip_two_a` is on +X, `grip_two_b` on -X: where the two palms go.
 
+**Use these in the game, not `art/truck/out/things.glb`**: they stand on the truck's `spot_*` nodes the same way, but the rope coil here lies flat (his hangs) and the wheel lies on its side as his does.
+
 ## The jar
+**Approved by the owner as it is: don't change the jar or the pills.**
+
 `jar_fun_pills.glb`, 0.09 x 0.12, 0.4 kg, glass. Collider: cylinder, radius 0.044, height 0.122.
 
 | Part | What |
@@ -32,18 +37,18 @@ Sizes are x, y, z. Triangles are with all parts.
 
 | Prop | Size | Triangles | Parts | Grips | Kilos | Stuff | Collider |
 |---|---|---|---|---|---|---|---|
-| `hay_bale` | 1.0 x 0.42 x 0.52 | 2,200 | | two | 18 | straw | box |
-| `crate` | 0.67 x 0.44 x 0.52, hollow | 2,000 | `lid` lifts off | two (rope handles) | 9 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick |
-| `cooler` | 0.74 x 0.44 x 0.46, hollow | 3,200 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.63 x 0.43 x 0.43; open: as the crate, walls 0.035 |
-| `gas_can` | 0.18 x 0.49 x 0.37 | 2,200 | `cap`; `spout`, carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.17 x 0.40 x 0.35, box 0.10 x 0.07 x 0.17 on top |
+| `hay_bale` | 1.0 x 0.42 x 0.52 | 2,700 | | two | 18 | straw | box |
+| `crate` | 0.61 x 0.46 x 0.50, open box | 2,000 | `lid` lifts off (hide it for the truck's open crate); `eggs`, on straw at y 0.26 | two (its ends) | 7 | wood | box 0.60 x 0.40 x 0.48, 0.45 high with the lid; open: floor at 0.26 and four walls 0.03 thick |
+| `cooler` | 0.79 x 0.42 x 0.47, hollow | 2,700 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.68 x 0.42 x 0.45; open: floor and four walls 0.035 thick, 0.34 high |
+| `gas_can` | 0.23 x 0.48 x 0.40 | 1,100 | `cap`; `spout`, carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.17 x 0.40 x 0.36, box 0.12 x 0.07 x 0.17 on top |
 | `water_jug` | 0.28 x 0.41 x 0.31 | 1,400 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.14, height 0.35 |
 | `meat` | 0.60 x 0.37 x 0.43 | 2,600 | | two | 7 | meat | capsule along x, radius 0.14, length 0.50 |
 | `beer_bottle` | 0.07 x 0.22 | 1,200 | `cap` | one | 0.6 | glass | cylinder, radius 0.036, height 0.21 |
 | `beer_bottle_empty` | 0.07 x 0.21 | 860 | | one | 0.3 | glass | the same |
 | `beer_broken_neck` | 0.07 x 0.15 | 450 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.034, height 0.15 |
 | `beer_broken_base`, `beer_shard_1` to `3` | 0.07, 0.05, 0.04, 0.03 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |
-| `spare_tyre` | 0.95 x 0.28 x 0.95, lies flat | 2,500 | | two | 22 | rubber | cylinder, radius 0.46, height 0.27 |
-| `rope_coil` | 0.48 x 0.18 x 0.38 | 990 | | one | 3 | cloth | cylinder, radius 0.19, height 0.15 |
+| `spare_wheel` | 0.94 x 0.27 x 0.94, lies flat | 1,800 | | two | 22 | rubber | cylinder, radius 0.46, height 0.27 |
+| `rope_coil` | 0.46 x 0.18 x 0.31, lies flat | 1,500 | | one | 3 | cloth | box 0.38 x 0.16 x 0.29 |
 | `plank` | 1.50 x 0.05 x 0.20 | 270 | | two, or a lance | 6 | wood | box |
 | `shovel` | 1.20 x 0.08 x 0.24, along x, blade at +x | 820 | | two | 2.5 | metal | box 0.90 x 0.05 x 0.05, box 0.34 x 0.05 x 0.24 at x 0.48 |
 | `rock_small` | 0.17 x 0.10 x 0.15 | 350 | | one | 3 | stone | convex |
