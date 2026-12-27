@@ -278,6 +278,11 @@ func _work(figure: Figure, i: int) -> void:
 		figure.grab_wheel(wheel.global_transform, 0.25)
 	else:
 		figure.leave_wheel()
+		figure.let_go()
+		if _time > 1.0 and _time < 2.0:
+			figure.touch(Figure.Hand.LEFT, (_truck.find_child("radio_knob_R", true, false) as Node3D).global_position)
+		elif _time > 2.6 and _time < 3.6:
+			figure.touch(Figure.Hand.LEFT, (_truck.find_child("spot_pills", true, false) as Node3D).global_position + Vector3.UP * 0.06, 0.1)
 
 
 ## What he does to his own hands, before his own eyes.

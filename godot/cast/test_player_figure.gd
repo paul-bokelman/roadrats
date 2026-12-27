@@ -28,3 +28,27 @@ func test_he_stands_in_for_a_player_on_the_moving_truck() -> void:
 	var lies := truck.shown_transform().affine_inverse() * (look.figure.bones.skeleton.global_transform * look.figure.bones.pose_of(FigureBones.CHEST).origin)
 	check(lies.y > truck.deck_height - 0.1 and lies.y < truck.deck_height + 1.2, "he lies on the planks: %.2f, they are at %.2f" % [lies.y, truck.deck_height])
 	check(await until(func() -> bool: return look.figure.flop == null, 4.0), "and he gets up")
+
+
+func test_in_the_cab_his_free_hand_goes_to_a_knob_and_back() -> void:
+	var look := _as_a_guy(me)
+	truck.seats.sit(1, me)
+	var knob := truck.look.find_child("radio_knob_R", true, false) as Node3D
+	await seconds(0.5)
+	look.touch(knob)
+	await seconds(0.4)
+	var off := look.figure.palm(Figure.Hand.LEFT).origin.distance_to(knob.global_position)
+	check(off < 0.12, "his fingers are on it: his palm is %.2f m away" % off)
+	await seconds(1.2)
+	off = look.figure.palm(Figure.Hand.LEFT).origin.distance_to(knob.global_position)
+	check(off > 0.25, "and his hand is back: %.2f" % off)
+
+
+func test_a_ghost_leaves_no_loose_body() -> void:
+	var look := _as_a_guy(me)
+	me.knock_down(3.0, Vector3(0, 2, 0))
+	await seconds(0.3)
+	check(look.figure.is_limp(), "limp")
+	me.become_ghost()
+	await seconds(0.2)
+	check(not look.figure.is_limp() and look.find_children("*", "RigidBody3D", true, false).is_empty(), "nothing of him is left")

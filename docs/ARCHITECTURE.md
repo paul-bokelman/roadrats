@@ -319,10 +319,11 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 | In the air, crouched, where he looks, how loud he talks (his mouth flaps), the wind | `on_floor`, `crouching`, `look_pitch`, `loudness` (0 to 1), `wind` |
 | He sits, on a cushion this high over his feet's place (his legs dangle if the ground is far below) | `sit(height, eyes_at)`, `stand()` |
 | His hands on a steering wheel, every picture: both the driver's, or the near one of whoever sits beside him, who leans over to it | `drive(wheel, radius)`, `grab_wheel(wheel, radius)`, `leave_wheel()`. A hand told something else (`reach`: the handbrake) does that, then goes back |
+| His fingertips on a knob, or his hand round a jar, every picture | `touch(hand, at, thickness)`. In the cab, once: `PlayerFigure.touch(node, thickness)`, there and back with his free hand |
 | What he stands on pushes him about: he braces himself, knees and all | `pushed` (`Ride.felt`) |
 | He floats helplessly, legs dangling, arms flailing; he hiccups | `floating`, `hiccup(much)` |
 | Smaller or bigger; leaning (radians to his right, forward) with his feet planted; legs that run faster than he goes | `size`, `lean`, `treads` |
-| Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()` |
+| Knocked down (a loose body of 11 parts), and up again; dead: never call the second | `fall(velocity)`, `get_up()`, `is_limp()`. A friend has hold of him: `held`, and he hangs by his chest from where the player is. His own eyes see nothing of him while he is down |
 | Both hands under something; one hand held out | `carry(width, height)`, `hold_out(hand)` |
 | A hand exactly there, in the world as drawn (-Z the fingers, +Y the back of the hand) | `reach(hand, palm)` every picture |
 | The shape of that hand: a pose, or part of the way to it (`OPEN RELAXED POINT PINCH JAR BOTTLE RAIL FLAT FIST`) | `shape_hand(hand, HandPoses.Pose.PINCH, amount)` |

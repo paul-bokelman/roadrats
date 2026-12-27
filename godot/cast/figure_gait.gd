@@ -43,6 +43,7 @@ var _step := PackedFloat32Array([1.0, 1.0])     ## how far a step on the spot is
 var _ground := PackedFloat32Array([0.0, 0.0])   ## how high the ground under each foot is, on what he stands on
 var _slope: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY]      ## and how it lies, seen from him
 var _at := Vector3.ZERO
+var _size := 1.0                    ## Figure.size, when the ground was felt
 var _pitch := PackedFloat32Array([0.0, 0.0])    ## toes up is plus
 var _round := PackedFloat32Array([0.0, 0.0])
 var _velocity := Vector3.ZERO
@@ -78,6 +79,10 @@ func _init(figure: Figure) -> void:
 ## at: his feet. Everything in his own metres: a small man's are small.
 func step(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 	_at = at
+	if _figure.size != _size:               # (heights are in his own metres, and those have changed)
+		for side in 2:
+			_ground[side] *= _size / _figure.size
+		_size = _figure.size
 	if not _started:
 		_started = true
 		for side in 2:

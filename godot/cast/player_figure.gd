@@ -4,6 +4,7 @@ extends PlayerLook
 
 const CUSHION := 0.42               ## metres over the floor of a seat in the cab
 const RIM := 0.025                  ## half as thick as the rim of a steering wheel
+const TOUCHES := 0.7                ## seconds his hand is on a knob, the way there with it
 const LEVER := 0.035                ## metres across the handbrake's grip
 
 var figure: Figure
@@ -13,6 +14,9 @@ var _wheel := 0.0                   ## metres from the middle of its steering wh
 var _lever: Node3D = null           ## its handbrake, if that can be seen
 var _lever_top := Vector3.ZERO
 var _pulls := false
+var _touched: Node3D = null         ## in the cab: what his free hand goes to
+var _touches := 0.0                 ## for so many seconds more
+var _thick := 0.0
 
 
 func setup(player: Player) -> void:
@@ -33,6 +37,13 @@ func resize(factor: float) -> void:
 	figure.size = factor
 
 
+## In the cab: his free hand goes to a knob, or round something this wide (the pill jar), and back.
+func touch(what: Node3D, thickness := 0.0) -> void:
+	_touched = what
+	_thick = thickness
+	_touches = TOUCHES
+
+
 func pose(at: Transform3D, delta: float) -> void:
 	global_transform = at
 	var ride := _player.ride
@@ -42,16 +53,21 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.crouching = _player.crouching
 	figure.look_pitch = _player.pitch
 	figure.floating = _player.floating
+	figure.held = _player.down and _player.is_held()
 	figure.pushed = ride.felt if ride != null else Vector3.ZERO
 	figure.wind = ride.velocity.length() if ride != null and _player.seat == null else 0.0
 	if _player.seat != null:
 		figure.sit(CUSHION, _player.tuning.seat_eyes)
 		_use_cab(ride.look as TruckLook if ride != null else null)
+		_touch(delta)
 	else:
 		figure.stand()
 		_pull(false)
-	if _player.down != figure.is_limp():
-		if _player.down:
+		_touches = minf(_touches, delta)
+		_touch(delta)
+	var limp := _player.down and not _player.ghost      # (a ghost leaves no loose body behind)
+	if limp != figure.is_limp():
+		if limp:
 			figure.fall(_player.velocity)
 		else:
 			figure.get_up()
@@ -90,11 +106,26 @@ func _look_at_cab(cab: TruckLook) -> void:
 			_wheel = maxf(_wheel, (part as MeshInstance3D).get_aabb().size.x * 0.5 - RIM)
 
 
+func _touch(delta: float) -> void:
+	if _touches <= 0.0:
+		return
+	_touches -= delta
+	if _touches <= 0.0 or not is_instance_valid(_touched):
+		_touches = 0.0
+		figure.let_go(_inner_hand())
+	elif not _pulls:
+		figure.touch(_inner_hand(), _touched.global_position, _thick)
+
+
 ## The hand between the seats: the driver's right, the passenger's left.
+func _inner_hand() -> Figure.Hand:
+	return Figure.Hand.RIGHT if _player.seat == null or _player.seat.drives else Figure.Hand.LEFT
+
+
 func _pull(on: bool) -> void:
 	if not on and not _pulls:
 		return
-	var hand := Figure.Hand.RIGHT if _player.seat == null or _player.seat.drives else Figure.Hand.LEFT
+	var hand := _inner_hand()
 	_pulls = on
 	if not on:
 		figure.let_go()

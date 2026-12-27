@@ -315,6 +315,55 @@ func test_small_he_is_small_all_over_and_his_legs_can_run_on_the_spot() -> void:
 	check(swung > 5 and swung < 60, "his legs run while he stands: %d" % swung)
 
 
+func test_on_something_high_his_feet_stay_on_it_when_his_size_changes() -> void:
+	var block := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2, 1.1, 2)
+	shape.shape = box
+	block.add_child(shape)
+	block.collision_layer = Layers.WORLD
+	add_child(block)
+	block.global_position = FLOOR + Vector3(0, 0.55, 0)
+	await steps(2)
+	var figure := _made(Outfit.for_slot(0))
+	var top := FLOOR + Vector3(0, 1.1, 0)
+	_go(figure, 0.5, Vector3.ZERO, top)
+	var ankle := figure.bones.rest[FigureBones.FOOT_L].y
+	for size: float in [0.8, 0.5, 0.75, 1.0]:
+		figure.size = size
+		_go(figure, 0.3, Vector3.ZERO, top)
+		for side in 2:
+			near(_foot(figure, side).y - top.y, ankle * size, "%.2f as big, foot %d" % [size, side], 0.02)
+	block.queue_free()
+
+
+func test_knocked_down_his_own_eyes_see_nothing_of_him() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	figure.set_own(true)
+	_go(figure, 0.3)
+	figure.fall(Vector3(1, 2, 0))
+	_go(figure, 0.2)
+	for part: MeshInstance3D in _shown(figure):
+		eq(part.layers, PlayerLook.OWN_LAYER, "%s while he tumbles" % part.name)
+	figure.get_up()
+	_go(figure, 1.0)
+	var seen := _shown(figure).filter(func(part: MeshInstance3D) -> bool: return part.layers == 1)
+	check(seen.size() >= 3, "his arms and clothes are back: %d" % seen.size())
+
+
+func test_held_by_a_friend_he_hangs_where_the_player_is() -> void:
+	var figure := _made(Outfit.for_slot(0))
+	_go(figure, 0.2)
+	figure.fall(Vector3.ZERO)
+	figure.held = true
+	for i in 240:
+		await steps(1)
+		figure.pose(FLOOR + Vector3(0, 0.9, 0), 0.0, Vector3.ZERO, STEP)
+	var chest := figure.bones.skeleton.global_transform * figure.bones.pose_of(FigureBones.CHEST).origin
+	check(chest.distance_to(FLOOR + Vector3(0, 0.9, 0)) < 0.2, "his chest is %.2f m from there" % chest.distance_to(FLOOR + Vector3(0, 0.9, 0)))
+
+
 func test_leaning_his_feet_stay() -> void:
 	var figure := _made(Outfit.for_slot(0))
 	_go(figure, 0.5)

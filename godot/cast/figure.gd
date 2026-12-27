@@ -14,6 +14,7 @@ enum Hand { LEFT, RIGHT }
 
 const OWN_BODY := 1 << 1            ## the render layer that his own eyes don't see (project.godot: own_body)
 
+const PINCHES := Vector3(-0.04, -0.03, -0.046)      ## from the palm: between his thumb and finger, in the right hand
 const MODEL := preload("res://cast/guy.glb")
 const ON_HEAD: Array[StringName] = [&"Head", &"Face"]
 
@@ -29,6 +30,7 @@ var wind := 0.0                     ## metres a second of air going past him, be
 var size := 1.0                     ## 0.5: half as big, all of him
 var lean := Vector2.ZERO            ## radians he leans to his right and forward, from his ankles and hips: his feet stay
 var treads := 0.0                   ## metres a second: his legs run this fast when he goes slower
+var held := false                   ## limp, and a friend has hold of him
 var floating := false               ## he hangs in the air, legs dangling, arms flailing
 var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
@@ -42,6 +44,7 @@ var _frame := Transform3D.IDENTITY  ## what he stands on, as drawn
 var _solid := Transform3D.IDENTITY  ## and where physics has it
 var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: Head, Body, Face, Lap (his trunk as he sees it himself), and what is finer for his own eyes: .._near, and all he can wear
 var _own := false
+var _hidden: Array[StringName] = []         ## what his own eyes never see
 var _seated_at := -1.0
 
 
@@ -70,9 +73,16 @@ func wear(what: Outfit) -> void:
 		on.append(&"Lap")
 	for part: StringName in _parts:
 		_parts[part].visible = on.has(part)
-		_parts[part].layers = OWN_BODY if _own and hidden.has(part) else 1
+	_hidden = hidden
+	_hide_from_himself()
 	for skin: StringName in [&"Head", &"Body", &"Bare", &"Lap", &"Body_near", &"Bare_near"]:
 		_parts[skin].set_instance_shader_parameter(&"tint", outfit.worn(WearDef.Place.COLOUR).colour)
+
+
+## Tumbling, his own eyes see nothing of him: they lie in the middle of it, where he is open. The others do, and his shadow stays.
+func _hide_from_himself() -> void:
+	for part: StringName in _parts:
+		_parts[part].layers = OWN_BODY if _own and (flop != null or _hidden.has(part)) else 1
 
 
 func _build() -> void:
@@ -104,6 +114,7 @@ func pose(at: Vector3, yaw: float, velocity: Vector3, delta: float) -> void:
 		arms.step(delta)
 	if flop != null and flop.step(at, delta):
 		flop = null
+		_hide_from_himself()
 	face.step(delta)
 	bones.write()
 
@@ -172,6 +183,7 @@ func fall(velocity: Vector3) -> void:
 		if flop != null:
 			flop.free_bodies()
 		flop = FigureFlop.new(self, velocity)
+		_hide_from_himself()
 	else:
 		flop.throw(velocity)
 
@@ -200,6 +212,21 @@ func hold_out(side: Hand, height := -1.0) -> void:
 ## Puts his palm here, in the world as drawn: every picture while it lasts. -Z: where the fingers point, +Y: the back of the hand.
 func reach(side: Hand, palm: Transform3D) -> void:
 	arms.reach(side, palm)
+
+
+## His fingertips on something small, or his hand round something this wide: every picture while it lasts. `at` is in the world as drawn.
+func touch(side: Hand, at: Vector3, thickness := 0.0) -> void:
+	var up := global_basis.y.normalized()
+	var shoulder := bones.skeleton.global_transform * bones.pose_of(FigureBones.UPPER_L + side * FigureBones.ARM).origin
+	var ahead := (at - shoulder).normalized()
+	var out := global_basis.x.normalized() * (1.0 if side == Hand.RIGHT else -1.0)
+	if thickness > 0.0:                     # (round it from its side, thumb up)
+		arms.reach(side, Transform3D(Basis.looking_at(ahead - up * ahead.dot(up), out), at + out * thickness * 0.5))
+		grip(side, thickness)
+	else:
+		var hand := Basis.looking_at(ahead, up + out * 0.4)
+		arms.reach(side, Transform3D(hand, at - hand * (PINCHES * Vector3(1.0 if side == Hand.RIGHT else -1.0, 1.0, 1.0)) * size))
+		shape_hand(side, HandPoses.Pose.PINCH)
 
 
 ## The arm drops again. Without a side: both.

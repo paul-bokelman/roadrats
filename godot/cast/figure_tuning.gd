@@ -55,6 +55,8 @@ extends Resource
 @export var limp_drag := 1.1
 @export var topple := 0.65              ## his head is thrown this much faster than his feet
 @export var tether := 0.45              ## metres he may lie from where the player is
+@export var held_pull := 14.0           ## metres a second his chest makes up for each metre, while a friend has hold of him
+@export var held_most := 14.0
 @export var tether_pull := 38.0
 @export var up_seconds := 0.55
 @export var up_hop := 0.16

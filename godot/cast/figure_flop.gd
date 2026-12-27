@@ -23,6 +23,7 @@ var _joints: Array[Joint3D] = []
 var _up := -1.0                     ## 0 to 1 while he gets up
 var _lay_turn: Array[Quaternion] = []
 var _lay_at := Vector3.ZERO
+var _held_at := Vector3.INF         ## where the player was in the last picture, while a friend has him
 var _calm := 0.0                    ## seconds that he has hardly moved
 var _rests_by := Vector3.ZERO       ## where the player was then
 var _joins := false                 ## he has just left the truck, or got on it: he flies on as fast as the player does
@@ -65,6 +66,11 @@ func step(at: Vector3, delta: float) -> bool:
 	if off.length() > LOST:
 		for body: RigidBody3D in _bodies:
 			body.global_position += off + Vector3.UP * 0.4
+	if _figure.held:
+		_hang(place, delta)
+		_follow()
+		return false
+	_held_at = Vector3.INF
 	off.y = 0.0
 	_settle(place, delta)
 	if _calm < STILL_SECONDS and off.length() > _tuning.tether:
@@ -78,6 +84,16 @@ func step(at: Vector3, delta: float) -> bool:
 			body.linear_velocity += change
 	_follow()
 	return false
+
+
+## A friend has hold of him by the chest: that goes where the player is, however high, and the rest of him hangs from it.
+func _hang(place: Vector3, delta: float) -> void:
+	_calm = 0.0
+	var goes := (place - _held_at) / maxf(delta, 0.001) if _held_at.is_finite() else Vector3.ZERO
+	_held_at = place
+	var want := goes.limit_length(_tuning.held_most) + (place - _bodies[1].global_position) * _tuning.held_pull
+	_bodies[1].linear_velocity = want.limit_length(_tuning.held_most)
+	_bodies[1].sleeping = false
 
 
 ## Nearly still: physics may forget him, until something touches him or the player moves away.
