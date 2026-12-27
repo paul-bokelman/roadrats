@@ -5,7 +5,8 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEAL, STEEL, YELLOW = (.12, .55, .60), (.62, .61, .66), (.97, .74, .20)
 W, T, R = .075, .016, .012              # the webbing: width, thickness, how round its edges are
-HOOK, EDGE, TOP = .665, .572, 1.218     # where it is hooked to the deck, and the corner of the cage's rim
+HOOK, EDGE, TOP = .74, .655, 1.20        # on its left: where it is hooked to the deck, and the corner of the cage's rim, which leans that way
+RIGHT = .60, .485                       # the same two on its right
 lin = lambda c: tuple(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c)
 
 def smooth(pts, n):
@@ -50,13 +51,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True); mats = []
 for n, c in (('strap', TEAL), ('steel', STEEL), ('paint_lever', YELLOW)):
     m = bpy.data.materials.new(n); m.use_nodes = True; next(k for k in m.node_tree.nodes if k.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*lin(c), 1); mats.append(m)
 Y = (0, 1, 0)
-bm = bmesh.new(); half = [(HOOK, .05), (EDGE + .012, TOP - .05), (EDGE - .004, TOP - .012), (EDGE - .05, TOP + .004), (.25, TOP + .006)]
-line = [Vector((x, 0, z)) for x, z in half] + [Vector((-x, 0, z)) for x, z in half[::-1]]; band(bm, line, [Y] * len(line), 0)
+bm = bmesh.new(); half = lambda h, e: [(h, .05), (e + .012, TOP - .05), (e - .004, TOP - .012), (e - .05, TOP + .004), (.25, TOP + .006)]
+line = [Vector((x, 0, z)) for x, z in half(HOOK, EDGE)] + [Vector((-x, 0, z)) for x, z in half(*RIGHT)[::-1]]; band(bm, line, [Y] * len(line), 0)
 d = (Vector((EDGE + .012, 0, TOP - .05)) - Vector((HOOK, 0, .05))).normalized(); out = Vector((d.z, 0, -d.x))
-for s in (1, -1): hook(bm, s * HOOK)
+hook(bm, HOOK); hook(bm, -RIGHT[0])
 ratchet(bm, Vector((HOOK, 0, .05)) + d * .62 + out * .004, d, out); tight = finish(bm, 'Tight')
-bm = bmesh.new(); hook(bm, HOOK); hook(bm, -HOOK)      # undone it lies along the left rail in loose bends
-way = smooth([(HOOK, 0, .06), (.73, .04, .035), (.84, .13, .014), (.95, .06, .012), (.96, -.08, .030), (.85, -.16, .034), (.73, -.25, .012), (.80, -.37, .012), (.92, -.32, .014)], 40)
+bm = bmesh.new(); hook(bm, HOOK); hook(bm, -RIGHT[0])      # undone it lies along the left rail in loose bends
+way = smooth([(HOOK, 0, .06), (.80, .04, .035), (.84, .13, .014), (.95, .06, .012), (.96, -.08, .030), (.85, -.16, .034), (.77, -.25, .012), (.80, -.37, .012), (.92, -.32, .014)], 40)
 acr = [Vector((0, 1, 0)).lerp(Vector((way[min(i + 1, 39)] - way[max(i - 1, 0)]).cross(Vector((0, 0, 1)))).normalized(), min(i / 6, 1)) for i in range(40)]
 band(bm, way, acr, 0); ratchet(bm, (.89, .11, .012), (1, -.3, 0), (0, 0, 1)); slack = finish(bm, 'Slack')
 bpy.ops.object.select_all(action='SELECT')

@@ -81,7 +81,7 @@ func pose(place: Transform3D, velocity: Vector3, turning: float, bend: float, ac
 	asks.clear()
 	asks.ears = maxf(temper - 0.45, 0.0) * 1.1
 	TigerActs.add(asks, act, acted, side, self)
-	gait.step(place, Vector3.ZERO if in_air else velocity, turning, bend, lying, asks.free, delta)
+	gait.step(place, Vector3.ZERO if in_air else velocity, turning, bend, lying, asks, delta)
 	_carry(velocity, turning, bend, delta, place)
 	for leg in 4:
 		_stand_leg(leg)
@@ -147,8 +147,6 @@ func _stand_leg(leg: int) -> void:
 	var pitched := lerpf(gait.heel[leg], asks.toes[leg], on)
 	var yaw := lerpf(wrapf(gait.facing[leg] - _heading(), -PI, PI), 0.0, on)
 	var paw := Quaternion.from_euler(Vector3(pitched, yaw, 0.0))
-	if on > 0.0 and on < 1.0 and not in_air:
-		gait.foot[leg] = gait.foot[leg]
 	bones.shift[upper] = bones.offset[upper]
 	if hind:
 		var flat := down() * -1.15

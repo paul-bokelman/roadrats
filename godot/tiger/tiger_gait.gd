@@ -52,8 +52,8 @@ func change_floor(by: Transform3D) -> void:
 		facing[leg] += turned
 
 
-## place, velocity, turning: seen from what it stands on. free: paws that something else holds (TigerPose.free).
-func step(place: Transform3D, velocity: Vector3, turning: float, bend: float, lying: float, free: PackedFloat32Array, delta: float) -> void:
+## place, velocity, turning: seen from what it stands on. asks: which paws something else holds, and where.
+func step(place: Transform3D, velocity: Vector3, turning: float, bend: float, lying: float, asks: TigerPose, delta: float) -> void:
 	if not _started:
 		plant(place, bend, lying)
 	_find_homes(bend, lying)
@@ -68,12 +68,14 @@ func step(place: Transform3D, velocity: Vector3, turning: float, bend: float, ly
 		_stand(place, delta)
 	var back := place.affine_inverse()
 	for leg in 4:
-		if free[leg] > 0.5:
-			_step[leg] = 0.0                  # (let go, it comes down in a step of its own)
+		if asks.free[leg] > 0.99:
+			_step[leg] = 0.0                  # (let go, it comes down from there in a step of its own)
 			_begins[leg] = 0.0
+			foot[leg] = place * asks.paw[leg]
 			_from[leg] = foot[leg]
+			heel[leg] = asks.toes[leg]
 		ball[leg] = back * foot[leg]
-		carries[leg] = move_toward(carries[leg], 1.0 if _step[leg] >= 1.0 and free[leg] < 0.5 else 0.0, delta * 9.0)
+		carries[leg] = move_toward(carries[leg], 1.0 if _step[leg] >= 1.0 and asks.free[leg] < 0.5 else 0.0, delta * 9.0)
 
 
 func _find_homes(bend: float, lying: float) -> void:
@@ -104,6 +106,8 @@ func _walk(place: Transform3D, velocity: Vector3, speed: float, turning: float, 
 			var ahead := (flat * (left + duty * seconds * 0.5)).limit_length(HOLDS * 1.6)
 			var spot := place * (home[leg].rotated(Vector3.UP, clampf(turning * left, -0.8, 0.8))) + ahead
 			_swing(leg, along, spot, place.basis.get_euler().y + turning * left, lerpf(_tuning.lift, _tuning.lift_bound, run))
+		elif _step[leg] < 1.0 and absf(foot[leg].y - place.origin.y) > 0.05:
+			_swing(leg, minf(_step[leg] + delta / _tuning.step_seconds, 1.0), place * home[leg] + flat * 0.1, place.basis.get_euler().y, 0.0)
 		elif _step[leg] < 1.0:
 			_put_down(leg)
 		if _step[leg] >= 1.0:
@@ -145,7 +149,7 @@ func _swing(leg: int, along: float, spot: Vector3, yaw: float, lift: float) -> v
 	foot[leg] = _from[leg].lerp(spot, over)
 	foot[leg].y = lerpf(_from[leg].y, spot.y, over) + lift * sin(PI * pow(along, 0.8))
 	facing[leg] = lerp_angle(facing[leg], yaw, over)
-	heel[leg] = lerpf(0.95, -0.15, smoothstep(0.15, 0.95, along)) if along > 0.0 else heel[leg]
+	heel[leg] = lerpf(maxf(heel[leg], 0.0) if along < 0.15 else 0.95, -0.15, smoothstep(0.15, 0.95, along))
 
 
 func _put_down(leg: int) -> void:

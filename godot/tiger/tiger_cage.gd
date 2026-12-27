@@ -11,6 +11,7 @@ const INSIDE := Vector3(0.49, 0.0, 0.94)        ## half its room
 const FLOOR := 0.115
 const MIDDLE_UP := 0.63
 const DOOR_AT := 0.97                           ## its door, along +Z
+const DOOR_MIDDLE := 0.52                       ## from its hinge
 const HATCH_AT := Vector3(0.0, 1.21, 0.42)
 
 var numbers: CageTuning                         ## tuning, as what it is
@@ -27,6 +28,10 @@ var _bolt := 0.0
 var _hatch := 0.0
 var _tip := Vector2.ZERO                        ## how far over it leans: to its left, to its front
 var _tip_speed := Vector2.ZERO
+var _racked := 0.0                              ## the model's Rack, as shown
+var _bends: Array[MeshInstance3D] = []          ## everything that has one
+var _rattles := 0.0                             ## how much its loose parts shake, 0 to 1
+var _time := 0.0
 var _pull := 0.0                                ## 1: just caught by a strap, 0: in its place
 var _pulled_from := Transform3D.IDENTITY
 var _speed := Vector3.ZERO
@@ -40,6 +45,8 @@ var _quiet := 0.5
 @onready var _door_use: Interactable = $Body/Door/Interactable
 @onready var _bolt_use: Interactable = $Body/Bolt/Interactable
 @onready var _hatch_use: Interactable = $Body/Hatch/Interactable
+@onready var _lock_part: Node3D = look.find_child("Lock", true, false) as Node3D
+@onready var _bars: Array[Node3D] = [look.find_child("Bar1", true, false) as Node3D, look.find_child("Bar2", true, false) as Node3D]
 @onready var _bolt_rest: Vector3 = _bolt_part.position
 
 
@@ -51,6 +58,9 @@ func _ready() -> void:
 		use.seen_at = part[2] as Node3D
 		use.used.connect(_on_used.bind(part[1] as StringName))
 	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"set_hatch", [hatch_open]))
+	for part: Node in look.find_children("*", "MeshInstance3D", true, false):
+		if (part as MeshInstance3D).find_blend_shape_by_name(&"Rack") >= 0:
+			_bends.append(part as MeshInstance3D)
 	_show_uses()
 
 
@@ -183,6 +193,7 @@ func _turned(by: float) -> void:
 ## The tiger throws itself against it. way: seen from the cage. On every machine.
 func strike(way: Vector3) -> void:
 	_tip_speed += Vector2(way.x, way.z).normalized() * sqrt(numbers.stiff)
+	_rattles = 1.0
 	Audio.play(&"impact_hard", global_position)
 	if is_mine and not is_held():
 		solid.apply_impulse(global_basis.orthonormalized() * Vector3(way.x, 0.25, way.z) * numbers.strike if ride == null else solid.global_basis * Vector3(way.x, 0.25, way.z) * numbers.strike, Vector3.UP * 0.8)
@@ -193,7 +204,7 @@ func _rock(delta: float) -> void:
 	_tip += _tip_speed * delta
 
 
-## Over on its edge and bent out of true, about where it stands.
+## Over on its edge, about where it stands. How far out of true it bends the model shows (Rack).
 func _rocked() -> Transform3D:
 	if _tip.length_squared() < 0.00001:
 		return Transform3D.IDENTITY
@@ -205,7 +216,12 @@ func _rocked() -> Transform3D:
 	edge = Vector3(0.0, 0.0, 0.95 * signf(tip.y))
 	over = Basis(Vector3.RIGHT, tip.y * numbers.tips * 0.5 * loose)
 	out = Transform3D(over, edge - over * edge) * out
-	return out * Transform3D(Basis(Vector3.RIGHT, Vector3(tip.x * numbers.racks, 1.0, tip.y * numbers.racks * 0.5), Vector3.BACK), Vector3.ZERO)
+	return out
+
+
+## How roughly it is carried along.
+func _speed_felt() -> float:
+	return ride.felt.length() if ride != null else 0.0
 
 
 func shown_transform() -> Transform3D:
@@ -225,10 +241,21 @@ func _move_parts(delta: float) -> void:
 	if _door_time == numbers.burst_seconds and _door > 0.99:
 		_tip_speed.y += 6.0
 		_door_time = numbers.door_seconds
-	_door_part.rotation.y = smoothstep(0.0, 1.0, _door) * numbers.door_open
+	_time += delta
+	_rattles = move_toward(_rattles, clampf(_speed_felt() * numbers.rattles, 0.0, 0.35), delta * 1.2)
+	var shake := sin(_time * 47.0) * _rattles
+	_door_part.rotation.y = smoothstep(0.0, 1.0, _door) * numbers.door_open + (absf(shake) * 0.05 + maxf(_tip.y, 0.0) * 0.07) * (1.0 - _door)
 	_bolt_part.position.x = _bolt_rest.x + _bolt * numbers.bolt_slides
-	_hatch_part.rotation.x = -smoothstep(0.0, 1.0, _hatch) * numbers.hatch_open
+	_lock_part.rotation.z = -_bolt * numbers.lock_hangs + shake * 0.12
+	_hatch_part.rotation.x = -smoothstep(0.0, 1.0, _hatch) * numbers.hatch_open - absf(shake) * 0.06 * (1.0 - _hatch)
+	for i in 2:
+		_bars[i].rotation = Vector3(sin(_time * 39.0 + i), 0.0, sin(_time * 53.0 + i * 2.0)) * _rattles * 0.11
+	var racked := _tip.x * numbers.racks
+	if absf(racked - _racked) > 0.003:
+		_racked = racked
+		for part: MeshInstance3D in _bends:
+			part.set_blend_shape_value(part.find_blend_shape_by_name(&"Rack"), _racked)
 	if _door != was:
-		_door_shape.position = _door_part.position + Basis(Vector3.UP, _door_part.rotation.y) * Vector3(-INSIDE.x, 0.64, 0.0)
+		_door_shape.position = _door_part.position + Basis(Vector3.UP, _door_part.rotation.y) * Vector3(-DOOR_MIDDLE, 0.64, 0.0)
 		_door_shape.rotation.y = _door_part.rotation.y
 		_door_shape.disabled = _door > 0.02 and _door < 0.98
