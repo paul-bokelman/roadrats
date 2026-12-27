@@ -121,7 +121,7 @@ func _client() -> void:
 	me = place.players.me()
 	var radio := place.music.radio
 	check(await until(func() -> bool: return radio.is_on()), "the radio plays here too")
-	await pause(1.0)
+	await pause(MusicClock.TELLS_EVERY * 2.0 + 1.0)       # (the first word of the clock comes late: it was busy)
 	_say()
 	check(await until(func() -> bool: return "turn" in _parts), "my turn")
 	var seat := place.truck.seats._seats[1] as Seat
