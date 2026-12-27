@@ -217,7 +217,8 @@
   "metal_soft"
  ],
  "R_Metal_R16_30_Large_Metal_Squeak.wav": [
-  "brake_squeal"
+  "brake_squeal",
+  "tin_creak"
  ],
  "R_Metal_R16_35_Metal_Thump.wav": [
   "engine_stop",
@@ -318,7 +319,8 @@
  ],
  "S_DOORS_DOORPrisn_Jail_door_squeak_could_be_other_large_door_CS_USC.wav": [
   "cage_door",
-  "sign_squeak"
+  "sign_squeak",
+  "tin_creak"
  ],
  "S_DOORS_DOORPrisn_Shaking_prison_cell_door_or_other_metal_CS_USC.wav": [
   "cage_rattle",

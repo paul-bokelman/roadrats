@@ -5,7 +5,7 @@ What the game sounds like, every sound it needs and when it plays. What we learn
 - **Quiet by default.** A dark, soft bed that breathes; voices sit above it. Small dry sounds near you, and now and then one that matters.
 - **The truck is the main instrument.** You hear how it is doing before you see it: pulling, coasting, coughing, creaking.
 - **The tiger is always there.** Breath when calm, paws and growls when restless, then the cage. Going silent is its warning.
-- **Hero sounds are rare.** A soft thud, then a held steel note arriving after it. Notes A and E only, so they fit the music. Never two at once, at least 20 seconds apart, except `hero_wrong` and `hero_delivered`.
+- **Hero sounds are rare.** A soft thud, then a held steel note arriving after it. Notes A and E only, so they fit the music. Never two at once, at least 20 seconds apart, except `hero_wrong` and `hero_delivered`. Each one tells the music, which makes way (MUSIC.md, rule 8).
 - **Voices keep 300 Hz to 3 kHz.** A bed that is loud there is wrong.
 
 ## Loudness
@@ -127,6 +127,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 |---|---|---|---|---|
 | shop_bell, shop_door | The door | 3, 3 | near | 1 |
 | fridge_hum, neon_buzz, sign_squeak | The rooms, the signs in the wind | loop, loop, 3 | near | 0 |
+| tin_creak, spanner_chime | The scrapyard: every 8 to 25 s, more in a gust; no music there | 3, 5 | middle | 0 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 | near | 1 |
 | coins, money, till | Paid; earned; a sale closed | 2, 3, 1 | near | 1 |
 | wrench | Repairs | 4 | middle | 1 |

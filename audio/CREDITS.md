@@ -20,7 +20,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | CHAINMvmt_Rattling chains or spurs; high metal clinks_CS_USC.wav | https://archive.org/details/SSE_Library_CHAINS | USC film sound archive | CC0 1.0 | chain_swing |
 | CREAMnstr_Deep throated growls of a big cat slowed_CS_USC.wav | https://archive.org/details/SSE_Library_CREATURES | USC film sound archive | CC0 1.0 | tiger_breath, tiger_roar |
 | DIRTMvmt_Falling rock & dirt debris_CS_USC.wav | https://archive.org/details/SSE_Library_DIRT_SAND | USC film sound archive | CC0 1.0 | gravel_spit |
-| DOORPrisn_Jail door squeak; could be other large door_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_door, sign_squeak |
+| DOORPrisn_Jail door squeak; could be other large door_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_door, sign_squeak, tin_creak |
 | DOORPrisn_Shaking prison cell door; or other metal_CS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | cage_rattle, cage_slam |
 | DOORWood_Old shack screen door; opens & closes with_CHS_USC.wav | https://archive.org/details/SSE_Library_DOORS | USC film sound archive | CC0 1.0 | shop_door |
 | FGHTBf_Body falls on dirt; grunts_CS_USC.wav | https://archive.org/details/SSE_Library_FIGHT | USC film sound archive | CC0 1.0 | fall_ground |
@@ -74,7 +74,7 @@ Everything in the game is CC0 or public domain, or made from scratch by `tools/b
 | R15-46-Man Choking.wav | https://archive.org/details/Red_Library_Voices_Men_1 | USC film sound archive | CC0 1.0 | hiccup |
 | R15-81-Metal Clanking Coins.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | coins, till |
 | R16-26-Water Pump.wav | https://archive.org/details/Red_Library_Machines_1 | USC film sound archive | CC0 1.0 | water_pour |
-| R16-30-Large Metal Squeak.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | brake_squeal |
+| R16-30-Large Metal Squeak.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | brake_squeal, tin_creak |
 | R16-35-Metal Thump.wav | https://archive.org/details/Red_Library_Metal | USC film sound archive | CC0 1.0 | engine_stop, hitch_clank, hitch_on |
 | R16-39-Handling Plastic Objects.wav | https://archive.org/details/Red_Library_Foley_Props_1 | USC film sound archive | CC0 1.0 | pill_rattle, pill_swallow |
 | R16-56-Loud Sputtering Engine with Squeaks.wav | https://archive.org/details/Red_Library_Trucks | USC film sound archive | CC0 1.0 | engine_coast, engine_high, engine_idle, engine_low, engine_mid, engine_start |

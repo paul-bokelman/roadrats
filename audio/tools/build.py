@@ -403,6 +403,16 @@ def shop_bell(): return each(ev("R04_62", 0, 4, 5, gate=22, tail=.3), lambda x: 
 def shop_door(): return each(ev("Old_shack", 9, 11, 13), lambda x: lp(end(x), 6000))
 @sound("stops", -33)
 def sign_squeak(): return each(ev("Jail_door", 9, 7, 6), lambda x: lp(end(pitch(x, .9)), 4500))
+@sound("stops", -31)
+def tin_creak(): return each([*ev("R16_30", 4, most=1.5), *ev("Jail_door", 5, 11, most=1.2)], lambda x: room(lp(pitch(x, .62), 2600), .7, -12, 1800))   # a loose roof sheet in the wind
+@sound("stops", -33)
+def spanner_chime():                               # spanners on strings, touching now and then
+    out = []; bars = (1180, 1390, 1610, 1905, 2240)
+    for i in range(5):
+        r = rng(80 + i); at = 0.; p = []
+        for k in range(r.integers(2, 6)): f = bars[r.integers(5)]; p.append((ring([f, f * 2.76, f * 5.4], [.55, .22, .08], [0, -7, -15], 1.6, k), at, r.uniform(-9, 0))); at += r.uniform(.07, .45)
+        out.append(room(lp(mix(*p), 7000), .8, -14, 3000))
+    return out
 @sound("stops", -26)
 def coins(): return ev("R15_81", 1, 3)
 @sound("stops", -30)
