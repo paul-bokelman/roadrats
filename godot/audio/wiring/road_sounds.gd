@@ -15,6 +15,8 @@ var _under := Callable()                   ## () -> what is under the wheels: on
 var _tyres: Dictionary[StringName, Array] = {}     ## what is under the wheels -> that loop at each side (two SoundLoops)
 var _skid: SoundLoop
 var _rattles: Array[SoundLoop] = []                ## the trailer's, at each side
+var _sides: Dictionary[Ride, Array] = {}           ## a Ride -> the place of what rolls at each of its sides (two Node3Ds)
+var _axles: Dictionary[Ride, Vector2] = {}         ## and its hindmost and foremost wheels (z)
 var _hit_at := -INF                                ## seconds, when a wheel last took a hit or a Ride landed
 var _now := 0.0
 var _bump_in := 2.0
@@ -49,6 +51,7 @@ func setup(truck: Truck, trailer: Trailer, under: Callable) -> void:
 	_trailer = trailer
 	_under = under
 	var sides := _beside(truck)
+	_keep(truck, sides)
 	for id: StringName in TYRES:
 		_tyres[id] = [Audio.loop(id, sides[0], 0.0, &"Bed"), Audio.loop(id, sides[1], 0.0, &"Bed")]
 		for tyres: SoundLoop in _tyres[id]:
@@ -61,11 +64,34 @@ func setup(truck: Truck, trailer: Trailer, under: Callable) -> void:
 		trailer.tossed.connect(_tossed.bind(trailer))
 		trailer.coupled.connect(func(on: bool) -> void: Audio.play(&"hitch_on" if on else &"hitch_off", _hitch()))
 		trailer.swung.connect(_swings)
-		for side: Node3D in _beside(trailer):
+		_keep(trailer, _beside(trailer))
+		for side: Node3D in _sides[trailer]:
 			_rattles.append(Audio.loop(&"trailer_rattle", side, 0.0, &"Bed"))
 			_rattles[-1].spread(T.spread)
 		trailer.crashed.connect(func(speed: float) -> void:
 			Audio.play(&"truck_crash" if speed >= T.crash_from else &"metal_hard", trailer.global_position, clampf(speed / 12.0, 0.4, 1.0)))
+
+
+func _keep(ride: Ride, sides: Array[Node3D]) -> void:
+	_sides[ride] = sides
+	var ends := Vector2(INF, -INF)
+	for at: Vector3 in ride.wheel_middles:
+		ends = Vector2(minf(ends.x, at.z), maxf(ends.y, at.z))
+	_axles[ride] = ends if ends.x <= ends.y else Vector2.ZERO
+
+
+## The road goes by on both sides of whoever listens: each side's sound is level with his ears, between the axles, so it
+## is beside the driver in his seat and beside whoever rides the bed.
+func _level_with_ears() -> void:
+	if get_viewport().get_camera_3d() == null:
+		return
+	var from := ears()
+	for ride: Ride in _sides:
+		if not is_instance_valid(ride):
+			continue
+		var along := clampf((ride.global_transform.affine_inverse() * from).z, _axles[ride].x, _axles[ride].y)
+		for side: Node3D in _sides[ride]:
+			side.position.z = along
 
 
 ## A place on a Ride at the middle of the wheels of each side: +x first.
@@ -170,6 +196,7 @@ func look(delta: float) -> void:
 	if _truck == null:
 		return
 	_now += delta
+	_level_with_ears()
 	var speed := _truck.forward_speed()
 	var fast := absf(speed)
 	_roll(delta, fast)

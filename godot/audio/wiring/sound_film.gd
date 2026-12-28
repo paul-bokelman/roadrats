@@ -39,6 +39,8 @@ func _ready() -> void:
 	Audio.hero_started.connect(func(id: StringName) -> void: print("[sound] %s at %.1f" % [id, Audio._now]))
 	if _args.has("buses"):
 		_record_buses(_args["buses"])
+	if _args.has("talks"):     # --talks: somebody beside the ears talks all the while, so what goes on and on makes way
+		get_tree().process_frame.connect(func() -> void: Audio.room.voice_near(true))
 	if _args.has("loops"):
 		_tell_loops()
 	if _args.has("marks"):
