@@ -7,4 +7,5 @@ Shared models and ready-made pieces. Details: `docs/ARCHITECTURE.md` (Models and
 - What eyes go through and hands don't (glass, wire) is a body in the group `see_through` (`Kit.SEE_THROUGH`; `@piece(..., see_through=True)`).
 - Sizes: metres, origin bottom centre, +Z front.
 - The budget in `kit_budget.tres` is held by the tests. Raising a number needs a reason in your report.
+- The desert's pieces (`tools/kit/desert.py`): rock is `Crag` bands, `lump`s and `sweep`s, leaning and stepping in and out; landmarks are `mark_*`. See them beside a truck-sized box: `tools/shot.sh /abs/out.png res://kit/desert_show.tscn --only=mark_`. A new name goes into a list in `world/scenery_models.gd` before the plan may use it.
 - Check: `tools/check.sh --import`, `tools/test.sh --only=kit`, and look at it: `tools/shot.sh /abs/out.png res://kit/catalogue.tscn` (every piece).

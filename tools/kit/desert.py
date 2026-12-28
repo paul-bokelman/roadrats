@@ -640,8 +640,12 @@ def dead_tree(m):
 
 @piece("desert", shadow=False)
 def tumbleweed(m):
-    lump(m, 0.95, 0.85, 0.95, (0, -0.02, 0), STRAW, "cloth", sides=7, rows=4, rough=0.22, smooth=25, foot=0.05)
-    lump(m, 0.7, 0.65, 0.75, (0.1, 0.12, 0.05), (0.80, 0.62, 0.36), "cloth", sides=6, rows=3, rough=0.25, rot=(40, 30, 20), smooth=25, foot=0.05)
+    """A ball of dry twigs: hoops of straw crossing each other."""
+    for k in range(5):
+        with m.moved((0, 0.36, 0), (k * 37, k * 71, k * 23)):
+            r = 0.34 * m.rnd.uniform(0.85, 1.1)
+            m.tube([(math.cos(a * TAU / 7) * r, math.sin(a * TAU / 7) * r * m.rnd.uniform(0.85, 1.1), m.rnd.uniform(-0.05, 0.05)) for a in range(8)], 0.022,
+                   (0.78, 0.62, 0.40) if k % 2 else (0.66, 0.50, 0.34), "cloth", sides=3)
     m.solid_round(0.3, 0.6)
 
 

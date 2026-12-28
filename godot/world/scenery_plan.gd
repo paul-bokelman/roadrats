@@ -45,7 +45,7 @@ const TALL: Dictionary[Flora, Array] = {
 const LOW: Dictionary[Flora, Array] = {
 	Flora.SAGUARO: [&"sage_a", &"sage_b", &"grass_a", &"grass_b", &"prickly_a", &"prickly_b", &"barrel_cactus", &"sage_c", &"saguaro_young", &"grass_b",
 			&"sage_a", &"grass_a"],
-	Flora.JOSHUA: [&"grass_a", &"grass_a", &"grass_b", &"grass_b", &"sage_b", &"yucca_b", &"yucca_a", &"sage_c", &"tumbleweed"],
+	Flora.JOSHUA: [&"grass_a", &"grass_a", &"grass_b", &"grass_b", &"sage_b", &"yucca_b", &"yucca_a", &"sage_c", &"sage_a"],
 	Flora.OCOTILLO: [&"yucca_a", &"yucca_b", &"sage_a", &"sage_c", &"grass_b", &"barrel_cactus", &"prickly_b", &"grass_a", &"sage_b", &"grass_b"],
 	Flora.STONE: [&"grass_b", &"sage_b", &"barrel_cactus", &"grass_a", &"grass_b", &"yucca_b", &"sage_c", &"grass_a"],
 }
