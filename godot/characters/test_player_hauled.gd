@@ -96,10 +96,13 @@ func test_a_limp_friend_is_dragged_and_thrown_aboard() -> void:
 func _worst(other: Player, time: float) -> Vector2:
 	var worst := Vector2.ZERO
 	await seconds(0.4)
+	var before := _gaps(other)
 	while time > 0.4 and hands.haul.friend != null:
 		await steps(12)
 		time -= 0.1
-		worst = worst.max(_gaps(other))
+		var now := _gaps(other)                      # (off him at two looks in a row, 0.1 s apart: for one, his hands may be
+		worst = worst.max(Vector2(minf(now.x, before.x), now.y))     # changing their hold to another part of him, HandsHaul.grip)
+		before = now
 	return worst
 
 
