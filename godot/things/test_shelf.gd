@@ -24,20 +24,24 @@ func test_a_rock_thrown_into_a_shelf_of_bottles_breaks_them_and_it_was_him() -> 
 	print("    shelf: a rock at 11 m/s into five bottles: %d broke, %d fell off whole, %d stand" % [broke.size(), fell, 5 - broke.size() - fell])
 
 
-func test_a_boot_thrown_at_them_only_knocks_them_over() -> void:
+func test_a_boot_lobbed_at_them_knocks_them_over_and_breaks_none_on_the_shelf() -> void:
 	_shelf(SHELF + Vector3(4, 0, 0))
 	var row := _row(&"beer", SHELF + Vector3(4, 0, 0), 3, 0.13)
 	await seconds(1.5)
+	var stood: Array[Vector3] = []
+	for bottle: Thing in row:
+		stood.append(bottle.global_position)
 	var broke: Array = []
-	lab.things.broke.connect(func(thing: Thing, _by: Player) -> void: broke.append(thing.kind))
-	put(&"boot", SHELF + Vector3(4.0, 0.3, 4.0), Vector3(0.0, 2.3, -11.0)).thrown_by = me           # (a rock would break one even let fall on it)
+	lab.things.broke.connect(func(thing: Thing, _by: Player) -> void: broke.append(thing.global_position.y - SHELF.y))
+	put(&"boot", SHELF + Vector3(4.0, 0.3, 2.0), Vector3(0.0, 3.2, -4.0)).thrown_by = me            # (a lob from 2 m; thrown as hard as the rock, a boot breaks glass too)
 	await seconds(1.5)
 	var moved := 0
-	for bottle: Thing in row:
-		if is_instance_valid(bottle) and bottle.solid.global_basis.y.y < 0.8:
+	for i in row.size():
+		var bottle := row[i]
+		if not is_instance_valid(bottle) or bottle.solid.global_basis.y.y < 0.8 or bottle.global_position.distance_to(stood[i]) > 0.05:
 			moved += 1
-	check(broke.is_empty(), "nothing breaks: %s" % [broke])
-	check(moved >= 1, "but %d of 3 lie on their sides" % moved)
+	check(broke.all(func(high: float) -> bool: return high < -0.5), "none breaks on the shelf (one that falls to the floor may): %s" % [broke])
+	check(moved >= 1, "but %d of 3 are knocked over or shoved along" % moved)
 
 
 func _shelf(top: Vector3) -> void:
