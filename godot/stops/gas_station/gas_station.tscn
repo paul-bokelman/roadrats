@@ -196,6 +196,26 @@ position = Vector3(-5.45, 0.44, -3.9)
 rotation_degrees = Vector3(0, 0, 0)
 kind = &"beer"
 
+[node name="ShelfBottle" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.85, 1.67, -6.94)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="ShelfBottle2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.85, 1.67, -7.12)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="ShelfBottle3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.85, 1.67, -8.28)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="ShelfBottle4" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.85, 1.67, -8.46)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
 [node name="Tyre" parent="Loose" instance=ExtResource("thing")]
 position = Vector3(5.9, 0.01, -4.0)
 rotation_degrees = Vector3(0, 0, 0)
