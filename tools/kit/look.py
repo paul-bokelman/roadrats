@@ -4,16 +4,21 @@ Coordinates are Godot's: metres, x right, y up, z to the front. A box or cylinde
 Colour goes in the vertex colours (sRGB); their alpha is 1, and 0 on bevels, where the shader wears the edge.
 UVs are in metres, u along the part's longest side, shifted at random so no two parts show the same brush marks.
 
-PERFECTLY IMPERFECT (docs/ART.md): nothing is quite square, straight or level, and it is the same on every build.
-  One part:       m.box(size, at, color, wonk=1.0)            its own small lean, taper, bend, twist or sag, by the model's seed
-                  m.box(..., lean=(4, -2), taper=0.85, bend=(0.05, 0), twist=6, sag=0.04)      or said exactly
-  Parts together: with m.crooked((w, h, d), lean=(3, -2), sag=0.12, twist=4):  ...             a whole shack leans as one thing
+PERFECTLY IMPERFECT (docs/ART.md): nothing is square, straight or level, it shows from across the road, and it is the same on
+every build.
+  One part:       m.box(size, at, color, wonk=1.0)            its own lean, taper, bend, twist or sag, by the model's seed
+                  m.box(..., lean=(7, -3), taper=0.75, bend=(0.08, 0), twist=6, sag=0.15)      or said exactly
+  Parts together: with m.crooked((w, h, d), wonk=1.0):  ...     a whole shack leans and flares as one thing; or lean=, sag=, ...
   Planks:         m.planks((w, h, thick), at, WOOD, run="y")    uneven lengths, widths, gaps, tilts and tones
   Mends, knocks:  m.patch(w, h, at, color)     with m.dented(at, radius, deep):  ...
   By hand:        m.tone(color), m.stray(by), m.uneven(value)   seeded numbers for your own loops
-lean: degrees the top strays to +x and +z (the foot stays). taper: the far end's width against the near end's.
+wonk=1.0 is the house style: a post leans 4 to 8 degrees and is a fifth fatter at the foot; a beam or roof sags by a twentieth
+of its length; a wall or hut leans 3 to 6 degrees and is a tenth wider at the top. 0.5 for what is kept in good repair.
+lean: degrees the top strays to +x and +z (the foot stays). taper: the far end's width against the near end's (over 1: top-heavy).
 bend: metres the top strays (upright parts: (x, z)) or the middle bows sideways (lying parts). twist: degrees, end to end.
-sag: metres the middle drops (lying parts, roofs, rails). Collision boxes stay straight: keep a lean under 6 degrees.
+bow: metres the middle of an upright part bellies out (x, z), or one number for z. swell: how much fatter its middle is (0.1 = a tenth).
+sag: metres the middle drops (lying parts, roofs, rails): a real swayback is a tenth of the span.
+Collision boxes stay straight: where people walk against a thing that leans more than 6 degrees, fit its solid to the leaning shape.
 """
 import math
 import random
@@ -68,7 +73,7 @@ class Model:
 
     def box(self, size, at=(0, 0, 0), color=(1, 1, 1), mat="paint", rot=(0, 0, 0), bevel=None, wob=None, taper=1.0, **crook):
         """taper: how wide the top is compared with the foot. wob: how far corners stray (metres).
-        crook: wonk=1.0, or lean, bend, twist, sag (see the top of this file)."""
+        crook: wonk=1.0, or lean, taper, bend, bow, swell, twist, sag (see the top of this file)."""
         w, h, d = size
         wob = min(size) * 0.03 if wob is None else wob
         verts = []
@@ -150,27 +155,29 @@ class Model:
 
     # --- Perfectly imperfect -------------------------------------------------------------------
 
-    def planks(self, size, at=(0, 0, 0), color=(1, 1, 1), mat="wood", rot=(0, 0, 0), run="y", count=None, gap=0.012, uneven=0.05, wonk=1.0, skip=0.0):
+    def planks(self, size, at=(0, 0, 0), color=(1, 1, 1), mat="wood", rot=(0, 0, 0), run="y", count=None, gap=0.012, uneven=0.12, wonk=1.0, skip=0.0):
         """A panel of planks (w, h, thick) facing +z, standing on `at`: a wall, a fence, a door, a sign, a deck (rot=(-90, 0, 0)).
         run "y": they stand, and their tops stray; "x": they lie, and both ends stray (by `uneven` of the length).
-        Each has its own width, tilt, depth and tone. skip: the chance that one is missing."""
+        Each has its own width (from half to one and a half of the mean), tilt, depth, taper and tone, and the gaps differ.
+        skip: the chance that one is missing. wonk: 1 is the house style; 0.5 for a thing kept in good repair."""
         w, h, thick = size
         across, length = (w, h) if run == "y" else (h, w)
         count = count or max(2, round(across / 0.26))
-        shares = [self.rnd.uniform(0.75, 1.3) for _ in range(count)]
-        scale = (across - gap * (count - 1)) / sum(shares)
+        shares = [self.rnd.uniform(0.55, 1.55) for _ in range(count)]
+        gaps = [gap * self.rnd.uniform(0.4, 2.6) for _ in range(count)]
+        scale = (across - sum(gaps[:-1])) / sum(shares)
         bevel = min(0.014, thick * 0.3)
         with self.moved(at, rot):
             edge = -across / 2 if run == "y" else 0.0
-            for share in shares:
+            for share, space in zip(shares, gaps):
                 wide = share * scale
-                near, far = self.stray(uneven * length) * (run == "x"), self.rnd.uniform(-uneven, uneven * 0.4) * length
-                tilt, deep, tone = self.stray(1.3 * wonk), self.stray(thick * 0.18 * wonk), self.tone(color, 0.09)
+                near, far = self.stray(uneven * length) * (run == "x"), self.rnd.uniform(-uneven, uneven * 0.5) * length
+                tilt, deep, tone = self.stray(2.8 * wonk), self.stray(thick * 0.35 * wonk), self.tone(color, 0.11)
                 middle = edge + wide / 2
-                edge += wide + gap
+                edge += wide + space
                 if self.rnd.random() < skip:
                     continue
-                how = {"twist": self.stray(2.4 * wonk), "taper": 1.0 - self.rnd.uniform(0.0, 0.07) * wonk}      # (neither needs a cut)
+                how = {"twist": self.stray(4.0 * wonk), "taper": 1.0 - self.rnd.uniform(0.0, 0.18) * wonk}      # (neither needs a cut)
                 if run == "y":
                     self.box((wide, length + far, thick), (middle, 0, deep), tone, mat, (0, 0, tilt), bevel, 0.005, **how)
                 else:
@@ -178,7 +185,7 @@ class Model:
 
     def patch(self, w, h, at=(0, 0, 0), color=(1, 1, 1), mat="paint", rot=(0, 0, 0), nails=CAGE):
         """A mend nailed on, facing +z with `at` its middle: a thin plate a little askew, a fat nail in each corner."""
-        with self.moved(at, (rot[0], rot[1], rot[2] + self.stray(7))):
+        with self.moved(at, (rot[0], rot[1], rot[2] + self.stray(12))):
             self.box((w, h, 0.022), (0, -h / 2, 0), color, mat, bevel=0.008, wob=min(w, h) * 0.07)
             inset = min(w, h) * 0.16
             for x in (-w / 2 + inset, w / 2 - inset):
@@ -208,23 +215,26 @@ class Model:
         return value * (1.0 + self.rnd.uniform(-by, by))
 
     def _crook(self, size, crook):
-        """What a part or a group was asked for, with `wonk` turned into numbers by the seed."""
+        """What a part or a group was asked for, with `wonk` turned into numbers by the seed. wonk=1 is the house style and it
+        is meant to be seen from across the road: a post leans 4 to 8 degrees and is a fifth fatter at the foot, a beam or a roof
+        sags by a twentieth of its length, a wall leans and is wider at the top than at the bottom."""
         crook = dict(crook)
         amount = crook.pop("wonk", 0.0)
-        unknown = set(crook) - {"lean", "taper", "bend", "twist", "sag", "along"}
+        unknown = set(crook) - {"lean", "taper", "bend", "twist", "sag", "bow", "swell", "along"}
         if unknown:
             raise TypeError(f"{self.name}: unknown {', '.join(sorted(unknown))}")
         if not amount:
             return crook
         w, h, d = size
         r, long = self.rnd.uniform, max(size)
-        picked = {"twist": r(-3, 3) * amount}
+        far = lambda low, high: r(low, high) * self.rnd.choice((-1, 1))     # (never nearly straight)
+        picked = {"twist": far(2, 6) * amount}
         if h >= max(w, d):      # (a post, a pole, a leg)
-            picked.update(lean=(r(-3, 3) * amount, r(-3, 3) * amount), taper=1 - r(0.03, 0.10) * amount, bend=(r(-0.025, 0.025) * h * amount, r(-0.025, 0.025) * h * amount))
+            picked.update(lean=(far(3, 8) * amount, r(-5, 5) * amount), taper=1 - r(0.14, 0.28) * amount, bend=(far(0.02, 0.06) * h * amount, r(-0.03, 0.03) * h * amount))
         elif h <= min(w, d):    # (a beam, a shelf, a roof)
-            picked.update(lean=(r(-1.5, 1.5) * amount, r(-1.5, 1.5) * amount), sag=r(0.005, 0.025) * long * amount, bend=r(-0.012, 0.012) * long * amount)
-        else:                   # (a wall, a panel)
-            picked.update(lean=(r(-2.5, 2.5) * amount, r(-2.5, 2.5) * amount))
+            picked.update(lean=(r(-3, 3) * amount, r(-3, 3) * amount), sag=r(0.035, 0.07) * long * amount, bend=r(-0.02, 0.02) * long * amount)
+        else:                   # (a wall, a panel, a hut)
+            picked.update(lean=(far(3, 6) * amount, r(-4, 4) * amount), taper=1 + r(0.06, 0.14) * amount, along="y")
         return {**picked, **crook}
 
     # --- Placing -------------------------------------------------------------------------------
@@ -388,17 +398,21 @@ class _Crook(_Bender):
         self.across = 0 if w >= d else 2      # (what a sag runs along)
         bend = how.get("bend", 0.0)
         self.bend = tuple(bend) if isinstance(bend, (tuple, list)) else (bend, 0.0)
+        bow = how.get("bow", 0.0)
+        self.bow = tuple(bow) if isinstance(bow, (tuple, list)) else (0.0, bow)
+        self.swell = how.get("swell", 0.0)
 
     def warp(self, p):
         p = Vector(p)
         w, h, d = self.size
         if self.along == 1:
             t = p.y / h
-            wide = 1 + (self.taper - 1) * t
+            belly = 4 * t * (1 - t)
+            wide = (1 + (self.taper - 1) * t) * (1 + self.swell * belly)
             turn = self.twist * t
             x, z = p.x * wide, p.z * wide
-            p.x = x * math.cos(turn) + z * math.sin(turn) + self.bend[0] * t * t
-            p.z = z * math.cos(turn) - x * math.sin(turn) + self.bend[1] * t * t
+            p.x = x * math.cos(turn) + z * math.sin(turn) + self.bend[0] * t * t + self.bow[0] * belly
+            p.z = z * math.cos(turn) - x * math.sin(turn) + self.bend[1] * t * t + self.bow[1] * belly
         else:
             side = 2 - self.along
             t = p[self.along] / self.size[self.along] + 0.5
@@ -417,7 +431,7 @@ class _Crook(_Bender):
         out = []
         way = Vector((0, 0, 0))
         way[self.along] = 1.0
-        if any(self.bend):
+        if any(self.bend) or any(self.bow) or self.swell:
             out.append((way, self.size[self.along] / 4))
         elif abs(self.twist) > math.radians(2.5):
             out.append((way, self.size[self.along] / 3))

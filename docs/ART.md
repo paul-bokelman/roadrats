@@ -9,22 +9,25 @@
 ![Night](pictures/look/day_night.jpg)
 
 ## 1. Crooked on purpose: the rule for every model
-The tools are in `tools/kit/look.py` (its top lists them); scripts with their own modelling tools do the same by hand. Worked examples, each straight piece beside the same piece made crooked: `tools/look/wonk_examples.py`, standing in the lab.
-1. **Nothing is square, straight, level or the same twice.** Every part gets at least one of: a lean, a taper, a bend, a sag, a twist. `m.box(size, at, color, wonk=1.0)` picks them by the model's seed; `lean=(4, -2), taper=0.8, bend=(0.05, 0), twist=6, sag=0.1` say them exactly.
-2. **Lean as one thing.** Build a whole shack, stall or fence inside `with m.crooked((w, h, d), lean=(5, -3), sag=0.1, twist=4):` so that its parts lean together and nothing comes apart. Walls and posts 3 to 6 degrees, small things up to 10; collision boxes stay straight, so no more than 6 on what people walk into.
-3. **Fat foot, thin top.** Posts, legs, poles and walls taper by 10 to 30% (`taper=0.7` to `0.9`). Thicker than real: posts 16 cm and up, planks 6 cm and up, nothing thinner than 2 cm.
-4. **Level lines sag.** Roofs, rails, beams, shelves, awnings and wires hang in the middle: `sag` of 3 to 6% of the length.
-5. **Planks, not panels.** Anything of wood is `m.planks((w, h, thick), at, WOOD)`: each board has its own width, length, tilt and tone, gaps between, tops that don't line up, now and then one missing (`skip=0.1`). Never one box for a wooden wall.
-6. **Hung, not mounted.** A sign hangs from one nail, turned 10 to 20 degrees; a shutter from one hinge; a lamp off centre. Put the nail at the origin of a `m.moved(...)` and turn that.
-7. **Mended and knocked.** One or two `m.patch(w, h, at, color)` in another colour on a big surface; one `with m.dented(at, radius, deep):` on tin, drums and car bodies. Few and big, where eyes go.
+The tools are in `tools/kit/look.py` (its top lists them); scripts with their own modelling tools do the same by hand. Worked examples, each straight piece beside the same piece made crooked (and a shack made too timidly, between them): `tools/look/wonk_examples.py`, standing in the lab.
+1. **Nothing is square, straight, level or the same twice, and it shows from across the road.** Every part gets at least one of: a lean, a taper, a bend, a sag, a twist. `m.box(size, at, color, wonk=1.0)` picks them by the model's seed; `lean=(7, -3), taper=0.7, bend=(0.08, 0), twist=6, sag=0.3` say them exactly. If you have to look for it, it is too little: double it.
+2. **Lean as one thing.** Build a whole shack, stall or fence inside `with m.crooked((w, h, d), wonk=1.0):` (or `lean=(6, -3), twist=6, taper=1.18, along="y"`) so that its parts lean together and nothing comes apart. Huts and walls 3 to 6 degrees, posts 4 to 8, small things up to 12. Collision boxes stay straight: where people walk against something that leans more than 6 degrees, fit its solid to the leaning shape.
+3. **Fat foot, thin top; buildings the other way.** Posts, legs and poles are a fifth to two fifths thinner at the top (`taper=0.6` to `0.8`). Huts, stalls and walls are a tenth to a fifth **wider at the top** than at the foot (`taper=1.1` to `1.2, along="y"`): top-heavy, like a drawing. Thicker than real: posts 20 cm and up, planks 8 cm and up, nothing thinner than 2 cm.
+4. **Level lines sag, and roofs have a real swayback.** Rails, beams, shelves, awnings and wires hang in the middle by a twentieth of their length; a roof by a tenth (`sag=0.4` on a 4 m roof), built inside one `crooked` so its sheets sag together. Upright things belly: `bow=`, `swell=`.
+5. **Planks, not panels.** Anything of wood is `m.planks((w, h, thick), at, WOOD)`: each board has its own width (from half to one and a half of the mean), length, tilt, taper and tone, uneven gaps, tops that don't line up (`uneven=0.12` and more), now and then one missing (`skip=0.1`). Never one box for a wooden wall.
+6. **Hung, not mounted.** A sign hangs from one nail, turned 15 to 25 degrees, bigger than it should be and lopsided; a shutter from one hinge; a lamp off centre. Put the nail at the origin of a `m.moved(...)` and turn that.
+7. **Mended and knocked.** One or two big `m.patch(w, h, at, color)` in another colour on a big surface (a third of its width); one deep `with m.dented(at, radius, deep):` on tin, drums and car bodies. Few and big, where eyes go.
 8. **Sets are uneven.** Rows of posts, bottles, steps, fence rails: `m.uneven(height, 0.1)`, `m.stray(0.05)` for each one's height, gap and turn. No two the same; none on a grid.
 9. **Colour strays a little, part by part:** it does by itself (5%); `m.tone(color, 0.09)` for more between boards and sheets.
 10. **Edges stay round and the silhouette stays simple.** Every edge is bevelled (1 to 3 cm in the hand, 2 to 6 cm on furniture and buildings, up to a quarter of a layer on rock). Crooked is in the big shape, read from 30 m; it is never made of small noise, and never broken: a thing still looks as if it does its job. Proportions are pushed: fat bases, big heads, thick edges.
 
-![Straight and crooked: drums, posts, signs](pictures/look/wonk_things.jpg)
-![Straight and crooked: a shack](pictures/look/wonk_shack.jpg)
+![A box, too little, and this much](pictures/look/wonk_shack.jpg)
 
-In each pair the left one is wrong (a true cylinder, an upright post, a sign bolted on square, a box for a shed) and the right one is the style.
+**This much, not this little.** Left: a box for a shed, wrong. Middle: crooked by numbers too small to see (2 degrees of lean, even planks, a flat roof): it reads as a box slightly out of true, and is just as wrong. Right: the style. The lean, the flare, the swayback and the fat posts all read from the road.
+
+![Straight and crooked: drums, posts, signs](pictures/look/wonk_things.jpg)
+
+In each pair the left one is wrong (a true cylinder, an upright post, a sign bolted on square) and the right one is the style.
 
 ## 2. Painted: what the shader does, and what a model must give it
 A model carries **shape and plain colour only**. The paint is laid on by the one shared shader (`look/shaders/soft.gdshaderinc`), on every model, with no UVs and no textures of your own:

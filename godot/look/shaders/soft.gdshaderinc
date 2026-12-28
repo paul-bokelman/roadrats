@@ -84,8 +84,8 @@ void fragment() {
 	}
 	if (chips > 0.0) {
 		float gone = hand.g + (chips - 1.0) * 0.22;
-		colour = mix(colour, colour * 1.22 + 0.03, smoothstep(0.885, 0.90, gone) * near);      // (a pale rim where it lifts)
-		colour = mix(colour, worn.rgb, smoothstep(0.915, 0.93, gone) * near);
+		colour = mix(colour, colour * 1.22 + 0.03, smoothstep(0.84, 0.855, gone) * near);      // (a pale rim where it lifts)
+		colour = mix(colour, worn.rgb, smoothstep(0.875, 0.89, gone) * near);
 	}
 	float lit_edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2) * rim;
 	ALBEDO = mix(colour, colour * 1.5 + 0.22, lit_edge);

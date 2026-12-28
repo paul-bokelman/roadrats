@@ -12,13 +12,14 @@ vec3 desert_floor(vec2 at, vec3 ground, float plain, float near) {
 	if (near > 0.0) {
 		float patch_of = texture(marks, at * 0.031 + 0.6).r;
 		colour *= mix(1.0, mix(0.93, 1.05, smoothstep(0.35, 0.65, patch_of)), near);         // swept and unswept sand
-		float wave = dot(at, vec2(0.83, 0.55)) * 17.0 + texture(marks, at * 0.05).r * 22.0;  // ripples, here and there
+		float wave = dot(at, vec2(0.83, 0.55)) * 17.0 + texture(marks, at * 0.05).r * 22.0;  // ripples, in fields with bare sand between
 		float fine = 1.0 - smoothstep(0.5, 1.8, fwidth(wave));
-		colour *= 1.0 + 0.055 * sin(wave + 0.5 * sin(wave)) * fine * near * plain * smoothstep(0.52, 0.80, patch_of);
+		colour *= 1.0 + 0.10 * sin(wave + 0.5 * sin(wave)) * fine * near * plain * smoothstep(0.42, 0.70, patch_of);
 		vec4 hand = texture(paint, (at + vec2(mid, wide) * 1.4) * vec2(0.055, 0.10));        // long sweeps of the brush, with the wind
-		colour *= 1.0 + (hand.r - 0.5) * 0.13 * near;
-		colour = mix(colour, colour * vec3(1.08, 0.95, 0.86), smoothstep(0.83, 0.86, hand.g) * near * 0.55);              // dabs of a redder sand
-		colour = mix(colour, colour * vec3(1.05, 1.04, 0.99) + 0.012, smoothstep(0.83, 0.86, 1.0 - hand.g) * near * 0.6);   // and of a paler one
+		colour *= 1.0 + (hand.r - 0.5) * 0.22 * near;
+		colour *= mix(1.0, mix(0.93, 1.05, smoothstep(0.46, 0.54, hand.a + (hand.b - 0.5) * 0.2)), near);                   // two tones, the edge between them dragged
+		colour = mix(colour, colour * vec3(1.10, 0.92, 0.80), smoothstep(0.78, 0.81, hand.g) * near * 0.7);                // dabs of a redder sand
+		colour = mix(colour, colour * vec3(1.07, 1.06, 1.0) + 0.02, smoothstep(0.78, 0.81, 1.0 - hand.g) * near * 0.75);   // and of a paler one
 		float here = smoothstep(0.55, 0.95, texture(marks, at * 0.083 + 0.37).r * 0.7 + (1.0 - plain) * 0.75);
 		float grit = smoothstep(0.15, 0.5, texture(marks, at * 1.15).a);                     // specks only: real stones are models
 		float light_grit = smoothstep(0.2, 0.6, texture(marks, at.yx * 0.83 + 0.31).a);

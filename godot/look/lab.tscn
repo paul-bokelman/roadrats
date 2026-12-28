@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_sign.glb" id="wonk_sign"]
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_straight_shack.glb" id="wonk_straight_shack"]
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_shack.glb" id="wonk_shack"]
+[ext_resource type="PackedScene" path="res://look/lab_models/wonk_timid_shack.glb" id="wonk_timid_shack"]
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_straight_drum.glb" id="wonk_straight_drum"]
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_drum.glb" id="wonk_drum"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/arch_a.glb" id="arch"]
@@ -160,7 +161,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0.02, 9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.02, 9)
 
 [node name="WonkStraightShack" parent="." instance=ExtResource("wonk_straight_shack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0.02, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0.02, -1)
+
+[node name="WonkTimidShack" parent="." instance=ExtResource("wonk_timid_shack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0.02, -1)
 
 [node name="WonkShack" parent="." instance=ExtResource("wonk_shack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.02, -1)
