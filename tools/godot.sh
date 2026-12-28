@@ -59,7 +59,7 @@ used() { ps -o time= -p "$1" 2>/dev/null | awk -F'[:.]' '{ n = NF; s = $(n-1) + 
 ( last=$(used "$child"); still=0
   while kill -0 "$child" 2>/dev/null; do
 	sleep 10; now=$(used "$child"); [ -z "$now" ] && break
-	if [ $(( now - ${last:-0} )) -lt 50 ]; then still=$((still + 10)); else still=0; last=$now; fi
+	if [ $(( now - ${last:-0} )) -lt 20 ]; then still=$((still + 10)); else still=0; fi; last=$now
 	if [ "$still" -ge "${RR_GODOT_STALL:-70}" ]; then
 		echo "tools/godot.sh: this run used no processor time for ${still}s: it hung and was stopped ($*)" >&2
 		kill "$child" 2>/dev/null; sleep 2; kill -9 "$child" 2>/dev/null; exit
