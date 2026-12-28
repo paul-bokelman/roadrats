@@ -122,8 +122,10 @@ func _leaves_while_the_cargo_is_loose() -> void:
 	place.truck.seats.empty(me)
 	place.load_cargo()
 	await pause(0.5)
-	place.run.statue_loaded()
-	place.run.statue_roped(RunTuning.standard().ropes)
+	var ropes := Lashing.of(place.cargo)
+	while ropes.count() < RunTuning.standard().ropes and ropes.tie(me):
+		pass
+	check(await until(func() -> bool: return place.run.statue.roped == RunTuning.standard().ropes, 3.0), "tied down: %d" % place.run.statue.roped)
 	await _both("tied down again")
 
 

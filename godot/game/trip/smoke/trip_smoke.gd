@@ -125,11 +125,16 @@ func _host() -> void:
 	await pause(1.5)
 	await _both("off")
 	_tell("heave")
-	check(await until(func() -> bool: return run.statue.aboard, 15.0), "the client heaves it back on")
+	check(await until(func() -> bool: return run.statue.aboard, 15.0), "the client heaves it back up")
+	if not run.statue.aboard:
+		place.load_cargo()                               # (so that the rest can be seen)
 	await pause(2.0)
-	check(run.statue_roped(RunTuning.standard().ropes) and run.statue.roped == 2, "the host ties it down")
+	var ropes := Lashing.of(place.cargo)
+	while ropes.count() < RunTuning.standard().ropes and ropes.tie(me):
+		pass
+	check(await until(func() -> bool: return run.statue.roped == 2, 3.0), "the host ties it down: %d" % run.statue.roped)
 	await _both("tied")
-	_put_rig(5)
+	_put_rig(run.route.stops.size() - 1)
 	check(await until(func() -> bool: return run.is_over()), "delivered")
 	await _both("ending")
 	check(await until(func() -> bool: return place.ending.board != null, 40.0), "the results are up")
@@ -280,7 +285,7 @@ func _client() -> void:
 	check(not me.ghost and me.ride == null, "with a body")
 	check(await until(func() -> bool: return "heave" in _parts, 60.0), "the cargo lies on the ground")
 	check(not place.run.statue.aboard, "and I know")
-	var hold := place.load_._heave
+	var hold: Interactable = place.cargo._heave
 	me.put_at(Transform3D(Basis.IDENTITY, place.cargo.global_position + place.cargo.global_basis.x * 1.4 + Vector3.UP * 0.1))
 	await pause(0.7)
 	Net.ask_host(me, &"ask_use", [hold])
