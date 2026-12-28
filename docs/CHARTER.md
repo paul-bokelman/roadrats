@@ -3,55 +3,69 @@
 What the game is. It wins over every other document. "Road Rats" is a working title.
 
 ## The game in one line
-Smuggle something ridiculous across the country with your friends, in one old truck.
+**Keep it together.** Get a truck that is falling apart, and the marble statue on it, across the desert with your friends before the sun goes down.
 
-- **What you do:** get the cargo to the buyer, in any condition.
-- **What people love:** hanging out on the back of a moving truck until something goes horribly wrong.
-- **What is different:** the cargo. Each kind makes a different trip.
+- **What you do:** deliver the statue to the buyer before dark, with as much of it left as you can.
+- **What people love:** hanging on to the back of a truck on a bad road until something comes off.
 - **Who you are:** just some guys. This is their first smuggling run, and it shows.
 
-## Rules for everything we add
-1. **Less is more.** A few things done well. Nothing is added to fill space: not features, not decoration, not interface, not effects.
-2. A new idea must get in the way of the delivery or make the ride funnier, and nobody should need it explained.
-3. Friends can ruin everything, and working together still wins.
-4. Mostly chill, with chaos. The quiet stretches are for talking.
+## The eight pillars
+1. **One verb: hold.** One grab button: hold the wheel, hold on to the truck, hold the statue down, carry what fell off. Over rough ground whoever holds nothing falls off.
+2. **One bar each.** Every person has strength; the truck has gas. Neither is drawn on the screen: a body shows how spent it is, the dash shows the gas.
+3. **One shared goal:** the statue, at the buyer, before dark.
+4. **Unequal states.** Whoever carried the wheel back is spent and can't hold on. The cab has two seats for four.
+5. **A world that makes situations.** The road is rough and different every run. Nothing is a scripted "event" that the ground and the rules below could make by themselves.
+6. **Friends are tools and hazards.** They can grab the wheel or the handbrake, undo a rope, shove and throw each other, drive off without people.
+7. **A clock: the sun.** The run starts at midday. The buyer flies out at nightfall.
+8. **Funny, recoverable failure.** Falling off is a knock-down. A stranded truck can always be got going again. The run is lost only when the statue is gone for good or the buyer has left.
 
-## This version (the first, to try the idea)
-One full run, start to delivery, about 15 minutes, for 1 to 4 players online with voice that carries by distance. First person. Driving is easy.
+## Rules for everything we add
+1. **Less is more.** A few systems that collide. A new idea must come out of the ground, the truck, the statue or the crew; it is never patched on.
+2. Nobody should need it explained.
+3. Mostly chill, with chaos. The quiet stretches are for talking.
+
+## The three rules everything comes from
+1. **The ground is the content.** Every stretch has a slope, a grip, a roughness and a width. How fast to take it is the driver's whole decision.
+2. **Everything is a thing, held on by something that can give.** The statue by its ropes, the truck's parts by their bolts, people by their grip. A hard enough jolt breaks any of them, and somebody gets out and puts it back by hand.
+3. **Two bars.** Holding on, carrying, pushing and being hit drain a person's strength; food, water and a seat in the cab give it back. Driving burns gas; gas is at the pumps and in what lies beside the road.
+
+## This version
+One run, 15 to 20 minutes, for 1 to 4 players online with voice that carries by distance. First person. Driving is easy to do and hard to do gently.
 
 | Part | What it is |
 |---|---|
-| Start | A desert pit stop. The cargo is already loaded. Get in and drive |
-| Region | One: the desert |
-| Truck | A big old 1960s farm truck: a cab for two, and behind it a long wooden body with tall plank walls and an open back, big enough for four, with hay bales and a few things in it. It tows an old wooden trailer that carries the cage. Walk on both, cross between them, climb them, fall off them; the trailer sways and can come uncoupled |
-| Cargo | A tiger in a cage. It gets hungry. Unfed, it shakes the cage, then breaks out and rampages on the truck: it swipes people off and kills whoever it corners. Meat in the cage lures it back |
-| Truck trouble | The cage comes loose and slides off. Out of gas: push. Overheating: pour water in |
-| On the road | A cattle stampede. A dust devil. A rickety, narrow bridge over a deep and deadly ravine |
-| Stops | A gas station, a scrapyard mechanic, a diner, a shady roadside stall |
-| Bad decisions | Beer: you sway, see double, steer late and slur. Mystery pills from a small jar in the truck with a handwritten "fun pills" label, taken out one at a time; they look fun and wrong, and nobody knows what one does. One of six at random: your voice swaps with a friend's; your legs won't stop running; you really shrink to half size; you float slowly up into the air for 30 seconds and then fall; colours go strange and every sound is warped; you swap places with something nearby, a friend or the tiger |
-| Money | One shared wad of cash. Pay, or steal and live with it: the keeper comes out with a broom and chases the thief on his own lot only; a hit is a knock-down; he gives up after about 20 seconds and sells nothing while angry |
-| End | The buyer. A score for the tiger's state, the crew and the truck, and the time. Then a group photo |
+| Start | A desert pit stop at midday. The statue is roped to the trailer. Get in and drive |
+| The valley | One road of about 4.5 km through a desert valley, made anew each run. Mesa walls and drops close its sides; inside them side tracks, shortcuts and places to find |
+| Rough ground | Washboard, ruts, rock fields, steep loose climbs, soft sand, washouts, a canyon, switchbacks and a ledge, a ravine with a rickety bridge |
+| Truck | A big old 1960s farm truck with a face: a cab for two, a wooden bed with rails to hold, an open back, a wooden trailer behind. Its wheels, doors, hood, tailgate and bumper are things: they come off in a crash or a hard enough jolt, lie where they fell, and go back on by hand. With a wheel missing it drags and pulls to one side |
+| Gas | One tank, read on the dash. It coughs before it runs dry. A spare can rides along from the start; more is at the pump and in wrecks. Out of gas: carry a can to it, or push |
+| Cargo | A marble statue of a proud man, taller than the crew, heavy and top-heavy. It is roped to the trailer; jolts work the ropes loose, and then it walks, tips and falls off. Its pointing arm, its other arm and its head snap off at a hard knock and can be carried along. One alone drags it; more lift it |
+| Strength | Holding on over bumps, carrying, dragging and pushing tire a person; so does being knocked about. Spent, his hands open. He pants, his arms shake, his fingers slip: no bar. Food and water bring it back at once, the cab seat slowly |
+| Tools | A rope ties the statue (or anything heavy) down. A plank bridges a washout or goes under a wheel in sand |
+| Beside the road | Wrecks, shacks and camps on side tracks, with gas, food, water, rope, planks, spare parts and cash |
+| Stops | Three a run out of four (the gas station always): gas station, scrapyard, diner, shady stall. Things can be bought, stolen, thrown and broken there, and the keeper minds. Drive into the pump and it blows up |
+| Bad decisions | Beer and the jar of fun pills, as before |
+| Money | One shared wad: a little at the start, more where you find or steal it. The buyer pays for the statue by what is left of it and how much daylight is left |
+| The clock | Midday at the start, golden hour by the last third, dusk, then night with one working headlight. At nightfall the buyer's plane leaves |
+| End | The buyer looks the statue over and pays. A group photo |
 
-- **Nothing chases you.** The cargo, the gas and the road are the pressure.
+- **Nothing chases you.** The road, the statue, the gas and the sun are the pressure.
 - **Left behind:** friends must come back for you. If they reach the next stop without you, you turn up there.
 - **Dying:** you are a ghost who watches and talks until the truck reaches the next stop. Small hits only knock you down.
-- **Failing:** only when the tiger or the truck is gone for good. Otherwise you deliver.
-- **Friends can:** grab the wheel or the handbrake, open the cage or undo its straps, shove and throw each other, drive off without people.
-- **Things are physical.** Most objects in the world are real physical things with properties in data (weight, what they are made of, whether they break, roll, spill or can be eaten): they slide, fall off, get carried, thrown and broken. A hard enough hit knocks a person out, and the harder the hit, the longer; friends can drag and throw a knocked-out friend.
-
-## The road
-Not one long flat line. A barren desert highway put together anew each run from different stretches: open flats, a canyon, a climb with switchbacks, rolling hills and dry washes, the ravine. A little beside it: poles, signs, wrecks, cacti. Hills and bends are what throw the cage and the passengers about.
+- **Failing:** the statue is at the bottom of the ravine, or night has fallen. Otherwise you deliver something.
+- **Things are physical,** with properties in data (weight, what they are made of, whether they break, roll, spill or can be eaten).
 
 ## The look
-- **The gold standard is Dear Passengers:** chunky, smooth, clean shapes; rich, crisp detail where it matters; soft surfaces with a gentle shine; strong colours; polish. PEAK is the second reference. Ours is its own: nothing is copied from another game.
-- **The people:** one guy for everybody: a short, fat, soft pear who is nearly all mouth, in an undershirt and a dad cap, with a thumb and three fat fingers on each hand. His mouth flaps when the player talks. Players differ by a body colour they choose and a few ordinary things to wear (a hat, a top, one extra), and nothing more. Very simple, and a blank face while everything goes wrong.
-- **The tiger** is the star: properly modelled and rich, never a plain lump. Pale, hateful eyes in dark sockets. Its cage is a rusty third-hand goat cage that looks as if it won't hold.
-- **The world:** sunny, warm, mostly empty. Buildings and signs are true to a real desert highway, simplified.
-- **The interface:** almost nothing on screen while playing. The menu is the crew sitting about on the parked truck at a desert pit stop.
+- **Perfectly imperfect.** Chunky, crooked, hand-built shapes: nothing quite square, straight or level; roofs sag, posts lean, signs hang off one nail. Exaggerated proportions and strong silhouettes. On them, simple hand-painted surfaces: broad brush strokes, soft gradients, painted wear, chips and patches. Plain forms and colour come first; the paint is the detail.
+- **The world is the star.** A valley with landmarks you steer by and remember. Dense where it matters (the road's edge, stops, finds, landmarks), wide open between. Real desert landforms, pushed.
+- **The light tells the time:** white midday, long gold, a burning sunset, blue dusk, a starry night.
+- **The people:** one guy for everybody: short, fat, soft, nearly all mouth, in an undershirt and a dad cap, repainted in the same hand. Players differ by a body colour and a few ordinary things to wear.
+- **The statue** is the same guy in marble, larger than life and very pleased with himself.
+- **The interface:** almost nothing on screen while playing. What is there looks hand-made, like the rest: lettering and paper, no boxes of chrome.
+- Nothing is copied from another game.
 
 ## Later, not now
-More regions (farm country, deep woods, snow, the border) and cargo (a grand piano, a marble statue, a giant egg, a man named Carl); a sheriff behind you; the engine that runs on a friend's engine noises; banned words; tree sap; truck upgrades; hitchhikers; rival smugglers; a flat tyre; a plane landing on the road.
+More regions and cargo (a grand piano, a giant egg, a man named Carl, a tiger in a cage: its code is in the history); other traffic, hitchhikers and people at the roadside; a sheriff; truck upgrades; a flat tyre; a plane landing on the road.
 
 ## Not decided yet
 - The name.
-- Is the shared cash an object somebody carries? Today it is a number on the screen.
