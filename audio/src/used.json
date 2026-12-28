@@ -6,9 +6,6 @@
   "gulp",
   "pill_swallow"
  ],
- "G_12_Animals_G12_13_Dog_Howling.wav": [
-  "coyote_far"
- ],
  "G_12_Animals_G12_16_Cows_Mooing.wav": [
   "cattle_moo"
  ],
@@ -111,10 +108,6 @@
  "R_Animals_Misc_R01_26_Crickets_Chirping_at_Night.wav": [
   "air_dusk"
  ],
- "R_Animals_Misc_R01_42_Night_Time_Crickets.wav": [
-  "air_golden",
-  "air_midday"
- ],
  "R_Animals_Misc_R01_45_Far_Away_Crickets.wav": [
   "air_night"
  ],
@@ -122,6 +115,7 @@
   "insects_dusk"
  ],
  "R_Animals_Misc_R27_36_Crickets_and_Flies.wav": [
+  "air_midday",
   "flies"
  ],
  "R_Animals_Misc_R28_15_Chirping_Crickets.wav": [
@@ -177,6 +171,12 @@
  ],
  "R_Fights_R19_27_Big_Fight_Punches.wav": [
   "punch"
+ ],
+ "R_Fire_R09_67_Small_Crackling_Fire.wav": [
+  "camp_fire"
+ ],
+ "R_Fire_R09_73_Campfire_Crackle.wav": [
+  "camp_fire"
  ],
  "R_Fire_R27_25_Large_Fire_Burning.wav": [
   "pump_fire"
@@ -263,6 +263,7 @@
   "tyres_soft"
  ],
  "R_Foley_Props_3_R24_18_Tent_or_Tarp_Whoosh.wav": [
+  "awning_flap",
   "broom_swing",
   "rope_off",
   "throw"
@@ -286,6 +287,7 @@
   "shove"
  ],
  "R_Foley_Props_4_R04_32_Wood_Sticks_Break.wav": [
+  "camp_fire",
   "egg_break",
   "marble_break",
   "marble_crack",
@@ -294,12 +296,14 @@
  "R_Foley_Props_4_R21_39_Nut_Shells_Breaking.wav": [
   "marble_break",
   "marble_crack",
-  "tyres_rock"
+  "tyres_rock",
+  "wheel_roll"
  ],
  "R_Foley_Props_4_R22_35_Wood_Foley_Hollow_Flat_Surface.wav": [
   "body_knock",
   "rattle_tailgate",
   "rope_off",
+  "trailer_rattle",
   "tyres_planks",
   "tyres_washboard"
  ],
@@ -341,8 +345,7 @@
   "step_tar"
  ],
  "R_Footsteps_3_R11_01_Footsteps_on_Gravel.wav": [
-  "tyres_dirt",
-  "wheel_roll"
+  "tyres_dirt"
  ],
  "R_Footsteps_3_R11_22_Uneven_Footsteps_on_Dirt.wav": [
   "fall_tumble",
@@ -364,8 +367,7 @@
   "hay_drop",
   "marble_break",
   "score_sum",
-  "soft_hit",
-  "wheel_bounce"
+  "soft_hit"
  ],
  "R_Machines_1_R16_26_Water_Pump.wav": [
   "water_pour"
@@ -383,7 +385,8 @@
   "frame_groan"
  ],
  "R_Metal_R16_29_Squeaky_Wheel.wav": [
-  "susp_thump"
+  "susp_thump",
+  "windpump"
  ],
  "R_Metal_R16_30_Large_Metal_Squeak.wav": [
   "brake_squeal",
@@ -408,16 +411,13 @@
   "hitch_on",
   "metal_hard",
   "rattle_bumper",
-  "rattle_wheel"
+  "rattle_wheel",
+  "trailer_rattle"
  ],
  "R_Metal_R27_37_Metal_Clanks_and_Hits.wav": [
   "grip_iron",
   "hitch_clank",
   "metal_hard"
- ],
- "R_Trucks_R16_21_Large_Truck_on_Gravel.wav": [
-  "tyres_rock",
-  "wheel_roll"
  ],
  "R_Trucks_R16_56_Loud_Sputtering_Engine_with_Squeaks.wav": [
   "engine_coast",
@@ -451,6 +451,9 @@
  "R_Voices_Men_1_R15_49_Man_Hyperventilating_and_Screaming.wav": [
   "breath_ragged"
  ],
+ "R_Voices_Men_1_R15_52_Man_Breathing_In_and_Out.wav": [
+  "breath_easy"
+ ],
  "R_Voices_Men_2_R19_16_Male_Grunts.wav": [
   "drag_out",
   "grunt_effort",
@@ -466,17 +469,14 @@
   "meat_slap",
   "pill_swallow"
  ],
- "R_Voices_Mixed_R17_51_Man_Breathing.wav": [
-  "breath_easy"
- ],
- "R_Wagons_R21_63_Wooden_Wagon_Rattles_and_Rolls.wav": [
-  "trailer_rattle"
- ],
  "R_Wagons_R22_02_Metal_Rattle_Wood_Rattle_for_Wagon.wav": [
   "susp_land"
  ],
  "S_AMBIENCE_AMBInd_Factory_interior_with_large_exhaust_fan_CS_USC.wav": [
   "pump_run"
+ ],
+ "S_ANIMALS_ANMLWdog_Wolf_howls_with_reverb_CS_USC.wav": [
+  "coyote_far"
  ],
  "S_BIRDS_BIRDMisc_Raven_scolding_CS_USC.wav": [
   "bird_raven"
@@ -505,12 +505,18 @@
   "sign_squeak",
   "tin_creak"
  ],
+ "S_DOORS_DOORWood_Old_shack_screen_door_opens_closes_with_CHS_USC.wav": [
+  "shack_door"
+ ],
  "S_FIGHT_FGHTBf_Body_falls_on_dirt_grunts_CS_USC.wav": [
   "fall_ground",
   "fall_tumble"
  ],
  "S_FOOD_DRINK_FOODDrnk_Opening_a_can_of_beer_or_soda_with_opener_CS_USC.wav": [
   "bottle_open"
+ ],
+ "S_MACHINES_MACHAntq_WINDMILL_Windmill_turning_and_creaking_CS_USC.wav": [
+  "windpump"
  ],
  "S_MECHANICAL_MECHClik_Metal_clicks_several_takes_CS_USC.wav": [
   "nozzle",
@@ -539,6 +545,9 @@
  ],
  "S_METAL_METLMvmt_Fender_flapping_on_damaged_car_bouncing_CS_USC.wav": [
   "rattle_hood"
+ ],
+ "S_SPORTS_SPRTMisc_Bouncing_a_big_red_rubber_ball_CS_USC.wav": [
+  "wheel_bounce"
  ],
  "S_VEHICLES_VEHCar_Car_engine_tries_to_start_with_week_battery_CS_USC.wav": [
   "engine_fail",

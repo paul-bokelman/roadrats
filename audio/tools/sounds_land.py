@@ -12,22 +12,16 @@ def swells(n, seed, count, rise=(1.5, 3), hold=(2, 6), fall=(2.5, 4.5)):
         k = (int(c) + np.arange(len(e))) % n; y[k] = np.maximum(y[k], e)
     return y
 def unit(x): return x / (np.sqrt((x ** 2).mean()) + 1e-12)
-def cicadas(sec, seed, count):
-    """Heat that sings: a wall of insects far higher than a voice, rasping, in slow swells with nothing between them."""
-    x = raw("R01_42")[int(3 * SR):int(36 * SR)]; n = int(sec * SR); t = np.arange(n) / SR; y = np.zeros(n)
-    for i, (rate, hz) in enumerate(((1.7, 118.), (2.05, 94.))):
-        c = unit(strewn(bp(pitch(x, rate), 3800, 9500), sec, seed + i, (1.4, 3.))[:n]); rasp = 1 - .55 * (.5 + .5 * np.sin(2 * np.pi * hz * t + 3 * np.sin(2 * np.pi * .31 * t + i))) ** 2
-        y += c * rasp * swells(n, seed + 10 * i, count - i) * db(-3 * i)
-    return y
 def far(x, sec=2.2, wet=-5, dark=2600, seed=1): return room(x, sec, wet, dark, seed, .06)      # a long way off, across open ground
 def put(y, x, at, gain=0):
     k = (int(at * SR) + np.arange(len(x))) % len(y); y[k] += x * db(gain)
 
-@sound("world", -41, loop=True, wide=True, kind=(20, 60, 150, 9000))
-def air_midday():                                  # white heat: the cicadas' shimmer, and dry air under it
-    return low_air(34, 3) * slow(34 * SR, 4, 2.5, 1, 2, 5) + cicadas(34, 5, 4) * .085
-@sound("world", -43, loop=True, wide=True, kind=(20, 60, 100, 6000))
-def air_golden(): return low_air(38, 6) * slow(38 * SR, 7, 2.5, 1, 3, 4) + cicadas(38, 8, 2) * .03       # the cicadas thin out. (Its birds are bird_evening: never in the same place twice)
+@sound("world", -41, loop=True, wide=True, kind=(20, 60, 40, 600))
+def air_midday():                                  # white heat: dry air with nothing in it, and a fly that comes by and goes (no cicadas: we have no recording of one)
+    n = 34 * SR; fly = unit(strewn(bp(raw("R27_36")[int(2 * SR):int(38 * SR)], 140, 1100), 34, 5, (1.4, 3.))[:n])
+    return low_air(34, 3) * slow(n, 4, 2.5, 1, 2, 5) + fly * swells(n, 15, 2, (1.5, 3), (1, 3), (2, 4)) * .02
+@sound("world", -43, loop=True, wide=True, kind=(20, 60, 40, 600))
+def air_golden(): return low_air(38, 6) * slow(38 * SR, 7, 2.5, 1, 3, 4)                                   # the heat lets go: stiller air. (Its birds are bird_evening: never in the same place twice)
 @sound("world", -31, kind=(1, 7, 1200, 5500))
 def bird_evening():                                # golden hour: a canyon wren's falling song, a meadowlark, far off
     wren = takes("R30_39", (1.96, 6.33), tail=.3, gate=24)[0]; lark = takes("R30_40", (2.66, 4.74), (10.88, 12.43), tail=.3, gate=24)
@@ -49,8 +43,8 @@ def wire_hum():                                    # wind in the telegraph wire:
 @sound("world", -30, kind=(1.5, 6, 150, 1200))
 def owl(): h = takes("R01_27", (2.6, 5.15), (6.6, 9.15), tail=.2, gate=14); return [far(peak(x), 2., -8, 1500, i) for i, x in enumerate((h[0], h[1], pitch(h[0], .93)))]
 @sound("world", -31, kind=(2, 9, 250, 2200))
-def coyote_far():                                  # a dog's howls, higher and thinner, a mile away
-    return [far(peak(lp(pitch(x, 1.24 + .04 * i), 3200)), 2.8, -4, 2200, i) for i, x in enumerate(takes("G12_13", (11.0, 15.3), (1.62, 5.8), (18.7, 22.3), tail=.3, gate=14, low=250))]
+def coyote_far():                                  # something far off: a wolf's howls (a real one), a mile away across open ground
+    return [far(peak(lp(pitch(x, 1.06 + .03 * i), 3200)), 2.8, -4, 2200, i) for i, x in enumerate(takes("Wolf_howls", (1.26, 6.24), (7.24, 11.84), (12.61, 16.43), tail=.3, gate=0, low=250))]
 
 # ---------------------------------------------------------------- the clock speaks (instead of a score): A and E only
 @sound("hero", -22)

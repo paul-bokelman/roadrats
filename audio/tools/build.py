@@ -36,8 +36,9 @@ def engine(a, b, guide, hz, sec, weight, seed, top=6500, grit=1.2, lope=.3, miss
     x = shelf(lp(hp(steady(x), 45), top), 280, tilt); x /= rms(x); n = len(x); at, amp = firing(n, hz, seed, lope, miss); e = exhaust(n, at, amp, seed); e /= rms(e)
     x = x * (.3 + .7 * np.interp(np.arange(n), at, amp))
     if wheeze is not None:                         # the breath it draws for every firing, when it is asked for too much
-        w = bp(np.resize(hiss(n / SR + .1, seed + 9, -3), n), 190, 620); g = np.zeros(n); g[at[at < n]] = amp[at < n]
-        puff = signal.fftconvolve(g, np.hanning(int(SR / hz * 1.7)))[:n]; x = x + w / rms(w) * (.45 + puff / puff.max()) * db(wheeze) * slow(n, seed, 2.5, 1, 2, 3)
+        w = bp(np.resize(hiss(n / SR + .1, seed + 9, -3), n), 170, 450); g = np.zeros(n); g[at[at < n]] = amp[at < n]
+        puff = signal.fftconvolve(g, np.hanning(int(SR / hz * 1.7)))[:n]; gasp = .1 + .9 * (.5 + .5 * np.sin(2 * np.pi * 4.3 * np.arange(n) / SR + 2 * slow(n, seed + 1, 1, 1, 2))) ** 2      # and it gasps, four times a second
+        x = x + w / rms(w) * (.45 + puff / puff.max()) * gasp * db(wheeze) * slow(n, seed, 2.5, 1, 2, 3)
     return detone(wander(loop(drive((x + e * db(weight)) * .22, grit), sec, .6), drift, seed))
 @sound("truck", -34, loop=True)
 def engine_idle(): return engine(49, 54.2, [(0, 47), (5, 47)], 33, 6.6, 3, 1, 5000, lope=1., miss=.75)       # 660 a minute, and it lopes
@@ -46,7 +47,7 @@ def engine_low(): return engine(10.5, 18, [(0, 58), (6, 74), (7.5, 72)], 70, 5.6
 @sound("truck", -31.5, loop=True)
 def engine_mid(): return engine(61, 74, [(0, 112), (8, 116), (13, 117)], 105, 8, 3, 3, lope=.4, wheeze=-12, tilt=-8)  # 2100
 @sound("truck", -29, loop=True)
-def engine_high(): return bell(engine(61, 74, [(0, 112), (8, 116), (13, 117)], 140, 7, 6, 4, 6000, 2.2, lope=.3, wheeze=-7, tilt=-17), 240, 2)   # 2800: it wheezes
+def engine_high(): return bell(engine(61, 74, [(0, 112), (8, 116), (13, 117)], 140, 7, 6, 4, 6000, 2.2, lope=.3, wheeze=2, tilt=-19), 240, 2)   # 2800: it wheezes
 @sound("truck", -37, loop=True)
 def engine_coast():                                # foot off: nothing pulls, the pipe burbles and pops as it likes
     x, _ = straighten(raw(SIX)[int(61 * SR):int(74 * SR)], [(0, 112), (8, 116), (13, 117)], 85); x = lp(steady(x), 700); n = len(x); r = rng(6)
@@ -176,9 +177,12 @@ def hitch_clank():
 def hitch_off(): k = ev("Hitting_chain", 5, 8); m = ev("R26_14", 1, 24); return [end(mix(peak(lp(pitch(m[i], .7), 4000)), (peak(lp(k[i], 6500)), .1, -9), (thump(75, 36, .35), 0, -2))) for i in range(2)]
 @sound("trailer", -20)
 def hitch_on(): m = ev("R26_14", 9)[0]; j = ev("R16_35", 1)[0]; return [mix(peak(lp(pitch(j, .8), 4000)), (peak(lp(m, 4500)), .13, -4), (thump(85, 45, .22), .13, -3))]
-@sound("trailer", -38, loop=True)
-def trailer_rattle():                              # it is heard for the whole drive: laid out anew, so that nobody learns it by heart
-    x = lp(steady(raw("R21_63")[int(3.9 * SR):int(12.7 * SR)], .8), 6500); return strewn(x - .6 * bp(x, 320, 2800), 31, 17)       # (its middle is the voices')
+@sound("trailer", -38, loop=True, kind=(15, 40, 50, 1200))
+def trailer_rattle():                              # it is heard for the whole drive: the box's low drum, a board that knocks, the hitch's clunk; never twice the same way, and air between
+    sec = 24; low = ring_noise(sec, 31, -5, (45, -6), (95, 0), (210, -5), (480, -20), (1500, -40)); n = len(low); r = rng(17)
+    board = [knock(pitch(x, .75), 700, .012, -14, .14) for x in ev("R22_35", 0, 2, 11, 12)]; hitch = [mix(knock(pitch(q, .55), 500, .012, -16, .25), (thump(70 + 5 * i, 44, .15), 0, -4)) for i, q in enumerate(ev("R26_14", 1, 3))]
+    at = np.cumsum(r.uniform(.35, 1.5, 40)); at = at[at < sec - .5]; ht = np.cumsum(r.uniform(1.6, 4.2, 12)); ht = ht[ht < sec - .5]
+    return low / rms(low) * .5 * slow(n, 6, 3, 1, 2, 3) + laid(sec, board, at, 18, -8, .08)[:n] * 1.6 + laid(sec, hitch, ht, 19, -5, .06)[:n] * 1.8
 @sound("trailer", -26)
 def trailer_creak(): return each(ev("G52_16", 5, 9) + ev("R22_45", 24, 28, 36), lambda x: lp(pitch(x, .8), 4500))
 @sound("trailer", -31)
@@ -223,13 +227,12 @@ def tyres_washboard():                             # corrugations: fourteen thud
     wood = [peak(lp(short(pitch(x, .7), .07, .04), 900)) for x in ev("R22_35", 0, 1, 2, 11)]
     y = laid(sec, [thump(84 + 6 * i, 50, .07) for i in range(4)], at, 17, -5, .05, 0) + laid(sec, wood, at[::2], 18, -8, .08, .004) * .5
     return (y + laid(sec, TICK(2, 5, 11, 15), at[1::5], 19, -8, .15, .01) * db(-17)) * slow(len(y), 6, 2.5, 1, 2, 3, 5)
-@sound("road", -31, loop=True, kind=(6, 30, 60, 2500))
-def tyres_rock():                                  # a rock field: stones knock, crunch and pop out from under the tyres
-    sec = 10; x = ring_noise(sec, 20, -5, (40, -4), (80, 0), (200, -3), (450, -12), (1200, -24), (4000, -36)); n = len(x); r = rng(21)
-    rock = [peak(lp(short(q, .25, .15), 5000)) for q in ev("Falling_rock", 0, 1, 2, 5, 9, 12, 13, gate=0)]; nut = [peak(hp(short(q, .12, .08), 400)) for q in ev("R21_39", 0, 5, 7, 9, 17, 18)]
+@sound("road", -31, loop=True, kind=(6, 30, 50, 1500))
+def tyres_rock():                                  # a rock field: the tyres drum low, and stones knock and pop out from under them one at a time
+    sec = 10; x = ring_noise(sec, 20, -5, (40, -4), (80, 0), (200, -3), (450, -14), (1200, -30), (4000, -46)); n = len(x); r = rng(21)
+    rock = [knock(q, 1000, .02, -8, .12) for q in ev("Falling_rock", 0, 1, 2, 5, 9, 12, 13, gate=0)]; nut = [peak(hp(short(q, .03, .02), 1500)) for q in ev("R21_39", 0, 5, 7, 9, 17, 18)]
     kn = [thump(f, 52, .12) for f in (78, 92, 104, 118)]
-    c = strewn(held("R16_21", 4, 58, 4500, 500), sec, 51); x = x + c / rms(c) * .1 * db(-12)
-    return x * slow(n, 8, 3, 1, 2, 3) + (scatter(sec, rock, 5, 22, -14, 0, .2) * .5 + scatter(sec, nut, 3, 23, -16, -3, .25) * .35 + laid(sec, kn, np.sort(r.uniform(0, sec, 26)), 24, -9, .08, 0) * .8) * .42
+    return x * slow(n, 8, 3, 1, 2, 3) + (scatter(sec, rock, 2.6, 22, -12, 0, .2) * .55 + scatter(sec, nut, 1.2, 23, -14, -3, .25) * .2 + laid(sec, kn, np.sort(r.uniform(0, sec, 26)), 24, -9, .08, 0) * .8) * .42
 @sound("road", -29, loop=True)
 def tyres_planks():                                # the rickety bridge: every plank speaks
     h = [peak(short(lp(pitch(x, .62), 2200), .22, .12)) for x in ev("R22_35", 0, 1, 2, 3, 4, 9, 10, 12)]; r = rng(21); n = 6 * SR; y = np.zeros(n)
@@ -306,18 +309,14 @@ def wheel_off():                                   # the studs snap, and the hub
         out.append(end(mix(*st, (peak(lp(short(pitch(rang, .62 + .05 * i), .5, .3), 3500)), .16, -6), (thump(64 + 3 * i, 30, .42), .2 + .02 * i, 2), (peak(lp(rock[i], 3500)), .21 + .02 * i, -5))))
     return out
 @sound("parts", -21, kind=(.12, .8, 50, 900))
-def wheel_bounce():                                # one bounce of a heavy wheel: the rubber, the air in it, and the dirt under it
-    s = ev("R28_56", 5, 7, 8, 9, 6, most=.3); d = ev("R11_22", 1, 3, 7, 9, 4, tail=.06); out = []
-    for i in range(5):
-        n = int(.3 * SR); t = np.arange(n) / SR; f = (104 + 7 * i) * (1 + .25 * np.exp(-t * 30))
-        boing = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 16) + .4 * np.sin(2 * np.pi * np.cumsum(f * 1.52) / SR) * np.exp(-t * 26)
-        out.append(mix((peak(lp(short(pitch(s[i], .8), .3, .2), 800)), 0, 0), (fade(boing, .003, .1), .004, -5), (thump(72 + 4 * i, 44, .16), 0, -4), (peak(hp(short(d[i], .12, .08), 700)), .01, -15)))
-    return out
-@sound("parts", -33, loop=True, kind=(6, 30, 50, 1500))
-def wheel_roll():                                  # rolling away over the dirt, wobbling
-    x = ring_noise(8, 45, -5, (40, -8), (90, 0), (220, -2), (500, -12), (1500, -26), (6000, -40)); n = len(x); t = np.arange(n) / SR; g = lp(grit(46, 7), 5000)
-    wob = 1 + .55 * np.sin(2 * np.pi * 2.25 * t + .6 * np.sin(2 * np.pi * .375 * t)); c = strewn(held("R16_21", 4, 58, 4500, 500), 8, 50)      # a real tyre on real gravel, without its truck
-    return (x + c / rms(c) * .1 * db(-9)) * wob * slow(n, 4, 1.5, 2, 3) + g / rms(g) * .1 * db(-12)
+def wheel_bounce():                                # one bounce of a heavy wheel: a big rubber ball's bounce an octave down, with the truck wheel's weight and the dirt under it
+    b = ev("big_red_rubber", 2, 4, 7, 8, 15, tail=.08); d = ev("R11_22", 1, 3, 7, 9, 4, tail=.06)
+    return [mix((peak(lp(short(pitch(x, .5 + .03 * i), .42, .28), 750, 3)), 0, 0), (thump(70 + 4 * i, 42, .18), 0, -3), (peak(hp(short(d[i], .12, .08), 700)), .01, -16)) for i, x in enumerate(b)]
+@sound("parts", -33, loop=True, kind=(6, 30, 40, 1200))
+def wheel_roll():                                  # rolling away over the dirt, wobbling: a low rumble that leans once a turn, and a pebble spat out now and then
+    x = ring_noise(8, 45, -5, (40, -8), (90, 0), (220, -2), (500, -14), (1500, -34), (6000, -50)); n = len(x); t = np.arange(n) / SR
+    wob = 1 + .6 * np.sin(2 * np.pi * 2.25 * t + .6 * np.sin(2 * np.pi * .375 * t)); peb = [peak(hp(short(q, .03, .02), 1200)) for q in ev("R21_39", 0, 5, 7, 9)]
+    return x / rms(x) * wob * slow(n, 4, 1.5, 2, 3) + laid(8, [thump(66, 44, .12), thump(72, 46, .11)], np.arange(18) / 2.25, 46, -3, .03, .01)[:n] * 2.5 + scatter(8, peb, 1.3, 47, -10, 0, .2)[:n] * .6
 @sound("parts", -24, loop=True, kind=(6, 30, 50, 2500))
 def axle_drag():                                   # a wheel short: the hub ploughs the dirt, low, all the time; over a stone it grinds, short, and then air
     sec = 9; low = ring_noise(sec, 48, -5, (40, -6), (100, 0), (300, -4), (700, -16), (2000, -36)); n = len(low); r = rng(47)
@@ -490,6 +489,29 @@ def bird_raven(): return [room(lp(x, 3800), 1.8, -7, 2200) for x in ev("Raven", 
 def flies(): return bed("R27_36", 2, 38, 14, 5000, 1.5, 110)
 
 # ---------------------------------------------------------------- stops
+# ---- what a place is heard by from far off: each has a rhythm of its own
+@sound("stops", -30, loop=True, kind=(8, 30, 80, 2500))
+def awning_flap():                                 # canvas in the wind: it fills, snaps two or three times, and hangs
+    snap = [mix(peak(bp(short(x, .22, .14), 220, 2800)), (thump(96 + 5 * i, 60, .1), .01, -7)) for i, x in enumerate(ev("R24_18", 5, 6, 9, 10, 11, 12, tail=.06))]
+    fill = [peak(bp(short(x, .9, .5), 150, 1200)) * np.sin(np.linspace(0, np.pi, min(len(x), int(.9 * SR)))) for x in ev("R24_18", 1, 3, 8, tail=.1)]
+    r = rng(71); at = []; gusts = []; t = .4
+    while t < 12.5:
+        gusts.append(t); m = int(r.integers(2, 5)); at += list(t + .45 + np.cumsum(r.uniform(.13, .3, m))); t = at[-1] + r.uniform(1.2, 2.6)
+    return laid(14, snap, [a for a in at if a < 13.6], 72, -7, .1, .01) + laid(14, fill, gusts, 73, -4, .08) * db(-8)
+@sound("stops", -30, loop=True, kind=(6, 30, 150, 2500))
+def windpump():                                    # the wheel turns slowly: a dry squeak every turn, and the rod clanks down the pipe after it
+    sq = [peak(bp(short(pitch(x, .68), .45, .25), 500, 2400)) for x in ev("R16_29", 1, 2, 3, 6, 9, tail=.06)]
+    rod = [mix(peak(lp(short(x, .25, .15), 1500)), (thump(120 + 8 * i, 80, .1), 0, -6)) for i, x in enumerate(ev("WINDMILL", 1, 2, 5, 6, 8, tail=.06, gate=0))]
+    turn = 2.3; turns = np.arange(4) * turn; n = int(4 * turn * SR); t = np.arange(n) / SR
+    vanes = ring_noise(4 * turn, 74, -5, (50, -6), (110, 0), (260, -6), (600, -24), (2000, -44))[:n] * (.55 + .45 * np.sin(2 * np.pi * 3 / turn * t)) ** 2
+    return laid(4 * turn, sq, turns + .3, 75, -3, .05, .03)[:n] + laid(4 * turn, rod, turns + 1.25, 76, -4, .05, .03)[:n] * .8 + vanes / rms(vanes) * .05
+@sound("stops", -34, loop=True, kind=(8, 40, 60, 2500))
+def camp_fire():                                   # embers: a low flutter of flame, and now and then a knot pops
+    x = raw("R09_67"); low = loop(steady(lp(hp(x[int(1 * SR):int(27 * SR)], 60), 650, 3), 2, .7), 16, 1.5); n = len(low)
+    pop = [peak(hp(short(q, .05, .035), 500)) for q in ev("R09_73", 0, 1, 2, 3, 4, 5, tail=.03, gate=0)] + [peak(hp(short(q, .04, .03), 900)) for q in ev("R04_32", 0, 1, 2, most=.05)]
+    return bell(low, 140, 4, .8) / rms(low) + scatter(n / SR, pop, 1.1, 77, -16, 0, .25)[:n] * 2.2
+@sound("stops", -24, kind=(.4, 2.2, 150, 3000))
+def shack_door(): return each(ev("Old_shack_screen", 4, 7, 9, 12, most=1.3, tail=.15), lambda x: mix(peak(lp(end(x), 5500)), (thump(100, 62, .14), float(np.argmax(level(x, .01, .002))) * .002, -9)))   # a screen door let go by the wind: its spring whines, it bangs on its frame
 def hum(sec, base, parts, seed, wob=.004):
     n = int(sec * SR); t = np.arange(n) / SR; k = round(base * sec) / sec; return sum(db(g) * np.sin(2 * np.pi * k * h * t + rng(seed + h).uniform(0, 6)) for h, g in parts)
 @sound("stops", -41, loop=True)

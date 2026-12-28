@@ -3,12 +3,12 @@ What the game sounds like, every sound it has and when it plays. What we learned
 
 ## The idea
 - **Quiet by default.** A dark, soft bed that breathes; voices sit above it. Small dry sounds near you, and now and then one that matters.
-- **The truck is a character.** An old six that lopes at idle, wheezes when it pulls, bangs when the foot comes off and coughs before it runs dry. You hear how it is doing before you see it.
+- **The truck is a character.** An old six that lopes at idle, gasps for air when it pulls, bangs when the foot comes off and coughs before it runs dry. You hear how it is doing before you see it.
 - **What the screen doesn't show, the ear gets.** There is no bar for anything, so:
   - **How loose a part is:** each part has a rattle of its own that grows before it comes off. Whoever rides the bed can say "the left door is going".
   - **How loose the statue is:** ropes creak, then slip; marble knocks on the deck in the slack.
   - **How spent somebody is:** his breath. Easy, hard, ragged, quicker as strength falls, one sharp gasp as his hands open.
-  - **What time it is:** cicadas at midday, fewer in the golden hour, crickets at dusk, a wide quiet at night with an owl in it.
+  - **What time it is:** dry air and a fly at midday, stiller air and far birds in the golden hour, crickets at dusk, a wide quiet at night with an owl in it.
 - **Bumps are real.** A thump is a wheel that hit something, as loud as it hit. Only on smooth road do a few come by chance.
 - **One bright thing at a time.** The highs are kept for what just happened: marble cracking, a bolt shearing, a pen on paper.
 - **Hero sounds are rare.** A soft thud, then a held steel note arriving after it. Notes A and E only, so they fit the music. Never two at once, at least 20 seconds apart, except `hero_wrong`, `hero_delivered` and `hero_night`. Each one tells the music, which makes way (MUSIC.md, rule 8).
@@ -44,10 +44,10 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Truck
 | Id | When | Takes |
 |---|---|---|
-| **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them and wanders by 2%; up to 1.4 times as loud under full load. The idle lopes, the top wheezes | loop |
+| **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them and wanders by 2%; up to 1.4 times as loud under full load. The idle lopes; the top gasps four times a second between 200 and 700 Hz (5 dB up and down there: `engine_high` against `engine_mid`) | loop |
 | engine_coast | Fades in as the foot comes off: burble and popping; the pulling loops drop 9 dB | loop |
 | **engine_backfire** | The foot comes off after a hard pull: one time in three, at most once in 8 s | 4 |
-| **engine_cough** | Nearly dry (`truck.coughs`): it stumbles and catches; the engine dips under it | 4 |
+| **engine_cough** | Nearly dry (`truck.coughs`): it spits three times around 750 Hz, misses (a hole of a quarter to half a second) and catches; the engine dips under it | 4 |
 | **engine_start** | The key, when it catches: on Play, and when somebody takes the wheel of a truck left standing | 3 |
 | engine_fail | The key, no gas: every 4.5 s while he keeps his foot down (only he hears it) | 3 |
 | engine_stop | Switched off, also 2.5 s after the driver has got out at a stop, so that a stop is quiet enough to hear | 1 |
@@ -69,12 +69,12 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Parts (wheels, doors, hood, tailgate, bumper)
 | Id | When | Takes |
 |---|---|---|
-| **rattle_wheel, rattle_door, rattle_hood, rattle_tailgate, rattle_bumper** | One for each loose part, heard from where the part is: louder and higher the looser it is and the faster the truck goes; silent when it is tight or off | loop |
+| **rattle_wheel, rattle_door, rattle_hood, rattle_tailgate, rattle_bumper** | One for each loose part, heard from where the part is: louder and higher the looser it is and the faster the truck goes; silent when it is tight or off. Each is single knocks with air between them (bodies under 1 kHz, the bright part a click): the wheel knocks twice and ticks once a turn, the door bangs twice in its latch, the hood flutters and slaps, the tailgate claps in twos, the bumper clanks low and buzzes | loop |
 | **part_tear** | A part tears off | 4 |
 | wheel_off | With it, when the part is a wheel | 3 |
 | part_clang, part_wood | The part hits the ground and tumbles: iron; the tailgate's planks | 5, 3 |
-| wheel_bounce, wheel_roll | Each bounce of a wheel that got away; while it rolls | 5, loop |
-| axle_drag | A wheel is missing and the truck moves: the hub ploughs the ground, by speed | loop |
+| wheel_bounce, wheel_roll | Each bounce of a wheel that got away (a big rubber ball's bounce, an octave down); while it rolls: a low rumble that leans once a turn | 5, loop |
+| axle_drag | A wheel is missing and the truck moves: the hub ploughs the ground, low, and grinds over a stone now and then; by speed | loop |
 | **part_fit**, wheel_fit | A part goes back on by hand; a wheel | 4, 3 |
 
 ### Trailer
@@ -82,7 +82,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 |---|---|---|
 | **hitch_clank** | Slack taken up: pulling off, braking, bumps | 5 |
 | hitch_off, hitch_on | It comes loose; hooked up | 2, 1 |
-| trailer_rattle | Rolling; level by speed | loop |
+| trailer_rattle | Rolling; level by speed. The box's low drum, a board's knock, the hitch's clunk; nothing in the voices' band but clicks | loop |
 | trailer_creak, chain_swing | Leaning; after a jolt | 5, 5 |
 
 ### Road (loops: level and pitch by speed, made at 15 m/s)
@@ -98,11 +98,11 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | Id | When | Takes |
 |---|---|---|
 | **marble_knock** | The statue knocks on the deck in slack ropes: as loud as it was hard | 7 |
-| marble_scrape | It walks or is dragged: by its speed | loop |
+| marble_scrape | It walks or is dragged: by its speed. It grinds a hand's width and waits (under 1.3 kHz) | loop |
 | **marble_crack** | A hard knock cracks it: by how badly | 4 |
 | **marble_break** | An arm or the head snaps off | 3 |
 | **marble_fall** | It goes over, or off the trailer | 3 |
-| **rope_creak** | Rope under load: rare while the ropes are tight, more and more often as they work loose | 7 |
+| **rope_creak** | Rope under load, narrow (600 Hz to 2 kHz) and rising within each creak: rare while the ropes are tight, more and more often as they work loose | 7 |
 | rope_slip | A rope gives a hand's width | 4 |
 | rope_off, rope_tie | A rope lets go or is undone; tied down or pulled tight | 3, 3 |
 
@@ -143,9 +143,9 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 
 | Id | When | Takes |
 |---|---|---|
-| **air_midday** | Full to 0.45, gone by 0.62: heat, cicadas high up | loop |
+| **air_midday** | Full to 0.45, gone by 0.62: dry air under 250 Hz, and a fly that comes by twice a loop (no cicadas: there is no recording of one to make them from) | loop |
 | wire_hum | By day, for 7 s after a gust, not in the cab: the wind in the telegraph wire | loop |
-| air_golden | In from 0.45, full 0.6 to 0.76, gone by 0.86: the cicadas thin out | loop |
+| air_golden | In from 0.45, full 0.6 to 0.76, gone by 0.86: stiller air, nothing in it (its birds are `bird_evening`) | loop |
 | **air_dusk** | In from 0.74, full 0.84 to 0.93: crickets coming in | loop |
 | **air_night** | In from 0.88, full from 0.97: a wide quiet, a few far crickets | loop |
 | **wind_flats**, wind_canyon, wind_ledge | One of the three, by the kind of road (the ledge's is the ravine's); 6 s crossfade; up to 1.6 times as loud for whoever stands still. In the canyon everything outside echoes | loop |
@@ -153,7 +153,7 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 | wind_gust | Every 20 to 60 s in the open | 3 |
 | thunder_far, bird_hawk, bird_raven | By day, far off: one of them every 60 to 180 s | 3, 2, 3 |
 | bird_evening | The same in the golden hour: a wren, a lark | 3 |
-| owl, coyote_far | The same from sunset on (0.78: the raven or the owl) and at night (0.92: the owl or a coyote) | 3, 3 |
+| owl, coyote_far | The same from sunset on (0.78: the raven or the owl) and at night (0.92: the owl or a coyote). The coyote is a wolf's real howl, a little higher, a mile off | 3, 3 |
 | dust_devil, stampede, cattle_moo | The events | loop, loop, 4 |
 | flies | Round meat and the scrapyard | loop |
 
@@ -163,6 +163,7 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 | **pump_explode**, pump_fire | The pump is driven into and goes up; what burns afterwards | 2, loop |
 | fridge_hum, neon_buzz, sign_squeak | The rooms, the signs in the wind | loop, loop, 3 |
 | tin_creak, spanner_chime | The scrapyard: every 8 to 25 s; no music there | 3, 5 |
+| awning_flap, windpump, camp_fire, shack_door | What a place is heard by from 80 m (made, not yet played by the game): canvas that fills and snaps two to four times a gust; a wheel's squeak every 2.3 s and the rod's clank after it; embers and a knot's pop; a screen door let go by the wind, its spring's whine and the bang | loop, loop, loop, 4 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 |
 | coins, money, till | Paid; earned; a sale closed | 2, 3, 1 |
 | wrench | Repairs | 4 |
@@ -200,7 +201,7 @@ A pill's accent is a small hero sound: one steel gesture on A and E that does wh
 | photo_land | The snapshot falls onto the board | 1 |
 
 ## Making and checking
-- `audio/.venv/bin/python audio/tools/build.py [group or id]` makes them; `check.py` doubts them (clips, seams, late starts, repeated takes, wrong length or pitch for the name) and draws `audio/src/sheets/`; `credits.py` writes `audio/CREDITS.md`.
+- `audio/.venv/bin/python audio/tools/build.py [group or id]` makes them; `check.py` doubts them (clips, seams, late starts, repeated takes, wrong length or pitch for the name, a loop that is constant in 1 to 4 kHz: there more than 60% of the time and louder than -44 dBFS there, unless it is an event's) and draws `audio/src/sheets/`; `credits.py` writes `audio/CREDITS.md`.
 - **A made sound that reads as a beep or a burst of noise is worse than silence.** Layer it: several partials and bands of noise, a real attack, body and tail, a body's resonance, a small room, small differences from take to take. Look at its picture on the sheet: one line is a beep, one block is a burst.
 - **Beds stay dark:** most of the energy under 250 Hz, next to nothing in 300 Hz to 3 kHz, detail above 4 kHz only as sparse grains. No steady tone.
 - **The mix is checked in the game:** the sound films (`ARCHITECTURE.md`, Audio), measured and drawn. While driving: about -31 dBFS, rising and falling, no clipping.

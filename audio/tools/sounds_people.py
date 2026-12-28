@@ -15,13 +15,11 @@ def whisper(x, keep=.3, seed=0):
     m = ndimage.uniform_filter1d(np.abs(X), 14, axis=0); y = signal.istft(m * np.exp(2j * np.pi * rng(seed).uniform(size=X.shape)), **w)[1][n:n + len(x)]
     y = np.pad(y, (0, len(x) - len(y))); return y / (np.sqrt((y ** 2).mean()) + 1e-12) * np.sqrt((x ** 2).mean()) * (1 - keep) + x * keep
 
+EASY = "R15_52"                                    # a man breathing in and out
 @sound("people", -37, kind=(.8, 2.8, 200, 3000))
-def breath_easy():                                 # in and out, barely there. (The recording has only the breath out: the breath in is one backwards, thinner)
-    out = []
-    for i, x in enumerate(breaths(CALM, (6.88, 7.5), (9.44, 10.08), (11.95, 12.65), (17.1, 17.77), (4.36, 4.64), top=2600, gate=12)):
-        x = pitch(x, (1., .94, 1.06, .97, .9)[i]); into = fade(hp(x[::-1], 450), .12, .1)
-        out.append(mix((peak(into), 0, -7), (peak(fade(x, .1, .3)), len(into) / SR + .28 + .03 * i, 0)))
-    return out
+def breath_easy():                                 # in and out, barely there: real breaths in, real breaths out, never the same two together
+    into = breaths(EASY, (1.74, 2.58), (5.13, 5.92), (8.36, 9.34), top=2600, gate=12); out = breaths(EASY, (2.81, 3.61), (6.13, 6.99), top=2600, gate=12)
+    return [mix((peak(fade(pitch(into[i], r), .08, .15)), 0, -4), (peak(fade(pitch(out[j], r * q), .08, .3)), len(into[i]) / SR / r + .12 + .04 * k, 0)) for k, (i, j, r, q) in enumerate(((0, 0, 1., 1.), (1, 1, 1., 1.), (2, 0, .95, 1.), (0, 1, 1.05, .97), (1, 0, .97, 1.06)))]
 @sound("people", -28, kind=(.4, 2, 250, 3500))
 def breath_hard(): return [fade(x, .03, .2) for x in breaths(SPENT, (1.27, 2.0), (2.25, 3.4), (4.9, 5.85), (6.05, 7.12), (7.54, 8.5), (3.55, 4.0))]         # working: open-mouthed, quicker
 @sound("people", -24, kind=(.3, 1.3, 250, 3500))
