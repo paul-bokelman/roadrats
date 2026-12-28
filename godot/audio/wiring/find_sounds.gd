@@ -11,6 +11,7 @@ const LOOPS: Dictionary[StringName, Array] = {
 	&"tail_end": [&"awning_flap", Vector3(3.6, 3.0, -2.6)],
 	&"drive_in": [&"awning_flap", Vector3(0.0, 4.0, -4.0)],
 	&"wind_pump": [&"windpump", Vector3(0.3, 6.6, 0.0)],
+	&"throne_row": [&"awning_flap", Vector3(-5.2, 5.5, -0.6)],
 	&"leaky_tank": [&"water_pour", Vector3(0.0, 3.0, -1.0)],
 	&"spilled_load": [&"flies", Vector3(0.0, 0.6, 1.0)],
 	&"nose_dive": [&"flies", Vector3(-1.6, 1.0, 0.5)],
