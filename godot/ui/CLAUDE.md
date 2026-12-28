@@ -10,4 +10,5 @@ The UI kit, the theme, the screens and the HUD. The rules are in `docs/ARCHITECT
 - Only the `ui_` actions are read here. The game's own buttons belong to the player.
 - Text a player reads is `UiButton.words` or a label's `text`: the style may show it in capitals, so tests never compare a button's `text`.
 - Sounds by id through `Audio`: `ui_move`, `ui_select`, `ui_tick`, `ui_back`, `ui_open`, `ui_close`.
-- Check: `tools/test.sh --only=ui`, and look at it with `tools/shot.sh`.
+- The crosshair says what it can by its shape (dot, ring, open hand, fist: `Hud.set_aim`); a word is for what a shape cannot say.
+- Check: `tools/test.sh --only=ui`, and look at it. Every screen, the HUD on sand and at night, the loading cover and the sign, in one run of Godot: `tools/shot.sh /abs/folder/none.png res://ui/ui_sheet.tscn --to=/abs/folder --frames=100000` (a PNG each in the folder).
