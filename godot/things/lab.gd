@@ -2,9 +2,12 @@ class_name ThingsLab
 extends Node3D
 ## Every kind of thing lies in the yard, and the truck stands there: tools for trying hands and things.
 ##   godot --path godot res://things/lab.tscn     `-- --drive`: the truck drives off. `--truck=box`, `--alone`: see TestTrack.
+##   `-- --ditch`: the truck stands before a ditch, two planks beside it.
 ## The tests, the films and tools/net_smoke.sh things use it, too.
 
 const LOOK := preload("res://cast/player_figure.tscn")
+const DITCH := preload("res://things/ditch.tscn")
+const DITCH_AT := Vector3(-16.0, 0.0, 60.0)       ## the middle of its gap, beside the road
 const ROWS := 3
 const APART := 1.3                    ## metres
 
@@ -28,6 +31,12 @@ func _ready() -> void:
 	Hands.give_all(track.players)
 	if lays_out and Net.is_host():
 		lay_out.call_deferred()
+	if "--ditch" in OS.get_cmdline_user_args() and Net.is_host():
+		var gap := dig_ditch()
+		for side: float in [-2.6, 2.6]:
+			things.put_out.call_deferred(&"plank", Transform3D(Basis(Vector3.UP, PI * 0.5), gap + Vector3(side, 0.1, -4.0)))
+		for player: Player in track.players.of_id.values():
+			player.put_at(Transform3D(Basis.IDENTITY, gap + Vector3(0.0, 0.05, -3.0)))
 
 
 ## In the yard beside the road.
@@ -36,6 +45,23 @@ func lay_out() -> void:
 	for kind: StringName in Content.ids(&"thing"):
 		laid[kind] = things.put_out(kind, Transform3D(Basis.IDENTITY, Vector3(2.4 + (i % ROWS) * APART, 0.15, 12.0 - floorf(i / float(ROWS)) * APART)))
 		i += 1
+
+
+## Two banks 0.8 m high with 2 m between them, for planks: the truck (and its trailer) stands on the near one, facing the
+## gap, its front wheels `before` it. Returns the middle of the gap, at the height of the banks.
+func dig_ditch(before := 3.0) -> Vector3:
+	if not has_node(^"Ditch"):
+		var ditch := DITCH.instantiate() as Node3D
+		ditch.position = DITCH_AT
+		add_child(ditch)
+	var top := DITCH_AT + Vector3.UP * 0.8
+	var front: float = track.truck.wheel_middles[0].z
+	track.truck.put_at(Transform3D(Basis.IDENTITY, top + Vector3(0.0, 0.02, -1.0 - before - front)))
+	track.truck.set_off(Vector3.ZERO)
+	if track.trailer != null:
+		track.trailer.put_behind(track.truck)
+		track.trailer.set_off(Vector3.ZERO)
+	return top
 
 
 ## The guy, instead of the plain shape a player still has (Player.LOOK).

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://look/materials/dirt.tres" id="dirt"]
+
+[sub_resource type="BoxShape3D" id="solid"]
+size = Vector3(7, 0.8, 22)
+
+[sub_resource type="BoxMesh" id="seen"]
+material = ExtResource("dirt")
+size = Vector3(7, 0.8, 22)
+
+[sub_resource type="PhysicsMaterial" id="grip"]
+friction = 0.8
+
+[node name="Ditch" type="Node3D"]
+
+[node name="Near" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.4, -12)
+physics_material_override = SubResource("grip")
+
+[node name="Shape" type="CollisionShape3D" parent="Near"]
+shape = SubResource("solid")
+
+[node name="Seen" type="MeshInstance3D" parent="Near"]
+mesh = SubResource("seen")
+
+[node name="Far" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.4, 12)
+physics_material_override = SubResource("grip")
+
+[node name="Shape" type="CollisionShape3D" parent="Far"]
+shape = SubResource("solid")
+
+[node name="Seen" type="MeshInstance3D" parent="Far"]
+mesh = SubResource("seen")

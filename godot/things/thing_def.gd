@@ -55,6 +55,10 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export_group("Lid")
 @export var opens := 0.0                  ## degrees the "lid" of its model turns, about its own x. 0: it has none that turns
 
+@export_group("Ground")
+@export var lays := false                 ## lying still in the world it is solid ground for wheels and feet (ThingGround); put down, it is laid ahead of him
+@export var snaps_over := 0.0             ## metres a second: over a gap, a wheel that crosses it faster breaks it. 0: never
+
 @export_group("In his hands")             ## only where its shape misleads (HoldGrip works out the rest)
 @export var hold_hands := 0               ## 1 or 2; 0: as its shape says
 @export var hold_at := Vector3.ZERO       ## where the fist goes round it

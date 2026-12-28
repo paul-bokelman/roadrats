@@ -25,6 +25,7 @@ var kept_by: Socket = null            ## it sits in one
 var contents: ThingContents = null    ## null: there is nothing in it
 var lid: ThingLid = null
 var parts: ThingParts                 ## of its model, that come and go
+var ground: ThingGround = null        ## it `lays`: lying still in the world it is ground. Null: it never is
 
 var _speed := Vector3.ZERO            ## one step ago, seen from what it rides on
 var _unheard := 0.0
@@ -33,6 +34,7 @@ var _creeps := 0.0                    ## seconds it has hardly moved
 var _spared: Dictionary[int, float] = {}       ## seconds, by player
 var _layer := 0
 var _mask := 0
+var _left: Hands = null               ## whose hands it has just left
 
 
 func _enter_tree() -> void:
@@ -95,6 +97,9 @@ func _build() -> void:
 		use.name = "Use"
 		use.setup(self)
 		solid.add_child(use)
+	if def.lays:
+		ground = ThingGround.new()
+		ground.setup(self)
 
 
 # --- For everybody ------------------------------------------------------------------------------------------------------
@@ -103,6 +108,8 @@ func _build() -> void:
 static func of_node(hit: Node) -> Thing:
 	if hit is CollisionShape3D:
 		hit = hit.get_parent()
+	if hit is ThingGround:
+		return (hit as ThingGround).thing
 	return LooseThing.of(hit) as Thing
 
 
@@ -120,6 +127,11 @@ func distance_to(point: Vector3) -> float:
 
 func is_free() -> bool:
 	return held_by == null and holders.is_empty() and visible
+
+
+## It lies still in the world as ground: nothing pushes it, wheels and feet go over it. Picking it up ends that.
+func is_laid() -> bool:
+	return ground != null and ground.laid
 
 
 ## What it is called now.
@@ -175,6 +187,7 @@ func enter_hand(hands: Hands) -> void:
 
 
 func leave_hand() -> void:
+	_left = held_by
 	held_by = null
 	_glint(true)
 	_put_into_physics()
@@ -192,6 +205,12 @@ func fly(velocity: Vector3, turning: Vector3, by: Player) -> void:
 	thrown_by = by
 	_spared.clear()
 	stir()
+	if ground != null and is_instance_valid(_left) and by == null and turning == Vector3.ZERO and ride == null:
+		var laid: Variant = ground.before(_left.player)        # (put down: it is laid before him)
+		if laid != null:
+			_put(laid as Transform3D, Vector3.ZERO)
+			velocity = Vector3.ZERO
+	_left = null
 	solid.linear_velocity = velocity
 	solid.angular_velocity = turning
 	_speed = velocity
@@ -239,6 +258,7 @@ func unstow(box: Thing, at: Transform3D) -> void:
 
 
 func _take_out_of_physics() -> void:
+	_lift()
 	solid.freeze = true
 	solid.collision_layer = 0
 	solid.collision_mask = 0
@@ -262,6 +282,7 @@ func stir() -> void:
 
 
 func _wake() -> void:
+	_lift()
 	_calm = 0.0
 	set_physics_process(true)
 	set_process(true)
@@ -272,11 +293,32 @@ func _doze() -> void:
 	set_process(false)
 	thrown_by = null
 	look.global_transform = global_transform
+	if ground != null and ride == null and kept_by == null and is_free():
+		_lay()
 
 
 func _on_sleeping_changed() -> void:
-	if not solid.sleeping:
+	if not solid.sleeping and not is_laid():
 		_wake()
+
+
+## Still, in the world: it is ground now (ThingGround), and its own body is out of the way.
+func _lay() -> void:
+	solid.freeze = true
+	solid.collision_layer = 0
+	solid.collision_mask = 0
+	ground.lay(place())
+
+
+## Whatever moves it makes a loose thing of it again first.
+func _lift() -> void:
+	if not is_laid():
+		return
+	ground.lift()
+	solid.collision_layer = _layer
+	solid.collision_mask = _mask
+	solid.freeze = not is_mine
+	solid.sleeping = false
 
 
 func _put(at: Transform3D, velocity: Vector3) -> void:
@@ -333,7 +375,7 @@ func _come_to_rest(delta: float) -> void:
 		_creeps = 0.0
 		return
 	_creeps += delta
-	if _creeps > TUNING.creeps_for:
+	if _creeps > TUNING.creeps_for * (TUNING.lays_sooner if ground != null else 1.0):
 		_creeps = 0.0
 		solid.linear_velocity = Vector3.ZERO
 		solid.angular_velocity = Vector3.ZERO

@@ -1,0 +1,183 @@
+class_name ThingGround
+extends StaticBody3D
+## What a thing that `lays` (a plank) is while it lies still in the world: solid ground for a wheel and a foot, on
+## Layers.WORLD, on every machine. Its own body is out of physics meanwhile; whatever moves the thing lifts this first
+## (Thing._lift), and it is a loose thing again. Put down, it is laid ahead of him, where he faces (before()).
+## Over a gap, a Ride that takes it faster than the def's `snaps_over` breaks it (host). The look-out for that is on
+## only while a Ride is over it: a plank lying alone does nothing at all.
+
+const GROUP := &"firm_ground"       ## a wheel that stands on one of these doesn't sink, whatever the sand is like
+const GAP := 0.2                    ## metres of nothing under it: it spans something
+const ROOM := 1.6                   ## metres over it in which a Ride is looked for
+const AHEAD := 0.4                  ## metres from his feet to its near end, put down
+const DROPS := 0.04                 ## and so far above the ground it finds
+const STEEP := 1.2                  ## metres from one end to the other: steeper than this, it is put down level
+const DEEP := 3.0
+
+var thing: Thing
+var laid := false
+var spans := false                  ## nothing carries its middle
+
+var _box := AABB()                  ## round its shapes, seen from the thing
+var _watch := Area3D.new()
+var _over: Array[Ride] = []
+var _ray := PhysicsRayQueryParameters3D.new()
+var _room := PhysicsShapeQueryParameters3D.new()
+
+
+func setup(of: Thing) -> void:
+	thing = of
+	name = "Ground"
+	top_level = true
+	collision_layer = 0
+	collision_mask = 0
+	physics_material_override = PhysicsMaterial.new()
+	physics_material_override.friction = 1.0
+	add_to_group(GROUP)
+	_box = HoldPose.box(thing.solid)
+	for child: Node in thing.solid.get_children():
+		var shape := child as CollisionShape3D
+		if shape == null:
+			continue
+		var twin := CollisionShape3D.new()
+		twin.shape = shape.shape
+		twin.transform = shape.transform
+		add_child(twin)
+	var over := CollisionShape3D.new()
+	var room := BoxShape3D.new()
+	room.size = _box.size + Vector3(0.0, ROOM, 0.6)
+	over.shape = room
+	over.position = _box.get_center() + Vector3.UP * ROOM * 0.5
+	_watch.add_child(over)
+	_watch.collision_layer = 0
+	_watch.collision_mask = Layers.TRUCK
+	_watch.monitorable = false
+	_watch.monitoring = false
+	_watch.body_entered.connect(_on_ride_came)
+	_watch.body_exited.connect(_on_ride_left)
+	add_child(_watch)
+	_ray.collision_mask = Layers.WORLD
+	_ray.exclude = [get_rid()]
+	_room.collision_mask = Layers.WORLD | Layers.TRUCK
+	_room.exclude = [get_rid()]
+	set_physics_process(false)
+	thing.add_child(self)
+
+
+## Every machine: it lies still there, and is ground.
+func lay(at: Transform3D) -> void:
+	laid = true
+	global_transform = at
+	collision_layer = Layers.WORLD
+	spans = _spans()
+	_watch.set_deferred(&"monitoring", spans and thing.def.snaps_over > 0.0 and Net.is_host())
+
+
+func lift() -> void:
+	laid = false
+	collision_layer = 0
+	_watch.set_deferred(&"monitoring", false)
+	_over.clear()
+	set_physics_process(false)
+
+
+## Where it lies when he puts it down: flat on the ground ahead of him, pointing where he faces, a little above what it
+## finds there, so over a ditch it comes down on both banks. In the world. Null: there is no room for that.
+func before(player: Player) -> Variant:
+	var feet := player.place().origin
+	var ahead := Basis(Vector3.UP, player.yaw) * Vector3.FORWARD
+	var length := _box.size.x
+	var highs: Array[float] = []
+	var steps := 6
+	for i in steps + 1:
+		highs.append(_ground(feet + ahead * (AHEAD + 0.1 + (length - 0.2) * i / steps) + Vector3.UP, feet.y))
+	var near := highs[0]
+	var far := highs[steps]
+	if absf(far - near) > STEEP:
+		far = near
+	var up := 0.0
+	for i in steps + 1:
+		up = maxf(up, highs[i] - lerpf(near, far, i / float(steps)))
+	var along := (ahead * (length - 0.2) + Vector3.UP * (far - near)).normalized()
+	var side := along.cross(Vector3.UP).normalized()
+	var turn := Basis(along, side.cross(along), side)
+	var middle := Vector3(feet.x, (near + far) * 0.5 + up + DROPS, feet.z) + ahead * (AHEAD + length * 0.5)
+	var at := Transform3D(turn, middle - turn * Vector3(_box.get_center().x, _box.position.y, _box.get_center().z))
+	for lifted: float in [0.0, 0.15, 0.3]:
+		var there := at.translated(Vector3.UP * lifted)
+		if _is_free(there):
+			return there
+	return null
+
+
+# --- What it is over, and what is over it ------------------------------------------------------------------------------------
+
+## How high the ground is under there. Nothing within reach: far below his feet.
+func _ground(from: Vector3, feet: float) -> float:
+	_ray.from = from
+	_ray.to = from + Vector3.DOWN * (1.0 + DEEP)
+	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
+	return (hit["position"] as Vector3).y if not hit.is_empty() else feet - DEEP
+
+
+func _is_free(at: Transform3D) -> bool:
+	var space := get_world_3d().direct_space_state
+	for child: Node in get_children():
+		var shape := child as CollisionShape3D
+		if shape == null:
+			continue
+		_room.shape = shape.shape
+		_room.transform = at * shape.transform
+		if not space.intersect_shape(_room, 1).is_empty():
+			return false
+	return true
+
+
+func _spans() -> bool:
+	var space := get_world_3d().direct_space_state
+	for part: float in [0.3, 0.5, 0.7]:
+		_ray.from = global_transform * Vector3(_box.position.x + _box.size.x * part, _box.position.y + 0.02, _box.get_center().z)
+		_ray.to = _ray.from + Vector3.DOWN * (GAP + 0.02)
+		if space.intersect_ray(_ray).is_empty():
+			return true
+	return false
+
+
+func _on_ride_came(body: Node3D) -> void:
+	var ride := Ride.of(body)
+	if ride != null and laid and ride not in _over:
+		_over.append(ride)
+		set_physics_process(true)
+
+
+func _on_ride_left(body: Node3D) -> void:
+	_over.erase(Ride.of(body))
+	set_physics_process(not _over.is_empty())
+
+
+## Host, while a Ride is over it: a wheel on it, going too fast.
+func _physics_process(_delta: float) -> void:
+	var back := global_transform.affine_inverse()
+	for ride: Ride in _over:
+		if ride.velocity.length() < thing.def.snaps_over:
+			continue
+		for wheel: RideWheels.Wheel in ride.wheels.wheels:
+			if wheel.on_ground and _box.grow(0.08).has_point(back * wheel.ground):
+				_snap()
+				return
+
+
+## In two where it lay: the halves fold into the gap.
+func _snap() -> void:
+	var things := Things.here(thing)
+	var at := thing.place()
+	var kinds := thing.def.breaks_into
+	set_physics_process(false)
+	things.broke.emit(thing, null)
+	Net.tell_all(things, &"burst", [thing.middle(), int(thing.def.stuff), thing])
+	for i in kinds.size():
+		var along := (i + 0.5) / kinds.size() - 0.5
+		var there := at * Transform3D(Basis(Vector3.UP, PI * i), Vector3(_box.get_center().x + _box.size.x * along, 0.02, _box.get_center().z))
+		var half := things.put_out(kinds[i], there, Vector3.DOWN * 1.5)
+		half.solid.angular_velocity = at.basis * Vector3(0.0, 0.0, 3.0 if along > 0.0 else -3.0)
+	things.take_away(thing)
