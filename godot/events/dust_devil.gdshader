@@ -50,5 +50,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += (0.62 + 0.38 * dot(NORMAL, LIGHT)) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += (0.44 + 0.56 * dot(NORMAL, LIGHT)) * ATTENUATION * LIGHT_COLOR / PI;
 }

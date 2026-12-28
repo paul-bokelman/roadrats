@@ -1,15 +1,14 @@
 class_name DustDevil
 extends RoadEvent
-## A whirl of dust that comes for the rig: across the desert at a run, then swooping over the load, round and over it again,
+## A whirl of dust that comes for the rig: down the road at a run, then swooping over cab and load, round and over them again,
 ## as long as it lasts. It shoves and twists the trailer and knocks at it (Ride.knock: ropes, parts and riders are the ride's
 ## own business), takes what lies loose and flings it about, lifts whoever holds on to nothing and drops him, and inside it
 ## nobody sees farther than a few metres. It goes along with a rig that drives on, up to a speed that no rough road allows;
 ## a blow is as hard as the wind and the rig's own speed together. So: stop, and hold on.
-## Every machine steers it at the trailer as it sees it, and the host says where it is every two seconds. Whoever has the rig
+## Every machine steers it at the rig as it sees it, and the host says where it is every two seconds. Whoever has the rig
 ## pushes it, the host moves the things, and whoever is lifted moves himself.
 
 signal caught(body: Node3D)                 ## on every machine: it lifts a player; on the host also a thing
-signal trailer_hit(speed: float)            ## host: a gust knocked at the trailer (RoadEvents still passes it on; `knocked` says it for both rides)
 
 const GROWS := 3.0                          ## seconds
 const DIES := 5.0                           ## and it is after nothing any more
@@ -211,8 +210,6 @@ func _shake(ride: Ride) -> void:
 	var at := Vector3(middle.x, ride.global_position.y + HIT_HIGH, middle.z) - side * 1.2
 	var speed := blows * (T.devil_shakes + T.devil_meets * Vector2(ride.velocity.x, ride.velocity.z).length())
 	_knock(ride, speed, at)
-	if ride == trailer:
-		trailer_hit.emit(speed)
 
 
 func _is_loose(player: Player) -> bool:
