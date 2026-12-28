@@ -58,6 +58,7 @@ const SIGNS: Dictionary[StringName, StringName] = {&"washboard": &"sign_bumps", 
 		&"loose_climb": &"sign_steep", &"sand": &"sign_sand", &"washout": &"sign_washout"}
 const TAKEN_CELL := 48.0
 const TRACK_CELL := 4.0
+const ROAD_CELL := 8.0
 
 
 class Placed:
@@ -88,6 +89,7 @@ var _floras := PackedInt32Array()
 var _phase := 0.0
 var _taken: Dictionary[Vector2i, PackedVector3Array] = {}  ## (x, reach, z) of what is big, by TAKEN_CELL
 var _tracks: Dictionary[Vector2i, bool] = {}               ## where a side track runs, by TRACK_CELL
+var _strip: Dictionary[Vector2i, PackedInt32Array] = {}    ## the road's samples, by ROAD_CELL
 var _finds := PackedVector3Array()                          ## (x, half its ground, z)
 var _pads := PackedVector3Array()                           ## (x, how far round to ask the land about it, z)
 var _once: Dictionary[StringName, int] = {}                ## how many of a rare thing stand already
@@ -403,7 +405,7 @@ func _drop_edges() -> void:
 				if _dice.randf() < 0.9:
 					_stand(&"fence_run" if _dice.randf() < 0.8 else &"fence_broken", _on_land(i, side * out), 1.0, 7.0, road.headings[i] + PI * 0.5)
 			elif out > 5.3 and i % (step * 2) == 0:
-				var post := _stand(&"edge_post", _on_land(i, side * maxf(out, 5.6)), 1.0, 5.2, road.headings[i])
+				var post := _stand(&"edge_post", _on_land(i, side * maxf(out, 6.0)), 1.0, 5.6, road.headings[i])
 				if post != null:
 					post.place.basis = post.place.basis * Basis(Vector3.BACK, _dice.randf_range(-0.14, 0.14))
 
@@ -554,7 +556,8 @@ func _trouble_signs() -> void:
 ## A sign on the right of the road, facing whoever comes.
 func _sign(kind: StringName, metres: float) -> void:
 	var i := _index(maxf(metres, 20.0))
-	var post := _stand(kind, _on_land(i, 6.5), SIGN_SIZE, 5.9, road.headings[i] + _dice.randf_range(-0.12, 0.12))
+	var out := 7.7 if kind == &"sign_rocks" else 6.5              # (the rock that knocked that one over lies on its road side)
+	var post := _stand(kind, _on_land(i, out), SIGN_SIZE, 5.9, road.headings[i] + _dice.randf_range(-0.12, 0.12))
 	if post != null:
 		_take(post.place.origin, 3.4)              # (nothing grows in front of a sign: it is there to be read)
 
@@ -596,7 +599,7 @@ func _at_finds() -> void:
 		_stand(beacon, middle + away.normalized() * (half * 1.5 + 3.5) + _aside(3.0), 1.7, 9.0)
 		var side := signf(away.dot(_right(j)))
 		_stand(&"cairn", _on_land(j + 3, side * 6.6), 1.5, 5.8)
-		_stand(&"tyres" if _dice.randf() < 0.4 else &"edge_post", _on_land(j - 3, side * 6.4), 1.0, 5.8)
+		_stand(&"tyres" if _dice.randf() < 0.4 else &"edge_post", _on_land(j - 3, side * 7.0), 1.0, 5.8)
 
 
 ## Where nothing big would be seen beside the road for half a minute, a stack of rock in the middle of it.
@@ -618,6 +621,11 @@ func _stack_between(from: float, to: float) -> void:
 # --- Where there is room ---
 
 func _note_finds_and_tracks() -> void:
+	for i in road.points.size():
+		var cell := Vector2i((Vector2(road.points[i].x, road.points[i].z) / ROAD_CELL).floor())
+		var there: PackedInt32Array = _strip.get(cell, PackedInt32Array())
+		there.append(i)
+		_strip[cell] = there
 	for stop: RoadSlot in road.stops:
 		_pads.append(Vector3(stop.place.origin.x, stop.size.length() * 0.5 + 20.0, stop.place.origin.z))
 	if road.has_method(&"finds"):
@@ -635,16 +643,14 @@ func _note_finds_and_tracks() -> void:
 ## the cuts, where the herd crosses, and whatever big stands already.
 ## near: a sample of the road known to be close by (saves looking for one), or -1.
 func _is_free(at: Vector3, reach: float, solid: bool, off_road: float, near := -1) -> bool:
-	var i := _nearest(at, near)
-	var on := road.points[i]
-	var metres := i * Road.STEP
-	if Vector2(on.x - at.x, on.z - at.z).length() < off_road + reach:
+	if is_by_road(at, off_road + reach):
 		return false
+	var metres := _nearest(at, near) * Road.STEP
 	for pad: Vector3 in _pads:
 		if Vector2(pad.x - at.x, pad.z - at.z).length() < pad.y and land.is_on_pad(at.x, at.z):
 			return false
 	if solid:
-		if _is_by_a_stop(at):
+		if _is_by_a_stop(at, reach):
 			return false
 		for event: RoadSlot in road.events:
 			if event.id != &"ravine" and metres > event.from - 40.0 and metres < event.to + 40.0:
@@ -652,19 +658,39 @@ func _is_free(at: Vector3, reach: float, solid: bool, off_road: float, near := -
 	for gash: Gash in road.gashes:
 		if gash.outside(Vector2(at.x, at.z)) < 8.0 + reach:
 			return false
+	return not _is_on_a_find_or_track(at, reach) and not _is_filled(at, reach)
+
+
+func _is_on_a_find_or_track(at: Vector3, reach: float) -> bool:
 	for find: Vector3 in _finds:
 		if Vector2(find.x - at.x, find.z - at.z).length() < find.y * 1.42 + 2.0 + reach:
-			return false
+			return true
 	var cell := Vector2i((Vector2(at.x, at.z) / TRACK_CELL).floor())
 	var wide := ceili(reach / TRACK_CELL) + 1
 	for x in range(-wide, wide + 1):
 		for z in range(-wide, wide + 1):
 			if _tracks.has(cell + Vector2i(x, z)):
-				return false
-	return not _is_filled(at, reach)
+				return true
+	return false
 
 
-## The sample of the road nearest to a place; from `near`, walking along the road while it gets closer.
+## Whether a place is within so many metres of the road's centre line, anywhere along the road. Never ask the sample
+## that is `near` instead: on a climb the road folds back, and its other leg is the one a rock lands on.
+func is_by_road(at: Vector3, within: float) -> bool:
+	var reach := within + 0.15                     # (the samples are 2 m apart: the line is this much nearer than a sample)
+	var place := Vector2(at.x, at.z)
+	var low := Vector2i(((place - Vector2(reach, reach)) / ROAD_CELL).floor())
+	var high := Vector2i(((place + Vector2(reach, reach)) / ROAD_CELL).floor())
+	for x in range(low.x, high.x + 1):
+		for z in range(low.y, high.y + 1):
+			for i: int in _strip.get(Vector2i(x, z), PackedInt32Array()):
+				if Vector2(road.points[i].x - at.x, road.points[i].z - at.z).length_squared() < reach * reach:
+					return true
+	return false
+
+
+## The sample of the road nearest to a place; from `near`, walking along the road while it gets closer. Good for asking
+## what stretch a place belongs to; not for asking how far the road is.
 func _nearest(at: Vector3, near := -1) -> int:
 	if near < 0:
 		return _index(road.nearest(at))
@@ -698,10 +724,11 @@ func _take(at: Vector3, reach: float) -> void:
 
 
 ## Room for truck and trailer to turn round on both sides of the road, and to pull in before a stop and out after it.
-func _is_by_a_stop(at: Vector3) -> bool:
+func _is_by_a_stop(at: Vector3, reach := 0.0) -> bool:
 	for stop: RoadSlot in road.stops:
 		var there := stop.place.affine_inverse() * at
-		if absf(there.x) < 34.0 and there.z > -26.0 and there.z < 40.0 or absf(there.x) < 66.0 and there.z > -4.0 and there.z < 20.0:
+		if absf(there.x) < 34.0 + reach and there.z > -26.0 - reach and there.z < 40.0 + reach \
+				or absf(there.x) < 66.0 + reach and there.z > -4.0 - reach and there.z < 20.0 + reach:
 			return true
 	return false
 
@@ -838,6 +865,9 @@ func _wall(at: Vector3, turn: float, size: float) -> bool:
 
 ## A wall piece with its foot in the ground all along its front: where the ground falls away under it, it grows down to it.
 func _standing_wall(at: Vector3, turn: float, size: float) -> void:
+	for part: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:            # (all along its width: a find's ground or a track is no place for a cliff)
+		if _is_on_a_find_or_track(at + Basis(Vector3.UP, turn).x * part * size, 3.0 * size) or _is_by_a_stop(at + Basis(Vector3.UP, turn).x * part * size, 3.0):
+			return
 	var behind := at - Basis(Vector3.UP, turn).z * 7.0 * size
 	var top := minf(at.y + WALL_HEIGHT * size, maxf(land.height(at.x, at.z), land.height(behind.x, behind.z)) + 1.0 + 1.6 * size)
 	at.y = minf(at.y, _lowest(at, turn, size) - 0.4)

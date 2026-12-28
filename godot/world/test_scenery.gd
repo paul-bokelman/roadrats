@@ -69,6 +69,96 @@ func test_finds_tracks_and_pads_stay_clear() -> void:
 		print("    seed %d: %d things, %d always seen (%d of them landmarks)" % [number, things.size(), plan.giants.size(), plan.marks.size()])
 
 
+## Nothing solid reaches the road, a side track, a stop's ground or a find's: asked of the shapes themselves, on ten
+## roads. (A climb folds back on itself: rocks set beside one leg of it once stood on the other, and a truck lost its nose.)
+func test_nothing_solid_reaches_the_road() -> void:
+	SceneryModels.load_all()
+	for number in range(1, 11):
+		var road := Road.make(number)
+		var plan := SceneryPlan.new(Land.new(road))
+		var coarse := PackedVector2Array()
+		for i in range(0, road.points.size(), 8):
+			coarse.append(Vector2(road.points[i].x, road.points[i].z))
+		var solid: Array[SceneryPlan.Placed] = []
+		for list: Array in plan.cells.values():
+			for thing: SceneryPlan.Placed in list:
+				if thing.kind not in SceneryModels.NOT_SOLID:
+					solid.append(thing)
+		var on_road: Array[String] = []
+		var on_track: Array[String] = []
+		var on_pad: Array[String] = []
+		for thing: SceneryPlan.Placed in solid + plan.giants:
+			var model := SceneryModels.of(thing.kind)
+			var at := Vector2(thing.place.origin.x, thing.place.origin.z)
+			var bound := 0.0
+			var shapes: Array[PackedVector3Array] = []
+			for k in model.shapes.size():
+				var points := _corners(model.shapes[k], thing.place * model.places[k])
+				shapes.append(points)
+				for point: Vector3 in points:
+					bound = maxf(bound, Vector2(point.x, point.z).distance_to(at))
+			var said := "%s at %.0f m" % [thing.kind, road.nearest(thing.place.origin)]
+			var least := INF
+			for point: Vector2 in coarse:
+				least = minf(least, point.distance_squared_to(at))
+			if sqrt(least) < ROAD_CLEAR + bound + 9.0:
+				for points: PackedVector3Array in shapes:
+					var top := -INF
+					for point: Vector3 in points:
+						top = maxf(top, point.y)
+					for point: Vector3 in points:
+						var metres := road.nearest(point)
+						var on := road.at(metres).origin
+						if Vector2(on.x - point.x, on.z - point.z).length() < ROAD_CLEAR and top > on.y - 0.5 and said not in on_road:
+							on_road.append(said)
+			for track: PackedVector2Array in road.tracks:
+				for k in range(1, track.size()):
+					if Geometry2D.get_closest_point_to_segment(at, track[k - 1], track[k]).distance_to(at) > TRACK_CLEAR + bound:
+						continue
+					for points: PackedVector3Array in shapes:
+						for point: Vector3 in points:
+							var place := Vector2(point.x, point.z)
+							if Geometry2D.get_closest_point_to_segment(place, track[k - 1], track[k]).distance_to(place) < TRACK_CLEAR and said not in on_track:
+								on_track.append(said)
+			for slot: RoadSlot in road.stops + road.finds():
+				if slot.place.origin.distance_to(thing.place.origin) > slot.size.length() + bound:
+					continue
+				for points: PackedVector3Array in shapes:
+					for point: Vector3 in points:
+						var there := slot.place.affine_inverse() * point
+						if absf(there.x) < slot.size.x * 0.5 + 0.5 and absf(there.z) < slot.size.y * 0.5 + 0.5 and said not in on_pad:
+							on_pad.append(said)
+		eq(on_road.size(), 0, "seed %d: solid within %.1f m of the road's middle: %s" % [number, ROAD_CLEAR, ", ".join(on_road.slice(0, 8))])
+		eq(on_track.size(), 0, "seed %d: solid on a side track: %s" % [number, ", ".join(on_track.slice(0, 8))])
+		eq(on_pad.size(), 0, "seed %d: solid on a stop's or a find's ground: %s" % [number, ", ".join(on_pad.slice(0, 8))])
+
+
+const ROAD_CLEAR := 5.5                   ## metres from the road's centre line that stay free of solid shapes (the road is 3.5 to a side)
+const TRACK_CLEAR := 2.2
+
+
+## Points over a solid shape as it stands in the world: its top and its bottom, a metre and a half apart at most.
+func _corners(shape: Shape3D, place: Transform3D) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	var box := shape as BoxShape3D
+	var cylinder := shape as CylinderShape3D
+	if box != null:
+		var across := maxi(ceili(box.size.x * place.basis.x.length() / 1.5), 1)
+		var along := maxi(ceili(box.size.z * place.basis.z.length() / 1.5), 1)
+		for x in across + 1:
+			for z in along + 1:
+				for y: float in [-0.5, 0.5]:
+					points.append(place * (box.size * Vector3(float(x) / across - 0.5, y, float(z) / along - 0.5)))
+	elif cylinder != null:
+		for y: float in [-0.5, 0.5]:
+			points.append(place * Vector3(0.0, y * cylinder.height, 0.0))
+			for k in 8:
+				points.append(place * Vector3(cos(k * TAU / 8.0) * cylinder.radius, y * cylinder.height, sin(k * TAU / 8.0) * cylinder.radius))
+	else:
+		check(false, "a solid shape that is neither a box nor a cylinder: %s" % shape)
+	return points
+
+
 ## A name the kit does not have can't stop the world from being built.
 func test_a_missing_piece_gets_a_stand_in() -> void:
 	SceneryModels.load_all()
