@@ -10,7 +10,7 @@ from mathutils import Matrix
 
 from palette import *  # noqa: F403
 
-FONT = Path(__file__).resolve().parents[2] / "godot/ui/theme/fonts/CaveatBrush-Regular.ttf"
+FONT = Path(__file__).resolve().parent / "fonts/LilitaOne-Regular.ttf"      # the signs' fat letters (OFL, licence beside it)
 GLASS = (0.55, 0.78, 0.82)
 DARK_GLASS = (0.25, 0.33, 0.42)
 RUST = (0.68, 0.36, 0.24)
