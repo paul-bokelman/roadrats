@@ -1,6 +1,6 @@
 # The farm truck and its trailer
 
-An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the left half of the roof (the right half is for riding), its number on the hood painted out twice, stickers on the cab's back, road dust up to the knees, a bicycle hooter by the driver's window, one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
+An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the left half of the roof (the right half is for riding), its number on the hood painted out twice, stickers on the cab's back, road dust up to the knees, a bicycle hooter by the driver's window, a dream-catcher on the passenger's visor (part of `visor_R`), one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
 
 | File | What |
 |---|---|
@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 45,800 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 46,200 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |

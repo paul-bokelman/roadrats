@@ -195,6 +195,13 @@ def visor(s):
         plate(at((-.004, -.006), blob(.026, .019, 3, 14, .08)), 'toy_cream', .004); plate(at((.016, .012), blob(.011, .015, 4, 12, .08)), 'toy_cream', .0045); plate([(-.034, .014), (-.018, -.002), (-.024, -.010)], 'toy_cream', .0045)
         plate(at((.016, .028), blob(.009, .006, 5, 9, .3)), 'toy_red', .005); plate([(.026, .016), (.038, .011), (.026, .007)], 'eye_amber', .005); plate(at((.019, .015), blob(.0024, .0024, 1, 6, 0)), 'toy_ink', .006)
         P.append(box(o+d*.062+n*.018, (.03, .022, .010), 'chrome', .004, (math.atan2(d.z, d.y), 0, 0)))
+    else:                                                                              # a dream-catcher hangs off the other one, out of the road's way
+        top = h+Vector((.13, .012, -.012)); c = top+Vector((.004, .004, -.105)); R = .056; ring = lambda t, r=R: c+Vector((r*math.cos(t), .004*math.sin(t*2), r*math.sin(t)))
+        P += [tube([top, ring(math.pi/2)], .003, 'toy_cream', 3), tube([ring(i*math.pi/6) for i in range(12)], .0075, 'cloth_rope', 5, True)]
+        for i in range(5): P.append(tube([ring(i*math.pi*.4+.3), ring(i*math.pi*.4+.3+math.pi*.8)], .0022, 'toy_cream', 3))      # a star of thread
+        P.append(lathe([(0, -.008), (.009, 0), (0, .008)], 6, c, (0, 1, 0), 'toy_sky'))
+        for i, (t, l, m) in enumerate(((3.75, .050, 'toy_face'), (4.71, .075, 'paint_red'), (5.65, .045, 'toy_face'))):
+            q = ring(t); e = q+Vector((.004*(i-1), 0, -l)); P += [tube([q, e], .002, 'toy_cream', 3), lathe([(0, -.066), (.008, -.05), (.011, -.02), (0, 0)], 5, e, (.1*(i-1), .25, 1), m), lathe([(0, -.006), (.006, 0), (0, .006)], 5, e, (0, 0, 1), 'toy_mustard')]
     return P, h
 
 def hen(c):
