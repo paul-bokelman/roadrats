@@ -54,8 +54,11 @@ def marble_break():                                # a piece snaps off, lands in
 def marble_scrape():                               # it walks across the planks: stone grinding on wood, and the grit under it
     w = raw("R18_47"); w = lp(steady(pitch(w[int(.3 * SR):int(8.6 * SR)], .7), .5), 1800); w /= np.sqrt((w ** 2).mean())
     g = raw("G43_08"); g = bp(steady(g[int(13 * SR):int(23 * SR)], .5), 120, 3200); g /= np.sqrt((g ** 2).mean())
-    a = strewn(w, 9, 3, (.7, 1.6)); b = strewn(g, 9, 4, (.5, 1.2)); n = min(len(a), len(b))
-    return bell(a[:n] + b[:n] * db(-5), 130, 4, .8) * slow(n, 5, 2, 3, 7, 11)
+    a = strewn(w, 9, 3, (.7, 1.6)); b = strewn(g, 9, 4, (.5, 1.2)); n = min(len(a), len(b)); y = unit_(a[:n] + b[:n] * db(-5))
+    j = lp(rng(8).standard_normal(n), 11, 2); j = np.fft.irfft(np.fft.rfft(j) * (np.fft.rfftfreq(n, 1 / SR) > 1.5), n); j /= np.abs(j).max()        # it sticks and slips (and joins up with itself)
+    tock = [mix(s_, (thump(80 + 5 * i, 45, .14), 0, -3)) for i, s_ in enumerate(stone(1, 3, 7, 15, rate=.62, top=1500, sec=.12))]      # its plinth's edge over the gaps between planks
+    return bell(y * db(6 * j), 130, 4, .8) * slow(n, 5, 2, 3, 7, 11) + unit_(scatter(n / SR, tock, 1.7, 6, -9, 0, .08)[:n]) * .55
+def unit_(x): return x / (np.sqrt((x ** 2).mean()) + 1e-12)
 @sound("things", -26, kind=(.05, .5, 80, 2500))
 def stone_soft(): return [mix(peak(lp(short(pitch(x, .8), .16, .1), 2600)), (thump(120, 70, .08), 0, -6)) for x in ev(BRICK, 3, 12, 16, 17, tail=.06)]
 @sound("things", -19, kind=(.08, .7, 80, 3000))
