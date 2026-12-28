@@ -12,8 +12,9 @@ every build.
   Planks:         m.planks((w, h, thick), at, WOOD, run="y")    uneven lengths, widths, gaps, tilts and tones
   Mends, knocks:  m.patch(w, h, at, color)     with m.dented(at, radius, deep):  ...
   By hand:        m.tone(color), m.stray(by), m.uneven(value)   seeded numbers for your own loops
-wonk=1.0 is the house style: a post leans 4 to 8 degrees and is a fifth fatter at the foot; a beam or roof sags by a twentieth
-of its length; a wall or hut leans 3 to 6 degrees and is a tenth wider at the top. 0.5 for what is kept in good repair.
+wonk=1.0 is the house style. On a group (`crooked`): a tower leans 3 to 8 degrees, a hut 3 to 6 and is a tenth wider at the top.
+On one part: half that lean, so it stays on its neighbours; a post is a fifth fatter at the foot and bends; a beam or roof
+sags by a twentieth of its length. 0.5 for what is kept in good repair.
 lean: degrees the top strays to +x and +z (the foot stays). taper: the far end's width against the near end's (over 1: top-heavy).
 bend: metres the top strays (upright parts: (x, z)) or the middle bows sideways (lying parts). twist: degrees, end to end.
 bow: metres the middle of an upright part bellies out (x, z), or one number for z. swell: how much fatter its middle is (0.1 = a tenth).
@@ -195,7 +196,7 @@ class Model:
     def crooked(self, size, at=(0, 0, 0), **crook):
         """`with m.crooked((w, h, d), lean=(3, -2), sag=0.1):` everything built inside leans, sags, tapers and twists together,
         as if it were one box of that size standing on `at`. Nothing comes apart. wonk=1.0 picks the numbers by the seed."""
-        return _Crooked(self, _Crook(self.stack[-1] @ Matrix.Translation(at), size, self._crook(size, crook)))
+        return _Crooked(self, _Crook(self.stack[-1] @ Matrix.Translation(at), size, self._crook(size, crook, whole=True)))
 
     def dented(self, at, radius, deep=0.05, way=(0, 0, -1)):
         """`with m.dented((x, y, z), 0.3):` what is built inside is knocked in by `deep` metres round that point, towards `way`."""
@@ -214,10 +215,10 @@ class Model:
         """The value, up to `by` of it more or less: no two posts the same height."""
         return value * (1.0 + self.rnd.uniform(-by, by))
 
-    def _crook(self, size, crook):
-        """What a part or a group was asked for, with `wonk` turned into numbers by the seed. wonk=1 is the house style and it
-        is meant to be seen from across the road: a post leans 4 to 8 degrees and is a fifth fatter at the foot, a beam or a roof
-        sags by a twentieth of its length, a wall leans and is wider at the top than at the bottom."""
+    def _crook(self, size, crook, whole=False):
+        """What a part or a group (`whole`) was asked for, with `wonk` turned into numbers by the seed. wonk=1 is the house
+        style and it is meant to be seen from across the road. A group leans far, since everything in it leans together; a
+        single part leans less, so it stays on its neighbours, and is crooked by its taper, bend and sag instead."""
         crook = dict(crook)
         amount = crook.pop("wonk", 0.0)
         unknown = set(crook) - {"lean", "taper", "bend", "twist", "sag", "bow", "swell", "along"}
@@ -228,13 +229,14 @@ class Model:
         w, h, d = size
         r, long = self.rnd.uniform, max(size)
         far = lambda low, high: r(low, high) * self.rnd.choice((-1, 1))     # (never nearly straight)
+        much = 1.0 if whole else 0.5
         picked = {"twist": far(2, 6) * amount}
-        if h >= max(w, d):      # (a post, a pole, a leg)
-            picked.update(lean=(far(3, 8) * amount, r(-5, 5) * amount), taper=1 - r(0.14, 0.28) * amount, bend=(far(0.02, 0.06) * h * amount, r(-0.03, 0.03) * h * amount))
-        elif h <= min(w, d):    # (a beam, a shelf, a roof)
-            picked.update(lean=(r(-3, 3) * amount, r(-3, 3) * amount), sag=r(0.035, 0.07) * long * amount, bend=r(-0.02, 0.02) * long * amount)
-        else:                   # (a wall, a panel, a hut)
-            picked.update(lean=(far(3, 6) * amount, r(-4, 4) * amount), taper=1 + r(0.06, 0.14) * amount, along="y")
+        if h >= max(w, d):      # (a post, a pole, a leg; a tower)
+            picked.update(lean=(far(3, 8) * much * amount, r(-5, 5) * much * amount), taper=1 - r(0.14, 0.28) * amount, bend=(far(0.02, 0.06) * h * amount, r(-0.03, 0.03) * h * amount))
+        elif h <= min(w, d):    # (a beam, a shelf, a roof; a deck)
+            picked.update(lean=(r(-3, 3) * much * amount, r(-3, 3) * much * amount), sag=r(0.035, 0.07) * long * amount, bend=r(-0.02, 0.02) * long * amount)
+        else:                   # (a wall, a panel; a hut)
+            picked.update(lean=(far(3, 6) * much * amount, r(-4, 4) * much * amount), taper=1 + r(0.06, 0.14) * much * amount, along="y")
         return {**picked, **crook}
 
     # --- Placing -------------------------------------------------------------------------------
