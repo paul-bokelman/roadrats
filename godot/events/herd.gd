@@ -8,7 +8,6 @@ const STEP := 2.0
 const CELLS := 4                            ## a metre: how finely its way is written down
 const CALF := 0.56
 const LANES := 11                           ## across its width: they fill it from edge to edge, in no order
-const COATS: Array[int] = [0, 1, 0, 2]      ## rust, cream, rust, plum
 ## Metres along the road from the event's middle, and to the side it comes from.
 ## (On the road for 150 m: whoever stops when he sees them has them all come past him.)
 const WAY: Array[Vector2] = [Vector2(122, 132), Vector2(112, 96), Vector2(98, 62), Vector2(82, 30), Vector2(64, 9), Vector2(46, 0), Vector2(10, 0), Vector2(-30, 0),
@@ -19,7 +18,6 @@ class Cow:
 	var lane := 0.0                         ## metres beside the way
 	var weaves := 0.0
 	var size := 1.0
-	var coat := 0
 	var room := 0.4                         ## metres it likes to keep from what it runs round
 	var is_calf := false
 	var is_stubborn := false
@@ -82,7 +80,6 @@ func _init(with_seed: int, road: Road, metres: float, tuning: EventsTuning) -> v
 		cow.weaves = dice.randf_range(0.0, TAU)
 		cow.is_calf = cow.is_calf or i % 11 == 10
 		cow.size = dice.randf_range(0.94, 1.08) * (CALF if cow.is_calf else 1.0)
-		cow.coat = COATS[i % COATS.size()]
 		cow.room = 0.35 + 2.4 * pow(dice.randf(), 1.5)
 		cow.is_stubborn = dice.randf() < tuning.stubborn and not cow.is_calf
 		cattle.append(cow)
