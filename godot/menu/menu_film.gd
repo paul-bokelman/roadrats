@@ -3,9 +3,14 @@ extends Node
 ##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--sun=130] [--day=0.8] [--hud] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
 ## --eye, --look: another first view, seen from the truck. --day: DesertAir.day (0 midday, 0.6 golden hour, 0.8 sunset, 1 night).
 ## --hud: no menu, but everything the HUD can show, over the place.
+## --play --teach: after Play, a rope is worked loose and the tank is run nearly dry: the three things the HUD teaches.
 ## --screen=pause_menu: no menu, but that screen of `ui/screens`, over the place.
 
 const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Wolfeschlegelsteinhausenberger M"]
+const TEACH_EVERY := 11.0               ## seconds between what is taught, in the film of it
+const JOLTS := 40
+const JOLT := 0.1
+const ROPES := 8                        ## more than there can be
 
 var place: TripPlace
 var menu: StartMenu
@@ -74,6 +79,17 @@ func _ready() -> void:
 					player.put_on(place.truck, Transform3D(Basis.IDENTITY, feet))
 				else:
 					player.put_at(Transform3D(Basis.IDENTITY, place.truck.global_transform * feet))
+	if _args.has("teach"):                  # (what teaches the ropes and the gas, made to happen: "get in" comes by itself)
+		await get_tree().create_timer(TEACH_EVERY).timeout
+		var lashing := Lashing.of(place.cargo)
+		for jolt in JOLTS:
+			if range(ROPES).all(func(rope: int) -> bool: return lashing.looseness(rope) < TripHud.TEACH_LOOSE):
+				lashing.jolt(JOLT)
+				await get_tree().physics_frame
+		await get_tree().create_timer(TEACH_EVERY).timeout
+		place.run.truck.gas = RunTuning.standard().tank * RunTuning.standard().coughs_below * 0.8
+		place.run.truck_changed.emit()
+		place.truck.turn_engine(true)
 
 
 ## (The run's clock would set it back.)
