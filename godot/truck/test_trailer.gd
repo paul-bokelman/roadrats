@@ -293,3 +293,26 @@ func test_parked_across_a_slope_it_does_not_swing_round_its_hitch() -> void:
 		await seconds(60.0)
 		var moved := maxf(truck.global_position.distance_to(from[0] as Vector3), trailer.global_position.distance_to(from[1] as Vector3))
 		check(moved < 0.02 and heading.angle_to(trailer.global_basis.z) < 0.01, "%s: %.3f m in a minute, turned %.2f degrees" % [stands, moved, rad_to_deg(heading.angle_to(trailer.global_basis.z))])
+
+
+func test_a_side_without_its_wheels_drags_and_stays_up() -> void:
+	var does := TruckControls.new()
+	truck.script_controls = does
+	track.place(40.0, 12.0)
+	trailer.parts.lose(&"trailer_wheel_l")
+	await steps(2)
+	check(trailer.wheels.wheels[0].gone and trailer.wheels.wheels[2].gone and not trailer.wheels.wheels[1].gone, "both wheels of that side are gone")
+	check(not (trailer.look.wheels[0] as Node3D).visible and (trailer.look.wheels[1] as Node3D).visible, "and are not drawn")
+	does.go = 1.0
+	var leans := 0.0
+	var folds := 0.0
+	for i in 120 * 10:
+		await steps(1)
+		leans = maxf(leans, rad_to_deg(acos(clampf(trailer.global_basis.y.y, -1.0, 1.0))))
+		folds = maxf(folds, absf(_fold()))
+	print("    the trailer's left wheels gone: %.1f m/s after 10 s flat out, it leans %.1f degrees and folds %.0f at most, the hitch gives %.0f mm" % [truck.forward_speed(), leans, folds, _hitch_gap() * 1000.0])
+	check(truck.forward_speed() > 3.0 and truck.forward_speed() < 20.0, "it drags the rig, which still goes: %.1f m/s" % truck.forward_speed())
+	check(leans < 25.0 and _hitch_gap() < 0.05, "and stays up and on its hitch")
+	trailer.parts.fit(&"trailer_wheel_l")
+	await steps(2)
+	check(not trailer.wheels.wheels[0].gone, "fitted, they carry again")
