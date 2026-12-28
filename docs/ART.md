@@ -1,54 +1,103 @@
 # Road Rats: the look
 
-**Perfectly imperfect, hand-painted.** Chunky, crooked, hand-built shapes; on them plain colour and paint that the shader lays on. (The rest of this page is being rewritten today; where it disagrees with this first section, this section wins.)
+**Perfectly imperfect, hand-painted.** Chunky, crooked, hand-built shapes in plain strong colours; on them paint that the shader lays on: brush strokes, soft gradients, dry-brushed edges, chips. The land is the calm, beautiful part; the things people use are the loudest. The light tells the time. Nothing is copied from another game.
 
-## Crooked on purpose: the rule for every model
-The tools are in `tools/kit/look.py` (its top lists them); scripts with their own modelling tools do the same by hand. Worked examples, each straight piece beside the same piece made crooked: `tools/look/wonk_examples.py`, standing in the lab (`godot/look/lab.tscn`).
+![Midday](pictures/look/day_midday.jpg)
+![Golden hour](pictures/look/day_golden.jpg)
+![Sunset](pictures/look/day_sunset.jpg)
+![Dusk](pictures/look/day_dusk.jpg)
+![Night](pictures/look/day_night.jpg)
+
+## 1. Crooked on purpose: the rule for every model
+The tools are in `tools/kit/look.py` (its top lists them); scripts with their own modelling tools do the same by hand. Worked examples, each straight piece beside the same piece made crooked: `tools/look/wonk_examples.py`, standing in the lab.
 1. **Nothing is square, straight, level or the same twice.** Every part gets at least one of: a lean, a taper, a bend, a sag, a twist. `m.box(size, at, color, wonk=1.0)` picks them by the model's seed; `lean=(4, -2), taper=0.8, bend=(0.05, 0), twist=6, sag=0.1` say them exactly.
 2. **Lean as one thing.** Build a whole shack, stall or fence inside `with m.crooked((w, h, d), lean=(5, -3), sag=0.1, twist=4):` so that its parts lean together and nothing comes apart. Walls and posts 3 to 6 degrees, small things up to 10; collision boxes stay straight, so no more than 6 on what people walk into.
-3. **Fat foot, thin top.** Posts, legs, poles and walls taper by 10 to 30% (`taper=0.7` to `0.9`). Thicker than real: posts 16 cm and up, planks 6 cm and up.
+3. **Fat foot, thin top.** Posts, legs, poles and walls taper by 10 to 30% (`taper=0.7` to `0.9`). Thicker than real: posts 16 cm and up, planks 6 cm and up, nothing thinner than 2 cm.
 4. **Level lines sag.** Roofs, rails, beams, shelves, awnings and wires hang in the middle: `sag` of 3 to 6% of the length.
 5. **Planks, not panels.** Anything of wood is `m.planks((w, h, thick), at, WOOD)`: each board has its own width, length, tilt and tone, gaps between, tops that don't line up, now and then one missing (`skip=0.1`). Never one box for a wooden wall.
 6. **Hung, not mounted.** A sign hangs from one nail, turned 10 to 20 degrees; a shutter from one hinge; a lamp off centre. Put the nail at the origin of a `m.moved(...)` and turn that.
 7. **Mended and knocked.** One or two `m.patch(w, h, at, color)` in another colour on a big surface; one `with m.dented(at, radius, deep):` on tin, drums and car bodies. Few and big, where eyes go.
 8. **Sets are uneven.** Rows of posts, bottles, steps, fence rails: `m.uneven(height, 0.1)`, `m.stray(0.05)` for each one's height, gap and turn. No two the same; none on a grid.
-9. **Colour strays a little, part by part:** it does by itself (5%); `m.tone(color, 0.09)` for more between boards and sheets. One main colour a thing, one second, one accent.
-10. **Edges stay round and the silhouette stays simple.** Crooked is in the big shape, seen from 30 m; it is never made of small noise, and never broken: a thing still looks as if it does its job.
+9. **Colour strays a little, part by part:** it does by itself (5%); `m.tone(color, 0.09)` for more between boards and sheets.
+10. **Edges stay round and the silhouette stays simple.** Every edge is bevelled (1 to 3 cm in the hand, 2 to 6 cm on furniture and buildings, up to a quarter of a layer on rock). Crooked is in the big shape, read from 30 m; it is never made of small noise, and never broken: a thing still looks as if it does its job. Proportions are pushed: fat bases, big heads, thick edges.
 
-## Shapes
-- **Big shape first.** It reads as a silhouette from 30 m, by its outline and one or two colours.
-- **Chunky:** thicker than real. Nothing thinner than 2 cm; bars and pipes 3 cm and up.
-- **Every edge is round:** 1 to 3 cm on things in the hand, 2 to 6 cm on furniture and buildings, up to a quarter of a layer's height on rock. Three segments up close, one far off. The rounded edge is what catches the light: a sharp edge looks unfinished.
-- **Smooth surfaces**, detail made as shape (bolts, planks, folds, a dent), in few places, where eyes go: a face, a handle, a grille. Leave the rest plain.
-- Slightly wonky, never broken. Real desert things, simplified.
+![Straight and crooked: drums, posts, signs](pictures/look/wonk_things.jpg)
+![Straight and crooked: a shack](pictures/look/wonk_shack.jpg)
 
-## Colour
-- From `tools/kit/palette.py` (in the game: `Palette`). One main colour a thing, one second, one small accent.
-- The land is calm: sand-coloured, with soft patches and faint ripples; the rock is a muted orange. The sky is a soft blue. Things are the strongest colours on screen: red, mint, teal, yellow, cream.
-- Golden hour is amber light, long violet-blue shadows and a sky from pale gold at the horizon to soft blue above. Never pink.
-- Orange with dark stripes belongs to the tiger. Blue, red, green and yellow all over belong to the players.
-- **Nothing is black or grey.** The darkest is plum; white is cream; metal leans violet.
+In each pair the left one is wrong (a true cylinder, an upright post, a sign bolted on square, a box for a shed) and the right one is the style.
 
-## Surfaces
-Materials by name, in `godot/look/materials/`. No other material, no photo textures.
+## 2. Painted: what the shader does, and what a model must give it
+A model carries **shape and plain colour only**. The paint is laid on by the one shared shader (`look/shaders/soft.gdshaderinc`), on every model, with no UVs and no textures of your own:
 
-| Name | For |
-|---|---|
-| `toy` | Skin, the tiger, plastic, anything smooth. Takes the player's colour |
-| `cloth`, `rubber` | Clothes, straps, rope, seats; tyres, hoses |
-| `paint` | Painted metal: bleached on top, a few worn edges |
-| `steel`, `chrome` | Bare or dark iron; bumpers, trim |
-| `wood`, `plaster` | Planks; walls and concrete |
-| `eye` | Eyes and lamps that are off: the only really glossy thing |
-| `glass`, `glow`, `wire` | Windows; lit things; mesh |
-| `sand`, `rock`, `asphalt`, `dirt` | The land |
+| The shader paints | From what | So the modeller |
+|---|---|---|
+| **Brush strokes** that follow the surface, each a little lighter or darker, the light ones warmer | The model's own space, from three sides | Leaves big faces plain. Don't model scratches |
+| **A soft gradient:** paler and warmer towards the top | Height above the model's origin, from knee height up | Puts the origin at the foot |
+| **Dry-brushed, chipped edges** | Vertex alpha 0 on bevels (`look.py` writes it; by hand: paint the bevel's alpha 0) | Bevels every edge. `m.worn = False` keeps a part's edges clean |
+| **Chips and paler patches** on faces | The material (`paint`, `plaster`, `steel`) | Picks the material by what the thing is made of |
+| **A painted highlight:** a flat patch of lighter paint, not a shine | The sun | Nothing |
 
-## Light
-- One sun, a little warm. Shade is filled with sky blue from above and warm sand from below, so it is violet and never black.
-- Far things go pale and lilac. A mesa on the horizon needs only its outline.
-- A place adds no light of its own by day.
+- Colour is in the vertices (sRGB), face by face; vary it panel by panel with `m.tone`. A second colour is a second part, not a texture.
+- All of it fades to the plain colour by 55 m, so far things are flat shapes.
+- What bends (skin, clothes on a body) takes no strokes: `toy` and `cloth` stay clean. Players and the statue are the cleanest shapes on screen.
+- **Never:** photo textures, noise all over, modelled dirt, outlines, mirror shine.
 
-## Never
-Outlines. Noise or dirt all over. Sharp edges. Mirror shine. Grey. Text too small to read from where you stand. Small stones and litter to fill a gap: empty desert is the look.
+**Materials**, by name, in `godot/look/materials/`. No other material.
 
-**Judge it in the lab** (`godot/look/lab.tscn`), next to the truck and people, at midday and at golden hour, never on its own on a grey background.
+| Name | For | Paint on it |
+|---|---|---|
+| `toy` | Skin, plastic, anything smooth. Takes the player's colour | Gradient only |
+| `cloth`, `rubber` | Clothes, straps, rope, seats; tyres, hoses | Gradient; faint strokes on rubber |
+| `paint` | Painted metal and painted wood: the truck, signs, pumps, drums | Strong strokes, bleached top, worn edges, chips to rust |
+| `steel`, `chrome` | Bare or dark iron, tin; bumpers, trim | Strokes, worn edges; chrome shows the sky |
+| `wood` | Planks, posts (UVs in metres along the grain: `look.py` writes them) | Grain, strokes, pale worn edges |
+| `plaster` | Walls, concrete, adobe | Strong strokes, patches, chips to the clay under it |
+| `marble` | The statue | Faint strokes, lilac folds, a clear highlight |
+| `eye` | Eyes and lamps that are off: the only really glossy thing | None |
+| `glass`, `glow`, `wire` | Windows; lit things; mesh | None |
+| `sand`, `rock`, `asphalt`, `dirt` | The land (below) | |
+
+## 3. The land
+- **Rock** (`rock`): strata in four flat tones whose edges a dry brush has dragged, lying level through the whole valley; a pale cap of dust on whatever lies flat, with a ragged edge; a few dabs of redder and bluer rock up close. Give it the rock's colour in the vertices and alpha 0 on edges. Big simple forms: a few dozen faces, each plane one value of light.
+- **Sand** (`sand`): long sweeps of the brush with the wind, dabs of a redder and a paler sand, ripples near. Vertex colour is the ground's colour there; alpha 0 is gravel.
+- **Road** (`asphalt`, `dirt`): rolled on along the road; its edge crumbles into the sand.
+- Far off only the big tones are left. Nothing shows as a weave.
+- **Dense where it matters** (the road's edge, stops, finds, landmarks), wide open between. Landmarks are read from a kilometre: one strong silhouette each.
+
+## 4. Colour
+From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
+- **A thing:** one main colour, one second, one small accent. Things people use are the strongest colours on screen.
+- **The land is calm and changes along the valley.** Four stretches, each a sand, a rock and a darker rock for its strata (`STRETCHES`):
+
+| Stretch | Sand | Rock | Strata | Palest |
+|---|---|---|---|---|
+| Flats (the start) | `SAND_WHITE`, `SAND_PALE` | `ROCK_PALE` | `ROCK` | `ROCK_CREAM` |
+| Red canyon | `SAND_RED`, `SAND` | `ROCK_RED` | `ROCK_CRIMSON` | `ROCK` |
+| Painted hills | `SAND_OCHRE`, `SAND_PALE` | `ROCK_OCHRE` | `ROCK_VIOLET` | `ROCK_CREAM` |
+| Rose mesas (the buyer) | `SAND_ROSE`, `SAND` | `ROCK_MAUVE` | `ROCK_VIOLET` | `ROCK_PALE` |
+
+- **What sings against it:** the cool colours: `TEAL`, `TURQUOISE`, `MINT`, `AQUA`; then `RED`, `YELLOW`, `PINK` as accents. Whitewash is `WHITE`, tin is `TIN`, rust is `RUST`.
+- **The statue is `MARBLE`**, the palest thing in the valley, with `MARBLE_SHADE` in its folds: it must read from the far end of the truck at night.
+- Blue, red, green and yellow all over belong to the players.
+- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet; shade is violet by day and blue at night.
+
+## 5. Light: the day
+`DesertAir.day` runs with the run's clock. The moods are `look/*.tres`; the air blends from each to the next.
+
+| `day` | Mood | Sun | Shade | Sky and air |
+|---|---|---|---|---|
+| 0 | **Midday** | High, white | Short, violet | Soft blue, white clouds, pale lilac distance |
+| 0.6 | **Golden hour** | Low, amber | Long, blue-violet | Pale gold at the horizon, dust in the light |
+| 0.8 | **Sunset** | On the horizon, huge, red-orange | Very long | On fire: orange below, rose, then violet-blue above; burning clouds |
+| 0.9 | **Dusk** | Gone; an afterglow where it set | None: even blue light | Deep blue, the first stars, the moon |
+| 1 | **Night** | The moon: a little cold light from the other side | Soft, blue | Stars, a crescent, dark blue haze. A lamp or the truck's headlight is what you see by |
+
+- Shade is filled with sky colour from above and warm sand from below: never black, at any hour.
+- Far things go pale and take the sky's colour: a mesa on the horizon needs only its outline.
+- A place adds no light of its own by day; at dusk and at night its lamps and signs are what draws you to it.
+
+## 6. Judge it in the lab
+`godot/look/lab.tscn`: a stretch of road with the game's own truck, crew, gas station and rocks. Never judge a model alone on a grey background.
+- One picture: `tools/shot.sh /abs/out.png res://look/lab.tscn --time=0.8 --from=x,y,z --at=x,y,z` (`--graphics=0` for Low).
+- Every view at every time of day in one run: `tools/godot.sh --path godot --audio-driver Dummy --resolution 1280x720 res://look/lab.tscn -- --tour=/abs/folder [--views=road,truck] [--times=midday,night]`.
+- A film of the whole day: `tools/film.sh /abs/out.mp4 res://look/lab.tscn --day --seconds=7`.
