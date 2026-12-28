@@ -264,6 +264,7 @@ func test_a_struck_bell_rings() -> void:
 	eq(rang.size(), 1, "one ring for a fist, and none for the echo")
 	await seconds(0.4)
 	bell.strike()
+	await steps(2)
 	eq(rang.size(), 2, "and again a moment later")
 	stop.free()
 

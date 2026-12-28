@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://stops/bell.tscn" id="bell"]
 [ext_resource type="Script" path="res://stops/stop.gd" id="stop"]
 [ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
 [ext_resource type="Script" path="res://stops/goods_spot.gd" id="goods"]
@@ -629,3 +630,6 @@ collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Rails/Rail3"]
 shape = SubResource("rail3")
+
+[node name="Bell" parent="." instance=ExtResource("bell")]
+position = Vector3(-1.5, 1.05, -8.35)

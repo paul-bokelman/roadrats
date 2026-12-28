@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://stops/bell.tscn" id="bell"]
 [ext_resource type="Script" path="res://stops/stop.gd" id="stop"]
 [ext_resource type="Script" path="res://stops/stop_spot.gd" id="spot"]
 [ext_resource type="Script" path="res://stops/goods_spot.gd" id="goods"]
@@ -477,3 +478,6 @@ kind = &"beer"
 position = Vector3(-5.1, 1.08, -9.57)
 rotation_degrees = Vector3(0, 329, 0)
 kind = &"beer"
+
+[node name="Bell" parent="." instance=ExtResource("bell")]
+position = Vector3(-2.2, 1.08, -7.8)
