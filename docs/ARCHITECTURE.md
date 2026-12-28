@@ -613,7 +613,7 @@ It is kept in `ui/theme/`: `glove_box.tres` (`UiStyle`: colours, lettering, shap
 | `UiWorldSign` | A sign standing in the world: a name on planks, choices on cardboard, `lit`, `rect_of(line, camera)` for the unseen buttons a screen lays over them |
 | `UiRoute` | The run drawn on the back of the map, for the loading cover |
 
-Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`, `QuietText`, `SmallText`, `KeyText`, `GoodText`, `WarningText`, `BadText`, and those that are the same wherever they stand: `TapeText`, `StampText`, `CashText`, `NameText`, `LogoText`; panels `Shade`, `Cover`, `ScreenPanel` (the map sheet), `Card` (cardboard), `Receipt`, `Photo`, `Tape`, `HudPanel` (nothing), `Row`, `RowLit`, `KeyCap`, `Dot`; buttons `BigButton`, `Tab`, `Unseen`; spacing `TightColumn`, `WideColumn`, `WideLine`, `ScreenEdge`.
+Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`, `QuietText`, `SmallText`, `KeyText`, `GoodText`, `WarningText`, `BadText`, and those that are the same wherever they stand: `TapeText`, `StampText`, `CashText`, `NameText`, `LogoText`, `SkyText`; panels `Shade`, `Cover`, `ScreenPanel` (the map sheet), `Card` (cardboard), `Receipt`, `Photo`, `Tape`, `HudPanel` (nothing), `Row`, `RowLit`, `KeyCap`, `Dot`; buttons `BigButton`, `Tab`, `Unseen`; spacing `TightColumn`, `WideColumn`, `WideLine`, `ScreenEdge`.
 
 - `UiScreen.any_open()` says when the player's movement and looking should wait.
 - **Screens there are:** start, outfit, pause, settings, credits, join, invite, results.
