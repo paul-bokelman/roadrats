@@ -6,6 +6,9 @@ extends Node
 const HUD := preload("res://ui/hud/hud.tscn")
 const LOOKS_EVERY := 6               ## steps
 const PAUSE := preload("res://ui/screens/pause_menu.tscn")
+const TEACH_NEAR := 7.0              ## metres from the truck: "get in" is taught there, the first time
+const TEACH_AFTER := 4.0             ## seconds after the greeting: the sky is being lettered
+const TEACH_LOOSE := 0.5             ## a rope that loose teaches the ropes
 
 var hud: Hud
 
@@ -20,6 +23,7 @@ var _has: Object = null              ## that seat, or thing
 var _greeted := false
 var _sat := 0                        ## times he has sat down
 var _was_empty := false
+var _teaches := false                ## getting in can be taught: the sky has been lettered, he has not been told
 
 
 func setup(place: TripPlace) -> void:
@@ -41,6 +45,10 @@ func setup(place: TripPlace) -> void:
 	place.run.statue_changed.connect(_show_run)
 	_show_run()
 	_show_crew()
+	place.truck.coughed.connect(func() -> void: hud.teach(&"dry", "Nearly dry. Pour in the can from the bed"))
+	var lashing := Lashing.of(place.cargo)
+	if lashing != null:
+		lashing.worked.connect(_on_rope_worked)
 	hud.visibility_changed.connect(_greet)               # (the start menu hides it until he is on his feet)
 	_greet.call_deferred()
 
@@ -50,6 +58,20 @@ func _greet() -> void:
 	if not _greeted and hud.visible and _place.run.stage == Run.Stage.START:
 		_greeted = true
 		hud.show_title("Deliver him before dark", "one marble statue, for the buyer")
+		get_tree().create_timer(TEACH_AFTER, false).timeout.connect(func() -> void: _teaches = true)
+
+
+## The three things that are taught, each once, at the moment it matters (Hud.teach): getting in, here; the ropes and the
+## gas by their own signals.
+func _teach_getting_in(me: Player) -> void:
+	if _teaches and me.seat == null and hud.visible and me.global_position.distance_to(_place.truck.global_position) < TEACH_NEAR:
+		_teaches = false
+		hud.teach(&"get_in", "Get in and drive", &"use")
+
+
+func _on_rope_worked(_rope: int, looseness: float) -> void:
+	if looseness >= TEACH_LOOSE:
+		hud.teach(&"ropes", "The ropes are working loose. Stop and pull them tight")
 
 
 ## The few big moments of a run: a stop reached, night, the delivery.
@@ -150,6 +172,7 @@ func _physics_process(delta: float) -> void:
 	if _steps % LOOKS_EVERY != 0:
 		return
 	_look.look(me)
+	_teach_getting_in(me)
 	if _look.says() != _shown:
 		_shown = _look.says()
 		hud.name_thing(_look.names, _look.title, _look.worth)

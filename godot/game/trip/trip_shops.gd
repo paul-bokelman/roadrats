@@ -31,6 +31,8 @@ func setup(place: TripPlace) -> void:
 		Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"clear", [_taken]))
 		place.run.stop_reached.connect(_put_jug)
 		place.things.used_up.connect(_on_used_up)
+		for number in place.stops.size():                # (a pump that blew up sells no gas: the rules hear of it here)
+			place.stops[number].pump_blew.connect(func(_at: Vector3) -> void: place.run.pump_gone(number))
 
 
 ## What lies there, for the prompt. null: it isn't goods.
@@ -139,6 +141,8 @@ func _why_not(stop: int, goods: GoodsSpot, steals: bool) -> String:
 		return "Nobody works for free."
 	if not steals and goods.price() > run.cash:
 		return "Not enough cash."
+	if goods.item == &"gas" and not run.sells(stop, &"gas"):
+		return "The pump is gone."
 	return "The tank is full." if goods.item == &"gas" else "Not for sale."
 
 

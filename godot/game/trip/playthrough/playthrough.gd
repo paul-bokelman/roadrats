@@ -8,6 +8,7 @@ extends Node
 ##   --shops=60  seconds at every stop            --trace=/abs/file.csv  what the engine did, ten times a second
 ##   --fail=night   the crew dawdles at the first stop until the buyer has left (--day=300: a day of so many seconds)
 ##   --fail=ledge   at 600 m the statue goes over the side of the ravine (put there; the drop and the rules do the rest)
+##   --from=3000 --clock=0.75   only the end: the rig is put at so many metres, at that time of day
 ##   --no-find      drives past every find (otherwise the first one is walked to, and what lies there is taken)
 ## With a picture (tools/film.sh, or without --headless) it also measures the frames.
 
@@ -16,6 +17,7 @@ const POURS_AT := 15.0                ## litres: then the spare can goes in
 const LOW := 30.0                     ## and at a stop already then, before it buys the next
 const DEVIL_SPEED := 9.0               ## metres a second past the dust devil
 const DEVIL_BEFORE := 160.0           ## metres before its place: there it slows down
+const BLOW := 3.0                     ## metres a second lost at once: from here a blow is written down with what was hit
 const STUCK := 8.0                    ## seconds at a standstill on the road: then the script lifts the rig past it, and counts it
 const PAST := 25.0                    ## metres
 const MENDS := 12.0                   ## seconds to carry a part back and fit it
@@ -44,6 +46,7 @@ var _gas_before := 100.0
 var _trace: FileAccess = null
 var _trouble: RoadTrouble = null       ## the bad ground it is on
 var _stood := 0.0                     ## seconds at a standstill
+var _just_put := 0.0                  ## seconds left in which a blow is the script's own doing: it has just set the rig down
 var _found := false                   ## a find has been visited
 var _failed := false                  ## the failure asked for has been set going
 
@@ -74,8 +77,8 @@ func _ready() -> void:
 	_run.truck_changed.connect(func() -> void: _note("truck: empty %s, coughs %s, parts off %s" % [_run.truck.is_empty(), _run.truck.coughs(), _run.truck.parts_off]))
 	_run.person_changed.connect(func(who: String) -> void: _note("he: %s, left behind %s, in a seat %s, %.0f m from the truck" % [
 			RunPerson.State.keys()[_run.person(who).state], _run.person(who).is_left, _me.seat != null, _me.global_position.distance_to(_place.truck.global_position)]))
-	_place.trailer.crashed.connect(func(speed: float) -> void: _note("the trailer crashes: %.1f m/s" % speed))
-	_place.truck.crashed.connect(func(speed: float) -> void: _note("the truck crashes: %.1f m/s" % speed))
+	_place.trailer.crashed.connect(_blow.bind(_place.trailer))
+	_place.truck.crashed.connect(_blow.bind(_place.truck))
 	_run.statue_changed.connect(func() -> void: _note("statue: ropes %d, %s, pieces off %s, along %s" % [
 			_run.statue.roped, "aboard" if _run.statue.aboard else "off at %.0f m" % _run.statue.at, _run.statue.pieces_off, _run.statue.pieces_along]))
 	await get_tree().create_timer(2.0, false, true).timeout
@@ -86,6 +89,15 @@ func _ready() -> void:
 		_trace = FileAccess.open(_args["trace"], FileAccess.WRITE)
 	_driver.setup(_place.truck, _place.trailer, _place.way.road, _place.way.road.slot(&"start").metres)
 	_ride_along()
+	if _args.has("from"):                                # (only the end of a run: from so many metres, at that time of day)
+		var from := _args["from"].to_float()
+		_place.put_rig(from)
+		_just_put = 3.0
+		while _next < _run.route.stops.size() - 1 and _run.route.stops[_next].metres < from + 50.0:
+			_next += 1
+		await get_tree().create_timer(1.0, false, true).timeout
+		_run.set_off_at = _run.now - _args.get("clock", "0").to_float() * _run._tuning.day_seconds
+		_found = true
 	_began = Time.get_ticks_msec()
 
 
@@ -120,6 +132,36 @@ func _physics_process(delta: float) -> void:
 	_care()
 
 
+## A blow of BLOW metres a second or more: what the rig touches at that moment (node path, groups), where along the road,
+## and which bad ground or event is there, so that it is somebody's at once.
+func _blow(speed: float, ride: Ride) -> void:
+	if speed < BLOW or _just_put > 0.0:
+		return
+	var road := _place.way.road
+	var along := road.nearest(ride.global_position)
+	var hit: Array[String] = []
+	for body: Node3D in ride.get_colliding_bodies():
+		if body is Ride:
+			continue
+		var groups := body.get_groups().filter(func(group: StringName) -> bool: return not String(group).begins_with("_"))
+		hit.append("%s %s" % [_place.get_path_to(body) if _place.is_ancestor_of(body) else body.get_path(), groups])
+	var there: Array[String] = []
+	var trouble := road.trouble_at(along)
+	if trouble == null:
+		trouble = road.trouble_at(along + 25.0)          # (the edge of what begins just ahead)
+	if trouble != null:
+		there.append("%s (hard %.1f, %.0f to %.0f)" % [trouble.kind, trouble.hard, trouble.from, trouble.to])
+	for event: RoadSlot in road.events:
+		if absf(event.metres - along) < 120.0:
+			there.append("%s %.0f m %s" % [event.id, absf(event.metres - along), "ahead" if event.metres > along else "behind"])
+	for stop: RoadSlot in _place.way.slots:
+		if absf(stop.metres - along) < 60.0:
+			there.append("the stop %s" % stop.id)
+	_count("blows")
+	_note("BLOW %s loses %.1f m/s at road metre %.0f, going %.1f; touching %s; there: %s" % [ride.name, speed, along, ride.velocity.length(),
+			hit if not hit.is_empty() else ["nothing it still touches"], there if not there.is_empty() else ["open road"]])
+
+
 ## As fast as it may, and slower towards the next stop.
 func _drive(metres: float) -> void:
 	var left := _run.route.stops[_next].metres - metres if _next < _run.route.stops.size() else INF
@@ -150,6 +192,7 @@ func _process(delta: float) -> void:
 ## hangs on something.
 func _care() -> void:
 	_pour(POURS_AT)
+	_just_put = maxf(_just_put - get_physics_process_delta_time(), 0.0)
 	if _busy:
 		_stood = 0.0
 		return
@@ -175,6 +218,7 @@ func _care() -> void:
 		_stood = 0.0
 		_count("stuck")
 		_note("stuck: the script lifts the rig %.0f m on" % PAST)
+		_just_put = 3.0
 		_place.put_rig(_run.truck.metres + PAST)
 
 
@@ -254,6 +298,7 @@ func _fetch() -> void:
 	_busy = true
 	_count("statue fetched")
 	await get_tree().create_timer(3.0, false, true).timeout
+	_just_put = 3.0
 	_place.put_rig(_run.statue.at + 9.0)
 	await get_tree().create_timer(1.5, false, true).timeout
 	if not _place.cargo.heave(_me):
@@ -312,7 +357,7 @@ func _shop(stop: int) -> void:
 	_gas_used.append(_gas_before - _run.truck.gas)
 	_note("at %s, %.1f l used since the last" % [_run.route.stops[stop].title, _gas_used[-1]])
 	var filled := 0
-	while not _place.stops[stop].gas_gone and _run.buy(stop, &"gas"):      # (a pump that blew up sells nothing)
+	while _run.buy(stop, &"gas"):                        # (a pump that blew up sells none: the rules refuse)
 		filled += 1
 	_count("fills", int(filled > 0))
 	_pour(LOW)

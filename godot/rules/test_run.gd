@@ -237,3 +237,14 @@ func test_a_keeper_is_angered_without_a_theft() -> void:
 	check(run.anger(1) and run.is_angry(1), "he is angry")
 	eq(angered[0], 1, "and everybody hears of it")
 	check(not run.anger(1) and not run.anger(9), "once, and only where there is a stop")
+
+
+func test_a_pump_that_blew_up_sells_no_gas() -> void:
+	var run := RunTestKit.on_road(2)
+	RunTestKit.jump(run, 2000.0)
+	run.truck.gas = 10.0
+	check(run.sells(2, &"gas") and run.pump_gone(2) and not run.pump_gone(2) and not run.pump_gone(9), "it goes once, where there is a stop")
+	check(not run.sells(2, &"gas") and not run.buy(2, &"gas") and not run.steal(2, &"gas"), "no gas there any more")
+	check(run.sells(2, &"can") and run.buy(2, &"can"), "the rest is sold as before")
+	var copy := Run.from_data(run.to_data(), RunTestKit.tuning())
+	check(copy != null and not copy.sells(2, &"gas"), "and the others know")

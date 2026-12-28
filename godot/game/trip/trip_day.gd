@@ -24,6 +24,7 @@ func _show() -> void:
 	if dark != _dark:
 		_dark = dark
 		_place.truck.lights(dark)
+		_place.finds.lights(dark)                    # (every find shows its lamp, so each is seen from the road)
 	var says := _place.tuning.day_says
 	while _said < says.size() and day >= (says.keys()[_said] as float):
 		if not _place.run.is_over():

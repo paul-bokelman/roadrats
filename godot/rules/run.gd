@@ -29,6 +29,7 @@ var last_stop := 0                   ## the farthest stop reached
 var cash := 0
 var stolen: Array[int] = []          ## by stop: what the things taken there would have cost
 var angry: Array[int] = []           ## by stop: 1 once its keeper is angry (anger)
+var pumpless: Array[int] = []        ## by stop: 1 once its gas pump is gone (pump_gone)
 var crew: Array[RunPerson] = []      ## in the order they came, the absent included
 var truck: RunTruck
 var statue: RunStatue
@@ -52,6 +53,7 @@ static func start(the_route: RunRoute, whose: Array[String], chance: int, tuning
 	run.cash = tuning.cash
 	run.stolen.resize(the_route.stops.size())
 	run.angry.resize(the_route.stops.size())
+	run.pumpless.resize(the_route.stops.size())
 	run.truck = RunTruck.new(tuning)
 	run.statue = RunStatue.new(tuning)
 	for who: String in whose:
@@ -89,7 +91,7 @@ func stop_here() -> int:
 
 
 func sells(stop: int, item: StringName) -> bool:
-	return stop >= 0 and stop < route.stops.size() \
+	return stop >= 0 and stop < route.stops.size() and not (item == &"gas" and pumpless[stop] > 0) \
 			and String(item) in _tuning.sells.get(route.stops[stop].kind, PackedStringArray())
 
 
@@ -278,13 +280,21 @@ func anger(stop: int) -> bool:
 	return _did(true)
 
 
+## The gas pump there blew up: nobody fills up at that stop any more, bought or stolen. False if it was gone already.
+func pump_gone(stop: int) -> bool:
+	if is_over() or stop < 0 or stop >= pumpless.size() or pumpless[stop] > 0:
+		return false
+	pumpless[stop] = 1
+	return _did(true)
+
+
 # --- Copies ---
 
 ## The whole run as plain values.
 func to_data() -> Dictionary:
 	return {
 		"route": route.to_data(), "stage": stage, "now": now, "set_off_at": set_off_at, "last_stop": last_stop,
-		"cash": cash, "stolen": stolen.duplicate(), "angry": angry.duplicate(), "crew": crew.map(func(each: RunPerson) -> Dictionary: return each.to_data()),
+		"cash": cash, "stolen": stolen.duplicate(), "angry": angry.duplicate(), "pumpless": pumpless.duplicate(), "crew": crew.map(func(each: RunPerson) -> Dictionary: return each.to_data()),
 		"truck": truck.to_data(), "statue": statue.to_data(), "ending": ending.to_data() if ending != null else {},
 		"seed": _seed, "swallowed": _swallowed, "nobody_until": _nobody_until,
 	}
@@ -318,8 +328,10 @@ func apply_data(data: Variant) -> bool:
 	var new_last := reader.whole("last_stop", 0, new_route.stops.size() - 1)
 	var new_stolen := reader.wholes("stolen")
 	var new_angry := reader.wholes("angry")
+	var new_pumpless := reader.wholes("pumpless")
 	var counts: Array[int] = [reader.amount("cash"), reader.whole("seed", -(1 << 62), 1 << 62), reader.amount("swallowed")]
-	if not reader.ok or new_stolen.size() != new_route.stops.size() or new_angry.size() != new_stolen.size():
+	if not reader.ok or new_stolen.size() != new_route.stops.size() or new_angry.size() != new_stolen.size() \
+			or new_pumpless.size() != new_stolen.size():
 		return false
 	route = new_route
 	truck = new_truck
@@ -333,6 +345,7 @@ func apply_data(data: Variant) -> bool:
 	last_stop = new_last
 	stolen = new_stolen
 	angry = new_angry
+	pumpless = new_pumpless
 	cash = counts[0]
 	_seed = counts[1]
 	_swallowed = counts[2]
