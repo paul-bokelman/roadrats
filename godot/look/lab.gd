@@ -14,6 +14,7 @@ const TOUR: Dictionary[String, Array] = {
 	"crew": [Vector3(8, 2.0, 6), Vector3(3, 1.2, -3)],
 	"truck": [Vector3(5.5, 1.8, -8.5), Vector3(2, 1.3, -5.5)],
 	"lamp": [Vector3(-2.5, 2.2, 1.5), Vector3(1.5, 0.6, -14)],
+	"statue": [Vector3(-1.2, 2.0, 7.2), Vector3(2.0, 1.7, 3.4)],
 	"station": [Vector3(12, 1.8, 2), Vector3(21, 1.5, -4)],
 	"things": [Vector3(-5.2, 1.1, 11.2), Vector3(-5.2, 0.5, 9)],
 	"shack": [Vector3(-14.2, 1.8, 6.8), Vector3(-18.6, 1.2, -1)],

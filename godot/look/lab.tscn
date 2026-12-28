@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://stops/gas_station/gas_station.tscn" id="station"]
 [ext_resource type="PackedScene" path="res://truck/look/truck.tscn" id="truck"]
 [ext_resource type="PackedScene" path="res://truck/look/trailer.glb" id="trailer"]
+[ext_resource type="PackedScene" path="res://cargo/models/statue.glb" id="statue"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/boulder_c.glb" id="boulders"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/stack_b.glb" id="outcrop"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/saguaro_a.glb" id="cactus"]
@@ -51,6 +52,9 @@ transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 0.0
 
 [node name="Trailer" parent="." instance=ExtResource("trailer")]
 transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 0.05, 3.0)
+
+[node name="Statue" parent="." instance=ExtResource("statue")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 1.0, 3.4)
 
 [node name="Boulders0" parent="." instance=ExtResource("boulders")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, -0.3, -6)
