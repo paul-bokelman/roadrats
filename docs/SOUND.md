@@ -163,8 +163,8 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 |---|---|---|
 | **pump_explode**, pump_fire | The pump is driven into and goes up; what burns afterwards | 2, loop |
 | fridge_hum, neon_buzz | The rooms and the signs, from near (60 m) | loop, loop |
-| **awning_flap, windpump, camp_fire** | What goes on at a place and carries to the road (`PlaceSounds`, from 170 m; heard to 150 m, falling gently): the stall's awning and parasol, the buyer's windsock, tents, canvas, washing, a parachute, bed sheets; the pit stop's tank tower and the wind pump; the prospector's fire (small: 100 m) | loop, loop, loop |
-| **shack_door**, sign_squeak | What a place says in a gust, one thing every 4 to 10 s: a door at the shacks, the trailer and the bus; every stop's sign | 4, 3 |
+| **awning_flap, windpump, camp_fire** | What goes on at a place and carries to the road (`PlaceSounds`, from 170 m; heard to 150 m, falling gently: quiet close by, 14 dB over the land at 80 m with the engine off): the stall's awning and parasol, the buyer's windsock, tents, canvas, washing, a parachute, bed sheets; the pit stop's tank tower and the wind pump; the prospector's fire (small: 100 m) | loop, loop, loop |
+| **shack_door**, sign_squeak | What a place says in a gust, one thing every 4 to 10 s (heard to 200-250 m): a door at the shacks, the trailer and the bus; every stop's sign | 4, 3 |
 | tin_creak, spanner_chime | Tin roofs, fences, canopies, wrecks and towers working in the wind, at stops and finds (`StopSounds.SPEAKS`, `FindSounds`); the scrapyard besides, anywhere in it, every 8 to 25 s; no music there | 3, 5 |
 | awning_flap, windpump, camp_fire, shack_door | What a place is heard by from 80 m (made, not yet played by the game): canvas that fills and snaps two to four times a gust; a wheel's squeak every 2.3 s and the rod's clank after it; embers and a knot's pop; a screen door let go by the wind, its spring's whine and the bang | loop, loop, loop, 4 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 |
