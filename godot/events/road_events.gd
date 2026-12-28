@@ -4,8 +4,6 @@ extends Node3D
 ##   var events := RoadEvents.new(); events.name = "Events"; add_child(events); events.setup(desert, truck, trailer)
 ## The host begins each one when the truck comes near its slot on the road.
 
-signal cargo_battered(speed: float)         ## (nothing sends it any more: a blow is a knock on the ride, RoadEvent.knocked. Goes when the run stops listening)
-
 const T: EventsTuning = preload("res://events/events_tuning.tres")
 const LOOKS_EVERY := 0.2                    ## seconds
 const PAST := 30.0                          ## metres behind its middle that an event still begins

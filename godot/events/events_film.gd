@@ -88,7 +88,7 @@ func _man_the_rig() -> void:
 	stage.truck.seats.sit(0, stage.me)      # (this machine's own player drives, whoever looks: so the rig is its own, and what hits it pushes it)
 	stage.truck.seats.sit(1, others[0])
 	stage.ride(in_bed, 0.45, -2.4, stage.truck)
-	stage.ride(others[2], -0.5, -1.3 if _view != "back" else -3.3, stage.truck)
+	stage.ride(others[2], -0.85, -0.6 if _view != "back" else -3.3, stage.truck)       # (out of the way of the one who looks)
 	in_bed.yaw = 0.0 if _view == "back" else PI + 0.3
 	others[2].yaw = PI - 0.5
 	others[0].yaw = PI - 0.15
