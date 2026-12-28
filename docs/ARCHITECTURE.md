@@ -95,15 +95,16 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
 | `TripCargo` | The statue in a run: `rig` is cargo's `Cargo` (set up with the run, the statue and the trailer, roped as the rules say), which tells the rules of ropes, falling off, being heaved back, pieces and the ravine; here only what the crew is told |
 | `TripEnding` | The end: hands over to `RunEnd` (`menu/`); another go |
-| `TripHud`, `TripPrompt`, `TripHeld` | Tells the HUD all of it; what he looks at, in words; what the buttons do with what he holds or at his seat, for a moment |
+| `TripHud`, `TripPrompt`, `TripHeld` | Tells the HUD all of it; what he looks at, in words; what the buttons do with what he holds, for a moment, and at his seat only the first two times he sits down. The few big moments are lettered across the sky (`hud.title(words, under)`): the start, a stop reached, delivered, night, the statue gone |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
-- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops, pours and ties ropes as a crew would, and prints the bad ground it met (`road.troubles()`), the hardest knock on each, parts and pieces off, litres, the day, time and the buyer's dollars.
-- **What it comes to** (seed 1, 2026-12-27, top 25 m/s, a minute at each stop): delivered after 12:23 on the road at day 0.69 (between golden hour and sunset), $667; about 30 litres a kilometre driven gently, so a tank lasts 3 km; the statue fell off once and lost an arm and the head; nine parts refitted; the script had to lift the rig past a hang five times between 2380 and 2650 m.
+- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=3 [--top=25] [--floor] [--until=1500] [--no-find] [--fail=night --day=240] [--fail=ledge]`. It drives as a crew would: slows for the dust devil, walks to the first find and takes its can and cash, pours the spare can, stops to tie a rope that came off, goes back for the statue and heaves it up, refits parts. It prints the bad ground it met (`road.troubles()`), what came off, litres, the day, the buyer's lines and the receipt as the screen shows it, and counts where the script had to lift the rig on (`stuck`). With `tools/film.sh` in place of `tools/godot.sh --headless` it is a film from the driver's eyes, with sound.
+- **What it comes to:** (2026-12-27, top 25 m/s, a minute at each stop) seed 3 delivered after 9:12 on the road at day 0.51 for $1015, seed 1 after 8:33 at day 0.48 for $1026, the statue whole; 30 to 35 litres a kilometre, two fills. Taken at 23 m/s the dust devil costs both ropes within four seconds and the statue is off 50 m on. Failed on purpose, by night and by the statue in the ravine, the receipt says NO SALE.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`; `FRIENDS=3` before it makes them four (one grabs the wheel, one is left behind).
 - **The edges of a shared run:** `tools/net_smoke.sh edges` (three copies): Invite from the pause menu in the middle of a drive, friends leaving at the wheel, with a beer, knocked out and as a ghost and coming back, the cargo loose or on the ground meanwhile, everybody dead, two failed endings, driving again.
 - **Who comes in late** stands far behind until his own machine has heard where he belongs: `TripPeople` gives him `arrives_seconds` before he counts as left behind.
 - **Until a copy hears where the cargo is** it shows it in its place on the trailer (`TripPlace.load_cargo`). Once (2026-12-27) a copy had it at the world's origin about 3 s after joining: a state of something at rest is sent once, reliably, and on a bad line that can take seconds. That this was the cause is likely, not proven.
+- **A rope holds the statue where it is**, wherever a script puts it: `place.untie_cargo()` first, `place.load_cargo()` to stand it back.
 
 ## Run rules (`rules/`)
 `Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. `game/trip/` joins it to the world.
@@ -123,7 +124,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 | A piece snaps off; loose pieces ride along | `statue_broke(piece)`, `statue_carries(pieces)`: which of them are on the rig now |
 | It is gone for good | `statue_lost()` |
 | Shopping, finding | `buy(stop, item)`, `steal(stop, item)`: `gas` goes into the truck at once, the rest is a thing to hand over; `found_cash(amount)` |
-| A keeper is hit, thrown at, driven into | `anger(stop)`: he is angry from then on, as after a theft |
+| A keeper saw a theft, was hit, thrown at, had his things broken | `anger(stop)`: he is angry for the rest of the run. Stealing alone is only counted (`stolen`): whether he saw it is the keepers' to say |
 | Something is used up | `drink_beer(id)`, `drink_water(id)`, `swallow_pill(id)`, `eat(id)` |
 
 - **Signals:** `changed`, `stage_changed`, `stop_reached`, `truck_changed` (empty, coughing, a part off or on), `statue_changed`, `cash_changed`, `keeper_angered`, `person_changed`, `turned_up`, `night_fell` (then `ended`), `ended`.

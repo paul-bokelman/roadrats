@@ -14,6 +14,8 @@ extends Node
 const SAMPLE := 500.0                 ## metres between two lines of the log
 const POURS_AT := 15.0                ## litres: then the spare can goes in
 const LOW := 30.0                     ## and at a stop already then, before it buys the next
+const DEVIL_SPEED := 9.0               ## metres a second past the dust devil
+const DEVIL_BEFORE := 160.0           ## metres before its place: there it slows down
 const STUCK := 8.0                    ## seconds at a standstill on the road: then the script lifts the rig past it, and counts it
 const PAST := 25.0                    ## metres
 const MENDS := 12.0                   ## seconds to carry a part back and fit it
@@ -122,6 +124,9 @@ func _physics_process(delta: float) -> void:
 func _drive(metres: float) -> void:
 	var left := _run.route.stops[_next].metres - metres if _next < _run.route.stops.size() else INF
 	var may: float = _args.get("top", "25").to_float()
+	for event: RunRoute.Place in _run.route.events:      # (a crew sees the dust devil ahead and takes it slowly)
+		if event.kind == &"dust_devil" and metres > event.metres - DEVIL_BEFORE and metres < event.metres + 40.0:
+			may = minf(may, DEVIL_SPEED)
 	if _busy:
 		may = 0.0
 	elif left < 200.0:
@@ -188,8 +193,7 @@ func _visits() -> bool:
 
 func _visit(number: int) -> void:
 	_busy = true
-	while _place.truck.velocity.length() > 0.3:
-		await get_tree().physics_frame
+	await _stand()
 	var find := _place.finds.all()[number]
 	var away := find.global_position.distance_to(_place.truck.global_position)
 	_place.truck.seats.empty(_me)
@@ -266,8 +270,7 @@ func _fetch() -> void:
 ## Parts lie on the road: stop, and put each back by hand.
 func _mend() -> void:
 	_busy = true
-	while _place.truck.velocity.length() > 0.3:
-		await get_tree().physics_frame
+	await _stand()
 	for id: StringName in _run.truck.parts_off.duplicate():
 		await get_tree().create_timer(MENDS, false, true).timeout
 		for ride: Ride in [_place.truck, _place.trailer]:
@@ -277,11 +280,18 @@ func _mend() -> void:
 	_busy = false
 
 
+## Until the truck stands, or as good as: on bad ground and in the dust devil it never quite does.
+func _stand() -> void:
+	var waited := 0.0
+	while _place.truck.velocity.length() > 0.3 and waited < 6.0:
+		await get_tree().physics_frame
+		waited += get_physics_process_delta_time()
+
+
 ## A rope is off: stop, tie it, go on.
 func _tie() -> void:
 	_busy = true
-	while _place.truck.velocity.length() > 0.3:
-		await get_tree().physics_frame
+	await _stand()
 	await get_tree().create_timer(TIES, false, true).timeout
 	var ropes := Lashing.of(_place.cargo)
 	while _run.statue.aboard and ropes.count() < _run._tuning.ropes and ropes.tie(_me):
