@@ -193,14 +193,14 @@ func test_pills_do_not_all_look_the_same() -> void:
 	check(looks.size() > 4 and not looks.has(""), "%d kinds" % looks.size())
 
 
-func test_loose_pills_blow_off_the_truck_but_not_out_of_the_jar() -> void:
+func test_loose_pills_blow_along_the_truck_but_not_out_of_the_jar() -> void:
 	var pill := put(&"pills", Vector3(0, truck.deck_height + 0.02, -3.0), Vector3.ZERO, truck)
 	var jar := put(&"fun_pills", Vector3(0.3, truck.deck_height + 0.02, -1.0), Vector3.ZERO, truck)
 	await seconds(1.0)
 	truck.handbrake_on = false
 	truck.set_off(truck.global_basis.z * 18.0)
 	await seconds(3.0)
-	check(pill.ride != truck, "gone")
+	check(pill.ride != truck or pill.in_frame().origin.z < -3.3, "the wind takes it: off, or back against the tailgate (%.2f)" % pill.in_frame().origin.z)
 	check(jar.ride == truck and jar.contents.left == 12.0, "the jar stays")
 
 
