@@ -1,21 +1,31 @@
 """Doubts every finished sound: check.py [group...]. Draws a sheet per group (level, spectrogram, numbers) into
-src/sheets/ and lists what looks wrong. Exit code 1 if anything does. Reads what the game will read: the .ogg files."""
+src/sheets/ and lists what looks wrong. Exit code 1 if anything does. Reads what the game will read: the .ogg files.
+What a sound's name promises (length, where the middle of its spectrum lies) is on its recipe (`kind=`), else in KIND, else
+its group's. Beds must be dark and without a steady tone; a single sound must not be one bare tone (docs/SOUND.md)."""
 import glob, os, re, sys
 import numpy as np, soundfile as sf
 from scipy import signal
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from dsp import SR, HERE, loud, level, alike
-from listen import bands, centroid
+from listen import bands, centroid, tones
 from build import ALL, OUT
 SHEETS = os.path.join(HERE, "..", "src", "sheets")
 # id: (shortest, longest seconds, lowest, highest middle of the spectrum in Hz): what its name promises. Others: by group
-KIND = {"tin_creak": (.5, 4, 200, 2600), "spanner_chime": (.5, 4.5, 900, 5000), "bottle_open": (.4, 1.2, 1500, 7500), "step_small": (.02, .2, 600, 5000), "hiccup": (.12, .45, 200, 1800), "burp": (.25, 1.8, 100, 1200), "gulp": (.1, 1.4, 90, 700), "pill_swallow": (.2, .8, 90, 1500), "pill_float_on": (1.5, 5, 100, 1500), "radiator_burst": (.5, 2.5, 1000, 6000), "truck_crash": (.6, 4, 60, 2500), "tiger_roar": (1.8, 6, 80, 1100), "tiger_growl": (.8, 5, 60, 900), "tiger_snarl": (.8, 3.5, 80, 1300), "tiger_lunge": (.6, 2.2, 80, 1300),
-        "cage_slam": (.3, 2, 50, 1200), "cage_burst": (.5, 4, 50, 1800), "metal_tick": (.02, .3, 900, 4500), "thunder_far": (5, 14, 30, 300), "bridge_groan": (1.5, 5, 50, 700), "engine_start": (1.5, 7, 60, 1500),
+KIND = {"tin_creak": (.5, 4, 200, 2600), "spanner_chime": (.5, 4.5, 900, 5000), "bottle_open": (.4, 1.2, 1500, 7500), "step_small": (.02, .2, 600, 5000), "hiccup": (.12, .45, 200, 1800), "burp": (.25, 1.8, 100, 1200), "gulp": (.1, 1.4, 90, 700), "pill_swallow": (.2, .8, 90, 1500), "pill_float_on": (1.5, 5, 100, 1500), "truck_crash": (.6, 4, 60, 2500), 
+        "metal_tick": (.02, .3, 900, 4500), "thunder_far": (5, 14, 30, 300), "bridge_groan": (1.5, 5, 50, 700), "engine_start": (1.5, 7, 60, 1500),
         "engine_fail": (1, 7, 60, 1500), "engine_stop": (1, 6, 40, 1200), "hero_delivered": (4, 11, 50, 500), "wind_gust": (3, 6, 40, 900), "glass_break": (.2, 2.5, 1200, 6500), "horn": (.8, 3, 250, 1800), "bird_hawk": (1, 4, 1200, 4500),
-        "bird_raven": (.4, 4, 600, 3500), "insects_dusk": (10, 40, 1500, 6000), "truck_door_open": (.05, 1.4, 100, 3500), "cattle_moo": (.6, 4, 100, 1500)}
+        "bird_raven": (.4, 4, 600, 3500), "truck_door_open": (.05, 1.4, 100, 3500), "cattle_moo": (.6, 4, 100, 1500)}
 ONE_NOTE = ("horn_tap", "metal_tick", "gulp", "pill_swallow", "spanner_chime")            # made from one tone: their takes are alike on purpose
-GROUP = {"pills": (.4, 4.5, 80, 1500), "truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "tiger": (.05, 4, 40, 2500), "cage": (.08, 3, 50, 3500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
+BEDS = re.compile(r"engine_(idle|low|mid|high|coast)|tyres_(road|dirt|sand|soft)|wind_(flats|canyon|ledge|ride)|air_\w+")   # heard all drive long, under the voices
+NOTES = ("horn", "horn_tap", "pump_ding", "spanner_chime", "metal_tick", "till", "wire_hum", "float_hover")   # a note is what they are
+def voice_share(x):
+    """dB of the whole that lies in 300 Hz to 3 kHz, where the voices are."""
+    f, p = signal.welch(x, SR, nperseg=min(8192, len(x))); return float(10 * np.log10(p[(f >= 300) & (f < 3000)].sum() / (p.sum() + 1e-20) + 1e-9))
+def one_tone(x):
+    """The share of a sound's energy that lies within 4% of its strongest frequency: near 1 it is a beep."""
+    f, p = signal.welch(x, SR, nperseg=min(4096, len(x))); k = int(np.argmax(p)); return float(p[(f > f[k] * .96) & (f < f[k] * 1.04)].sum() / (p.sum() + 1e-20))
+GROUP = {"pills": (.4, 4.5, 80, 1500), "truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
          "hands": (.03, .9, 60, 2500), "world": (.5, 40, 30, 3000), "stops": (.03, 2, 60, 6000), "hero": (.3, 9, 40, 5500), "ui": (.02, .5, 60, 4500), "parts": (.08, 4, 50, 4500), "cargo": (.05, 4, 50, 5000)}
 def seam(x):
     """How much a loop's join stands out: the step from last to first against its own steps, and the level and
@@ -32,7 +42,7 @@ if __name__ == "__main__":
         cols = 6; fig, axes = plt.subplots(2 * -(-len(rows) // cols), cols, figsize=(24, 3.1 * -(-len(rows) // cols)), height_ratios=[1, 2] * -(-len(rows) // cols), squeeze=False)
         for a in axes.flat: a.axis("off")
         for i, (name, path) in enumerate(rows):
-            s = ALL[name]; x, sr = sf.read(path); said = []; total += 1; sec = len(x) / SR; lo, hi, fl, fh = s.get("kind") or KIND.get(name, GROUP[group])
+            s = ALL[name]; x, sr = sf.read(path); said = []; total += 1; sec = len(x) / SR; lo, hi, fl, fh = s.get("kind") or KIND.get(name, GROUP.get(group, (.03, 40, 30, 8000)))
             twin = [os.path.basename(q)[:-4] for q in heard.get(name, {}) if alike(x, heard[name][q]) > .6] if not s['loop'] and name not in ONE_NOTE else []; heard.setdefault(name, {})[path] = x
             if twin: said.append('the same as ' + twin[0])
             if x.ndim > 1 or sr != SR: said.append("not mono 44.1k")
@@ -44,6 +54,10 @@ if __name__ == "__main__":
                 st, sp = seam(x); lv = level(x, .4, .1)[4:-4]
                 if st > 2.5 or sp > 1.35: said.append(f"seam (step {st:.1f}, change {sp:.2f})")
                 if sec < 1.2: said.append("loop too short")
+                if BEDS.fullmatch(name):
+                    v = voice_share(x); t = [(f, d) for f, d in tones(x) if f > 150 and d > 10]
+                    if v > -5: said.append(f"a bed in the voices' band ({v:.0f} dB of it in 300 Hz to 3 kHz)")
+                    if t: said.append("a steady tone at " + ", ".join(f"{f} Hz (+{d})" for f, d in t[:3]))
             else:
                 e = level(x, .01, .002); first = np.argmax(e > e.max() - 30) * .002
                 if first > .07 and name not in ("wind_gust", "thunder_far", "photo") and group not in ("hero", "pills"): said.append(f"starts late ({first*1000:.0f} ms)")
@@ -51,6 +65,7 @@ if __name__ == "__main__":
                 if not lo <= sec <= hi: said.append(f"length {sec:.2f} s")
                 fl_ = np.percentile(e, 8) - e.max()
                 if fl_ > -9 and sec > .6 and name != "horn_tap": said.append(f"noisy or never still ({fl_:.0f})")
+                if sec > .12 and name not in NOTES and group not in ("hero", "pills") and one_tone(x) > .8: said.append(f"one bare tone: a beep ({one_tone(x):.2f} of it)")
             if not fl <= c <= fh: said.append(f"middle at {c:.0f} Hz")
             r, k = divmod(i, cols); a, q = axes[2 * r, k], axes[2 * r + 1, k]; a.axis("on"); q.axis("on")
             lv = level(x, .02, .004); a.plot(np.arange(len(lv)) * .004, lv, lw=.8, c="crimson" if said else "teal"); a.set_ylim(-75, 0); a.set_xlim(0, sec); a.tick_params(labelsize=5)
