@@ -26,6 +26,7 @@ var haul := HandsHaul.new(self)
 var receive := HandReceive.new()
 var motion := HandsMotion.new(self)
 var work := HandsWork.new(self)
+var strength: HandsStrength               ## spent, they open; food gives strength back
 var acts: HandsActs = null                ## his own machine's only
 
 # What his own machine says and the others hear (net_state):
@@ -81,7 +82,7 @@ func _ready() -> void:
 	add_child(Synced.make(player.authority))
 	receive.setup(self)
 	add_child(receive)
-	player.spent_changed.connect(_spent)
+	strength = HandsStrength.new(self)
 	if player.local != null:
 		acts = HandsActs.new(self)
 		player.local.process_priority = -4
@@ -164,14 +165,7 @@ func view() -> Transform3D:
 
 ## And as it is drawn: his own camera, or before a friend's chest.
 func view_shown() -> Transform3D:
-	if player.local != null and not motion.from_outside:
-		return player.local.view.global_transform.orthonormalized()
-	var at := player.shown_transform()
-	var figure := motion.figure()
-	var tall := player.eye_height() * (Figure.TUNING.eye_height / player.tuning.eye_height if figure != null else 1.0)
-	var way := Basis(Vector3.UP, player.yaw)
-	var frame := player.ride.shown_transform().basis if player.ride != null else Basis.IDENTITY
-	return Transform3D(frame * way * Basis(Vector3.RIGHT, clampf(player.pitch, -0.7, 0.9)), at.origin + frame * (Vector3.UP * tall + way * Vector3.FORWARD * FORWARD * player.size))
+	return motion.seen_from()
 
 
 # --- Asking ----------------------------------------------------------------------------------------------------------------------
@@ -314,25 +308,6 @@ func let_go_of_everything(push := Vector3.ZERO) -> void:
 			_release(hold.thing, player.velocity + player.frame().basis.inverse() * push * randf_range(0.4, 0.8), Vector3(randf_range(-4, 4), randf_range(-4, 4), randf_range(-4, 4)), false)
 
 
-## His strength is gone: his hands open.
-func _spent(on: bool) -> void:
-	if on and Net.is_host():
-		let_go_of_everything()
-
-
-## Host: what he eats and drinks gives him strength back at once, as its def says. (From the first thing he takes: before
-## that there may be no Things here.)
-func _listen_for_food() -> void:
-	var things := Things.here(self) if Net.is_host() else null
-	if things != null and not things.used_up.is_connected(_fed):
-		things.used_up.connect(_fed)
-
-
-func _fed(thing: Thing, by: Player) -> void:
-	if by == player and thing != null and thing.def.food > 0.0:
-		player.refresh(thing.def.food)
-
-
 # --- Told to everybody -------------------------------------------------------------------------------------------------------------
 
 func took(thing: Thing, side: int) -> void:
@@ -341,7 +316,7 @@ func took(thing: Thing, side: int) -> void:
 	if thing.held_by != null:
 		thing.held_by.forget(thing)
 	holds[side].take(thing)
-	_listen_for_food()
+	strength.listen_for_food()
 	work.begin()
 	Audio.play(&"pill_rattle" if thing.def.work == ThingDef.Work.SWALLOW else &"grab", thing.global_position)
 	if player.seat != null and player.look is PlayerFigure:

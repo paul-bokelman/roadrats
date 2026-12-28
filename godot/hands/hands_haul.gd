@@ -28,6 +28,14 @@ func _init(hands: Hands) -> void:
 	_hands = hands
 
 
+## Host: whoever has hold of him loses him.
+static func lose(friend: Player) -> void:
+	for other: Player in Player.everyone:
+		var hands := Hands.of(other)
+		if hands != null and hands.haul.friend == friend:
+			Net.tell_all(hands, &"has_friend", [null])
+
+
 func pace() -> float:
 	if friend == null:
 		return 1.0

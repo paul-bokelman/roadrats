@@ -9,6 +9,22 @@ var _player: Player
 var _fell := 0.0                    ## how fast he came down, at most
 
 
+## What his own machine tells of him (Player.net_state): step() below reads it. at: where he is, on what he rides.
+static func news_of(player: Player, at: Vector3, times_put: int) -> Array:
+	var flags := 0
+	flags |= Player.Flag.CROUCHING if player.crouching else 0
+	flags |= Player.Flag.RUNNING if player.running else 0
+	flags |= Player.Flag.DOWN if player.down else 0
+	flags |= Player.Flag.IN_AIR if not player.on_floor else 0
+	flags |= Player.Flag.PUSHING if player.pushing else 0
+	flags |= Player.Flag.HOLDS_WHEEL if player.controls.holds_wheel else 0
+	flags |= Player.Flag.HANDBRAKE if player.controls.handbrake else 0
+	flags |= Player.Flag.FLOATING if player.floating else 0
+	flags |= Player.Flag.SPENT if player.spent else 0
+	var turn := Quaternion.from_euler(Vector3(player.pitch, player.yaw, 0.0))
+	return [player.ride.number if player.ride != null else 0, at, player.velocity, turn, flags, player.controls.steer if player.seat != null else 0.0, player.size, snappedf(player.strength, 0.01), times_put]
+
+
 func _init(player: Player) -> void:
 	_player = player
 

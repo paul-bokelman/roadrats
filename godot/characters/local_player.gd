@@ -32,6 +32,29 @@ func setup(player: Player) -> void:
 	player.look.hide_from_owner()
 
 
+## The host put him there (Player.move_to).
+func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
+	movement.leave_off()
+	var was := _player.ride
+	if on != null:
+		_player.put_on(on, Transform3D(Basis.IDENTITY, at))
+		_player.velocity = speed
+	else:
+		_player.put_at(Transform3D(Basis.IDENTITY, at), speed)
+	_player.on_floor = false
+	if is_finite(heading):
+		_player.yaw = wrapf(heading, -PI, PI)
+	sizing.put(on != null and on != was)
+
+
+## He died, or has a body again.
+func be_ghost(on: bool) -> void:
+	movement.forget()
+	_player.on_floor = false
+	if on:
+		haunt.begin()
+
+
 func step(delta: float) -> void:
 	intent = input.read()
 	for modifier: PlayerModifier in modifiers:

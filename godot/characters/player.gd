@@ -195,10 +195,9 @@ func knock_down(seconds: float, push := Vector3.ZERO) -> void:
 
 ## He is dead, until come_back(): nobody sees or touches him, and he hangs about the truck.
 func become_ghost() -> void:
-	if ghost:
-		return
-	_leave_everything()
-	Net.tell_all(self, &"hear_ghost", [true])
+	if not ghost:
+		_leave_everything()
+		Net.tell_all(self, &"hear_ghost", [true])
 
 
 ## He has a body again, there: see move_to().
@@ -245,10 +244,7 @@ func _leave_everything(drops := true) -> void:
 	var his := Hands.of(self)
 	if his != null and (drops or his.heavy.thing != null or his.haul.friend != null):
 		his.let_go_of_everything()
-	for other: Player in everyone:
-		var hands := Hands.of(other)
-		if hands != null and hands.haul.friend == self:
-			Net.tell_all(hands, &"has_friend", [null])
+	HandsHaul.lose(self)
 
 
 func ask_wear(packed: Variant) -> void:
@@ -286,20 +282,9 @@ func pull(change: Vector3) -> void:
 
 
 func go_there(on: Ride, at: Vector3, heading: float, speed: Vector3) -> void:
-	if local == null:
-		return
-	_times_put = (_times_put + 1) % 100
-	local.movement.leave_off()
-	var was := ride
-	if on != null:
-		put_on(on, Transform3D(Basis.IDENTITY, at))
-		velocity = speed
-	else:
-		put_at(Transform3D(Basis.IDENTITY, at), speed)
-	on_floor = false
-	if is_finite(heading):
-		yaw = wrapf(heading, -PI, PI)
-	local.sizing.put(on != null and on != was)
+	if local != null:
+		_times_put = (_times_put + 1) % 100
+		local.go_there(on, at, heading, speed)
 
 
 func grow(factor: float, seconds: float) -> void:
@@ -315,6 +300,7 @@ func float_up(speed: float, seconds: float) -> void:
 func lose_strength(amount: float) -> void:
 	if local != null:
 		local.strength.change(amount)
+
 
 ## seconds: how long he lies there.
 func fall(seconds: float, push := Vector3.ZERO) -> void:
@@ -364,10 +350,7 @@ func hear_ghost(on: bool) -> void:
 	look.visible = not on
 	_refit()
 	if local != null:
-		local.movement.forget()
-		on_floor = false
-		if on:
-			local.haunt.begin()
+		local.be_ghost(on)
 
 
 ## As big as this, now. PlayerSize goes there in steps, and the others follow.
@@ -399,7 +382,7 @@ func sit_down(where: Truck, on: Seat) -> void:
 	_refit()
 	controls.clear()
 	if is_mine:
-		put_on(where, _on_seat())
+		put_on(where, Transform3D(Basis.IDENTITY, seat.position))
 		yaw = PI                                # (the truck's front is +Z, his is -Z)
 		pitch = 0.0
 		local.movement.forget()
@@ -412,10 +395,6 @@ func stand_up() -> void:
 	controls.clear()
 	if is_mine and ride != null:
 		local.movement.climb_out(from)
-
-
-func _on_seat() -> Transform3D:
-	return Transform3D(Basis.IDENTITY, seat.position)
 
 
 func set_crouching(on: bool) -> void:
@@ -458,18 +437,7 @@ func _set_body(at: Transform3D) -> void:
 # --- The network ------------------------------------------------------------------------------------------------------------------------------
 
 func net_state() -> Array:
-	var flags := 0
-	flags |= Flag.CROUCHING if crouching else 0
-	flags |= Flag.RUNNING if running else 0
-	flags |= Flag.DOWN if down else 0
-	flags |= Flag.IN_AIR if not on_floor else 0
-	flags |= Flag.PUSHING if pushing else 0
-	flags |= Flag.HOLDS_WHEEL if controls.holds_wheel else 0
-	flags |= Flag.HANDBRAKE if controls.handbrake else 0
-	flags |= Flag.FLOATING if floating else 0
-	flags |= Flag.SPENT if spent else 0
-	var turn := Quaternion.from_euler(Vector3(pitch, yaw, 0.0))
-	return [ride.number if ride != null else 0, _now.origin + lag.now, velocity, turn, flags, controls.steer if seat != null else 0.0, size, snappedf(strength, 0.01), _times_put]
+	return PuppetPlayer.news_of(self, _now.origin + lag.now, _times_put)
 
 
 func net_apply(state: Array) -> void:

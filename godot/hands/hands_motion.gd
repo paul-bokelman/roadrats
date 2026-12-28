@@ -74,6 +74,18 @@ func figure() -> Figure:
 	return figure_of(_hands.player)
 
 
+## His view as it is drawn: his own camera, or before a friend's chest (Hands.view_shown).
+func seen_from() -> Transform3D:
+	var player := _hands.player
+	if player.local != null and not from_outside:
+		return player.local.view.global_transform.orthonormalized()
+	var at := player.shown_transform()
+	var tall := player.eye_height() * (Figure.TUNING.eye_height / player.tuning.eye_height if figure() != null else 1.0)
+	var way := Basis(Vector3.UP, player.yaw)
+	var frame := player.ride.shown_transform().basis if player.ride != null else Basis.IDENTITY
+	return Transform3D(frame * way * Basis(Vector3.RIGHT, clampf(player.pitch, -0.7, 0.9)), at.origin + frame * (Vector3.UP * tall + way * Vector3.FORWARD * Hands.FORWARD * player.size))
+
+
 # --- Every picture --------------------------------------------------------------------------------------------------------
 
 func step(delta: float) -> void:
