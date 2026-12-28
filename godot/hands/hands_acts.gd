@@ -34,6 +34,7 @@ func _init(hands: Hands) -> void:
 
 
 func step(delta: float) -> void:
+	_hands.ledge = _player.local.movement.edge()
 	_act(delta)
 	_hold_on(delta)
 

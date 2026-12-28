@@ -120,7 +120,7 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 			palm = mine.seen_from(shown[hold])
 			closed = 0.35
 			thick = hold.grip.thick * (1.0 + slips * SLIP_OPENS) + slips * 0.02
-	var edge := _hands.player.local.movement.edge() if _hands.player.local != null else Vector3.INF
+	var edge := _hands.ledge
 	var frame := _hands.player.ride.shown_transform() if _hands.player.ride != null else Transform3D.IDENTITY
 	if doing == &"" and edge.is_finite() and view.origin.y - (frame * edge).y < LEDGE_BELOW * _hands.player.size:     # (he pulls himself up: both hands on the edge, and they stay there as far as his arms go)
 		var ahead := (view.basis * Vector3.FORWARD).slide(frame.basis.y).normalized()

@@ -9,7 +9,7 @@ extends Node
 
 signal floored(seconds: float, by: Player)     ## host: a blow knocked him out
 
-enum Flag { REACHING = 1, WORKING = 2 }
+enum Flag { REACHING = 1, WORKING = 2, CLIMBS = 4 }
 
 const LEFT := 0
 const RIGHT := 1
@@ -34,6 +34,7 @@ var reaching := false                     ## a hand held out
 var working := false                      ## he does with it what it is for: drinks, pours
 var rail: Node3D = null                   ## he holds on to this: what he rides on, or a HandRail
 var rail_at := Vector3.ZERO               ## there, seen from it
+var ledge := Vector3.INF                  ## the edge he pulls himself up on, seen from what he is on; INF: none
 
 var _swing_left := 0.0                    ## host: his fists aren't back yet
 
@@ -457,10 +458,10 @@ func _process(delta: float) -> void:
 # --- The network ----------------------------------------------------------------------------------------------------------------------------
 
 func net_state() -> Array:
-	var flags := (Flag.REACHING if reaching else 0) | (Flag.WORKING if working else 0)
+	var flags := (Flag.REACHING if reaching else 0) | (Flag.WORKING if working else 0) | (Flag.CLIMBS if ledge.is_finite() else 0)
 	var on := rail if is_instance_valid(rail) else null
 	var ride := on as Ride
-	return [wind, flags, ride.number if ride != null else 0, rail_at, "" if on == null or ride != null else String(on.get_path())]
+	return [wind, flags, ride.number if ride != null else 0, rail_at, "" if on == null or ride != null else String(on.get_path()), ledge if ledge.is_finite() else Vector3.ZERO]
 
 
 func net_apply(state: Array) -> void:
@@ -469,3 +470,4 @@ func net_apply(state: Array) -> void:
 	working = (state[1] as int) & Flag.WORKING != 0
 	rail = Ride.numbered(state[2] as int) if state[2] != 0 else (null if state[4] == "" else get_node_or_null(NodePath(state[4] as String)) as Node3D)
 	rail_at = state[3]
+	ledge = state[5] if state.size() > 5 and (state[1] as int) & Flag.CLIMBS != 0 else Vector3.INF
