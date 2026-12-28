@@ -248,7 +248,7 @@ The small places off the road that are worth stopping for: wrecks, shacks and ca
 | Know where loot may lie | `find.spots()`: four to eight `FindSpot`s. Put a thing down with its foot on the mark, turned as the mark is. `suits` is the biggest thing that fits (`FindSpot.SMALL`, `TWO_HANDS`, `HEAVY`): where it is not `SMALL` a plank has room to lie along the mark's x, and every find has such a place on the sand; `high`: it takes a climb or a friend's boost, so the better loot goes there |
 | Know which are found in the dark | `find.lit`: a lantern was left burning there (one or two a run, chosen by `Finds`) |
 | Know where its board is | `finds.signs()`: `setup` stands each find's board (`FindDef.sign`, a kit piece) beside the road a few metres before its track leaves it (`road.tracks`), its arrow away from the road |
-| Hold on | A find's ladders and ropes are `HandRail`s (the bodies under its `Rails`). A rail is only held, never climbed: the way up is beside it (crates, a ledge he pulls himself onto, 2.2 m at most) |
+| Hold on | A find's ladders and ropes are `HandRail`s (the bodies under its `Rails`). A rail is only held, never climbed: the way up is beside it (crates, a ledge he pulls himself onto: `PlayerTuning.mantle_height`) |
 
 - **The seed decides:** `Finds.choose(kinds, seed)` gives the same finds on every machine, of the kind each place asks for, and none twice while there are others; `Finds.lit(count, seed)` says whose lamp is on. Nothing is sent.
 - **To add one:** a function in `tools/kit/finds_wrecks.py`, `finds_shacks.py` or `finds_camps.py`, built with the tools in `finds.py`:
