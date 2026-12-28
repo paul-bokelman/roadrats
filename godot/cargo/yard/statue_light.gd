@@ -3,7 +3,7 @@ extends WorldView
 ## (tools/shot.sh /abs/out.png res://cargo/yard/statue_light.tscn). The options of world_view.gd, and:
 ##   --day=0.6    DesertAir.day: 0 midday, 0.6 golden hour, 0.9 dusk, 1 night. The headlight is on from dusk (--dark: it stays off)
 ##   --view=bed   from the far end of the truck's bed; --view=cab  from the driver's seat, through the window behind him;
-##   --view=near  from three metres beside it
+##   --view=near  from three metres beside it; --view=hand, --view=face  close to them
 ##   --off=head,arm_point   with these pieces snapped off
 
 var statue: Statue
@@ -45,4 +45,6 @@ func _place() -> void:
 	match _args.get("view", "bed"):
 		"cab": _camera.look_at_from_position(_truck.shown_transform() * Vector3(0.42, 1.92, 1.25), at)
 		"near": _camera.look_at_from_position(statue.shown_transform() * Vector3(-1.6, 1.7, 2.6), at)
+		"hand": _camera.look_at_from_position(statue.shown_transform() * Vector3(-1.75, 2.05, 1.55), statue.shown_transform() * Vector3(-0.55, 1.72, 0.5))
+		"face": _camera.look_at_from_position(statue.shown_transform() * Vector3(0.5, 1.75, 1.9), statue.shown_transform() * Vector3(0.0, 1.6, 0.0))
 		_: _camera.look_at_from_position(_truck.shown_transform() * Vector3(0.3, 2.62, 0.45), at)
