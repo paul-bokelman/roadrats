@@ -6,6 +6,13 @@ const MOST_SURFACES := 100          ## pieces times materials: the draw calls if
 const REACH := 1.7                   ## metres: a person's arm from where he stands
 
 
+## What lies loose in a stop comes to rest on the stop's floor, and a thing that lands asks its place who threw it.
+func _ready() -> void:
+	var things := Things.new()
+	things.name = "Things"
+	add_child(things)
+
+
 func test_every_kind_of_stop_exists() -> void:
 	var kinds: Array[StringName] = [&"pit_stop", &"buyer"]
 	kinds.append_array(RunTuning.standard().sells.keys())

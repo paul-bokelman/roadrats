@@ -9,8 +9,25 @@ signal plane_leaving(plane: Node3D)  ## on every machine: the buyer's plane star
 signal plane_left                    ## on every machine: it is out of sight
 
 const PAD := Vector2(40.0, 30.0)
+const FLOOR := 0.02                  ## metres under the ground: the top of the stop's own floor
 
 var gas_gone := false                ## the pump blew up: nobody fills up here any more
+
+
+## The desert is solid only round whoever is followed (SolidGround), and what lies loose here lies here from the start: so
+## a stop has a floor of its own, just under the ground, for its things to come to rest on while everybody is far away.
+func _ready() -> void:
+	var floor := StaticBody3D.new()
+	floor.name = "Floor"
+	floor.collision_layer = Layers.WORLD
+	floor.collision_mask = 0
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(PAD.x - 0.4, 0.5, PAD.y - 0.4)
+	var shape := CollisionShape3D.new()
+	shape.shape = slab
+	shape.position.y = -FLOOR - slab.size.y * 0.5
+	floor.add_child(shape)
+	add_child(floor)
 
 
 ## The mark with this role: the first, if there are more. null if the stop has none.
