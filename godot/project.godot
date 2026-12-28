@@ -132,7 +132,6 @@ common/max_physics_steps_per_frame=12
 [gui]
 
 theme/custom="res://ui/theme/ui_theme.tres"
-theme/custom_font="res://assets/fonts/body.tres"
 
 [layer_names]
 
