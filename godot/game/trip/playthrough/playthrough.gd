@@ -6,6 +6,9 @@ extends Node
 ##   --top=25   how fast it drives where it can        --floor   the pedal down wherever nothing is in the way
 ##   --until=2000   only so many metres                --tuning=res://...   other numbers than the rules' own
 ##   --shops=60  seconds at every stop            --trace=/abs/file.csv  what the engine did, ten times a second
+##   --fail=night   the crew dawdles at the first stop until the buyer has left (--day=300: a day of so many seconds)
+##   --fail=ledge   at 600 m the statue goes over the side of the ravine (put there; the drop and the rules do the rest)
+##   --no-find      drives past every find (otherwise the first one is walked to, and what lies there is taken)
 ## With a picture (tools/film.sh, or without --headless) it also measures the frames.
 
 const SAMPLE := 500.0                 ## metres between two lines of the log
@@ -39,6 +42,8 @@ var _gas_before := 100.0
 var _trace: FileAccess = null
 var _trouble: RoadTrouble = null       ## the bad ground it is on
 var _stood := 0.0                     ## seconds at a standstill
+var _found := false                   ## a find has been visited
+var _failed := false                  ## the failure asked for has been set going
 
 
 func _ready() -> void:
@@ -53,6 +58,11 @@ func _ready() -> void:
 	_run = _place.run
 	if _args.has("tuning"):
 		_run._tuning = load(_args["tuning"]) as RunTuning
+		_run.truck._tuning = _run._tuning
+		_run.statue._tuning = _run._tuning
+	if _args.has("day"):                                 # (a shorter day, for the end by nightfall)
+		_run._tuning = _run._tuning.duplicate() as RunTuning
+		_run._tuning.day_seconds = _args["day"].to_float()
 		_run.truck._tuning = _run._tuning
 		_run.statue._tuning = _run._tuning
 	_me = _place.players.me()
@@ -140,6 +150,12 @@ func _care() -> void:
 		return
 	var statue := _run.statue
 	var ropes := Lashing.of(_place.cargo)
+	if _args.get("fail", "") == "ledge" and not _failed and _run.truck.metres > 600.0:
+		_failed = true
+		_over_the_side()
+		return
+	if not _found and not _args.has("no-find") and _visits():
+		return
 	if not statue.aboard and not statue.lost:
 		if _counts.get("statue fetched", 0) >= GIVES_UP:
 			_finish("the statue would not stay on")
@@ -155,6 +171,72 @@ func _care() -> void:
 		_count("stuck")
 		_note("stuck: the script lifts the rig %.0f m on" % PAST)
 		_place.put_rig(_run.truck.metres + PAST)
+
+
+## The first find the truck comes past: stop, walk over, take the gas can and the cash that lie there, walk back.
+func _visits() -> bool:
+	var road := _place.way.road
+	var along := road.nearest(_place.truck.global_position)
+	var finds := road.finds()
+	for i in finds.size():
+		if absf(finds[i].metres - along) < 15.0:
+			_found = true
+			_visit(i)
+			return true
+	return false
+
+
+func _visit(number: int) -> void:
+	_busy = true
+	while _place.truck.velocity.length() > 0.3:
+		await get_tree().physics_frame
+	var find := _place.finds.all()[number]
+	var away := find.global_position.distance_to(_place.truck.global_position)
+	_place.truck.seats.empty(_me)
+	await get_tree().create_timer(away / 4.0, false, true).timeout          # (the walk there)
+	_me.put_at(Transform3D(Basis.IDENTITY, find.global_position + find.global_basis.z * 6.5 + Vector3.UP * 0.3))
+	await get_tree().create_timer(3.0, false, true).timeout
+	var lies: Array[StringName] = []
+	for thing: Thing in Thing.all.duplicate():
+		if thing.ride != null or thing.global_position.distance_to(find.global_position) > 12.0:
+			continue
+		lies.append(thing.kind)
+		if thing.def.money > 0:
+			_place.things.pocket(thing, _me)
+		elif thing.kind == &"gas_can" and not _can:
+			_can = true
+			_place.things.take_away(thing)
+			_count("cans found")
+	_count("finds visited")
+	_note("at the find '%s' (%s), %.0f m from the truck: %s lie there; the wad is $%d" % [find.id, road_kind(number), away, lies, _run.cash])
+	await get_tree().create_timer(away / 4.0, false, true).timeout          # (and back)
+	_place.truck.seats.sit(0, _me)
+	_busy = false
+
+
+func road_kind(number: int) -> StringName:
+	return _place.way.road.finds()[number].kind
+
+
+## The statue goes over the side at the ravine: it is put in the air beside the bridge, and falls where nobody comes.
+func _over_the_side() -> void:
+	_busy = true
+	var bridge := _place.way.road.slot(&"ravine").place.origin
+	var beside := bridge
+	var nearest := INF
+	for drop: Node in get_tree().get_nodes_in_group(Drop.GROUP):      # (the part of the ravine's drop next to the bridge but not under it)
+		for part: Node in drop.get_children():
+			var at := (part as CollisionShape3D).global_position
+			var away := Vector2(at.x - bridge.x, at.z - bridge.z).length()
+			if part is CollisionShape3D and away > 12.0 and away < nearest:
+				nearest = away
+				beside = Vector3(at.x, bridge.y + 2.0, at.z)
+	_note("the statue goes over the side of the ravine, %.0f m from the bridge" % nearest)
+	_place.desert.prepare_solid(beside)
+	_place.cargo.put_at(Transform3D(Basis.IDENTITY, beside))
+	await get_tree().create_timer(20.0, false, true).timeout
+	if not _run.is_over():
+		_finish("the statue was put over the side and the run did not end: it lies at %s, lost %s" % [_place.cargo.global_position, _run.statue.lost])
 
 
 ## The statue lies on the road: back to it, heave it up, rope it.
@@ -220,6 +302,9 @@ func _shop(stop: int) -> void:
 	_pour(LOW)
 	_can = _can or _run.buy(stop, &"can")
 	_gas_before = _run.truck.gas
+	if _args.get("fail", "") == "night":
+		_note("the crew dawdles here until dark")
+		return                                           # (busy for good: the day runs out)
 	await get_tree().create_timer(_args.get("shops", "60").to_float(), false, true).timeout
 	_busy = false
 
@@ -227,7 +312,18 @@ func _shop(stop: int) -> void:
 func _on_ended(ending: RunEnding) -> void:
 	for line: RunEnding.Line in ending.lines:
 		print("[run]   %s: %s ($%d)" % [line.label, line.value, line.dollars])
-	_finish("%s, $%d: %s" % ["delivered" if ending.is_delivered() else "lost", ending.total, ending.rank])
+	var waited := 0.0
+	while _place.ending.board == null and waited < 30.0:
+		await get_tree().physics_frame
+		waited += get_physics_process_delta_time()
+	var board := _place.ending.board
+	if board == null:
+		print("[run] no receipt came within 30 s")
+	else:
+		await get_tree().create_timer(6.0, true, true).timeout
+		print("[run] the receipt after %.1f s: '%s', stamped %s, total %s, rank '%s'" % [waited, (board.get_node("%Title") as Label).text,
+				(board.get_node("%Stamp") as Label).text, (board.get_node("%Total") as Label).text, (board.get_node("%Rank") as Label).text if (board.get_node("%Rank") as Label).visible else ""])
+	_finish("%s, $%d: %s" % ["delivered" if ending.is_delivered() else "lost (%s)" % RunEnding.Loss.keys()[ending.loss], ending.total, ending.rank])
 
 
 func _finish(how: String) -> void:
@@ -238,6 +334,8 @@ func _finish(how: String) -> void:
 			_place.the_seed, how, _run.truck.metres, _run.route.buyer().metres, RunEnding.clock(_run.road_seconds()), _counts,
 			_load_sum / maxf(_load_time, 0.01), _run.day(), _gas_used.map(func(litres: float) -> int: return roundi(litres)), _driver.strayed])
 	print("[run] stops: %s" % ", ".join(_run.route.stops.map(func(stop: RunRoute.Place) -> String: return "%s %d" % [stop.kind, roundi(stop.metres)])))
+	print("[run] events: %s; finds at %s" % [", ".join(_run.route.events.map(func(event: RunRoute.Place) -> String: return "%s %d" % [event.kind, roundi(event.metres)])),
+			_place.way.road.finds().map(func(find: RoadSlot) -> int: return roundi(find.metres - _place.way.road.slot(&"start").metres))])
 	print("[run] the hardest knock by ground (m/s lost): %s; parts off %s; statue: ropes %d, pieces off %s; finds with loot %d of %d" % [
 			_driver.hardest, _run.truck.parts_off, _run.statue.roped, _run.statue.pieces_off, _place.loot.laid.size(), _place.finds.all().size()])
 	print("[run] ms from one step to the next: %s; pictures ms: %s; it took %d s" % [_spread(_steps), _spread(_pictures), (Time.get_ticks_msec() - _began) / 1000])
