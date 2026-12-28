@@ -67,9 +67,9 @@ def parts():
     ln += [(at(2.02)[1]-.05, at(2.02)[2]+.36, 2.02), (at(2.02)[1]-.05, at(2.02)[3]-.28, 2.02)]
     for z in zs[::-1]: q = at(z); ln.append((q[1]-.050, q[3]-.19-.012, z))
     ln += [(at(.76)[1]-.05, -.93, .765), (at(.76)[1]-.05, -1.58, .765)]
-    for s in (1, -1): B.append(tube([(s*x, y, z) for x, y, z in ln], .026, 'rubber', 4, True))
+    for s in (1, -1): B.append(tube([(s*x, y, z) for x, y, z in ln], .026, 'toy_seal', 4, True))
     # rubber round the glass
-    def rim(pts, r=.02, mat='rubber'): return tube(smooth_path(pts, 2, True), r, mat, 5, True)
+    def rim(pts, r=.02, mat='toy_seal'): return tube(smooth_path(pts, 2, True), r, mat, 5, True)
     ws = []
     def around(tree, plane_pts, d, lift):
         out = []

@@ -26,7 +26,7 @@ def materials(p):
     kit.MATS.clear(); kit.SIDE.clear()
     for n, r in (('main', .46), ('second', .46), ('odd', .5), ('door', .46)):
         material('paint_'+n, p[n][1], r, coat=.1); kit.SIDE['paint_'+n] = ratio(*p[n])
-    material('paint_hold', '#f3cf6e', .5); kit.SIDE['paint_hold'] = ratio('#e2a02a', '#f3cf6e'); material('paint_dark', p['dark'], .5); material('paint_inside', '#ecdcb6', .55); material('paint_card', '#4f9d94', .55); kit.SIDE['paint_card'] = ratio('#3c8780', '#4f9d94'); material('paint_bare', '#b4bcb1', .4); kit.SIDE['paint_bare'] = ratio('#9fa9a2', '#b4bcb1'); material('paint_stain', '#c7a574', .7); material('paint_stain2', '#dfc998', .7); material('paint_red', '#c23c33', .45)
+    material('paint_hold', '#f3cf6e', .5); kit.SIDE['paint_hold'] = ratio('#e2a02a', '#f3cf6e'); material('paint_dark', p['dark'], .5); material('paint_inside', '#d9d5ca', .55); material('toy_seal', '#473a52', .8); material('paint_card', '#4f9d94', .55); kit.SIDE['paint_card'] = ratio('#3c8780', '#4f9d94'); material('paint_bare', '#b3b6b0', .4); kit.SIDE['paint_bare'] = ratio('#a3a7a3', '#b3b6b0'); material('paint_stain', '#b9a27e', .7); material('paint_stain2', '#cdbf9f', .7); material('paint_red', '#c23c33', .45)
     material('chrome', '#d9d3c8', .34, .7); material('steel', '#94929b', .5, .4); material('steel_frame', '#4d4452', .65); material('steel_rust', '#7d5650', .75); material('steel_engine', '#6f7480', .55)
     material('rubber', '#3b3543', .75); material('rubber_tyre', '#4b4450', .7); material('rubber_hole', '#2c2433', .9)
     material('wood', '#c49f76', .8); material('wood_old', '#a8917c', .85); material('wood_new', '#e3c08a', .75); material('wood_paint', '#86aaa0', .8); material('wood_cream', '#dccba6', .8)

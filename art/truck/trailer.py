@@ -10,11 +10,11 @@ def build():
     rnd = random.Random(11); parts = {}; root = link(bpy.data.objects.new('trailer', None)); bpy.context.view_layer.update()
     def add(name, objs, pivot=(0, 0, 0), parent=root, basis=None): parts[name] = join(name, objs, pivot, parent, basis); return parts[name]
     def rail(s):                                                                       # the painted beam down each side: the left one took a knock and is bent out and down behind the wheels; chips to the primer and to rust
-        if s < 0: P = [box((s*(W-.01), 0, DECK-.10), (.075, L+.03, .13), 'paint_main', .02, (0, 0, s*.004), seg=2)]
+        if s < 0: P = [box((s*(W-.01), -1.075, DECK-.105), (.075, 1.60, .13), 'paint_main', .02, (-.030, 0, s*.006), seg=2), box((s*(W-.018), .775, DECK-.105), (.075, 2.20, .13), 'paint_main', .02, (.022, 0, -s*.008), seg=2), box((s*(W-.006), -.30, DECK-.125), (.088, .06, .15), 'steel_rust', .012)]      # the right one sags in the middle, where it was mended with a strap of iron
         else: P = [box((W-.012, -.62, DECK-.10), (.075, L-1.20, .13), 'paint_main', .02, (0, 0, -.006), seg=2), box((W+.028, 1.235, DECK-.118), (.075, 1.30, .13), 'paint_main', .02, (-.030, 0, -.062), seg=2), box((W-.005, .60, DECK-.10), (.085, .07, .14), 'steel_rust', .012, (0, 0, -.03))]
         t = bvh(P)
-        for i in range(7):
-            y = rnd.uniform(-L/2+.1, L/2-.1); P.append(decal(t, (s*3, y, DECK-.10+rnd.uniform(-.035, .035)), (-s, 0, 0), (0, 1, 0), blob(rnd.uniform(.03, .11), rnd.uniform(.015, .04), 70+i+int(s)), 'cloth_rust' if i % 3 else 'cloth_primer', 2))
+        for i in range(12):
+            y = rnd.uniform(-L/2+.1, L/2-.1); P.append(decal(t, (s*3, y, DECK-.105+rnd.uniform(-.03, .03)), (-s, 0, 0), (0, 1, 0), blob(rnd.uniform(.04, .16), rnd.uniform(.018, .045), 70+i+int(s)), 'cloth_rust' if i % 3 else 'cloth_primer', 2))
         return [p for p in P if p]
     K = []; ws = [rnd.uniform(.13, .29) for _ in range(17)]; k = L/sum(ws); ws = [w*k for w in ws]; y = -L/2
     for i, pw in enumerate(ws):                                                        # boards across: no two as wide, their ends where the saw happened to fall, one short, one sprung

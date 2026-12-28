@@ -55,12 +55,12 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 
 **Colour:** faded turquoise (chosen by the owner) with cream; red for the odd door and what is turned; **yellow is what hands hold**. The other two are still in `truck.py` (`PALETTES`) for pictures.
 
-## Trailer (`out/trailer.glb`, 11,200 triangles, 21 surfaces). Origin: on the ground under the middle of the deck
+## Trailer (`out/trailer.glb`, 11,700 triangles, 21 surfaces). Origin: on the ground under the middle of the deck
 | | |
 |---|---|
 | Hitched | Its origin is 7.00 behind the truck's; the whole rig is 12.7 long |
 | Deck | Top at 1.00, 2.30 wide, 3.70 long (z ±1.85). Open in front and behind |
-| Sides | None: empty stake pockets along the edge (to x ±1.24), two broken stubs to 1.27. The painted beam on the left is bent out and down behind the wheels (to x 1.27 at the back corner, 0.04 lower); the planks are of 17 widths and lengths, their tops within 0.01 of 1.00 |
+| Sides | None: empty stake pockets along the edge (to x ±1.24), two broken stubs to 1.27. The painted beam on the left is bent out and down behind the wheels (to x 1.27 at the back corner, 0.04 lower), the one on the right sags 0.03 in the middle, where an iron strap mends it; the planks are of 17 widths and lengths, their tops within 0.01 of 1.00 |
 | `anchor_1` to `anchor_4` | An iron ring at each corner for the ropes, (±0.95, 1.06, ±1.55): 1 front-left, 2 front-right, 3 back-left, 4 back-right |
 | Wheels | Radius 0.42 at (±0.98, 0.42, 0.10) and (±0.98, 0.42, -0.80) |
 | `nose_wheel` | Radius 0.15; its origin is its middle. Up (towed, as modelled): (0.57, 0.45, 2.13). Down (standing): (0.57, 0.15, 2.13). Rolls about X; it sits crooked on its hub, so it wobbles |

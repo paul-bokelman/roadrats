@@ -129,7 +129,7 @@ def worn(o, lo=.07, hi=.22):
         k = max(0, min(1, (s[l.vertex_index]-lo)/(hi-lo))); w.data[l.index].value = 1-k*.62
     for p in me.polygons:                                                              # never on the inside
         m = me.materials[p.material_index]
-        if m and m.name.split('.')[0] in ('paint_inside', 'paint_card', 'steel_frame'):
+        if m and m.name.split('.')[0] in ('paint_inside', 'paint_card', 'paint_bare', 'steel_frame'):
             for li in p.loop_indices: w.data[li].value = 1
     return o
 
