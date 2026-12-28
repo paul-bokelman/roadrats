@@ -36,6 +36,9 @@ var _speed := Vector2.ZERO
 var _moved := false                 ## and whether it is anywhere but at home
 var _quiet := 0.0                   ## seconds until the next knock is told
 var _steps := 0
+var _calm := Vector3.ZERO           ## host: what the mount does slowly: a bend, braking, a slope
+var _peak := 0.0                    ## the hardest of the jolt that is going on
+var _jolt_wait := 0.0
 
 
 ## Every machine. ropes: so many are tied from the start. lies_over: where a rope lies on this load (see above).
@@ -294,18 +297,36 @@ func _physics_process(delta: float) -> void:
 	_steps += 1
 	if _steps % LOOKS_EVERY == 0:
 		socket.enabled = can_tie()
-	if not Net.is_host() or not holds():
+	if not Net.is_host():
+		return
+	var felt := mount.felt
+	_calm = _calm.lerp(felt, 1.0 - exp(-delta / TUNING.works_slow))
+	if not holds():
 		return
 	if not load.solid.freeze or (load is Thing and not (load as Thing).holders.is_empty()):
 		_hold()                         # (somebody took hold of it, or let go of it)
 		_moved = true
-	var felt := mount.felt
-	var rough := felt.length()
-	if rough > TUNING.works_from and mount.velocity.length_squared() > TUNING.works_moving * TUNING.works_moving:
-		_work((rough - TUNING.works_from) * TUNING.works_rate * delta)
-		if not holds():
-			return
+	if mount.velocity.length_squared() > TUNING.works_moving * TUNING.works_moving:
+		var looser := _worked_by((felt - _calm).length(), delta)
+		if looser > 0.0:
+			_work(looser)
+			if not holds():
+				return
 	_shift(Vector2(felt.x, felt.z), delta)
+
+
+## How much looser a step of such jerking makes a rope: a little all the time it is rough, and a lot at once after one very hard jolt.
+func _worked_by(rough: float, delta: float) -> float:
+	var amount := maxf(rough - TUNING.works_from, 0.0) * TUNING.works_rate * delta
+	_jolt_wait -= delta
+	if rough > TUNING.jolts_from:
+		_peak = maxf(_peak, rough)
+	elif _peak > 0.0:
+		if _jolt_wait <= 0.0:
+			amount += (_peak - TUNING.jolts_from) * TUNING.jolt_slips
+			_jolt_wait = TUNING.jolt_every
+		_peak = 0.0
+	return amount
 
 
 ## It shifts under what the ride does, as far as the ropes give, leans that way, and knocks at the end of it.

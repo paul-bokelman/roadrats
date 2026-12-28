@@ -9,10 +9,14 @@ extends Resource
 @export var holds_fully := 2                ## so many tight ropes and it doesn't move at all
 @export_group("Working loose")
 @export var steps := 5                      ## of looseness that everybody is told
-@export var works_from := 2.5               ## metres per second per second that the ride jerks: gentler, a rope stays as it is
-@export var works_rate := 0.0055            ## looser each second for every metre per second per second over that
-@export var works_moving := 1.0             ## metres a second: standing on a slope works nothing loose
-@export var works_crash := 0.05             ## for every metre a second the ride loses in a crash
+@export var works_slow := 0.5               ## seconds: what the ride does more slowly than this is no jolt (a bend, braking, a slope) and works nothing loose
+@export var works_from := 3.0               ## metres per second per second that the ride jerks: gentler, a rope stays as it is
+@export var works_rate := 0.008             ## looser each second for every metre per second per second over that
+@export var works_moving := 1.0             ## metres a second: slower, nothing works loose
+@export var jolts_from := 14.0              ## one jerk this hard and a rope slips at once: a washout or a rock taken flat out
+@export var jolt_slips := 0.25              ## so much looser for every metre per second per second over that
+@export var jolt_every := 0.4               ## seconds between two that count
+@export var works_crash := 0.08             ## for every metre a second the ride loses in a crash
 @export var varies := 0.3                   ## one rope works this much faster than the mean, another slower
 @export var tightens_from := 0.2            ## looser than this, using it pulls it tight; else it undoes it
 @export_group("Slack")
