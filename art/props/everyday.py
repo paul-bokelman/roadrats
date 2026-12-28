@@ -126,12 +126,38 @@ def meat():
 # ---------- off the truck ----------
 @prop
 def plank():
-    """1.5 x 0.2 x 0.045, along x. Split at one end, two bent nails."""
-    o = board((0, 0, .0235), (1.5, .20, .046), 'wood', bevel=.011, wob=.005); w = mesh([(.79, -.012, -.1), (.79, .030, -.1), (.46, .022, -.1), (.79, -.012, .1), (.79, .030, .1), (.46, .022, .1)], [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], 'wood_split'); cut(o, w)
-    if not o.data.uv_layers: pass
-    P = [o]; t = bvh(P); P += [chip(t, (x, y, .05), (0, 0, -1), a, b, i, 'wood_dark', (1, .1, 0), .0008, .12) for i, (x, y, a, b) in enumerate(((-.30, .035, .030, .016), (.22, -.045, .022, .013)))]+[chip(t, (x, y, .05), (0, 0, -1), a, b, i+4, 'wood_split', (1, .1, 0), .0008, .5) for i, (x, y, a, b) in enumerate(((-.62, -.095, .085, .013), (.05, .096, .07, .010), (-.05, -.097, .05, .008)))]
-    P += [nail((x, y, .046), (0, 0, 1), .012) for x, y in ((-.67, .05), (.60, .065))]+[tube([(-.66, -.045, .03), (-.66, -.045, .072), (-.650, -.040, .088), (-.622, -.028, .096)], .0065, 'steel_rust', 6), lathe([(.014, -.003), (.014, .003)], 7, (-.620, -.027, .0965), (.9, .4, .3), 'steel_rust')]
-    o = part('plank', P); grip('grip_two_a', (.32, 0, .023), (1, 0, 0), o); grip('grip_two_b', (-.32, 0, .023), (1, 0, 0), o); return o
+    """The long plank that bridges a washout: 3.0 x 0.45 x 0.07, along x. One fat grey-gold board, sawn by eye, warped a little (it has to
+    lie as ground), split at one end, a knot, two old nails and what is left of a red stripe."""
+    L, W, T = 2.94, .44, .07; n = 25; r = random.Random(11); q = rrect(W/2, T/2, .022, 3); sec = q[:3]+[(W/2-.022-(W-.044)*k/5, T/2) for k in range(1, 5)]+q[3:9]+[(-W/2+.022+(W-.044)*k/3, -T/2) for k in range(1, 3)]+q[9:]; C = len(sec); rows = []; streak = [r.uniform(.86, 1.08) for _ in sec]
+    for i in range(n):
+        u = i/(n-1); x = (u-.5)*L; w = 1+.035*math.sin(u*7.3+1)+.02*math.sin(u*19+2)-(.05 if i in (0, n-1) else 0); bow = .010*math.sin(u*math.pi*2.2+.4); tw = R(2.2)*math.sin(u*5+1.3); side = .008*math.sin(u*4.1)
+        row = []
+        for a, b in sec:
+            y, z = a*w, b*(1+.10*math.sin(u*11+a*9)); y, z = y*math.cos(tw)-z*math.sin(tw), y*math.sin(tw)+z*math.cos(tw)
+            row.append(Vector((x+(.05*a/(W/2) if i == 0 else -.085*a/(W/2)-.02 if i == n-1 else 0), y+side, z+T/2+.004+bow)))
+        rows.append(row)
+    o = kit.grid(rows, ['wood', 'wood_old', 'wood_red'], lambda i, c: 2 if 15 <= i <= 16 and sec[c][1] > 0 and (i*5+c*3) % 7 != 0 else (1 if 2 <= c <= 6 and (c*7+i//5) % 4 == 0 else 0), wrap=True)
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+    for i in (0, n-1): bm.faces.new([bm.verts[i*C+k] for k in range(C)][::(1 if i else -1)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); kit.paint(o)
+    uv = o.data.uv_layers.new(name='UVMap')
+    for p in o.data.polygons:
+        for li in p.loop_indices: q = o.data.vertices[o.data.loops[li].vertex_index].co; uv.data[li].uv = (q.x+3.1, q.y+.7 if abs(p.normal.z) > .5 else q.z+.2)
+    a = o.data.color_attributes['Col']
+    for v, d in zip(o.data.vertices, a.data):
+        k = v.index % C; u = v.co.x/L+.5; e = min(u, 1-u); t = streak[k]*(1+.05*math.sin(u*23+k))*(.80+.2*min(1, e/.06))*(1.05 if v.co.z > T/2 else .84); d.color = (t*1.02, t, t*.97, 1)
+    w = o.data.attributes['Wear']
+    for p in o.data.polygons:
+        if abs(p.normal.z) < .8 or abs(p.center.x) > L/2-.08:
+            for li in p.loop_indices: w.data[li].value = .35
+    cut(o, mesh([(1.60, -.050, -.1), (1.60, .020, -.1), (.98, -.030, -.1), (1.60, -.050, .2), (1.60, .020, .2), (.98, -.030, .2)], [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], 'wood_split'))
+    cut(o, mesh([(-1.60, .10, -.1), (-1.60, .135, -.1), (-1.22, .125, -.1), (-1.60, .10, .2), (-1.60, .135, .2), (-1.22, .125, .2)], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], 'wood_split'))
+    P = [o]; t = bvh(P); top = (0, 0, -1)
+    P += [chip(t, (.42, .06, .3), top, .075, .050, 2, 'wood_dark', (1, .1, 0), .0012, .2), chip(t, (.425, .058, .3), top, .040, .026, 3, 'wood_old', (1, .1, 0), .0022, .2), chip(t, (.43, .056, .3), top, .016, .011, 4, 'wood_dark', (1, .1, 0), .0032, .2)]      # the knot
+    P += [chip(t, (x, y, .3), top, a, b, i+6, m, (1, .05, 0), .0012, .5) for i, (x, y, a, b, m) in enumerate(((-.95, -.15, .22, .020, 'wood_split'), (-.2, .17, .30, .016, 'wood_split'), (.95, .13, .16, .014, 'wood_dark'), (-.55, .02, .19, .010, 'wood_dark'), (1.2, -.14, .20, .016, 'wood_split'), (-1.3, -.03, .10, .05, 'wood_dark')))]
+    P += [nail((x, y, T+.012), (.1, .05, 1), .020) for x, y in ((-1.32, .11), (1.18, -.13), (1.24, .15))]
+    P += [tube([(-1.25, -.12, .05), (-1.25, -.12, .082), (-1.235, -.11, .092), (-1.17, -.08, .090)], .011, 'steel_rust', 6), lathe([(.024, -.004), (.024, .004)], 7, (-1.166, -.078, .090), (.9, .4, .1), 'steel_rust')]
+    o = part('plank', [p for p in P if p]); grip('grip_two_a', (-.75, 0, T/2), (1, 0, 0), o); grip('grip_two_b', (-1.25, 0, T/2), (1, 0, 0), o); return o
 
 @prop
 def shovel():

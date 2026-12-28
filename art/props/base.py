@@ -3,11 +3,11 @@ this adds the colours, small details for things in the hand, and the export.
 Axes while building: x = the prop's left, y = backwards, z = up, so the .glb faces +Z."""
 import sys, os, math, random
 D = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(D))
-sys.path[:0] = [f'{ROOT}/art/truck', f'{ROOT}/art/tiger', D]; sys.dont_write_bytecode = True
+sys.path[:0] = [f'{ROOT}/art/truck', D]; sys.dont_write_bytecode = True
 import bpy, bmesh, numpy as np
 from mathutils import Vector, Matrix
 import kit
-from kit import box, lathe, tube, mesh, link, apply, active, decal, bvh, blob, smooth_path, sub, move, words, MATS
+from kit import box, lathe, tube, mesh, link, apply, active, decal, bvh, blob, smooth_path, sub, move, words, rrect, MATS
 R = math.radians
 
 # name: colour. The name starts with one of the game's materials (docs/ART.md)
@@ -167,3 +167,60 @@ def export(name, root):
     bpy.ops.export_scene.gltf(filepath=f'{D}/out/{name}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_animations=False, export_skins=False)
     v = [o.matrix_world @ v.co for o in objs if o.type == 'MESH' for v in o.data.vertices]; s = [max(p[i] for p in v)-min(p[i] for p in v) for i in range(3)]
     print('PROP', name, f'{s[0]:.3f} x {s[2]:.3f} x {s[1]:.3f}', sum(tris(o) for o in objs if o.type == 'MESH'), ' '.join(f'{o.name}:{tris(o)}' for o in objs if o.type == 'MESH'), '|', ' '.join(o.name for o in objs if o.type == 'EMPTY'))
+
+# ---------- the wonk: nothing is quite square, straight, level or the same twice (docs/briefs/PLAN.md) ----------
+def jit(seed, amount=.06, warm=.02):
+    """A tint of its own for one plank or panel: a little lighter or darker, a little warmer or cooler."""
+    r = random.Random(seed); k = 1+r.uniform(-amount, amount); w = r.uniform(-warm, warm); return (k*(1+w), k, k*(1-w))
+
+def crooked(c, size, mat='wood', seed=1, lean=2.5, longer=.03, tint_=.07, bevel=.012, seg=2, rot=(0, 0, 0), wob=.006):
+    """A board that was sawn by eye: its own length, its own tint, nailed on a little askew."""
+    r = random.Random(repr((seed, c))); u = max(range(3), key=lambda i: size[i]); s = list(size); s[u] += r.uniform(-longer, longer)
+    cc = list(c); cc[u] += r.uniform(-longer, longer)*.5; a = [rot[i]+R(r.uniform(-lean, lean)) if i != u else rot[i] for i in range(3)]
+    return box(tuple(cc), tuple(s), mat, bevel, tuple(a), jit(r.random(), tint_), seg, wob=wob)
+
+def dent(objs, at, r, push):
+    """Knocked in (or out) at `at`: everything within r goes along, most in the middle. Before part()."""
+    for o in objs if isinstance(objs, (list, tuple)) else [objs]:
+        if o: kit.move_near(o, at, r, push)
+    return objs
+
+def daub(o, at, r, tint_):
+    """A soft painted spot (sun-bleached, sooty, a second coat): vertices near `at` take the tint. Before part()."""
+    at = Vector(at); t3 = (tint_,)*3 if isinstance(tint_, (int, float)) else tint_; a = o.data.color_attributes['Col']
+    for v, d in zip(o.data.vertices, a.data):
+        k = (v.co-at).length/r
+        if k < 1: f = (1-k*k)**2; d.color = (*[d.color[i]*(1+(t3[i]-1)*f) for i in range(3)], 1)
+    return o
+
+def patch(tree, p, d, w, h, seed, mat, right=None, stitch='cloth_thread', lift=.0015, n=6):
+    """A mended place: a lopsided patch laid on what is at p (seen along d), sewn or riveted round its edge."""
+    d = Vector(d).normalized(); right = Vector(right).normalized() if right else d.orthogonal(); up = right.cross(d).normalized(); r = random.Random(seed)
+    sh = [(a*(1+r.uniform(-.12, .12)), b*(1+r.uniform(-.12, .12))) for a, b in rrect(w, h, min(w, h)*.35, 3)]
+    out = [decal(tree, Vector(p)-d*.25, d, right, sh, mat, 2, lift)]
+    if stitch:
+        for i in range(n):
+            q = 2*math.pi*(i+r.uniform(-.2, .2))/n; a, b = w*.78*math.cos(q), h*.78*math.sin(q); hit, nn, _, _ = tree.ray_cast(Vector(p)-d*.25+right*a+up*b, d)
+            if hit is None: continue
+            t = (right*-math.sin(q)+up*math.cos(q)).normalized()*min(w, h)*.2; out.append(tube([hit-d*(lift+.002)-t, hit-d*(lift+.005), hit-d*(lift+.002)+t], min(w, h)*.045, stitch, 4))
+    return [o for o in out if o]
+
+def wonk(root, lean=(0, 0), fat=(1, 1, 1), taper=0., twist=0., sag=0., skew=0.):
+    """The finished prop pushed out of true, all its parts and grips together: lean (x, y metres per metre of height), fat (times, about
+    the middle of its foot), taper (+: a wider foot, -: a bigger head), twist (degrees over its height), sag (its middle drops, metres,
+    for long things along x), skew (its top slides round: y per metre of x). The foot stays on the ground."""
+    bpy.context.view_layer.update(); objs = [root, *root.children_recursive]
+    zs = [(o.matrix_world @ v.co).z for o in objs if o.type == 'MESH' for v in o.data.vertices]; xs = [(o.matrix_world @ v.co).x for o in objs if o.type == 'MESH' for v in o.data.vertices]
+    H = max(max(zs), 1e-3); L = max(max(abs(x) for x in xs), 1e-3)
+    def f(p):
+        k = max(0, min(1.2, p.z/H)); s = 1+taper*(.5-k); a = R(twist)*k; x, y = p.x*fat[0]*s, p.y*fat[1]*s
+        x, y = x*math.cos(a)-y*math.sin(a), x*math.sin(a)+y*math.cos(a)
+        return Vector((x+lean[0]*p.z, y+lean[1]*p.z+skew*p.x*k, p.z*fat[2]-sag*(1-(p.x/L)**2)*k))
+    to = {}
+    for o in objs:
+        M = o.matrix_world.copy(); N = M.copy(); N.translation = f(M.translation); to[o] = N
+        if o.type == 'MESH':
+            Ni = N.inverted()
+            for v in o.data.vertices: v.co = Ni @ f(M @ v.co)
+    for o in objs: o.matrix_world = to[o]; bpy.context.view_layer.update()      # (parents come before their children in objs)
+    return root
