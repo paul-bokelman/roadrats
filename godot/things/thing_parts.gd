@@ -4,6 +4,7 @@ extends RefCounted
 ##   lid, cap      off as soon as somebody drinks from it, or anything has been taken out (a lid that turns stays: ThingLid)
 ##   spout, mouth  while it pours, the spout stands on its mouth
 ##   ThingDef.fills  how full it is
+##   food with no such parts shrinks a little with every bite
 ## and ThingDef.empty_look, instead of all of it, once it is empty or drunk from.
 
 var _cover: Node3D = null
@@ -17,6 +18,7 @@ var _full: Array[Node3D] = []             ## its models, while there is somethin
 var _empty: Node3D = null
 var _adds := false
 var _most := 0.0
+var _bitten: Array[Node3D] = []           ## food's models: smaller with every bite
 
 
 func _init(thing: Thing) -> void:
@@ -31,6 +33,10 @@ func _init(thing: Thing) -> void:
 		_mouth = (thing.look.find_child("mouth", true, false) as Node3D).transform
 	for called: StringName in thing.def.fills:
 		_fills.append(thing.look.find_child(called, true, false) as Node3D)
+	if thing.def.work == ThingDef.Work.EAT and thing.def.gulp > 0.0 and _fills.is_empty():
+		for model: Node in thing.look.get_children():
+			if model is Node3D:
+				_bitten.append(model as Node3D)
 
 
 ## Its other model comes after all that is looked for by name.
@@ -62,6 +68,8 @@ func show_left(left: float) -> void:
 			model.visible = full
 	if _cover != null:
 		_cover.visible = left >= _most and not _opened
+	for model: Node3D in _bitten:
+		model.scale = Vector3.ONE * lerpf(Thing.TUNING.eaten_least, 1.0, clampf(left / maxf(_most, 0.001), 0.0, 1.0))
 	var last := ceili(left / maxf(_most, 0.001) * _fills.size()) - 1
 	for i in _fills.size():
 		_fills[i].visible = i == last or _adds and i < last

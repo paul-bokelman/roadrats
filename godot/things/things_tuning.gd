@@ -28,4 +28,5 @@ extends Resource
 @export var blamed_within := 0.4            ## metres: a thrown thing this near to one that breaks broke it
 
 @export_group("Inside")
+@export var eaten_least := 0.55             ## of its size: what food has shrunk to at its last bite
 @export var lies_from := 0.45               ## its up points up less than this: it lies on its side
