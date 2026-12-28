@@ -573,7 +573,13 @@ Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --onl
 4. **Quiet in play.** The HUD shows only what the player needs right now, as plain lettering without boxes.
 5. **Readable** at 1280×720, over the darkest and the brightest place there is.
 
-**The look** is painted signs: chunky capitals on brushed strips of matte paint. It is the foundation's until the owner decides on this game's own. It is kept in `ui/theme/`: `sign_painter.tres` (colours, lettering, shapes, movement), `ui_look.gd` (measures, timings), `ui_theme_maker.gd` (makes the four themes from them). After a change run `tools/godot.sh --headless --path godot --script res://ui/theme/save_theme.gd`.
+**The look: the glove box.** Everything on the screen is something the crew had in the truck.
+- **Paper:** a screen is the back of a folded road map, taped up a little askew; a message is a strip of masking tape; the end of a run is the buyer's till receipt and a photo with a white edge; a key is a scrap cut out by hand.
+- **Pens:** a fat marker for names and choices (Caveat Brush), a pen for the rest (Patrick Hand), a yellow highlighter over the one you are on, a red grease pencil for arrows, sliders and stamps. Both fonts are OFL, their licences beside them in `ui/theme/fonts/`.
+- **In the picture, not on it:** in play there is no paper at all, only marker with a dark edge, a verb at a time; the start menu's name and choices are painted on a sign that stands in the world (`UiWorldSign`).
+- **Nothing is square or evenly spaced, and it moves like paper:** sheets are slapped on and settle, the choice you land on lifts and leans, a rank is banged on with a rubber stamp.
+
+It is kept in `ui/theme/`: `glove_box.tres` (`UiStyle`: colours, lettering, shapes, movement), `ui_look.gd` (measures, timings), `paint_box.gd` (the shapes: sheet, tape, scrap, receipt, swipe, rule), `ui_theme_maker.gd` (makes the two themes from them: `ui_theme` is ink on paper, `hud_theme` marker on the world). After a change run `tools/godot.sh --headless --path godot --script res://ui/theme/save_theme.gd`.
 
 | Part (`ui/kit/`) | For |
 |---|---|
