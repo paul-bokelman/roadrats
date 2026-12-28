@@ -18,7 +18,8 @@ TALUS = (0.82, 0.57, 0.42)             # fallen rock, half sand
 CACTUS_DARK = (0.30, 0.48, 0.27)
 CACTUS_PALE = (0.56, 0.66, 0.32)
 JOSHUA = (0.47, 0.53, 0.30)
-TWIG = (0.42, 0.33, 0.24)
+TWIG = (0.60, 0.47, 0.30)
+SAGE_GREEN = tuple(0.7 * a + 0.3 * b for a, b in zip(SAGE, CACTUS))            # (sage that stays a plant in the shade, where grey-green goes to stone)
 BRUSH_GREEN = tuple(0.62 * a + 0.38 * b for a, b in zip(BRUSH, CACTUS))       # (brush beside straw-yellow grass: greener than the palette's)
 RUST = (0.62, 0.36, 0.26)
 RUST_PALE = (0.74, 0.47, 0.32)
@@ -658,16 +659,16 @@ def _sage(m, count, reach, tall, colors):
     for k in range(count + 1):
         a = k * 2.1 + 0.5
         out = reach * m.rnd.uniform(0.08, 0.3)
-        h = tall * m.rnd.uniform(1.15, 1.55)
+        h = tall * m.rnd.uniform(1.05, 1.35)
         x, z = math.cos(a) * out, math.sin(a) * out
-        sweep(m, [(x, tall * 0.3, z), (x * 1.5, h * 0.72, z * 1.5), (x * 2.1 + m.rnd.uniform(-0.1, 0.1), h, z * 2.1)], [0.05, 0.04, 0.014], TWIG, "cloth",
+        sweep(m, [(x, tall * 0.3, z), (x * 1.5, h * 0.72, z * 1.5), (x * 2.1 + m.rnd.uniform(-0.1, 0.1), h, z * 2.1)], [0.036, 0.03, 0.012], TWIG, "cloth",
               sides=3)
 
 
 @piece("desert", shadow=False)
 def sage_a(m):
     """Grey-green sagebrush."""
-    _sage(m, 5, 1.5, 0.95, (SAGE, _tint(SAGE, 1.1), _tint(SAGE, 0.88)))
+    _sage(m, 5, 1.5, 0.95, (SAGE_GREEN, _tint(SAGE_GREEN, 1.1), _tint(SAGE_GREEN, 0.9)))
     m.solid_round(0.1, 0.3)
 
 
@@ -681,7 +682,7 @@ def sage_b(m):
 @piece("desert", shadow=False)
 def sage_c(m):
     """A wide low one, dry at one side."""
-    _sage(m, 7, 2.3, 0.8, (BRUSH_GREEN, _tint(BRUSH_GREEN, 1.1), _tint(SAGE, 0.9), _tint(BRUSH_GREEN, 0.88)))
+    _sage(m, 7, 2.3, 0.8, (BRUSH_GREEN, _tint(BRUSH_GREEN, 1.1), _tint(SAGE_GREEN, 0.95), _tint(BRUSH_GREEN, 0.88)))
     m.solid_round(0.1, 0.3)
 
 
