@@ -7,7 +7,7 @@ extends SoundPart
 const FLAT := &"Ambience"
 const HOURS: Dictionary[StringName, Vector4] = {    ## a bed -> the day (0 midday to 1 night) it comes in from, is full from, to, and is gone by
 	&"air_midday": Vector4(-1.0, -0.5, 0.45, 0.62), &"air_golden": Vector4(0.45, 0.6, 0.76, 0.86),
-	&"air_dusk": Vector4(0.74, 0.84, 0.93, 1.0), &"air_night": Vector4(0.88, 0.97, 2.0, 3.0),
+	&"air_dusk": Vector4(0.74, 0.84, 0.9, 0.97), &"air_night": Vector4(0.9, 0.98, 2.0, 3.0),
 }
 
 var day := 0.0                             ## as heard: DesertAir.day, 0 midday to 1 night

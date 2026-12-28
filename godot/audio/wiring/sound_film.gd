@@ -95,9 +95,10 @@ func _bring_the_statue() -> void:
 ## The hour, for the air that has one and for the ears.
 func _set_day(day: float) -> void:
 	var air := _place.get_node_or_null("Air") as DesertAir
-	if air != null:
-		air.day = day
 	(_place.get_node("Sounds") as SoundWiring).world._clock = func() -> float: return day
+	while air != null and is_inside_tree():      # (the run sets the air's hour as it goes: the film's word is the last)
+		air.day = day
+		await get_tree().physics_frame
 
 
 ## Rough ground from the bed, and everything that works loose there. What the game does by itself is left to it; what the
