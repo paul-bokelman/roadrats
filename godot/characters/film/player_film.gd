@@ -13,6 +13,8 @@ extends Node3D
 ##   --do=board   the rig stands: he runs at the truck's side, the trailer's side and its back, jumps and is up; as he sees it,
 ##                `--eyes=friend`: as a friend beside it does; `--rolls`: while it rolls at 2.5 m/s   (--seconds=12)
 ##   --do=rough   he runs about bad ground for 12 s, seen by a friend in the middle of it (--seconds=12)
+##   --do=rocks   the real thing: over the field of rocks at 9 m/s he holds the wall, his friend holds nothing; as he sees it,
+##                `--eyes=friend`: as the friend does   (--seconds=10)
 ##   --do=thrown  on the trailer a big bump throws him, who holds nothing; his friend holds the stake and stays (--seconds=7)
 
 const ALONG := 940.0
@@ -24,6 +26,7 @@ var _wants := PlayerIntent.new()
 var _friend_wants := PlayerIntent.new()
 var _me: Player
 var _friend: Player
+var _controls := TruckControls.new()
 
 @onready var _track: TestTrack = $Track
 
@@ -39,6 +42,9 @@ func _ready() -> void:
 	elif _do == "board":
 		_track.place(ALONG, 2.5)
 		_track.drive(ALONG).top = 2.5
+	elif _do == "rocks":
+		_track.place_rough(TrackRough.ROCKS.x - 16.0, ROCKS_AT)
+		_track.truck.script_controls = _controls
 	else:
 		_track.place(ALONG, 14.0)
 		_track.drive(ALONG)
@@ -166,6 +172,20 @@ func _physics_process(delta: float) -> void:
 			_wants.jump = int(_time * 120.0) % 200 == 0
 			if _me.down and _at(snappedf(_time, 0.01)):
 				print("he fell, by ", _me.local.movement.fell_by)
+		"rocks":
+			_track.along_rough(_controls, ROCKS_AT)
+			if _at(0.0):
+				_seen_by(_friend if "--eyes=friend" in OS.get_cmdline_user_args() else _me)
+				_track.ride(_me, 0.7, -2.0, -PI * 0.5)
+				_track.ride(_friend, -0.3, -0.4, PI * 0.5)
+			_wants.reach_held = true
+			if _time < 1.0:
+				_me.pitch = -0.62
+			else:                               # (his hand stays on the rail; he looks round at his friend)
+				var to := _me.frame().affine_inverse() * (_friend.place().origin + Vector3.UP * 0.6) - _me.frame().affine_inverse() * _me.eyes()
+				_me.yaw = lerp_angle(_me.yaw, atan2(-to.x, -to.z), 0.05)
+				_me.pitch = lerpf(_me.pitch, atan2(to.y, Vector2(to.x, to.z).length()), 0.05)
+			_watch()
 		"thrown":
 			if _at(0.0):
 				_track.ride(_me, 0.5, -0.6, PI, _track.trailer)
@@ -183,6 +203,7 @@ const BOARDS: Array[Array] = [
 	[1, Vector3(0.3, 0.05, -5.2), PI, Vector3(4.5, 0.05, -6.5)],
 	[0, Vector3(-3.8, 0.05, -2.6), -PI * 0.5, Vector3(-6.5, 0.05, -6.5)],
 ]
+const ROCKS_AT := 9.0               ## metres a second over the rocks
 const EACH := 3.0                   ## seconds for one
 
 func _board(_delta: float) -> void:
