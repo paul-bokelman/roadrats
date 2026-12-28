@@ -1,78 +1,43 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://cargo/models/statue.glb" id="model"]
+
 [sub_resource type="BoxShape3D" id="plinth"]
-size = Vector3(0.84, 0.36, 0.74)
+size = Vector3(0.88, 0.36, 0.8)
 
 [sub_resource type="CylinderShape3D" id="trunk"]
-height = 1.22
-radius = 0.34
+height = 1.0
+radius = 0.36
 
 [sub_resource type="BoxShape3D" id="head"]
-size = Vector3(0.42, 0.44, 0.42)
+size = Vector3(0.6, 0.7, 0.62)
 
 [sub_resource type="BoxShape3D" id="arm_point"]
-size = Vector3(0.18, 0.2, 0.74)
+size = Vector3(0.2, 0.2, 1.0)
 
 [sub_resource type="BoxShape3D" id="arm_hip"]
-size = Vector3(0.28, 0.5, 0.2)
-
-[sub_resource type="BoxMesh" id="m_plinth"]
-size = Vector3(0.84, 0.36, 0.74)
-
-[sub_resource type="CylinderMesh" id="m_trunk"]
-top_radius = 0.3
-bottom_radius = 0.36
-height = 1.22
-
-[sub_resource type="BoxMesh" id="m_head"]
-size = Vector3(0.42, 0.44, 0.42)
-
-[sub_resource type="BoxMesh" id="m_arm_point"]
-size = Vector3(0.18, 0.2, 0.74)
-
-[sub_resource type="BoxMesh" id="m_arm_hip"]
-size = Vector3(0.28, 0.5, 0.2)
+size = Vector3(0.4, 0.5, 0.36)
 
 [node name="StatueBody" type="Node3D"]
 
-[node name="Model" type="Node3D" parent="."]
-
-[node name="Body" type="MeshInstance3D" parent="Model"]
-position = Vector3(0, 0.18, 0)
-mesh = SubResource("m_plinth")
-
-[node name="Trunk" type="MeshInstance3D" parent="Model/Body"]
-position = Vector3(0, 0.79, 0)
-mesh = SubResource("m_trunk")
-
-[node name="Head" type="MeshInstance3D" parent="Model"]
-position = Vector3(0, 1.8, 0)
-mesh = SubResource("m_head")
-
-[node name="ArmPoint" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, -0.42, 1.8, 0.3)
-mesh = SubResource("m_arm_point")
-
-[node name="ArmHip" type="MeshInstance3D" parent="Model"]
-position = Vector3(0.5, 1.25, 0.02)
-mesh = SubResource("m_arm_hip")
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Plinth" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.18, 0)
 shape = SubResource("plinth")
 
 [node name="Trunk" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.97, 0)
+position = Vector3(0, 0.86, 0)
 shape = SubResource("trunk")
 
 [node name="SolidHead" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.8, 0)
+position = Vector3(0, 1.66, -0.02)
 shape = SubResource("head")
 
 [node name="SolidArmPoint" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, -0.42, 1.8, 0.3)
+transform = Transform3D(1, 0, 0, 0, 0.616, 0.788, 0, -0.788, 0.616, -0.39, 1.78, 0.44)
 shape = SubResource("arm_point")
 
 [node name="SolidArmHip" type="CollisionShape3D" parent="."]
-position = Vector3(0.5, 1.25, 0.02)
+position = Vector3(0.6, 1.0, 0.03)
 shape = SubResource("arm_hip")

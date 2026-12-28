@@ -1,17 +1,14 @@
 [gd_scene format=3]
 
-[sub_resource type="BoxShape3D" id="s1"]
-size = Vector3(0.5,0.2,0.36)
+[ext_resource type="PackedScene" path="res://cargo/models/statue_arm_hip.glb" id="model"]
 
-[sub_resource type="BoxMesh" id="m1"]
-size = Vector3(0.5,0.2,0.36)
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.56, 0.25, 0.4)
 
 [node name="StatueArmHip" type="Node3D"]
 
-[node name="Model" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.1, 0)
-mesh = SubResource("m1")
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.1, 0)
+position = Vector3(0, 0.125, 0)
 shape = SubResource("s1")

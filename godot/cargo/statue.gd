@@ -23,9 +23,9 @@ var _pull := 0.0                      ## 1: where it lay, 0: in its place
 var _pulled_from := Transform3D.IDENTITY
 var _lift_seconds := 1.0
 var _went := Vector3.ZERO             ## its speed one step ago
-var _blow := Vector3.ZERO             ## speed lost in the blow that is going on
-var _blow_steps := 0
-var _blow_at: Array[Vector3] = []     ## where it touched as that began, seen from itself
+var _hit := Vector3.ZERO             ## speed lost in the blow that is going on
+var _hit_steps := 0
+var _hit_at: Array[Vector3] = []     ## where it touched as that began, seen from itself
 var _quiet := 0.5                     ## seconds until a blow counts again
 var _hauled := 0.0
 
@@ -70,6 +70,12 @@ func is_whole() -> bool:
 ## Where its foot stands on a Ride, seen from that: its place on its mount, the middle of any other.
 func place_on(one: Ride) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, (numbers.stands_at if one == mount else Vector3.ZERO) + Vector3(0.0, one.deck_height + 0.01, 0.0))
+
+
+## Where a rope lies on it (Lashing): under his arms, one across his chest, the next across his back.
+func lash_points(rope: int) -> PackedVector3Array:
+	var z := 0.33 if rope % 2 == 0 else -0.33
+	return PackedVector3Array([Vector3(0.4, 1.3, 0.0), Vector3(0.24, 1.32, z), Vector3(-0.24, 1.32, z), Vector3(-0.4, 1.3, 0.0)])
 
 
 ## Whether somebody beside it could heave it up now: it lies or stands somewhere else than in its place, near enough.
@@ -131,7 +137,7 @@ func _tire(_who: Player, _amount: float) -> void:
 
 
 ## Stood up first, lifted, then pushed on: so it clears the side of the deck.
-func _lift(delta: float) -> void:
+func _heave_up(delta: float) -> void:
 	begin_step()
 	_pull = move_toward(_pull, 0.0, delta / _lift_seconds)
 	var done := 1.0 - _pull
@@ -155,7 +161,7 @@ func _lift(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_mine and _lifts:
-		_lift(delta)
+		_heave_up(delta)
 		return
 	super(delta)
 	if is_mine and held_by == null:
@@ -197,28 +203,28 @@ func _feel_blows(delta: float) -> void:
 	if holders.size() == 1:
 		lost = Vector3(0.0, lost.y, 0.0)
 	if _quiet > 0.0 or solid.freeze or holders.size() > 1:
-		_blow = Vector3.ZERO
-		_blow_steps = 0
+		_hit = Vector3.ZERO
+		_hit_steps = 0
 		return
 	var goes_on := lost.length() > numbers.blow_from
 	if goes_on:
-		if _blow_steps == 0:
-			_blow_at = _touched()
-		_blow += lost
-		_blow_steps += 1
-	if _blow_steps == 0 or goes_on and _blow_steps < numbers.blow_steps:
+		if _hit_steps == 0:
+			_hit_at = _touched()
+		_hit += lost
+		_hit_steps += 1
+	if _hit_steps == 0 or goes_on and _hit_steps < numbers.blow_steps:
 		return
-	var knock := _blow.length()
-	_blow = Vector3.ZERO
-	_blow_steps = 0
+	var knock := _hit.length()
+	_hit = Vector3.ZERO
+	_hit_steps = 0
 	if knock < numbers.cracks_from:
 		return
 	_quiet = numbers.knock_every
 	Net.tell_all(self, &"crack", [clampf(inverse_lerp(numbers.cracks_from, numbers.breaks_two_from, knock), 0.05, 1.0)])
 	if knock >= numbers.breaks_from:
-		_snap(_piece_near(_blow_at))
+		_snap(_piece_near(_hit_at))
 	if knock >= numbers.breaks_two_from:
-		_snap(_piece_near(_blow_at))
+		_snap(_piece_near(_hit_at))
 
 
 ## Where it touches something now, seen from itself.
