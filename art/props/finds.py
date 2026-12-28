@@ -54,9 +54,9 @@ def bean_can():
     c = lathe([p[:2] for p in pr], 16, (0, 0, 0), (0, 0, 1), ['steel_bare', 'paint_bean', 'toy_sauce'], [p[2] for p in pr[:-1]]); kit.move_near(c, (r*.95, .02, .095), .08, (-.022, -.004, 0)); kit.move_near(c, (-r*.8, -.03, .04), .05, (.008, .004, 0))
     tint(c, lambda p, n: .84+.2*min(1, p.z/h)); P = [c]; rr = random.Random(4)
     for i in range(7): a = i*2.4; d = r*(.18+.5*rr.random()); P.append(ball((d*math.cos(a), d*math.sin(a), h-.004+rr.uniform(-.002, .003)), .012, 'toy_bean', 6, 4, (1.25, .85, .7), rr.uniform(.9, 1.08)))
-    F = round_(r*1.018, .076, tilt=-7, lift=.0010); k = lambda b: .047*math.sqrt(max(0, 1-(b/.0375)**2))
+    F = round_(r*1.018, .076, tilt=-7, ax=-.020, lift=.0010); k = lambda b: .047*math.sqrt(max(0, 1-(b/.0375)**2))
     P.append(sheet([(b, -k(b)-.001, k(b)+.001) for b in (-.036, -.030, -.018, 0, .018, .030, .036)], F, 'cloth_label', 8))
-    P += scrawl('BEANS', round_(r*1.018, .076, tilt=-7, lift=.0022), (-.043, -.017), .034, .0145, .0035, .0060, 'paint_bean_d', seed=6, wob=.07)
+    P += scrawl('BEANS', round_(r*1.018, .076, tilt=-7, ax=-.020, lift=.0022), (-.043, -.017), .034, .0145, .0035, .0060, 'paint_bean_d', seed=6, wob=.07)
     t = bvh([c]); P.append(chip(t, (.040, -.047, .122), (-.64, .77, 0), .010, .020, 3, 'toy_sauce', (.77, .64, 0), .0012, .35)); P.append(chip(t, (-.05, -.036, .030), (.8, .6, 0), .010, .007, 5, 'steel_rust', (-.6, .8, 0), .0012, .4))
     lid = lathe([(0, 0), (r*.90, 0), (r*.92, .003), (0, .0045)], 14, (0, 0, 0), (0, 0, 1), 'steel_bare', None, 1.12)
     for v in lid.data.vertices: v.co.z += .9*max(0, -v.co.y)**2*6                       # curled where it was pulled
