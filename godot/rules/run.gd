@@ -10,7 +10,7 @@ signal stop_reached(stop: int)                ## for the first time
 signal truck_changed                          ## empty, coughing, a part off or on
 signal statue_changed                         ## its ropes, off the rig or on, a piece off, a piece brought along
 signal cash_changed(cash: int)
-signal keeper_angered(stop: int)              ## something was stolen there
+signal keeper_angered(stop: int)              ## anger(stop): he saw a theft, was hit, had his things broken
 signal person_changed(who: String)            ## his state, his being here, what he drank or swallowed
 signal turned_up(who: String)                 ## put his body beside the truck, on his feet
 signal night_fell                             ## the buyer has left: the run is lost, and ended comes next
@@ -28,6 +28,7 @@ var set_off_at := 0.0                ## when the truck left the start
 var last_stop := 0                   ## the farthest stop reached
 var cash := 0
 var stolen: Array[int] = []          ## by stop: what the things taken there would have cost
+var angry: Array[int] = []           ## by stop: 1 once its keeper is angry (anger)
 var crew: Array[RunPerson] = []      ## in the order they came, the absent included
 var truck: RunTruck
 var statue: RunStatue
@@ -50,6 +51,7 @@ static func start(the_route: RunRoute, whose: Array[String], chance: int, tuning
 	run.route = the_route
 	run.cash = tuning.cash
 	run.stolen.resize(the_route.stops.size())
+	run.angry.resize(the_route.stops.size())
 	run.truck = RunTruck.new(tuning)
 	run.statue = RunStatue.new(tuning)
 	for who: String in whose:
@@ -96,7 +98,7 @@ func price(item: StringName) -> int:
 
 
 func is_angry(stop: int) -> bool:
-	return stolen[stop] > 0
+	return angry[stop] > 0
 
 
 # --- Time ---
@@ -247,7 +249,7 @@ func buy(stop: int, item: StringName) -> bool:
 	return _did(true)
 
 
-## The same without paying. The keeper is angry from then on; what he does about it is up to others.
+## The same without paying. Whether the keeper saw it, and is angry from then on, is his own system's to say (anger).
 func steal(stop: int, item: StringName) -> bool:
 	if is_over() or not sells(stop, item) or item in NOT_STOLEN or not _serve(stop, item):
 		return false
@@ -263,11 +265,12 @@ func found_cash(amount: int) -> bool:
 	return _did(true)
 
 
-## Somebody hit the keeper there, threw something at him or drove into his stop: he is angry from then on, as after a theft.
+## The keeper there saw a theft, was hit, had something thrown at him or broken: he is angry for the rest of the run. Whether
+## he saw it is his own system's to say: stealing alone angers nobody. False if he was angry already.
 func anger(stop: int) -> bool:
-	if is_over() or stop < 0 or stop >= stolen.size() or stolen[stop] > 0:
+	if is_over() or stop < 0 or stop >= angry.size() or angry[stop] > 0:
 		return false
-	stolen[stop] = 1
+	angry[stop] = 1
 	return _did(true)
 
 
@@ -277,7 +280,7 @@ func anger(stop: int) -> bool:
 func to_data() -> Dictionary:
 	return {
 		"route": route.to_data(), "stage": stage, "now": now, "set_off_at": set_off_at, "last_stop": last_stop,
-		"cash": cash, "stolen": stolen.duplicate(), "crew": crew.map(func(each: RunPerson) -> Dictionary: return each.to_data()),
+		"cash": cash, "stolen": stolen.duplicate(), "angry": angry.duplicate(), "crew": crew.map(func(each: RunPerson) -> Dictionary: return each.to_data()),
 		"truck": truck.to_data(), "statue": statue.to_data(), "ending": ending.to_data() if ending != null else {},
 		"seed": _seed, "swallowed": _swallowed, "nobody_until": _nobody_until,
 	}
@@ -310,8 +313,9 @@ func apply_data(data: Variant) -> bool:
 	var times: Array[float] = [reader.number("now"), reader.number("set_off_at"), reader.number("nobody_until")]
 	var new_last := reader.whole("last_stop", 0, new_route.stops.size() - 1)
 	var new_stolen := reader.wholes("stolen")
+	var new_angry := reader.wholes("angry")
 	var counts: Array[int] = [reader.amount("cash"), reader.whole("seed", -(1 << 62), 1 << 62), reader.amount("swallowed")]
-	if not reader.ok or new_stolen.size() != new_route.stops.size():
+	if not reader.ok or new_stolen.size() != new_route.stops.size() or new_angry.size() != new_stolen.size():
 		return false
 	route = new_route
 	truck = new_truck
@@ -324,6 +328,7 @@ func apply_data(data: Variant) -> bool:
 	_nobody_until = times[2]
 	last_stop = new_last
 	stolen = new_stolen
+	angry = new_angry
 	cash = counts[0]
 	_seed = counts[1]
 	_swallowed = counts[2]

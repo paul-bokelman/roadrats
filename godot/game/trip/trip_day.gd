@@ -32,6 +32,5 @@ func _show() -> void:
 
 
 func _on_night() -> void:
-	_place.hud.say("Night. The buyer has left.")
 	if Net.is_host():
 		_place.stops[-1].plane_leaves()

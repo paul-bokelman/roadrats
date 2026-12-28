@@ -19,8 +19,7 @@ class Line:
 	var label: String
 	var value: String
 	var dollars: int
-	var points: int:                ## (A bridge: the results screen reads this until ui/ reads dollars)
-		get: return dollars
+
 
 	func _init(the_label: String, the_value: String, the_dollars := 0) -> void:
 		label = the_label

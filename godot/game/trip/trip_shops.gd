@@ -24,7 +24,9 @@ func setup(place: TripPlace) -> void:
 		for goods: GoodsSpot in place.stops[number].goods():
 			_lay_out(number, goods)
 	place.run.keeper_angered.connect(_on_angered)
-	place.run.stop_reached.connect(func(stop: int) -> void: place.hud.say(place.run.route.stops[stop].title))
+	place.run.stop_reached.connect(func(stop: int) -> void:
+		if stop < place.run.route.stops.size() - 1:
+			place.hud.title(place.run.route.stops[stop].title))
 	if Net.is_host():
 		Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"clear", [_taken]))
 		place.run.stop_reached.connect(_put_jug)

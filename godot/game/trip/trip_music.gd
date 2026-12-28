@@ -15,14 +15,12 @@ var rare := RarePieces.new()
 var places: Array[PlaceMusic] = []
 
 var _place: TripPlace
-var _air: DesertAir
 var _since := 0.0
 
 
 func setup(place: TripPlace) -> void:
 	_place = place
 	process_physics_priority = Traveller.PRIORITY + 1      # (after truck and player have moved: at speed a step is a hand's breadth)
-	_air = place.get_node("Air") as DesertAir
 	clock.name = "Clock"
 	radio.name = "Radio"
 	rare.name = "Rare"
@@ -71,7 +69,7 @@ func _look_around() -> void:
 	radio.sound.reception = Reception.at(road.kind_at(metres), metres, absf(metres - road.slot(&"ravine").metres), clock.seconds)
 	var now := rare.moment
 	now.speed = absf(_place.truck.forward_speed())
-	now.evening = maxf(_air.evening, metres / road.length)        # (late on the way is late in the day)
+	now.day = _place.run.day()
 	now.to_place = INF
 	for slot: RoadSlot in _place.way.slots:
 		now.to_place = minf(now.to_place, absf(slot.metres - metres))

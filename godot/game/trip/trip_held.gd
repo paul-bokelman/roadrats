@@ -3,7 +3,8 @@ class_name TripHeld
 ## shows for a moment after something changed, for whoever is new to it. What a ghost waits for stays there.
 
 const SHOWS := 7.0                   ## seconds
-const STANDS := 1.5                  ## metres a second: slower than this the driver is told how to go
+const SEAT_SHOWS := 8.0              ## seconds the seat's buttons are named
+const SEAT_TIMES := 2                ## the first times he sits down only: after that he knows
 
 const WORKS: Dictionary[ThingDef.Work, String] = {
 	ThingDef.Work.NOTHING: "Throw", ThingDef.Work.SWING: "Swing", ThingDef.Work.DRINK: "Drink", ThingDef.Work.EAT: "Eat",
@@ -11,8 +12,8 @@ const WORKS: Dictionary[ThingDef.Work, String] = {
 const TAPPED: Array[ThingDef.Work] = [ThingDef.Work.TAKE]
 
 
-## since: seconds since he sat down, or since that came into his hands.
-static func lines(place: TripPlace, me: Player, since: float) -> Array[UiKeyLine]:
+## since: seconds since he sat down, or since that came into his hands. sat: how many times he has sat down in this run.
+static func lines(place: TripPlace, me: Player, since: float, sat := 1) -> Array[UiKeyLine]:
 	var person := place.person(me)
 	if person == null or place.run.is_over():
 		return []
@@ -21,7 +22,7 @@ static func lines(place: TripPlace, me: Player, since: float) -> Array[UiKeyLine
 	if person.is_left:
 		return [UiKeyLine.make("Left behind until the next stop")]
 	if me.seat != null:
-		return _seated(me) if since < SHOWS or (me.seat.drives and place.truck.velocity.length() < STANDS) else ([] as Array[UiKeyLine])
+		return _seated(me) if since < SEAT_SHOWS and sat <= SEAT_TIMES else ([] as Array[UiKeyLine])
 	return _held(Hands.of(me)) if since < SHOWS else ([] as Array[UiKeyLine])
 
 

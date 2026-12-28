@@ -5,7 +5,6 @@ extends Node
 
 const HUD := preload("res://ui/hud/hud.tscn")
 const LOOKS_EVERY := 6               ## steps
-const GREETS := 7.0                  ## seconds that the first words stay
 const PAUSE := preload("res://ui/screens/pause_menu.tscn")
 
 var hud: Hud
@@ -19,7 +18,7 @@ var _said := {}                      ## by player: what is wrong with him
 var _since := 0.0                    ## seconds since he sat down, or took what he holds
 var _has: Object = null              ## that seat, or thing
 var _greeted := false
-var _set_off := false
+var _sat := 0                        ## times he has sat down
 var _was_empty := false
 
 
@@ -38,7 +37,7 @@ func setup(place: TripPlace) -> void:
 		_said.erase(member.id))
 	Net.voice.talking_changed.connect(hud.set_talking)
 	Net.voice.muted_changed.connect(_on_muted)
-	place.run.stage_changed.connect(_on_stage)
+	place.run.ended.connect(_on_ended)
 	place.run.statue_changed.connect(_show_run)
 	_show_run()
 	_show_crew()
@@ -46,17 +45,25 @@ func setup(place: TripPlace) -> void:
 	_greet.call_deferred()
 
 
-## What this is about, once, to whoever is there from the start.
+## What this is about, once, lettered across the sky, to whoever is there from the start. After that the game says it.
 func _greet() -> void:
 	if not _greeted and hud.visible and _place.run.stage == Run.Stage.START:
 		_greeted = true
-		hud.say("Take the statue to the buyer before dark. Get in and drive!", GREETS)
+		hud.show_title("Deliver him before dark", "one marble statue, for the buyer")
 
 
-func _on_stage(stage: Run.Stage) -> void:
-	if stage == Run.Stage.ROAD and _place.run.last_stop == 0 and _greeted and not _set_off:
-		_set_off = true
-		hud.say("Keep it roped down, and keep the truck together.", GREETS)
+## The few big moments of a run: a stop reached, night, the delivery.
+func title(words: String, under := "") -> void:
+	hud.show_title(words, under)
+
+
+func _on_ended(ending: RunEnding) -> void:
+	if ending.is_delivered():
+		title("Delivered")
+	elif ending.loss == RunEnding.Loss.NIGHT:
+		title("Night has fallen", "the buyer has left")
+	elif ending.loss == RunEnding.Loss.STATUE_LOST:
+		title("Gone for good", "nothing to deliver")
 
 
 ## For everybody on this machine.
@@ -161,7 +168,8 @@ func _physics_process(delta: float) -> void:
 	if has != _has:
 		_has = has
 		_since = 0.0
-	var lines := TripHeld.lines(_place, me, _since)
+		_sat += int(me.seat != null and has == me.seat)
+	var lines := TripHeld.lines(_place, me, _since, _sat)
 	if Net.voice.muted:                                  # (stays, so that nobody talks to himself for ten minutes)
 		lines.append(UiKeyLine.make("Unmute", &"mute_mic"))
 	hud.show_held(lines)

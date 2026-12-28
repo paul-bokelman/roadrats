@@ -43,8 +43,8 @@ func tell() -> void:
 		run.statue_changed.emit()
 	if things[&"cash"] != was[&"cash"]:
 		run.cash_changed.emit(things[&"cash"])
-	for stop: int in (things[&"stolen"] as Array).size():
-		if things[&"stolen"][stop] > was[&"stolen"][stop]:
+	for stop: int in (things[&"angry"] as Array).size():
+		if things[&"angry"][stop] > was[&"angry"][stop]:
 			run.keeper_angered.emit(stop)
 	for who: String in people:
 		if people[who] != were.get(who):
@@ -61,7 +61,7 @@ static func _things(run: Run) -> Dictionary[StringName, Variant]:
 	var truck := run.truck
 	var statue := run.statue
 	return {
-		&"stage": run.stage, &"over": run.is_over(), &"last_stop": run.last_stop, &"cash": run.cash, &"stolen": run.stolen.duplicate(),
+		&"stage": run.stage, &"over": run.is_over(), &"last_stop": run.last_stop, &"cash": run.cash, &"stolen": run.stolen.duplicate(), &"angry": run.angry.duplicate(),
 		&"truck": [truck.is_empty(), truck.coughs(), truck.parts_off.duplicate()],
 		&"statue": [statue.roped, statue.aboard, statue.at, statue.pieces_off.duplicate(), statue.pieces_along.duplicate(), statue.lost],
 	}

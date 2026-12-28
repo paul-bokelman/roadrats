@@ -125,7 +125,7 @@ func test_the_pump_needs_the_truck() -> void:
 	eq(run.cash, 90, "cash")
 
 
-func test_stealing_angers_that_keeper() -> void:
+func test_stealing_is_counted_and_angers_nobody_by_itself() -> void:
 	var run := RunTestKit.on_road(1)
 	RunTestKit.jump(run, 2000.0)
 	var angry: Array[int] = []
@@ -133,8 +133,9 @@ func test_stealing_angers_that_keeper() -> void:
 	check(run.steal(1, &"food") and not run.steal(1, &"can"), "only what is there")
 	run.truck.gas = 50.0
 	check(run.steal(2, &"gas"), "gas")
-	eq([run.cash, run.stolen, angry], [100, [0, 10, 5, 0] as Array[int], [1, 2] as Array[int]], "cash, stolen, angry")
-	check(run.is_angry(1) and not run.is_angry(0), "each for himself")
+	eq([run.cash, run.stolen, angry], [100, [0, 10, 5, 0] as Array[int], [] as Array[int]], "cash, stolen, nobody saw it")
+	check(run.anger(1) and run.is_angry(1) and not run.is_angry(2), "the one who saw it is angry, each for himself")
+	eq(angry, [1] as Array[int], "and that is told")
 
 
 func test_beer_stacks_and_wears_off() -> void:
