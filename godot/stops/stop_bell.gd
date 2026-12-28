@@ -3,9 +3,14 @@ extends StaticBody3D
 ## The bell on a counter: a punch at it (Punchable) rings it. It dips, the stop says so (Stop.bell_rang) on every machine,
 ## and a keeper who has his back turned comes round. The host decides; it runs nothing.
 
-const AGAIN := 250                   ## milliseconds before it rings again
+const AGAIN := 0.25                  ## seconds before it rings again
 
 var _rang := -AGAIN
+
+
+## Seconds of the game, as its physics counts them.
+func _now() -> float:
+	return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
 
 
 func _ready() -> void:
@@ -14,14 +19,14 @@ func _ready() -> void:
 
 ## Host: it is struck.
 func strike() -> void:
-	if Net.is_host() and Time.get_ticks_msec() - _rang >= AGAIN:
+	if Net.is_host() and _now() - _rang >= AGAIN:
 		Net.tell_all(self, &"ring", [])
 
 
 # --- On every machine ---------------------------------------------------------------------------------------------------
 
 func ring() -> void:
-	_rang = Time.get_ticks_msec()
+	_rang = _now()
 	var model := $Model as Node3D
 	var dips := create_tween()
 	dips.tween_property(model, ^"position:y", -0.03, 0.04)

@@ -2,7 +2,7 @@ extends TestSuite
 ## Every stop is whole, on its ground, inside its budget, and marked with what the others need.
 
 const MOST_TRIANGLES := 80000        ## in one stop, all of it (55,000 before the places were rebuilt crooked and full)
-const MOST_SURFACES := 100          ## pieces times materials: the draw calls if everything is in sight, shadows apart (90 before the places were filled)
+const MOST_SURFACES := 104          ## pieces times materials: the draw calls if everything is in sight, shadows apart (90 before the places were filled; 100 before each counter got a bell)
 const REACH := 1.7                   ## metres: a person's arm from where he stands
 
 
