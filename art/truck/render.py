@@ -2,7 +2,7 @@
 import sys, os, math, json; D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import bpy; from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index('--')+1:]; pal = A[0]; W = int(A[2]) if len(A) > 2 else 900; S = int(A[3]) if len(A) > 3 else 40; MOODS = A[4] if len(A) > 4 else ''
-bpy.ops.wm.read_factory_settings(use_empty=True); import kit, truck, trailer, things, stage; from stage import guy, shoot, tiger
+bpy.ops.wm.read_factory_settings(use_empty=True); import kit, truck, trailer, things, stage; from stage import guy, shoot
 root, P = truck.build(pal)
 for n, a in (('needle_speed', 0), ('needle_gas', 78), ('needle_heat', 45)): P[n].matrix_world = P[n].matrix_world @ Matrix.Rotation(math.radians(a), 4, 'Y')
 troot, T = trailer.build(); TH = things.build(); bpy.context.view_layer.update()
@@ -41,7 +41,12 @@ CREW = {'all': [('red', seat('seat_driver'), 0, 'drive', 'cap'), ('blue', (.78, 
         'back': [('blue', (.80, 1.25, HAY), -125, 'sit', 'cowboy'), ('yellow', (-.80, TY-1.0, TZ), 20, 'stand', 'cap')], 'cross': [('green', (.05, trailer.EYE.y+OFF+.83, .92), 165, 'balance', 'bucket'), ('blue', (-.45, 3.2, Z), 170, 'stand', 'cowboy')],
         'four': [('red', (-.80, .66, HAY), 115, 'sit', 'cap'), ('blue', (.80, 1.25, HAY), -110, 'sit', 'cowboy'), ('green', (-.05, 2.0, Z), 150, 'stand', 'bucket'), ('yellow', (.25, 3.0, Z), 170, 'arms', 'cap')]}
 want = list(VIEWS) if A[1] == 'all' else A[1].split(','); rest = {n: o.matrix_world.copy() for n, o in P.items()}
-crew = {k: None for k in CREW}; cargo = tiger((0, TY, TZ)); strap = things.straps(); strap.matrix_world = Matrix.Translation((0, TY, 0)); air = None; people = {}
+crew = {k: None for k in CREW}; air = None; people = {}; CARGO = f'{stage.ROOT}/art/cargo/out/statue.glb'; cargo = None
+if os.path.exists(CARGO):                                                              # the statue, when there is one
+    cargo = kit.link(bpy.data.objects.new('cargo', None)); old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=CARGO)
+    for o in [o for o in bpy.data.objects if o not in old]:
+        if o.parent is None: o.parent = cargo
+    cargo.matrix_world = Matrix.Translation((0, TY, TZ)); bpy.context.view_layer.update()
 def show(e, on):
     for o in ([e]+e.children_recursive if not isinstance(e, list) else e): o.hide_render = not on or o.name.startswith('Icosphere')
 for v in want:
@@ -55,7 +60,7 @@ for v in want:
     for k, g in people.items(): [show(e, k == who) for e in g]
     rig = who != 'things'
     for o in [*P.values(), *T.values(), *loose]: o.hide_render = not rig
-    show(cargo, rig and who != 'nocargo'); strap.hide_render = not rig or who == 'nocargo'
+    if cargo: show(cargo, rig and who != 'nocargo')
     for i, o in enumerate(TH.values()): o.hide_render = rig; o.matrix_world = Matrix.Translation(((-1.75, -.72, .12, .80, 1.32, 2.0)[i], 0, .5 if o.name == 'rope_coil' else 0)) @ Matrix.Rotation(.35, 4, 'Z')
     for n, m in rest.items(): P[n].matrix_world = m
     alone = 'stand' in pose                                                            # the trailer without its truck, on its nose wheel

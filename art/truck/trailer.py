@@ -1,4 +1,4 @@
-"""The farm trailer. Its origin is on the ground under the middle of the deck; the eye of its drawbar is EYE."""
+"""The farm trailer: a flat deck, an iron ring at each corner. Its origin is on the ground under the middle of the deck; the eye of its drawbar is EYE."""
 import bpy, math, random
 from mathutils import Vector, Matrix
 from kit import *
@@ -16,21 +16,29 @@ def build():
         K.append(board((rnd.uniform(-.012, .012), y, DECK-.035), (w, pw-.014, .07), m, (0, 0, rnd.uniform(-.004, .004)), rnd.uniform(.84, 1.08), seg=1, wob=.004))
         for s in (1, -1): K.append(nail((s*.62, y, DECK-.001), (0, 0, 1), .016, .005))
     for s in (1, -1):
-        K += [box((s*.62, 0, DECK-.13), (.10, L-.04, .12), 'steel_rust', .014), box((s*(W-.02), 0, DECK-.115), (.05, L, .09), 'steel_rust', .012)]
+        K += [box((s*.62, 0, DECK-.13), (.10, L-.04, .12), 'steel_rust', .014), box((s*(W-.01), 0, DECK-.10), (.075, L+.03, .13), 'paint_main', .02, (0, 0, s*.004), seg=2)]
         K.append(box((s*.62, .35, .60), (.09, 1.15, .07), 'steel_frame', .02)); K.append(box((s*.62, .35, .74), (.07, .14, .24), 'steel_frame', .01))
         K.append(lathe([(.062, 0), (.062, .018), (.046, .038), (0, .048)], 14, (s*.92, L/2+.012, DECK-.20), (0, 1, 0), ['eye_red' if s > 0 else 'eye_amber', 'steel'], [1, 0, 0])); K.append(box((s*.92, L/2-.04, DECK-.20), (.16, .09, .16), 'steel_frame', .016))
     for y in (-L/2+.03, -.9, .35, 1.2, L/2-.03): K.append(box((0, y, DECK-.12), (2.2, .07, .09), 'steel_rust', .012))
     for y in AXLES: K.append(tube([(-.86, y, R_WHEEL), (.86, y, R_WHEEL)], .045, 'steel_frame', 8))
-    K.append(box((-.30, L/2+.018, DECK-.12), (.32, .014, .13), 'paint_second', .008, (0, .09, 0)))
+    for s in (1, -1):                                                                  # bare hubs, for when a wheel is gone; pockets for stakes long gone, two stubs left
+        for a in AXLES:
+            K.append(lathe([(0, 0), (.13, 0), (.145, .02), (.145, .13), (.09, .16), (0, .16)], 10, (s*.80, a, R_WHEEL), (s, 0, 0), 'steel_rust'))
+            for i in range(5): t = i*2*math.pi/5+.3; K.append(tube([(s*.95, a+.06*math.cos(t), R_WHEEL+.06*math.sin(t)), (s*.99, a+.06*math.cos(t), R_WHEEL+.06*math.sin(t))], .011, 'steel', 4))
+        for i, y in enumerate((-1.05, -.35, .35, 1.05)):
+            K.append(box((s*(W+.055), y, DECK-.09), (.07, .11, .15), 'steel_rust', .012))
+            if (s, i) in ((1, 3), (-1, 0)): K.append(board((s*(W+.055), y, DECK+.02+.06*i/3), (.05, .075, .26+.12*i/3), 'wood_old', (.05*s, .04, 0), .9, 1, .006))
+    th = .13; rx, rz = Vector((-math.cos(th), 0, math.sin(th))), Vector((math.sin(th), 0, math.cos(th))); so = Vector((.34, L/2+.03, DECK-.265))      # what somebody thought would help
+    K.append(board(so, (.92, .034, .26), 'wood_cream', (0, -th, 0), 1, 1, .006)); K.append(words('FRAGILE', .17, 'toy_red', so+Vector((0, .018, 0)), rx, rz, None, .004, .95, .003, 1.0, 0, 3)); K.append(nail(so+rx*-.36+rz*.07+Vector((0, .018, 0)), (0, 1, 0), .022, .012))
     add('deck', K)
-    # low sides: four stakes, one board; the far one has come loose at the back
-    for s, nm in ((1, 'side_L'), (-1, 'side_R')):
-        S = []; q = [-L/2+.10+(L-.20)*i/3 for i in range(4)]
-        for i, y in enumerate(q): S.append(box((s*(W+.030), y, DECK+.13), (.065, .085, .60), 'steel_rust' if not (s < 0 and i == 1) else 'wood_new', .013, seg=2))
-        S.append(board((s*(W-.028), (q[0]+q[2])/2+.02, DECK+.31), (.042, q[2]-q[0]+.16, .17), 'wood_old', (.004, 0, 0), .95)); S.append(board((s*(W-.028), (q[2]+q[3])/2+.08, DECK+(.31 if s > 0 else .26)), (.042, q[3]-q[2]-.03, .165), 'wood_cream' if s > 0 else 'wood_old', (0 if s > 0 else -.085, 0, 0), 1))
-        for y in q:
-            for dz in (.27, .35): S.append(nail((s*(W-.05), y, DECK+dz), (-s, 0, 0)))
-        add(nm, S, (s*W, 0, DECK))
+    # an iron ring at each corner, for the ropes
+    S = []; A = {}
+    for i, (sx, sy) in enumerate(((1, -1), (-1, -1), (1, 1), (-1, 1))):
+        p = Vector((sx*.95, sy*1.55, DECK)); out = Vector((sx, sy*.8, 0)).normalized(); side = Vector((-out.y, out.x, 0)); A[f'anchor_{i+1}'] = p+Vector((0, 0, .06)); lay = rnd.uniform(.5, 1.0)
+        S.append(box(p+Vector((0, 0, .012)), (.24, .24, .028), 'steel', .010, (0, 0, math.atan2(out.y, out.x)+.785+rnd.uniform(-.2, .2)), seg=1))
+        S.append(tube([p+side*(.05*math.cos(t))+Vector((0, 0, .02+.05*abs(math.sin(t)))) for t in [j*math.pi/6 for j in range(7)]], .020, 'steel', 5))
+        c = p+Vector((0, 0, .035)); u = (out*math.sin(lay)+Vector((0, 0, math.cos(lay)))).normalized(); S.append(tube([c+u*.10+(u*math.cos(t)+side*math.sin(t))*.10 for t in [j*math.pi/7 for j in range(14)]], .024, 'steel_rust', 6, True))
+    add('rings', S)
     # drawbar: two bars to one ring
     e = EYE; f = -L/2; D = []
     for s in (1, -1): D.append(tube(smooth_path([(s*.62, f+.35, DECK-.15), (s*.60, f-.02, DECK-.24), (s*.34, f-.55, .60), (s*.045, e.y+.22, .55)], 2), .048, 'steel_rust', 7, flat=1.0))
@@ -55,16 +63,8 @@ def build():
     add('safety_chain', chain([(.10, e.y+.30, .53), (.20, e.y+.08, .36), (.30, e.y-.19, .56)], .085, .013, .031), (.10, e.y+.30, .53))
     for nm, x, y, a in (('wheel_FL', X, AXLES[0], dict(rim='paint_main', wall='paint_second', cap='chrome')), ('wheel_FR', -X, AXLES[0], dict(rim='paint_odd', wall=None, cap=None)), ('wheel_RL', X, AXLES[1], dict(rim='steel_rust', wall=None, cap=None)), ('wheel_RR', -X, AXLES[1], dict(rim='paint_second', wall='paint_second', cap=None))):
         parts[nm] = wheel(nm, (x, y, R_WHEEL), 1 if x > 0 else -1, root, r=R_WHEEL, w=.25, lugs=8, seg=20, **a)
-    # strap rings, two a side
-    S = []; A = {}
-    for s in (1, -1):
-        for k, y in (('F', -.30), ('B', .42)):
-            p = Vector((s*.86, y, DECK)); A[f"strap_{'L' if s > 0 else 'R'}{k}"] = p+Vector((0, 0, .05)); S.append(box(p+Vector((0, 0, .010)), (.15, .13, .022), 'steel', .008)); S.append(tube([p+Vector((0, .055*math.cos(t), .050+.050*math.sin(t))) for t in [i*math.pi/5 for i in range(10)]], .017, 'steel', 4, True))
-    add('strap_rings', S)
-    # a little hay left in the corners
-    S = []
-    for cx, cy, r, c in ((.80, 1.45, .26, 18), (-.86, -1.35, .22, 14), (.72, -1.55, .16, 7)): S += straw((cx, cy, DECK), r, c, rnd)
-    add('hay_left', S)
+    for s in (1, -1):                                                                  # where the tiger's straps went; still here until nothing asks for them
+        for k, y in (('F', -.30), ('B', .42)): A[f"strap_{'L' if s > 0 else 'R'}{k}"] = Vector((s*.86, y, DECK+.05))
     empty('eye', e, root); empty('cage', (0, 0, DECK), root)
     for k, p in A.items(): empty(k, p, root)
     return root, parts

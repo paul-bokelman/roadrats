@@ -5,12 +5,13 @@ import bpy, re, kit, truck, trailer
 A = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []; pal = A[0] if A else 'turquoise'; out = A[1] if len(A) > 1 else f'{D}/out'; os.makedirs(out, exist_ok=True)
 enc = lambda c: 0 if c <= 0 else min(1, 12.92*c if c <= .0031308 else 1.055*c**(1/2.4)-.055)
 # What never moves on its own becomes one mesh. Small bits take the material of what they are painted or screwed on: the library's numbers are close, the colour stays.
-FIXED = {'truck': ('body', ('bed', 'fender_L', 'fender_R')), 'trailer': ('deck', ('drawbar', 'toolbox', 'side_L', 'side_R', 'strap_rings', 'hay_left'))}
+FIXED = {'truck': ('body', ('bed', 'fender_L', 'fender_R')), 'trailer': ('deck', ('drawbar', 'toolbox', 'rings'))}
 BIG = ('body', 'bed', 'fender_L', 'fender_R', *FIXED['trailer'][1], 'deck')
 def kind(part, name):
     k = name.split('_')[0]
-    if k == 'toy': return 'wood' if part.startswith('wall') else 'paint'
+    if k == 'toy': return 'paint'
     if name in ('cloth_rust', 'cloth_primer', 'cloth_tape') or k == 'cloth' and part not in BIG: return 'paint'
+    if part.startswith(('rail', 'headlight')) and k in ('steel', 'rubber'): return 'paint'
     if k == 'steel' and part.startswith(('door', 'mirror', 'bumper', 'handbrake', 'wheel', 'nose_wheel', 'dash', 'toolbox_lid', 'needle')): return 'paint'
     if part.startswith(('visor', 'dash', 'needle')) and k in ('eye', 'chrome'): return 'paint'
     return k
@@ -19,8 +20,6 @@ def bake(o, part):
     for p in me.polygons:
         b = base[p.material_index]
         for li in p.loop_indices: c = col.data[li].color; col.data[li].color = (*[enc(b[i]*c[i]) for i in range(3)], 1 if moved[p.material_index] else c[3])
-        if part.startswith('wall') and moved[p.material_index]:                          # lettering on a board: the board's grain goes on through it
-            for li in p.loop_indices: v = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (v.y, v.z)
         new.append(at[p.material_index])
     me.materials.clear()
     for k in kinds:

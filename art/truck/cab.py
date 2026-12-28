@@ -113,9 +113,9 @@ def parts():
 
 
 # ---------------------------------------------------------------- what the driver looks at all day
-GLOVE, RADIO = -.585, -.310
+GLOVE, RADIO = -.600, -.330
 #        x, radius, how far the needle swings either side of straight up
-DIALS = {'speed': (.40, .086, 120), 'gas': (.075, .078, 60), 'heat': (-.105, .078, 60)}
+DIALS = {'speed': (.40, .086, 120), 'gas': (.02, .100, 60), 'heat': (-.165, .042, 60)}       # the gas is the big one; the small one died long ago and is taped over
 AX = Vector((0, 1, .12)).normalized(); UP = Vector((0, -.12, 1)).normalized()
 def facing(ax=AX):
     """Axes for what turns facing the driver: in the game its own Y is up and Z comes towards him."""
@@ -134,17 +134,17 @@ def dial(name, x, r, sweep):
         q = -sweep+2*sweep*i/(n-1); w = 3.4 if i % 2 == 0 else 2; flat([pt(q-w, .90), pt(q+w, .90), pt(q+w*1.2, .72 if i % 2 == 0 else .78), pt(q-w*1.2, .72 if i % 2 == 0 else .78)], 'toy_ink', .0015)
     say = lambda t, u, v, k, m='toy_ink': P.append(words(t, k, m, on(u, v, 0), (-1, 0, 0), UP, None, .0015))
     if name == 'speed': arc(75, 124, .72, .92, 'toy_red')
+    elif name == 'gas':                                                                # a fat red end, a hand-painted E and F, a pump
+        arc(-66, -26, .58, .95, 'toy_red'); say('E', -r*.56, -r*.16, r*.56, 'toy_red'); say('F', r*.58, -r*.16, r*.56)
+        k = r/.078*.8; y0 = -.058*r/.078; q = lambda x0, x1, z0, z1, m='toy_ink', l=.0015: flat([(x0*k, y0+z0*k), (x1*k, y0+z0*k), (x1*k, y0+z1*k), (x0*k, y0+z1*k)], m, l)
+        q(-.015, .009, -.017, .017); q(-.019, .013, -.021, -.015); q(-.010, .004, .003, .012, 'toy_face', .0022); q(.009, .015, -.004, .001); q(.015, .020, -.013, .012); q(.011, .020, .009, .014)
     else:
-        bad = (-64, -34) if name == 'gas' else (34, 64); arc(*bad, .70, .92, 'toy_red')
-        say('E' if name == 'gas' else 'C', -r*.66, r*.02, r*.40, 'toy_red' if name == 'gas' else 'toy_ink'); say('F' if name == 'gas' else 'H', r*.66, r*.02, r*.40, 'toy_ink' if name == 'gas' else 'toy_red')
-        k = r/.078; y0 = -.043*k; q = lambda x0, x1, z0, z1, m='toy_ink', l=.0015: flat([(x0*k, y0+z0*k), (x1*k, y0+z0*k), (x1*k, y0+z1*k), (x0*k, y0+z1*k)], m, l)
-        if name == 'gas': q(-.015, .009, -.017, .017); q(-.019, .013, -.021, -.015); q(-.010, .004, .003, .012, 'toy_face', .0022); q(.009, .015, -.004, .001); q(.015, .020, -.013, .012); q(.011, .020, .009, .014)
-        else: q(-.0045, .0045, -.010, .021, 'toy_red'); flat([(.0115*k*math.cos(i*math.pi/6), y0-.013*k+.0115*k*math.sin(i*math.pi/6)) for i in range(12)], 'toy_red', .0018); [q(.008, .016, z, z+.004) for z in (.001, .008, .015)]
+        for t, w in ((.6, .34), (-.75, .30)): cs, sn = math.cos(t), math.sin(t); flat([(r*(a*cs-b*sn), r*(a*sn+b*cs)) for a, b in ((-1.45, -w), (1.4, -w), (1.45, w), (-1.4, w))], 'cloth_tape', .033 if t > 0 else .036)
     return P
 def needle(name):
     """Modelled at nought: turned left as far as it goes."""
     x, r, sweep = DIALS[name]; c = Vector((x, -1.690, 1.344)); q = math.radians(-sweep); f = lambda u, v, l: c+Vector((-1, 0, 0))*(u*math.cos(q)+v*math.sin(q))+UP*(v*math.cos(q)-u*math.sin(q))+AX*l
-    w = .0065; pts = [(-w, -r*.22), (w, -r*.22), (w*.45, r*.80), (-w*.45, r*.80)]; n = 4; o = mesh([f(u, v, l) for l in (.0185, .0235) for u, v in pts], [(3, 2, 1, 0), (4, 5, 6, 7)]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], 'paint_red')
+    w = .011 if name == 'gas' else .0065*r/.078; pts = [(-w, -r*.22), (w, -r*.22), (w*.45, r*.80), (-w*.45, r*.80)]; n = 4; o = mesh([f(u, v, l) for l in (.0185, .0235) for u, v in pts], [(3, 2, 1, 0), (4, 5, 6, 7)]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], 'paint_red')
     return [o, lathe([(.014, .016), (.014, .026), (.009, .030), (0, .030)], 12, c, AX, 'toy_ink')], c
 
 def bench():
