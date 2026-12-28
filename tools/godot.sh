@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs Godot with the arguments given, in the background: it never shows a window, never takes the keyboard
 # focus and never appears in the Dock (it still renders, so pictures and performance runs work).
-# Never more than 9 run at once on this Mac, and of those never more than 4 that draw pictures (films, shots: anything
+# Never more than 11 run at once on this Mac (raised from 9 on the evening of 2026-12-27 for fifteen agents; memory stayed two thirds free), and of those never more than 4 that draw pictures (films, shots: anything
 # without --headless): the rest wait their turn. It crashed at 8-10 when the limit was unknown; 4 was the first limit,
 # raised to 7 and then 9 on 2026-12-27 when runs queued while the Mac sat idle (32 GB, 10 cores; a headless run takes about 300 MB). The slots (and the quiet copy
 # of Godot) are shared with the other game on this Mac, in ~/.cache/ratz: keep that path.
@@ -9,7 +9,7 @@
 # Everything that starts Godot for a check, a test, a picture or a measurement goes through here.
 # A person who wants to see and play the game starts `godot` directly instead.
 { # (read whole before it runs: an edit to this file while a run is under way can't break that run)
-SLOTS=${RATZ_GODOT_SLOTS:-9}
+SLOTS=${RATZ_GODOT_SLOTS:-11}
 DRAWING=${RATZ_GODOT_DRAWING:-4}
 DIR="$HOME/.cache/ratz/godot_slots"
 Q="$HOME/.cache/ratz/quiet"
