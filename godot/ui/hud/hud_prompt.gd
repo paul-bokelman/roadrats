@@ -1,7 +1,8 @@
 class_name HudPrompt
 extends PanelContainer
-## What the buttons would do to the thing you're looking at, a line each. It stands beside a thing that can be
-## picked up, with its name and price; for anything else, under the middle of the screen.
+## What the buttons would do to the thing you're looking at: one verb each, in marker, a little askew, like a note stuck
+## on the windscreen. It stands beside a thing that can be picked up, with its name and price; for anything else, under the
+## middle of the screen.
 
 const UNDER := 0.62                     ## down the screen
 const BESIDE := 0.16                    ## metres to the side of the thing's middle
@@ -13,6 +14,7 @@ var _middle := Vector3.ZERO             ## of the thing, in its own space
 
 
 func _ready() -> void:
+	UiLively.askew(self, -1.0)
 	set_process(false)
 	resized.connect(_place)
 	visibility_changed.connect(_place)

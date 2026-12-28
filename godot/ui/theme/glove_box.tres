@@ -1,15 +1,10 @@
 [gd_resource type="Resource" script_class="UiStyle" format=3]
 
 [ext_resource type="Script" path="res://ui/theme/ui_style.gd" id="1"]
-[ext_resource type="Font" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2"]
-[ext_resource type="Font" path="res://assets/fonts/body.tres" id="3"]
+[ext_resource type="FontFile" path="res://ui/theme/fonts/CaveatBrush-Regular.ttf" id="2"]
+[ext_resource type="FontFile" path="res://ui/theme/fonts/PatrickHand-Regular.ttf" id="3"]
 
 [resource]
 script = ExtResource("1")
 big_font = ExtResource("2")
 font = ExtResource("3")
-kind = 0
-wonk = 3.0
-rough = 20.0
-thick = 0.0
-streaks = 0.6

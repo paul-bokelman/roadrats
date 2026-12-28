@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://ui/kit/ui_screen.tscn" id="1"]
 [ext_resource type="Script" path="res://ui/screens/outfit_screen.gd" id="2"]
-[ext_resource type="Theme" path="res://ui/theme/hud_theme.tres" id="3"]
 [ext_resource type="PackedScene" path="res://ui/kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/kit/ui_choice.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/kit/ui_swatches.tscn" id="6"]
@@ -14,14 +13,9 @@ title = "Outfit"
 [node name="Shade" parent="Root" index="0"]
 visible = false
 
-[node name="Edge" parent="Root" index="1"]
-theme = ExtResource("3")
-
 [node name="Panel" parent="Root/Edge" index="0"]
 size_flags_horizontal = 0
 size_flags_vertical = 8
-mouse_filter = 2
-theme_type_variation = &"HudPanel"
 
 [node name="Colour" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("6")]
 unique_name_in_owner = true

@@ -241,8 +241,8 @@ func _same_box(a: StyleBoxFlat, b: StyleBoxFlat) -> bool:
 
 func _same_paint(a: PaintBox, b: PaintBox) -> bool:
 	return a != null and a.kind == b.kind and a.fill.is_equal_approx(b.fill) and a.under.is_equal_approx(b.under) and a.mark.is_equal_approx(b.mark) \
-		and [a.wonk, a.rough, a.corner, a.thick, a.content_margin_left, a.content_margin_top] == [b.wonk, b.rough, b.corner, b.thick, b.content_margin_left, b.content_margin_top] \
-		and is_equal_approx(a.streaks, b.streaks)
+		and a.edge.is_equal_approx(b.edge) and a.tape.is_equal_approx(b.tape) and is_equal_approx(a.creases, b.creases) \
+		and [a.wonk, a.corner, a.thick, a.content_margin_left, a.content_margin_top, a.content_margin_bottom] == [b.wonk, b.corner, b.thick, b.content_margin_left, b.content_margin_top, b.content_margin_bottom]
 
 
 func _sorted(names: PackedStringArray) -> PackedStringArray:

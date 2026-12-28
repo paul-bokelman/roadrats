@@ -36,5 +36,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	for i in 2:
 		if is_visible_in_tree() and event.is_action_pressed(TURN[i]):
 			get_viewport().set_input_as_handled()
-			Audio.play(&"ui_click")
+			Audio.play(&"ui_move")
 			turn_to(page + (1 if i else -1))

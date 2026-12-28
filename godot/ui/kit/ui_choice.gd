@@ -22,7 +22,7 @@ func _show_value() -> void:
 
 
 func _step(way: int) -> void:
-	Audio.play(&"ui_click")
+	Audio.play(&"ui_tick")
 	_change(wrapi((value as int) + way, 0, options.size()))
 
 

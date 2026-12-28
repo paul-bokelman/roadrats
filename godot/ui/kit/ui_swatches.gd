@@ -39,7 +39,7 @@ func _step(way: int) -> void:
 		next = wrapi(next + way, 0, colours.size())
 		if next not in taken:
 			break
-	Audio.play(&"ui_click")
+	Audio.play(&"ui_tick")
 	_change(next)
 
 
@@ -54,7 +54,7 @@ func _strip_input(event: InputEvent) -> void:
 		grab_focus()
 		var which := clampi(int(click.position.x / _strip.size.x * colours.size()), 0, colours.size() - 1)
 		if which not in taken and which != value:
-			Audio.play(&"ui_click")
+			Audio.play(&"ui_tick")
 			_change(which)
 
 
@@ -65,7 +65,7 @@ func _paint() -> void:
 	for i in colours.size():
 		var middle := Vector2(room * (i + 0.5), _strip.size.y * 0.5)
 		if i == value:
-			_dab(middle, most * LIT + EDGE * 2.0, look.text, i)
+			_dab(middle, most * LIT + EDGE * 2.0, look.ink, i)
 		_dab(middle, most * (LIT if i == value else REST), colours[i], i)
 		if i in taken:
 			var arm := Vector2.ONE * most * REST * 0.5
@@ -76,5 +76,5 @@ func _paint() -> void:
 func _dab(middle: Vector2, wide: float, colour: Color, number: int) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = number + 1
-	var shape := PaintBox.outline(Vector2.ONE * wide, PaintBox.Kind.CUT, 2.0, 0.0, wide * 0.3, dice)
+	var shape := PaintBox.outline(Vector2.ONE * wide, PaintBox.Kind.SCRAP, 2.0, wide * 0.3, dice)
 	_strip.draw_colored_polygon(Transform2D(0.0, middle - Vector2.ONE * wide * 0.5) * shape, colour)

@@ -5,9 +5,10 @@
 [node name="UiNotice" type="PanelContainer"]
 process_mode = 3
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
+theme_type_variation = &"Tape"
 script = ExtResource("1")
 
 [node name="Words" type="Label" parent="."]
 unique_name_in_owner = true
+theme_type_variation = &"TapeText"
 horizontal_alignment = 1

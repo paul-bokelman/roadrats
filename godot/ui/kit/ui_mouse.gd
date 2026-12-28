@@ -20,15 +20,15 @@ func _draw() -> void:
 	var look := UiLook.STYLE
 	var body := Rect2(Vector2.ONE * EDGE, SIZE)
 	var round_ := int(SIZE.x * 0.5)
-	_box(body.grow(EDGE), look.under, [round_ + 2, round_ + 2, round_ + 2, round_ + 2])
-	_box(body, look.text, [round_, round_, round_, round_])
+	_box(body.grow(EDGE), look.ink, [round_ + 2, round_ + 2, round_ + 2, round_ + 2])
+	_box(body, look.paper_lit, [round_, round_, round_, round_])
 	var half := Vector2(SIZE.x * 0.5, SIZE.y * 0.46)
 	if button == MOUSE_BUTTON_MIDDLE:
-		_box(Rect2(body.position + Vector2(SIZE.x * 0.5 - 3.0, 4.0), Vector2(6.0, half.y)), look.accent_text, [3, 3, 3, 3])
+		_box(Rect2(body.position + Vector2(SIZE.x * 0.5 - 3.0, 4.0), Vector2(6.0, half.y)), look.ink, [3, 3, 3, 3])
 		return
 	var right := button == MOUSE_BUTTON_RIGHT
 	var at := body.position + (Vector2(half.x + 1.0, 0.0) if right else Vector2.ZERO)
-	_box(Rect2(at, half - Vector2(1.0, 0.0)), look.accent_text, [2, round_, 3, 2] if right else [round_, 2, 2, 3])
+	_box(Rect2(at, half - Vector2(1.0, 0.0)), look.ink, [2, round_, 3, 2] if right else [round_, 2, 2, 3])
 	if right:
 		_box(Rect2(at + Vector2(1.0, 2.0), half - Vector2(4.0, 5.0)), look.accent, [1, round_ - 2, 2, 1])
 	else:

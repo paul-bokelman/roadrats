@@ -124,6 +124,7 @@ func arriving() -> Array[Control]:
 
 
 func _arrive() -> void:
+	UiLively.slap(%Panel as Control)
 	UiLively.arrive(arriving())
 
 

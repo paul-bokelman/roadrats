@@ -1,6 +1,7 @@
 class_name StartScreen
 extends UiScreen
-## The words over the start menu (menu/): the title, one big Play, and a few small choices. The crew on the truck is the picture.
+## The words of the start menu (menu/): the name painted across the sky, and the choices lettered on a piece of cardboard:
+## one big Play and a few small ones. The crew on the truck is the picture.
 ## Only the host has a Play; the others see whom they are waiting for.
 
 signal play

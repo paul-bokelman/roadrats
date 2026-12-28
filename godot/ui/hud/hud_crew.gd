@@ -1,6 +1,6 @@
 class_name HudCrew
 extends PanelContainer
-## The rest of the crew, one line each. Hidden when there is nobody else.
+## The rest of the crew, a line for each who is talking or in trouble. Nobody: nothing.
 
 const MEMBER := preload("res://ui/hud/hud_member.tscn")
 

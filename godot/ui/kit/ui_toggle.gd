@@ -18,5 +18,5 @@ func _step(_way: int) -> void:
 
 
 func _use() -> void:
-	Audio.play(&"ui_click")
+	Audio.play(&"ui_tick")
 	_change(not (value as bool))

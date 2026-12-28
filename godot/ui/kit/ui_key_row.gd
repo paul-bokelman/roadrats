@@ -27,7 +27,7 @@ func _show_value() -> void:
 
 
 func _use() -> void:
-	Audio.play(&"ui_click")
+	Audio.play(&"ui_select")
 	waiting = true
 
 

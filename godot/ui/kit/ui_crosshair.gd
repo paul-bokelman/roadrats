@@ -28,8 +28,8 @@ func _draw() -> void:
 		var look := UiLook.STYLE
 		var full := _painted >= 1.0
 		_stroke(1.0, EDGE, Color(look.under, 0.9 * _there), false)
-		_stroke(_painted, 0.0, Color(look.warning if full else look.accent, _there), not full)
-	draw_circle(Vector2.ZERO, UiLook.DOT_RADIUS + UiLook.DOT_EDGE, UiLook.STYLE.shade, true, -1.0, true)
+		_stroke(_painted, 0.0, Color(look.grease if full else look.accent, _there), not full)
+	draw_circle(Vector2.ZERO, UiLook.DOT_RADIUS + UiLook.DOT_EDGE, UiLook.STYLE.under, true, -1.0, true)
 	draw_circle(Vector2.ZERO, UiLook.DOT_RADIUS, UiLook.STYLE.text, true, -1.0, true)
 
 

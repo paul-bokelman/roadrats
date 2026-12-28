@@ -20,7 +20,7 @@ mouse_filter = 2
 
 [node name="What" type="Label" parent="Column/Thing"]
 unique_name_in_owner = true
-theme_type_variation = &"HeadingText"
+theme_type_variation = &"NameText"
 
 [node name="Worth" type="Label" parent="Column/Thing"]
 unique_name_in_owner = true
@@ -31,3 +31,4 @@ unique_name_in_owner = true
 mouse_filter = 2
 theme_type_variation = &"TightColumn"
 script = ExtResource("2")
+big = true

@@ -1,7 +1,7 @@
 class_name UiLively
 extends RefCounted
-## How parts move: the one you land on grows and settles, a press squashes it, and a screen's parts arrive one after the
-## other. How much and how fast is the style's (UiStyle). It never moves the layout or where a click counts.
+## How parts move, which is like paper: a sheet is slapped on askew, the choice you land on lifts and leans, a press
+## squashes it, and a screen's lines arrive one after the other. How much and how fast is the style's (UiStyle). It never moves the layout or where a click counts.
 
 const PRESS := 0.94
 const WIDE := 260.0                 ## a part this wide grows as the look says; a wider one less, so that all feel alike
@@ -29,6 +29,32 @@ static func arrive(parts: Array[Control]) -> void:
 		tween.tween_property(part, ^"modulate:a", 1.0, look.enter_seconds * 0.5).set_delay(i * look.stagger)
 		tween.tween_property(part, ^"offset_transform_position", Vector2.ZERO, look.enter_seconds) \
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * look.stagger)
+
+
+## It lies a little crooked from now on. turns: times the style's angle; its sign is the way.
+static func askew(control: Control, turns: float) -> void:
+	_ready_to_move(control)
+	control.set_meta(&"askew", deg_to_rad(UiLook.STYLE.crooked * turns))
+	control.offset_transform_rotation = control.get_meta(&"askew") as float
+
+
+## Paper put down by hand: it comes from a little above, turned, and settles where it lies.
+static func slap(control: Control) -> void:
+	var look := UiLook.STYLE
+	var rest := control.get_meta(&"askew", 0.0) as float
+	var tween := _fresh(control).set_parallel()
+	control.offset_transform_scale = Vector2.ONE * 1.12
+	control.offset_transform_rotation = rest + deg_to_rad(look.flop) * (1.0 if rest <= 0.0 else -1.0)
+	tween.tween_property(control, ^"offset_transform_scale", Vector2.ONE, look.enter_seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, ^"offset_transform_rotation", rest, look.enter_seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Banged on with a rubber stamp: there at once, too big, askew.
+static func stamp(control: Control) -> void:
+	askew(control, -4.0)
+	control.modulate.a = 1.0
+	control.offset_transform_scale = Vector2.ONE * 1.9
+	_fresh(control).tween_property(control, ^"offset_transform_scale", Vector2.ONE, UiLook.STYLE.react_seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Unseen, in its place, until it arrives.

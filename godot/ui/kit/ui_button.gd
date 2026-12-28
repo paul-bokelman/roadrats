@@ -14,12 +14,14 @@ var _shown := ""
 
 func _ready() -> void:
 	custom_minimum_size.y = UiLook.CONTROL_HEIGHT
+	if theme_type_variation != &"Tab":
+		alignment = HORIZONTAL_ALIGNMENT_LEFT          # (a list written down a page; the arrow stands before the word)
 	text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS     # (a friend's name can be long)
 	theme_changed.connect(_letter)
 	_letter()
 	UiFocus.wire(self)
 	UiLively.wire(self)
-	pressed.connect(Audio.play.bind(&"ui_click"))
+	pressed.connect(Audio.play.bind(&"ui_select"))
 
 
 ## As the look writes its words: in capitals or not.

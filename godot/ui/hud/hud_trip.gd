@@ -1,14 +1,19 @@
 class_name HudTrip
 extends PanelContainer
-## The trip in a corner: the crew's cash, how far to the next stop, the gas and the heat.
+## The crew's wad, in a corner, only when it has changed: it pops up, stays a moment and goes. The gas is on the dash and
+## the way is the road: neither is drawn here.
 
-const LOW := 0.2                        ## a tank this empty is worth a look
+const STAYS := 3.5                      ## seconds
+
+var _cash := -1
+var _tween: Tween
 
 
-## Shares from 0 to 1. metres: how far; less than 0: not said.
-func show_trip(gas: float, heat: float, steams: bool, cash: int, next: String, metres: float) -> void:
+## Only the cash is shown. The rest is the caller's from before the truck showed it.
+func show_trip(_gas: float, _heat: float, _steams: bool, cash: int, _next: String, _metres: float) -> void:
+	if cash == _cash:
+		return
+	_cash = cash
 	(%Cash as Label).text = UiText.money(cash)
-	(%Next as Label).text = next + ("" if metres < 0.0 else "  %.1f km" % (metres / 1000.0) if metres >= 1000.0 else "  %d m" % (ceili(metres / 50.0) * 50))
-	(%Gas as HudGauge).show_share(gas, gas < LOW)
-	(%Heat as HudGauge).show_share(heat, steams)
-	show()
+	_tween = UiFade.show_for(self, STAYS, _tween)
+	UiLively.slap(self)

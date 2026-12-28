@@ -5,7 +5,7 @@ extends RefCounted
 
 static func wire(control: Control) -> void:
 	control.mouse_entered.connect(_hovered.bind(control))
-	control.focus_entered.connect(Audio.play.bind(&"ui_hover"))
+	control.focus_entered.connect(Audio.play.bind(&"ui_move"))
 
 
 static func _hovered(control: Control) -> void:

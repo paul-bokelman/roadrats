@@ -5,6 +5,7 @@ extends VBoxContainer
 const KEY := preload("res://ui/kit/ui_key.tscn")
 
 @export var keys_last := false     ## the keys under each other at the right edge, for a corner of the screen
+@export var big := false           ## in marker: the one thing he looks at
 
 var lines: Array[UiKeyLine] = []
 
@@ -36,6 +37,8 @@ func _row(line: UiKeyLine) -> Control:
 		words.theme_type_variation = &"SmallText"
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if keys_last else HORIZONTAL_ALIGNMENT_LEFT
 		return words
+	if big:
+		words.theme_type_variation = &"HeadingText"
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END if keys_last else BoxContainer.ALIGNMENT_BEGIN
 	var key := _key(line)

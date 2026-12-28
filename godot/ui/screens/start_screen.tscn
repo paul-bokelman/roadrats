@@ -7,26 +7,32 @@
 
 [node name="StartScreen" instance=ExtResource("1")]
 script = ExtResource("2")
-title = "Road Rats"
 back_closes = false
 
 [node name="Shade" parent="Root" index="0"]
 visible = false
 
-[node name="Edge" parent="Root" index="1"]
-theme = ExtResource("3")
-
-[node name="Panel" parent="Root/Edge" index="0"]
+[node name="Logo" type="Label" parent="Root/Edge" index="0"]
+unique_name_in_owner = true
 size_flags_horizontal = 0
-size_flags_vertical = 3
+size_flags_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
-
-[node name="Title" parent="Root/Edge/Panel/Column" index="0"]
+theme = ExtResource("3")
 theme_type_variation = &"LogoText"
+text = "Road
+Rats"
+uppercase = true
+
+[node name="Panel" parent="Root/Edge" index="1"]
+size_flags_horizontal = 0
+size_flags_vertical = 8
+theme_type_variation = &"Card"
+
+[node name="Column" parent="Root/Edge/Panel" index="0"]
+theme_type_variation = &"TightColumn"
 
 [node name="Content" parent="Root/Edge/Panel/Column" index="1"]
-alignment = 2
+theme_type_variation = &"TightColumn"
 
 [node name="Play" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
@@ -38,32 +44,24 @@ unique_name_in_owner = true
 visible = false
 autowrap_mode = 3
 
-[node name="Crew" type="HBoxContainer" parent="Root/Edge/Panel/Column/Content"]
-
-[node name="Invite" parent="Root/Edge/Panel/Column/Content/Crew" instance=ExtResource("4")]
+[node name="Invite" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
 text = "Invite"
 
-[node name="Outfit" parent="Root/Edge/Panel/Column/Content/Crew" instance=ExtResource("4")]
+[node name="Outfit" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
 text = "Outfit"
 
-[node name="More" type="HBoxContainer" parent="Root/Edge/Panel/Column/Content"]
-
-[node name="Settings" parent="Root/Edge/Panel/Column/Content/More" instance=ExtResource("4")]
+[node name="Settings" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
 text = "Settings"
 
-[node name="Quit" parent="Root/Edge/Panel/Column/Content/More" instance=ExtResource("4")]
+[node name="Quit" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
 text = "Quit"
 
 [node name="Hints" parent="Root/Edge/Panel/Column" index="2"]
 alignment = 0
 
-[node name="Notice" parent="Root/Edge" index="1"]
+[node name="Notice" parent="Root/Edge" index="2"]
 size_flags_horizontal = 8
