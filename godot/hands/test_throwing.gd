@@ -51,13 +51,13 @@ func test_what_leaves_his_hands_against_a_wall_does_not_shove_him_away() -> void
 	lab.track.trailer.put_at(Transform3D(Basis.IDENTITY, Vector3(-40, 1, 0)))
 	await seconds(0.3)
 	stand(me, place * Vector3(0, 0.05, -6.0), place.basis.get_euler().y + PI, 0.0)
-	var meat := hold(me, &"meat")
+	var melon := hold(me, &"melon")
 	wants.move = Vector2(0, -1)
 	await seconds(1.2)
 	wants.move = Vector2.ZERO
 	await seconds(0.3)
 	var was := me.global_position
-	hands.perform(&"put_down", meat)
+	hands.perform(&"put_down", melon)
 	var most := 0.0
 	for i in 30:
 		await seconds(0.02)
@@ -66,4 +66,4 @@ func test_what_leaves_his_hands_against_a_wall_does_not_shove_him_away() -> void
 	check(most < 0.05, "he moved %.2f m" % most)
 	stand(me, place * Vector3(0, 0.05, -9.0), 0.0, 0.0)
 	await seconds(0.2)
-	check(meat.solid not in me.mover.get_collision_exceptions(), "it is solid to him again")
+	check(melon.solid not in me.mover.get_collision_exceptions(), "it is solid to him again")
