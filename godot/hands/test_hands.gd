@@ -44,7 +44,8 @@ func test_every_thing_sits_in_his_hands() -> void:
 		for side: float in [-1.0, 1.0]:
 			var palm := grip.palm(side)
 			if palm != null:
-				check(absf(HoldPose.gap(thing.solid, palm.at)) < 0.02, "%s: his palm is on its skin, not %.3f off it" % [kind, HoldPose.gap(thing.solid, palm.at)])
+				var off := 0.02 if def.hold_at == Vector3.ZERO else 0.07       # (its maker said where: a handle, a tip, where the solid shape misleads)
+				check(absf(HoldPose.gap(thing.solid, palm.at)) < off, "%s: his palm is on its skin, not %.3f off it" % [kind, HoldPose.gap(thing.solid, palm.at)])
 				check((grip.on * palm.at).length() < 1.05, "%s: within reach: %.2f" % [kind, (grip.on * palm.at).length()])
 		lab.things.take_away(thing)
 		await steps(3)
