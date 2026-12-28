@@ -3,7 +3,7 @@ extends Node3D
 ##   tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3,7,11
 ##       every stop on every seed, a line each, then it quits (code 1 when one went wrong)
 ##       and one more: turning round in front of it at three places (--turns)
-##   tools/film.sh /abs/out.mp4 res://stops/rig_trial.tscn --stop=gas_station --view=above|seat [--seeds=3] [--evening=1] --seconds=40
+##   tools/film.sh /abs/out.mp4 res://stops/rig_trial.tscn --stop=gas_station --view=above|seat [--seeds=3] [--day=0.6] --seconds=40
 
 const BETWEEN: Array[StringName] = [&"gas_station", &"scrapyard", &"diner", &"stall"]
 
@@ -20,7 +20,7 @@ var _driver: RigDriver
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		_args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
-	($Air as DesertAir).evening = _args.get("evening", "0").to_float()
+	($Air as DesertAir).day = _args.get("day", "0").to_float()
 	_camera.far = Desert.SIGHT
 	_truck = (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
 	_trailer = (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer

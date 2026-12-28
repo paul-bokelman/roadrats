@@ -2,7 +2,7 @@ extends Node3D
 ## Two things that happen at a stop by themselves, to look at: the truck driven into the gas pump, and the buyer's plane
 ## leaving. On flat ground under the game's air; the truck and its trailer are the real ones.
 ##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=pump [--speed=9] [--eye=13,3,11] --seconds=11
-##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=plane [--day=0.9] [--eye=16,2.2,17] --seconds=14
+##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=plane [--day=0.9] [--eye=3,2,20] --seconds=14
 
 const LOOSE: Array[StringName] = [&"traffic_cone", &"crate", &"spare_tyre", &"traffic_cone", &"crate"]
 
@@ -18,14 +18,10 @@ func _ready() -> void:
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	var plane: bool = args.get("what", "pump") == "plane"
 	var air := $Air as DesertAir
-	var day: float = args.get("day", "0.9" if plane else "0").to_float()
-	if "day" in air:                        # (`look` is building it; until then the evening does)
-		air.set("day", day)
-	else:
-		air.set("evening", clampf(day / 0.6, 0.0, 1.0))
+	air.day = args.get("day", "0.9" if plane else "0").to_float()
 	_stop = (Content.find(&"stop", &"buyer" if plane else &"gas_station") as StopDef).scene.instantiate() as Stop
 	add_child(_stop)
-	var eye: PackedFloat64Array = args.get("eye", "16,2.2,17" if plane else "13,3,11").split_floats(",")
+	var eye: PackedFloat64Array = args.get("eye", "3,2,20" if plane else "13,3,11").split_floats(",")
 	_camera.position = Vector3(eye[0], eye[1], eye[2])
 	if plane:
 		_looks_at = _stop.get_node(^"Plane") as Node3D

@@ -77,7 +77,8 @@ func _process(delta: float) -> void:
 	var at := _way.sample_baked(_along, true)
 	var ahead := (_way.sample_baked(_along + 1.0, true) - at).normalized()
 	var beyond := (_way.sample_baked(_along + 4.0, true) - _way.sample_baked(_along + 3.0, true)).normalized()
-	var rolls := clampf(ahead.cross(beyond).y * 9.0, -0.5, 0.5)          # (it leans into its turns, as a fat plane would)
+	var leans := 0.1 if _along < _lifts_at else 0.45                    # (it leans into its turns, as a fat plane would)
+	var rolls := clampf(ahead.cross(beyond).y * 9.0, -leans, leans)
 	var tail_up := NOSE_UP * clampf(inverse_lerp(_strip_from, _lifts_at, _along), 0.0, 1.0)
 	var bumps := sin(_along * 2.3) * 0.02 * clampf(1.0 - (_along - _lifts_at) / 6.0, 0.0, 1.0)
 	_plane.position = at + Vector3.UP * bumps
