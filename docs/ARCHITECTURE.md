@@ -516,14 +516,14 @@ A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_wid
 `dirt` is clearly darker than the sand (`top`), so the way is seen from the driver's seat at midday and at golden hour.
 `rock` loses its brush strokes and dabs between 60 and 260 m (far off they would show as a regular weave); its strata and cap stay. `sand` and the roads lose theirs between 25 and 90 m.
 
-**What it costs** (graphics card, the lab at 1920x1080, before the real models stood in it, Apple M5; a basic laptop is several times slower and starts on Low):
+**What it costs** (graphics card, the lab at 1920x1080 with the game's own truck, crew, gas station and desert kit standing in it and every surface painted, Apple M5, read on 2026-12-27 while other runs shared the machine, so these are upper bounds; a basic laptop is several times slower and starts on Low):
 
 | | Low | Medium | High |
 |---|---|---|---|
-| Forward+ | 1.5 ms | 3.4 ms | 6.3 ms |
-| Mobile ("Basic") | 1.0 ms | 2.2 ms | 2.8 ms |
+| Forward+ | 1.6 ms | 3.6 ms | 6.3 ms |
+| Mobile ("Basic") | 1.3 ms | 2.3 ms | 2.7 ms |
 
-Of Medium in Forward+: the sun's shadow 1.0, contact shade 0.4, bloom 0.35.
+Of Medium in Forward+: the sun's shadow 1.15, contact shade 0.4, bloom 0.4. The paint costs nothing over the old finish: one fetch from three sides replaced up to three.
 
 Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past 45 m, and draws at 720 lines. The sun's shadow, the colours, sky and haze are the same everywhere.
 - **Not proven:** that nothing pops into view on other roads: only one seed was watched for it.
