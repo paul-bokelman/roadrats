@@ -22,7 +22,7 @@ func test_calm_he_looks_at_whoever_comes_and_talks() -> void:
 func test_paid_he_points_and_nods() -> void:
 	var stop := await come_to(&"gas_station")
 	await stand(Vector3(-0.6, 0.1, -6.6), stop)
-	check(run.buy(stop, &"meat"), "bought")
+	check(run.buy(stop, &"can"), "bought")
 	await steps(3)
 	eq(keeper.show._sign, Keeper.Sign.POINTS, "at what I bought")
 	await seconds(1.2)
@@ -119,14 +119,14 @@ func test_the_truck_knocks_him_over() -> void:
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.LIES, 2.0), "down he goes")
 
 
-func test_the_buyer_peers_at_the_tiger_and_steps_aside() -> void:
+func test_the_buyer_peers_at_the_cargo_and_steps_aside() -> void:
 	var stop := await come_to(&"buyer")
 	run.last_stop = stop - 1
 	var told: Array[int] = []
 	keepers.buyer_content.connect(func() -> void: told.append(1))
 	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 5.0), "delivered")
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.PEERS, 12.0), "he walks to it: %s" % here(stop))
-	check(keeper.global_position.distance_to(place.cargo.global_position) < 3.0, "near the cage: %.1f" % keeper.global_position.distance_to(place.cargo.global_position))
+	check(keeper.global_position.distance_to(place.cargo.global_position) < 3.0, "near the cargo: %.1f" % keeper.global_position.distance_to(place.cargo.global_position))
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.STANDS and here(stop).z > -1.0, 25.0), "then beside the photo: %s" % here(stop))
 	eq(told.size(), 1, "and said so, once")
 	near(here(stop).x, 5.5, "just beside the last of the crew, who stands at 4.07", 0.5)

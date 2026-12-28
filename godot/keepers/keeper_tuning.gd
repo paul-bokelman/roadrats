@@ -54,7 +54,7 @@ extends Resource
 @export var mass := 60.0
 
 @export_group("The buyer")
-@export var peers_from := 1.5               ## metres from the cage's middle
+@export var peers_from := 1.5               ## metres from the cargo's middle
 @export var peers_for := 4.5
 @export var leans := 0.3                    ## radians
 @export var aside := 1.45                   ## metres beside the last one in the photo

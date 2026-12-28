@@ -5,7 +5,7 @@ extends Node3D
 ##   --do=gas     he fills up at the pump, and the keeper nods behind his window         (--seconds=11)
 ##   --do=block   he has stolen at the stall; two friends get in the keeper's way       (--seconds=14)
 ##   --do=steal   he takes a beer at the diner and runs                                 (--seconds=17)
-##   --do=buyer   the rig is parked, and the buyer looks at the tiger                   (--seconds=16)
+##   --do=buyer   the rig is parked, and the buyer looks at the cargo                   (--seconds=16)
 ##   --beside     from outside, a few metres off the keeper
 
 const STOPS: Dictionary[String, StringName] = {"buy": &"gas_station", "gas": &"gas_station", "block": &"stall", "steal": &"diner", "buyer": &"buyer"}
@@ -70,7 +70,7 @@ func _buy() -> void:
 	await _seconds(0.6)
 	await _walk(Vector3(-0.4, 0.0, -7.4))
 	await _until_he_looks()
-	await _use(&"meat", false)
+	await _use(&"beer", false)
 	await _face(4.5)
 
 
@@ -92,7 +92,7 @@ func _block() -> void:
 	me.local.view.make_current()
 	_put(Vector3(-0.6, 0.1, -1.2))
 	await _look_for(func() -> Vector3: return keeper.mouth(), 0.8)
-	for item: StringName in [&"beer", &"can", &"meat", &"pills"] as Array[StringName]:
+	for item: StringName in [&"beer", &"can", &"pills"] as Array[StringName]:
 		if not place.run.is_angry(_number):
 			await _use(item, true)
 	_blocks = true

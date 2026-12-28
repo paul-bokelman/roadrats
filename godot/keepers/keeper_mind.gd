@@ -1,7 +1,7 @@
 class_name KeeperMind
 extends RefCounted
 ## What a keeper does, on the host: he stands at his post and looks at people; robbed, he takes the broom and goes after the
-## thief, on his own lot only; and he can be knocked over. The buyer goes and looks at the tiger.
+## thief, on his own lot only; and he can be knocked over. The buyer goes and looks at the cargo.
 
 const LOOKS_EVERY := 0.2
 const THERE := 0.25                 ## metres
@@ -109,11 +109,11 @@ func floor_him(push: Vector3, by: Player = null) -> void:
 
 
 ## The buyer: the goods are here.
-func receive(cage: TigerCage, aside: Transform3D) -> void:
+func receive(cargo: Node3D, aside: Transform3D) -> void:
 	_errands = [
-		func() -> void: _walk(_beside(cage)),
+		func() -> void: _walk(_beside(cargo)),
 		func() -> void:
-			_faces = cage.global_position + Vector3.UP * 0.6
+			_faces = cargo.global_position + Vector3.UP * 0.6
 			_keeper.doing = Keeper.Doing.PEERS
 			_left = _tuning.peers_for
 			_speak(),
@@ -130,9 +130,9 @@ func receive(cage: TigerCage, aside: Transform3D) -> void:
 	_left = 0.8
 
 
-func _beside(cage: TigerCage) -> Vector3:
-	var from := _keeper.global_position - cage.global_position
-	return cage.global_position + Vector3(from.x, 0.0, from.z).normalized() * _tuning.peers_from
+func _beside(cargo: Node3D) -> Vector3:
+	var from := _keeper.global_position - cargo.global_position
+	return cargo.global_position + Vector3(from.x, 0.0, from.z).normalized() * _tuning.peers_from
 
 
 # --- Every step ---------------------------------------------------------------------------------------------------------------

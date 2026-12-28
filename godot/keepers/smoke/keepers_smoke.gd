@@ -1,7 +1,7 @@
 extends SmokeTest
 ## Two copies of the game at the stall and at the buyer's over a bad line: tools/net_smoke.sh keepers. The host robs the
 ## keeper before the client comes, who has to find him angry; then the client robs him, too, and is chased and floored; a rock
-## floors the keeper; the truck leaves; the tiger is delivered.
+## floors the keeper; the truck leaves; the cargo is delivered.
 
 const OUTSIDE := Vector3(-24.0, 0.3, 4.0)      ## of the stall's lot
 const APART := 0.35                            ## metres he may be elsewhere on the other machine while he stands
@@ -105,7 +105,7 @@ func _host() -> void:
 	place.desert.prepare_solid(there)
 	me.put_at(Transform3D(Basis.IDENTITY, there))
 	check(await until(func() -> bool: return place.run.stage == Run.Stage.DELIVERED), "delivered")
-	check(await until(func() -> bool: return _seen.has("peers"), 30.0), "both saw the buyer look at the tiger")
+	check(await until(func() -> bool: return _seen.has("peers"), 30.0), "both saw the buyer look at the cargo")
 	_tell("over")
 	await pause(1.0)
 
@@ -193,7 +193,7 @@ func _client() -> void:
 	var there := place.stops[-1].global_transform * Vector3(5.4, 0.2, -4.0)
 	place.desert.prepare_solid(there)
 	me.put_at(Transform3D(Basis.IDENTITY, there))
-	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.PEERS, 30.0), "he looks at the tiger")
+	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.PEERS, 30.0), "he looks at the cargo")
 	check(keeper.global_position.distance_to(place.cargo.global_position) < 3.0, "from close by")
 	_note("peers")
 	check(await until(func() -> bool: return "over" in _parts), "over")

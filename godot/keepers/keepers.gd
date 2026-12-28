@@ -1,9 +1,9 @@
 class_name Keepers
 extends Node3D
 ## The keepers of a run: one at every stop with a KEEPER mark, the buyer among them. The host tells them who paid, who stole
-## and that the tiger is delivered; everybody else only sees them.
+## and that the cargo is delivered; everybody else only sees them.
 
-signal buyer_content                ## on every machine: he has looked at the tiger, about 8 s after the delivery
+signal buyer_content                ## on every machine: he has looked at the cargo, about 8 s after the delivery
 signal mumbled(keeper: Keeper, angry: bool)      ## on every machine: he says something (keeper.kind, keeper.mouth())
 
 const PAYS_WITHIN := 25.0           ## metres: also who fills up at the pump

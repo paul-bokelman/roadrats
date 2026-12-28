@@ -2,7 +2,7 @@ class_name Keeper
 extends CharacterBody3D
 ## Whoever runs a stop. The host decides what he does (KeeperMind) and moves this body; every machine sees it (KeeperShow).
 
-signal content                      ## the buyer, on every machine: he has looked at the tiger, and nods
+signal content                      ## the buyer, on every machine: he has looked at the cargo, and nods
 signal mumbled(angry: bool)         ## he says something, on every machine: his mouth moves for KeeperTuning.talks_for
 
 enum Doing { STANDS, WALKS, CHASES, SHAKES, LIES, PEERS }
