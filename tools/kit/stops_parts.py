@@ -281,3 +281,62 @@ def made_of(**instead):
             del m._part
         return simpler
     return wrap
+
+
+# --- Crooked on purpose ------------------------------------------------------------------------
+
+def bend(m, lean=(0.0, 0.0), sag=0.0, drop=0.0, twist=0.0, swell=0.0, wave=0.0):
+    """Bends everything built so far, as one soft thing standing on the ground: nothing in the new look is square.
+    lean: degrees it leans to +x and to +z (the front). sag: metres the middle of its top hangs. drop: metres its +x end
+    hangs (negative: the -x end). twist: degrees its top is turned. swell: how much fatter its foot is (0.1 = a tenth).
+    wave: metres its walls wander. What is solid stays where it was: keep a lean under 5 degrees on anything people touch."""
+    verts = list(m.bm.verts)
+    if not verts:
+        return
+    low, high = min(v.co.x for v in verts), max(v.co.x for v in verts)
+    tall = max(max(v.co.z for v in verts), 0.01)
+    mid, half = (low + high) / 2, max((high - low) / 2, 0.01)
+    tx, tz = math.tan(math.radians(lean[0])), math.tan(math.radians(lean[1]))
+    for v in verts:     # (Blender's x, y, z are Godot's x, -z, y)
+        x, y, z = v.co.x, v.co.z, -v.co.y
+        up = max(y, 0.0) / tall
+        k = 1.0 + swell * (1.0 - up)
+        x, z = mid + (x - mid) * k, z * k
+        a = math.radians(twist) * up
+        x, z = mid + (x - mid) * math.cos(a) + z * math.sin(a), -(x - mid) * math.sin(a) + z * math.cos(a)
+        x += wave * math.sin(y * 1.7 + z * 0.4 + 0.6) * up + tx * y
+        z += wave * math.sin(y * 1.3 + x * 0.5 + 2.0) * up + tz * y
+        side = (x - mid) / half
+        y -= (sag * max(0.0, 1.0 - side * side) + drop * (side * 0.5 + 0.5)) * up
+        v.co = (x, -z, y)
+
+
+def crooked(**how):
+    """@piece(...) then @crooked(lean=(3, -2), sag=0.25): the finished piece is bent as bend() says."""
+    def wrap(build):
+        @functools.wraps(build)
+        def bent(m):
+            build(m)
+            bend(m, **how)
+        return bent
+    return wrap
+
+
+def post(m, at, tall, r, color, mat="wood", lean=(0.0, 0.0), square=False, solid=True, top=0.8):
+    """A fat post that tapers and leans (degrees to +x, to +z), standing on `at`."""
+    rot = (lean[1], 0, -lean[0])
+    if square:
+        m.box((r * 2, tall, r * 2), at, color, mat, rot, bevel=min(0.04, r * 0.3), taper=top)
+    else:
+        m.cyl(r, tall, at, color, mat, rot, sides=10, top=r * top, bevel=min(0.03, r * 0.3))
+    if solid:
+        m.solid_round(r, tall, at)
+
+
+def patch(m, w, h, at, color, rot=(0, 0, 0), mat="paint", thick=0.03, nails=PLUM):
+    """A plate nailed over a hole, a little askew; `at` is its middle, its face is +z."""
+    with m.moved(at, rot):
+        m.box((w, h, thick), (0, -h / 2, 0), color, mat, bevel=0.008, wob=min(w, h) * 0.06)
+        for x in (-1, 1):
+            for y in (-1, 1):
+                m.box((0.035, 0.035, 0.02), (x * (w / 2 - 0.06), y * (h / 2 - 0.06) - 0.0175, thick / 2), nails, "steel", bevel=0)

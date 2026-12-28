@@ -4,8 +4,8 @@ import math
 
 from look import piece
 from palette import *  # noqa: F403
-from stops_parts import (DARK_GLASS, RUST, WHITE, awning, ball, board, both_sides, flat_roof, made_of, planks, ring, rounded, tall_sign, tiles, tin, tyre, wall, window,
-                         words)
+from stops_parts import (DARK_GLASS, RUST, WHITE, awning, ball, bend, board, both_sides, crooked, flat_roof, made_of, patch, planks, post, ring, rounded, tall_sign, tiles,
+                         tin, tyre, wall, window, words)
 
 T = 0.2          # a wall's thickness
 FLOOR = 0.05
@@ -75,6 +75,7 @@ def _posts(m, xs, tall, color, z=0.0, r=0.11, foot=True):
 # --- The gas station: Last Drop ------------------------------------------------------------------
 
 @piece("stops")
+@crooked(lean=(2.5, -2), sag=0.22, swell=0.06, wave=0.04)
 def gas_shop(m):
     w, d, h = 8.4, 5.4, 3.0
     door = (1.0, 2.5, 0, 2.4)
@@ -188,6 +189,7 @@ def pump_nozzle(m):
 
 
 @piece("stops")
+@crooked(lean=(-3, 0), twist=6, swell=0.1)
 @tall_sign
 def sign_gas(m):
     """A fat drop over a big yellow GAS. Its faces look up and down the road (+z and -z here)."""
