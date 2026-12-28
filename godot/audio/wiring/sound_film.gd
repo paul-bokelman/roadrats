@@ -8,12 +8,19 @@ extends Node
 ##   --from=bed: heard from the truck's bed, not from the driver's seat.
 ##   --moment=delivered|lost: the end, by the rules, with its board and photo.
 ##   --moment=leg: from one stop to the next, through the herd (about 150 s). --buses=/abs/folder: what each bus sent, as files.
+##   --moment=warn_rope|warn_wheel|warn_cough|warn_breath: one warning before its disaster, heard from --ears=10 metres beside
+##     the truck (keeping pace with it at --speed=8 m/s, its engine running): the ropes work loose and let go; a wheel wobbles
+##     more and more and comes off; the tank runs nearly dry, it coughs and dies; somebody on the bed tires and is spent.
+##   --moment=place --what=stop|<a stop's number>|find|<a find's kind or id> --ears=80: a place heard from that far, the truck's
+##     engine off (--idles: on). --deaf: the same with the place silent, to measure against.
+##   --marks=/abs/file.txt: every sound as it begins and every step of a moment, with its second, for measuring.
 ## It is seen and heard through the driver's eyes. With --music he turns the radio on after a while; without it, no music at all.
 
 var _args: Dictionary[String, String] = {}
 var _place: TripPlace
 var _begun: Array[String] = []
 var _known: Dictionary[StringName, float] = {}
+var _marks: FileAccess = null
 
 
 func _ready() -> void:
@@ -34,6 +41,8 @@ func _ready() -> void:
 		_record_buses(_args["buses"])
 	if _args.has("loops"):
 		_tell_loops()
+	if _args.has("marks"):
+		_marks = FileAccess.open(_args["marks"], FileAccess.WRITE)
 	if _args.has("day"):
 		_set_day(_args["day"].to_float())
 	await _seconds(2.0)                       # (until the cover is gone)
@@ -43,6 +52,11 @@ func _ready() -> void:
 		"drive": _drive(_where())
 		"rough": await _rough()
 		"stop": await _stop(1)
+		"warn_rope": await _warn_rope()
+		"warn_wheel": await _warn_wheel()
+		"warn_cough": await _warn_cough()
+		"warn_breath": await _warn_breath()
+		"place": await _hear_place()
 		"leg": await _leg()
 		"delivered": await _end(true)
 		"lost": await _end(false)
@@ -70,13 +84,20 @@ func _tell_loops() -> void:
 
 ## Every sound as it begins: with --loops.
 func _process(_delta: float) -> void:
-	if _place == null or not _args.has("loops"):
+	if _place == null or not (_args.has("loops") or _marks != null):
 		return
 	for pool: SoundPool in [Audio._flat, Audio._world] as Array[SoundPool]:
 		for id: StringName in pool._last_start:
 			if pool._last_start[id] != _known.get(id, -1.0):
 				_known[id] = pool._last_start[id]
 				_begun.append("%s %.1f" % [id, _known[id]])
+				_mark(id, _known[id])
+
+
+func _mark(what: String, at := -1.0) -> void:
+	if _marks != null:
+		_marks.store_line("%.2f %s" % [at if at >= 0.0 else Audio._now, what])
+		_marks.flush()
 
 
 ## The hour, for the air that has one and for the ears.
@@ -126,6 +147,138 @@ func _rough() -> void:
 	await _seconds(2.5)
 	parts.lose(&"wheel_rl", _place.truck.velocity + Vector3(-2.0, 1.0, 0.0))
 	_place.players.me().strength = 0.2
+
+
+# --- The warnings ----------------------------------------------------------------------------------------------------------
+
+## The truck rolls along a quiet stretch with its engine running; the ears keep pace beside it, --ears metres to its left,
+## level with the back of the bed: about that far from its engine, its rear wheel and the statue alike.
+func _rolls_past() -> void:
+	var road := _place.way.road
+	var from := _where()
+	var clear := 0.0
+	for one: RoadStretch in road.stretches:    # (far from the dust devil, the herd and the stops: they would be all one hears)
+		var nearest := INF
+		for slot: RoadSlot in road.events + road.stops:
+			nearest = minf(nearest, absf(slot.metres - one.from - 120.0))
+		if one.kind == RoadStretch.Kind.FLATS and nearest > clear:
+			clear = nearest
+			from = one.from + 60.0
+	var driver := _drive(from, false)
+	driver.top = (_args.get("speed", "8") as String).to_float()
+	_place.truck.set_off(_place.truck.global_basis.z * driver.top)
+	_place.trailer.set_off(_place.truck.global_basis.z * driver.top)
+	_stand_in_the_bed()
+	_ears_at(_place.truck, Vector3((_args.get("ears", "10") as String).to_float(), 1.7, -3.0), Vector3(0.0, 1.2, -3.0))
+
+
+func _ears_at(on: Node3D, at: Vector3, looks_at: Vector3) -> void:
+	var ears := Camera3D.new()
+	ears.name = "FilmEars"
+	on.add_child(ears)
+	ears.position = at
+	ears.look_at(on.global_transform * looks_at)
+	ears.make_current()
+
+
+## Jolt after jolt the ropes work loose (the creak comes oftener and higher, each step is a slip), then one lets go.
+func _warn_rope() -> void:
+	_rolls_past()
+	var cargo := (_place.get_node("Sounds") as SoundWiring).cargo
+	await _seconds(3.0)
+	for step in 6:
+		for lashing: Lashing in cargo.lashings:
+			lashing.jolt(0.11)
+		_mark("step rope %d" % (step + 1))
+		await _seconds(2.2)
+	for lashing: Lashing in cargo.lashings:
+		lashing.jolt(1.0)
+	_mark("disaster rope")
+
+
+## A rear wheel on the ears' side, looser and looser, then off.
+func _warn_wheel() -> void:
+	_rolls_past()
+	var parts := _place.truck.parts
+	var wheel := -1
+	for i in parts.parts.size():
+		if parts.parts[i].name in [&"wheel_rl", &"wheel_rr"] and parts.parts[i].position.x > 0.0:
+			wheel = i
+	await _seconds(3.0)
+	for step in 5:
+		parts.shake(wheel, 0.2 * (step + 1))
+		_mark("step wheel %.1f" % (0.2 * (step + 1)))
+		await _seconds(2.6)
+	parts.lose(parts.parts[wheel].name, _place.truck.velocity + _place.truck.global_basis.x * 2.0 + Vector3.UP)
+	_mark("disaster wheel")
+
+
+## The tank nearly dry: it coughs for eleven seconds, then it is dry.
+func _warn_cough() -> void:
+	_rolls_past()
+	await _seconds(4.0)
+	_mark("step cough")
+	for i in 44:                               # (eleven seconds of the last half litre)
+		_place.run.truck.gas = 0.5
+		_place.truck.set_coughs(true)
+		await _seconds(0.25)
+	_place.run.truck.gas = 0.0
+	_place.truck.set_coughs(false)
+	_place.truck.set_engine(false)
+	_mark("disaster cough")
+
+
+## Somebody on the bed tires, step by step, until his hands open. --ears=2: as the friend beside him hears it.
+func _warn_breath() -> void:
+	_rolls_past()
+	var me := _place.players.me()
+	await _seconds(2.0)
+	for step in 9:
+		me.tire(0.115)
+		_mark("step breath %.2f" % me.strength)
+		await _seconds(1.5)
+	me.tire(1.0)
+	_mark("disaster breath")
+
+
+# --- The places -----------------------------------------------------------------------------------------------------------
+
+## A stop or a find, heard from --ears metres off (80), the truck parked that far away with its engine off (--idles: running).
+func _hear_place() -> void:
+	var what: String = _args.get("what", "stop")
+	var there := _place.stops[1].global_transform
+	var sounds := _place.get_node("Sounds") as SoundWiring
+	if what.is_valid_int():
+		there = _place.stops[what.to_int()].global_transform
+	elif what != "stop":
+		for find: Find in _place.finds.all():
+			if what == "find" or find.kind == StringName(what) or find.id == StringName(what):
+				there = find.global_transform
+				what = find.id
+				break
+	if _args.has("deaf"):                      # (the same without the place's own sounds: what to measure against)
+		for part: PlaceSounds in (sounds.stops as Array) + [sounds.finds]:
+			part.set_physics_process(false)
+	var far := (_args.get("ears", "80") as String).to_float()
+	var metres := _place.way.metres(there.origin)
+	var off := 0.0                             # (along the road, towards the start, until it is that far)
+	while _place.way.spot(metres - off).origin.distance_to(there.origin) < far and off < 400.0:
+		off += 2.0
+	_place.desert.prepare(there.origin)
+	_place.put_rig(metres - off)
+	_place.truck.handbrake_on = true
+	_place.truck.set_engine(_args.has("idles"))
+	var me := _place.players.me()
+	me.global_position = _place.truck.global_transform * Vector3(3.0, 0.2, 1.0)
+	_ears_at(_place.truck, Vector3(3.0, 1.7, 1.0), _place.truck.global_transform.affine_inverse() * (there.origin + Vector3.UP * 2.0))
+	var ids: Array[StringName] = []
+	for find: Find in _place.finds.all():
+		ids.append(find.id)
+	_mark("place %s at %.0f m; stops %s; finds %s" % [what, ears().distance_to(there.origin), sounds.stops.map(func(stop: StopSounds) -> StringName: return stop._kind), ids])
+
+
+func ears() -> Vector3:
+	return get_viewport().get_camera_3d().global_position
 
 
 func _where() -> float:

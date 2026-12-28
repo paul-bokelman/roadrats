@@ -79,7 +79,8 @@ func _on_worked(rope: int, looseness: float, lashing: Lashing) -> void:
 	if looseness < before - 0.05:
 		Audio.play(&"rope_tie", _at(lashing))
 	elif looseness > before:
-		Audio.play(&"rope_slip", _at(lashing), lerpf(0.5, 1.0, looseness))
+		Audio.play(&"rope_slip", _at(lashing), lerpf(T.slip_levels.x, T.slip_levels.y, looseness), lerpf(T.creak_pitches.x, T.creak_pitches.y, looseness))
+		_creak_in = minf(_creak_in, 0.6)       # (and it complains straight after)
 
 
 ## The load came to the end of its slack.
@@ -90,7 +91,7 @@ func _on_knocked(strength: float, lashing: Lashing) -> void:
 	else:
 		Audio.knock(&"wood", lashing.load.global_position, hard)
 	if hard > 0.3:
-		Audio.play(&"rope_creak", _at(lashing), hard)
+		_creaks(lashing, _worst(lashing), hard)
 
 
 func _on_changed(lashing: Lashing) -> void:
@@ -118,10 +119,11 @@ func _creak(delta: float) -> void:
 	var worst := -1.0
 	var where: Lashing = null
 	for lashing: Lashing in lashings:
-		if lashing.count() == 0 or lashing.mount == null or lashing.mount.velocity.length() < 1.0:
+		if lashing.count() == 0 or lashing.mount == null:
 			continue
+		var stands := lashing.mount.velocity.length() < 1.0      # (standing, only a rope well on its way talks: the engine shakes it)
 		for rope in lashing.count():
-			if lashing.looseness(rope) > worst:
+			if lashing.looseness(rope) > worst and not (stands and lashing.looseness(rope) < T.creaks_standing):
 				worst = lashing.looseness(rope)
 				where = lashing
 	if where == null:
@@ -129,7 +131,19 @@ func _creak(delta: float) -> void:
 	_creak_in -= delta * lerpf(1.0, T.creaks_loose, clampf(worst, 0.0, 1.0)) * (2.0 if where.mount.felt.length() > T.creaks_from else 1.0)
 	if _creak_in < 0.0:
 		_creak_in = any(T.rope_creaks_every)
-		Audio.play(&"rope_creak", _at(where), lerpf(0.5, 1.1, clampf(worst, 0.0, 1.0)))
+		_creaks(where, clampf(worst, 0.0, 1.0))
+
+
+func _worst(lashing: Lashing) -> float:
+	var out := 0.0
+	for rope in lashing.count():
+		out = maxf(out, lashing.looseness(rope))
+	return out
+
+
+## Louder and higher the looser it is: that is how it is told, before it lets go.
+func _creaks(lashing: Lashing, loose: float, hard := 1.0) -> void:
+	Audio.play(&"rope_creak", _at(lashing), lerpf(T.creak_levels.x, T.creak_levels.y, loose) * hard, lerpf(T.creak_pitches.x, T.creak_pitches.y, loose))
 
 
 ## It slides over what it stands on, or is dragged over the ground: it scrapes by how fast. Off its mount at speed: it has gone over.

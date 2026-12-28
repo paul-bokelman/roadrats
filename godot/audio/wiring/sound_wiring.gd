@@ -16,6 +16,7 @@ var run := RunSounds.new()
 var events := EventSounds.new()
 var menu := MenuSounds.new()
 var stops: Array[StopSounds] = []
+var finds := FindSounds.new()
 
 const TYRES: Dictionary[StringName, StringName] = {         ## Desert.surface -> what the tyres do on it
 	&"tar": &"tyres_road", &"dirt": &"tyres_dirt", &"sand": &"tyres_sand", &"soft_sand": &"tyres_soft", &"rock": &"tyres_rock",
@@ -36,7 +37,7 @@ static func create(place: TripPlace) -> SoundWiring:
 
 
 func _ready() -> void:
-	for part: SoundPart in [truck, road, parts, cargo, people, hands, world, run, events, menu] as Array[SoundPart]:
+	for part: SoundPart in [truck, road, parts, cargo, people, hands, world, run, events, menu, finds] as Array[SoundPart]:
 		part.name = (part.get_script() as Script).get_global_name()
 		add_child(part)
 	var way := _place.way
@@ -53,6 +54,7 @@ func _ready() -> void:
 		add_child(part)
 		part.setup(_place.stops[i], way.def_of(way.slots[i]).id)
 		stops.append(part)
+	finds.setup(_place.finds.all())
 	menu.setup(truck, _place.ending, stops[0])
 	_place.child_entered_tree.connect(_on_joined)
 	for child: Node in _place.get_children():

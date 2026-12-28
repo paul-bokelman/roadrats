@@ -103,7 +103,8 @@ func _breathes(player: Player, delta: float) -> void:
 	_breath_in[who] = lerpf(T.breath_every.y, T.breath_every.x, spent) * randf_range(0.9, 1.15)
 	var id := &"breath_ragged" if strength < T.breath_ragged else &"breath_hard" if strength < T.breath_hard else &"breath_easy"
 	# (my own easy breath is hardly there; once I labour I hear it as plainly as a friend's: it is all that tells me)
-	Audio.play(id, player.eyes(), T.own_breath if player.is_mine and id == &"breath_easy" else 1.0)
+	var high := 1.0 if id == &"breath_easy" else lerpf(T.breath_pitches.y, T.breath_pitches.x, clampf(strength / T.breath_hard, 0.0, 1.0))
+	Audio.play(id, player.eyes(), T.own_breath if player.is_mine and id == &"breath_easy" else 1.0, high)
 
 
 # --- Feet --------------------------------------------------------------------------------------------------------------------

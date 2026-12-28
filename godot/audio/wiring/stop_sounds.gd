@@ -1,12 +1,21 @@
 class_name StopSounds
-extends SoundPart
-## One stop, while somebody is near: its rooms and signs, and what is paid and done there. And its pump going up, which
-## is heard from far.
+extends PlaceSounds
+## One stop. From far (PlaceSounds): what flaps, turns and bangs there in the wind. While somebody is near: its rooms,
+## and what is paid and done there. And its pump going up, which is heard from far.
 
 const LOOPS: Dictionary[StringName, StringName] = {         ## something in the stop's scene by the start of its name -> its loop
 	&"IceBox": &"fridge_hum", &"SodaMachine": &"fridge_hum", &"SignGas": &"neon_buzz", &"SignDiner": &"neon_buzz",
 	&"Meat": &"flies", &"TyreHeap": &"flies",
 }
+const FAR: Dictionary[StringName, StringName] = {           ## the same -> what goes on there and carries to the road
+	&"StallAwning": &"awning_flap", &"Parasol": &"awning_flap", &"Windsock": &"awning_flap", &"TankTower": &"windpump",
+}
+const SPEAKS: Dictionary[StringName, StringName] = {        ## the same -> what it says in a gust, now and then
+	&"Sign": &"sign_squeak", &"GasCanopy": &"tin_creak", &"RoofPan": &"tin_creak", &"PicnicShelter": &"tin_creak",
+	&"TinShed": &"tin_creak", &"TinFence": &"tin_creak", &"LeanTo": &"tin_creak", &"Hangar": &"tin_creak",
+	&"TyreTower": &"spanner_chime", &"Bunting": &"awning_flap",
+}
+const UP := 2.5                            ## metres over a thing's foot: where its sound hangs
 
 var _stop: Stop
 var _kind := &""
@@ -15,7 +24,6 @@ var _keeper: Node3D = null
 var _loops: Array[SoundLoop] = []
 var _is_near := false
 var _scrap_in := 3.0
-var _sign_in := 6.0
 
 
 func setup(stop: Stop, kind: StringName) -> void:
@@ -29,9 +37,22 @@ func setup(stop: Stop, kind: StringName) -> void:
 		var found := stop.find_children(String(begins) + "*", "Node3D", true, false)
 		if not found.is_empty():
 			_loops.append(Audio.loop(LOOPS[begins], found[0]))
+	var place := hang(stop)
+	for begins: StringName in FAR:
+		for found: Node in stop.find_children(String(begins) + "*", "Node3D", true, false):
+			goes_on(place, FAR[begins], _over(place, found as Node3D))
+	for begins: StringName in SPEAKS:
+		for found: Node in stop.find_children(String(begins) + "*", "Node3D", true, false):
+			if SPEAKS[begins] != &"awning_flap" or place.loops.is_empty():
+				speaks(place, SPEAKS[begins], _over(place, found as Node3D))
+
+
+func _over(place: Voices, thing: Node3D) -> Node3D:
+	return spot(place, place.centre.to_local(thing.global_position) + Vector3.UP * UP)
 
 
 func look(delta: float) -> void:
+	super(delta)
 	if _stop == null:
 		return
 	var here := ears()
@@ -42,16 +63,12 @@ func look(delta: float) -> void:
 			sound.to(T.room if near else 0.0, 1.0)
 	if not near:
 		return
-	_sign_in -= delta
-	if _sign_in < 0.0 and sign_here != null:
-		_sign_in = randf_range(6.0, 18.0)
-		Audio.play(&"sign_squeak", sign_here.global_position + Vector3.UP * 3.0)
 	if _kind == &"scrapyard":
 		_scrap_in -= delta
 		if _scrap_in < 0.0:
 			_scrap_in = any(T.scrap_every)
 			var at := _stop.global_transform * Vector3(randf_range(-14.0, 14.0), 2.0, randf_range(-12.0, 2.0))
-			Audio.play(&"tin_creak" if randf() < 0.6 else &"spanner_chime", at)
+			Audio.play(&"tin_creak" if randf() < 0.6 else &"spanner_chime", at, T.scrap)
 
 
 ## The boom, and what burns there afterwards.

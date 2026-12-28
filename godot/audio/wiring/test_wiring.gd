@@ -107,7 +107,7 @@ func test_the_truck_is_heard_and_stops_being() -> void:
 	place.truck.script_controls = controls
 	await seconds(3.0)
 	check(sounds.truck.revs.hz > SoundPart.T.idle_hz * 1.3, "the revs rise: %.0f" % sounds.truck.revs.hz)
-	check(sounds.road._tyres.values().any(func(sound: SoundLoop) -> bool: return sound.level > 0.05), "its tyres roll")
+	check(sounds.road._tyres.values().any(func(sides: Array) -> bool: return (sides[0] as SoundLoop).level > 0.05 and (sides[1] as SoundLoop).level > 0.05), "its tyres roll")
 	place.truck.script_controls = null
 	place.truck.set_engine(false)
 	await seconds(1.0)
@@ -280,3 +280,30 @@ func test_nothing_is_left_behind() -> void:
 	sounds.free()
 	await seconds(0.1)
 	eq(Audio._instead.size(), 0, "nobody answers for a sound any more")
+
+
+func test_a_rope_nearly_off_creaks_louder_and_higher() -> void:
+	check(SoundPart.T.creak_levels.y > SoundPart.T.creak_levels.x * 2.0, "louder")
+	check(SoundPart.T.creak_pitches.y > SoundPart.T.creak_pitches.x * 1.3, "and higher")
+	check(Audio.TUNING.heard_to[&"rope_creak"] >= 40.0 and Audio.TUNING.heard_to[&"rattle_wheel"] >= 40.0, "a warning carries past the truck")
+	check(Audio.TUNING.heard_to[&"breath_ragged"] >= 40.0 and Audio.TUNING.heard_to[&"engine_cough"] >= 40.0, "all four do")
+
+
+func test_every_place_has_a_voice_that_carries() -> void:
+	for file: String in DirAccess.get_files_at("res://finds/defs"):
+		var id := StringName(file.get_slice(".", 0))
+		check(FindSounds.LOOPS.has(id) or FindSounds.SPEAKS.has(id), "the find %s says something" % id)
+	var small: Array[StringName] = [&"flies", &"camp_fire", &"water_pour"]
+	var far := false
+	for table: Dictionary[StringName, Array] in [FindSounds.LOOPS, FindSounds.SPEAKS] as Array[Dictionary]:
+		for id: StringName in table:
+			for i in range(0, table[id].size(), 2):
+				var sound := table[id][i] as StringName
+				check(Audio._known(sound), "%s: there is a %s" % [id, sound])
+				check(small.has(sound) or Audio.TUNING.heard_to.get(sound, 0.0) >= 100.0, "%s is heard from the road" % sound)
+	_wire()
+	eq(sounds.finds._places.size(), place.finds.all().size(), "every find of this run is hung with its sounds")
+	for stop: StopSounds in sounds.stops:
+		check(not stop._places.is_empty() and not (stop._places[0].loops.is_empty() and stop._places[0].speakers.is_empty()), "the %s says something from far" % stop._kind)
+		far = far or not stop._places[0].loops.is_empty()
+	check(far, "and at one of them something flaps or turns")

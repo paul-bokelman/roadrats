@@ -102,15 +102,15 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **marble_crack** | A hard knock cracks it: by how badly | 4 |
 | **marble_break** | An arm or the head snaps off | 3 |
 | **marble_fall** | It goes over, or off the trailer | 3 |
-| **rope_creak** | Rope under load, narrow (600 Hz to 2 kHz) and rising within each creak: rare while the ropes are tight, more and more often as they work loose | 7 |
-| rope_slip | A rope gives a hand's width | 4 |
+| **rope_creak** | Rope under load: rare and low while the ropes are tight; as they work loose it comes up to six times as often, 10 dB louder and half an octave higher, and straight after every slip. Standing still, only a rope that is well on its way talks. Heard to 45 m | 7 |
+| rope_slip | A rope gives a hand's width: louder and higher the looser it now is | 4 |
 | rope_off, rope_tie | A rope lets go or is undone; tied down or pulled tight | 3, 3 |
 
 ### People
 | Id | When | Takes |
 |---|---|---|
 | **breath_easy, breath_hard, breath_ragged** | By strength, for everybody near: none over 0.75; easy down to 0.6; hard to 0.3; ragged under it. The rate is the meter: one every 3.4 s at first, every 0.75 s with nothing left. Your own easy breath is 4 dB down; once you labour you hear it as plainly as a friend's | 5, 6, 6 |
-| **breath_gasp**, breath_relief | Spent: his hands open. Strength comes back at once (food, water) | 3, 3 |
+| **breath_gasp**, breath_relief | Spent: his hands open (heard to 45 m, as ragged breath is to 40: the others must know before he falls; easy breath only to 15). Strength comes back at once (food, water) | 3, 3 |
 | **step_ground, step_wood**, step_sand, step_rock, step_tar, step_floor | By what is underfoot; your own 4 dB down | 8, 7, 6, 6, 5, 4 |
 | land, land_wood, jump | A jump ends; he pushes off | 3, 3, 4 |
 | **fall_ground, fall_wood**, fall_tumble | A body hits, level by speed; off the truck at speed: a hit and a roll | 4, 5, 3 |
@@ -155,14 +155,16 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 | bird_evening | The same in the golden hour: a wren, a lark | 3 |
 | owl, coyote_far | The same from sunset on (0.78: the raven or the owl) and at night (0.92: the owl or a coyote). The coyote is a wolf's real howl, a little higher, a mile off | 3, 3 |
 | dust_devil, stampede, cattle_moo | The events | loop, loop, 4 |
-| flies | Round meat and the scrapyard | loop |
+| flies | Round meat and the scrapyard, and at the wrecks: small, from 40 m at most | loop |
 
 ### Stops
 | Id | When | Takes |
 |---|---|---|
 | **pump_explode**, pump_fire | The pump is driven into and goes up; what burns afterwards | 2, loop |
-| fridge_hum, neon_buzz, sign_squeak | The rooms, the signs in the wind | loop, loop, 3 |
-| tin_creak, spanner_chime | The scrapyard: every 8 to 25 s; no music there | 3, 5 |
+| fridge_hum, neon_buzz | The rooms and the signs, from near (60 m) | loop, loop |
+| **awning_flap, windpump, camp_fire** | What goes on at a place and carries to the road (`PlaceSounds`, from 170 m; heard to 150 m, falling gently): the stall's awning and parasol, the buyer's windsock, tents, canvas, washing, a parachute, bed sheets; the pit stop's tank tower and the wind pump; the prospector's fire (small: 100 m) | loop, loop, loop |
+| **shack_door**, sign_squeak | What a place says in a gust, one thing every 4 to 10 s: a door at the shacks, the trailer and the bus; every stop's sign | 4, 3 |
+| tin_creak, spanner_chime | Tin roofs, fences, canopies, wrecks and towers working in the wind, at stops and finds (`StopSounds.SPEAKS`, `FindSounds`); the scrapyard besides, anywhere in it, every 8 to 25 s; no music there | 3, 5 |
 | awning_flap, windpump, camp_fire, shack_door | What a place is heard by from 80 m (made, not yet played by the game): canvas that fills and snaps two to four times a gust; a wheel's squeak every 2.3 s and the rod's clank after it; embers and a knot's pop; a screen door let go by the wind, its spring's whine and the bang | loop, loop, loop, 4 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 |
 | coins, money, till | Paid; earned; a sale closed | 2, 3, 1 |

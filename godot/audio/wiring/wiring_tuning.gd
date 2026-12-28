@@ -17,6 +17,9 @@ extends Resource
 @export var holds_speed := 0.0             ## load that is heard at top speed, when the pull itself is nearly nothing
 @export var coast_from := Vector2.ZERO     ## hertz: the coasting loop comes in between these
 @export var outside := 0.0                 ## level of the truck's own loops for whoever isn't in its cab (there: 1)
+@export var front := 0.0                   ## of the engine's level, from under the hood
+@export var pipe := 0.0                    ## and out of the exhaust's end (the two are one sound: they add up)
+@export var pipe_near := 0.0               ## metres up to which that is as loud as that
 @export var cools := 0.0                   ## seconds it ticks after a drive
 @export var ticks := Vector2.ZERO          ## seconds between two, at first and at the end
 @export var left_for := 0.0                ## seconds it stands with nobody at the wheel until it is heard to be switched off
@@ -26,7 +29,6 @@ extends Resource
 @export var backfire_after := 0.0          ## seconds of it, before lifting off can bang
 @export var backfire_apart := 0.0          ## seconds from one chance to the next
 @export var backfire_one_in := 0           ## of those chances
-@export var coughs_every := Vector2.ZERO   ## while the tank is nearly dry
 @export var cough_seconds := 0.0           ## the engine dips for so long
 @export var cough_dip := 0.0               ## to this level
 
@@ -34,6 +36,7 @@ extends Resource
 @export var made_at := 0.0                 ## metres a second that the rolling loops were made at
 @export var rolls_from := 0.0
 @export var tyres := 0.0
+@export var each_side := 0.0               ## of that, from the wheels of each side (two sounds that are not one)
 @export var uneven := 0.0                  ## how much the road changes the tyres' level as it goes by
 @export var trailer_rattle := 0.0
 @export var ride_wind := 0.0
@@ -47,6 +50,8 @@ extends Resource
 @export var thump_judders := 0.0           ## on washboard a wheel must be hit so many times harder to be heard for itself
 @export var air_least := 0.0               ## seconds with no wheel on the ground: after that it lands
 @export var lands_full := 0.0              ## metres a second it came down with: the hardest landing
+@export var toss_full := 0.0               ## metres a second the deck threw its riders up with (Ride.tossed): as hard as it gets
+@export var toss_lands := 0.0              ## the springs' level then, if no wheel was heard to take it
 @export var groans_from := 0.0             ## metres the frame is twisted further (one corner up, the next down): it groans
 @export var bumps_every := Vector2.ZERO    ## at made_at, only where the road is too smooth to hit a wheel
 @export var bump := Vector2.ZERO           ## their level
@@ -68,6 +73,10 @@ extends Resource
 @export var drags_full := 0.0              ## metres a second: a corner with no wheel ploughs as loud as it gets
 @export var drag := 0.0                    ## which is this level
 @export var rope_creaks_every := Vector2.ZERO      ## tight ropes, under way
+@export var creak_levels := Vector2.ZERO   ## a tight rope's creak, and one nearly off
+@export var creak_pitches := Vector2.ZERO  ## and how high: it rises as it loosens
+@export var creaks_standing := 0.0         ## looseness from which it also creaks standing still, the engine shaking it
+@export var slip_levels := Vector2.ZERO    ## a slip of a rope still tight, and of one nearly off
 @export var creaks_loose := 0.0            ## so many times as often when a rope is about to let go
 @export var scrapes_from := 0.0            ## metres a second the statue slides over what it stands on
 @export var scrapes_full := 0.0
@@ -77,6 +86,7 @@ extends Resource
 @export var breath_hard := 0.0             ## below it: open-mouthed
 @export var breath_ragged := 0.0           ## below it: ragged
 @export var breath_every := Vector2.ZERO   ## seconds between two breaths: nothing left, plenty left
+@export var breath_pitches := Vector2.ZERO ## laboured breath, and with nothing left: higher and tighter
 @export var own_breath := 0.0              ## his own, in his own ears
 @export var relief_from := 0.0             ## strength that comes back at once: a long breath out
 @export var thrown_from := 0.0             ## metres a second of what he rode
@@ -131,6 +141,13 @@ extends Resource
 @export var pump_seconds := 0.0
 @export var pump_burns := 0.0              ## seconds the blown-up pump roars
 @export var pump_smoulders := 0.0          ## its level after that
+@export var place_far := 0.0               ## metres from a stop's or a find's middle: from there what flaps, turns and bangs at it is heard
+@export var place := 0.0                   ## level of what goes on there
+@export var place_near := 0.0              ## metres: up to there it is as loud as recorded
+@export var place_nears: Dictionary[StringName, float] = {}    ## by its id, where that differs (flies are small)
+@export var scrap := 0.0                   ## level of the scrapyard's own tin and spanners, among them
+@export var place_speaks := Vector2.ZERO   ## seconds from one bang or creak to the next
+@export var place_spoken := Vector2.ZERO   ## how loud one is
 
 @export_group("Hero sounds")
 @export var arrives_after := 0.0           ## seconds with the engine off: first the quiet, then the note
