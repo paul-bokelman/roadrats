@@ -200,25 +200,31 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 - **A little life:** `Grazers`: nine cattle that graze 15 to 48 m beside the road before the herd's stretch, by the seed; one held pose each, no bodies, only where there is a screen. **Not there:** vultures, tumbleweeds in gusts, a far dust plume. **Not proven:** every event on seeds 3 and 7 with `--race`; the wreck in the ravine is still in the old style.
 
 ## Stops (`stops/`)
-Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.
+Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it. Each is crooked, patched and bigger than it needs to be, with a tall sign read from 150 m both ways and one thing nobody forgets.
 
-| id | Name | What it is |
-|---|---|---|
-| `pit_stop` | Scenic View | The start and the menu: a picnic shelter, a phone box |
-| `gas_station` | Last Drop | Two pumps under a canopy, one works; a shop |
-| `scrapyard` | Mostly Fixed | A tin roof to drive through, a workshop at its side, wrecks |
-| `diner` | Not Bad | A red and white box: counter, stools, booths |
-| `stall` | Totally Legal | A table under a parasol, a van that is NOT ICE CREAM |
-| `buyer` | Nothing To See Here | A hangar, a plane, a case of cash |
+| id | Name | What it is | Nobody forgets |
+|---|---|---|---|
+| `pit_stop` | Scenic View | The start and the menu: a sagging picnic shelter, a phone box | A 13 m water tower on four legs that disagree |
+| `gas_station` | Last Drop | Two pumps under a sagging canopy, one works; a shop | A gas can as big as a car on the roof, a drop at its spout |
+| `scrapyard` | Mostly Fixed | A patched tin roof to drive through, a workshop, wrecks in a pile | A 10 m tower of tyres that leans; a wreck on a pole |
+| `diner` | Not Bad | A leaning red and white box: counter, stools, booths | A frying pan with an egg, 4.6 m across, on the roof |
+| `stall` | Totally Legal | A bowed table under an awning, a van that is NOT ICE CREAM | A rocket as tall as a house; a cone bigger than the van |
+| `buyer` | Nothing To See Here | A patched hangar, a control tower on stilts, a plane | The plane, which leaves |
 
 - **Placing one:** its root is a `Stop`; give it `road.slot(id).place`. 40 x 30 m, +Z to the road, y 0 is the ground. Its tall sign faces both ways along the road.
 - **Marks:** `stop.spot(role)`, `stop.spots(role)`; -Z is where they look. `StopSpot.PARKING` (where the parked truck's nose stops; `stop.parked(RigWay.nose_of(truck))` gives the place for the `Truck` itself), `TRAILER` (the middle of its trailer then), `KEEPER`, `HOSE` (at the pump that works), `CREW` (4, the start), `PHOTO` (4, the buyer), `JUKEBOX` (the diner), `RADIO` (the stall: a free place on the table for a pocket radio), `CAMERA` (the menu's view at the start, the photo's at the buyer).
 - **Drive-through:** the rig comes in at the +x end, parks with its nose to -x and leaves at the -x end, never backwards. `RigWay` is that way, the same bends everywhere, with the rig at its largest (12.7 m long, 2.74 m wide at the mirrors); a test wants 0.8 m free beside it. Its numbers are the real rig's (a test compares them). Nothing solid stands nearer to the road than 3.6 m in front of the stop's middle, so the rig can also turn round there; the sign stands beside the building.
 - **To drive it with the real truck:** `tools/godot.sh --headless --path godot --fixed-fps 120 res://stops/rig_trial.tscn -- --check --seeds=3` (`--turns`: turning round too; one seed at a time, a run may last three minutes); films: see `rig_trial.gd`.
 - **Goods:** `stop.goods()` gives `GoodsSpot`s: `item` as in `RunTuning.prices` (or `GoodsSpot.WATER`, free) and `price()`. What is seen there is the mark's child: hide it when it is taken. `gas` is the nozzle in its holder (`pump_nozzle`); the hanging hose is the node `PumpHose`: hide that too and draw your own from `HOSE`. `repair` is the hammer.
+- **Loose things:** 15 to 22 real `Thing`s lie about every stop (the scene's `Loose` node: `things/thing.tscn` with a `kind`), to knock over, throw and carry off; the keeper minds what happens to them. The desert is solid only round whoever is followed, so a `Stop` has a floor of its own 2 cm under the ground (`Floor`) on which they rest until somebody comes. A place that shows a stop needs a `Things` node.
+- **The pump blows up** (`Pump`, `gas_station/pump.gd`; numbers in `stops_tuning.tres`): on the host, the truck or its trailer touching the working pump at 2.5 m/s or more sets it off, once. A fireball and 20 s of fire and smoke (`pump_fire.tscn`, with the only light a stop has); everybody within 9 m is floored through `Hits.strike` (170 right at it, less with distance), loose things fly, the truck is knocked (`ride.knock`, which sheds the parts that face it). After it the pump is `gas_pump_burnt`, the hose, the nozzle and its `GoodsSpot` are gone on every machine and `stop.gas_gone` is true. **`stop.pump_blew(at)`** on every machine, for sound and the keeper. `pump.set_off()` forces it (host).
+- **The buyer's plane leaves** (`PlaneLeaves`, `buyer/plane_leaves.gd`): **`stop.plane_leaves()`** on the host (`flow` calls it on `run.night_fell`; twice does nothing) turns the node `Plane`, rolls it to the strip in front of the stop and takes it off towards -x: out of sight in about 10 s. `stop.plane_is_gone()`; `stop.plane_leaving(plane)` and `stop.plane_left` on every machine.
+- **By night** a stop is seen from far: `glow` on its sign's bulbs, a few window panes and a lamp string. It adds no light of its own (the burning pump apart).
 - **Indoors** a `ReflectionProbe` (drawn once) gives the room its own pale fill instead of the sky's; there are no lamps.
-- **Budget**, held by the tests: 55,000 triangles and 90 surfaces a stop.
-- **To judge one:** `tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=x,y,z --look=x,y,z [--crew] [--evening=1] [--desert=3]`; `--walk` for a film (see `stage.gd`). `--desert` puts it on the real road.
+- **Models:** one file a place, `tools/kit/stops_gas.py`, `stops_start.py`, `stops_yard.py`, `stops_stall.py`, `stops_diner.py`, `stops_buyer.py`; what several share in `stops.py` and `stops_things.py`; the tools in `stops_parts.py`: `@crooked(lean, sag, drop, twist, swell, wave)` bends a finished piece as one soft thing (what is solid stays, so under 5 degrees on what people touch), `post` (tapers and leans), `patch` (a plate nailed on askew), walls with openings, tin, planks, raised lettering.
+- **Budget**, held by the tests: 80,000 triangles and 100 surfaces a stop; a piece of the group at most 11,000 triangles.
+- **To judge one:** `tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=x,y,z --look=x,y,z [--crew] [--day=0.9] [--desert=3]`; `--walk` for a film (see `stage.gd`); `res://stops/stops_film.tscn` films the pump going up and the plane leaving. `--desert` puts it on the real road. Two copies: `tools/net_smoke.sh stops`.
+- **Not proven:** the plane's way out on the real road (it flies a straight line and may pass through a mesa); how the blast feels to whoever drives.
 
 ## Finds (`finds/`)
 The small places off the road that are worth stopping for: wrecks, shacks and camps, each a `FindDef` (`Content.all(&"find")`: `title`, `kind`, `scene`) on 14 x 14 m of flat ground, +Z towards its track. A find runs nothing; what lies there is the run's business.
@@ -456,13 +462,16 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 ## The keepers at the stops (`keepers/`)
 One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `Keepers` makes them when a run is joined up, and the host tells them what happened.
 
-- **Calm** he looks at whoever is near, mumbles, wipes his counter or sweeps. When the cash falls and somebody is close by, he points at what was bought (waves, if it is paid at the pump) and nods.
-- **Robbed** (`run.keeper_angered`) he comes out with a broom after the thief, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop (`run.stop_here()`). He sells nothing for the rest of the run: `refused(stop, by)` shakes his head and shouts.
-- **Knocked about:** a shove or a punch pushes him; a thrown thing or the truck floors him, and he gets up angrier.
-- **The buyer** walks to the cage when the tiger is delivered, looks at it, nods (`Keepers.buyer_content`, on every machine, about 8 s after the delivery) and goes to stand beside the crew's photo.
-- `KeeperMind` thinks, on the host; `KeeperMap` is the lot as squares, for the way out from behind a counter; `KeeperShow` is what is seen, on every machine.
+- **Calm** he watches whoever is near for 3.5 to 5.5 s, then turns away to his work, head down, for 3 to 4.5 s (wipes his counter, sweeps), and so on: a rhythm players can time. When the cash falls and somebody is close by, he points at what was bought (waves, if it is paid at the pump) and nods.
+- **What he sees** (`KeeperEyes`): a cone of 62 degrees either side of where he looks, 16 m long, checked with one ray when something happens (glass and wire don't block it). Nothing looks every frame.
+- **Angry** is one state, whatever made him so: a theft he saw; a thing of his lot in a thief's hands, when he sees it later, or carried more than 8 m from where it lay; a punch (a shove is only a shove); anything thrown at him; the truck running him down; one of his things broken on his lot, seen or not; the pump blown up (`stop.pump_blew`: furious for as long as they stay). **He shouts first**: leans in and points for a second, then comes with the broom, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop. He sells nothing for the rest of the run: `refused(stop, by)` shakes his head and shouts.
+- **Stolen behind his back** nothing happens, until he sees it.
+- **Calls** (`Keepers`, on the host): `anger(stop, by)`, `sells(stop) -> bool`, `saw(stop, who) -> bool`, `buyer_looks_at(place)`.
+- **The buyer** walks to the cargo when it is delivered (`buyer_looks_at`, with where it stands), looks it over, nods (`Keepers.buyer_content`, on every machine, about 8 s after the delivery) and goes to stand beside the crew's photo.
+- `KeeperMind` thinks, on the host; `KeeperEyes` is what he sees; `KeeperMap` is the lot as squares, for the way out from behind a counter; `KeeperShow` is what is seen, on every machine.
 - **For sound:** `Keepers.mumbled(keeper, angry)`, `keeper.kind`, `keeper.mouth()`.
 - Two copies: `tools/net_smoke.sh keepers`. Films: `res://keepers/film/keepers_film.tscn`.
+- **Not right yet:** until `Run` has `anger(stop)` an angry keeper is owed a dollar in `run.stolen`, which is how he sells nothing, and a theft he did not see still stops him selling; the two-copy check fails at "here, too" (the other copy's keeper stands 0.4 m from his post).
 
 ## Beer and pills (`effects/`)
 The rules say who has drunk or swallowed what, and until when (`RunPerson`); `Effects` shows it on every machine: his sight and controls on his own, his body and voice on all.
