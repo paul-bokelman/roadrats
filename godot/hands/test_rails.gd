@@ -75,6 +75,35 @@ func test_he_hangs_from_a_rope_when_the_floor_goes_and_sways_with_it() -> void:
 	check(hands.rail == null and me.global_position.y < 4.0, "until he lets go")
 
 
+func test_hanging_by_an_arm_he_lasts_some_seconds_and_then_his_hand_opens() -> void:
+	var floor_ := StaticBody3D.new()
+	floor_.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3, 0.2, 3)
+	floor_.add_child(shape)
+	floor_.position = YARD + Vector3(8, 6.0, 0)
+	lab.add_child(floor_)
+	stand(me, floor_.position + Vector3(0, 0.13, 0), 0.0, -0.4)
+	var rope := _rope(floor_.position + Vector3(0, 0.75, -0.8))
+	await seconds(0.3)
+	look_at_it(me, rope.position)
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.rail == rope, "he has hold of the rope")
+	floor_.queue_free()
+	var time := 0.0
+	while hands.rail == rope and time < 20.0:
+		await steps(12)
+		time += 0.1
+	print("    strength: hanging by an arm he lasts %.1f s; spent: %s" % [time, me.spent])
+	check(time > 4.0 and time < 12.0 and me.spent, "some seconds: %.1f" % time)
+	await seconds(1.0)
+	check(hands.rail == null and me.global_position.y < YARD.y + 4.0, "then he falls, though he would hold on")
+	wants.reach_held = false
+	rope.queue_free()
+
+
 func test_what_is_no_rail_he_cannot_hold() -> void:
 	_rope(YARD + Vector3(0, 0.75, -0.8), false)
 	await seconds(0.2)

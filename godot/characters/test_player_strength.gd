@@ -105,3 +105,23 @@ func test_a_rough_road_wears_out_whoever_holds_on() -> void:
 	check(cost["rocks 14"] > 1.0 / 60.0, "and nobody holds on through a minute of them: %.0f s" % (1.0 / cost["rocks 14"]))
 	check(cost["washboard 9"] < 1.0 / 45.0, "slowly over washboard he lasts: %.0f s" % (1.0 / maxf(cost["washboard 9"], 0.0001)))
 	truck.script_controls = null
+
+
+func test_pushing_the_rig_costs_him_steadily() -> void:
+	box_away()
+	track.place(20.0)
+	truck.set_engine(false)
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(0.5, 0.05, -4.9)))
+	me.yaw = truck.global_rotation.y + PI
+	me.refresh(1.0)
+	await seconds(1.0)
+	check(me.strength > 0.999, "standing behind it costs nothing")
+	wants.move = Vector2(0, -1)
+	await seconds(2.0)
+	eq(truck.push.strength, 1, "he pushes it")
+	var before := me.strength
+	await seconds(5.0)
+	print("    strength: 5 s pushing the rig take %.2f; it rolls at %.1f m/s" % [before - me.strength, truck.forward_speed()])
+	near(before - me.strength, 5.0 * me.tuning.pushing_tires, "five seconds of it", 0.02)
+	wants.move = Vector2.ZERO
+	truck.set_engine(true)
