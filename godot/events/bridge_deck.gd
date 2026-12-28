@@ -10,6 +10,7 @@ const PER_BAY := BridgePlan.ROWS / BAYS
 const WIDE := 3.5
 const DEEP := 0.3                           ## (more than a plank: nothing gets stuck in it)
 const LOG_X := 1.675
+const LOG_HIGH := 0.06                      ## what is solid of a low log: a rumble under a wheel at the edge. (As high as it is drawn, the truck's side steps, 3.18 m wide, sat down on them where the road tips onto the bridge)
 const ROPE_X := 1.92
 const ROPE_FROM := 0.35
 const ROPE_TO := 1.0
@@ -38,7 +39,7 @@ func _init() -> void:
 			_rows.append(_box(body, Vector3(WIDE, DEEP, BridgePlan.PITCH + 0.03), _on_deck(0.0, -DEEP * 0.5, z)))
 		var middle := BridgePlan.row_z(bay * PER_BAY) + BridgePlan.PITCH * (PER_BAY - 1) * 0.5
 		for side: float in [-1.0, 1.0]:
-			_box(body, Vector3(0.2, 0.2, BridgePlan.PITCH * PER_BAY), _on_deck(side * LOG_X, 0.1, middle))
+			_box(body, Vector3(0.2, LOG_HIGH, BridgePlan.PITCH * PER_BAY), _on_deck(side * LOG_X, LOG_HIGH * 0.5, middle))
 			_box(ropes, Vector3(0.06, ROPE_TO - ROPE_FROM, BridgePlan.PITCH * PER_BAY), _on_deck(side * ROPE_X, (ROPE_FROM + ROPE_TO) * 0.5, middle))
 	var gates := StaticBody3D.new()
 	gates.name = "Gates"
