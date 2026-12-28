@@ -59,24 +59,13 @@ func set_off() -> void:
 		return
 	Net.tell_all(self, &"blow", [])
 	var from := global_position + Vector3.UP * HIGH
-	var ball := SphereShape3D.new()
-	ball.radius = TUNING.blast_reach
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = ball
-	query.transform = Transform3D(Basis.IDENTITY, from)
-	query.collision_mask = Layers.PEOPLE | Layers.THINGS
-	var struck: Dictionary[Node, bool] = {}
-	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 64):
-		var body := hit[&"collider"] as Node3D
-		var whom: Node = Player.of(body)
-		if whom == null:
-			whom = Thing.of_node(body)
-		if whom == null or struck.has(whom):
-			continue
-		struck[whom] = true
-		var thing := whom as Thing
-		var weighs := TUNING.blast_blow if thing == null else thing.def.mass * TUNING.blast_throws
-		Hits.strike(whom, _away(from, body.global_position + Vector3.UP * 0.4, 0.5) * weighs)
+	for player: Player in Player.everyone:          # (where he really is, also on the truck)
+		var blow := _away(from, player.place().origin + Vector3.UP * 0.8, 0.5) * TUNING.blast_blow
+		if not blow.is_zero_approx():
+			Hits.strike(player, blow)
+	for thing: Thing in Thing.all.duplicate():       # (what breaks is gone from the list at once)
+		if thing.held_by == null and thing.holders.is_empty():
+			Hits.strike(thing, _away(from, thing.middle(), 0.5) * thing.def.mass * TUNING.blast_throws)
 	for ride: Ride in Ride.all:
 		var much := _left(from.distance_to(_nearest_of(ride, from)))
 		if much > 0.0:
