@@ -6,7 +6,7 @@ extends Node
 ## at the stop, what each part costs.
 ## Nothing is shown and nothing waits for a screen: pictures come as fast as the machine can make them.
 
-const STOP := &"diner"
+const STOP := &"gas_station"
 const LOOSE: Array[StringName] = [&"crate", &"hay_bale", &"beer", &"cooler", &"rock"]
 const WARMS := 3.0                   ## seconds not measured after every cut: shaders, loading, things that settle
 const STOPS_FOR := 20.0
@@ -137,7 +137,7 @@ func _add(what: String, value: float) -> void:
 # --- What happens -------------------------------------------------------------------------------------------------------
 
 func _at_the_stop() -> void:
-	_stop = _place.get_node(NodePath(TripWay.STOPS.find_key(STOP) as StringName)) as Stop
+	_stop = _place.stops[_place.way.stop_of(STOP)]
 	_place.desert.prepare_solid(_stop.global_position)
 	_place.truck.put_at(_stop.parked(RigWay.nose_of(_place.truck)).translated_local(Vector3.UP * 0.05))
 	_place.trailer.put_behind(_place.truck)

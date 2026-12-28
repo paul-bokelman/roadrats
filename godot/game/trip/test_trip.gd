@@ -3,7 +3,8 @@ extends TripSuite
 
 
 func test_the_start_stands() -> void:
-	eq(run.route.stops.size(), 6, "stops")
+	eq(run.route.stops.size(), 2 + TripWay.BETWEEN, "stops")
+	check(place.way.stop_of(TripWay.ALWAYS) in [1, 2], "the gas station is the first or the second")
 	eq(run.route.stops[0].metres, 0.0, "the rules begin at the start")
 	eq(run.route.events.size(), 3, "events")
 	await seconds(3.0)
@@ -29,8 +30,7 @@ func test_getting_in_and_driving_off_begins_it() -> void:
 
 
 func test_an_empty_tank_stops_it_and_people_push_it() -> void:
-	await rig_to(1)
-	place.put_rig(300.0)
+	await rig_to(1)                                    # (a stop's ground is level: on the road it would roll)
 	place.truck.handbrake_on = false
 	run.truck.gas = 0.0
 	var controls := TruckControls.new()
@@ -65,7 +65,8 @@ func test_a_can_goes_in_and_the_jug_is_filled() -> void:
 	await _pour(place.hood.filler, 9.5)
 	near(run.truck.gas, 60.0, "a whole can in the tank", 1.0)
 	empty_hands()
-	var jug := Thing.all.filter(func(each: Thing) -> bool: return each.kind == &"water_jug")
+	var jug := Thing.all.filter(func(each: Thing) -> bool:
+		return each.kind == &"water_jug" and each.ride == null and each.global_position.distance_to(place.stops[1].global_position) < 40.0)
 	eq(jug.size(), 1, "a jug stands at the barrel")
 	check((jug[0] as Thing).global_position.y > place.stops[1].global_position.y - 0.1, "on the ground")
 	(jug[0] as Thing).contents.left = 0.0
@@ -74,7 +75,7 @@ func test_a_can_goes_in_and_the_jug_is_filled() -> void:
 	Hands.of(me).perform(&"pick_up", jug[0] as Node)
 	eq(held(), [&"water_jug"], "he takes it")
 	await use(place.shops._offers_water[1])
-	eq((jug[0] as Thing).contents.left, 10.0, "filled")
+	eq((jug[0] as Thing).contents.left, (jug[0] as Thing).def.amount, "filled")
 
 
 func test_it_coughs_before_it_is_empty() -> void:
@@ -210,10 +211,10 @@ func test_the_cargo_falls_off_and_is_heaved_back_on() -> void:
 	check(await until(func() -> bool: return not run.statue.aboard, 3.0), "it lies on the road, and the rules know")
 	eq(run.statue.roped, 0, "no rope holds it there")
 	near(run.statue.at, 300.0, "where it lies", 15.0)
-	check(place.hud.hud._notice._words.text.begins_with("The cargo fell off!"), "the crew is told")
+	check(place.hud.hud._notice._words.text.begins_with("The statue fell off!"), "the crew is told")
 	eq(TripHud._where_to(run)[0], "Go back for the statue", "before any stop")
-	place.load_._on_heave(me)
-	check(await until(func() -> bool: return run.statue.aboard, 3.0), "heaved back on")
+	check(crate.heave(me), "from beside the trailer it can be heaved up")
+	check(await until(func() -> bool: return run.statue.aboard, 6.0), "heaved back on")
 	check(crate.ride == place.trailer, "it stands on the trailer")
 
 
@@ -238,7 +239,7 @@ func _set_off(speed: float) -> void:
 
 
 func test_delivered_then_again() -> void:
-	await rig_to(5)
+	await rig_to(run.route.stops.size() - 1)
 	check(await until(func() -> bool: return run.is_over(), 3.0), "it is over once it stands there")
 	check(run.ending != null and run.ending.is_delivered(), "delivered")
 	check(await until(func() -> bool: return place.ending.board != null, 13.0), "the board, once the buyer has looked at the statue")
@@ -292,14 +293,14 @@ func test_cargo_left_on_the_road_is_fetched_and_the_run_goes_on() -> void:
 	await seconds(0.5)
 	place.cargo.put_at(place.way.spot(380.0).translated(Vector3(0.0, 0.5, 0.0)))
 	check(await until(func() -> bool: return not run.statue.aboard, 3.0), "off")
-	await rig_to(5)
+	await rig_to(run.route.stops.size() - 1)
 	await seconds(1.0)
 	eq(run.stage, Run.Stage.STOP, "at the buyer with nothing: nothing is delivered, and nothing is lost")
 	place.put_rig(385.0)
 	await seconds(0.5)
-	place.load_._on_heave(me)
-	check(await until(func() -> bool: return run.statue.aboard, 4.0), "heaved back on")
-	await rig_to(5)
+	check(place.cargo.heave(me), "from beside the trailer it can be heaved up")
+	check(await until(func() -> bool: return run.statue.aboard, 6.0), "heaved back on")
+	await rig_to(run.route.stops.size() - 1)
 	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 3.0), "and delivered")
 	check(place.cargo.ride == place.trailer, "with the cargo on the trailer")
 

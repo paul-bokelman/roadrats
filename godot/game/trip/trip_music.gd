@@ -73,7 +73,7 @@ func _look_around() -> void:
 	now.speed = absf(_place.truck.forward_speed())
 	now.evening = maxf(_air.evening, metres / road.length)        # (late on the way is late in the day)
 	now.to_place = INF
-	for slot: RoadSlot in road.stops:
+	for slot: RoadSlot in _place.way.slots:
 		now.to_place = minf(now.to_place, absf(slot.metres - metres))
 	now.other_music = radio.is_on() or places.any(func(music: PlaceMusic) -> bool: return music.is_playing())
 	now.crisis = _is_crisis()

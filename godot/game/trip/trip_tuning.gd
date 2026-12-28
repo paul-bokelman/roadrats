@@ -15,6 +15,15 @@ extends Resource
 @export var arrives_seconds := 12.0         ## that his own machine may take to bring him there, before he counts as left behind
 @export var arrived_within := 20.0          ## metres from the truck: he is there
 
+@export_group("The day")
+@export var lights_from := 0.85             ## of the day: the truck's light is on from here
+@export var day_says: Dictionary[float, String] = {    ## of the day: what the crew reads then, in this order
+	0.6: "The sun is getting low.", 0.85: "It is getting dark. The buyer leaves at nightfall.",
+}
+
+@export_group("Finds")
+@export var loot_within := 70.0             ## metres: a find's loot is laid when the truck or somebody comes this near
+
 
 static func standard() -> TripTuning:
 	return load("res://game/trip/trip_tuning.tres") as TripTuning

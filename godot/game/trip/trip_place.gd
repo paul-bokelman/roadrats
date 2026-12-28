@@ -6,8 +6,7 @@ extends Node3D
 
 const TRUCK := "res://truck/truck.tscn"
 const TRAILER := "res://truck/trailer.tscn"
-const CARGO := "res://truck/heavy_box.tscn"        ## (A bridge: a plain heavy crate, until cargo/ brings the statue)
-const CARGO_STANDS := Vector3(0.0, 0.02, -0.8)     ## on the trailer, from the middle of its deck
+const CARGO := "res://cargo/statue.tscn"
 
 var the_seed := 1                    ## set it before the place enters the tree
 var tuning := TripTuning.standard()
@@ -15,7 +14,8 @@ var way: TripWay
 var stops: Array[Stop] = []          ## as the rules count them
 var truck: Truck
 var trailer: Trailer
-var cargo: LooseThing
+var cargo: Statue                    ## what is delivered; its ropes and its rules: load_.rig (Cargo)
+var finds: Finds
 var players: Players
 var run: Run:
 	get: return link.run
@@ -33,11 +33,18 @@ var run: Run:
 @onready var hud: TripHud = $Hud
 @onready var music: TripMusic = $Music
 
+var day := TripDay.new()
+var loot := TripLoot.new()
+
 
 func _ready() -> void:
 	desert.build(the_seed)
-	way = TripWay.new(desert.road)
+	way = TripWay.new(desert.road, the_seed)
 	_stand_the_stops()
+	finds = Finds.new()
+	finds.name = "Finds"
+	add_child(finds)
+	finds.setup(desert.road, the_seed)
 	_park_the_rig()
 	_bring_the_crew()
 	link.setup(self)
@@ -49,6 +56,12 @@ func _ready() -> void:
 	load_.setup(self)
 	ending.setup(self)
 	hud.setup(self)
+	day.name = "Day"
+	add_child(day)
+	day.setup(self)
+	loot.name = "Loot"
+	add_child(loot)
+	loot.setup(self)
 	if Net.is_host():
 		TripStart.load_up(truck, things)
 	App.run = run
@@ -87,12 +100,12 @@ func put_rig(along: float) -> void:
 
 ## Host: the cargo stands in its place on the trailer again. For tests and films.
 func load_cargo() -> void:
-	cargo.put_on(trailer, Transform3D(Basis.IDENTITY, CARGO_STANDS + Vector3(0.0, trailer.deck_height, 0.0)))
+	cargo.put_on(trailer, cargo.place_on(trailer))
 
 
 func _stand_the_stops() -> void:
-	for slot: RoadSlot in way.road.stops:
-		var stop := TripWay.def_of(slot).scene.instantiate() as Stop
+	for slot: RoadSlot in way.slots:
+		var stop := way.def_of(slot).scene.instantiate() as Stop
 		stop.name = String(slot.id)
 		stop.transform = slot.place
 		add_child(stop)
@@ -102,7 +115,7 @@ func _stand_the_stops() -> void:
 func _park_the_rig() -> void:
 	truck = (load(TRUCK) as PackedScene).instantiate() as Truck
 	trailer = (load(TRAILER) as PackedScene).instantiate() as Trailer
-	cargo = (load(CARGO) as PackedScene).instantiate() as LooseThing
+	cargo = (load(CARGO) as PackedScene).instantiate() as Statue
 	truck.name = "Truck"
 	trailer.name = "Trailer"
 	cargo.name = "Cargo"
@@ -112,6 +125,7 @@ func _park_the_rig() -> void:
 	truck.put_at(stops[0].parked(RigWay.nose_of(truck)).translated_local(Vector3.UP * 0.05))
 	truck.handbrake_on = true
 	trailer.put_behind(truck)
+	cargo.mount = trailer
 	load_cargo()
 	for thing: Node3D in [truck, trailer, cargo]:
 		desert.follow(thing)

@@ -77,7 +77,7 @@ func _on_fallen(body: Node3D) -> void:
 	elif body == _place.truck:
 		run.truck_in_ravine()
 	elif body == _place.trailer and _place.cargo.ride == _place.trailer or LooseThing.of(body) == _place.cargo:
-		run.statue_lost()
+		_place.cargo.fall_for_good()                 # (Cargo hears it and tells the rules)
 
 
 func _on_person_changed(who: String) -> void:

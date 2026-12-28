@@ -5,7 +5,7 @@ class_name TripJoins
 ##   place.desert            Desert: the ground, the road (place.way.road), the seed (place.the_seed)
 ##   place.way               TripWay: metres(position) along the route, spot(metres)
 ##   place.stops             Array[Stop], as the rules count them: 0 the start, the last the buyer
-##   place.truck, .trailer   the rig;  place.cargo: what is delivered, a LooseThing (a crate until cargo/ brings the statue)
+##   place.truck, .trailer   the rig;  place.cargo: the Statue;  place.load_.rig: its Cargo;  place.finds: Finds
 ##   place.run               Run: listen to its signals, never change it on a client;  place.link: how it is sent
 ##   place.players, .things  Players, Things
 ##   place.people            TripPeople: knock_down(player, seconds, push), kill(player), on the host
