@@ -6,6 +6,7 @@ extends LooseThing
 ## Asleep in the world it does nothing at all, on any machine; asleep on a Ride it only goes along.
 
 signal impact(strength: float, stuff: ThingDef.Stuff)    ## on every machine: it hit something. strength: 0 to 1
+signal stirred                                           ## it is awake: taken, pushed, or only nudged (what rests on it looks: ThingGround)
 
 const TUNING: ThingsTuning = preload("res://things/things_tuning.tres")
 const GLINT: Material = preload("res://things/glint.tres")
@@ -291,6 +292,7 @@ func stir() -> void:
 
 func _wake() -> void:
 	_lift()
+	stirred.emit()
 	_calm = 0.0
 	set_physics_process(true)
 	set_process(true)
@@ -388,6 +390,8 @@ func _come_to_rest(delta: float) -> void:
 		solid.linear_velocity = Vector3.ZERO
 		solid.angular_velocity = Vector3.ZERO
 		solid.sleeping = true
+		if ground != null and kept_by == null and is_free():
+			_doze()                     # (on things that are awake themselves its body would never sleep: it lies down now)
 
 
 ## At rest on what goes: no physics, only where it is.

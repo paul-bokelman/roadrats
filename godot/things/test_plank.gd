@@ -131,6 +131,32 @@ func test_against_a_ledge_two_are_a_ramp() -> void:
 	check(await until(func() -> bool: return planks[0].is_laid() and planks[1].is_laid(), 2.0), "and the planks are ground again")
 
 
+func test_laid_on_crates_it_comes_down_when_one_is_taken() -> void:
+	var at := YARD + Vector3(-12, 0, 6)
+	var crates: Array[Thing] = [put(&"crate", at + Vector3(-1.0, 0.1, 0)), put(&"crate", at + Vector3(1.0, 0.1, 0))]
+	await seconds(1.5)
+	var plank := put(&"plank", at + Vector3(0, 0.9, 0))
+	check(await until(plank.is_laid, 4.0), "across two crates it is laid")
+	var high := plank.middle().y
+	check(high > 0.35, "up on them: %.2f" % high)
+	await seconds(1.5)
+	check(plank.is_laid() and not plank.ground.is_physics_processing(), "and stays laid: what it woke under it has not moved")
+	lab.things.take_away(crates[0])
+	check(await until(func() -> bool: return not plank.is_laid(), 0.5), "one crate is taken away: it is loose")
+	check(await until(plank.is_laid, 3.0), "and lies down again")
+	check(plank.middle().y < high - 0.1, "lower, leaning on the other: %.2f" % plank.middle().y)
+	Net.tell_all(hands, &"took", [crates[1], hands.hand_for(crates[1])])
+	check(await until(func() -> bool: return not plank.is_laid(), 0.5), "the other is picked up: loose again")
+	check(await until(plank.is_laid, 3.0), "and it lies down")
+	check(plank.middle().y < 0.12, "flat on the ground: %.2f" % plank.middle().y)
+	var upper := put(&"plank", plank.global_position + Vector3(0, 0.3, 0))
+	check(await until(upper.is_laid, 4.0), "a second one lies down on it")
+	hands.perform(&"put_down", crates[1])
+	lab.things.take_away(plank)
+	check(await until(func() -> bool: return not upper.is_laid(), 0.5), "the lower one goes: the upper is loose")
+	check(await until(upper.is_laid, 3.0) and upper.middle().y < 0.12, "and lies on the ground: %.2f" % upper.middle().y)
+
+
 func test_bogged_in_sand_a_wheel_on_a_plank_stands_firm() -> void:
 	lab.into_sand(258.0, 2.0)
 	var does := TruckControls.new()
