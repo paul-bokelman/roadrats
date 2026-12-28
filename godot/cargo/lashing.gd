@@ -6,8 +6,8 @@ extends Node
 ## can tighten a loose one or undo it, and tie a `rope` thing over a load that stands on the deck. The host decides.
 ##   Anchors: the nodes of the mount's look called anchor_* (one to the left and one to the right make a pair); a Ride without
 ##   any gets two pairs on the edges of its deck.
-##   Where a rope lies on the load: load.lash_points(rope) -> PackedVector3Array, seen from the load, from its left to its
-##   right; without that, over the top of its box.
+##   Where a rope lies on the load: give() takes a function (rope: int) -> PackedVector3Array for that, the points seen from
+##   the load, from its left to its right; without one, over the top of its box.
 
 signal changed                                  ## every machine: a rope came or went: count()
 signal worked(rope: int, looseness: float)      ## every machine: a jolt worked it looser, or somebody pulled it tight. 0 tight to 1
@@ -26,6 +26,7 @@ var home := Transform3D.IDENTITY    ## host: where it stands while a rope holds 
 var socket: Socket                  ## takes a rope, while one more can go over it
 
 var _starts_with := 0
+var _lies_over := Callable()
 var _anchors: Array[PackedVector3Array] = []    ## of every pair: left, right, seen from the mount
 var _state := PackedFloat32Array()  ## every machine: how loose the rope of each pair is, in steps; NONE: there is none
 var _loose := PackedFloat32Array()  ## host: exactly
@@ -37,13 +38,14 @@ var _quiet := 0.0                   ## seconds until the next knock is told
 var _steps := 0
 
 
-## Every machine. ropes: so many are tied from the start.
-static func give(to: LooseThing, on: Ride, ropes := 0) -> Lashing:
+## Every machine. ropes: so many are tied from the start. lies_over: where a rope lies on this load (see above).
+static func give(to: LooseThing, on: Ride, ropes := 0, lies_over := Callable()) -> Lashing:
 	var made := Lashing.new()
 	made.name = "Lashing"
 	made.load = to
 	made.mount = on
 	made._starts_with = ropes
+	made._lies_over = lies_over
 	to.add_child(made)
 	return made
 
@@ -168,8 +170,8 @@ func _free_pair() -> int:
 
 ## Where that rope lies on the load, seen from the load, from its left to its right.
 func over(rope: int) -> PackedVector3Array:
-	if load.has_method(&"lash_points"):
-		return load.call(&"lash_points", rope) as PackedVector3Array
+	if _lies_over.is_valid():
+		return _lies_over.call(rope) as PackedVector3Array
 	var box := HoldPose.box(load.solid)
 	var where := load.in_frame().affine_inverse() * _anchors[rope][0] if load.ride == mount else box.get_center()
 	var z := clampf(where.z, box.position.z + box.size.z * 0.2, box.end.z - box.size.z * 0.2)
@@ -252,8 +254,8 @@ func _set_free() -> void:
 	_at = Vector2.ZERO
 	_speed = Vector2.ZERO
 	_moved = false
-	if load.has_method(&"stir"):
-		load.call(&"stir")
+	if load is Thing:
+		(load as Thing).stir()
 
 
 ## Every rope looser, each as it is made: one goes first.
