@@ -69,6 +69,7 @@ func _host() -> void:
 	Net.tell_all(self, &"begin", ["whirl"])
 	check(await until(func() -> bool: return stage.events.devil.is_over, 60.0), "the dust devil has come and gone")
 	stage.events.bridge.give(GIVES)
+	friend.refresh(1.0)                          # (run over and dropped, he has little left in his arms, and he is to hang from a rope)
 	Net.tell_all(self, &"begin", ["planks"])
 	await _sees_him_hang(friend)
 	check(await until(func() -> bool: return FileAccess.file_exists(_file())), "the client wrote down what he saw")
