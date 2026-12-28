@@ -1,0 +1,39 @@
+# The statue
+
+The cargo: the game's guy in marble, larger than life and very pleased with himself, built in Blender by script. `out/` is what the game takes.
+
+| File | What |
+|---|---|
+| `statue.py` | Everything: his shapes, the carving, the marble, the export. `blender -b --factory-startup -P statue.py -- [look] [rough]` writes `out/*.glb`; `look` also draws `renders/`; `rough` is coarse and quick. It needs no other folder |
+| `bring.sh` | `out/*.glb` into `godot/cargo/models/`, imported with `look/dress.gd` |
+
+**Conventions** (as in Godot: metres, +Y up, the front faces +Z, his left is +X). Colour is in the corners (sRGB, alpha 1); the materials are the library's by name: `plaster` for the marble (also the dark eyes and the gilding on the wreath), `chrome` for the brass plaque, `cloth` for the rope. No part is skinned or animated.
+
+**How he is made:** smooth shapes joined (`head`, `body`, `arm_point`, `arm_hip`, `plinth`), meshed, cut down to a few triangles, and whatever is nearly flat made one flat (`carve`): the marks of a chisel. Nothing is mirrored: the plinth's two blocks are turned against each other, one corner is knocked off, one brow is raised, the plaque hangs askew. He leans back from the belly up (`LEAN`): chin up. Where a piece breaks off, both sides are cut by the same plane 3 mm apart (`HEAD_CUT`, `ARM_POINT_CUT`, `ARM_HIP_CUT`) and the faces on it are raw, darker stone.
+
+## `statue.glb` (5,700 triangles), origin on the ground under the middle of the plinth
+Whole: 1.35 x 2.26 x 1.25, from (-0.55, 0, -0.44) to (0.80, 2.25, 0.82).
+
+| Node | Origin (the middle of its break) | Box, as it sits on him | What |
+|---|---|---|---|
+| `Body` | 0, 0, 0 | (-0.47, 0, -0.44) to (0.47, 1.39, 0.42) | Plinth (0.84 x 0.36 x 0.74: a foot 0.15 high, a block 0.75 x 0.66 on it), feet, legs, belly (radius 0.44 at y 0.93) and trunk in his undershirt up to the neck at y 1.275, the stumps of both shoulders, the plaque on the front |
+| `Head` | 0, 1.275, -0.008 | (-0.33, 1.25, -0.43) to (0.34, 2.03, 0.35) | From below the grin up: mouth, tongue, eyes, brows, dad cap with its peak, the laurel wreath (gilded) |
+| `ArmPoint` | -0.352, 1.337, 0.104 | (-0.55, 1.28, 0.03) to (-0.26, 2.25, 0.82) | His right arm, pointing ahead and up; the fingertip is the highest and foremost point |
+| `ArmHip` | 0.425, 1.178, -0.024 | (0.34, 0.73, -0.19) to (0.80, 1.26, 0.23) | His left arm: elbow out, fist on his hip |
+
+Hide a node and the break shows on `Body`. Put the loose piece where the node was and let it fall.
+
+## The loose pieces, each lying at rest, origin on the ground under its middle
+| File | Size x, y, z | Triangles | How it lies |
+|---|---|---|---|
+| `statue_arm_point.glb` | 1.16 x 0.22 x 0.25 | 480 | Along x, the finger at one end, the break at the other |
+| `statue_arm_hip.glb` | 0.59 x 0.27 x 0.43 | 480 | Flat, bent like an L |
+| `statue_head.glb` | 0.78 x 0.78 x 0.68 | 2,300 | On the back of its head, grinning at the sky; the break faces -x, the cap +x |
+
+## The rope
+| File | Size | Triangles | What |
+|---|---|---|---|
+| `rope_span.glb` | 0.05 x 0.05 x 1.00 | 128 | One metre of rope from the origin along +Z, twisted, in two shades of hemp: scale it along Z between two points |
+| `rope_knot.glb` | 0.13 x 0.09 x 0.13 | 180 | A knot, origin in its middle |
+
+**Weak:** the marble uses `plaster`, which is matt; a `marble` material from `look` (a little sheen, veins that the shader could add between the vertices) would do more for it. The veins are only as fine as the triangles. The plaque's writing is dashes.

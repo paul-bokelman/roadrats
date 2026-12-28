@@ -1,5 +1,5 @@
 """The marble statue, its three loose pieces and the rope that ties it down: out/*.glb.
-blender -b --factory-startup -P statue.py -- [look] [rough]      look: also renders/*.png; rough: coarse and quick
+blender -b --factory-startup -P statue.py -- [look] [rough]      look: also renders/*.jpg; rough: coarse and quick
 Axes while building: x = his left, y = backwards, z = up, so the .glb faces +Z. Metres. Nothing here needs another folder."""
 import bpy, bmesh, numpy as np, openvdb as vdb, math, os, sys, random
 from mathutils import Vector, Matrix, noise
@@ -148,11 +148,11 @@ def marble(o, cuts=(), gilt=None, deep=None):
     for p in me.polygons:
         c = p.center; n = p.normal; k = r.uniform(.955, 1.03)*(.93+.07*max(0, n.z))*(.9+.1*min(1, max(0, (c.z+.3)/1.2)))
         raw = any(abs((np.array(c)-q[0]) @ q[1]) < .012 and abs(np.array(n) @ q[1]) > .8 and np.linalg.norm(np.array(c)-q[0]) < .5 for q in cuts)
-        gold = gilt is not None and gilt(c)
+        gold = gilt is not None and gilt(c); kr = r.uniform(.84, 1.05)
         for li in p.loop_indices:
             v = me.vertices[me.loops[li].vertex_index].co; t = vein(v)
             col = mixc(RAW, (.40, .36, .42), min(1, 1.6*noise.noise(Vector(v)*11)**2)) if raw else mixc(mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)), SHADE, .75 if deep is not None and deep(v) else 0)
-            a.data[li].color = (*[min(1, x*(r.uniform(.86, 1.04) if raw else k)) for x in col], 1)
+            a.data[li].color = (*[min(1, x*(kr if raw else k)) for x in col], 1)
     me.color_attributes.active_color = a; me.materials.append(mat('plaster')); return o
 def flat_colour(o, col, kind, wob=.04):
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
@@ -219,10 +219,11 @@ def statue():
     for name in ('ArmPoint', 'ArmHip', 'Head'): o, cut = made[name]; out.append(pivot(o, cut[0]))
     return out
 
-def lying(o, name, face_up=None):
+def lying(o, name, face_up=None, along=None):
     "A copy of a piece as it lies on the ground: its length along x, its flattest side down, the ground under its middle."
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); c.name = c.data.name = name
     P = np.array([o.matrix_world @ v.co for v in c.data.vertices]); P -= P.mean(0); w, V = np.linalg.eigh(np.cov(P.T)); X, Z = V[:, 2], V[:, 0]
+    if along is not None: X = unit(along)
     if face_up is not None: Z = unit(np.asarray(face_up, float)-X*(np.asarray(face_up, float) @ X))
     Y = np.cross(Z, X); M = np.stack([X, Y, Z])                      # rows: the new axes
     if np.linalg.det(M) < 0: M[1] *= -1
@@ -254,6 +255,8 @@ def export(name, objs):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; os.makedirs(f'{D}/out', exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=f'{D}/out/{name}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_animations=False, export_skins=False)
     v = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]; lo = [min(p[i] for p in v) for i in range(3)]; hi = [max(p[i] for p in v) for i in range(3)]
+    for o in objs:
+        q = [o.matrix_world @ v.co for v in o.data.vertices]; print('PART', o.name, 'from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)' % (min(p.x for p in q), min(p.z for p in q), -max(p.y for p in q), max(p.x for p in q), max(p.z for p in q), -min(p.y for p in q)))
     print('CARGO', name, 'size x y z (game): %.2f %.2f %.2f' % (hi[0]-lo[0], hi[2]-lo[2], hi[1]-lo[1]), 'from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)' % (lo[0], lo[2], -hi[1], hi[0], hi[2], -lo[1]), sum(tris(o) for o in objs), 'triangles;', ' '.join('%s:%d at (%.3f %.3f %.3f)' % (o.name, tris(o), o.location.x, o.location.z, -o.location.y) for o in objs))
 
 # ---------- pictures ----------
@@ -261,7 +264,7 @@ def look(sets):
     for m in bpy.data.materials:
         nt = m.node_tree; b = nt.nodes['Principled BSDF']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; g = nt.nodes.new('ShaderNodeGamma'); g.inputs[1].default_value = 2.2
         nt.links.new(a.outputs[0], g.inputs[0]); nt.links.new(g.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .35 if m.name == 'chrome' else .85; b.inputs['Metallic'].default_value = .8 if m.name == 'chrome' else 0
-    sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE'; sc.render.resolution_x = 700; sc.render.resolution_y = 900; sc.view_settings.view_transform = 'Standard'
+    sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE'; sc.render.resolution_x = 700; sc.render.resolution_y = 900; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 88
     w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.62, .74, .9, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .55; sc.world = w
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 2.6; sun.data.color = (1, .95, .86); sun.rotation_euler = (math.radians(52), 0, math.radians(-38)); sc.collection.objects.link(sun)
     g = pydata('ground', [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)]); gm = bpy.data.materials.new('g'); gm.use_nodes = True; gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.55, .36, .22, 1); gm.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; g.data.materials.append(gm)
@@ -270,11 +273,11 @@ def look(sets):
     for name, (objs, views) in sets.items():
         for o in everything: o.hide_render = o not in objs
         for view, frm, at in views:
-            cam.location = frm; cam.rotation_euler = (Vector(at)-Vector(frm)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{D}/renders/{name}_{view}.png'; bpy.ops.render.render(write_still=True)
+            cam.location = frm; cam.rotation_euler = (Vector(at)-Vector(frm)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{D}/renders/{name}_{view}.jpg'; bpy.ops.render.render(write_still=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 parts = statue(); export('statue', parts)
-loose = {'statue_arm_point': lying(parts[1], 'statue_arm_point'), 'statue_arm_hip': lying(parts[2], 'statue_arm_hip'), 'statue_head': lying(parts[3], 'statue_head', face_up=(0, -1, .25))}
+loose = {'statue_arm_point': lying(parts[1], 'statue_arm_point'), 'statue_arm_hip': lying(parts[2], 'statue_arm_hip'), 'statue_head': lying(parts[3], 'statue_head', face_up=(0, -1, 0), along=(0, 0, 1))}
 for n, o in loose.items(): export(n, [o])
 span, knot = rope_span(), rope_knot(); export('rope_span', [span]); export('rope_knot', [knot])
 if 'look' in ARGS:
