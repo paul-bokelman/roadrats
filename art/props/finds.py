@@ -158,8 +158,8 @@ def boot():
 @prop
 def hubcap():
     """Off somebody's car, dented, one edge bent up. 0.38 across; lies with its good side up. It rolls, and flies. One hand."""
-    r = .19; pr = [(0, .050, 1), (.026, .049, 1), (.038, .042, 2), (.046, .030, 0), (.064, .036, 0), (.074, .028, 0), (.095, .033, 0), (.150, .025, 0), (.170, .017, 0), (.182, .022, 0), (r, .016, 0), (r*1.01, .006, 0), (r*.985, 0, 2), (.150, .008, 2), (.06, .016, 2), (0, .018, 2)]
-    c = lathe([q[:2] for q in pr], 20, (0, 0, 0), (0, 0, 1), ['steel_cap', 'paint_cap', 'steel_cap_d'], [q[2] for q in pr[:-1]])
+    r = .19; pr = [(0, .050, 1), (.026, .049, 1), (.038, .042, 2), (.046, .030, 0), (.064, .036, 0), (.074, .028, 0), (.095, .033, 0), (.150, .025, 3), (.170, .017, 3), (.182, .022, 3), (r, .016, 0), (r*1.01, .006, 0), (r*.985, 0, 2), (.150, .008, 2), (.06, .016, 2), (0, .018, 2)]
+    c = lathe([q[:2] for q in pr], 20, (0, 0, 0), (0, 0, 1), ['steel_cap', 'paint_cap', 'steel_cap_d', 'paint_main'], [q[2] for q in pr[:-1]])     # a painted ring: it shows on tar and on sand
     kit.move_near(c, (.12, .06, .03), .085, (0, 0, -.017)); kit.move_near(c, (-.05, -.13, .03), .06, (0, 0, -.010))
     for v in c.data.vertices: v.co.z += max(0, -v.co.x-.10)**1.5*1.9; v.co.x *= 1.04
     tint(c, lambda p, n: (.74+.34*min(1, (p.x*p.x+p.y*p.y)**.5/r))*(1.1 if int((math.atan2(p.y, p.x)+3.2)*2.5) % 2 else .96) if n.z > 0 else .6); P = [c]; t = bvh([c])
