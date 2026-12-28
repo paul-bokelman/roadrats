@@ -5,7 +5,12 @@ extends ThingsSuite
 func test_every_kind_lies_still_and_sleeps() -> void:
 	var all: Array[Thing] = []
 	var i := 0
+	var long := 0
 	for kind: StringName in Content.ids(&"thing"):
+		if kind in [&"plank", &"plank_half"]:           # (longer than the rows are apart: a row of their own)
+			all.append(put(kind, Vector3(16.0, 0.12, 14.0 - long * 1.2)))
+			long += 1
+			continue
 		all.append(put(kind, Vector3(6.0 + (i % 5) * 1.3, 0.12, 14.0 - floorf(i / 5.0) * 1.3)))
 		i += 1
 	await seconds(6.0)
