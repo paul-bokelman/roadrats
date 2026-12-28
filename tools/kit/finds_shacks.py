@@ -326,8 +326,8 @@ def flamingo_trailer(m, site):
         ring = _ham(LONG, FLOOR, TOP, 0.35, 0.8)
         m.extrude(_ham(LONG, FLOOR, TOP, 0.35, 0.8, 0.08) + ring[::-1], DEEP + 0.12, (0, 0, 0), CREAM, "paint", bevel=0.03)
         front = ring + [(door[0], FLOOR), (door[0], FLOOR + 1.85), (door[1], FLOOR + 1.85), (door[1], FLOOR)]
-        m.extrude(front, 0.08, (0, 0, d), MINT, "paint", bevel=0.02)
-        m.extrude(ring, 0.08, (0, 0, -d), MINT, "paint", bevel=0.02)
+        m.extrude(front, 0.08, (0, 0, d), CREAM, "paint", bevel=0.02)
+        m.extrude(ring, 0.08, (0, 0, -d), CREAM, "paint", bevel=0.02)
         m.rounds = 1
         m.box((LONG * 2 - 0.2, 0.12, DEEP), (0, FLOOR - 0.12, 0), WOOD_DARK, "wood", bevel=0.02)
         for x0, x1 in ((-LONG + 0.25, door[0] - 0.08), (door[1] + 0.08, LONG - 0.25)):
@@ -514,7 +514,7 @@ def wind_pump(m, site):
                 m.box((w - 0.1, 0.05, d - 0.15), (0, y, -0.03), m.tone(WOOD_PALE), "wood", bevel=0.012)
             tin_sheet(m, w + 0.5, d + 0.6, (0, h + 0.08, d / 2 + 0.3), RED, rot=(-97, 0, 3))
             with m.moved((w / 2, 0.04, d / 2), (0, 115, 3)):
-                m.planks((w - 0.06, h - 0.25, 0.045), (-w / 2, 0, 0), YELLOW, count=4, uneven=0.02)
+                m.planks((w - 0.06, h - 0.25, 0.045), (-w / 2, 0, 0), WOOD_PALE, count=4, uneven=0.02)
                 m.box((w - 0.1, 0.12, 0.03), (-w / 2, 1.3, 0.04), m.tone(WOOD_DARK), "wood", (0, 0, 24), bevel=0.01)
         m.box((0.03, 1.2, 0.03), (0.2, 0, -0.2), WOOD_PALE, "wood", (-5, 0, 8), bevel=0.008)     # (a broom)
         m.box((0.3, 0.14, 0.06), (0.2, 0, -0.2), STRAW, "wood", (-5, 0, 8), bevel=0.02)
@@ -591,7 +591,7 @@ def throne_row(m, site):
                 m.box((0.3, deck - 0.04, 0.3), (x + m.stray(0.1), 0, z), m.tone(WOOD_DARK), "wood", (0, m.stray(20), 0), bevel=0.03)
         solid_here(m, (8.0, deck - 0.04, 2.5), (0, 0.04, -0.3))
         m.box((1.3, 0.14, 0.5), (-1.0, 0, -2.0), m.tone(WOOD), "wood", (0, 6, 3), bevel=0.02)       # (a step up)
-        cabins = ((-3.3, BRICK, CREAM, TIN, (5, -3), False), (-1.45, AQUA, YELLOW, RUST, (-6, 2), False), (0.45, PINK, TEAL, TIN, (4, 4), True))
+        cabins = ((-3.3, m.tone(AQUA, 0.14), CREAM, TIN, (5, -3), False), (-1.45, AQUA, BRICK, RUST, (-6, 2), False), (0.45, m.tone(AQUA, 0.14), CREAM, TIN, (4, 4), True))     # (one colour for the row: told from the other finds at a glance)
         for cx, wall, door, tin, lean, walk in cabins:
             with m.moved((cx, deck, 0.2)):
                 with m.crooked((w, h, d), lean=lean if not walk else (3, 2), twist=3 if walk else 5):

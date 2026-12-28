@@ -239,7 +239,7 @@ def hermit(m, site):
         m.cyl(0.032, 0.62, (2.71, y, -0.60 - y * 0.09), m.tone(WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-4, 4)), sides=5, lie="x")
     site.rail((0.7, 2.86, 0.08), (2.7, 0, -0.42))
     # The lean-to: doors and tin under it.
-    for k, color in enumerate((TEAL, CREAM, MINT)):
+    for k, color in enumerate((WOOD, CREAM, WOOD_PALE)):
         door(m, (-3.4, 0, -1.4 + k * 0.98), color, (0, -90, 0))
     for k, color in enumerate((YELLOW, WOOD)):
         door(m, (-2.9 + k * 0.98, 0, 1.3), color)
@@ -358,7 +358,7 @@ def _listening_tower(m, site):
     with m.moved((0.0, 3.95, 0.0), turn):                                                     # (the dish, turned to the sky over the track)
         m.lathe([(0.08, 0.0), (0.62, 0.10), (1.02, 0.34), (1.22, 0.60), (1.25, 0.65), (1.16, 0.63), (0.96, 0.40), (0.58, 0.17), (0.08, 0.08)], (0, 0, 0), TIN, "paint", sides=14)
         m.tube([(math.cos(k * math.tau / 14) * 1.25, 0.65, math.sin(k * math.tau / 14) * 1.25) for k in range(15)], 0.07, RED, "paint", sides=5)
-        for k, color in enumerate((RED, YELLOW, MINT, RUST, TEAL)):
+        for k, color in enumerate((ORANGE, TIN, RUST, TIN, ORANGE)):
             a = k * 1.26 + 0.9
             with m.moved((math.cos(a) * 0.80, 0.27, math.sin(a) * 0.80), (0, 90 - math.degrees(a), 0)):
                 m.box((0.52, 0.03, 0.44), (0, 0, 0), m.tone(color), "paint", (-31, m.rnd.uniform(-12, 12), 0), bevel=0.01, wob=0.03)
@@ -696,11 +696,11 @@ def drive_in(m, site):
                         m.box((2.26 + m.stray(0.08), 1.96, 0.03), (-2.2 + col * 2.2, 2.02 + row * 1.9 + m.stray(0.05), 0.08 + (k % 2) * 0.012), m.tone(SHEETS[k], 0.04), "cloth",
                               (0, 0, m.stray(2.5)), bevel=0.0, wob=0.04)
                     k += 1
-            patch(m, 0.9, 0.8, (-1.9, 3.2, 0.12), TEAL, (0, 0, 8), mat="cloth")
+            patch(m, 0.9, 0.8, (-1.9, 3.2, 0.12), RED, (0, 0, 8), mat="cloth")
             patch(m, 0.8, 1.0, (0.7, 4.6, 0.12), RED, (0, 0, -6), mat="cloth")
-            patch(m, 1.0, 0.7, (-0.5, 2.5, 0.12), YELLOW, (0, 0, 3), mat="cloth")
+            patch(m, 1.0, 0.7, (-0.5, 2.5, 0.12), CARD, (0, 0, 3), mat="cloth")
             patch(m, 0.7, 0.7, (-2.6, 5.0, 0.12), PLUM, (0, 0, -10), mat="cloth")
-            patch(m, 0.7, 0.6, (1.9, 2.9, 0.12), MINT, (0, 0, 12), mat="cloth")
+            patch(m, 0.7, 0.6, (1.9, 2.9, 0.12), PLUM, (0, 0, 12), mat="cloth")
         for x in (-3.5, 3.5):                                    # (props behind, and a rope in front)
             m.tube([(x, 3.6, -0.05), (x * 0.92, 0, -1.9)], 0.07, m.tone(WOOD), "wood", sides=5)
         rope(m, [(-3.4, 5.4, 0.1), (-4.3, 0.0, 1.7)], 0.02)
@@ -715,10 +715,10 @@ def drive_in(m, site):
         for x in (-0.95, 0.95):
             for z in (-0.3, 0.3):
                 m.cyl(0.05, 0.12, (x, 0, z), WOOD_DARK, "wood", sides=6)
-        m.box((2.2, 0.36, 0.9), (0, 0.10, 0), m.tone(PINK), "cloth", bevel=0.10, wob=0.02, sag=0.06)
-        m.box((2.2, 0.8, 0.28), (0, 0.42, -0.38), m.tone(PINK), "cloth", (-9, 0, 0), bevel=0.11, taper=0.92, sag=0.08)
+        m.box((2.2, 0.36, 0.9), (0, 0.10, 0), m.tone(BRICK), "cloth", bevel=0.10, wob=0.02, sag=0.06)
+        m.box((2.2, 0.8, 0.28), (0, 0.42, -0.38), m.tone(BRICK), "cloth", (-9, 0, 0), bevel=0.11, taper=0.92, sag=0.08)
         for x in (-1.04, 1.04):
-            m.box((0.26, 0.34, 0.86), (x, 0.40, 0.03), m.tone(PINK), "cloth", (0, 0, x * 4), bevel=0.11)
+            m.box((0.26, 0.34, 0.86), (x, 0.40, 0.03), m.tone(BRICK), "cloth", (0, 0, x * 4), bevel=0.11)
         m.box((0.66, 0.14, 0.6), (-0.6, 0.46, 0.08), m.tone(YELLOW), "cloth", (0, 8, 3), bevel=0.06)
         m.tube([(0.75 + math.cos(a * 2.2) * 0.07, 0.44 + a * 0.05, 0.1 + math.sin(a * 2.2) * 0.07) for a in range(9)], 0.014, TIN, "paint", sides=3)
         site.spot("two_hands", (0.1, 0.48, 0.1), 0)
@@ -748,7 +748,7 @@ def drive_in(m, site):
 def drive_in_things(m):
     """Three car seats in a row, the popcorn cart on its side, the string of lights, the way in."""
     m.rounds = 1
-    for k, (x, color, turn) in enumerate(((-3.5, RED, 168), (-2.2, TEAL, 184), (-0.9, CARD, 176))):
+    for k, (x, color, turn) in enumerate(((-3.5, RED, 168), (-2.2, CARD, 184), (-0.9, RED, 176))):
         with m.moved((x, 0, 1.0 + (k % 2) * 0.15), (0, turn, 0)), scaled(m, 1.3):
             car_seat(m, color)
     with m.moved((4.5, 0.42, 1.4), (0, 30, 0)), m.moved((0, 0, 0), (0, 0, 96)):                 # (the popcorn cart, on its side)
