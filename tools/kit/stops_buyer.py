@@ -12,6 +12,7 @@ TIN_BLUE = (0.50, 0.60, 0.66)
 TIN_PALE = (0.80, 0.78, 0.70)
 VIOLET = (0.40, 0.38, 0.46)
 BEACON = (1.0, 0.42, 0.18)
+GREEN = (0.32, 0.58, 0.34)
 
 
 @piece("stops")
@@ -19,7 +20,7 @@ BEACON = (1.0, 0.42, 0.18)
 def hangar(m):
     """Half a tin barrel out of whatever sheets there were, open at the front (+z), its arch hanging in the middle. One door
     is still on its rail; a lamp burns over the way in."""
-    r, d = 5.6, 9.4
+    r, d = 5.6, 8.8
 
     def shell(radius, tones, inward, waves):
         """The tin's waves run round the arch, over and down the other side; every band of sheets is another colour."""
@@ -59,21 +60,21 @@ def hangar(m):
     m.extrude(back, 0.10, (0, 0, -d / 2 + 0.05), (0.52, 0.50, 0.56), "steel")
     m.box((r * 2 - 0.16, FLOOR, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0)
     # the door that is left, hanging askew from its rail, and the rail
-    m.box((r * 2 + 1.6, 0.14, 0.14), (0.4, 4.9, d / 2 + 0.3), CAGE, "paint", (0, 0, -1.5), bevel=0.03)
-    with m.moved((-r + 1.2, 0.25, d / 2 + 0.34), (0, 0, 4)):
+    m.box((r * 2 + 1.6, 0.14, 0.14), (0.4, 4.9, d / 2 + 0.2), CAGE, "paint", (0, 0, -1.5), bevel=0.03)
+    with m.moved((-r + 1.2, 0.25, d / 2 + 0.22), (0, 0, 4)):
         for k, tone in enumerate((RUST, TIN, TIN_PALE)):
             tin(m, 1.05, 4.6 - 0.25 * (k % 2), (-1.0 + k * 1.0, 0, 0.02 * k), tone, (0, 0, m.rnd.uniform(-1.5, 1.5)))
         for y in (0.7, 3.6):
             m.box((3.2, 0.14, 0.08), (0, y, -0.08), WOOD_DARK, "paint", bevel=0.02)
     for x, lean in ((-r - 0.25, 3), (r + 1.05, -4)):      # (what holds the rail up at its ends)
-        post(m, (x, 0, d / 2 + 0.3), 5.0, 0.13, WOOD_DARK, "paint", (lean, 0), square=True)
+        post(m, (x, 0, d / 2 + 0.18), 5.0, 0.13, WOOD_DARK, "paint", (lean, 0), square=True, solid=False)
     # the lamp over the way in
     m.tube([(1.6, r + 0.15, d / 2 + 0.1), (1.6, r + 0.9, d / 2 + 0.5), (1.62, r + 0.75, d / 2 + 1.1)], 0.05, CAGE, "paint", sides=6)
     m.lathe([(0.08, 0.0), (0.42, -0.26), (0.44, -0.3), (0.36, -0.27)], (1.62, r + 0.75, d / 2 + 1.1), YELLOW, "paint", (20, 0, 0), sides=12)
     ball(m, 0.17, (1.62, r + 0.5, d / 2 + 1.19), WARM, "glow", 10, 6)
     m.solid((r * 2, FLOOR, d))
     m.solid((r * 2 - 1.2, 3.0, 0.12), (0, 0, -d / 2 + 0.06))
-    m.solid((3.2, 4.6, 0.14), (-r + 1.2, 0.25, d / 2 + 0.34))
+    m.solid((3.2, 4.6, 0.14), (-r + 1.2, 0.25, d / 2 + 0.2))
     long = math.tan(math.pi / 16) * (r - 0.12) * 2
     for k in range(8):
         a = math.pi * (k + 0.5) / 8
@@ -156,11 +157,11 @@ def control_tower(m):
 def sign_buyer(m):
     """Says what it says, both ways, and hangs from the one bolt that held."""
     m.rounds = 2
-    post(m, (-2.0, 0, 0), 7.3, 0.19, PLUM, "paint", (1.5, 0))
-    post(m, (1.9, 0, 0), 5.2, 0.19, PLUM, "paint", (-2.5, 0))
+    post(m, (-2.0, 0, 0), 9.0, 0.2, PLUM, "paint", (1.2, 0))
+    post(m, (1.9, 0, 0), 6.8, 0.2, PLUM, "paint", (-2.0, 0))
     for x in (-2.0, 1.9):
         m.cyl(0.42, 0.36, (x, 0, 0), CONCRETE, "plaster", sides=14, top=0.32, bevel=0.07)
-    with m.moved((-1.9, 7.0, 0), (0, 0, -13)):
+    with m.moved((-1.85, 8.7, 0), (0, 0, -13)):
         board(m, 5.8, 2.7, 0.36, (2.6, -1.25, 0), CREAM, PLUM, rim=0.13, r=0.22)
         with m.moved((2.6, -1.25, 0)):
             def face():
@@ -172,7 +173,7 @@ def sign_buyer(m):
             for z in (-1, 1):
                 m.tube([(x, 0.1, z * 0.1), (x, 0.55, z * 0.35), (x, 0.42, z * 0.7)], 0.035, CAGE, "paint", sides=5)
                 ball(m, 0.13, (x, 0.34, z * 0.72), WARM, "glow", 8, 5)
-    m.solid((5.6, 3.6, 0.36), (0.6, 3.2, 0))
+    m.solid((5.6, 3.6, 0.36), (0.6, 4.9, 0))
 
 
 @piece("stops")
@@ -310,3 +311,72 @@ def fuel_drums(m):
             m.cyl(0.315, 0.05, (x, 0, 0), RUST, "paint", sides=14, bevel=0.012, lie="x")
     m.solid((0.95, 0.6, 0.6), (1.45, 0, 0.75), (0, 35, 0))
     m.box((0.5, 0.012, 0.36), (1.05, 0.0, 1.25), (0.20, 0.17, 0.24), "paint", (0, 20, 0), bevel=0, wob=0.06)      # (what ran out of it)
+
+
+# --- What stands about ---------------------------------------------------------------------------
+
+@piece("stops", shadow=False)
+def cash_case(m):
+    """Open, full, and turned to whoever comes from +z."""
+    m.rounds = 2
+    m.box((0.66, 0.12, 0.46), (0, 0, 0), WOOD_DARK, "toy", bevel=0.03)
+    m.box((0.60, 0.02, 0.40), (0, 0.105, 0), RED, "cloth", bevel=0)
+    with m.moved((0, 0.11, -0.23), (-14, 0, 0)):
+        m.box((0.66, 0.46, 0.09), (0, 0, -0.045), WOOD_DARK, "toy", bevel=0.03)
+        m.box((0.58, 0.39, 0.01), (0, 0.035, 0.002), RED, "cloth", bevel=0)
+    m.rounds = 1
+    for i in range(4):
+        for k in range(2):
+            with m.moved((-0.21 + i * 0.14, 0.115, -0.09 + k * 0.19), (0, m.rnd.uniform(-5, 5), 0)):
+                tall = 0.07 + 0.03 * ((i + k) % 2)
+                m.box((0.115, tall, 0.17), (0, 0, 0), (0.55, 0.72, 0.50), "toy", bevel=0.008)
+                m.box((0.12, tall + 0.004, 0.05), (0, 0, 0), CREAM, "toy", bevel=0)
+    for x in (-0.2, 0.2):
+        m.box((0.06, 0.05, 0.02), (x, 0.06, 0.235), YELLOW, "steel", bevel=0.006)
+    m.solid((0.66, 0.2, 0.46))
+    m.solid((0.66, 0.42, 0.1), (0, 0.11, -0.31))
+
+
+@piece("stops")
+@crooked(lean=(3, -4), twist=8)
+def photo_camera(m):
+    """An old box camera on three legs, looking to +z."""
+    for a in (90, 210, 330):
+        x, z = math.cos(math.radians(a)), math.sin(math.radians(a))
+        m.tube([(x * 0.42, 0, z * 0.42), (x * 0.05, 1.22, z * 0.05)], 0.024, WOOD, "wood", sides=8)
+    m.rounds = 2
+    m.cyl(0.09, 0.06, (0, 1.20, 0), CAGE, "steel", sides=14)
+    m.box((0.40, 0.36, 0.14), (0, 1.25, -0.12), WOOD_DARK, "wood", bevel=0.025)
+    for k in range(4):
+        s = 0.31 - k * 0.025
+        m.box((s, s, 0.05), (0, 1.25 + (0.36 - s) / 2, -0.03 + k * 0.05), PLUM, "rubber", bevel=0.012)
+    m.box((0.27, 0.27, 0.05), (0, 1.295, 0.17), WOOD_DARK, "wood", bevel=0.02)
+    m.cyl(0.085, 0.10, (0, 1.43, 0.23), YELLOW, "steel", sides=18, lie="z", bevel=0.015)
+    m.cyl(0.065, 0.11, (0, 1.43, 0.235), DARK_GLASS, "eye", sides=18, lie="z", bevel=0.01)
+    m.solid((0.5, 1.6, 0.5))
+
+
+@piece("stops")
+@crooked(lean=(4, -3), twist=6)
+def lone_chair(m):
+    """A kitchen chair on a spread sheet of plastic. Nobody says why."""
+    m.rounds = 2
+    out = [(-1.2, -0.95), (-0.3, -1.05), (1.15, -0.9), (1.25, 0.1), (1.1, 1.0), (0.1, 0.92), (-1.15, 1.02), (-1.08, 0.1)]
+    m.extrude(out, 0.012, (0, 0, 0), (0.46, 0.66, 0.82), "eye", along="y")
+    for x in (-0.19, 0.19):
+        m.box((0.05, 0.46, 0.05), (x, 0.01, 0.19), CREAM, "paint", bevel=0.012)
+        m.box((0.05, 1.0, 0.05), (x, 0.01, -0.19), CREAM, "paint", bevel=0.012)
+    m.box((0.46, 0.05, 0.46), (0, 0.45, 0), RED, "eye", bevel=0.02)
+    for y in (0.66, 0.84):
+        m.box((0.38, 0.11, 0.035), (0, y, -0.19), CREAM, "paint", bevel=0.012)
+    m.solid((0.46, 0.5, 0.46))
+    m.solid((0.44, 0.5, 0.07), (0, 0.5, -0.19))
+
+
+@piece("stops", shadow=False)
+def bulb(m):
+    """A lamp under a tin shade; 0 is where its cord is fastened, it hangs 1.2 down."""
+    m.tube([(0, 0, 0), (0, -1.0, 0)], 0.012, PLUM, "rubber", sides=5)
+    m.lathe([(0.05, -0.92), (0.07, -1.0), (0.24, -1.13), (0.25, -1.15), (0.20, -1.13)], (0, 0, 0), GREEN, "paint", sides=18)
+    ball(m, 0.075, (0, -1.15, 0), WARM, "glow", 12, 8)
+    m.solid((0.4, 0.25, 0.4), (0, -1.2, 0))

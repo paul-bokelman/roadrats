@@ -24,7 +24,7 @@ script = ExtResource("stop")
 [node name="Spots" type="Node3D" parent="."]
 
 [node name="SignBuyer" parent="." instance=ExtResource("sign_buyer")]
-position = Vector3(18.2, 0, -3.4)
+position = Vector3(17.0, 0, -3.6)
 rotation_degrees = Vector3(0, 78, 0)
 
 [node name="Windsock" parent="." instance=ExtResource("windsock")]
@@ -32,11 +32,11 @@ position = Vector3(-17.3, 0, -8)
 rotation_degrees = Vector3(0, 20, 0)
 
 [node name="Hangar" parent="." instance=ExtResource("hangar")]
-position = Vector3(-6.5, 0, -9.9)
+position = Vector3(-6.5, 0, -10.35)
 
 [node name="Plane" parent="." instance=ExtResource("plane")]
-position = Vector3(12.4, 0, -9.2)
-rotation_degrees = Vector3(0, -25, 0)
+position = Vector3(12, 0, -9.2)
+rotation_degrees = Vector3(0, -12, 0)
 
 [node name="Tarmac" parent="." instance=ExtResource("tarmac")]
 position = Vector3(1.4, 0, -2.2)
@@ -77,20 +77,20 @@ position = Vector3(-3.2, 0, 1.95)
 rotation_degrees = Vector3(0, 200, 0)
 
 [node name="RunwayLamp4" parent="." instance=ExtResource("runway_lamp")]
-position = Vector3(5.2, 0, 2.0)
+position = Vector3(-0.4, 0, 2.0)
 rotation_degrees = Vector3(0, 130, 0)
 
 [node name="RunwayLamp5" parent="." instance=ExtResource("runway_lamp")]
-position = Vector3(-10.5, 0, -6.3)
+position = Vector3(-13.4, 0, -5.4)
 rotation_degrees = Vector3(0, 300, 0)
 
 [node name="RunwayLamp6" parent="." instance=ExtResource("runway_lamp")]
-position = Vector3(8.2, 0, -6.4)
+position = Vector3(6.0, 0, -6.1)
 rotation_degrees = Vector3(0, 40, 0)
 
 [node name="FuelDrums" parent="." instance=ExtResource("fuel_drums")]
-position = Vector3(8.4, 0, -11.8)
-rotation_degrees = Vector3(0, -30, 0)
+position = Vector3(1.0, 0, -10.0)
+rotation_degrees = Vector3(0, 15, 0)
 
 [node name="Loose" type="Node3D" parent="."]
 

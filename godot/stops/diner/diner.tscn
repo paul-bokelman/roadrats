@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://things/thing.tscn" id="thing"]
 [ext_resource type="PackedScene" path="res://kit/stops/diner_lamps.tscn" id="diner_lamps"]
 [ext_resource type="PackedScene" path="res://kit/stops/menu_board.tscn" id="menu_board"]
+[ext_resource type="PackedScene" path="res://kit/stops/diner_walk.tscn" id="diner_walk"]
 [ext_resource type="PackedScene" path="res://kit/stops/back_bar.tscn" id="back_bar"]
 [ext_resource type="PackedScene" path="res://kit/stops/diner_counter.tscn" id="diner_counter"]
 [ext_resource type="PackedScene" path="res://kit/stops/stool.tscn" id="stool"]
@@ -20,7 +21,6 @@
 [ext_resource type="PackedScene" path="res://kit/stops/soda_machine.tscn" id="soda_machine"]
 [ext_resource type="PackedScene" path="res://kit/stops/burger.tscn" id="burger"]
 [ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
-[ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
 [ext_resource type="PackedScene" path="res://kit/stops/beer_crate.tscn" id="beer_crate"]
 
@@ -52,18 +52,23 @@ position = Vector3(-5.15, 0.05, -7.1)
 
 [node name="Stool2" parent="." instance=ExtResource("stool")]
 position = Vector3(-4.25, 0.05, -7.1)
+rotation_degrees = Vector3(0, 80, 0)
 
 [node name="Stool3" parent="." instance=ExtResource("stool")]
 position = Vector3(-3.35, 0.05, -7.1)
+rotation_degrees = Vector3(0, 200, 0)
 
 [node name="Stool4" parent="." instance=ExtResource("stool")]
 position = Vector3(-2.45, 0.05, -7.1)
+rotation_degrees = Vector3(0, -60, 0)
 
 [node name="Stool5" parent="." instance=ExtResource("stool")]
 position = Vector3(-1.55, 0.05, -7.1)
+rotation_degrees = Vector3(0, 140, 0)
 
 [node name="Stool6" parent="." instance=ExtResource("stool")]
 position = Vector3(-0.65, 0.05, -7.1)
+rotation_degrees = Vector3(0, 30, 0)
 
 [node name="Booth" parent="." instance=ExtResource("booth")]
 position = Vector3(-4.45, 0.05, -4.95)
@@ -113,6 +118,9 @@ scale = Vector3(1.12, 1, 1)
 [node name="MenuBoard" parent="." instance=ExtResource("menu_board")]
 position = Vector3(3.0, 0, -2.7)
 rotation_degrees = Vector3(0, -18, 0)
+
+[node name="DinerWalk" parent="." instance=ExtResource("diner_walk")]
+position = Vector3(-1, 0, -3.9)
 
 [node name="Loose" type="Node3D" parent="."]
 
@@ -263,21 +271,6 @@ script = ExtResource("goods")
 item = &"beer"
 
 [node name="Model" parent="Goods/Beer3" instance=ExtResource("beer")]
-
-[node name="Meat" type="Marker3D" parent="Goods"]
-position = Vector3(-1.02, 1.08, -7.92)
-script = ExtResource("goods")
-item = &"meat"
-
-[node name="Model" parent="Goods/Meat" instance=ExtResource("meat")]
-
-[node name="Meat2" type="Marker3D" parent="Goods"]
-position = Vector3(-1.04, 1.195, -7.92)
-rotation_degrees = Vector3(0, 25, 0)
-script = ExtResource("goods")
-item = &"meat"
-
-[node name="Model" parent="Goods/Meat2" instance=ExtResource("meat")]
 
 [node name="Can" type="Marker3D" parent="Goods"]
 position = Vector3(3.4, 0.05, -8.9)
