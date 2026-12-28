@@ -50,6 +50,7 @@ func _ready() -> void:
 		_place.things.broke.connect(_on_broke)
 		for stop: int in of_stop:
 			_place.stops[stop].pump_blew.connect(_on_pump_blew.bind(stop))
+			_place.stops[stop].bell_rang.connect(func(_at: Vector3) -> void: of_stop[stop].mind.hears())
 
 
 ## The shared cash is less, and somebody stands before a keeper: he was paid.

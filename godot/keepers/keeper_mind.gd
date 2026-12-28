@@ -64,6 +64,15 @@ func refuses(by: Player) -> void:
 	_speak(true)
 
 
+## The bell on his counter: if he had his back turned, he comes round at once and watches for his usual while.
+func hears() -> void:
+	if _works and not _keeper.is_cross:
+		_works = false
+		_glance = 0.0
+		_glance_in = randf_range(_tuning.watches_for.x, _tuning.watches_for.y)
+		_faces = Vector3.INF
+
+
 ## He knows who did it: he shouts and points first, and then he comes. by null: he has nobody to go after.
 func notice(by: Player) -> void:
 	_errands.clear()

@@ -306,3 +306,13 @@ def prickly_pear(m):
                     if m.rnd.random() < 0.7:
                         ball(m, 0.042, (math.cos(math.radians(a)) * r * 0.86, r * 0.98 + math.sin(math.radians(a)) * r, 0), (0.90, 0.30, 0.42), "toy", 8, 5, squash=1.3)
     m.solid((0.7, 0.9, 0.3))
+
+
+@piece("stops", scene=None, shadow=False)
+def counter_bell(m):
+    """The bell on a counter, bigger than it needs to be: a brass dome on a dark foot, a button on top. Its scene is stops/bell.tscn."""
+    m.rounds = 2
+    m.cyl(0.11, 0.025, (0, 0, 0), PLUM, "steel", sides=16, bevel=0.008)
+    m.lathe([(0.10, 0.025), (0.098, 0.06), (0.08, 0.10), (0.045, 0.125), (0.012, 0.132)], (0, 0, 0), YELLOW, "chrome", sides=16)
+    m.cyl(0.02, 0.03, (0, 0.128, 0), PLUM, "steel", sides=10, bevel=0.006)
+

@@ -248,3 +248,22 @@ func test_the_planes_way_out_clears_the_land() -> void:
 		print("    seed %d: the plane's least room over the land, from 40 m out, is %.0f m" % [seed_of, least])
 		check(least > 8.0, "seed %d: the plane flies into the land (%.1f m)" % [seed_of, least])
 	stop.free()
+
+
+## The bell on a counter rings for the whole stop, and not twice in one breath.
+func test_a_struck_bell_rings() -> void:
+	var stop := Stop.new()
+	add_child(stop)
+	var bell := (load("res://stops/bell.tscn") as PackedScene).instantiate() as StopBell
+	stop.add_child(bell)
+	var rang: Array[Vector3] = []
+	stop.bell_rang.connect(func(at: Vector3) -> void: rang.append(at))
+	Hits.strike(bell, Vector3.FORWARD * 40.0)
+	bell.strike()
+	await steps(2)
+	eq(rang.size(), 1, "one ring for a fist, and none for the echo")
+	await seconds(0.4)
+	bell.strike()
+	eq(rang.size(), 2, "and again a moment later")
+	stop.free()
+

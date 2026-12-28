@@ -252,3 +252,36 @@ func test_the_buyer_peers_at_the_cargo_and_steps_aside() -> void:
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.STANDS and here(stop).z > -1.0, 25.0), "then beside the photo: %s" % here(stop))
 	eq(told.size(), 1, "and said so, once")
 	near(here(stop).x, 5.5, "just beside the last of the crew, who stands at 4.07", 0.5)
+
+
+## A shop's window is no wall to his eyes: glass and wire are bodies in the group see_through.
+func test_he_sees_through_a_pane_and_not_through_a_wall() -> void:
+	var stop := await come_to(&"stall")
+	await stand_before(3.0)
+	check(await until(func() -> bool: return keepers.saw(stop, me), 12.0), "he looks my way")
+	var pane := StaticBody3D.new()
+	pane.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4.0, 4.0, 0.06)
+	shape.shape = box
+	pane.add_child(shape)
+	pane.add_to_group(Kit.SEE_THROUGH)
+	add_child(pane)
+	pane.global_transform = keeper.post * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, -1.5))
+	await steps(3)
+	check(keepers.saw(stop, me), "through a pane he sees me still")
+	pane.remove_from_group(Kit.SEE_THROUGH)
+	check(not keepers.saw(stop, me), "through a wall he does not")
+	pane.queue_free()
+
+
+func test_the_bell_on_his_counter_turns_him_round() -> void:
+	var stop := await come_to(&"stall")
+	await stand_before(2.0)
+	he_watches(false)
+	await seconds(1.5)
+	check(not keepers.saw(stop, me), "his back is turned")
+	place.stops[stop].bell_rang.emit(keeper.global_position)
+	check(await until(func() -> bool: return keepers.saw(stop, me), 3.0), "the bell brings him round")
+
