@@ -1,8 +1,8 @@
 class_name UiRoute
 extends Control
 ## The run as somebody drew it on the back of the map: a dotted road through the valley to a cross, the sun over it, and
-## the truck bouncing along it with the statue pointing ahead, two of the crew hopping on its bed and one who fell off
-## running after it. Only a drawing, and it moves only while it is looked at: a place is loading.
+## the truck bouncing along it with the statue rocking on its trailer, three of the crew hopping on it and one who fell
+## off running after it. Only a drawing, and it moves only while it is looked at: a place is loading.
 
 const STEPS := 44
 const PEN := 4.5                        ## pixels wide
@@ -87,6 +87,30 @@ func _guy(at: Vector2, colour: Color, look: UiStyle, in_the_air: bool) -> void:
 		draw_circle(at + Vector2(round_ * eye, -round_ * 0.3), round_ * 0.13, look.ink, true, -1.0, true)
 
 
+## The cargo: fat, white, on its plinth, one arm out to where they are going. It rocks.
+func _statue(feet: Vector2, rocks: float, look: UiStyle) -> void:
+	var body := PackedVector2Array()
+	for i in 13:
+		var turn := TAU * i / 12.0
+		body.append(Vector2(sin(turn) * 0.19, -0.42 - cos(turn) * 0.3).rotated(rocks) * TRUCK)
+	var shoulder := Vector2(0.1, -0.55).rotated(rocks) * TRUCK
+	var hand := Vector2(0.62, -0.86).rotated(rocks) * TRUCK
+	var head := Vector2(0.0, -0.86).rotated(rocks) * TRUCK
+	var plinth := PackedVector2Array([Vector2(-0.26, 0.0), Vector2(-0.22, -0.14), Vector2(0.22, -0.14), Vector2(0.26, 0.0), Vector2(-0.26, 0.0)])
+	draw_colored_polygon(Transform2D(0.0, feet) * (Transform2D(0.0, Vector2.ONE * TRUCK, 0.0, Vector2.ZERO) * plinth.slice(0, -1)), look.paper_lit)
+	draw_polyline(Transform2D(0.0, feet) * (Transform2D(0.0, Vector2.ONE * TRUCK, 0.0, Vector2.ZERO) * plinth), look.ink, PEN * 0.8, true)
+	draw_line(feet + shoulder, feet + hand, look.ink, PEN * 2.6, true)
+	draw_circle(feet + hand, PEN * 1.3, look.ink, true, -1.0, true)
+	draw_colored_polygon(Transform2D(0.0, feet) * body.slice(0, -1), look.paper_lit)
+	draw_polyline(Transform2D(0.0, feet) * body, look.ink, PEN * 0.8, true)
+	draw_line(feet + shoulder, feet + hand, look.paper_lit, PEN * 1.2, true)
+	draw_circle(feet + hand, PEN * 0.6, look.paper_lit, true, -1.0, true)
+	draw_circle(feet + head, TRUCK * 0.15, look.paper_lit, true, -1.0, true)
+	draw_arc(feet + head, TRUCK * 0.15, 0.0, TAU, 16, look.ink, PEN * 0.8, true)
+	for leaf: float in [-0.5, 0.0, 0.5]:                # (his laurels)
+		draw_line(feet + head + Vector2(leaf * 0.2, -0.13).rotated(rocks) * TRUCK, feet + head + Vector2(leaf * 0.34, -0.22).rotated(rocks) * TRUCK, look.accent.darkened(0.1), PEN * 0.9, true)
+
+
 ## Seen from its side, driving to the right: a cab, a bed, a trailer, and on it the statue, pointing.
 func _truck(at: Vector2, lean: float, look: UiStyle) -> void:
 	draw_set_transform(at + Vector2(0.0, -TRUCK * 0.41), lean)
@@ -101,14 +125,9 @@ func _truck(at: Vector2, lean: float, look: UiStyle) -> void:
 	for wheel: float in [-1.05, 0.05, 1.0]:
 		draw_circle(Vector2(wheel, 0.2) * TRUCK, TRUCK * 0.2, look.paper_lit, true, -1.0, true)
 		draw_arc(Vector2(wheel, 0.2) * TRUCK, TRUCK * 0.2, 0.0, TAU, 16, ink, PEN, true)
-	for rider in 2:
+	for rider in 3:                        # (two on the bed, one on the cab's roof)
 		var hop := absf(sin(_since * HOPS + rider * 1.9)) * HOP
-		_guy(Vector2(0.0 + rider * 0.34, -0.3 - GUY - 0.1 - hop) * TRUCK, look.paper_lit if rider else look.accent, look, hop > HOP * 0.5)
-	var feet := Vector2(-1.05, -0.08) * TRUCK
-	var chest := feet + Vector2(0.0, -0.62) * TRUCK
-	draw_line(feet + Vector2(-0.14, 0.0) * TRUCK, chest, look.grease, PEN, true)
-	draw_line(feet + Vector2(0.14, 0.0) * TRUCK, chest, look.grease, PEN, true)
-	draw_line(chest, chest + Vector2(0.55, -0.3) * TRUCK, look.grease, PEN, true)
-	draw_line(chest, chest + Vector2(-0.2, 0.3) * TRUCK, look.grease, PEN, true)
-	draw_circle(chest + Vector2(0.0, -0.26) * TRUCK, TRUCK * 0.17, look.grease, true, -1.0, true)
+		var seat := Vector2(0.72, -0.74) if rider == 2 else Vector2(-0.02 + rider * 0.36, -0.3)
+		_guy((seat + Vector2(0.0, -GUY - 0.1 - hop)) * TRUCK, [look.accent, look.paper_lit, look.good][rider], look, hop > HOP * 0.5)
+	_statue(Vector2(-1.05, -0.08) * TRUCK, sin(_since * HOPS * 0.5) * 0.09, look)
 	draw_set_transform(Vector2.ZERO)
