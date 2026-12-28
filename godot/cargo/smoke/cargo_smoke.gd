@@ -192,12 +192,12 @@ func compare(what: String, his: Array, close: float) -> void:
 			var at := (_view()[6] as Array).find(his[6][i])
 			if (his[8][i] as Vector3).is_finite() and (_view()[8][at] as Vector3).is_finite():
 				_worst_lying = maxf(_worst_lying, (_view()[8][at] as Vector3).distance_to(his[8][i] as Vector3))
-	Net.ask_host(self, &"compared", [what, differs])
+	Net.ask_host(self, &"ask_compared", [what, differs])
 	await pause(0.3)
 	check(same, "%s: I see what the host has%s" % [what, "" if same else " (NO: %s)" % differs])
 
 
-func compared(what: String, differs: String) -> void:
+func ask_compared(what: String, differs: String) -> void:
 	_agreed[what] = differs
 
 
