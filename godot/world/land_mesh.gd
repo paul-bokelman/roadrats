@@ -41,8 +41,7 @@ static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Ar
 			normals[skirt] = normals[top]
 			colours[skirt] = colours[top]
 			skirt += 1
-	# which faces are cliff: any that rise more than they are wide, and those that touch one (the rock's own dust on its
-	# flat parts meets the sand better than a saw's edge half way up it)
+	# which faces are cliff: any that rise more than they are wide
 	var sand := PackedInt32Array()
 	var rock := PackedInt32Array()
 	var steep := STEEP * cell
@@ -66,19 +65,29 @@ static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Ar
 	for row in cells:
 		for column in cells:
 			var a := row * side + column
-			if on_cliff[a] + on_cliff[a + 1] + on_cliff[a + side] > 0:
+			var h00 := vertices[a].y
+			var h10 := vertices[a + 1].y
+			var h01 := vertices[a + side].y
+			var h11 := vertices[a + side + 1].y
+			if maxf(h00, maxf(h10, h01)) - minf(h00, minf(h10, h01)) > steep:
 				rock.append_array([a, a + 1, a + side])
 			else:
 				sand.append_array([a, a + 1, a + side])
-			if on_cliff[a + 1] + on_cliff[a + side + 1] + on_cliff[a + side] > 0:
+			if maxf(h11, maxf(h10, h01)) - minf(h11, minf(h10, h01)) > steep:
 				rock.append_array([a + 1, a + side + 1, a + side])
 			else:
 				sand.append_array([a + 1, a + side + 1, a + side])
+	# the sand that touches a face has the rock's colour at that corner: it runs out into the sand as scree does, and the
+	# foot of a cliff is no saw's edge
+	for at in side * side:
+		if on_cliff[at] == 1:
+			var stone := land.rock_colour(from.x + vertices[at].x, vertices[at].y, from.y + vertices[at].z)
+			colours[at] = Color(stone.r, stone.g, stone.b, colours[at].a)
 	sand.append_array(_skirt if cells == CELLS else _far_skirt)
 	if rock.is_empty():
 		return [_surface(vertices, normals, colours, PackedVector2Array(), sand), null]
-	# the rock has corners of its own: a face is lit as a face from its foot to its lip and wears no dust, and what lies
-	# flat beside it is lit as flat. With corners shared the dust's edge ran in teeth across every triangle.
+	# the rock has corners of its own: a face is lit as a face from its foot to its lip and wears no dust. With corners
+	# shared with the flat ground the dust's edge ran in teeth across every triangle.
 	var rock_vertices := PackedVector3Array()
 	var rock_normals := PackedVector3Array()
 	var rock_colours := PackedColorArray()
@@ -102,8 +111,6 @@ static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Ar
 					var out := Vector2(normal.x, normal.z)
 					out = out.normalized() if out.length() > 0.08 else Vector2(flat.x, flat.z).normalized()
 					normal = Vector3(out.x * sqrt(1.0 - FACE_UP * FACE_UP), FACE_UP, out.y * sqrt(1.0 - FACE_UP * FACE_UP))
-			elif on_cliff[at] == 1:
-				normal = flat
 			if known[at].a == 0.0:
 				known[at] = land.rock_colour(from.x + vertices[at].x, vertices[at].y, from.y + vertices[at].z)
 			rock_indices.append(rock_vertices.size())
