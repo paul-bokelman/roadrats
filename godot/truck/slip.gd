@@ -25,6 +25,11 @@ func stop() -> void:
 	_left = 0.0
 
 
+## Whether it is drawn where it really is again.
+func is_over() -> bool:
+	return _left <= 0.0
+
+
 func step(delta: float) -> void:
 	_left = maxf(0.0, _left - delta)
 

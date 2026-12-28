@@ -320,7 +320,7 @@ func _physics_process(delta: float) -> void:
 			return
 	if not is_mine:
 		_calm += delta
-		if ride == null and _calm > CALM:
+		if ride == null and _calm > CALM and _slip.is_over():      # (still gliding to where it is: asleep now, it would stay short of there)
 			_doze()
 			return
 	super(delta)

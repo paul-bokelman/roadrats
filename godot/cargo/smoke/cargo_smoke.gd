@@ -276,15 +276,17 @@ func _host() -> void:
 	check(statue.ride == trailer and lashing.count() == 1 and statue.stands(), "the statue came along on its one rope")
 	await pause(1.5)
 	await _agree("after the truck moved", CLOSE)
-	# Put on the ground behind the trailer, at once (a place does that with what fell off): it lies there for everybody.
-	lashing.undo(_rope_on(), null)
-	await pause(1.0)
-	statue.solid.freeze = true                             # (held still: one state of it goes out and no more, and he must still see it get there)
-	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.01, -4.5)))
+	# Put behind the trailer at once while its rope holds it (frozen: one state of it goes out and no more): he must still see it get
+	# there, and not fall asleep on the way (0.60 m short, once). Then untied and put down, as a place does it: it lies there for both.
+	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
 	await pause(3.0)
-	await _agree("put behind the trailer", 0.1)
-	statue.solid.freeze = false
-	statue.stir()
+	check(statue.ride == null and statue.solid.freeze and not statue.can_heave(), "put somewhere while roped it hangs there, and can't be heaved: untie it first")
+	await _agree("put behind the trailer while roped", 0.1)
+	lashing.undo(_rope_on(), null)
+	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
+	check(await until(func() -> bool: return statue.is_resting(), 12.0), "untied and put there it comes to rest")
+	await pause(2.5)
+	await _agree("untied and put behind the trailer", 0.1)
 	_tell("done")
 	await pause(1.0)
 
