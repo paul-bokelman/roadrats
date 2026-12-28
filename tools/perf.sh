@@ -1,6 +1,6 @@
 #!/bin/bash
 # Measures the game at its heaviest against the budget (docs/ARCHITECTURE.md, Performance): a stop, then the stampede,
-# with four on the rig, the tiger out, twenty loose things and the radio on. About two minutes, in the background.
+# with four on the rig, twenty loose things and the radio on. About two minutes, in the background.
 #   tools/perf.sh [seed] [--basic] [--pictures=/abs/dir]
 #   --basic   what a weak PC starts with: the Basic renderer (Godot's Mobile) and Low. As it comes: Forward+ and Medium
 #   --pictures: saves what is measured, to look at (the numbers are worth nothing then)

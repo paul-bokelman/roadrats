@@ -1,8 +1,8 @@
 class_name PerfRun
 extends Node
 ## Measures the game at its heaviest against the budget (docs/ARCHITECTURE.md, Performance): tools/perf.sh [seed] [--basic]
-## A real run with four on the rig, the tiger out, twenty loose things and the radio on: a stop with its keeper, then the road
-## through the stampede. The camera looks all round from above the cargo, so that crew, tiger, herd and stop all come into view. Between the two,
+## A real run with four on the rig, twenty loose things and the radio on: a stop with its keeper, then the road
+## through the stampede. The camera looks all round from above the cargo, so that crew, herd and stop all come into view. Between the two,
 ## at the stop, what each part costs.
 ## Nothing is shown and nothing waits for a screen: pictures come as fast as the machine can make them.
 
@@ -145,7 +145,6 @@ func _at_the_stop() -> void:
 	_man_the_rig()
 	_place.music.radio.play_quietly()
 	await _wait(WARMS)
-	_let_it_out()
 	_turns = true
 	await _wait(WARMS)
 	await _measure("At the stop (%s)" % STOP, STOPS_FOR)
@@ -174,14 +173,6 @@ func _man_the_rig() -> void:
 		_loose.append(_place.things.put_out(LOOSE[i % LOOSE.size()], Transform3D(Basis.IDENTITY, at), Vector3.ZERO, truck))
 
 
-## On the trailer beside its cage, awake; it hunts nobody, so that every measurement has all four.
-func _let_it_out() -> void:
-	_place.run.set_latch(false)
-	_place.run.open_door()
-	_place.tiger.hunts = func(_who: Player) -> bool: return false
-	_place.tiger.put_on(_place.trailer, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0.0, _place.trailer.deck_height + 0.05, 1.2)))
-
-
 func _through_the_herd() -> void:
 	var road := _place.way.road
 	var from := road.slot(&"stampede").metres - BEFORE
@@ -193,14 +184,12 @@ func _through_the_herd() -> void:
 	driver.setup(_place.truck, _place.trailer, road, from)
 	await _wait(0.5)
 	_place.run.truck.gas = RunTuning.standard().tank          # (the rules think it drove all the way here)
-	_place.run.truck.heat = 0.0
 	await _wait(WARMS)
 	await _measure("On the road, through the stampede", DRIVES_FOR)
-	print("  (went %.0f m; the herd %s; %d of 3 friends, %d of 20 things and the tiger %s aboard)" % [driver.along - from,
+	print("  (went %.0f m; the herd %s; %d of 3 friends and %d of 20 things aboard)" % [driver.along - from,
 			"came" if _place.get_node(^"Events/Stampede").seconds > 0.0 else "DID NOT COME",
 			_friends.filter(func(each: Player) -> bool: return each.ride != null).size(),
-			_loose.filter(func(each: Thing) -> bool: return is_instance_valid(each) and each.ride != null).size(),
-			"still" if _place.tiger.ride != null else "no longer"])
+			_loose.filter(func(each: Thing) -> bool: return is_instance_valid(each) and each.ride != null).size()])
 
 
 func _wait(seconds: float) -> void:
@@ -274,9 +263,8 @@ func _parts() -> void:
 		"the stops": func(on: bool) -> void: _show(_place.stops, on),
 		"the keepers": func(on: bool) -> void: _still([_place.get_node(^"Keepers")], on),
 		"three friends": func(on: bool) -> void: _still(_friends, on),
-		"the tiger": func(on: bool) -> void: _still([_place.tiger], on),
 		"twenty loose things": func(on: bool) -> void: _show(_loose, on),
-		"the truck, the trailer and the cage": func(on: bool) -> void: _show([_place.truck, _place.trailer, _place.cargo], on),
+		"the truck, the trailer and the cargo": func(on: bool) -> void: _show([_place.truck, _place.trailer, _place.cargo], on),
 		"the interface": func(on: bool) -> void: _still([_place.hud], on),
 	}
 	if _pictures != "":

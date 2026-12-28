@@ -47,7 +47,6 @@ while read -r who dirs; do
 	printf "%s %-8s commit %4d  saved %4d\n" "$([ $cm -gt 30 ] && echo '!' || echo ' ')" "$who" "$cm" "$fm"
 done <<'OWNERS'
 world godot/world godot/events
-tiger godot/tiger
 flow godot/game godot/rules
 things godot/things godot/hands
 sound godot/audio/sounds godot/audio/wiring godot/audio
