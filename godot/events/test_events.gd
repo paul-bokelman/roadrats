@@ -313,7 +313,8 @@ func test_the_gate_clears_the_rig_and_not_who_stands_on_it() -> void:
 	stage.go(4.0)
 	check(await until(func() -> bool: return stage.me.down, 20.0), "the beam gets him")
 	check(hit[0] == stage.me, "and it is told")
-	check(stage.driver.touched.is_empty(), "the rig goes under it: %s" % stage.driver.touched)
+	var met := stage.driver.touched.keys().filter(func(what: Variant) -> bool: return not ("Figure" in str(what) or "Player" in str(what)))     # (him it may touch: he falls in front of it)
+	check(met.is_empty(), "the rig goes under it: %s" % [met])
 
 
 func test_whoever_comes_later_finds_it_broken() -> void:
