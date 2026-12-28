@@ -70,7 +70,10 @@ func set_off() -> void:
 	for ride: Ride in Ride.all:
 		var much := _left(from.distance_to(_nearest_of(ride, from)))
 		if much > 0.0:
+			var off := ride.parts.off().size() if ride.parts != null else 0
 			ride.knock(TUNING.blast_knock * much, from)
+			if ride.parts != null and ride.parts.off().size() == off:      # (driving into the pump was a crash already, and a ride counts one blow at a time: the blast is its own)
+				ride.parts.blow(TUNING.blast_knock * much, ride.global_transform.affine_inverse() * from)
 
 
 ## Which way the blast throws what is there, and how much of it is left at that distance (1 at the pump, 0 out of reach).
