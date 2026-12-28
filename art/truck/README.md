@@ -1,6 +1,6 @@
 # The farm truck and its trailer
 
-An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress roped to the roof, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
+An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the roof, one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
 
 | File | What |
 |---|---|
@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 44,400 triangles, 73 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 44,300 triangles, 65 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |
@@ -39,7 +39,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `chain_L`, `chain_R` | Modelled tight, for the tailgate down. Tailgate shut: point them straight down (about 25 degrees) |
 | `handbrake` | About X: -35 is pulled |
 | `radio_knob_L`, `radio_knob_R` | `rotation.z`, plus = left, any amount |
-| `needle_gas` | The big dial in the middle of the dash, 0.22 across, a painted E and F. Modelled at nought (empty): `rotation_degrees.z = -120 * share`. Red: the first third |
+| `needle_gas` | In a red pod that stands **on top of the dash**, right of the wheel, turned to the driver's eyes: 0.19 across, a painted E and F. Modelled at nought (empty): `rotation_degrees.z = -120 * share`. Red: the first third |
 | `needle_heat` | Under the tape of a small dead dial; nothing to show. Goes when nothing names it |
 | `needle_speed` | Modelled at a stand: `rotation_degrees.z = -240 * share` |
 | `visor_L`, `visor_R` | Folded up; about X, -110 brings them down over the glass |
@@ -49,7 +49,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `wheel_*`, `bumper_front` | Come off: a bare hub with its studs, two brackets stay |
 | `body` (with the bed, its walls and steps, and both wings), `windscreen` | Fixed |
 
-**Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`, `dash_light` (in front of the gas dial: a small light there makes it readable at night). Where loose things start (they are not in this file; moved so that no opening is blocked): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`; `1`, `3`, `4` and the cooler stand along the front wall, `5` and the spare by the left wall between the openings), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate), `spot_spare`, `spot_rope` (under the right rail). `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
+**Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`, `dash_light` (0.14 in front of the gas dial: a small light there makes it readable at night). Where loose things start (they are not in this file; moved so that no opening is blocked): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`; `1`, `3`, `4` and the cooler stand along the front wall, `5` and the spare by the left wall between the openings), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate), `spot_spare`, `spot_rope` (under the right rail). `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
 
 **Colour:** faded turquoise (chosen by the owner) with cream; red for the odd door and what is turned; **yellow is what hands hold**. The other two are still in `truck.py` (`PALETTES`) for pictures.
 

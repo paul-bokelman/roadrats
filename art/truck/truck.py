@@ -144,6 +144,8 @@ def build(palette='turquoise'):
     mc = Vector((.02, -1.36, 2.715)); n = 13; B.append(lathe([(0, -.56)]+[(.142+.006*(i % 2), -.55+1.10*i/n) for i in range(n+1)]+[(0, .56)], 14, mc, (1, .05, .02), ['toy_cream', 'toy_red'], [0]+[i % 2 for i in range(n)]+[0]))
     for x in (-.34, .30): B.append(tube([mc+Vector((x, .165*math.cos(t), .165*math.sin(t)-.02)) for t in [i*math.pi/7 for i in range(14)]], .016, 'cloth_rope', 5, True))
     B.append(tube(smooth_path([(-.66, -1.45, 2.58), (-.50, -1.40, 2.78), (-.10, -1.36, 2.878), (.40, -1.33, 2.875), (.67, -1.42, 2.59)], 3), .014, 'cloth_rope', 5))
+    B += [tube([(-.60, -1.64, 2.60), (.55, -1.60, 2.615)], .019, 'wood_new', 6), tube([(.52, -1.602, 2.615), (.66, -1.598, 2.615)], .026, 'steel', 6), box((.80, -1.59, 2.60), (.27, .23, .022), 'steel_rust', .008, (0, .12, .05), taper=(.8, .9))]      # a shovel along the rack, for the sand
+    bk = Vector((.70, -1.10, 2.40)); B += [lathe([(0, -.13), (.085, -.13), (.115, .10), (.122, .11)], 12, bk, (-.06, .10, 1), 'paint_second'), tube([bk+Vector((.11*math.cos(t), .02, .10+.17*abs(math.sin(t)))) for t in [i*math.pi/6 for i in range(7)]], .009, 'steel', 4)]      # a bucket hangs off its back corner
     for s in (1, -1):                                                                  # hinge pins, for when a door is gone
         for z in (.90, 1.28): B += [tube([cab.big((s*.893, -1.70, z-.06)), cab.big((s*.893, -1.70, z+.07))], .013, 'steel', 6), box(cab.big((s*.875, -1.69, z-.052)), (.06, .06, .03), 'steel_frame', .008)]
     move(B, LEAN); move(panes, LEAN)                                                   # all of the cab sags to the left; what follows stands straight
@@ -176,7 +178,7 @@ def build(palette='turquoise'):
         if h: crest.append(h+Vector((0, 0, .010)))
     H.append(tube(crest, [.014]+[.022]*(len(crest)-2)+[.016], 'chrome', 6))
     hc = crest[2]+Vector((0, .03, .055)); H += [box(hc, (.20, .13, .12), 'cloth_seat', .045, seg=2), box(hc+Vector((0, 0, -.045)), (.26, .15, .03), 'steel_rust', .012)]
-    for sd, pts in ((1, [(.04, 0, 0), (.30, .03, -.035), (.56, .02, -.01), (.76, -.03, .10), (.88, -.10, .27)]), (-1, [(.04, 0, 0), (.28, .03, -.06), (.50, .03, -.07), (.60, .01, -.04)])):      # a steer's horns; the right one snapped
+    for sd, pts in ((1, [(.04, 0, 0), (.32, .03, -.045), (.60, .01, -.05), (.86, -.06, .01), (1.03, -.15, .19)]), (-1, [(.04, 0, 0), (.28, .03, -.06), (.50, .03, -.07), (.60, .01, -.04)])):      # a steer's horns; the right one snapped
         q = smooth_path([hc+Vector((sd*x, y, z)) for x, y, z in pts], 3); n = len(q)-1; H.append(tube(q, [.072*(1-i/n)**.8+.007 if sd > 0 else .072-.026*i/n for i in range(n+1)], 'toy_bone', 8))
     for s in (1, -1):
         for i in range(3):
@@ -199,6 +201,7 @@ def build(palette='turquoise'):
         for d, rr in ((.02, .206), (.10, .222), (.17, .222), (.205, .216)): rows.append([c+a*d+(X*math.cos(t)+Z*math.sin(t))*rr for t in [math.radians(16+i*14.8) for i in range(11)]])
         v = grid(rows, m); 
         if sum(p.normal.z for p in v.data.polygons) < 0: v.data.flip_normals()
+        v.data.transform(Matrix.Translation(c+Z*(.045 if s > 0 else -.050)) @ Matrix.Rotation(math.radians(-15 if s > 0 else -20), 4, a) @ Matrix.Translation(-c))      # one brow raised, one lid drooping over the dead eye
         F.append(worn(sub(v, 0, .022)))
         h, n, _, _ = ft.ray_cast(Vector((s*1.02, -3.02, 2)), Vector((0, 0, -1))); F.append(lathe([(.040, -.02), (.040, .02), (.035, .025), (.032, .060), (.014, .080), (0, .083)], 12, h, (s*.12, -.15, 1), ['chrome', 'eye_amber'], [0, 0, 1, 1, 1]))
         if s > 0:                                                                      # a riveted patch
@@ -301,7 +304,7 @@ def build(palette='turquoise'):
     p = cab.big((.02, -1.30, .70)); q = lambda *a: cab.big(a); add('handbrake', [tube([p, q(.02, -1.33, 1.02), q(.02, -1.30, 1.18)], .020, 'steel', 6), tube([q(.02, -1.312, 1.14), q(.02, -1.285, 1.27)], .036, 'paint_red', 10), box(q(.02, -1.30, .71), (.11, .17, .08), 'steel_frame', .015)], p, lean=True)
     face = cab.facing()
     for nm, at in cab.KNOBS.items(): P = cab.knob(at); move(P, cab.GROW); add(nm, P, cab.big(at), basis=face, lean=True)
-    for nm in cab.DIALS: P, at = cab.needle(nm); move(P, cab.GROW); add('needle_'+nm, P, cab.big(at), basis=face, lean=True)
+    for nm in cab.DIALS: P, at = cab.needle(nm); move(P, cab.GROW); add('needle_'+nm, P, cab.big(at), basis=cab.facing(cab.AXG, cab.UPG) if nm == 'gas' else face, lean=True)
     for s, nm in ((1, 'L'), (-1, 'R')): P, at = cab.visor(s); move(P, cab.GROW); add('visor_'+nm, P, cab.big(at), lean=True)
     P, at = cab.dice(); move(P, cab.GROW); add('dice', P, cab.big(at), lean=True)
     at, _, _, _ = dash.ray_cast(cab.big((-.47, -1.72, 1.9)), Vector((0, 0, -1))); P = cab.hen((0, 0, 0)); move(P, Matrix.Translation(at-Vector((0, 0, .002))) @ Matrix.Scale(1.25, 4)); add('dash_hen', P, at)
@@ -310,7 +313,7 @@ def build(palette='turquoise'):
     for nm, x, y, tw in (('wheel_FL', X_F, AXLE_F, 0), ('wheel_FR', -X_F, AXLE_F, 0), ('wheel_RL', X_R, AXLE_R, .325), ('wheel_RR', -X_R, AXLE_R, .325)):
         parts[nm] = wheel(nm, (x, y, R_WHEEL), 1 if x > 0 else -1, root, w=W_WHEEL if not tw else .29, twin=tw, rim='paint_odd' if nm == 'wheel_RR' else 'paint_main', cap=None if tw else 'chrome', wall='paint_second' if nm != 'wheel_RR' else None)
     # ---- places
-    E = {'seat_driver': cab.big((.375, -1.02, 1.035)), 'seat_passenger': cab.big((-.375, -1.02, 1.035)), 'hitch': HITCH, 'exhaust': (-1.31, -.61, 2.855), 'bed_floor': (0, mid, DECK), 'cab_roof': (0, -1.60, 2.54), 'steam': LEAN @ Vector(rc), 'dash_light': LEAN @ cab.big((cab.DIALS['gas'][0], -1.56, 1.50)),
+    E = {'seat_driver': cab.big((.375, -1.02, 1.035)), 'seat_passenger': cab.big((-.375, -1.02, 1.035)), 'hitch': HITCH, 'exhaust': (-1.31, -.61, 2.855), 'bed_floor': (0, mid, DECK), 'cab_roof': (0, -1.60, 2.54), 'steam': LEAN @ Vector(rc), 'dash_light': LEAN @ cab.big(cab.POD+cab.AXG*.14),
          'spot_hay_1': (-.89, -.39, DECK), 'spot_hay_2': (-.88, -.37, DECK+.42), 'spot_hay_3': (-.35, -.42, DECK), 'spot_hay_4': (.89, -.42, DECK), 'spot_hay_5': (.48, 1.78, DECK), 'spot_crate': (-.86, 1.64, DECK), 'spot_cooler': (.36, -.60, DECK), 'spot_gas_cans': (-1.00, 2.16, DECK), 'spot_meat': (-.30, 3.05, DECK), 'spot_pills': pills+Vector((0, 0, .005)), 'fuel_filler': fc, 'spot_spare': (.90, 2.32, DECK), 'spot_rope': (-1.13, 2.2, DECK+.62)}
     for nm, at in E.items(): empty(nm, at, root)
     return root, parts

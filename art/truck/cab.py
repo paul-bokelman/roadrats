@@ -115,13 +115,15 @@ def parts():
 # ---------------------------------------------------------------- what the driver looks at all day
 GLOVE, RADIO = -.600, -.330
 #        x, radius, how far the needle swings either side of straight up
-DIALS = {'speed': (.40, .086, 120), 'gas': (.02, .100, 60), 'heat': (-.165, .042, 60)}       # the gas is the big one; the small one died long ago and is taped over
+DIALS = {'speed': (.40, .086, 120), 'gas': (.11, .088, 60), 'heat': (-.165, .042, 60)}       # the gas stands on the dash in a red pod, where the driver can't miss it; the small one died long ago and is taped over
 AX = Vector((0, 1, .12)).normalized(); UP = Vector((0, -.12, 1)).normalized()
-def facing(ax=AX):
+POD = Vector((.11, -1.775, 1.590)); AXG = Vector((.26, 1, .30)).normalized(); UPG = (Vector((0, 0, 1))-AXG*AXG.z).normalized()       # the gas dial: its middle, the way it looks (at the driver's eyes), its up
+def aim(name): return (POD, AXG, UPG) if name == 'gas' else (Vector((DIALS[name][0], -1.690, 1.344)), AX, UP)
+def facing(ax=AX, up=None):
     """Axes for what turns facing the driver: in the game its own Y is up and Z comes towards him."""
-    X = Vector((-1, 0, 0)); Y = -Vector(ax).normalized(); return Matrix((X, Y, X.cross(Y))).transposed()
+    Y = -Vector(ax).normalized(); X = Y.cross(up).normalized() if up else Vector((-1, 0, 0)); return Matrix((X, Y, X.cross(Y))).transposed()
 def dial(name, x, r, sweep):
-    c = Vector((x, -1.690, 1.344)); on = lambda u, v, l=0: c+Vector((-u, 0, 0))+UP*v+AX*(.0145+l); P = []
+    c, AX, UP = aim(name); U = UP.cross(AX); on = lambda u, v, l=0: c+U*u+UP*v+AX*(.0145+l); P = []
     def flat(pts, mat, l=.001):
         o = mesh([on(u, v, l) for u, v in pts], [tuple(range(len(pts)))], mat, fix=False)
         if o.data.polygons[0].normal.dot(AX) < 0: o.data.flip_normals()
@@ -132,9 +134,10 @@ def dial(name, x, r, sweep):
     n = 9 if sweep > 90 else 5
     for i in range(n):
         q = -sweep+2*sweep*i/(n-1); w = 3.4 if i % 2 == 0 else 2; flat([pt(q-w, .90), pt(q+w, .90), pt(q+w*1.2, .72 if i % 2 == 0 else .78), pt(q-w*1.2, .72 if i % 2 == 0 else .78)], 'toy_ink', .0015)
-    say = lambda t, u, v, k, m='toy_ink': P.append(words(t, k, m, on(u, v, 0), (-1, 0, 0), UP, None, .0015))
+    say = lambda t, u, v, k, m='toy_ink': P.append(words(t, k, m, on(u, v, 0), U, UP, None, .0015))
     if name == 'speed': arc(75, 124, .72, .92, 'toy_red')
-    elif name == 'gas':                                                                # a fat red end, a hand-painted E and F, a pump
+    elif name == 'gas':                                                                # a fat red end, a hand-painted E and F, a pump; its pod bolted on to the dash
+        P += [lathe([(0, -.075), (r*.80, -.070), (r*1.14, -.035), (r*1.20, -.004), (r*1.20, .016)], 20, c, AX, 'paint_red'), box(c+Vector((0, .01, -r*1.2)), (.085, .075, .07), 'paint_red', .02, seg=2)]
         arc(-66, -26, .58, .95, 'toy_red'); say('E', -r*.56, -r*.16, r*.56, 'toy_red'); say('F', r*.58, -r*.16, r*.56)
         k = r/.078*.8; y0 = -.058*r/.078; q = lambda x0, x1, z0, z1, m='toy_ink', l=.0015: flat([(x0*k, y0+z0*k), (x1*k, y0+z0*k), (x1*k, y0+z1*k), (x0*k, y0+z1*k)], m, l)
         q(-.015, .009, -.017, .017); q(-.019, .013, -.021, -.015); q(-.010, .004, .003, .012, 'toy_face', .0022); q(.009, .015, -.004, .001); q(.015, .020, -.013, .012); q(.011, .020, .009, .014)
@@ -143,7 +146,7 @@ def dial(name, x, r, sweep):
     return P
 def needle(name):
     """Modelled at nought: turned left as far as it goes."""
-    x, r, sweep = DIALS[name]; c = Vector((x, -1.690, 1.344)); q = math.radians(-sweep); f = lambda u, v, l: c+Vector((-1, 0, 0))*(u*math.cos(q)+v*math.sin(q))+UP*(v*math.cos(q)-u*math.sin(q))+AX*l
+    x, r, sweep = DIALS[name]; c, AX, UP = aim(name); U = UP.cross(AX); q = math.radians(-sweep); f = lambda u, v, l: c+U*(u*math.cos(q)+v*math.sin(q))+UP*(v*math.cos(q)-u*math.sin(q))+AX*l
     w = .011 if name == 'gas' else .0065*r/.078; pts = [(-w, -r*.22), (w, -r*.22), (w*.45, r*.80), (-w*.45, r*.80)]; n = 4; o = mesh([f(u, v, l) for l in (.0185, .0235) for u, v in pts], [(3, 2, 1, 0), (4, 5, 6, 7)]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], 'paint_red')
     return [o, lathe([(.014, .016), (.014, .026), (.009, .030), (0, .030)], 12, c, AX, 'toy_ink')], c
 
