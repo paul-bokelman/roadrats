@@ -184,14 +184,15 @@ class Model:
                 else:
                     self.box((length + far - near, wide, thick), ((near + far) / 2, middle - wide / 2, deep), tone, mat, (0, 0, tilt), bevel, 0.005, **how)
 
-    def patch(self, w, h, at=(0, 0, 0), color=(1, 1, 1), mat="paint", rot=(0, 0, 0), nails=CAGE):
-        """A mend nailed on, facing +z with `at` its middle: a thin plate a little askew, a fat nail in each corner."""
+    def patch(self, w, h, at=(0, 0, 0), color=(1, 1, 1), mat="paint", rot=(0, 0, 0), nails=CAGE, nails_mat="steel"):
+        """A mend nailed on, facing +z with `at` its middle: a thin plate a little askew, a fat nail in each corner.
+        `nails_mat=None`: the nails take the patch's own material (a piece that may not grow another surface)."""
         with self.moved(at, (rot[0], rot[1], rot[2] + self.stray(12))):
             self.box((w, h, 0.022), (0, -h / 2, 0), color, mat, bevel=0.008, wob=min(w, h) * 0.07)
             inset = min(w, h) * 0.16
             for x in (-w / 2 + inset, w / 2 - inset):
                 for y in (-h / 2 + inset, h / 2 - inset):
-                    self.cyl(0.02, 0.016, (x + self.stray(0.01), y + self.stray(0.01), 0.018), nails, "steel", sides=6, lie="z", bevel=0.005)
+                    self.cyl(0.02, 0.016, (x + self.stray(0.01), y + self.stray(0.01), 0.018), nails, nails_mat or mat, sides=6, lie="z", bevel=0.005)
 
     def crooked(self, size, at=(0, 0, 0), **crook):
         """`with m.crooked((w, h, d), lean=(3, -2), sag=0.1):` everything built inside leans, sags, tapers and twists together,
