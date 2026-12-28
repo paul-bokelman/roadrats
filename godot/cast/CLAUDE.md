@@ -11,3 +11,4 @@ The one guy everybody plays, what he can wear, and the `Figure` that moves him. 
 - Something new to wear: a mesh in `shapes.py` (named `Hat_x`, `Top_x`, `Extra_x`; an extra that lies over a top: `Extra_x_on_<top>` for each) and `wear/<id>.tres`. Under 12,000 triangles with everything on. Look at it with `--do=carry`, `bend` and `fall`: that is where cloth tears.
 - Numbers: `figure_tuning.gd` (its values are the defaults; `figure_tuning.tres` holds only what differs).
 - After a change: `tools/film.sh /abs/x.mp4 res://cast/viewer.tscn --do=walk --view=side` (and `run`, `fall`, `sit`, `hands`...; `--wear=red,polo,bum_bag` for one, `--row=top` for every top), look at it, then `tools/test.sh --only=cast`. Cost: `--do=cost`. Four on the moving truck: `cast/ride_film.tscn`.
+- `figure.holds_on`: his hand is on a rail where he stands (HandsMotion sets it): he stands wide and low, as when what he rides on throws him about.
