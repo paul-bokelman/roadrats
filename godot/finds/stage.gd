@@ -5,7 +5,8 @@ extends Node3D
 ## A walk is a list of eye and look, six numbers each. --crew stands the truck on the track and two people at the find.
 ## --all=wreck shows every find of that kind in a row (15 m apart), --all= every find. --day: 0 midday, 0.6 golden hour,
 ## 0.9 dusk, 1 night. --desert=7 --place=2 is the real land of that seed with all its finds, seen from its third one;
-## with --road=60 from the driver's seat 60 m before that find's board.
+## with --road=60 from the driver's seat 60 m before that find's board
+## (a film drives on to --to=5 m before it: at 15 m/s, --seconds=3.7).
 
 const APART := 15.0
 
@@ -68,9 +69,14 @@ func _to_the_desert(seed_to_use: int, place: int, args: Dictionary[String, Strin
 	_place.global_transform = road.finds()[place].place
 	if args.has("road"):            # (from the driver's seat, so many metres before the find's board)
 		var board := finds.signs()[place].global_position
-		var seat := _place.global_transform.affine_inverse() * (road.at(road.nearest(board) - args["road"].to_float()).origin + Vector3.UP * 2.0)
-		var mark := _place.global_transform.affine_inverse() * (board + Vector3.UP * 3.0)
-		args["walk"] = "%f,%f,%f,%f,%f,%f" % [seat.x, seat.y, seat.z, mark.x, mark.y, mark.z]
+		var here := _place.global_transform.affine_inverse()
+		var mark := here * (board + Vector3.UP * 3.0)
+		var back := args["road"].to_float()
+		var steps := PackedStringArray()
+		for i: int in (int((back - args.get("to", str(back)).to_float()) / 10.0) + 1):      # (a film drives on: --to=5 ends 5 m before the board)
+			var seat := here * (road.at(road.nearest(board) - back + i * 10.0).origin + Vector3.UP * 2.0)
+			steps.append("%f,%f,%f,%f,%f,%f" % [seat.x, seat.y, seat.z, mark.x, mark.y, mark.z])
+		args["walk"] = ";".join(steps)
 	var desert := Desert.new()
 	add_child(desert)
 	desert.build(seed_to_use, _place.global_position)
