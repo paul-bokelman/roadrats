@@ -84,7 +84,7 @@ func _end(results: ResultsScreen) -> void:
 	snapshot.show_picture(ImageTexture.create_from_image(picture), ending.rank)
 
 
-## The start menu's sign, alone on flat sand under a plain sun.
+## The start menu's sign, alone on the look's sand in the game's own air at golden hour.
 func _sign(room: SubViewport) -> void:
 	room.get_child(0).queue_free()
 	var air := (load("res://look/desert_air.tscn") as PackedScene).instantiate() as DesertAir      # (the game's own light, at golden hour)

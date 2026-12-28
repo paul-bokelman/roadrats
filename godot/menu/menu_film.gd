@@ -3,6 +3,7 @@ extends Node
 ##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--sun=130] [--day=0.8] [--hud] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
 ## --eye, --look: another first view, seen from the truck. --day: DesertAir.day (0 midday, 0.6 golden hour, 0.8 sunset, 1 night).
 ## --hud: no menu, but everything the HUD can show, over the place.
+## --screen=pause_menu: no menu, but that screen of `ui/screens`, over the place.
 
 const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Wolfeschlegelsteinhausenberger M"]
 
@@ -40,6 +41,18 @@ func _ready() -> void:
 		menu.board.hide()
 		place.hud.hud.show()
 		HudSample.fill(place.hud.hud)
+	if _args.has("screen"):                # (as in a run: over the world, dimmed)
+		menu.screen.hide()
+		menu.board.hide()
+		var screen := (load("res://ui/screens/%s.tscn" % _args["screen"]) as PackedScene).instantiate() as UiScreen
+		place.hud.add_child(screen)
+		if screen is ResultsScreen:
+			var ending := RunEnding.new()
+			ending.lines.append(RunEnding.Line.new("The statue", "Most of him", 600))
+			ending.lines.append(RunEnding.Line.new("Daylight", "An hour to spare", 200))
+			ending.total = 800
+			ending.rank = RunEnding.RANKS[2]
+			(screen as ResultsScreen).show_ending(ending, true)
 	if _args.has("bare"):
 		menu.screen.hide()
 	if _args.has("outfit"):

@@ -17,6 +17,8 @@ const HOP := 0.3                        ## how high they hop, in truck halves
 const BEHIND := 0.215                   ## of the road: where the one who fell off runs
 const NAMES := 16                       ## pixels: the size the stops' names are written at
 const RING := 7.0                       ## pixels: a stop on the map
+const ROAD_POINTS := 60                 ## of the road, that a name keeps off
+const DROPS: Array[float] = [27.0, -14.0, 59.0, -46.0, 91.0]      ## pixels from a stop to its name's line: under it, over it, further
 const GUY := 0.2                       ## his radius
 
 @export var story := true               ## the truck and its crew, on their way
@@ -102,29 +104,54 @@ func _cross(at: Vector2, big: float, look: UiStyle) -> void:
 		draw_line(at - arm * big, at + arm * big, look.grease, PEN * 1.6, true)
 
 
-## The stops ringed in pen with their names, by turns over and under the road; the last one has the buyer's flag; and the
-## cross in grease pencil: you are here.
+## The stops ringed in pen, each name where there is room for it (under the road, over it, further off: never across the
+## road or another name); the last one has the buyer's flag; and the cross in grease pencil: you are here.
 func _map(look: UiStyle) -> void:
-	var count := 0
+	var road := PackedVector2Array()
+	for step in ROAD_POINTS + 1:
+		road.append(_at(float(step) / ROAD_POINTS))
+	var last := _at(1.0)
+	var taken: Array[Rect2] = [Rect2(last + Vector2(-2.0, -36.0), Vector2(30.0, 30.0))]
+	var truck := _at(clampf(here, 0.0, 1.0)) + Vector2(0.0, -2.0)
+	var words := "you are here"
+	var room := look.big_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, look.small_size + 3).x
+	var said := Vector2(clampf(truck.x - room * 0.5, 2.0, maxf(size.x - room - 2.0, 2.0)), truck.y - 22.0)
+	if here >= 0.0:
+		taken.append(Rect2(said + Vector2(0.0, -look.small_size), Vector2(room, look.small_size + 6.0)))
+		taken.append(Rect2(truck - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
 	for share: float in marks:
 		var at := _at(share)
 		draw_circle(at, RING, look.paper_lit, true, -1.0, true)
 		draw_arc(at, RING, 0.0, TAU, 14, look.ink, PEN * 0.7, true)
 		var wide := look.font.get_string_size(marks[share], HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAMES).x
 		var from := clampf(at.x - wide * 0.5, 2.0, maxf(size.x - wide - 2.0, 2.0))
-		var under := RING + NAMES + 4.0 + (NAMES + 16.0) * (count % 2)        # (under the road, by turns nearer and further)
-		draw_line(at + Vector2(0.0, RING + 2.0), at + Vector2(0.0, under - NAMES), Color(look.pencil, 0.5), 1.5, true)
-		draw_string(look.font, Vector2(from, at.y + under), marks[share], HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAMES, look.pencil)
-		count += 1
-	var last := _at(1.0)
+		var line := DROPS[0]
+		for drop: float in DROPS:
+			line = drop
+			if _is_free(Rect2(from, at.y + drop - NAMES + 2.0, wide, NAMES + 2.0), taken, road):
+				break
+		taken.append(Rect2(from, at.y + line - NAMES + 2.0, wide, NAMES + 2.0))
+		var stem := Vector2(0.0, line - NAMES) if line > 0.0 else Vector2(0.0, line + 5.0)
+		if absf(stem.y) > RING + 6.0:
+			draw_line(at + Vector2(0.0, (RING + 2.0) * signf(line)), at + stem, Color(look.pencil, 0.5), 1.5, true)
+		draw_string(look.font, Vector2(from, at.y + line), marks[share], HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAMES, look.pencil)
 	draw_line(last, last + Vector2(3.0, -34.0), look.ink, PEN * 0.8, true)
 	draw_colored_polygon(PackedVector2Array([last + Vector2(3.0, -34.0), last + Vector2(26.0, -27.0), last + Vector2(2.0, -19.0)]), look.accent)
 	if here >= 0.0:
-		var truck := _at(clampf(here, 0.0, 1.0)) + Vector2(0.0, -2.0)
 		_cross(truck, 0.62, look)
-		var words := "you are here"
-		var room := look.big_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, look.small_size + 3).x
-		draw_string(look.big_font, Vector2(clampf(truck.x - room * 0.5, 2.0, maxf(size.x - room - 2.0, 2.0)), truck.y - 22.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, look.small_size + 3, look.grease)
+		draw_string(look.big_font, said, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, look.small_size + 3, look.grease)
+
+
+## Whether a name can be written there: on nothing written already, and not across the road.
+func _is_free(spot: Rect2, taken: Array[Rect2], road: PackedVector2Array) -> bool:
+	var around := spot.grow(3.0)
+	for other: Rect2 in taken:
+		if around.intersects(other):
+			return false
+	for point: Vector2 in road:
+		if around.grow(2.0).has_point(point):
+			return false
+	return true
 
 
 ## One of the crew, as a child would draw him: round, two legs, two arms that go up when he is in the air.

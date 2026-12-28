@@ -34,11 +34,11 @@ func setup() -> void:
 	Net.session_failed.connect(_on_session_failed)
 	Net.session_ended.connect(to_menu)
 	Net.progress.connect(_tell)
-	Net.player_joined.connect(func(who: NetPlayer) -> void: _tell("%s is here." % who.name))
-	Net.player_left.connect(func(who: NetPlayer) -> void: _tell("%s left." % who.name))
-	Net.player_refused.connect(func(who: String, _reason: String) -> void: _tell("%s tried to join and couldn't." % who))
+	Net.player_joined.connect(func(who: NetPlayer) -> void: _tell("%s is here." % UiText.short(who.name)))
+	Net.player_left.connect(func(who: NetPlayer) -> void: _tell("%s left." % UiText.short(who.name)))
+	Net.player_refused.connect(func(who: String, _reason: String) -> void: _tell("%s tried to join and couldn't." % UiText.short(who)))
 	Net.join_requested.connect(join)
-	Net.invited.connect(func(by: String, _target: String) -> void: _tell("%s invites you." % by))
+	Net.invited.connect(func(by: String, _target: String) -> void: _tell("%s invites you." % UiText.short(by)))
 
 
 # --- Starting and stopping ---

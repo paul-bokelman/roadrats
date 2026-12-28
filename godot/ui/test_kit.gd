@@ -239,6 +239,12 @@ func test_the_crosshair_says_it_by_its_shape() -> void:
 	hud.queue_free()
 
 
+func test_a_long_name_on_a_tape_is_cut_and_shows_it() -> void:
+	eq(UiText.short("Sam"), "Sam", "a short one is left alone")
+	eq(UiText.short("Bartholomew the Third"), "Bartholomew the…", "a long one is cut after %d letters" % UiText.NAME)
+	eq(UiText.short("Wolfeschlegelste"), "Wolfeschlegelste", "one that just fits is whole")
+
+
 func test_the_big_moment_is_lettered_and_goes_by_itself() -> void:
 	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	add_child(hud)
