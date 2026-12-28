@@ -84,7 +84,7 @@ func begin() -> void:
 	crew.queue_free()
 
 
-## The trailer stands at an angle, so that both the cab and the cage are seen from their side. On every machine alike.
+## The trailer stands at an angle, so that both the cab and the cargo are seen from their side. On every machine alike.
 func _bend_the_rig() -> void:
 	var truck := _place.truck
 	var trailer := _place.trailer

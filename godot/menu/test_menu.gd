@@ -31,7 +31,7 @@ func test_he_sits_on_the_truck_until_play() -> void:
 	check(menu.screen == null and not UiScreen.any_open(), "the menu is gone")
 	check(me.local.view.is_current() and me.look.visible, "he looks out of his own eyes")
 	var now := place.truck.global_transform.affine_inverse() * me.global_position
-	check(me.on_floor and now.distance_to(menu.tuning.stands[0]) < 0.4, "beside the cage: %s" % now)
+	check(me.on_floor and now.distance_to(menu.tuning.stands[0]) < 0.4, "beside the cargo: %s" % now)
 	check(place.hud.hud.visible, "and has his HUD")
 	Net.player_left.emit(NetPlayer.make(2, 1, "Friend"))
 	check(not is_instance_valid(menu.crew), "a friend who leaves now finds nobody sitting there, and nothing breaks")
@@ -173,14 +173,14 @@ func test_the_end_shows_the_score_and_the_crew() -> void:
 	await _open()
 	for how in 3:
 		var ending := RunEnding.delivered(place.run, RunTuning.standard()) if how > 0 \
-				else RunEnding.failed(place.run, RunEnding.Loss.TIGER_LEFT, RunTuning.standard())
+				else RunEnding.failed(place.run, RunEnding.Loss.STATUE_LOST, RunTuning.standard())
 		var end := RunEnd.new()
 		place.add_child(end)
 		if how == 2:
 			place.run.die("0")
 		end.begin(place, ending)
 		await steps(3)
-		check(end.photo != null, "a photo of them, whatever became of the tiger")
+		check(end.photo != null, "a photo of them, whatever became of the cargo")
 		var choices := end.results.get_node(^"%Menu") as UiMenu
 		check(choices.button(&"again") != null and choices.button(&"leave") != null, "the host can go on or leave")
 		eq(end.results.get_node(^"%Lines").get_child_count(), (ending.lines.size() - (0 if how > 0 else 1)) * 3, "every line; what was lost is the title")

@@ -22,7 +22,7 @@ extends Resource
 @export var fov := 50.0                             ## at 16:9; a narrower window sees as much to the sides
 @export var breathes := Vector3.ZERO                ## metres to each side
 @export var breath := 11.0                          ## seconds
-@export var trailer_turned := 0.0                   ## degrees the trailer stands bent to the truck: minus brings the cage to the camera
+@export var trailer_turned := 0.0                   ## degrees the trailer stands bent to the truck: minus brings the cargo to the camera
 @export var evening := 0.0                          ## DesertAir.evening: warm early light, until Play
 @export var sun_turned := 0.0                       ## degrees, seen from the truck: the same light on it on every road
 @export var day_comes := 2.2                        ## seconds, from Play, until the run's own light

@@ -1,6 +1,6 @@
 class_name GroupPhoto
 extends Node3D
-## The end of a run: the crew lined up on the buyer's crosses before the rig, to both sides of the cage, each as he is (out cold he
+## The end of a run: the crew lined up on the buyer's crosses before the rig, to both sides of the cargo, each as he is (out cold he
 ## lies there, dead he is a ghost), and one picture of it. What was lost is missing from it. The line is what is seen behind the results, too.
 
 const SIZE := Vector2i(1000, 750)
@@ -8,8 +8,9 @@ const GHOSTLY := 0.55                 ## how much of a ghost isn't there
 const GHOST := preload("res://look/shaders/ghost.gdshader")
 const HOVERS := 0.25                  ## metres
 const TOPPLES := 2.2                 ## metres a second he goes down with
+const CARGO_AT := Vector3(0.0, 0.0, -0.8)       ## where the cargo stands, from the middle of the trailer's planks
 const FOV := 71.0                    ## (the outer two whole, elbows and all)
-## How far from the middle each stands along the crosses, metres: the cage shows between them. By how many there are.
+## How far from the middle each stands along the crosses, metres: the cargo shows between them. By how many there are.
 const PLACES: Array[Array] = [[], [-1.05], [-1.1, 1.05], [-1.85, -1.05, 1.1], [-1.85, -1.05, 1.05, 1.85]]
 const POSES: Array[FigureLounge.Pose] = [FigureLounge.Pose.ARM_ROUND, FigureLounge.Pose.THUMBS_UP,
 		FigureLounge.Pose.ARMS_CROSSED, FigureLounge.Pose.CROUCHES]
@@ -48,7 +49,7 @@ func _setup(place: TripPlace, ending: RunEnding) -> void:
 	here.sort_custom(func(a: Player, b: Player) -> bool: return a.slot < b.slot)
 	var row := crosses[0].global_position.direction_to(crosses[-1].global_position)
 	var middle := crosses[0].global_transform
-	middle.origin += row * row.dot(buyer.spot(StopSpot.TRAILER).global_position - middle.origin + _cage_off(row))
+	middle.origin += row * row.dot(buyer.spot(StopSpot.TRAILER).global_position - middle.origin + _cargo_off(row))
 	for i in here.size():
 		_stand(here[i], place.person(here[i]), middle.translated(row * (PLACES[here.size()][i] as float)))
 	_strike_poses()
@@ -60,16 +61,16 @@ func _setup(place: TripPlace, ending: RunEnding) -> void:
 	_camera.make_current()
 
 
-## How far along the row the cage stands from the middle of the trailer, parked.
-func _cage_off(row: Vector3) -> Vector3:
+## How far along the row the cargo stands from the middle of the trailer, parked.
+func _cargo_off(row: Vector3) -> Vector3:
 	var truck_parked := (_place.stops[-1] as Stop).parked(RigWay.nose_of(_place.truck))
-	return row * row.dot(truck_parked.basis * _place.cargo.numbers.stands_at)
+	return row * row.dot(truck_parked.basis * CARGO_AT)
 
 
 ## Parked as the crosses want it. What isn't hitched stays where it is, and so does what was lost, with whatever it carries.
 func _park(buyer: Stop, ending: RunEnding) -> void:
 	var truck := _place.truck
-	if ending.loss in [RunEnding.Loss.TRUCK_WRECKED, RunEnding.Loss.TRUCK_IN_RAVINE]:
+	if ending.loss == RunEnding.Loss.TRUCK_IN_RAVINE:
 		return
 	for id: int in _place.players.of_id:
 		truck.seats.empty(_place.players.of_id[id])
@@ -116,7 +117,7 @@ func _strike_poses() -> void:
 		_poses[figure] = POSES[i]
 	if figures.is_empty() or not _poses.has(figures[0]):
 		return
-	if figures.size() < 3 or not _poses.has(figures[1]):           # (two stand to both sides of the cage)
+	if figures.size() < 3 or not _poses.has(figures[1]):           # (two stand to both sides of the cargo)
 		_poses[figures[0]] = FigureLounge.Pose.THUMBS_UP if figures.size() == 1 else FigureLounge.Pose.ARMS_CROSSED
 		return
 	var one := _marks[figures[0]]
