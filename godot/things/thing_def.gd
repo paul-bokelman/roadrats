@@ -47,8 +47,6 @@ enum Work { NOTHING, SWING, DRINK, EAT, SWALLOW, POUR, TAKE }  ## what the punch
 
 @export_group("In the wind")
 @export var drag := 0.0                   ## newtons for each (metre a second) squared of air going past
-@export var blows_from := 0.0             ## out of anybody's hands, air this fast takes what is in it. 0: never
-@export var blows := 0.0                  ## so much a second
 
 @export_group("Lid")
 @export var opens := 0.0                  ## degrees the "lid" of its model turns, about its own x. 0: it has none that turns

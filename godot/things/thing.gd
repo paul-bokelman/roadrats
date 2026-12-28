@@ -1,7 +1,7 @@
 class_name Thing
 extends LooseThing
 ## Any object in the world: a rigid body whose properties are its ThingDef's. It rides, slides, falls off and is synced as
-## every LooseThing; here is what else can happen to it: it is in somebody's hands, hits somebody, breaks, sheds, blows away.
+## every LooseThing; here is what else can happen to it: it is in somebody's hands, hits somebody, is eaten, breaks, sheds, lies as ground.
 ## In a scene: thing.tscn with a `kind`. While playing: Things.put_out(). The host decides everything about it.
 ## Asleep in the world it does nothing at all, on any machine; asleep on a Ride it only goes along.
 
@@ -363,7 +363,7 @@ func _physics_process(delta: float) -> void:
 	if not is_mine:
 		return
 	_come_to_rest(delta)
-	if def.drag > 0.0 or def.blows > 0.0:
+	if def.drag > 0.0:
 		_blow(delta)
 	if contents != null:
 		contents.step(delta)
@@ -397,21 +397,19 @@ func _process(delta: float) -> void:
 		super(delta)
 
 
-## Fast enough to move it, or to take what is in it: then it can't sleep.
+## Fast enough to move it: then it can't sleep.
 func _feels_the_wind() -> bool:
 	var fast := ride.velocity.length()
-	return def.blows > 0.0 and fast > def.blows_from or def.drag * fast * fast > def.friction * def.mass * 7.0
+	return def.drag * fast * fast > def.friction * def.mass * 7.0
 
 
 ## The air is still in the world, so on a Ride it goes past.
 func _blow(delta: float) -> void:
 	var past := -true_velocity()
 	var fast := past.length()
-	if def.drag > 0.0 and fast > 2.0:
+	if fast > 2.0:
 		var push := (past * fast * def.drag).limit_length(def.mass * 60.0)
 		solid.apply_central_force(frame().basis.inverse() * push)
-	if def.blows > 0.0 and fast > def.blows_from and not contents.is_empty():
-		contents.blow_away(delta)
 
 
 # --- Hitting things ----------------------------------------------------------------------------------------------------------------

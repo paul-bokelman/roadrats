@@ -1,6 +1,6 @@
 class_name ThingContents
 extends RefCounted
-## What is in something: litres, notes, pills. It is poured, drunk, spilt or blown away; only the host changes how much is left.
+## What is in something: litres, bites, pills. It is poured, drunk, eaten or spilt; only the host changes how much is left.
 
 var left := 0.0:
 	set(value):
@@ -56,14 +56,6 @@ func step(delta: float) -> void:
 	if running:
 		take(_thing.def.spills * delta)
 		_thing.solid.sleeping = false
-
-
-func blow_away(delta: float) -> void:
-	take(_thing.def.blows * delta)
-	_thing.solid.sleeping = false
-	ThingBurst.notes(_thing, _thing.middle())
-	if is_empty():
-		Things.here(_thing).take_away(_thing)
 
 
 func hear(much: float, runs: bool) -> void:

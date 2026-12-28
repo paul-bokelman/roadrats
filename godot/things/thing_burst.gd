@@ -18,22 +18,10 @@ const COLOURS: Dictionary[ThingDef.Stuff, Color] = {
 	ThingDef.Stuff.EGG: Color(0.98, 0.74, 0.22),
 }
 const PIECES := {ThingDef.Stuff.STRAW: Vector3(0.09, 0.008, 0.008), ThingDef.Stuff.WOOD: Vector3(0.07, 0.012, 0.016), ThingDef.Stuff.PAPER: Vector3(0.15, 0.003, 0.065)}
-const NOTES_EVERY := 50              ## milliseconds
-
-static var _last_note := 0
-
 
 ## strength: 0 to 1.
 static func at(from: Node, place: Vector3, stuff: ThingDef.Stuff, strength: float) -> void:
 	_make(from, place, stuff, roundi(lerpf(4.0, 22.0, strength)), lerpf(1.0, 3.2, strength), 9.0, Vector3.ZERO)
-
-
-## Money in the wind.
-static func notes(from: Thing, place: Vector3) -> void:
-	if Time.get_ticks_msec() - _last_note < NOTES_EVERY:
-		return
-	_last_note = Time.get_ticks_msec()
-	_make(from, place, ThingDef.Stuff.PAPER, 3, 1.6, 1.2, from.true_velocity() * 0.25)
 
 
 static func _make(from: Node, place: Vector3, stuff: ThingDef.Stuff, many: int, fast: float, falls: float, along: Vector3) -> void:
