@@ -26,6 +26,16 @@ func test_far_off_they_cost_nothing() -> void:
 	check(get_tree().get_nodes_in_group(RavineDeck.GROUP).is_empty(), "the plain deck has made way for the bridge")
 
 
+func test_the_grazing_cattle_stand_clear_of_the_road() -> void:
+	await _stage(&"stampede", 200.0)
+	var road := stage.desert.road
+	var grazers := stage.events.get_node(^"Grazers")
+	check(grazers.get_child_count() >= 3, "%d of them stand there" % grazers.get_child_count())
+	for cow: Node3D in grazers.get_children():
+		var out := road.distance(cow.global_position)
+		check(out > 8.5 and stage.desert.surface(cow.global_position) == &"sand", "one stands %.1f m from the road's middle, on %s" % [out, stage.desert.surface(cow.global_position)])
+
+
 # --- The stampede --------------------------------------------------------------------------------------------------------------------
 
 func test_the_herd_comes_and_goes_and_never_touches_a_waiting_rig() -> void:

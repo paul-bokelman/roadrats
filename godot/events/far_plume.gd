@@ -39,6 +39,8 @@ func setup(desert: Desert, truck: Truck) -> void:
 
 ## One comes, now; if the valley has room for him there.
 func pass_by() -> void:
+	if not is_instance_valid(_truck) or not is_instance_valid(_desert):
+		return
 	var road := _desert.road
 	_along = road.nearest(_truck.global_position) + AHEAD
 	_beside = 0.0

@@ -40,6 +40,8 @@ func setup(desert: Desert, truck: Truck) -> void:
 
 ## A gust, now.
 func gust() -> void:
+	if not is_instance_valid(_truck) or not is_instance_valid(_desert):
+		return
 	var road := _desert.road
 	var side := 1.0 if randf() < 0.5 else -1.0
 	var from := road.nearest(_truck.global_position) + signf(_truck.forward_speed() + 0.01) * randf_range(AHEAD.x, AHEAD.y)
