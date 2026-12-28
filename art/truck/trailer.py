@@ -28,6 +28,7 @@ def build():
         K += [box((s*.62, 0, DECK-.13), (.10, L-.04, .12), 'steel_rust', .014), ]+rail(s)
         K.append(box((s*.62, .35, .60), (.09, 1.15, .07), 'steel_frame', .02)); K.append(box((s*.62, .35, .74), (.07, .14, .24), 'steel_frame', .01))
         K.append(lathe([(.062, 0), (.062, .018), (.046, .038), (0, .048)], 14, (s*.92, L/2+.012, DECK-.20), (0, 1, 0), ['eye_red' if s > 0 else 'eye_amber', 'steel'], [1, 0, 0])); K.append(box((s*.92, L/2-.04, DECK-.20), (.16, .09, .16), 'steel_frame', .016))
+    add('taillight_glow', [lathe([(.048, .037), (.032, .046), (0, .051)], 10, (s*.92, L/2+.012, DECK-.20), (0, 1, 0), 'glow_red') for s in (1, -1)], (0, L/2, DECK-.20))      # shown, faint, when the truck's lamp is lit
     for y in (-L/2+.03, -.9, .35, 1.2, L/2-.03): K.append(box((0, y, DECK-.12), (2.2, .07, .09), 'steel_rust', .012))
     for y in AXLES: K.append(tube([(-.86, y, R_WHEEL), (.86, y, R_WHEEL)], .045, 'steel_frame', 8))
     for s in (1, -1):                                                                  # bare hubs, for when a wheel is gone; pockets for stakes long gone, two stubs left

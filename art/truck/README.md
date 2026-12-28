@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 47,300 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 47,400 triangles, 70 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |
@@ -33,17 +33,18 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `wheel_FL FR RL RR` | About X; the front two steer about Y |
 | `steering_wheel` | `rotation.z`, plus = left. Its own Y is up, Z is the column. Rim 0.25 from the middle |
 | `door_L`, `door_R` | About Y: -70 and +70 (the mirror is part of it). Gone: two hinge pins and their bent leaves stay |
-| `hood` | About X: -50; the horns are on it. Gone: the engine shows |
+| `hood` | About X: -50, its origin (0, 1.54, 2.42); the horns are on its nose. **It slopes from y 1.54 at the cowl to 1.32 at the nose, so the driver sees the road over it** (from 8 m ahead, eye at (0.42, 1.80, 1.36)). Gone: the engine shows |
+| `headlight_glow`, `taillight_glow` (the trailer has a `taillight_glow` too) | Lit lenses in the `glow` material: **show every `*_glow` node only while the lamp is on** |
 | `headlight_L`, `headlight_R` | **The left one (the driver's) works.** The right one is dead and hangs from its origin (the wire's top, in the empty socket): let it swing |
 | `tailgate` | Modelled **down** (0). Shut: +90 about X (0.54 high, lower than the walls); its outside then says "IF YOU CAN READ THIS I LOST MY TRAILER" |
 | `chain_L`, `chain_R` | Modelled tight, for the tailgate down. Tailgate shut: point them straight down (about 25 degrees) |
 | `handbrake` | About X: -35 is pulled |
 | `radio_knob_L`, `radio_knob_R` | `rotation.z`, plus = left, any amount |
-| `needle_gas` | In a red pod that stands **on top of the dash**, right of the wheel, turned to the driver's eyes: 0.19 across, a painted E and F. Modelled at nought (empty): `rotation_degrees.z = -120 * share`. Red: the first third |
+| `needle_gas` | In a red pod that stands **on top of the dash above the radio**, at (-0.33, 1.69, 2.19), out of the driver's road and turned to his eyes: 0.19 across, a painted E and F. Modelled at nought (empty): `rotation_degrees.z = -120 * share`. Red: the first third |
 | `needle_heat` | Under the tape of a small dead dial; nothing to show. Goes when nothing names it |
 | `needle_speed` | Modelled at a stand: `rotation_degrees.z = -240 * share` |
 | `visor_L`, `visor_R` | Folded up; about X, -110 brings them down over the glass |
-| `dice`, `dash_hen` | Hang from and stand on their own origins: let them swing and nod, a few degrees about X and Z |
+| `dice`, `dash_hen` | The dice in the far right top corner of the windscreen, the hen at the far right of the dash. Hang from and stand on their own origins: let them swing and nod, a few degrees about X and Z |
 | `fuel_cap` | On the truck's **right**, 0.76 above the ground, 0.25 across, facing outwards. Off: move away and hide |
 | `hitch_pin` | Up 0.25 to uncouple |
 | `wheel_*`, `bumper_front` | Come off: a bare hub with its studs and a scraped bright face, two brackets stay. The bumper's origin is its rope-tied right end (-0.80, 0.50, 3.69): loose, it droops from there |
@@ -54,7 +55,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 
 **Colour:** faded turquoise (chosen by the owner) with cream; red for the odd door and what is turned; **yellow is what hands hold**. The other two are still in `truck.py` (`PALETTES`) for pictures.
 
-## Trailer (`out/trailer.glb`, 11,100 triangles, 20 surfaces). Origin: on the ground under the middle of the deck
+## Trailer (`out/trailer.glb`, 11,200 triangles, 21 surfaces). Origin: on the ground under the middle of the deck
 | | |
 |---|---|
 | Hitched | Its origin is 7.00 behind the truck's; the whole rig is 12.7 long |

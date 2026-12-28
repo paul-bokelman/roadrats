@@ -25,7 +25,7 @@ def cab():
     n = len(top); seg = lambda c: min(c, n-1-c)
     def hole(r, c):
         s = seg(c)
-        if 1 <= s <= 3 and 3 <= r <= 5: return True                 # windscreen
+        if 1 <= s <= 3 and 2 <= r <= 5: return True                 # windscreen, down to the belt: the road is read from the seat
         if 13 <= s <= 14 and 3 <= r <= 5: return True               # back window
         return 6 <= s <= 9 and 1 <= r <= 5                          # doorway
     # inside: teal metal below the windows, bare worn metal round them, a cream headliner
@@ -57,7 +57,7 @@ def parts():
         for i in range(n+1):
             a = math.radians(a0+(a1-a0)*i/n); d = Vector((math.sin(a), math.cos(a), 0)); h, _, _, _ = tree.ray_cast(ctr+d*3, -d); out.append(h+d*.004)
         return out
-    B += [tube(belt(63, -63, 14), .016, 'chrome', 6)]+[tube(belt(s*118, s*139, 4), .016, 'chrome', 6) for s in (1, -1)]
+    B += [tube(belt(63, -63, 14), .016, 'chrome', 6)]+[tube(belt(s*118, s*129, 3), .016, 'chrome', 6) for s in (1, -1)]
     for o, d, r, w, h, sd, m in (((2, -.72, .74), (-1, .0, 0), (0, 1, 0), .05, .06, 31, 'cloth_rust'), ((1.2, -.75, 3), (-.32, 0, -1), (0, 1, 0), .10, .05, 32, 'cloth_primer'), ((-.95, -1.45, 3), (.18, 0, -1), (0, 1, 0), .10, .06, 33, 'cloth_primer'), ((-.52, .5, 1.9), (0, -1, 0), (1, 0, 0), .10, .05, 34, 'cloth_primer')):
         B.append(decal(tree, o, d, r, blob(w, h, sd), m))
     # door seals, so no daylight shows round the doors from the seats
@@ -78,7 +78,7 @@ def parts():
         return out
     wz = lambda z: -1.94+(z-1.5)*(.295/.53)
     for s in (1, -1):
-        c = [(.035, 1.525), (.09, 1.505), (.35, 1.505), (.59, 1.505), (.672, 1.545), (.678, 1.72), (.652, 1.965), (.59, 2.028), (.35, 2.022), (.09, 2.022), (.035, 1.99), (.035, 1.76)]
+        c = [(.035, 1.405), (.09, 1.383), (.35, 1.383), (.59, 1.383), (.672, 1.425), (.678, 1.72), (.652, 1.965), (.59, 2.028), (.35, 2.022), (.09, 2.022), (.035, 1.99), (.035, 1.76)]
         P = [(s*x, wz(z)-.03+.07*(x/.7)**2.4, z) for x, z in c]
         B.append(rim(P, .025)); ws.append(mesh([Vector(p)+Vector((0, .02, 0)) for p in P], [tuple(range(len(P)))], 'glass', fix=False))
     P = [(x, -.640-(z-1.5)*.08, z) for x, z in [(.49, 1.56), (.43, 1.512), (0, 1.508), (-.43, 1.512), (-.49, 1.56), (-.49, 1.96), (-.43, 2.012), (0, 2.018), (.43, 2.012), (.49, 1.96)]]
@@ -91,14 +91,14 @@ def parts():
     if sum(p.normal.z for p in v.data.polygons) < 0: v.data.flip_normals()
     B.append(sub(v, 1, .026))
     for s in (1, -1):                                                                  # wipers, parked along the bottom edge: the road is clear
-        B.append(tube([(s*.14, -2.00, 1.505), (s*.25, -1.997, 1.525), (s*.37, -1.972, 1.553)], .012, 'toy_ink', 6))
-        B.append(tube([(s*.16, -1.968, 1.549), (s*.37, -1.955, 1.549), (s*.57, -1.927, 1.549)], .016, 'toy_ink', 6))
-        B.append(lathe([(.03, 0), (.03, .03), (0, .036)], 8, (s*.14, -1.985, 1.50), (0, -1, .7), 'steel'))
+        B.append(tube([(s*.14, -2.045, 1.370), (s*.25, -2.042, 1.378), (s*.37, -2.024, 1.388)], .010, 'toy_ink', 6))
+        B.append(tube([(s*.16, -2.030, 1.390), (s*.37, -2.016, 1.390), (s*.57, -1.987, 1.390)], .012, 'toy_ink', 6))
+        B.append(lathe([(.03, 0), (.03, .03), (0, .036)], 8, (s*.14, -2.03, 1.365), (0, -1, .7), 'steel'))
     B += bench()
     # the dash: speed behind the wheel; gas and heat beside it, where both of them can read them; the radio; a glovebox
-    B.append(box((0, -1.79, 1.36), (1.50, .22, .22), 'paint_main', .06, (.12, 0, 0), seg=2))
+    B.append(box((0, -1.79, 1.320), (1.50, .22, .15), 'paint_main', .05, (.12, 0, 0), seg=2))
     xs = [-.79, -.70, -.38, 0, .38, .70, .79]; fy = lambda x: -1.905+.30*abs(x/.80)**4
-    B.append(sub(grid([[Vector((x, fy(x)+(-1.63+.13*abs(x/.8)**4-fy(x))*t, z)) for x in xs] for t, z in ((0, 1.49), (.9, 1.485), (1, 1.45))], 'cloth_seat'), 1, .035))
+    B.append(sub(grid([[Vector((x, fy(x)+(-1.63+.13*abs(x/.8)**4-fy(x))*t, z)) for x in xs] for t, z in ((0, 1.392), (.5, 1.425), (.9, 1.458), (1, 1.440))], 'cloth_seat'), 1, .035))      # the dash top dips to the glass
     for n, (x, r, sweep) in DIALS.items(): B += dial(n, x, r, sweep)
     B += [box((GLOVE, -1.685, 1.37), (.27, .02, .135), 'paint_second', .010, (.12, 0, 0), seg=2), box((GLOVE, -1.668, 1.405), (.09, .03, .022), 'chrome', .008)]
     B += [box((RADIO, -1.675, 1.36), (.23, .05, .135), 'paint_dark', .016, (.12, 0, 0), seg=2), box((RADIO, -1.647, 1.392), (.18, .012, .044), 'toy_face', .006, (.12, 0, 0)), box((RADIO+.03, -1.639, 1.392), (.010, .008, .040), 'paint_red', 0, (.12, 0, 0))]
@@ -120,7 +120,7 @@ GLOVE, RADIO = -.600, -.330
 #        x, radius, how far the needle swings either side of straight up
 DIALS = {'speed': (.40, .086, 120), 'gas': (.11, .088, 60), 'heat': (-.165, .042, 60)}       # the gas stands on the dash in a red pod, where the driver can't miss it; the small one died long ago and is taped over
 AX = Vector((0, 1, .12)).normalized(); UP = Vector((0, -.12, 1)).normalized()
-POD = Vector((.11, -1.775, 1.590)); AXG = Vector((.26, 1, .30)).normalized(); UPG = (Vector((0, 0, 1))-AXG*AXG.z).normalized()       # the gas dial: its middle, the way it looks (at the driver's eyes), its up
+POD = Vector((-.33, -1.745, 1.545)); AXG = Vector((.67, .76, .10)).normalized(); UPG = (Vector((0, 0, 1))-AXG*AXG.z).normalized()       # the gas dial: its middle, the way it looks (at the driver's eyes), its up
 def aim(name): return (POD, AXG, UPG) if name == 'gas' else (Vector((DIALS[name][0], -1.690, 1.344)), AX, UP)
 def facing(ax=AX, up=None):
     """Axes for what turns facing the driver: in the game its own Y is up and Z comes towards him."""
@@ -199,7 +199,7 @@ def visor(s):
         plate(at((.016, .028), blob(.009, .006, 5, 9, .3)), 'toy_red', .005); plate([(.026, .016), (.038, .011), (.026, .007)], 'eye_amber', .005); plate(at((.019, .015), blob(.0024, .0024, 1, 6, 0)), 'toy_ink', .006)
         P.append(box(o+d*.062+n*.018, (.03, .022, .010), 'chrome', .004, (math.atan2(d.z, d.y), 0, 0)))
     else:                                                                              # a dream-catcher hangs off the other one, out of the road's way
-        top = h+Vector((.13, .012, -.012)); c = top+Vector((.004, .004, -.105)); R = .056; ring = lambda t, r=R: c+Vector((r*math.cos(t), .004*math.sin(t*2), r*math.sin(t)))
+        top = h+Vector((-.075, .012, -.012)); c = top+Vector((.004, .004, -.088)); R = .056; ring = lambda t, r=R: c+Vector((r*math.cos(t), .004*math.sin(t*2), r*math.sin(t)))
         P += [tube([top, ring(math.pi/2)], .003, 'toy_cream', 3), tube([ring(i*math.pi/6) for i in range(12)], .0075, 'cloth_rope', 5, True)]
         for i in range(5): P.append(tube([ring(i*math.pi*.4+.3), ring(i*math.pi*.4+.3+math.pi*.8)], .0022, 'toy_cream', 3))      # a star of thread
         P.append(lathe([(0, -.008), (.009, 0), (0, .008)], 6, c, (0, 1, 0), 'toy_sky'))
@@ -221,7 +221,7 @@ def hen(c):
     return P
 
 def dice():
-    h = Vector((.05, -1.582, 1.915)); return [tube([h, (.055, -1.575, 1.80)], .006, 'cloth_rope', 4), tube([h, (.10, -1.575, 1.86)], .006, 'cloth_rope', 4), box((.055, -1.575, 1.775), (.062, .062, .062), 'paint_odd', .012, (.2, .3, .4), seg=2), box((.112, -1.570, 1.835), (.062, .062, .062), 'paint_odd', .012, (.5, .2, .9), seg=2)], h
+    h = Vector((-0.600, -1.565, 2.030)); return [tube([h, (-0.595, -1.558, 1.915)], .006, 'cloth_rope', 4), tube([h, (-0.550, -1.558, 1.975)], .006, 'cloth_rope', 4), box((-0.595, -1.558, 1.890), (.062, .062, .062), 'paint_odd', .012, (.2, .3, .4), seg=2), box((-0.538, -1.553, 1.950), (.062, .062, .062), 'paint_odd', .012, (.5, .2, .9), seg=2)], h
 
 KNOBS = {'radio_knob_L': (RADIO+.070, -1.650, 1.333), 'radio_knob_R': (RADIO-.070, -1.650, 1.333)}
 def knob(at): return [lathe([(.012, 0), (.012, .012), (.026, .014), (.027, .036), (.020, .042), (0, .042)], 14, at, (0, 1, .12), 'paint_second'), box(Vector(at)+Vector((0, .044, .020)), (.006, .006, .016), 'toy_ink', 0)]

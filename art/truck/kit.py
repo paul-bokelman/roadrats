@@ -302,7 +302,7 @@ def fade(o):
     me.color_attributes.remove(me.color_attributes['Col']); wear = [x.value for x in me.attributes['Wear'].data]; me.attributes.remove(me.attributes['Wear'])
     a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = a
     side = {i: SIDE[m.name.split('.')[0]] for i, m in enumerate(me.materials) if m and m.name.split('.')[0] in SIDE}; base = [tuple(m.diffuse_color)[:3] if m else (1, 1, 1) for m in me.materials]
-    clean = [bool(m) and m.name.split('.')[0].startswith(('eye', 'chrome', 'toy', 'paint_hold')) for m in me.materials]      # what is wiped, held or lit keeps its colour
+    clean = [bool(m) and m.name.split('.')[0].startswith(('eye', 'glow', 'chrome', 'toy', 'paint_hold')) for m in me.materials]      # what is wiped, held or lit keeps its colour
     for p in me.polygons:
         sd = side.get(p.material_index)
         for li in p.loop_indices:

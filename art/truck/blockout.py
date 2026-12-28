@@ -47,7 +47,6 @@ def trailer(y, L, z, front, axles, r=.4, w=1.15, box=True, rails=True):
             for t in (0, .33, .66, 1): q = a+.06+(L-.12)*t; b(s*w, s*(w+.06), q-.04, q+.04, z-.1, z+.40, 'rust')
             b(s*(w-.04), s*w, a, a+L, z+.2, z+.36, 'wood')
         for q in axles: wheel(s*.95, a+q, r, .24, 'rust')
-    tiger((0, a+L/2, z))
     return a
 def layout(k):
     cab(); z = 1.1

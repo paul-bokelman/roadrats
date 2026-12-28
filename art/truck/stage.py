@@ -1,4 +1,4 @@
-"""What the rig is looked at in: desert, light, people, the caged tiger, cameras. Only for pictures; nothing here is exported.
+"""What the rig is looked at in: desert, light, people, cameras. Only for pictures; nothing here is exported.
 Axes: x = left of the truck, y = backwards, z = up."""
 import bpy, math, os, random
 from mathutils import Vector, Matrix
@@ -82,25 +82,6 @@ def guy(colour, at, yaw=0, pose='stand', hat='cap'):
         turn(rig, 'thigh_L', 'X', -38); turn(rig, 'shin_L', 'X', 20); turn(rig, 'thigh_R', 'X', 25)
         for s in 'LR': turn(rig, 'upper_'+s, 'Y', -48 if s == 'L' else 48)
     return e
-CAGE = os.environ.get('CAGE_DIR', f'{ROOT}/art/tiger/out')
-def tiger(at, yaw=0, action='cage'):
-    """The cage and the tiger, their floor's middle at `at`; yaw 0 looks to the truck."""
-    e = put(bpy.data.objects.new('cargo', None))
-    for f in ('cage.glb', 'tiger.glb'):
-        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{CAGE}/{f}'); new = [o for o in bpy.data.objects if o not in old]
-        for o in new:
-            if o.name.startswith('Icosphere'): o.hide_render = True
-            if o.type == 'ARMATURE':
-                a = bpy.data.actions.get(action)
-                if a:
-                    o.animation_data_create()
-                    for t in list(o.animation_data.nla_tracks): o.animation_data.nla_tracks.remove(t)
-                    o.animation_data.action = a
-                    if hasattr(o.animation_data, 'action_slot') and a.slots: o.animation_data.action_slot = a.slots[0]
-            if o.parent is None: o.parent = e; 
-            if f == 'tiger.glb' and o.parent is e: o.location.z += .10
-    e.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(R(yaw), 4, 'Z'); bpy.context.view_layer.update(); return e
-
 def shoot(path, eye, at, lens=45, size=(1200, 750), exposure=0, roll=0, ortho=0):
     s = bpy.context.scene; c = bpy.data.cameras.new('c'); c.lens = lens; c.clip_start = .03; c.clip_end = 2000; o = put(bpy.data.objects.new('c', c)); o.location = eye
     if ortho: c.type = 'ORTHO'; c.ortho_scale = ortho
