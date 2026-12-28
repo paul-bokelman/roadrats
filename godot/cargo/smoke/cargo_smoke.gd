@@ -335,19 +335,34 @@ func _use_rope(rope: int) -> void:
 	await pause(0.3)
 
 
-## The nearest rope that lies about: he stands by it, on the deck if it lies there, and takes it.
+## A rope that lies about with nothing else near it: he stands right by it, on the deck if it lies there, looks down and takes it.
 func _take_a_rope() -> bool:
-	var ropes := _ropes_lying()
-	if ropes.is_empty():
+	var rope: Thing = null
+	var clear := -1.0
+	for one: Thing in _ropes_lying():
+		var room := INF
+		for other: Thing in Thing.all:
+			if other != one and other != statue and other.kind in Statue.PIECES:
+				room = minf(room, other.middle().distance_to(one.middle()))
+		if room > clear:
+			clear = room
+			rope = one
+	if rope == null:
 		return false
-	var rope := ropes[0]
 	if rope.ride == trailer:
 		var at := rope.in_frame().origin
-		var front := clampf(at.z + (0.9 if at.z > -0.1 else -0.9), -1.6, 1.6)
-		lab.track.ride(me, clampf(at.x, -0.8, 0.8), front, PI, trailer)
+		var best := Vector3.ZERO
+		var far := -1.0
+		for i in 8:
+			var spot := at + Vector3(cos(TAU * i / 8.0), 0.0, sin(TAU * i / 8.0)) * 0.55
+			var off := Vector2(spot.x, spot.z + 0.1).length()       # (from the statue)
+			if absf(spot.x) < 0.95 and absf(spot.z) < 1.7 and off > far:
+				far = off
+				best = spot
+		lab.track.ride(me, best.x, best.z, PI, trailer)
 	else:
 		var away := (rope.middle() - trailer.global_position).slide(Vector3.UP).normalized()
-		me.put_at(Transform3D(Basis.IDENTITY, rope.middle() + away * 1.0 + Vector3.UP * 0.1))
+		me.put_at(Transform3D(Basis.IDENTITY, rope.middle() + away * 0.6 + Vector3.UP * 0.1))
 	await pause(0.6)
 	_look_at(rope.middle())
 	await pause(0.3)
