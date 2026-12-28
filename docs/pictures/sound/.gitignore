@@ -1,4 +1,4 @@
-# Big, and made again by audio/tools/scenes.py
+# Mixes made by a tool that is gone (the films below are the truth)
 *.wav
 # The game itself, filmed by godot/audio/wiring/sound_film.tscn: 10 MB each
 game_*
