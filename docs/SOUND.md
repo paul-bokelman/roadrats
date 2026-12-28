@@ -110,7 +110,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### People
 | Id | When | Takes |
 |---|---|---|
-| **breath_easy, breath_hard, breath_ragged** | By strength, for everybody near: none over 0.75; easy down to 0.6; hard to 0.3; ragged under it. The rate is the meter: one every 3.4 s at first, every 0.75 s with nothing left. Your own easy breath is 4 dB down; once you labour you hear it as plainly as a friend's | 5, 6, 6 |
+| **breath_easy, breath_hard, breath_ragged** | Every breath somebody near draws, in step with his chest (`Player.breath`): easy while lightly tired, hard below 0.6 of his strength, ragged below 0.3, and higher as it runs out. The rate is the meter: one in 2 s when lightly tired, one in 0.67 s with nothing left; none when fresh. Your own easy breath is 4 dB down; once you labour you hear it as plainly as a friend's | 5, 6, 6 |
 | **breath_gasp**, breath_relief | Spent: his hands open (heard to 45 m, as ragged breath is to 40: the others must know before he falls; easy breath only to 15). Strength comes back at once (food, water) | 3, 3 |
 | **step_ground, step_wood**, step_sand, step_rock, step_tar, step_floor | By what is underfoot; your own 4 dB down | 8, 7, 6, 6, 5, 4 |
 | land, land_wood, jump | A jump ends; he pushes off | 3, 3, 4 |

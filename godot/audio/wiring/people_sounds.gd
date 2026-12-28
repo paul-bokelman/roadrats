@@ -23,7 +23,6 @@ var _was: Dictionary[String, Array] = {}   ## state, beers, pill
 var _seated: Array[int] = []
 var _hover: Dictionary[int, SoundLoop] = {}
 var _surface := Callable()                 ## (position: Vector3) -> StringName: what the ground is there. None: dirt
-var _breath_in: Dictionary[int, float] = {}        ## authority -> seconds until he breathes again
 var _strength: Dictionary[int, float] = {}         ## and how much he had when last looked at
 var _rode: Dictionary[int, float] = {}             ## seconds since he was on something that moved fast
 
@@ -52,7 +51,7 @@ func look(delta: float) -> void:
 		if (player.seat != null) != (player.authority in _seated):
 			_gets_in(player)
 		_hovers(player)
-		_breathes(player, delta)
+		_breathes(player)
 		_rode[player.authority] = 0.0 if player.ride != null and player.ride.velocity.length() > T.thrown_from else _rode.get(player.authority, INF) + delta
 
 
@@ -76,34 +75,30 @@ func _mind_voices() -> void:
 
 # --- Breath ------------------------------------------------------------------------------------------------------------------
 
-## How spent somebody is, is heard: with strength to spare he only breathes after work; then harder and quicker; ragged when
-## nearly spent. The rate is the meter. Strength that jumps back (food, water) is a long breath out.
-func _breathes(player: Player, delta: float) -> void:
-	if player.down:
-		return
+## How spent somebody is, is heard: every breath he draws (Player.breath, in step with his chest) is easy, hard or ragged by
+## how tired he is, and comes as fast as he pants: the rate is the meter. His hands opening is a gasp; strength that jumps
+## back (food, water) is a long breath out.
+func _breathes(player: Player) -> void:
 	var who := player.authority
-	var strength := player.strength
 	if not _strength.has(who):
-		_strength[who] = strength
-		_breath_in[who] = randf() * T.breath_every.y
+		_strength[who] = player.strength
+		player.breath.connect(_on_breath.bind(player))
 		player.spent_changed.connect(func(on: bool) -> void:
 			if on:
-				Audio.play(&"breath_gasp", player.eyes())
-				_breath_in[who] = T.breath_every.x)
+				Audio.play(&"breath_gasp", player.eyes()))
 	var before := _strength[who]
-	_strength[who] = strength
-	if strength > before + T.relief_from:
+	_strength[who] = player.strength
+	if player.strength > before + T.relief_from and not player.down:
 		Audio.play(&"breath_relief", player.eyes(), T.own_breath if player.is_mine else 1.0)
-		_breath_in[who] = T.breath_every.y
+
+
+## amount: 0 at ease to 1 all in.
+func _on_breath(amount: float, player: Player) -> void:
+	if player.down:
 		return
-	_breath_in[who] -= delta
-	if _breath_in[who] > 0.0 or strength > T.breath_rests:
-		return
-	var spent := 1.0 - clampf(strength / T.breath_rests, 0.0, 1.0)       # 0 fresh enough to 1 nothing left
-	_breath_in[who] = lerpf(T.breath_every.y, T.breath_every.x, spent) * randf_range(0.9, 1.15)
-	var id := &"breath_ragged" if strength < T.breath_ragged else &"breath_hard" if strength < T.breath_hard else &"breath_easy"
+	var id := &"breath_ragged" if amount > 1.0 - T.breath_ragged else &"breath_hard" if amount > 1.0 - T.breath_hard else &"breath_easy"
 	# (my own easy breath is hardly there; once I labour I hear it as plainly as a friend's: it is all that tells me)
-	var high := 1.0 if id == &"breath_easy" else lerpf(T.breath_pitches.y, T.breath_pitches.x, clampf(strength / T.breath_hard, 0.0, 1.0))
+	var high := 1.0 if id == &"breath_easy" else lerpf(T.breath_pitches.x, T.breath_pitches.y, inverse_lerp(1.0 - T.breath_hard, 1.0, amount))
 	Audio.play(id, player.eyes(), T.own_breath if player.is_mine and id == &"breath_easy" else 1.0, high)
 
 

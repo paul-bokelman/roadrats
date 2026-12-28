@@ -83,10 +83,8 @@ extends Resource
 @export var scrapes_full := 0.0
 
 @export_group("People")
-@export var breath_rests := 0.0            ## strength above which he only breathes if you stand beside him: not at all
-@export var breath_hard := 0.0             ## below it: open-mouthed
+@export var breath_hard := 0.0             ## strength below which a breath is open-mouthed (above it: easy)
 @export var breath_ragged := 0.0           ## below it: ragged
-@export var breath_every := Vector2.ZERO   ## seconds between two breaths: nothing left, plenty left
 @export var breath_pitches := Vector2.ZERO ## laboured breath, and with nothing left: higher and tighter
 @export var own_breath := 0.0              ## his own, in his own ears
 @export var relief_from := 0.0             ## strength that comes back at once: a long breath out

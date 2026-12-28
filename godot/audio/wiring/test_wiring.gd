@@ -199,17 +199,13 @@ func test_the_statue_knocks_and_its_ropes_talk() -> void:
 
 func test_breath_tells_how_spent_he_is() -> void:
 	_wire()
-	await seconds(0.3)
-	me.strength = 1.0
-	sounds.people._strength[me.authority] = 1.0
+	await seconds(0.3)                         # (the wiring has looked at him: it listens to his breath now)
 	CleanSlate.silence()
-	for i in 20:
-		sounds.people._breathes(me, 0.25)
-	eq(Audio._world.playing(), 0, "fresh, he is not heard")
-	me.strength = 0.15
-	sounds.people._strength[me.authority] = 0.15
-	for i in 20:
-		sounds.people._breathes(me, 0.25)
+	me.breath.emit(0.2)
+	check(Audio._world._last_start.has(&"breath_easy") and not Audio._world._last_start.has(&"breath_hard"), "lightly tired, an easy breath")
+	me.breath.emit(0.5)
+	check(Audio._world._last_start.has(&"breath_hard"), "working, an open-mouthed one")
+	me.breath.emit(0.9)
 	check(Audio._world._last_start.has(&"breath_ragged"), "nearly spent, he is ragged")
 
 
