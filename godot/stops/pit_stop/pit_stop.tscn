@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" path="res://kit/stops/prickly_pear.tscn" id="prickly_pear"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_pump_dead.tscn" id="gas_pump_dead"]
 [ext_resource type="PackedScene" path="res://kit/stops/tyre_heap.tscn" id="tyre_heap"]
+[ext_resource type="PackedScene" path="res://kit/stops/tank_tower.tscn" id="tank_tower"]
+[ext_resource type="PackedScene" path="res://kit/stops/view_rail.tscn" id="view_rail"]
+[ext_resource type="PackedScene" path="res://things/thing.tscn" id="thing"]
 
 [node name="PitStop" type="Node3D"]
 script = ExtResource("stop")
@@ -38,7 +41,7 @@ rotation_degrees = Vector3(0, 165, 0)
 position = Vector3(0.4, 0, -5)
 
 [node name="PricklyPear" parent="." instance=ExtResource("prickly_pear")]
-position = Vector3(9.6, 0, -7.4)
+position = Vector3(-7.6, 0, -8.2)
 rotation_degrees = Vector3(0, 25, 0)
 
 [node name="GasPumpDead" parent="." instance=ExtResource("gas_pump_dead")]
@@ -48,6 +51,110 @@ rotation_degrees = Vector3(0, 20, 0)
 [node name="TyreHeap" parent="." instance=ExtResource("tyre_heap")]
 position = Vector3(-10, 0, -4.8)
 rotation_degrees = Vector3(0, 30, 0)
+
+[node name="TankTower" parent="." instance=ExtResource("tank_tower")]
+position = Vector3(9, 0, -10.5)
+rotation_degrees = Vector3(0, -30, 0)
+
+[node name="ViewRail" parent="." instance=ExtResource("view_rail")]
+position = Vector3(4.6, 0, -7.4)
+rotation_degrees = Vector3(0, 4, 0)
+
+[node name="ViewRail2" parent="." instance=ExtResource("view_rail")]
+position = Vector3(-1.4, 0, -8.4)
+rotation_degrees = Vector3(0, 186, 0)
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="Bale" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-7.0, 0.01, -4.2)
+rotation_degrees = Vector3(0, 12, 0)
+kind = &"hay_bale"
+
+[node name="Bale2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-6.9, 0.44, -4.3)
+rotation_degrees = Vector3(0, -20, 0)
+kind = &"hay_bale"
+
+[node name="Crate" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(4.1, 0.01, -5.7)
+rotation_degrees = Vector3(0, 10, 0)
+kind = &"crate"
+
+[node name="Crate2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(4.15, 0.44, -5.65)
+rotation_degrees = Vector3(0, -12, 0)
+kind = &"crate"
+
+[node name="Cone" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(10.8, 0.01, -1.3)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"traffic_cone"
+
+[node name="Cone2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-9.4, 0.01, -1.6)
+rotation_degrees = Vector3(0, 30, 0)
+kind = &"traffic_cone"
+
+[node name="Cone3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(1.5, 0.01, -3.3)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"traffic_cone"
+
+[node name="Bottle" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-3.9, 0.87, -5.45)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="Bottle2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-3.2, 0.87, -5.6)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="Bottle3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-3.0, 0.87, -5.35)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="Chest" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-1.6, 0.06, -4.6)
+rotation_degrees = Vector3(0, 25, 0)
+kind = &"cooler"
+
+[node name="Jug" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(7.6, 0.01, -8.3)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"water_jug"
+
+[node name="Jug2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(8.1, 0.01, -8.1)
+rotation_degrees = Vector3(0, 50, 0)
+kind = &"water_jug"
+
+[node name="Lamp" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(0.4, 0.89, -5.0)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"lantern"
+
+[node name="Coil" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-7.9, 0.01, -3.1)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"rope"
+
+[node name="Tyre" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-10.9, 0.01, -3.2)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"spare_tyre"
+
+[node name="Board" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(1.2, 0.01, -9.2)
+rotation_degrees = Vector3(0, 20, 0)
+kind = &"plank"
+
+[node name="Spade" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(11.6, 0.01, -5.8)
+rotation_degrees = Vector3(0, 70, 0)
+kind = &"shovel"
 
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-3.6, 0, 2)

@@ -431,74 +431,6 @@ def pocket_radio(m):
 # --- The yard ------------------------------------------------------------------------------------
 
 @piece("stops")
-def tyre_stack(m):
-    y = 0.0
-    for k in range(5):
-        r = 0.42 * m.rnd.uniform(0.94, 1.05)
-        tyre(m, (m.rnd.uniform(-0.06, 0.06), y, m.rnd.uniform(-0.06, 0.06)), r=r, wide=0.25)
-        y += 0.245
-    m.solid_round(0.42, y)
-
-
-@piece("stops")
-def tyre_heap(m):
-    """Two stacked, one leaning on them, one lying about."""
-    tyre(m, (0, 0, 0), wide=0.26, r=0.44)
-    tyre(m, (0.03, 0.255, 0.02), wide=0.25, r=0.42)
-    tyre(m, (0.62, 0.36, 0.12), (0, 10, 72), wide=0.24, r=0.41, hub=ORANGE)
-    tyre(m, (-0.25, 0, 0.86), wide=0.24, r=0.40, hub=(0.60, 0.66, 0.62))
-    m.solid_round(0.43, 0.5)
-    m.solid((0.32, 0.7, 0.7), (0.58, 0, 0.1))
-    m.solid_round(0.4, 0.24, (-0.25, 0, 0.86))
-
-
-def _car(m, body, roof, bonnet=True, wheels=True):
-    """A small round saloon that has seen things; nose to +x."""
-    m.rounds = 3
-    low = [(-2.05, 0.30), (-2.12, 0.62), (-2.00, 0.88), (-1.20, 0.96), (1.05, 0.96), (1.90, 0.84), (2.10, 0.62), (2.06, 0.30)]
-    m.extrude(low, 1.62, (0, 0, 0), body, "paint", bevel=0.13)
-    cab = [(-1.42, 0.90), (-1.06, 1.38), (-0.72, 1.52), (0.28, 1.52), (0.52, 1.42), (0.95, 0.90)]
-    m.rounds = 2
-    m.extrude([(x * 0.97, y - 0.015) for x, y in cab], 1.34, (0, 0, 0), PLUM, "toy", bevel=0.05)
-    m.extrude([(-1.12, 1.36), (-0.72, 1.55), (0.28, 1.55), (0.58, 1.40), (0.28, 1.44), (-0.72, 1.44)], 1.40, (0, 0, 0), roof, "paint", bevel=0.03)
-    for z in (-0.66, 0.66):
-        for a, b in (((-1.40, 0.92), (-1.02, 1.42)), ((-0.26, 0.92), (-0.26, 1.46)), ((0.92, 0.92), (0.50, 1.43))):
-            m.tube([(a[0], a[1], z * 1.04), (b[0], b[1], z)], 0.045, body, "paint", sides=6)
-    if bonnet:
-        m.box((0.98, 0.06, 1.20), (1.42, 0.90, 0), roof, "paint", (0, 0, -9), bevel=0.03)
-    else:
-        m.box((0.92, 0.05, 1.10), (1.42, 0.88, 0), PLUM, "toy", (0, 0, -9), bevel=0.02)
-        m.box((0.5, 0.24, 0.42), (1.45, 0.78, 0), CAGE, "steel", bevel=0.05)
-        m.box((0.06, 0.95, 1.2), (0.92, 0.95, 0), roof, "paint", (0, 0, 16), bevel=0.025)
-    for z in (-1, 1):
-        for x in (-1.28, 1.28):
-            arch = [(x + math.cos(math.pi * k / 10) * 0.45, 0.32 + math.sin(math.pi * k / 10) * 0.45) for k in range(11)]
-            m.extrude(arch, 0.05, (0, 0, z * 0.80), PLUM, "rubber")
-            if wheels:
-                with m.moved((x, 0.33, z * 0.74), (90 * z, 0, 0)):
-                    tyre(m, (0, -0.09, 0), r=0.33, wide=0.2, hub=CREAM, sides=16)
-        m.cyl(0.13, 0.08, (2.07, 0.64, z * 0.56), CREAM, "steel", sides=16, lie="x")
-    m.cyl(0.10, 0.10, (2.08, 0.64, 0.56), (1.0, 0.95, 0.80), "eye", sides=14, lie="x")
-    m.box((0.13, 0.13, 1.66), (2.10, 0.34, 0.02), CREAM, "steel", (4, 0, 0), bevel=0.04)
-    m.box((0.13, 0.13, 1.66), (-2.10, 0.34, 0), CREAM, "steel", bevel=0.04)
-    m.solid((4.2, 0.68, 1.62), (0, 0.28, 0))
-    m.solid((2.0, 0.6, 1.36), (-0.25, 0.94, 0))
-
-
-@piece("stops")
-@made_of(toy="eye", steel="paint")
-def wreck_car(m):
-    _car(m, MINT, (0.80, 0.78, 0.68))
-
-
-@piece("stops")
-@made_of(toy="eye", steel="paint")
-def wreck_car_open(m):
-    """No wheels, its bonnet up."""
-    _car(m, ORANGE, RUST, bonnet=False, wheels=False)
-
-
-@piece("stops")
 def workbench(m):
     m.rounds = 2
     m.box((2.2, 0.10, 0.72), (0, 0.84, 0), WOOD_PALE, "wood", bevel=0.025)
@@ -546,35 +478,6 @@ def drum(m):
 
 
 # --- The stall -----------------------------------------------------------------------------------
-
-@piece("stops")
-def parasol(m):
-    """Faded, eight panels, stuck in a tyre."""
-    tyre(m, (0, 0, 0), r=0.36, wide=0.2, hub=CONCRETE)
-    m.cyl(0.032, 2.75, (0, 0.05, 0), WHITE, "paint", sides=10)
-    with m.moved((0, 2.70, 0), (6, 0, -5)):
-        n, r = 8, 1.65
-        for k in range(n):
-            a, b = k * math.tau / n, (k + 1) * math.tau / n
-            mid = (a + b) / 2
-            tone = (0.90, 0.42, 0.36) if k % 2 else (0.96, 0.86, 0.72)
-            top = (0, 0.12, 0)
-            rows = [top]
-            pts = []
-            for share, y in ((0.55, -0.08), (1.0, -0.42)):
-                for ang, tuck in ((a, 1.0), (mid, 0.955), (b, 1.0)):
-                    pts.append((math.cos(ang) * r * share * tuck, y, math.sin(ang) * r * share * tuck))
-            for ang, tuck in ((a, 1.0), (mid, 0.955), (b, 1.0)):
-                pts.append((math.cos(ang) * r * tuck, -0.56, math.sin(ang) * r * tuck))
-            over = [top] + pts
-            under = [(x * 0.985, y - 0.02, z * 0.985) for x, y, z in over]
-            faces = [(0, 2, 1), (0, 3, 2), (1, 2, 5, 4), (2, 3, 6, 5), (4, 5, 8, 7), (5, 6, 9, 8)]
-            full = faces + [tuple(i + 10 for i in reversed(f)) for f in faces]
-            m._part(over + under, full, (0, 0, 0), tone, "cloth", (0, 0, 0), 0.0, sharp=math.radians(50))
-        ball(m, 0.05, (0, 0.15, 0), RED, "paint", 10, 6)
-    m.solid_round(0.36, 0.2)
-    m.solid_round(0.05, 2.7)
-
 
 @piece("stops")
 def folding_table(m):
@@ -654,21 +557,6 @@ def deckchair(m):
         m._part(verts + low, faces + [tuple(i + 2 * n for i in reversed(f)) for f in faces], (0, 0, 0), tone, "cloth", (0, 0, 0), 0.0, sharp=math.radians(70))
     m.solid((0.66, 0.4, 0.7), (0, 0, 0))
     m.solid((0.66, 0.5, 0.16), (0, 0.4, -0.32))
-
-
-@piece("stops")
-def bunting(m):
-    """Eight metres of pennants from a pole at 0 (3.1 high) to a hook at 8, 2.35."""
-    m.cyl(0.05, 3.15, (0, 0, 0), WOOD_DARK, "wood", sides=10, bevel=0.01)
-
-    def at(x):
-        return 3.1 - x * 0.094 - 0.62 * (1 - ((x - 4) / 4) ** 2)
-    m.tube([(k * 0.5, at(k * 0.5), 0) for k in range(17)], 0.014, CREAM, "cloth", sides=5)
-    tones = (RED, YELLOW, TEAL, WHITE, ORANGE)
-    for k in range(16):
-        x = 0.42 + k * 0.48
-        m.extrude([(x - 0.17, at(x - 0.17)), (x + 0.17, at(x + 0.17)), (x, at(x) - 0.42)], 0.014, (0, 0, 0), tones[k % 5], "cloth")
-    m.solid_round(0.05, 3.1)
 
 
 @piece("stops")
@@ -752,74 +640,6 @@ def bulb(m):
 
 
 # --- The rest area -------------------------------------------------------------------------------
-
-@piece("stops")
-def picnic_table(m):
-    m.rounds = 2
-    for k in range(4):
-        m.box((2.0, 0.07, 0.19), (0, 0.72, -0.30 + k * 0.20), WOOD_PALE if k % 2 else WOOD, "wood", bevel=0.02)
-    for s in (-1, 1):
-        for k in range(2):
-            m.box((2.0, 0.06, 0.16), (0, 0.42, s * (0.66 + k * 0.17)), WOOD_PALE if k else WOOD, "wood", bevel=0.02)
-    for x in (-0.72, 0.72):
-        for s in (-1, 1):
-            m.box((0.09, 0.88, 0.10), (x, -0.02, s * 0.58), WOOD_DARK, "wood", (-s * 28, 0, 0), bevel=0.015)
-        m.box((0.08, 0.10, 1.66), (x + 0.06, 0.34, 0), WOOD_DARK, "wood", bevel=0.015)
-        m.box((0.08, 0.08, 0.76), (x + 0.06, 0.65, 0), WOOD_DARK, "wood", bevel=0.015)
-    m.solid((2.0, 0.09, 0.8), (0, 0.70, 0))
-    for s in (-1, 1):
-        m.solid((2.0, 0.08, 0.34), (0, 0.41, s * 0.745))
-    m.solid((1.6, 0.6, 0.3), (0, 0.1, 0))
-
-
-@piece("stops")
-def phone_box(m):
-    """Glass on three sides, open at the front (+z)."""
-    m.rounds = 2
-    frame = TEAL
-    for x in (-0.45, 0.45):
-        for z in (-0.45, 0.45):
-            m.box((0.09, 2.2, 0.09), (x, 0, z), frame, "paint", bevel=0.02)
-        for y in (0.08, 0.95, 2.08):
-            m.box((0.06, 0.09, 0.84), (x, y, 0), frame, "paint", bevel=0.015)
-        m.box((0.03, 0.84, 0.82), (x, 0.14, 0), frame, "paint", bevel=0)
-        m.sheet(0.82, 1.06, (x, 1.03, 0), (0.55, 0.78, 0.82), "glass", (0, 90, 0))
-    for y in (0.08, 0.95, 2.08):
-        m.box((0.84, 0.09, 0.06), (0, y, -0.45), frame, "paint", bevel=0.015)
-    m.box((0.82, 0.84, 0.03), (0, 0.14, -0.45), frame, "paint", bevel=0)
-    m.sheet(0.82, 1.06, (0, 1.03, -0.45), (0.55, 0.78, 0.82), "glass")
-    m.box((1.06, 0.34, 1.06), (0, 2.15, 0), WHITE, "paint", bevel=0.07)
-    for rot in (0, 90, 180, 270):
-        with m.moved((0, 2.32, 0), (0, rot, 0)):
-            words(m, "PHONE", 0.19, (0, 0, 0.53), TEAL, thick=0.02, wide=0.8)
-    m.box((0.34, 0.52, 0.16), (0, 1.12, -0.34), PLUM, "toy", bevel=0.04)     # (the phone)
-    m.box((0.20, 0.20, 0.02), (0.04, 1.22, -0.26), (0.74, 0.74, 0.78), "toy", bevel=0.01)
-    m.tube([(-0.12, 1.54, -0.24), (-0.14, 1.48, -0.20), (-0.14, 1.28, -0.20), (-0.12, 1.22, -0.24)], 0.03, RED, "toy", sides=8)
-    m.box((1.0, 0.05, 1.0), (0, 0, 0), CONCRETE, "paint", bevel=0.01)
-    for x in (-0.45, 0.45):
-        m.solid((0.09, 2.2, 0.96), (x, 0, 0))
-    m.solid((0.9, 2.2, 0.09), (0, 0, -0.45))
-    m.solid((1.06, 0.34, 1.06), (0, 2.15, 0))
-
-
-@piece("stops")
-@made_of(steel="paint", rubber="eye", toy="eye")
-def viewer(m):
-    """Coin binoculars with a round face, looking at nothing to +z."""
-    m.rounds = 3
-    m.cyl(0.24, 0.10, (0, 0, 0), CONCRETE, "plaster", sides=18, bevel=0.03)
-    m.cyl(0.075, 1.12, (0, 0.05, 0), STEEL, "steel", sides=14, top=0.06)
-    with m.moved((0, 1.38, 0), (-4, 0, 0)):
-        ball(m, 0.27, (0, 0, 0), STEEL, "paint", 24, 14, squash=0.92)
-        m.rounds = 2
-        for x in (-0.115, 0.115):
-            m.cyl(0.085, 0.24, (x, 0.05, 0.22), STEEL, "paint", sides=18, lie="z", bevel=0.02)
-            m.cyl(0.066, 0.25, (x, 0.05, 0.225), DARK_GLASS, "eye", sides=18, lie="z", bevel=0.008)
-            m.cyl(0.045, 0.16, (x * 0.7, 0.05, -0.27), PLUM, "rubber", sides=14, lie="z", bevel=0.01)
-        m.box((0.12, 0.03, 0.05), (0, -0.14, 0.23), PLUM, "toy", bevel=0.01)
-    m.solid_round(0.1, 1.15)
-    m.solid((0.5, 0.45, 0.6), (0, 1.15, 0))
-
 
 @piece("stops")
 def prickly_pear(m):

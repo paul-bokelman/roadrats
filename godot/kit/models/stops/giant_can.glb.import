@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dpdk4l4u70hyk"
-path="res://.godot/imported/roof_name_gas.glb-9a02e348a79db3fccf68121fd92bf6af.scn"
+uid="uid://bsfla5x0bu40s"
+path="res://.godot/imported/giant_can.glb-e4018c2a57dddd636a33c80f27468c99.scn"
 
 [deps]
 
-source_file="res://kit/models/stops/roof_name_gas.glb"
-dest_files=["res://.godot/imported/roof_name_gas.glb-9a02e348a79db3fccf68121fd92bf6af.scn"]
+source_file="res://kit/models/stops/giant_can.glb"
+dest_files=["res://.godot/imported/giant_can.glb-e4018c2a57dddd636a33c80f27468c99.scn"]
 
 [params]
 

@@ -4,46 +4,213 @@ import math
 from look import piece
 from palette import *  # noqa: F403
 from stops import FLOOR, T, _bands, _open_door, _posts, _shell, _solid_front, _solid_shell
-from stops_parts import (DARK_GLASS, RUST, WHITE, awning, ball, bend, board, both_sides, crooked, flat_roof, made_of, patch, planks, post, ring, rounded, tall_sign, tiles,
+from stops_parts import (DARK_GLASS, RUST, WHITE, awning, ball, bend, board, both_sides, crooked, flat_roof, grown, made_of, patch, planks, post, ring, rounded, tall_sign, tiles,
                          tin, tyre, wall, window, words)
 
 
 # --- The start: Scenic View ----------------------------------------------------------------------
 
+TIN = (0.62, 0.66, 0.62)
+
+
+@piece("stops")
+def tank_tower(m):
+    """What a run sets out from, and what is seen of the place from far off: a wooden tank on four legs that don't agree,
+    SCENIC VIEW painted round it (read from the road, +z), and a big arrow hanging off it by one corner, pointing at nothing."""
+    foot, head, deck = 1.9, 1.35, 6.3
+    m.rounds = 2
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            lean = (-sx * 5.0 + m.rnd.uniform(-1.2, 1.2), -sz * 5.0 + m.rnd.uniform(-1.2, 1.2))
+            post(m, (sx * foot, 0, sz * foot), deck + 0.05, 0.16, m.rnd.choice((WOOD_DARK, WOOD)), "wood", lean, square=True, top=0.8)
+            m.box((0.6, 0.12, 0.6), (sx * foot, 0, sz * foot), CONCRETE, "plaster", (0, m.rnd.uniform(0, 40), 0), bevel=0.03)
+    m.rounds = 1
+    for turn in (0, 90, 180, 270):       # (braces: none of them the same)
+        with m.moved((0, 0, 0), (0, turn, 0)):
+            for low, high, way in ((0.5, 3.0, 1), (0.6, 3.1, -1), (3.2, 5.9, m.rnd.choice((-1, 1)))):
+                if m.rnd.random() < 0.2:
+                    continue
+                wide = foot * 2 - (low + high) / 2 * (foot - head) * 2 / deck
+                long = math.hypot(wide, high - low)
+                m.box((0.07, long, 0.14), (-way * wide / 2, low, foot - (low + high) / 2 * (foot - head) / deck + 0.04), m.rnd.choice((WOOD, WOOD_PALE, WOOD_DARK)), "wood",
+                      (-4.5, 0, -way * math.degrees(math.atan2(wide, high - low)) + m.rnd.uniform(-3, 3)), bevel=0.012)
+            m.box((head * 2 + 0.5, 0.14, 0.12), (0, 3.1 + m.rnd.uniform(-0.1, 0.1), foot - 3.1 * (foot - head) / deck + 0.02), WOOD_DARK, "wood", (0, 0, m.rnd.uniform(-3, 3)), bevel=0.02)
+    for k in range(9):      # (the deck)
+        m.box((0.42, 0.09, 3.9 + m.rnd.uniform(-0.3, 0.35)), (-1.74 + k * 0.435, deck, m.rnd.uniform(-0.1, 0.1)), m.rnd.choice((WOOD, WOOD_PALE)), "wood", bevel=0.015)
+    m.rounds = 2
+    low, r, tall = deck + 0.09, 1.95, 3.0
+    for k in range(18):       # (staves, some a hand's width longer)
+        a = k * math.tau / 18
+        tone = tuple(c * m.rnd.uniform(0.86, 1.08) for c in ((0.16, 0.58, 0.62) if k % 5 else (0.30, 0.66, 0.62)))
+        m.box((0.70, tall + m.rnd.uniform(-0.04, 0.22), 0.12), (math.sin(a) * r, low, math.cos(a) * r), tone, "paint", (0, math.degrees(a), 0), bevel=0.02, wob=0.015)
+    for y in (0.35, 1.5, 2.65):
+        ring(m, r + 0.07, 0.05, (0, low + y + m.rnd.uniform(-0.04, 0.04), 0), CAGE, "steel", (m.rnd.uniform(-1.5, 1.5), 0, m.rnd.uniform(-1.5, 1.5)), sides=18, around=6)
+    for row, (text, tall_of, y) in enumerate((("SCENIC", 0.80, 2.05), ("VIEW", 0.80, 1.0))):
+        each = 15.0
+        for k, letter in enumerate(text):
+            a = math.radians((k - (len(text) - 1) / 2) * each + (-4 if row else 3))
+            words(m, letter, tall_of, (math.sin(a) * (r + 0.065), low + y, math.cos(a) * (r + 0.065)), CREAM if row == 0 else YELLOW, (0, math.degrees(a), m.rnd.uniform(-5, 5)), thick=0.03)
+    patch(m, 0.9, 0.7, (math.sin(2.2) * (r + 0.08), low + 1.3, math.cos(2.2) * (r + 0.08)), TIN, (0, math.degrees(2.2), 9), mat="steel")
+    patch(m, 0.7, 0.9, (math.sin(-1.9) * (r + 0.08), low + 2.0, math.cos(-1.9) * (r + 0.08)), RUST, (0, math.degrees(-1.9), -6), mat="steel")
+    with m.moved((0.12, low + tall - 0.05, -0.08), (4, 0, -6)):       # (the lid sits crooked)
+        m.lathe([(2.42, 0.0), (2.36, 0.10), (0.30, 1.35), (0.05, 1.42)], (0, 0, 0), RUST, "steel", sides=12)
+        ball(m, 0.16, (0, 1.5, 0), YELLOW, "paint", 10, 6)
+    # the ladder up one leg: rungs are missing
+    with m.moved((foot + 0.1, 0, 0.5), (0, 0, 4.6)):
+        for z in (-0.24, 0.24):
+            m.box((0.07, deck + 1.0, 0.07), (0, 0.2, z), WOOD_PALE, "wood", bevel=0.015)
+        for k in range(15):
+            if k not in (4, 5, 11):
+                m.box((0.05, 0.05, 0.56), (0, 0.6 + k * 0.42, 0), WOOD, "wood", (m.rnd.uniform(-6, 6), 0, 0), bevel=0.012)
+    m.tube([(-0.6, low - 0.1, 0.5), (-0.62, low - 0.9, 0.52), (-0.5, low - 1.5, 0.6), (-0.52, low - 2.4, 0.62)], 0.07, CAGE, "steel", sides=8)      # (the spout)
+    # the arrow: hung from the deck's corner by one bolt, the other chain let go long ago
+    with m.moved((-1.9, deck - 0.25, 2.12), (0, 0, -24)):
+        arrow = [(-0.3, 0.55), (-3.0, 0.55), (-3.0, 1.05), (-4.6, 0.0), (-3.0, -1.05), (-3.0, -0.55), (-0.3, -0.55), (0.3, 0.0)]
+        m.extrude(arrow, 0.16, (0, -0.55, 0), YELLOW, "paint", bevel=0.05)
+        words(m, "VIEW", 0.62, (-1.75, -0.55, 0.085), PLUM, thick=0.03, wide=2.3, crooked=4)
+        with m.moved((0, 0, 0), (0, 180, 0)):
+            words(m, "VIEW", 0.62, (1.75, -0.55, 0.085), PLUM, thick=0.03, wide=2.3, crooked=4)
+        for k in range(5):
+            ball(m, 0.10, (-0.55 - k * 0.55, 0.06, 0.0), WARM, "glow", 8, 5)
+        ball(m, 0.09, (0.05, -0.5, 0.1), CAGE, "steel", 8, 5)
+    m.tube([(-0.2, deck, 2.1), (-0.6, deck - 0.5, 2.14), (-0.75, deck - 1.4, 2.16)], 0.025, CAGE, "steel", sides=5)      # (the chain that let go)
+    bend(m, lean=(3.5, -1.5), twist=7)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.solid((0.34, deck, 0.34), (sx * (foot + head) / 2, 0, sz * (foot + head) / 2), (sz * 5, 0, -sx * 5))
+    m.solid((4.0, 0.15, 4.0), (0.35, deck, -0.15))
+    m.solid_round(2.0, tall, (0.42, low, -0.2))
+    m.solid((4.6, 2.2, 0.2), (-3.4, deck - 2.9, 2.12))
+
+
 @piece("stops")
 def picnic_shelter(m):
-    """A pitched roof on four posts over a slab."""
+    """A pitched roof on four posts over a slab: it has been leaning this way for years, and a board is gone."""
     w, d = 5.4, 4.2
-    m.box((w, FLOOR, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0)
+    m.box((w, FLOOR, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0.02)
     m.rounds = 2
     for x in (-1, 1):
         for z in (-1, 1):
-            m.box((0.2, 2.6, 0.2), (x * 2.3, 0, z * 1.6), CREAM, "paint", bevel=0.04)
+            m.box((0.24, 2.6, 0.24), (x * 2.3, 0, z * 1.6), CREAM, "paint", bevel=0.04, taper=0.8)
             m.solid((0.2, 2.6, 0.2), (x * 2.3, 0, z * 1.6))
         m.box((0.16, 0.2, d - 0.5), (x * 2.3, 2.5, 0), CREAM, "wood", bevel=0.03)
     for z in (-1, 1):
         m.extrude([(-2.75, 2.62), (2.75, 2.62), (0, 3.62)], 0.10, (0, 0, z * 1.6), CREAM, "wood", bevel=0.02)
     slope = 20
+    tones = (MINT, tuple(c * 0.9 for c in MINT), (0.52, 0.78, 0.62), TEAL, MINT, RUST)
     for x in (-1, 1):
         for k in range(4):
-            m.box((3.15, 0.14, d / 4 + 0.12), (x * 1.45, 3.14, -d * 0.40 + k * (d / 4 + 0.07)), MINT if k % 2 == 0 else tuple(c * 0.93 for c in MINT), "paint", (0, 0, -x * slope), bevel=0.04)
+            if x > 0 and k == 1:
+                continue        # (the one that blew away)
+            m.box((3.15 + m.rnd.uniform(-0.1, 0.3), 0.14, d / 4 + 0.12), (x * 1.45, 3.14, -d * 0.40 + k * (d / 4 + 0.07)), tones[(k * 2 + (x > 0) * 3) % 6], "paint",
+                  (0, m.rnd.uniform(-2, 2), -x * slope + m.rnd.uniform(-1.5, 1.5)), bevel=0.04)
         m.solid((3.1, 0.12, d + 0.3), (x * 1.45, 3.12, 0), (0, 0, -x * slope))
-    m.box((0.3, 0.14, d + 0.55), (0, 3.68, 0), CREAM, "paint", bevel=0.05)
+    m.box((0.3, 0.14, d + 0.55), (0, 3.68, 0), CREAM, "paint", (0, 3, 0), bevel=0.05)
+    patch(m, 0.9, 0.7, (-1.5, 3.3, 0.9), (0.62, 0.66, 0.62), (-90, 0, slope), mat="paint")
+    bend(m, lean=(-4.0, 2.5), sag=0.3, twist=4)
     m.solid((w, FLOOR, d))
 
 
 @piece("stops")
-@tall_sign
 def sign_start(m):
-    """SCENIC VIEW, and an arrow at nothing. Faces +z and -z; the arrow points to the desert behind the stop on both."""
-    m.rounds = 2
-    _posts(m, (-1.2, 1.2), 5.4, WHITE, r=0.13)
-    board(m, 4.6, 2.1, 0.38, (0, 5.3, 0), TEAL, WHITE, rim=0.13, r=0.36)
-    arrow = [(-1.5, -0.22), (0.7, -0.22), (0.7, -0.62), (1.75, 0.0), (0.7, 0.62), (0.7, 0.22), (-1.5, 0.22)]
-    m.extrude(arrow, 0.30, (0, 3.55, 0), YELLOW, "paint", bevel=0.06)
+    """At the way in: YOU ARE HERE, and an arrow straight down to make sure. Boards on two posts that have had enough.
+    Faces +z and -z."""
+    for x, tall, lean in ((-1.7, 5.6, (2.5, 1.0)), (1.75, 5.1, (-4.0, -1.0))):
+        post(m, (x, 0, 0), tall, 0.15, WOOD_DARK, "wood", lean, square=True, top=0.8)
+    for turn in (0, 180):
+        with m.moved((0, 0, 0), (0, turn, 0)):
+            with m.moved((0, 3.3, 0.2), (0, 0, 3 if turn == 0 else -3)):
+                planks(m, 4.5, 1.9, (0, 0, 0), TEAL, 5, ragged=0.3, thick=0.08)
+                words(m, "YOU ARE", 0.62, (0, 1.38, 0.045), CREAM, thick=0.03, wide=3.8, crooked=4)
+                words(m, "HERE", 0.74, (0, 0.52, 0.045), YELLOW, thick=0.03, wide=3.8, crooked=5)
+    with m.moved((0.25, 2.95, 0), (0, 0, -97)):
+        arrow = [(-1.15, 0.2), (0.3, 0.2), (0.3, 0.55), (1.15, 0.0), (0.3, -0.55), (0.3, -0.2), (-1.15, -0.2)]
+        m.extrude(arrow, 0.5, (0, 0, 0), YELLOW, "paint", bevel=0.05)
+    for k in range(6):
+        ball(m, 0.10, (-1.9 + k * 0.76, 5.32 - k * 0.012, 0.0), WARM, "glow", 8, 5)
+    m.tube([(-1.95, 5.3, 0), (0, 5.22, 0), (1.9, 5.25, 0)], 0.02, CAGE, "steel", sides=5)
+    bend(m, lean=(-3.0, 0.0), twist=6)
+    m.solid((4.5, 1.9, 0.4), (0, 3.3, 0))
 
-    def face():
-        words(m, "SCENIC", 0.72, (0, 5.74, 0.215), WHITE, thick=0.07, wide=3.7, gap=1.05)
-        words(m, "VIEW", 0.72, (0, 4.86, 0.215), YELLOW, thick=0.07, wide=3.7, gap=1.05)
-    both_sides(m, face)
-    m.solid((4.6, 2.1, 0.38), (0, 4.25, 0))
+
+@piece("stops")
+def view_rail(m):
+    """A rail between you and the view: three posts and what is left of two rails. Along x."""
+    for k, x in enumerate((-2.6, -0.1, 2.5)):
+        post(m, (x, 0, 0), 1.25 + m.rnd.uniform(-0.1, 0.15), 0.10, WOOD_DARK, "wood", (m.rnd.uniform(-7, 7), m.rnd.uniform(-7, 7)), square=True, top=0.85)
+    m.box((2.7, 0.14, 0.07), (-1.35, 0.95, 0.09), WOOD, "wood", (0, 0, 2.5), bevel=0.015)
+    m.box((2.75, 0.14, 0.07), (1.2, 0.93, 0.09), WOOD_PALE, "wood", (0, 0, -3), bevel=0.015)
+    m.box((2.7, 0.14, 0.07), (-1.35, 0.5, 0.09), WOOD_PALE, "wood", (0, 0, -2), bevel=0.015)
+    m.box((2.4, 0.14, 0.07), (1.5, 0.22, 0.12), WOOD, "wood", (0, 0, -13), bevel=0.015)      # (one end has come off)
+    m.solid((5.4, 1.0, 0.16), (0, 0.1, 0.05))
+
+
+@piece("stops")
+@crooked(lean=(1.5, -2.5), twist=4, sag=0.05)
+def picnic_table(m):
+    m.rounds = 2
+    for k in range(4):
+        m.box((2.0, 0.07, 0.19), (0, 0.72, -0.30 + k * 0.20), WOOD_PALE if k % 2 else WOOD, "wood", bevel=0.02)
+    for s in (-1, 1):
+        for k in range(2):
+            m.box((2.0, 0.06, 0.16), (0, 0.42, s * (0.66 + k * 0.17)), WOOD_PALE if k else WOOD, "wood", bevel=0.02)
+    for x in (-0.72, 0.72):
+        for s in (-1, 1):
+            m.box((0.09, 0.88, 0.10), (x, -0.02, s * 0.58), WOOD_DARK, "wood", (-s * 28, 0, 0), bevel=0.015)
+        m.box((0.08, 0.10, 1.66), (x + 0.06, 0.34, 0), WOOD_DARK, "wood", bevel=0.015)
+        m.box((0.08, 0.08, 0.76), (x + 0.06, 0.65, 0), WOOD_DARK, "wood", bevel=0.015)
+    m.solid((2.0, 0.09, 0.8), (0, 0.70, 0))
+    for s in (-1, 1):
+        m.solid((2.0, 0.08, 0.34), (0, 0.41, s * 0.745))
+    m.solid((1.6, 0.6, 0.3), (0, 0.1, 0))
+
+
+@piece("stops")
+@crooked(lean=(5.5, -3.0), twist=5, swell=0.05)
+def phone_box(m):
+    """Glass on three sides, open at the front (+z)."""
+    m.rounds = 2
+    frame = TEAL
+    for x in (-0.45, 0.45):
+        for z in (-0.45, 0.45):
+            m.box((0.09, 2.2, 0.09), (x, 0, z), frame, "paint", bevel=0.02)
+        for y in (0.08, 0.95, 2.08):
+            m.box((0.06, 0.09, 0.84), (x, y, 0), frame, "paint", bevel=0.015)
+        m.box((0.03, 0.84, 0.82), (x, 0.14, 0), frame, "paint", bevel=0)
+        m.sheet(0.82, 1.06, (x, 1.03, 0), (0.55, 0.78, 0.82), "glass", (0, 90, 0))
+    for y in (0.08, 0.95, 2.08):
+        m.box((0.84, 0.09, 0.06), (0, y, -0.45), frame, "paint", bevel=0.015)
+    m.box((0.82, 0.84, 0.03), (0, 0.14, -0.45), frame, "paint", bevel=0)
+    m.sheet(0.82, 1.06, (0, 1.03, -0.45), (0.55, 0.78, 0.82), "glass")
+    m.box((1.06, 0.34, 1.06), (0, 2.15, 0), WHITE, "paint", bevel=0.07)
+    for rot in (0, 90, 180, 270):
+        with m.moved((0, 2.32, 0), (0, rot, 0)):
+            words(m, "PHONE", 0.19, (0, 0, 0.53), TEAL, thick=0.02, wide=0.8)
+    m.box((0.34, 0.52, 0.16), (0, 1.12, -0.34), PLUM, "toy", bevel=0.04)     # (the phone)
+    m.box((0.20, 0.20, 0.02), (0.04, 1.22, -0.26), (0.74, 0.74, 0.78), "toy", bevel=0.01)
+    m.tube([(-0.12, 1.54, -0.24), (-0.14, 1.48, -0.20), (-0.14, 1.28, -0.20), (-0.12, 1.22, -0.24)], 0.03, RED, "toy", sides=8)
+    m.box((1.0, 0.05, 1.0), (0, 0, 0), CONCRETE, "paint", bevel=0.01)
+    for x in (-0.45, 0.45):
+        m.solid((0.09, 2.2, 0.96), (x, 0, 0))
+    m.solid((0.9, 2.2, 0.09), (0, 0, -0.45))
+    m.solid((1.06, 0.34, 1.06), (0, 2.15, 0))
+
+
+@piece("stops")
+@crooked(lean=(-5.0, 3.0))
+@made_of(steel="paint", rubber="eye", toy="eye")
+def viewer(m):
+    """Coin binoculars with a round face, looking at nothing to +z."""
+    m.rounds = 3
+    m.cyl(0.24, 0.10, (0, 0, 0), CONCRETE, "plaster", sides=18, bevel=0.03)
+    m.cyl(0.075, 1.12, (0, 0.05, 0), STEEL, "steel", sides=14, top=0.06)
+    with m.moved((0, 1.38, 0), (-4, 0, 0)):
+        ball(m, 0.27, (0, 0, 0), STEEL, "paint", 24, 14, squash=0.92)
+        m.rounds = 2
+        for x in (-0.115, 0.115):
+            m.cyl(0.085, 0.24, (x, 0.05, 0.22), STEEL, "paint", sides=18, lie="z", bevel=0.02)
+            m.cyl(0.066, 0.25, (x, 0.05, 0.225), DARK_GLASS, "eye", sides=18, lie="z", bevel=0.008)
+            m.cyl(0.045, 0.16, (x * 0.7, 0.05, -0.27), PLUM, "rubber", sides=14, lie="z", bevel=0.01)
+        m.box((0.12, 0.03, 0.05), (0, -0.14, 0.23), PLUM, "toy", bevel=0.01)
+    m.solid_round(0.1, 1.15)
+    m.solid((0.5, 0.45, 0.6), (0, 1.15, 0))

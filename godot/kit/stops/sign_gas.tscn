@@ -3,28 +3,51 @@
 [ext_resource type="PackedScene" path="res://kit/models/stops/sign_gas.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="solid1"]
-radius = 0.189
-height = 11.34
+radius = 0.24
+height = 12.7
 
 [sub_resource type="CylinderShape3D" id="solid2"]
-radius = 0.189
-height = 11.34
+radius = 0.24
+height = 12.1
 
-[sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(6.345, 7.56, 0.54)
+[sub_resource type="CylinderShape3D" id="solid3"]
+radius = 0.26
+height = 12
+
+[sub_resource type="CylinderShape3D" id="solid4"]
+radius = 0.26
+height = 12
+
+[sub_resource type="BoxShape3D" id="solid5"]
+size = Vector3(6.4, 4.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="solid6"]
+size = Vector3(4.7, 3, 0.36)
 
 [node name="SignGas" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(-1.552, 5.67, 0)
+position = Vector3(-2.5, 6.35, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(1.552, 5.67, 0)
+position = Vector3(2.5, 6.05, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(0, 9.99, 0)
+position = Vector3(-2.5, 6, 0)
 shape = SubResource("solid3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(2.5, 6, 0)
+shape = SubResource("solid4")
+
+[node name="Solid5" type="CollisionShape3D" parent="."]
+position = Vector3(0.2, 10.4, 0)
+shape = SubResource("solid5")
+
+[node name="Solid6" type="CollisionShape3D" parent="."]
+position = Vector3(0, 6.7, 0)
+shape = SubResource("solid6")
