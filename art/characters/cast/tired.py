@@ -12,8 +12,8 @@ from shapes import ramp
 from paint import blob, times
 
 HOT, SPENT, WET, TIDE, DROP = (1.0, .62, .62), (.80, .74, .82), (.64, .61, .60), (.80, .77, .72), (226, 240, 255)        # (wet cloth stays warm: grey, he is a rock when he lies down)
-RED = ((.22, .55, .55), (.30, .50, .50), (.40, .38, .45))          # a stage: (how red all over, from where a blotch begins, how much redder it is)
-REACH = (.75, 1.0, 1.25)                                           # how far the wet has spread
+RED = ((.30, .55, .40), (.58, .50, .36), (.82, .40, .18))          # a stage: (how red all over, from where a blotch begins, how much redder it is)
+REACH = (.8, 1.15, 1.5)                                            # how far the wet has spread
 TONGUE = ((.045, .008), (.088, .085))                             # stages 2 and 3: how far out, how far it hangs
 # drops on his head: ('front', across, height) or ('round', height, degrees from his front), how big, from which stage
 BROW = [(('front', .07, 1.285), .012, 1), (('front', -.12, 1.25), .011, 1), (('front', .21, 1.235), .010, 1),
@@ -36,7 +36,7 @@ def reach(g, X, k):
     "how wet his shirt is there: under his arms, down his chest, down his back (wet from about .3)"
     s = REACH[k - 1]; front = ramp(.05, -.1, X[:, 1])
     return np.max([blob(X, a[0] + np.array((0, 0, -.17)), np.array((.11, .2, .13)) * s) for a in g.A]
-                  + [front * blob(X, (.02, -.3, .60), np.array((.11, .3, .14)) * s), (1 - front) * blob(X, (0, .3, .64), np.array((.13, .3, .16)) * s)], axis=0)
+                  + [front * blob(X, (.0, -.3, .56), np.array((.14, .3, .16)) * s), (1 - front) * blob(X, (0, .3, .62), np.array((.15, .3, .18)) * s)], axis=0)
 
 def wet(g, n, X, C, k):
     if not n.startswith(('vest', 'polo', 'jacket')) or n.startswith(('polo_btn', 'jacket_zip', 'jacket_patch')): return C
