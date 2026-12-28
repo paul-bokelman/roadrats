@@ -25,6 +25,7 @@ tonemap_white = 3.0
 fog_enabled = true
 fog_mode = 1
 fog_sky_affect = 0.0
+fog_aerial_perspective = 0.35
 glow_intensity = 0.35
 glow_bloom = 0.0
 glow_blend_mode = 1

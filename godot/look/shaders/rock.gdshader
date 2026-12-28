@@ -7,7 +7,7 @@ render_mode specular_disabled;
 #include "res://look/shaders/land.gdshaderinc"
 
 uniform vec4 base : source_color = vec4(1.0);
-uniform vec4 dust : source_color = vec4(0.93, 0.78, 0.60, 1.0);
+uniform vec4 dust : source_color = vec4(0.95, 0.78, 0.50, 1.0);   // gold sand; it takes a third of the rock's own colour, so it is never snow
 uniform float layer = 2.6;                            // metres, about
 varying vec3 world;
 varying vec3 way;
@@ -40,7 +40,7 @@ void fragment() {
 	colour = mix(colour, colour * vec3(0.84, 0.82, 1.03), smoothstep(0.86, 0.875, 1.0 - hand.g) * 0.6);
 	colour = mix(colour, rock * 1.25 + 0.05, (1.0 - COLOR.a) * smoothstep(0.25, 0.5, hand.b));
 	float lying = smoothstep(0.62, 0.67, way.y + (hand.b - 0.5) * 0.36);
-	colour = mix(colour, dust.rgb * mix(0.93, 1.05, hand.r), lying * 0.9);
+	colour = mix(colour, mix(dust.rgb, rock * 1.3 + 0.05, 0.35) * mix(0.93, 1.05, hand.r), lying * 0.9);
 	ALBEDO = colour;
 	ROUGHNESS = 1.0;
 }
