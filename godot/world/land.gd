@@ -228,7 +228,8 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 					land += 3.4 * ridge * ridge * dune
 				if lies.g > 0.02:
 					var level := _wide.get_noise_2d(x * 7.0 + 500.0, z * 7.0) * 5.0
-					land += 2.3 * (floorf(level) + smoothstep(0.44, 0.56, level - floorf(level)) - level * 0.5) * lies.g * open
+					# (their risers are slopes of sand a truck gets up, not walls: as walls they were rows of square pits)
+					land += 1.7 * (floorf(level) + smoothstep(0.15, 0.85, level - floorf(level)) - level * 0.5) * lies.g * open
 				if lies.b > 0.02:
 					wash = (1.0 - smoothstep(0.0, 0.075, absf(_tint.get_noise_2d(x * 3.0 - 200.0, z * 3.0)))) * lies.b * open
 					land -= 1.3 * wash
