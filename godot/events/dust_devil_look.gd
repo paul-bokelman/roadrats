@@ -17,6 +17,8 @@ const WEED_RADIUS := 0.46
 const TOP := 17.0
 const SIZE := 1.9                           ## how much larger than it was drawn: 25 m tall, its skirt 21 across
 const INSIDE := 7.5                         ## metres from its middle: the haze begins
+const AIR_EVERY := 1.0                      ## seconds between two looks at the hour
+const PALER := 0.45                         ## how far its edge is from the air's colour towards white
 
 static var _scene: PackedScene                 ## kept: let go of, all of it would be made ready again when the dust devil comes
 var _devil: DustDevil
@@ -26,6 +28,8 @@ var _rolling: Array[Node3D] = []
 var _dust: DustPuff
 var _was := Vector3.ZERO
 var _lean := Vector2.ZERO
+var _air: DesertAir = null
+var _air_wait := 0.0
 
 @onready var _haze: MeshInstance3D = $Haze
 @onready var _parts: Node3D = $Parts
@@ -67,6 +71,8 @@ func setup(devil: DustDevil) -> void:
 		_rolling.append(weed)
 	_dust = DustPuff.trail(self, 56, Vector3(6.5, 0.5, 6.5), 1.5)
 	_parts.scale = Vector3.ONE * SIZE
+	var airs := get_tree().root.find_children("*", "DesertAir", true, false)
+	_air = airs[0] as DesertAir if not airs.is_empty() else null
 	show_it()
 
 
@@ -102,6 +108,15 @@ func show_it() -> void:
 		material.set_shader_parameter(&"up_to", lerpf(1.0, TOP + 3.0, grown))
 		material.set_shader_parameter(&"above", lerpf(-2.5, TOP, dying))
 		material.set_shader_parameter(&"lean", _lean)
+	_air_wait -= get_process_delta_time()
+	if _air_wait <= 0.0 and is_instance_valid(_air):
+		_air_wait = AIR_EVERY
+		var haze := DesertAir.mood_at(_air.day).haze
+		var edge := haze.lerp(Color.WHITE, PALER)
+		var shows := clampf((0.95 - haze.get_luminance()) * 1.6, 0.25, 1.0)      # (midday 0.25, dusk 0.8, night all of it)
+		for material: ShaderMaterial in _materials:
+			material.set_shader_parameter(&"edge", edge)
+			material.set_shader_parameter(&"edge_shows", shows)
 	_dust.position = _devil.centre + Vector3.UP * 0.3
 	_dust.emitting = _devil.strength > 0.3
 	_show_what_flies(clock)
