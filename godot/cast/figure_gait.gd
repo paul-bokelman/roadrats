@@ -21,6 +21,10 @@ const DRUMS_UP := 0.055             ## metres every beat throws him off the seat
 const DRUMS_OVER := 0.15            ## radians he is thrown from side to side meanwhile
 const RUNS_AWAY := 4.0              ## treads from which they do that with all their might
 const DANGLES := 0.12               ## metres over the floor: from here on the feet of somebody who sits hang free
+const BREATHS := Vector2(0.3, 1.5)  ## breaths a second: at ease, and with nothing left
+const HEAVES := 0.03                ## of his height, in and out, with nothing left
+const HUNCHES := 0.36               ## radians his trunk hangs forward then, and comes up this much of it with every breath
+const HANGS_HEAD := 0.42
 const FEELS := 0.4                  ## metres above and below where he is: his feet find ground this far
 
 var facing := 0.0                   ## where his feet point, seen from what he stands on
@@ -70,6 +74,8 @@ var _braced := FigureSpring.new()   ## against what pushes him, to his right
 var _braced_ahead := FigureSpring.new()
 var _wide := 0.0                    ## 0 to 1: how firmly he has to stand
 var _over := 0.0                    ## to the steering wheel; plus is to his right
+var _breath := 0.0                  ## 0 to 1 over one breath; at 0 he begins to breathe in
+var _tired := 0.0
 
 
 func _init(figure: Figure) -> void:
@@ -363,10 +369,17 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	_tilt.follow((side + over * _tuning.waddle) * (0.4 if is_own else 1.0) + 0.018 * sin(_time * 0.9) * (1.0 - going), _tuning.wobble * 2.2, _tuning.wobble_drag * 1.6, delta)
 	_lag.follow(_tilt.at, _tuning.wobble, _tuning.wobble_drag * 0.7, delta)
 
+	_tired = move_toward(_tired, _figure.tired, delta * 0.8)
+	_breath += delta * lerpf(BREATHS.x, BREATHS.y, _tired)
+	if _breath >= 1.0:
+		_breath -= 1.0
+		if _tired > 0.12 and _figure.flop == null:
+			_figure.breath.emit(_tired)
+	var heave := sin(TAU * _breath) * _tired                         # 1: full of air
 	_crouch = move_toward(_crouch, 1.0 if _figure.crouching else 0.0, delta * 7.0)
 	var bounce := lerpf(_tuning.bounce, _tuning.bounce_fast, run) * _leg_part
 	_press.follow(-0.11 * _crouch - beat * 0.035 * run, 260.0, 13.0, delta)
-	squash = clampf(_press.at, -0.34, 0.22)
+	squash = clampf(_press.at, -0.34, 0.22) + heave * HEAVES
 	if is_own:
 		squash *= 0.3
 	var up := (0.35 - beat) * bounce * going - _crouch * _tuning.crouch * _leg - going * _tuning.sink * _leg - _wide * (1.0 - going) * 0.13 * _leg
@@ -389,16 +402,18 @@ func _carry_trunk(duty: float, delta: float) -> void:
 	var twist := -ahead * _tuning.twist * lerpf(0.5, 1.0, run)
 	var pitch := _lean.at - ducks * (1.0 - DUCKS_HIPS) / DUCKS_OVER
 	var hunch := -0.55 * _crouch * quiet + 0.012 * sin(_time * 2.1) + (0.08 if seat >= 0.0 else 0.0)
+	hunch -= HUNCHES * (_tired - heave * 0.4) * quiet * (0.5 if seat >= 0.0 else 1.0)
 	var bow := _tilt.at
 	var trails := (_lag.at - _tilt.at) * 1.1
 	_turn(FigureBones.PELVIS, pitch * 0.5 - drunk.y * 0.5, twist, bow * 0.7 - drunk.x * 0.5)
 	_turn(FigureBones.SPINE, pitch * 0.3 + hunch * 0.5 - drunk.y * 0.3, -twist * 1.1 + _figure.twist * 0.5, trails * 0.5 - drunk.x * 0.3)
 	_turn(FigureBones.CHEST, pitch * 0.2 + hunch * 0.5 - drunk.y * 0.2, -twist * 0.7 + aim * 0.16 + _figure.twist * 0.5, trails * 0.5 - bow * 0.15 - drunk.x * 0.2)
 	trunk_pitch = pitch + hunch
-	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42) + _figure.drinks * 0.3 if not is_own else 0.0      # (his chin would come over his collar, before his own eyes)
+	var nod := clampf((_figure.look_pitch * 0.8 - trunk_pitch * 0.75) * 0.5, -0.42, 0.42) + _figure.drinks * 0.3 - HANGS_HEAD * (_tired - heave * 0.3) * (1.0 - _figure.drinks) if not is_own else 0.0      # (his chin would come over his collar, before his own eyes)
 	_turn(FigureBones.NECK, nod, twist * 0.4 + aim * 0.4, trails * 0.3 - bow * 0.2)
 	_turn(FigureBones.HEAD, nod, twist * 0.4 + aim * 0.42, trails * 0.3 - bow * 0.1)
 	_bones.shift[FigureBones.PELVIS] = _bones.offset[FigureBones.PELVIS] + sway
+	_bones.shift[FigureBones.CHEST] = _bones.offset[FigureBones.CHEST] + Vector3(0.0, heave * 0.022, 0.0) * (0.3 if is_own else 1.0)
 	_figure.lounging.bend_trunk()
 	var hips := Transform3D(Basis(_bones.turn[FigureBones.PELVIS]), _bones.shift[FigureBones.PELVIS])
 	for leg in 2:

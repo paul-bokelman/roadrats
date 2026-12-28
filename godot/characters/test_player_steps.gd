@@ -1,5 +1,5 @@
 extends TrackSuite
-## Over the real truck and trailer on foot: the steps between them at speed, and up its side.
+## Over the real truck and trailer on foot: the steps between them at speed, and up the treads at its side.
 
 
 func _tows() -> bool:
@@ -40,34 +40,29 @@ func test_from_deck_to_deck_and_back_at_speed() -> void:
 		await seconds(0.3)
 		print("    at %.0f m/s to the %s: %.3f m at most in one step, at %.2f; walking is %.3f; now at " % [truck.forward_speed(), "trailer" if back else "truck", seen[0], seen[1], me.tuning.walk_speed / 120.0], _at())
 		check((me.ride == trailer) == back and me.ride != null and not me.down, "he gets across")
-		check(seen[0] as float < 0.075, "without a jump: %.3f" % seen[0])
+		check(seen[0] as float < 0.075, "without a jerk: %.3f" % seen[0])
 
 
-func test_up_the_side_and_over_the_wall() -> void:
+func test_up_the_treads_at_its_side_without_a_jump() -> void:
 	box_away()
 	track.trailer.coupling.use(me)
 	truck.handbrake_on = true
+	truck.linear_velocity = Vector3.ZERO
+	await seconds(1.0)
 	for side: float in [1.0, -1.0]:
-		me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(side * 2.0, 0.05, -0.94)))
+		me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(side * 2.4, 0.05, -0.9)))
 		me.yaw = truck.global_basis.get_euler().y + PI * 0.5 * side
 		await seconds(0.3)
-		wants.jump = true
 		wants.move = Vector2(0, -1)
-		await seconds(1.0)
+		for i in 240:
+			await steps(1)
+			if me.ride == truck and me.on_floor and absf(me.in_frame().origin.x) < 0.9:
+				break
 		wants.move = Vector2.ZERO
-		await seconds(0.5)
-		var on := me.in_frame().origin
-		print("    side %d: on the step at " % side, on, " eyes %.2f over the wall" % (on.y + me.eye_height() - 2.38), " tiptoe %.2f" % me.local.movement.tiptoe)
-		check(me.ride == truck and on.y > 0.5 and absf(on.x) > 1.0, "he stands on the step")
-		me.pitch = 0.2
-		wants.move = Vector2(0, -1)
-		wants.jump = true
-		await seconds(1.5)
-		wants.move = Vector2.ZERO
-		await seconds(0.5)
-		on = me.in_frame().origin
-		print("      over the wall: ", on)
-		check(me.ride == truck and absf(on.x) < 1.1 and absf(on.y - truck.deck_height) < 0.1, "he is on the deck")
+		await seconds(0.4)
+		var on := truck.global_transform.affine_inverse() * me.global_position
+		print("    side %d: walked up the treads to " % side, on)
+		check(me.ride == truck and absf(on.x) < 1.15 and absf(on.y - truck.deck_height) < 0.1, "he is on the deck")
 
 
 func test_from_the_running_board_into_the_cab() -> void:

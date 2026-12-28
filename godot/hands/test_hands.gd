@@ -31,10 +31,14 @@ func test_what_takes_two_hands_needs_both() -> void:
 
 func test_every_thing_sits_in_his_hands() -> void:
 	for kind: StringName in Content.ids(&"thing"):
-		var thing := hold(me, kind) if not (Content.find(&"thing", kind) as ThingDef).is_heavy() else null
+		var def := Content.find(&"thing", kind) as ThingDef
+		var thing := hold(me, kind) if not def.is_heavy() and def.money == 0 else null       # (money is gone as he takes it)
 		if thing == null:
 			continue
 		await seconds(0.2)
+		if hands.main() == null:
+			check(false, "%s: he has it in his hands" % kind)
+			continue
 		var grip := hands.main().grip
 		check(grip.palm(1.0) != null, "%s: his right hand is on it" % kind)
 		for side: float in [-1.0, 1.0]:
@@ -49,11 +53,14 @@ func test_every_thing_sits_in_his_hands() -> void:
 func test_his_drawn_hands_are_where_the_thing_is() -> void:
 	me.pitch = -0.1
 	for kind: StringName in Content.ids(&"thing"):
-		if (Content.find(&"thing", kind) as ThingDef).is_heavy():
+		if (Content.find(&"thing", kind) as ThingDef).is_heavy() or (Content.find(&"thing", kind) as ThingDef).money > 0:
 			continue
 		var thing := hold(me, kind)
 		await seconds(0.6)
 		await get_tree().process_frame
+		if hands.main() == null:
+			check(false, "%s: he has it in his hands" % kind)
+			continue
 		for side in 2:
 			var palm := hands.main().grip.palm(-1.0 if side == 0 else 1.0)
 			if palm != null:

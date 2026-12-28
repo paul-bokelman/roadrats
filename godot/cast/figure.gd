@@ -10,6 +10,8 @@ extends Node3D
 ## at, yaw and velocity are seen from what he stands on, so on a moving truck he is as steady as on the ground:
 ## stand_on() says where that is drawn, and where its solid copy is for a body that falls on it.
 
+signal breath(amount: float)        ## he breathes in, this hard (his `tired`); at ease, never
+
 enum Hand { LEFT, RIGHT }
 
 const OWN_BODY := 1 << 1            ## the render layer that his own eyes don't see (project.godot: own_body)
@@ -37,6 +39,7 @@ var floating := false               ## he hangs in the air, legs dangling, arms 
 var drinks := 0.0                   ## 0 to 1: his head goes back and his mouth opens, for a bottle or a pill
 var twist := 0.0                    ## radians his trunk is turned to his left, as in a swing
 var ducks := 0.0                    ## metres his head is further ahead as he sits: there is a wall behind it. His own eyes stay where they are
+var tired := 0.0                    ## 0 to 1: he pants, hunched, his head hangs, his arms and hands shake
 var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
 var bones: FigureBones

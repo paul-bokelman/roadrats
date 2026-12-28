@@ -6,6 +6,7 @@ extends Camera3D
 const LEAN_SECONDS := 0.12          ## his head takes the ride's tilt this fast
 const DOWN_EYES := 0.35             ## metres over the ground, on his back
 const DOWN_ROLL := 0.9              ## radians
+const PANTS := Vector2(0.018, 0.022)        ## metres and radians his eyes go up and down with each breath, with nothing left
 
 var _player: Player
 var _tuning: PlayerTuning
@@ -18,16 +19,25 @@ var _dip := 0.0
 var _wide := 0.0                    ## degrees, from running
 var _dip_speed := 0.0
 var _sight := PlayerModifier.Sight.new()
+var _breath := 0.0                  ## seconds since he began to breathe in
+var _breath_takes := 2.0            ## and how long the last breath took
 
 
 func setup(player: Player) -> void:
 	_player = player
+	player.breath.connect(_breathes)
 	_tuning = player.tuning
 	_height = player.eye_height()
 	top_level = true
 	near = 0.05
 	far = 4000.0
 	cull_mask = 0xFFFFF & ~PlayerLook.OWN_LAYER
+
+
+## His eyes go up and down with his chest.
+func _breathes(_amount: float) -> void:
+	_breath_takes = clampf(_breath, 0.5, 4.0)
+	_breath = 0.0
 
 
 ## His knees give after landing this fast.
@@ -56,7 +66,10 @@ func _process(delta: float) -> void:
 	_ahead = _ahead.lerp(_player.leaning(), 1.0 - exp(-14.0 * delta))
 	global_position = at.origin + (Basis(Vector3.UP, heading) * Basis(lean) if _player.ride != null else Basis.IDENTITY) * _ahead + up * (lerpf(_height, DOWN_EYES * _player.size, lies) + _dip - bob)
 	var level := Quaternion.IDENTITY.slerp(_lean, 1.0 - _tuning.level)
-	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch, _player.yaw, DOWN_ROLL * lies))
+	_breath += delta
+	var pants := sin(TAU * minf(_breath / _breath_takes, 1.0)) * _player.tired() * (1.0 - lies)
+	global_position += up * pants * PANTS.x
+	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch + pants * PANTS.y, _player.yaw, DOWN_ROLL * lies))
 	var fast := clampf((speed - _tuning.walk_speed) / (_tuning.run_speed - _tuning.walk_speed), 0.0, 1.0)
 	_wide = lerpf(_wide, _tuning.fov_run * fast, 1.0 - exp(-8.0 * delta))
 	_sight.clear()

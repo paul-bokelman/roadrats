@@ -21,12 +21,15 @@ extends Resource
 @export var most_fall := 40.0
 @export var coyote_seconds := 0.12          ## he can still jump this long after the edge
 @export var jump_early_seconds := 0.14      ## and a jump pressed this early counts
-@export var step_height := 0.36
+@export var step_height := 0.46             ## the truck's treads are 0.38 and 0.36 high, and narrow: he stands on their edges
 @export var catches_up := 14.0              ## how fast he is seen to follow his body up a step
 @export var tiptoe := 0.27                  ## to look over a wall in front of him
-@export var mantle_height := 1.75           ## the highest edge he pulls himself over: the deck's rails, from the ground
+@export var mantle_height := 2.2             ## the highest edge he jumps at and pulls himself over, from the ground: the truck's walls, not its roof
+@export var mantle_air := 1.9               ## and in the air, over his feet: what his arms reach
 @export var mantle_reach := 0.8
 @export var mantle_seconds := 0.36          ## for each metre up
+@export var vault_drop := 2.0               ## over a wall or a rail, he goes down to a floor this far below its top
+@export var mantle_over_deck := 0.95        ## from the ground beside a truck: no higher than this over its floor (its walls, not its roof)
 
 @export_group("On what moves")
 @export var stands_firm := 6.5              ## braking and bends he doesn't notice (metres per second per second)
@@ -43,7 +46,7 @@ extends Resource
 @export var shoved_most := 3.5
 
 @export_group("Falling down")
-@export var tumbles_from := 7.5             ## metres a second over the ground when he lands
+@export var tumbles_from := 9.5             ## metres a second over the ground when he lands: running off a truck that rolls is nothing
 @export var falls_from := 10.5              ## or down
 @export var down_least := 0.7               ## seconds
 @export var down_each := 0.13               ## and more for each metre a second
@@ -54,6 +57,30 @@ extends Resource
 @export var tumble_drag := 7.0              ## how fast rolling slows him
 @export var up_seconds := 0.45              ## to get up again
 @export var landing_weight := 5.0           ## kilos: coming down hard is a blow of so much for each metre a second
+
+@export_group("Strength")                   ## 1 fresh, 0 spent: his hands open. Each "tires" is what it takes a second
+@export var holds_calm := 3.0               ## holding on, the truck may throw him about this much for nothing (metres per second per second)
+@export var holding_tires := 0.0045         ## for each one above that
+@export var hanging_tires := 0.13           ## by one arm, with nothing under him
+@export var held_through := 0.02            ## a bump that throws whoever holds nothing: for each metre a second of it
+@export var carries_free := 2.0             ## kilos in his hands that cost nothing
+@export var carrying_tires := 0.0004        ## for each kilo above that, standing
+@export var carried_far_tires := 0.00075    ## and more for each metre he takes it
+@export var drags_usual := 60.0             ## kilos: dragging that alone takes dragging_tires
+@export var dragging_tires := 0.029         ## for each metre
+@export var dragging_still := 0.004         ## and only holding it
+@export var hauling_tires := 0.03           ## a friend in his arms
+@export var pushing_tires := 0.02           ## the truck
+@export var blow_tires := 0.004             ## at once, for each kilo times metre a second of a blow
+@export var blow_tires_most := 0.4
+@export var rests_standing := 0.012         ## what comes back a second, on his feet
+@export var rests_running := 0.004
+@export var rests_seated := 0.04            ## in the cab
+@export var grabs_again := 0.33             ## spent, his hands hold nothing big until he has this much back
+@export var tires_from := 0.72              ## his body begins to show it here
+@export var tires_fully := 0.08             ## and shows all of it here
+@export var thrown_tumbles := 2.4           ## metres a second: a bump that throws him up this fast takes his feet away
+@export var thrown_out := 0.9               ## metres a second it throws him towards the nearer side as well
 
 @export_group("Another size")
 @export var smallest := 0.3
@@ -100,6 +127,8 @@ func fit(usual: PlayerTuning, size: float) -> void:
 	step_height = usual.step_height * size
 	tiptoe = usual.tiptoe * size
 	mantle_height = usual.mantle_height * size
+	mantle_air = usual.mantle_air * size
+	vault_drop = usual.vault_drop * size
 	mantle_reach = usual.mantle_reach * size
 	look_distance = usual.look_distance * lerpf(1.0, size, 0.5)
 	shoves_walk = usual.shoves_walk * size

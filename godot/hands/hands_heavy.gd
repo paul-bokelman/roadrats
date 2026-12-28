@@ -152,7 +152,9 @@ func _drag(delta: float) -> void:
 	var body := thing.solid
 	var to := _feet() + _facing_of(_hands.player) * _drag_at - _middle()
 	to.y = 0.0
-	var want := (to * _tuning.stiffness * 0.6).limit_length(_tuning.drag_speed * _ease())
+	var his := _hands.player.velocity
+	his.y = 0.0
+	var want := (to * _tuning.stiffness * 0.6).limit_length(maxf(_tuning.drag_speed * _ease(), his.length() * 1.3 + 0.3))     # (it keeps up with him, however it rubs on the ground)
 	var much := _follow(delta)
 	body.linear_velocity = Vector3(lerpf(body.linear_velocity.x, want.x, much), body.linear_velocity.y, lerpf(body.linear_velocity.z, want.z, much))
 	var turn := clampf(angle_difference(_at().basis.get_euler().y, _yaw() + _drag_turn) * 5.0, -1.0, 1.0) * _tuning.drag_spin

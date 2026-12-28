@@ -9,6 +9,7 @@ var reach: PlayerReach
 var view := PlayerView.new()
 var sizing: PlayerSize
 var haunt: PlayerGhost
+var strength: PlayerStrength
 var modifiers: Array[PlayerModifier] = []
 var at_hand: Interactable = null    ## in the cab: a knob he looks at. Use turns that; otherwise he gets out
 
@@ -23,6 +24,7 @@ func setup(player: Player) -> void:
 	reach = PlayerReach.new(player)
 	sizing = PlayerSize.new(player)
 	haunt = PlayerGhost.new(player)
+	strength = PlayerStrength.new(player)
 	add_child(input)
 	add_child(view)
 	view.setup(player)
@@ -39,6 +41,7 @@ func step(delta: float) -> void:
 	else:
 		_turned += intent.look
 	sizing.step(delta)
+	strength.step(delta)
 	if _player.ghost:
 		reach.forget()
 		haunt.step(delta, intent)

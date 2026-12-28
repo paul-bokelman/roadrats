@@ -29,6 +29,7 @@ func setup(player: Player) -> void:
 	figure = Figure.create(Outfit.for_slot(player.slot))      # (until he chooses)
 	add_child(figure)
 	_brace = FigureBrace.new(figure)
+	figure.breath.connect(func(amount: float) -> void: _player.breath.emit(amount))
 
 
 func wear(outfit: Outfit) -> void:
@@ -60,6 +61,7 @@ func pose(at: Transform3D, delta: float) -> void:
 	figure.crouching = _player.crouching
 	figure.look_pitch = _player.pitch
 	figure.floating = _player.floating
+	figure.tired = _player.tired()
 	figure.held = false
 	for other: Player in (Player.everyone if _player.down else ([] as Array[Player])):
 		if _player.is_held_by(other):

@@ -25,6 +25,12 @@ const SPRING := 150.0
 const DAMP := 16.0
 const SWAY_MOST := 0.05             ## metres what he holds stays behind his view
 const SHAKE := 0.006
+const LEDGE_APART := 0.2            ## metres from the middle to each hand, on an edge he pulls himself over
+const TIRED_SHAKE := 0.015          ## metres his hands shake with nothing left in him
+const SLIPS_FROM := 0.4             ## how spent he is (Player.tired) when his fingers begin to slip
+const SLIP_EVERY := Vector2(2.2, 0.8)     ## seconds from one slip to the next: at first, at the end
+const SLIP_DROPS := 0.075           ## metres what he holds sinks in his hands as they open
+const SLIP_OPENS := 1.3             ## and how much wider than it his fingers are then
 
 var from_outside := false           ## a film looks at the local player as his friends do
 
@@ -40,6 +46,7 @@ var _turn_was := Vector2.ZERO
 var _speed_was := Vector3.ZERO
 var _doing: Array[StringName] = [&"", &""]
 var _doing_for: Array[float] = [0.0, 0.0]
+var _slip_part := 0.0               ## 0 to 1 over one slip of his fingers
 var _was: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]     ## in view
 var _now: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 
@@ -69,6 +76,8 @@ func figure() -> Figure:
 func step(delta: float) -> void:
 	_time += delta
 	_since += delta
+	var worn := smoothstep(SLIPS_FROM, 1.0, _hands.player.tired())
+	_slip_part = fposmod(_slip_part + delta / lerpf(SLIP_EVERY.x, SLIP_EVERY.y, worn), 1.0) if worn > 0.0 else 0.0
 	if _move != Move.NONE and _since > SECONDS[_move] + (GUARD_SECONDS if _move == Move.PUNCH else 0.0):
 		_move = Move.NONE
 	var view := _hands.view_shown()
@@ -99,13 +108,21 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		body.let_go(side)
 		_doing[side] = &""
 		return
+	var slips := slips()
 	for hold: HandsHold in shown:
 		var mine := hold.grip.palm(out)
 		if mine != null and (not hold.grip.one or hold.side == out):
 			doing = &"hold"
 			palm = mine.seen_from(shown[hold])
 			closed = 0.35
-			thick = hold.grip.thick
+			thick = hold.grip.thick * (1.0 + slips * SLIP_OPENS) + slips * 0.02
+	var edge := _hands.player.local.movement.edge() if _hands.player.local != null else Vector3.INF
+	if doing == &"" and edge.is_finite():          # (he pulls himself up: both hands on the edge, and they stay there)
+		var frame := _hands.player.ride.shown_transform() if _hands.player.ride != null else Transform3D.IDENTITY
+		var ahead := (view.basis * Vector3.FORWARD).slide(frame.basis.y).normalized()
+		palm = HoldPose.Palm.new(frame * edge + ahead.cross(frame.basis.y) * out * LEDGE_APART * _hands.player.size, ahead - frame.basis.y * 0.3, frame.basis.y)
+		doing = &"ledge"
+		closed = 0.55
 	if doing == &"" and _hands.heavy.thing != null:
 		palm = _hands.heavy.palm(side)
 		doing = &"heavy" if palm != null else &""
@@ -119,11 +136,15 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 			thick = HandsHaul.ANKLE
 	if doing == &"" and is_instance_valid(_hands.rail) and side == _free_hand():
 		var frame := HandRail.shown(_hands.rail)
-		palm = HoldPose.Palm.new(frame * _hands.rail_at, view.basis * Vector3(-0.2 * out, -0.1, -1.0), frame.basis.y)
+		palm = HoldPose.Palm.new(frame * _hands.rail_at + (view.basis.z * 0.1 - frame.basis.y * 0.07) * slips, view.basis * Vector3(-0.2 * out, -0.1 + 0.9 * slips, -1.0), frame.basis.y)
 		doing = &"rail"
-		closed = 0.7
+		closed = lerpf(0.7, 0.05, slips)
 	if palm != null:
 		to = view.affine_inverse() * palm.pose()
+		if doing != &"hold":                # (what he holds shakes with his hands: _sway)
+			to.origin += _tremble()
+		if doing == &"heavy" or doing == &"haul":
+			closed = lerpf(closed, 0.15, slips)
 	else:
 		var free := _free(side)
 		if free.is_empty():
@@ -139,7 +160,7 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		_doing_for[side] = 0.0
 	_doing_for[side] += delta
 	_now[side] = to if _doing_for[side] >= TAKES else _was[side].interpolate_with(to, smoothstep(0.0, 1.0, _doing_for[side] / TAKES))
-	body.reach(side as Figure.Hand, view * _now[side], doing == &"rail" and not _hands.player.on_floor)
+	body.reach(side as Figure.Hand, view * _now[side], doing == &"ledge" or doing == &"rail" and not _hands.player.on_floor)
 	if thick >= 0.0:
 		body.grip(side as Figure.Hand, thick)
 	else:
@@ -202,7 +223,22 @@ func _swing(thing: Thing) -> float:
 # --- Springs --------------------------------------------------------------------------------------------------------------------
 
 func _tremble() -> Vector3:
-	return Vector3(sin(_time * 47.0), sin(_time * 61.0 + 1.0), sin(_time * 53.0 + 2.0) * 0.5) * SHAKE * smoothstep(0.5, 1.0, _hands.wind)
+	var tired := _hands.player.tired()
+	var wound := Vector3(sin(_time * 47.0), sin(_time * 61.0 + 1.0), sin(_time * 53.0 + 2.0) * 0.5) * SHAKE * smoothstep(0.5, 1.0, _hands.wind)
+	return wound + Vector3(sin(_time * 33.0), sin(_time * 41.0 + 1.0), sin(_time * 29.0 + 2.0) * 0.5) * TIRED_SHAKE * tired * tired
+
+
+## 0 to 1: how far his fingers have slipped open on what he holds. Spent as he gets, they creep open and he catches it again,
+## further and more often each time: the warning before they let go.
+func slips() -> float:
+	var worn := smoothstep(SLIPS_FROM, 1.0, _hands.player.tired())
+	return worn * lerpf(0.2, 1.0, _slip_part * _slip_part) if worn > 0.0 else 0.0
+
+
+## What he holds sinks and tips in his hands as they open.
+func _slipping() -> Transform3D:
+	var slips := slips()
+	return Transform3D(Basis.from_euler(Vector3(-0.3 * slips, 0.0, 0.1 * slips)), Vector3(0.0, -SLIP_DROPS * slips, 0.0))
 
 
 ## What he holds lags behind his view a little, the heavier the more.
@@ -213,11 +249,11 @@ func _sway(delta: float) -> Transform3D:
 	var change := Basis(Vector3.UP, player.yaw).inverse() * (player.velocity - _speed_was)
 	_speed_was = player.velocity
 	if player.local == null or change.length() > 6.0 or delta <= 0.0:
-		return Transform3D(Basis.IDENTITY, _tremble())
+		return Transform3D(Basis.IDENTITY, _tremble()) * _slipping()
 	delta = minf(delta, 0.033)
 	var main := _hands.main()
 	var heavy := clampf(sqrt(main.thing.def.mass / 4.0), 0.5, 1.6) if main != null else 1.0
 	_off_speed += Vector3(look.x, -look.y, 0.0) * 2.0 * heavy - change * 0.08 * heavy
 	_off_speed += (-_off * SPRING / heavy - _off_speed * DAMP) * delta
 	_off = (_off + _off_speed * delta).limit_length(SWAY_MOST)
-	return Transform3D(Basis.from_euler(Vector3(_off.y * 1.4, -_off.x * 1.4, -_off.x * 1.8)), _off + _tremble())
+	return Transform3D(Basis.from_euler(Vector3(_off.y * 1.4, -_off.x * 1.4, -_off.x * 1.8)), _off + _tremble()) * _slipping()

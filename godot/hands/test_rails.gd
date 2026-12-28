@@ -3,7 +3,7 @@ extends ThingsSuite
 
 
 func test_he_holds_on_to_the_rail() -> void:
-	me.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0.75, truck.deck_height + 0.01, -1.0)))
+	me.put_on(truck, Transform3D(Basis.IDENTITY, Vector3(0.75, truck.deck_height + 0.01, -2.0)))      # (by the wall between its two openings)
 	me.yaw = -PI * 0.5
 	await seconds(0.2)
 	var found := false

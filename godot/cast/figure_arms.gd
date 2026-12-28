@@ -17,6 +17,8 @@ const BROOM_APART := 0.17           ## from the middle of his grip to each hand
 const SWING_AT: Array[Vector3] = [Vector3(0.26, 0.86, 0.02), Vector3(0.02, 0.84, -0.20), Vector3(-0.22, 0.70, -0.10)]       ## before his belly: drawn back, half way, through
 const SWING_ALONG: Array[Vector3] = [Vector3(0.6, 0.75, 0.3), Vector3(0.1, 0.5, -0.9), Vector3(-0.75, -0.1, -0.65)]        ## and where the bristles are from there
 const STRETCHES := 5.0              ## how fast an arm he hangs from gets longer, in arms a second
+const SHAKES := 0.014               ## metres a hand that holds something shakes, with nothing left in him
+const SHAKES_LOOSE := 0.09          ## radians an arm that hangs does
 const HELD_OUT := 0.08               ## and what he holds out, if nobody says
 
 var _figure: Figure
@@ -272,6 +274,10 @@ func _hang(side: int, delta: float) -> void:
 	elif _figure.crouching:
 		ahead += 0.45
 		bent += 0.5
+	var tired := _figure.tired
+	if tired > 0.0 and gait.seat < 0.0 and not _figure.floating:      # (they hang before him, heavy, and shake)
+		ahead += 0.3 * tired + SHAKES_LOOSE * tired * tired * sin(_time * 39.0 + side * 2.0)
+		bent += 0.25 * tired + SHAKES_LOOSE * tired * tired * sin(_time * 47.0 + side)
 	_swing[side].follow(ahead - gait.trunk_pitch * 0.8, _tuning.arm_spring, _tuning.arm_drag, delta)
 	_out[side].follow(wide_now, _tuning.arm_spring, _tuning.arm_drag, delta)
 	_out[side].at = maxf(_out[side].at, wide * 0.8)
@@ -310,6 +316,8 @@ func _reach(side: int, chest: Transform3D, amount: float) -> void:
 	if _moves[side] < 1.0:
 		place = _was[side].interpolate_with(place, smoothstep(0.0, 1.0, _moves[side]))
 	_drawn[side] = place
+	if _figure.tired > 0.0 and not _figure.gait.is_own:      # (before his own eyes his hands shake with what they hold: HandsMotion)
+		place.origin += Vector3(sin(_time * 43.0 + side), sin(_time * 53.0 + side * 2.0), sin(_time * 37.0)) * SHAKES * _figure.tired * _figure.tired
 	var hand := place.basis.orthonormalized().get_rotation_quaternion() * _grip[side].inverse()
 	var wrist := place.origin - hand * _palm_now(side)
 	var turned := chest.basis.get_rotation_quaternion()

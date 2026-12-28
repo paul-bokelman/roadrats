@@ -40,6 +40,8 @@ static func _strike_player(player: Player, impulse: Vector3, by: Player) -> floa
 	var hands := Hands.of(player)
 	if player.seat != null and not floors(blow):
 		return 0.0
+	if blow > TUNING.bonk_from:             # (being knocked about takes it out of him)
+		player.tire(minf(blow * player.tuning.blow_tires, player.tuning.blow_tires_most))
 	if not floors(blow):
 		if blow > TUNING.bonk_from and hands != null:
 			Net.tell_all(hands, &"stagger", [Vector3(way.x, 0.0, way.z).normalized() * TUNING.bonk_push * clampf(blow / TUNING.hit_floors, 0.3, 1.0)])

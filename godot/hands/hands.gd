@@ -80,6 +80,7 @@ func _ready() -> void:
 	add_child(Synced.make(player.authority))
 	receive.setup(self)
 	add_child(receive)
+	player.spent_changed.connect(_spent)
 	if player.local != null:
 		acts = HandsActs.new(self)
 		player.local.process_priority = -4
@@ -134,6 +135,8 @@ func is_too_small() -> bool:
 
 func _hand_for(def: ThingDef) -> int:
 	if heavy.thing != null or haul.friend != null or player.down:
+		return -1
+	if player.spent and not def.is_small():      # (what fits in one hand he still takes: a bottle of water)
 		return -1
 	if not def.is_small():
 		return RIGHT if main() == null and not is_too_small() else -1
@@ -212,10 +215,10 @@ func perform(what: StringName, target: Node, way := Vector3.ZERO) -> void:
 			if main() != null and socket != null and socket.fits(main().thing) and player.eyes().distance_to(socket.global_position) < socket.reach + TUNING.slack:
 				socket.fill(main().thing, player)
 		&"grab":
-			if thing != null and thing.def.is_heavy() and is_empty() and not is_too_small() and thing.held_by == null and thing.holders.size() < 2 and _reaches(thing):
+			if thing != null and thing.def.is_heavy() and is_empty() and not is_too_small() and not player.spent and thing.held_by == null and thing.holders.size() < 2 and _reaches(thing):
 				Net.tell_all(self, &"has_heavy", [thing])
 		&"haul":
-			if friend != null and friend != player and is_empty() and not is_too_small() and friend.seat == null and _near(friend):
+			if friend != null and friend != player and is_empty() and not is_too_small() and not player.spent and friend.seat == null and _near(friend):
 				Net.tell_all(self, &"has_friend", [friend])
 		&"let_go":
 			_let_go_big()
@@ -310,6 +313,25 @@ func let_go_of_everything(push := Vector3.ZERO) -> void:
 			_release(hold.thing, player.velocity + player.frame().basis.inverse() * push * randf_range(0.4, 0.8), Vector3(randf_range(-4, 4), randf_range(-4, 4), randf_range(-4, 4)), false)
 
 
+## His strength is gone: his hands open.
+func _spent(on: bool) -> void:
+	if on and Net.is_host():
+		let_go_of_everything()
+
+
+## Host: what he eats and drinks gives him strength back at once, as its def says. (From the first thing he takes: before
+## that there may be no Things here.)
+func _listen_for_food() -> void:
+	var things := Things.here(self) if Net.is_host() else null
+	if things != null and not things.used_up.is_connected(_fed):
+		things.used_up.connect(_fed)
+
+
+func _fed(thing: Thing, by: Player) -> void:
+	if by == player and thing != null and thing.def.food > 0.0:
+		player.refresh(thing.def.food)
+
+
 # --- Told to everybody -------------------------------------------------------------------------------------------------------------
 
 func took(thing: Thing, side: int) -> void:
@@ -318,6 +340,7 @@ func took(thing: Thing, side: int) -> void:
 	if thing.held_by != null:
 		thing.held_by.forget(thing)
 	holds[side].take(thing)
+	_listen_for_food()
 	work.begin()
 	Audio.play(&"pill_rattle" if thing.def.work == ThingDef.Work.SWALLOW else &"grab", thing.global_position)
 	if player.seat != null and player.look is PlayerFigure:

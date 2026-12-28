@@ -7,8 +7,10 @@ extends Traveller
 ## are measured from what he stands on; true_velocity() and facing() are the world's.
 
 signal dressed                      ## he wears something else now
+signal spent_changed(on: bool)      ## every machine: his strength is gone and his hands open; or he has enough back to hold on again
+signal breath(amount: float)        ## every machine: he breathes in, this hard (0: at ease, never sent; 1: all in). For the sound
 
-enum Flag { CROUCHING = 1, RUNNING = 2, DOWN = 4, IN_AIR = 8, PUSHING = 16, HOLDS_WHEEL = 32, HANDBRAKE = 64, FLOATING = 128 }
+enum Flag { CROUCHING = 1, RUNNING = 2, DOWN = 4, IN_AIR = 8, PUSHING = 16, HOLDS_WHEEL = 32, HANDBRAKE = 64, FLOATING = 128, SPENT = 256 }
 
 ## What is seen of him: a scene with a PlayerLook.
 const LOOK := "res://cast/player_figure.tscn"
@@ -33,6 +35,8 @@ var down := false                   ## on his back
 var floating := false               ## lift(): on his way up
 var ghost := false                  ## dead: no body, he hangs about the truck and watches
 var size := 1.0
+var strength := 1.0                 ## what he has left in his arms, 0 to 1: PlayerStrength. Nothing on the screen shows it
+var spent := false                  ## none: he holds nothing big and no rail until he has tuning.grabs_again back
 var steals := false                 ## host, while something hears that he uses it: a hand out, so he doesn't pay
 var outfit: Outfit
 var holds_on := false               ## to something of what he rides on: braking doesn't move him
@@ -152,6 +156,11 @@ func can_act() -> bool:
 	return not down and not ghost
 
 
+## How spent he looks and sounds, 0 to 1: fresh he shows nothing, and all of it clearly before his hands open.
+func tired() -> float:
+	return clampf(inverse_lerp(tuning.tires_from, tuning.tires_fully, strength), 0.0, 1.0)
+
+
 ## One friend is enough to pick him up and carry him, like a thing: he is out, or small.
 func can_be_carried() -> bool:
 	return not ghost and seat == null and (down or size < tuning.carried_under)
@@ -218,6 +227,16 @@ func lift(speed: float, seconds: float) -> void:
 	if seat != null and seconds > 0.0:
 		Truck.here(self).seats.empty(self)
 	Net.tell(authority, self, &"float_up", [speed, seconds])
+
+
+## Takes this much of his strength at once (a blow), or gives it back (food, water).
+func tire(amount: float) -> void:
+	if not ghost and is_finite(amount):
+		Net.tell(authority, self, &"lose_strength", [amount])
+
+
+func refresh(amount: float) -> void:
+	tire(-amount)
 
 
 func _leave_everything(drops := true) -> void:
@@ -292,6 +311,11 @@ func float_up(speed: float, seconds: float) -> void:
 	if local != null:
 		local.movement.lift.start(speed, seconds)
 
+
+func lose_strength(amount: float) -> void:
+	if local != null:
+		local.strength.change(amount)
+
 ## seconds: how long he lies there.
 func fall(seconds: float, push := Vector3.ZERO) -> void:
 	if local == null or ghost:
@@ -319,6 +343,14 @@ func hear_outfit(packed: Variant) -> void:
 	outfit = Outfit.unpacked(packed, slot)
 	look.wear(outfit)
 	dressed.emit()
+
+
+## His own machine says how much he has left; the others hear it with his state.
+func hear_strength(left: float, is_spent: bool) -> void:
+	strength = left
+	if is_spent != spent:
+		spent = is_spent
+		spent_changed.emit(is_spent)
 
 
 func hear_ghost(on: bool) -> void:
@@ -435,8 +467,9 @@ func net_state() -> Array:
 	flags |= Flag.HOLDS_WHEEL if controls.holds_wheel else 0
 	flags |= Flag.HANDBRAKE if controls.handbrake else 0
 	flags |= Flag.FLOATING if floating else 0
+	flags |= Flag.SPENT if spent else 0
 	var turn := Quaternion.from_euler(Vector3(pitch, yaw, 0.0))
-	return [ride.number if ride != null else 0, _now.origin + lag.now, velocity, turn, flags, controls.steer if seat != null else 0.0, size, _times_put]
+	return [ride.number if ride != null else 0, _now.origin + lag.now, velocity, turn, flags, controls.steer if seat != null else 0.0, size, snappedf(strength, 0.01), _times_put]
 
 
 func net_apply(state: Array) -> void:

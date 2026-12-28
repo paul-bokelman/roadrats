@@ -4,6 +4,7 @@ The one guy everybody plays, what he can wear, and the `Figure` that moves him. 
 - **`Figure` is the only door.** Other systems call what is in `figure.gd`; the rest (`FigureGait`, `FigureArms`, `FigureFingers`, `FigureFace`, `FigureFlop`, `FigureVeil`...) is its own business.
 - He moves by code, not by clips. A foot on the ground goes back exactly as fast as he goes: never move it by a clock.
 - Everything is seen from what he stands on, so a moving truck needs nothing special.
+- `figure.tired` (0 to 1) is the only meter of a player's strength anybody gets: he pants (chest, shoulders, his whole height), hangs forward, his head hangs, his arms hang before him and shake, his hands shake on what they hold. It has to read from 10 m (`player_film.tscn --do=spent`). `breath(amount)` comes with every breath in, for the sound.
 - The eyes stay small, blank and unimpressed. What is funny is the body and the mouth.
 - His own eyes see the same arms as everybody else, only of finer mesh (`.._near`, made by the same script). No second model for first person.
 - **His hands are on screen all game.** Change them in `art/characters/cast/hand.py`; look at the hand alone first (`blender -b -P look_hands.py -- /abs/out.png`), then in the game (`--do=poses`). A new pose: a line in `POSES`, its name in `GAME` and in `HandPoses.Pose`.
