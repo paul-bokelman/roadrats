@@ -20,7 +20,7 @@ void vertex() {
 void fragment() {
 	vec3 rock = to_linear(COLOR.rgb) * base.rgb;
 	float far = smoothstep(60.0, 260.0, -VERTEX.z);
-	float round_it = abs(way.x) > abs(way.z) ? world.z : world.x;
+	float round_it = dot(world.xz, vec2(0.8, 0.6));        // (one measure round every rock: a switch by the way it faces would cut the strata into tiles)
 	float turned = smoothstep(0.35, 0.65, abs(way.x) / (abs(way.x) + abs(way.z) + 0.0001));
 	vec4 hand = mix(texture(paint, vec2(world.x, world.y * 1.5) * 0.13), texture(paint, vec2(world.z, world.y * 1.5) * 0.13), turned);
 	hand = mix(hand, vec4(0.5), far);
