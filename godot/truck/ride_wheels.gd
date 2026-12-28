@@ -37,6 +37,8 @@ var _ride: Ride
 var _numbers: RideNumbers
 var jolts: Array[Vector2i] = []      ## in this step: [wheel, thousandths over what a jolt begins at]
 var bogged := 0.0                   ## how soft the ground is under all of them, 0 to 1
+var planked := 0                    ## how many of them stand on a laid plank
+var towed_by: RideWheels = null     ## the wheels of what pulls it: planks under those help it too
 
 var _ray := PhysicsRayQueryParameters3D.new()
 var _steps := 0
@@ -68,6 +70,8 @@ func feel(delta: float) -> void:
 	_steps += 1
 	var looks := softness.is_valid() and _steps % _numbers.soft_every == 0
 	bogged = 0.0
+	if looks:
+		planked = 0
 	for wheel: Wheel in wheels:
 		if wheel.is_up:
 			wheel.on_ground = false
@@ -86,7 +90,9 @@ func feel(delta: float) -> void:
 			var feels := body.physics_material_override if body != null else null
 			wheel.friction = feels.friction if feels != null else 1.0
 			if looks:
-				wheel.soft = clampf(softness.call(wheel.ground), 0.0, 1.0) if body != null and not body.is_in_group(GROUND) else 0.0
+				var plank := body == null or body.is_in_group(GROUND)
+				planked += 1 if plank and not wheel.casters else 0
+				wheel.soft = 0.0 if plank else clampf(softness.call(wheel.ground), 0.0, 1.0)
 			bogged += wheel.soft * wheel.share
 		else:
 			wheel.height = move_toward(wheel.height, -_numbers.droop, 2.0 * delta)
@@ -109,7 +115,8 @@ func _ground(space: PhysicsDirectSpaceState3D) -> Dictionary:
 ## by_hand: people push it, and nothing else does.
 func roll(delta: float, pushing: float, stopping: float, handbrake: bool, by_hand := false) -> void:
 	jolts.clear()
-	var helped := 0.0 if by_hand else pow(_numbers.soft_pushed, absi(_ride.push.strength))      # (by hand it always goes)
+	var helping := absi(_ride.push.strength) + planked + (towed_by.planked if towed_by != null else 0)
+	var helped := 0.0 if by_hand else pow(_numbers.soft_pushed, helping)      # (by hand it always goes; a wheel on a plank helps like one who pushes)
 	for i in wheels.size():
 		var wheel := wheels[i]
 		wheel.rests -= delta

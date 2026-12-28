@@ -211,8 +211,10 @@ func copies_of(shape: CollisionShape3D) -> Array[CollisionShape3D]:
 
 
 ## Host: a blow from outside (a steer, a whirlwind, a pump going up) of so many metres a second, there in the world. It
-## counts like a crash at that place.
+## counts like a crash at that place, and not twice when it also pushed the body hard enough to be one.
 func knock(speed: float, at: Vector3) -> void:
+	if _seconds() - _crashed_at < numbers.crash_wait:     # (the same blow already came as a crash: one blow, counted once)
+		return
 	_crashed_at = _seconds()
 	parts.blow(speed, global_transform.affine_inverse() * at)
 	Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])

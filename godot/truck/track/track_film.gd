@@ -14,6 +14,7 @@ extends Node3D
 ##   --view=cargo    bales and crates on the bed, from above, as the truck brakes and swerves
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
 ##   --view=crash    into a wall at --speed=18, from beside: what comes off
+##   --view=roughseat  the rough ground from the driver's seat (--along=, --speed= as for rough)
 ##   --view=three    the front left wheel comes off at speed, from ahead      --view=refit   a wheel is dragged back to its hub
 ##   --view=rough    over the rough strip at --speed=12 from --along=20, from beside; --view=roughbed: from the bed, with a load
 ##   --view=bog      into the soft sand at the end of the rough strip
@@ -52,7 +53,7 @@ func _ready() -> void:
 	if _view == "friend":
 		_replay()
 		return
-	if _view in ["crash", "three", "refit", "rough", "roughbed", "bog"]:
+	if _view in ["crash", "three", "refit", "rough", "roughbed", "roughseat", "bog"]:
 		_parts_views(me)
 		return
 	if _view == "fold":
@@ -143,6 +144,10 @@ func _parts_views(me: Player) -> void:
 				_load_up_on(things)
 				track.ride(me, 0.25, -0.6, 0.0)
 				_camera.current = false
+			elif _view == "roughseat":
+				_load_up_on(things)
+				track.truck.seats.sit.call_deferred(0, me)
+				_camera.current = false
 			else:
 				track.ride(me, 0.5, -2.2)
 				_load_up_on(things)
@@ -214,7 +219,7 @@ func _physics_process(delta: float) -> void:
 				Net.tell_all(Hands.of(me), &"has_heavy", [wheel])
 			_wants.reach_held = _step == 1 and not wheels.is_empty()
 			_wants.move = Vector2(0.0, -1.0) if _time > 4.5 and not wheels.is_empty() else Vector2.ZERO
-		"rough", "roughbed", "bog":
+		"rough", "roughbed", "roughseat", "bog":
 			track.along_rough(_controls, _speed)
 			if _view == "roughbed":
 				track.players.me().yaw = sin(_time * 0.5) * 0.2

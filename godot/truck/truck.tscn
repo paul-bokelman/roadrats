@@ -60,7 +60,10 @@ size = Vector3(0.28, 0.06, 0.7)
 size = Vector3(0.22, 0.06, 0.7)
 
 [sub_resource type="BoxShape3D" id="mattress"]
-size = Vector3(1.12, 0.3, 0.3)
+size = Vector3(0.3, 0.3, 0.88)
+
+[sub_resource type="BoxShape3D" id="roof_step"]
+size = Vector3(0.54, 0.06, 0.27)
 
 [sub_resource type="BoxShape3D" id="b14"]
 size = Vector3(2.37, 0.54, 0.18)
@@ -231,8 +234,12 @@ position = Vector3(-1.33, 0.71, -3.26)
 shape = SubResource("tread_high")
 
 [node name="Mattress" type="CollisionShape3D" parent="."]
-position = Vector3(0, 2.72, 1.36)
+position = Vector3(0.36, 2.72, 1.5)
 shape = SubResource("mattress")
+
+[node name="RoofStep" type="CollisionShape3D" parent="."]
+position = Vector3(-0.81, 2.21, 0.875)
+shape = SubResource("roof_step")
 
 [node name="DoorLeft" type="CollisionShape3D" parent="."]
 position = Vector3(0.985, 1.57, 1.59)
