@@ -132,10 +132,10 @@ func _parts_views(me: Player) -> void:
 		"refit":
 			track.place(40.0)
 			_controls.handbrake = true
-			track.truck.parts.lose.call_deferred(&"wheel_rl")
+			track.truck.parts.lose.call_deferred(&"wheel_rl", track.truck.global_basis.x * 2.2 + Vector3.UP)
 			if Hands.of(me) == null:
 				Hands.give(me)
-			me.put_at(Transform3D(Basis.IDENTITY, track.truck.global_transform * Vector3(4.6, 0.05, -2.0)))
+			me.put_at(Transform3D(Basis.IDENTITY, track.truck.global_transform * Vector3(5.6, 0.05, -2.0)))
 			me.yaw = track.truck.global_rotation.y + PI * 0.5
 		_:
 			track.place_rough(_option("along", "20").to_float() if _view != "bog" else 236.0, _speed)
@@ -203,15 +203,17 @@ func _physics_process(delta: float) -> void:
 		"refit":
 			var me := track.players.me()
 			var wheels := Thing.all.filter(func(thing: Thing) -> bool: return thing.kind == &"part_wheel")
-			if _time > 1.0 and _step == 0 and not wheels.is_empty():
-				_step = 1                    # (it lies a few steps from its hub)
-				(wheels[0] as Thing).put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), track.truck.global_transform * Vector3(3.2, 0.3, -2.0)))
-			if _time > 2.0 and _time < 3.0 and not wheels.is_empty():
-				var to := (wheels[0] as Thing).middle() - me.eyes()
-				me.yaw = atan2(-to.x, -to.z)
-				me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
-			_wants.reach_held = _time > 2.6 and not wheels.is_empty()
-			_wants.move = Vector2(0.0, -1.0) if _time > 3.4 and not wheels.is_empty() else Vector2.ZERO
+			if _time > 3.0 and _step == 0 and not wheels.is_empty():     # (it lies beside its hub; he takes hold of it)
+				_step = 1
+				var hub := track.truck.parts.find(&"wheel_rl").global_position
+				var wheel := wheels[0] as Thing
+				wheel.put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), hub + track.truck.global_basis.x * 2.4 - Vector3.UP * 0.2))
+				me.put_at(Transform3D(Basis.IDENTITY, hub + track.truck.global_basis.x * 3.6 - Vector3.UP * 0.45))
+				me.yaw = track.truck.global_rotation.y + PI * 0.5
+				me.pitch = -0.5
+				Net.tell_all(Hands.of(me), &"has_heavy", [wheel])
+			_wants.reach_held = _step == 1 and not wheels.is_empty()
+			_wants.move = Vector2(0.0, -1.0) if _time > 4.5 and not wheels.is_empty() else Vector2.ZERO
 		"rough", "roughbed", "bog":
 			track.along_rough(_controls, _speed)
 			if _view == "roughbed":

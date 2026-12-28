@@ -81,12 +81,12 @@ func test_one_alone_pushes_the_trailer_that_stands_by_itself() -> void:
 	trailer.uncouple()
 	await seconds(1.0)
 	truck.put_at(truck.global_transform.translated_local(Vector3(0.0, 0.0, 8.0)))
-	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(0.0, 0.05, 3.7)))
+	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(0.75, 0.05, 3.0)))     # (beside the drawbar: straight at it he would walk up it, it is the step onto the trailer)
 	me.yaw = trailer.global_rotation.y
 	wants.move = Vector2(0, -1)
 	await seconds(3.0)
-	eq([trailer.push.strength, truck.push.strength], [-1, 0], "at the drawbar he pushes it back, and only it")
-	print("    one alone pushes the trailer: %.2f m/s" % trailer.forward_speed())
+	eq([trailer.push.strength, truck.push.strength], [-1, 0], "beside the drawbar he pushes it back, and only it")
+	print("    one alone pushes the trailer: %.2f m/s; he is at %s seen from it, on %s" % [trailer.forward_speed(), (trailer.global_transform.affine_inverse() * me.place().origin).snappedf(0.01), me.ride])
 	check(trailer.forward_speed() < -0.5, "it rolls")
 	wants.move = Vector2.ZERO
 	await seconds(2.0)

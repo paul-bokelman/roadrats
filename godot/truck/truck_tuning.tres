@@ -4,4 +4,5 @@
 
 [resource]
 script = ExtResource("1")
+damping = 0.32
 roll_height = 0.05

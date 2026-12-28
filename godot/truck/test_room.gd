@@ -60,8 +60,7 @@ func test_through_the_doors_to_the_trailer_and_back() -> void:
 		var on := me.ride
 		var was := me.true_velocity()
 		wants.move = Vector2(0, -1)
-		for i in 300:
-			wants.jump = i % 60 == 25
+		for i in 300:                         # (walking: every step of the way across is one he walks up)
 			await steps(1)
 			if me.ride != on:
 				on = me.ride

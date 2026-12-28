@@ -199,6 +199,7 @@ func _client() -> void:
 	track.truck.script_controls.horn = false
 	check(await until(func() -> bool: return _part == "out", 60.0), "time to get out")
 	check(await until(func() -> bool: return track.truck.velocity.length() < 3.0, 25.0), "into the building")
+	_say("the client stands %.1f m from the building's middle, off the rig: %s" % [track.truck.global_position.distance_to(_building.global_position), _off()])
 	track.driver.let_go()
 	wants.use = true
 	check(await until(func() -> bool: return me.seat == null), "out")
@@ -399,6 +400,8 @@ func _smoothness() -> void:
 		long += 1 if gap > 0.13 else 0
 	_say("%d states arrived; %d times more than two were missing in a row, the longest gap %.0f ms; the longest picture took %.0f ms" % [_gaps.size(), long, _gaps[-1] * 1000.0, _longest_picture * 1000.0])
 	for part: String in _seen:
+		if part == "parts_off":               # (names, not rows)
+			continue
 		var truck_off := 0.0
 		var trailer_off := 0.0
 		var hitch := 0.0
