@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://things/lineup.gd" id="script"]
+[ext_resource type="PackedScene" path="res://look/desert_air.tscn" id="air"]
+[ext_resource type="PackedScene" path="res://look/lab_models/land.glb" id="land"]
+[ext_resource type="PackedScene" path="res://truck/look/truck.glb" id="truck"]
+
+[node name="Lineup" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Air" parent="." instance=ExtResource("air")]
+
+[node name="Land" parent="." instance=ExtResource("land")]
+
+[node name="Truck" parent="." instance=ExtResource("truck")]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, -4.6, 0.05, -1.5)
