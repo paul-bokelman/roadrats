@@ -76,9 +76,20 @@ func test_nothing_solid_reaches_the_road() -> void:
 	for number in range(1, 11):
 		var road := Road.make(number)
 		var plan := SceneryPlan.new(Land.new(road))
-		var coarse := PackedVector2Array()
-		for i in range(0, road.points.size(), 8):
-			coarse.append(Vector2(road.points[i].x, road.points[i].z))
+		var near_road: Dictionary[Vector2i, PackedInt32Array] = {}     # (the road's samples in each square of 32 m and in those next to it)
+		var near_track: Dictionary[Vector2i, bool] = {}                # (squares with a track in them or next to them)
+		for i in road.points.size():
+			var middle := Vector2i((Vector2(road.points[i].x, road.points[i].z) / SQUARE).floor())
+			for x in range(-1, 2):
+				for z in range(-1, 2):
+					var there: PackedInt32Array = near_road.get(middle + Vector2i(x, z), PackedInt32Array())
+					there.append(i)
+					near_road[middle + Vector2i(x, z)] = there
+		for track: PackedVector2Array in road.tracks:
+			for k in range(1, track.size()):
+				var parts := ceili(track[k].distance_to(track[k - 1]) / 8.0) + 1
+				for part in parts + 1:
+					_note(near_track, track[k - 1].lerp(track[k], float(part) / parts))
 		var solid: Array[SceneryPlan.Placed] = []
 		for list: Array in plan.cells.values():
 			for thing: SceneryPlan.Placed in list:
@@ -97,21 +108,30 @@ func test_nothing_solid_reaches_the_road() -> void:
 				shapes.append(points)
 				for point: Vector3 in points:
 					bound = maxf(bound, Vector2(point.x, point.z).distance_to(at))
-			var said := "%s at %.0f m" % [thing.kind, road.nearest(thing.place.origin)]
-			var least := INF
-			for point: Vector2 in coarse:
-				least = minf(least, point.distance_squared_to(at))
-			if sqrt(least) < ROAD_CLEAR + bound + 9.0:
+			var said := "%s at (%.0f, %.0f)" % [thing.kind, at.x, at.y]
+			var is_big := bound >= SQUARE - ROAD_CLEAR
+			check(not is_big or thing in plan.giants, "%s is solid %.0f m from its middle: too big for this test's squares" % [thing.kind, bound])
+			var square := Vector2i((at / SQUARE).floor())
+			var samples: PackedInt32Array = near_road.get(square, PackedInt32Array())
+			if is_big:
+				samples = PackedInt32Array(range(road.points.size()))
+			var close := PackedInt32Array()                            # (the samples this thing could reach at all)
+			for i: int in samples:
+				if Vector2(road.points[i].x, road.points[i].z).distance_to(at) < ROAD_CLEAR + bound + 1.0:
+					close.append(i)
+			if close.size() > 0:
 				for points: PackedVector3Array in shapes:
 					var top := -INF
 					for point: Vector3 in points:
 						top = maxf(top, point.y)
 					for point: Vector3 in points:
-						var metres := road.nearest(point)
-						var on := road.at(metres).origin
-						if Vector2(on.x - point.x, on.z - point.z).length() < ROAD_CLEAR and top > on.y - 0.5 and said not in on_road:
-							on_road.append(said)
+						for i: int in close:
+							var on := road.points[i]
+							if Vector2(on.x - point.x, on.z - point.z).length() < ROAD_CLEAR and top > on.y - 0.5 and said not in on_road:
+								on_road.append(said)
 			for track: PackedVector2Array in road.tracks:
+				if not is_big and not near_track.has(square):
+					break
 				for k in range(1, track.size()):
 					if Geometry2D.get_closest_point_to_segment(at, track[k - 1], track[k]).distance_to(at) > TRACK_CLEAR + bound:
 						continue
@@ -131,6 +151,16 @@ func test_nothing_solid_reaches_the_road() -> void:
 		eq(on_road.size(), 0, "seed %d: solid within %.1f m of the road's middle: %s" % [number, ROAD_CLEAR, ", ".join(on_road.slice(0, 8))])
 		eq(on_track.size(), 0, "seed %d: solid on a side track: %s" % [number, ", ".join(on_track.slice(0, 8))])
 		eq(on_pad.size(), 0, "seed %d: solid on a stop's or a find's ground: %s" % [number, ", ".join(on_pad.slice(0, 8))])
+
+
+const SQUARE := 32.0
+
+
+func _note(squares: Dictionary[Vector2i, bool], place: Vector2) -> void:
+	var middle := Vector2i((place / SQUARE).floor())
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			squares[middle + Vector2i(x, z)] = true
 
 
 const ROAD_CLEAR := 5.5                   ## metres from the road's centre line that stay free of solid shapes (the road is 3.5 to a side)
