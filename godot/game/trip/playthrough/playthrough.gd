@@ -11,6 +11,11 @@ extends Node
 const SAMPLE := 500.0                 ## metres between two lines of the log
 const POURS_AT := 15.0                ## litres: then the spare can goes in
 const LOW := 30.0                     ## and at a stop already then, before it buys the next
+const STUCK := 8.0                    ## seconds at a standstill on the road: then the script lifts the rig past it, and counts it
+const PAST := 25.0                    ## metres
+const TIES := 8.0                     ## seconds standing to tie a rope that came off
+const GIVES_UP := 8                   ## times the statue is fetched before the script gives up
+const FETCHES := 30.0                 ## seconds a crew takes to turn round for the statue and rope it again
 
 var _args: Dictionary[String, String] = {}
 var _place: TripPlace
@@ -32,6 +37,7 @@ var _gas_used: Array[float] = []
 var _gas_before := 100.0
 var _trace: FileAccess = null
 var _trouble: RoadTrouble = null       ## the bad ground it is on
+var _stood := 0.0                     ## seconds at a standstill
 
 
 func _ready() -> void:
@@ -124,11 +130,58 @@ func _process(delta: float) -> void:
 		_pictures.append(delta * 1000.0)
 
 
-## On the way: the spare can when the tank is low, ropes that came off.
+## On the way: the spare can when the tank is low, a rope that came off, the statue when it fell off, and a truck that
+## hangs on something.
 func _care() -> void:
 	_pour(POURS_AT)
-	if _run.statue.aboard and _run.statue.roped < _run._tuning.ropes and _run.statue_roped(_run._tuning.ropes):
+	if _busy:
+		_stood = 0.0
+		return
+	var statue := _run.statue
+	var ropes := Lashing.of(_place.cargo)
+	if not statue.aboard and not statue.lost:
+		if _counts.get("statue fetched", 0) >= GIVES_UP:
+			_finish("the statue would not stay on")
+			return
+		_fetch()
+	elif statue.aboard and ropes != null and ropes.count() < _run._tuning.ropes:
+		_tie()
+	_stood = _stood + get_physics_process_delta_time() if _place.truck.velocity.length() < 0.5 and _run.truck.engine_runs() else 0.0
+	if _stood > STUCK:
+		_stood = 0.0
+		_count("stuck")
+		_note("stuck: the script lifts the rig %.0f m on" % PAST)
+		_place.put_rig(_run.truck.metres + PAST)
+
+
+## The statue lies on the road: back to it, heave it up, rope it.
+func _fetch() -> void:
+	_busy = true
+	_count("statue fetched")
+	await get_tree().create_timer(3.0, false, true).timeout
+	_place.put_rig(_run.statue.at + 9.0)
+	await get_tree().create_timer(1.5, false, true).timeout
+	if not _place.cargo.heave(_me):
+		_count("statue put back by the script")
+		_place.load_cargo()
+	await get_tree().create_timer(FETCHES, false, true).timeout
+	var ropes := Lashing.of(_place.cargo)
+	while _run.statue.aboard and ropes.count() < _run._tuning.ropes and ropes.tie(_me):
 		_count("ropes tied")
+	_note("the statue is %s, ropes %d" % ["aboard again" if _run.statue.aboard else "still off", _run.statue.roped])
+	_busy = false
+
+
+## A rope is off: stop, tie it, go on.
+func _tie() -> void:
+	_busy = true
+	while _place.truck.velocity.length() > 0.3:
+		await get_tree().physics_frame
+	await get_tree().create_timer(TIES, false, true).timeout
+	var ropes := Lashing.of(_place.cargo)
+	while _run.statue.aboard and ropes.count() < _run._tuning.ropes and ropes.tie(_me):
+		_count("ropes tied")
+	_busy = false
 
 
 func _pour(below: float) -> void:
