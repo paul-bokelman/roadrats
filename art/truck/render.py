@@ -35,7 +35,7 @@ VIEWS = {  # mood, eye, at, lens, w/h, people, pose, exposure
     'gas': ('noon', (-4.3, -.9, 1.75), (-.9, .15, .95), 42, 1.6, '', {}, 0), 'pills': ('noon', (.36, -1.20, 1.98), (-.12, -2.2, 1.62), 26, 1.6, '', {}, .7),
     'things': ('noon', (0, -5.6, 2.0), (0, 0, .25), 52, 2.2, 'things', {}, 0),
     'bare': ('noon', (4.6, -7.4, 2.4), (.2, -1.6, 1.0), 40, 1.6, 'nocargo', {'off': ('wheel_FL', 'door_L', 'hood', 'bumper_front', 'headlight_L')}, 0), 'bareback': ('noon', (5.2, 8.6, 2.6), (.2, 2.6, .9), 40, 1.6, 'nocargo', {'off': ('wheel_RL', 'tailgate')}, 0),
-    'eye': ('noon', (.42, -1.38, 1.92), (.36, -6.0, 1.42), 13.5, 1.778, '', {}, .5), 'eyedusk': ('golden', (.42, -1.38, 1.92), (.20, -6.0, 1.30), 13.5, 1.778, '', {}, .5),           # what the driver sees in the game
+    'eye': ('noon', (.42, -1.36, 1.80), (.36, -6.0, 1.52), 13.5, 1.778, '', {}, .5), 'gate': ('noon', (-2.6, 9.0, 2.3), (0, 3.6, 1.2), 50, 1.6, 'nocargo', {'gate': 90, 'trailer_off': 1}, 0), 'eyedusk': ('golden', (.42, -1.38, 1.92), (.20, -6.0, 1.30), 13.5, 1.778, '', {}, .5),           # what the driver sees in the game
 }
 Z = truck.DECK; TZ = trailer.DECK; TY = OFF; seat = lambda k, dy=.10: tuple(sp[k]+Vector((0, -.0, .06))); HAY = Z+.46
 CREW = {'all': [('red', seat('seat_driver'), 0, 'drive', 'cap'), ('blue', (.78, 1.25, HAY), -118, 'sit', 'cowboy'), ('green', (-.30, -1.62, 2.55), 6, 'stand', 'bucket'), ('yellow', (.62, TY+1.42, TZ), 40, 'hold', 'cap')],
@@ -72,6 +72,9 @@ for v in want:
     bpy.context.view_layer.update()
     for n, a in pose.items():
         if n == 'stand': continue
+        if n == 'trailer_off':
+            for o in T.values(): o.hide_render = True
+            continue
         if n == 'off':
             for k in a: P[k].hide_render = True
             continue

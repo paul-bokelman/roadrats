@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 44,300 triangles, 65 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 44,800 triangles, 66 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |
@@ -35,7 +35,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `door_L`, `door_R` | About Y: -70 and +70 (the mirror is part of it). Gone: two hinge pins stay |
 | `hood` | About X: -50; the horns are on it. Gone: the engine shows |
 | `headlight_L`, `headlight_R` | **The left one (the driver's) works.** The right one is dead and hangs from its origin (the wire's top, in the empty socket): let it swing |
-| `tailgate` | Modelled **down** (0). Shut: +90 about X (0.54 high, lower than the walls) |
+| `tailgate` | Modelled **down** (0). Shut: +90 about X (0.54 high, lower than the walls); its outside then says "IF YOU CAN READ THIS I LOST MY TRAILER" |
 | `chain_L`, `chain_R` | Modelled tight, for the tailgate down. Tailgate shut: point them straight down (about 25 degrees) |
 | `handbrake` | About X: -35 is pulled |
 | `radio_knob_L`, `radio_knob_R` | `rotation.z`, plus = left, any amount |

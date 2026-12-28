@@ -177,8 +177,8 @@ def build(palette='turquoise'):
         h, n, _, _ = ht.ray_cast(Vector((0, y, 2.4)), Vector((0, 0, -1)))
         if h: crest.append(h+Vector((0, 0, .010)))
     H.append(tube(crest, [.014]+[.022]*(len(crest)-2)+[.016], 'chrome', 6))
-    hc = crest[2]+Vector((0, .03, .055)); H += [box(hc, (.20, .13, .12), 'cloth_seat', .045, seg=2), box(hc+Vector((0, 0, -.045)), (.26, .15, .03), 'steel_rust', .012)]
-    for sd, pts in ((1, [(.04, 0, 0), (.32, .03, -.045), (.60, .01, -.05), (.86, -.06, .01), (1.03, -.15, .19)]), (-1, [(.04, 0, 0), (.28, .03, -.06), (.50, .03, -.07), (.60, .01, -.04)])):      # a steer's horns; the right one snapped
+    hc = crest[0]+Vector((0, -.05, -.012)); H += [box(hc, (.20, .13, .12), 'cloth_seat', .045, seg=2), box(hc+Vector((0, 0, -.045)), (.26, .15, .03), 'steel_rust', .012)]
+    for sd, pts in ((1, [(.04, 0, 0), (.32, .02, -.05), (.60, .0, -.06), (.87, -.07, -.01), (1.05, -.17, .17)]), (-1, [(.04, 0, 0), (.28, .03, -.06), (.50, .03, -.07), (.60, .01, -.04)])):      # a steer's horns; the right one snapped
         q = smooth_path([hc+Vector((sd*x, y, z)) for x, y, z in pts], 3); n = len(q)-1; H.append(tube(q, [.072*(1-i/n)**.8+.007 if sd > 0 else .072-.026*i/n for i in range(n+1)], 'toy_bone', 8))
     for s in (1, -1):
         for i in range(3):
@@ -261,9 +261,9 @@ def build(palette='turquoise'):
     # ---- the walls: waist-high, three boards and a fat rail to hold; two openings a side
     xs, xp = IN+.022, IN+.078; rows = [DECK+.125+i*.205 for i in range(3)]; top = DECK+RAIL-.045; POSTS = (OPEN[0][0]-.04, OPEN[0][1]+.04, OPEN[1][0]-.04, BED1-.04); R = {}
     WOOD = {(1, 0, 1): 'wood_paint', (1, 1, 1): 'wood_paint', (1, 1, 2): 'wood_new', (-1, 0, 0): 'wood_cream', (-1, 1, 2): 'wood_paint', (-1, 1, 0): 'wood_new', (-1, 0, 2): 'wood_old'}
-    def pipe(pts, r=.042, sag=.012): q = [Vector(p)+Vector((0, 0, rnd.uniform(-sag, sag))) for p in pts]; return tube(smooth_path(q, 2), r, 'paint_hold', 8)
+    def pipe(pts, r=.042, sag=.022): q = [Vector(p)+Vector((0, 0, rnd.uniform(-sag, sag))) for p in pts]; return tube(smooth_path(q, 2), r, 'paint_hold', 8)
     def grab(x, y):                                                                    # a tall post with a knob, to pull oneself up by
-        lx, ly = rnd.uniform(-.025, .025), rnd.uniform(-.03, .03); t = Vector((x+lx, y+ly, DECK+1.10))
+        lx, ly = rnd.uniform(-.045, .045), rnd.uniform(-.055, .055); t = Vector((x+lx, y+ly, DECK+1.10+rnd.uniform(-.05, .04)))
         return [tube([(x, y, DECK-.17), (x+lx*.3, y+ly*.3, DECK+.5), t], .038, 'paint_hold', 8), lathe([(.038, -.03), (.062, .0), (.058, .04), (.03, .062), (0, .066)], 10, t, (lx, ly, 1), 'paint_hold'), box((x, y, DECK-.10), (.11, .13, .14), 'steel_frame', .014)]
     for s in (1, -1):
         sd = 'L' if s > 0 else 'R'
@@ -272,7 +272,7 @@ def build(palette='turquoise'):
                 h = RAIL+(.05 if fat else -.085); w = .11 if fat else .07; K.append(box((s*(xp+(.01 if fat else 0)), y, DECK-.10+(h+.10)/2), (w, w+.03, h+.10), 'steel_rust', .016, (rnd.uniform(-.02, .02), 0, 0), rnd.uniform(.88, 1.1), seg=2))
             for i, z in enumerate(rows):
                 m = WOOD.get((s, k, i), 'wood_old'); e0, e1 = rnd.uniform(-.02, .05), rnd.uniform(-.02, .06); y0, y1 = a+.005-(e0 if k else 0), b+.03+e1
-                K.append(board((s*xs, (y0+y1)/2, z+rnd.uniform(-.008, .008)), (.046, y1-y0, .180+rnd.uniform(-.016, .010)), m, (rnd.uniform(-.012, .012)+(.03 if m == 'wood_new' else 0), 0, 0), rnd.uniform(.84, 1.08) if m == 'wood_old' else rnd.uniform(.94, 1.03), 1, .006))
+                K.append(board((s*xs, (y0+y1)/2, z+rnd.uniform(-.008, .008)), (.046, y1-y0, .180+rnd.uniform(-.016, .010)), m, (rnd.uniform(-.026, .026)+(.03 if m == 'wood_new' else 0), 0, 0), rnd.uniform(.84, 1.08) if m == 'wood_old' else rnd.uniform(.94, 1.03), 1, .006))
                 for y in (a+.07, b-.0) if k == 0 else (a, (a+b)/2+.04, b):
                     for dz in (-.045, .045): K.append(nail((s*(xs-.023), y, z+dz), (-s, 0, 0)))
             R[f'rail_{sd}{k+1}'] = [pipe([(s*xp, a+(.04 if k == 0 else 0), top), (s*xp, (a+b)/2, top), (s*xp, b, top)])]
@@ -280,7 +280,7 @@ def build(palette='turquoise'):
     yf = BED0+.030
     for x in (-.62, .58): K.append(box((x, yf-.052, DECK-.05+(RAIL-.03)/2), (.09, .055, RAIL-.03), 'steel_rust', .014, (0, rnd.uniform(-.02, .02), 0)))
     for i, z in enumerate(rows):
-        K.append(board((rnd.uniform(-.02, .02), yf, z), (2*IN-.01+rnd.uniform(-.03, .02), .046, .182), 'wood_cream' if i == 1 else 'wood_old', (0, rnd.uniform(-.008, .008), 0), rnd.uniform(.86, 1.06), 1, .006))
+        K.append(board((rnd.uniform(-.02, .02), yf, z), (2*IN-.01+rnd.uniform(-.03, .02), .046, .182), 'wood_cream' if i == 1 else 'wood_old', (0, rnd.uniform(-.016, .016), 0), rnd.uniform(.86, 1.06), 1, .006))
         for x in (-1.10, -.62, .58, 1.10): K.append(nail((x, yf+.022, z), (0, 1, 0)))
     R['rail_F'] = [pipe([(-xp, BED0+.04, top), (0, yf-.05, top), (xp, BED0+.04, top)])]
     hy = BED0+.045; R['rail_cab'] = [tube(smooth_path([(.97, hy, DECK-.15), (.965, hy, DECK+.6), (.95, hy, 2.18), (.84, hy, 2.305), (0, hy-.01, 2.325), (-.82, hy, 2.345), (-.935, hy, 2.24), (-.95, hy, DECK+.6), (-.96, hy, DECK-.15)], 3), .040, 'paint_hold', 8)]      # a hoop behind the cab, higher on one side
@@ -290,9 +290,10 @@ def build(palette='turquoise'):
     # ---- the tailgate, down; its chains, tight
     g = GATE; T = []; w = 2*IN-.02
     for i, (m, t) in enumerate((('wood_old', .95), ('wood_paint', 1), ('wood_old', 1.05))): T.append(board((0, g.y+.10+i*.175, DECK-.030), (w, .163, .052), m, tint=t, wob=.003))
-    for x in (-.92, 0, .92): T.append(box((x, g.y+.27, DECK-.075), (.09, GATE_H-.03, .042), 'steel_rust', .012))
+    for x in (-1.02, 1.02): T.append(box((x, g.y+.27, DECK-.075), (.09, GATE_H-.03, .042), 'steel_rust', .012, (0, 0, x*.03)))
+    for text, dy, sd in (('IF YOU CAN READ THIS', .385, 6), ('I LOST MY TRAILER', .175, 7)): T.append(words(text, .128, 'toy_cream', (.01*sd-.06, g.y+dy, DECK-.058), Vector((-1, .012*(sd-6.5), 0)).normalized(), (0, 1, 0), None, .004, .96, .004, 1.0, 0, sd))      # read from behind, when it is shut
     for s in (1, -1): T.append(tube([(s*(w/2-.03), g.y+.44+.05*math.cos(t), DECK+.028+.05*math.sin(t)) for t in [i*math.pi/4 for i in range(8)]], .015, 'steel_rust', 5, True))
-    for x in (-.92, .92): T.append(tube([(x-.08, g.y, g.z-.02), (x+.08, g.y, g.z-.02)], .028, 'steel', 8))
+    for x in (-.92, .92): T.append(tube([(x-.08, g.y, g.z-.02), (x+.08, g.y, g.z-.02)], .028, 'steel_rust', 8))
     add('tailgate', T, g)
     for s in (1, -1):
         top = Vector((s*(IN+.04), BED1-.03, DECK+.98)); end = Vector((s*(w/2-.03), g.y+.44, DECK+.06)); add('chain_'+('L' if s > 0 else 'R'), chain([top, end], .105, .015, .036), top)

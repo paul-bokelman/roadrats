@@ -152,7 +152,7 @@ def needle(name):
 
 def bench():
     """One wide sprung bench: pleats, a hollow where the driver sits, a split seam and tape."""
-    N = 60; xs = [-.745+1.49*i/N for i in range(N+1)]; P = []
+    N = 48; xs = [-.745+1.49*i/N for i in range(N+1)]; P = []
     def sheet(prof, out, hollow):
         rows = []
         for k, (y, z, ny, nz, soft) in enumerate(prof):
