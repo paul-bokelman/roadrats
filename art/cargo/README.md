@@ -42,4 +42,6 @@ Hide a node and the break shows on `Body`. Put the loose piece where the node wa
 
 **The form is painted** (`shade_of`): the game's sun makes none on white. Rays from every corner to what is near and to the midday sky: the look's `MARBLE_SHADE` under the belly, the arms, the chin and the peak and between the legs, deeper where it is deepest, `MARBLE` on what faces up. **The arms are round** (finer, smooth except at real edges); the hand lies along the forearm: a fist with three knuckles, the thumb over them, a finger of two joints. Judge him under the real air with `godot/cargo/yard/statue_light.tscn` (`--day=`, `--view=bed|cab|near|hand|face`).
 
+**By night:** his front keeps less of the painted shade and what faces up is paler than `MARBLE`, so by moonlight he is the palest thing on the trailer (measured from the bed at night: he 42, the trailer's planks 16, of 255); the truck's own planks before the camera are still paler (53). More than that is the material's.
+
 **Weak:** At night he is darker than the sand (the material's, asked of `look`). The veins are only as fine as the triangles. The chips on the peak and the plinth are small: seen from a metre, not from the truck. He was not compared again with the guy as reshaped on 27 December: beside the player in the film scene he is still plainly the same man. The plaque's writing is dashes.

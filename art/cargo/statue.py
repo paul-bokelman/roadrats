@@ -164,6 +164,7 @@ def vein(p):
     g = (v.x*-1.4+v.z*.5+v.y*1.1)*1.6+1.3*noise.noise(v*2.3+Vector((7, 3, 1))); s = abs(g-math.floor(g)-.5)*2; b = max(0, 1-s/.3)**2
     return min(1, (a*.75+b*.4)*(.55+.45*noise.noise(v*.9+Vector((2, 9, 4)))))
 SHADE = (.40, .34, .47)
+PALE = (1., .99, .95)
 LILAC, LILAC_DEEP = (.76, .75, .84), (.60, .58, .74)                # the look's MARBLE_SHADE, and what lies deepest
 DBG = []
 TREE = None                                                          # all of him as carved: what stands in the light of what
@@ -212,7 +213,9 @@ def marble(o, whole=None, gilt=None, deep=None, soft=None):
             if raw: col = mixc(RAW, (.30, .28, .36), min(1, 1.6*noise.noise(Vector(v)*11)**2))
             elif chipped: col = mixc(CHIPPED, RAW, .12*r.random())
             else:
-                sh = .6*dark_v[vi]+.4*dark_f[p.index]; lit = mixc(mixc(CREAM, LILAC, min(1, sh/.7)), LILAC_DEEP, max(0, sh-.7)/.3)
+                sh = (.6*dark_v[vi]+.4*dark_f[p.index])*(1-.4*min(1, max(0, -n.y)))      # (his front, which the bed sees at dusk and night, keeps less of the shade)
+                lit = mixc(mixc(CREAM, LILAC, min(1, sh/.7)), LILAC_DEEP, max(0, sh-.7)/.3)
+                lit = mixc(lit, PALE, .6*min(1, max(0, (n.z-.5)/.4))*(1-min(1, sh/.5)))      # (what faces up and is open: a pale rim round him by moonlight)
                 col = mixc(mixc(mixc(lit, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)*(1-.5*sh)), SHADE, .75 if deep is not None and deep(v) else 0)
             worn = 0 if raw or gold else min(1, max(0, (math.degrees(ridge[vi])-38)/22))*(1 if p.area < .006 else .35)
             a.data[li].color = (*[min(1, x*(kr if raw else k)) for x in col], 1-worn)
