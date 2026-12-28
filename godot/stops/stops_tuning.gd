@@ -1,0 +1,22 @@
+class_name StopsTuning
+extends Resource
+## What happens at the stops by itself: the pump that blows up, the buyer's plane. Metres, seconds, metres a second.
+
+@export_group("The pump blows up")
+@export var pump_blows_from := 2.5          ## the truck or its trailer touches it this fast: faster than a walk
+@export var pump_touch := 0.4               ## metres round the pump that count as touching it
+@export var blast_reach := 9.0              ## nobody further off feels it
+@export var blast_blow := 170.0             ## on a person right at it, in kilos times metres a second (a full punch is 62)
+@export var blast_throws := 9.0             ## a loose thing right at it flies off this fast
+@export var blast_knock := 10.0             ## what it counts as for the truck: a crash at this speed, there
+@export var blast_push := 2.2               ## and how fast its body is shoved away
+@export var burns := 20.0                   ## how long the fire lasts
+
+@export_group("The buyer's plane leaves")
+@export var plane_strip := 9.0              ## in front of the stop's middle: the line it takes off along, towards -x
+@export var plane_taxi := 5.0               ## as fast as it rolls there
+@export var plane_run := 16.0               ## metres along the strip before its wheels leave the ground
+@export var plane_pulls := 9.0              ## metres a second more, every second, once it is on the strip
+@export var plane_fastest := 42.0
+@export var plane_climbs := 0.45            ## metres up for each metre on
+@export var plane_gone := 300.0             ## metres away: too small to see, it is hidden

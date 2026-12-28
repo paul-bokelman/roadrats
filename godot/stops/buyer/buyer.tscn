@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://kit/stops/lone_chair.tscn" id="lone_chair"]
 [ext_resource type="PackedScene" path="res://kit/stops/bulb.tscn" id="bulb"]
 [ext_resource type="PackedScene" path="res://kit/stops/photo_camera.tscn" id="photo_camera"]
+[ext_resource type="Script" path="res://stops/buyer/plane_leaves.gd" id="plane_leaves"]
 
 [node name="Buyer" type="Node3D"]
 script = ExtResource("stop")
@@ -99,3 +100,6 @@ position = Vector3(4.07, 0.04, -0.1)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("spot")
 role = &"photo"
+
+[node name="PlaneLeaves" type="Node3D" parent="."]
+script = ExtResource("plane_leaves")

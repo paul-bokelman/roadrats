@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
 [ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
 [ext_resource type="PackedScene" path="res://kit/stops/tyre_stack.tscn" id="tyre_stack"]
+[ext_resource type="PackedScene" path="res://stops/gas_station/pump.tscn" id="pump_blows"]
 
 [node name="GasStation" type="Node3D"]
 script = ExtResource("stop")
@@ -232,3 +233,6 @@ interior = true
 ambient_mode = 2
 ambient_color = Color(1, 0.95, 0.9, 1)
 ambient_color_energy = 1.08
+
+[node name="Pump" parent="." instance=ExtResource("pump_blows")]
+position = Vector3(1.15, 0.16, 0)
