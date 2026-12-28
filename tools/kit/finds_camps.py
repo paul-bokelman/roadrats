@@ -27,22 +27,6 @@ def stone(m, r, at, color=ROCK, squash=0.7):
     ball(m, r, at, m.tone(color, 0.1), "rock", sides=7, rings=4, squash=squash, rot=(m.rnd.uniform(-12, 12), m.rnd.uniform(0, 180), m.rnd.uniform(-12, 12)))
 
 
-TRODDEN = (0.70, 0.50, 0.36)       # sand that feet and wheels have packed down
-
-
-def trail(m, points, wide, mat="sand"):
-    """Feet or wheels wore this into the ground: a flat strip through the points [(x, z), ...]."""
-    for (x0, z0), (x1, z1) in zip(points, points[1:]):               # (a string of worn patches, no two the same: a strip would read as a plank)
-        long = math.hypot(x1 - x0, z1 - z0)
-        count = max(2, round(long / (wide * 0.62)))
-        for k in range(count):
-            t = (k + m.rnd.uniform(0.2, 0.8)) / count
-            x, z = x0 + (x1 - x0) * t + m.stray(wide * 0.12), z0 + (z1 - z0) * t
-            r = min(wide * m.rnd.uniform(0.42, 0.62), 6.4 - abs(x), 6.4 - abs(z))            # (a find's ground is 13 m square)
-            if r > 0.1:
-                m.lathe([(r, 0.0), (r * 0.82, 0.022)], (x, -0.002, z), m.tone(TRODDEN, 0.04), mat, (0, m.rnd.uniform(0, 60), 0), sides=7)
-
-
 def ridge_tent(m, deep, half, high, color, patches):
     """A sagging ridge tent, open at +z, its ridge along z and its middle on the ground at 0."""
     knee = (half * 0.55, high * 0.43)

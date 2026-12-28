@@ -4,7 +4,8 @@ extends Node3D
 ##   tools/film.sh /abs/out.mp4 res://finds/stage.tscn --find=nose_dive --walk="0,1.8,60,0,1,0;4,1.6,6,0,1,0" --seconds=8
 ## A walk is a list of eye and look, six numbers each. --crew stands the truck on the track and two people at the find.
 ## --all=wreck shows every find of that kind in a row (15 m apart), --all= every find. --day: 0 midday, 0.6 golden hour,
-## 0.9 dusk, 1 night. --desert=7 --place=2 is the real land of that seed with all its finds, seen from its third one.
+## 0.9 dusk, 1 night. --desert=7 --place=2 is the real land of that seed with all its finds, seen from its third one;
+## with --road=60 from the driver's seat 60 m before that find's board.
 
 const APART := 15.0
 
@@ -24,7 +25,7 @@ func _ready() -> void:
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	($Air as DesertAir).day = args.get("day", "0").to_float()
 	if args.has("desert"):
-		_to_the_desert(args["desert"].to_int(), args.get("place", "0").to_int())
+		_to_the_desert(args["desert"].to_int(), args.get("place", "0").to_int(), args)
 	else:
 		_on_the_flat(args)
 	_seconds = args.get("seconds", "8").to_float()
@@ -54,7 +55,7 @@ func _on_the_flat(args: Dictionary[String, String]) -> void:
 
 
 ## The real land of a seed and every find on it; the eye is given from the place of one of them.
-func _to_the_desert(seed_to_use: int, place: int) -> void:
+func _to_the_desert(seed_to_use: int, place: int, args: Dictionary[String, String]) -> void:
 	for flat: Node in [$Land, $MesaA]:
 		flat.queue_free()
 	var road := Road.make(seed_to_use)
@@ -65,6 +66,11 @@ func _to_the_desert(seed_to_use: int, place: int) -> void:
 		var slot := road.finds()[i]
 		print("find %d: %s (%s) at %d m along the road, %d m off it%s" % [i, finds.all()[i].id, slot.kind, slot.metres, road.distance(slot.place.origin), ", lit" if finds.all()[i].lit else ""])
 	_place.global_transform = road.finds()[place].place
+	if args.has("road"):            # (from the driver's seat, so many metres before the find's board)
+		var board := finds.signs()[place].global_position
+		var seat := _place.global_transform.affine_inverse() * (road.at(road.nearest(board) - args["road"].to_float()).origin + Vector3.UP * 2.0)
+		var mark := _place.global_transform.affine_inverse() * (board + Vector3.UP * 3.0)
+		args["walk"] = "%f,%f,%f,%f,%f,%f" % [seat.x, seat.y, seat.z, mark.x, mark.y, mark.z]
 	var desert := Desert.new()
 	add_child(desert)
 	desert.build(seed_to_use, _place.global_position)

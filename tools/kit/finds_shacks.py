@@ -16,24 +16,7 @@ def pole(m, a, b, r, color, mat="wood"):
     m.tube([a, mid, b], r, m.tone(color), mat, sides=6)
 
 
-RUT = (0.66, 0.45, 0.33)       # sand that wheels and feet have packed
 WET = (0.47, 0.36, 0.29)
-
-
-def ruts(m, way, apart=1.7, wide=0.42):
-    """Wheel ruts worn into the sand along the points [(x, z), ...]: two dark strips a thumb high."""
-    for a, b in zip(way, way[1:]):
-        long = math.hypot(b[0] - a[0], b[1] - a[1])
-        turn = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
-        with m.moved(((a[0] + b[0]) / 2, 0.0, (a[1] + b[1]) / 2), (0, turn, 0)):
-            for side in (-apart / 2, apart / 2):
-                m.box((wide * m.rnd.uniform(0.8, 1.2), 0.02, long + 0.3), (side + m.stray(0.06), 0, 0), m.tone(RUT, 0.05), "sand", bevel=0.0, wob=0.03)
-
-
-def stones(m, places, color=ROCK, mat="rock"):
-    """Stones half in the sand: [(x, z, r), ...]."""
-    for x, z, r in places:
-        ball(m, r, (x, -r * 0.3, z), m.tone(color, 0.12), mat, sides=7, rings=4, squash=m.rnd.uniform(0.75, 1.05), rot=(0, m.rnd.uniform(0, 90), 0))
 
 
 def tufts(m, places, color=SAGE, mat="toy"):
@@ -560,7 +543,7 @@ def wind_pump(m, site):
 @bits(shadow=True)
 def wind_pump_yard(m):
     """Who drank here: the ground trodden dark round the tank, a path, a fence that keeps nothing in, what is left of a cow."""
-    m.lathe([(2.6, 0), (2.5, 0.02), (0.01, 0.025)], (2.9, 0, 1.7), m.tone(RUT, 0.04), "sand", (0, 10, 0), sides=10)
+    m.lathe([(2.6, 0), (2.5, 0.02), (0.01, 0.025)], (2.9, 0, 1.7), m.tone(TRODDEN, 0.04), "sand", (0, 10, 0), sides=10)
     ruts(m, [(-0.9, 6.1), (-0.6, 4.6), (0.4, 3.4)], apart=0.9, wide=0.34)
     before = None
     for k, z in enumerate((-5.4, -3.3, -1.3, 0.9, 3.0)):

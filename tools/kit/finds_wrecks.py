@@ -24,25 +24,6 @@ def _skull(m, at, r=0.17, rot=(0, 0, 0)):
             m.cyl(r * 0.28, 0.05, (x * r * 0.42, r * 0.95, r * 0.88), PLUM, "toy", sides=8, lie="z")
 
 
-RUT = (0.86, 0.61, 0.41)
-
-
-def _ruts(m, way, apart=1.5, wide=0.28, color=RUT):
-    """Wheel ruts in the sand along the points [(x, z), ...]: two dark strips a truck's width apart. Nothing solid."""
-    for a, b in zip(way, way[1:]):
-        long = math.hypot(b[0] - a[0], b[1] - a[1])
-        turn = math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))
-        with m.moved(((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), (0, turn, 0)):
-            for side in (-1, 1):
-                m.box((long + 0.3, 0.03, m.uneven(wide, 0.2)), (m.stray(0.1), -0.008, side * apart / 2), m.tone(color, 0.06), "sand", bevel=0.012, wob=0.03)
-
-
-def _stones(m, where, color=ROCK, mat="rock"):
-    """Stones lying about: [(x, z, size), ...]. Low, nothing solid."""
-    for x, z, r in where:
-        m.box((r * 2.2, r * 1.1, r * 1.7), (x, -r * 0.2, z), m.tone(color, 0.1), mat, (0, m.stray(90), m.stray(8)), bevel=r * 0.3, taper=0.7, wob=r * 0.2)
-
-
 # --- Nose Dive -------------------------------------------------------------------------------------
 
 def _sedan(m, body, roof, door=None, wing=None):
@@ -122,8 +103,8 @@ def nose_dive_rock(m):
     m.box((1.5, 0.5, 1.3), (0.6, 4.26, -1.0), ROCK, "rock", (0, 24, 3), bevel=0.2, taper=0.7, wob=0.08)
     m.box((1.2, 0.8, 1.0), (2.5, -0.1, 0.9), ROCK, "rock", (0, 30, 0), bevel=0.22, taper=0.7, wob=0.1)
     ball(m, 2.1, (-3.3, -0.5, 0.2), SAND, "sand", sides=12, rings=5, squash=0.22)
-    _ruts(m, [(-3.3, 1.0), (-2.9, 2.6), (-1.9, 4.3), (-0.2, 5.4), (1.2, 5.9)], 1.5)
-    _stones(m, [(-4.9, -1.2, 0.34), (-4.4, -2.1, 0.22), (2.9, 2.6, 0.26), (1.6, 3.4, 0.18), (-0.6, -2.6, 0.3), (3.9, -1.9, 0.24)])
+    ruts(m, [(-3.3, 1.0), (-2.9, 2.6), (-1.9, 4.3), (-0.2, 5.4), (1.2, 5.9)], 1.5)
+    stones(m, [(-4.9, -1.2, 0.34), (-4.4, -2.1, 0.22), (2.9, 2.6, 0.26), (1.6, 3.4, 0.18), (-0.6, -2.6, 0.3), (3.9, -1.9, 0.24)])
     m.solid((2.7, 2.4, 2.7), (0.35, 0, -0.2), (0, 8, 0))
     m.solid((2.0, 2.02, 2.0), (0.15, 2.36, -0.45), (0, -6, 0))
     m.solid((0.9, 0.6, 0.8), (2.5, 0, 0.9), (0, 30, 0))
@@ -246,8 +227,8 @@ def spilled_melons(m):
         crate(m, (0.8, 0.6, 0.5), (0, 0, 0), rot=(0, 0, 0))
         m.box((0.9, 0.04, 0.12), (0.2, 0, 0.5), m.tone(WOOD_PALE), "wood", (0, 25, 0), bevel=0.01)
         m.box((0.8, 0.04, 0.12), (-0.3, 0, 0.8), m.tone(WOOD), "wood", (0, -40, 0), bevel=0.01)
-    _ruts(m, [(5.6, 6.2), (4.6, 4.0), (3.2, 2.0), (1.6, 0.4)], 1.5)             # (how he came: off the track, sideways)
-    _stones(m, [(4.4, -3.3, 0.3), (5.2, -2.4, 0.2), (-4.6, -2.2, 0.32), (-5.2, 0.6, 0.2), (2.4, 5.2, 0.24)])
+    ruts(m, [(5.6, 6.2), (4.6, 4.0), (3.2, 2.0), (1.6, 0.4)], 1.5)             # (how he came: off the track, sideways)
+    stones(m, [(4.4, -3.3, 0.3), (5.2, -2.4, 0.2), (-4.6, -2.2, 0.32), (-5.2, 0.6, 0.2), (2.4, 5.2, 0.24)])
     m.solid((0.8, 0.5, 0.6), (-2.6, 0, 2.3), (0, 15, 0))
     m.solid((0.8, 0.42, 0.6), (1.3, 0, 3.0), (0, -30, 0))
     m.solid((0.8, 0.6, 0.5), (0.3, 0, 4.3), (0, 70, 0))
@@ -297,8 +278,8 @@ def tail_end(m, site):
     site.spot("two_hands", (3.2, 0, -0.6), -20)
     site.spot("heavy", (2.4, 0, 3.9), 10)
     site.spot("small", (-2.9, 0, 3.6), 80)
-    _ruts(m, [(-0.6, -2.6), (1.6, -3.8), (3.6, -4.6), (4.9, -4.9)], 1.9, wide=0.6)    # (the furrow it ploughed coming down)
-    _stones(m, [(2.2, -2.6, 0.3), (4.6, -3.9, 0.22), (-4.6, -0.8, 0.34), (-5.2, 0.3, 0.2), (4.9, 4.6, 0.26), (-1.9, 5.0, 0.2)])
+    ruts(m, [(-0.6, -2.6), (1.6, -3.8), (3.6, -4.6), (4.9, -4.9)], 1.9, wide=0.6)    # (the furrow it ploughed coming down)
+    stones(m, [(2.2, -2.6, 0.3), (4.6, -3.9, 0.22), (-4.6, -0.8, 0.34), (-5.2, 0.3, 0.2), (4.9, 4.6, 0.26), (-1.9, 5.0, 0.2)])
     for x, z in ((1.2, -3.3), (3.3, -4.4), (5.0, 0.6)):                               # (what came off on the way)
         m.box((m.uneven(0.8, 0.3), 0.05, m.uneven(0.5, 0.3)), (x, 0, z), m.tone(TIN), "paint", (m.stray(8), m.stray(90), m.stray(10)), bevel=0.015)
     site.spot("two_hands", (-3.6, 0, 1.2), 60)                    # (on the sand beside it: room for a plank or a can)
@@ -502,8 +483,8 @@ def school_bus_inside(m):
     m.box((1.5, 0.02, 0.9), (0.6, FLOOR, 0.3), NAVY, "cloth", (0, 12, 0), bevel=0.008)
     for x, z, color in ((-1.5, -1.08, RED), (-0.5, -1.08, RED), (0.5, 1.08, MINT), (-2.5, 1.08, MINT)):
         m.box((0.42, 0.86, 0.04), (x - 0.25, 1.50, z), m.tone(color), "cloth", (0, 0, m.stray(3)), bevel=0.015)
-    _ruts(m, [(4.4, 0.2), (5.0, 2.2), (5.5, 5.2)], 1.6)                               # (where it was towed in)
-    _stones(m, [(4.6, -1.3, 0.24), (-4.4, 3.4, 0.3), (-3.2, 4.4, 0.2), (1.2, 3.9, 0.22)], mat="sand")
+    ruts(m, [(4.4, 0.2), (5.0, 2.2), (5.5, 5.2)], 1.6)                               # (where it was towed in)
+    stones(m, [(4.6, -1.3, 0.24), (-4.4, 3.4, 0.3), (-3.2, 4.4, 0.2), (1.2, 3.9, 0.22)], mat="sand")
     m.solid((1.95, 0.5, 0.82), (-1.95, FLOOR, -0.68))
     m.solid((0.5, 0.46, 0.92), (0.45, FLOOR, -0.65))
     m.solid((0.5, 0.7, 0.5), (2.2, FLOOR, -0.75))
@@ -634,8 +615,8 @@ def desert_boat_bits(m):
     # (what he has caught)
     m.lathe([(0.02, 0), (0.09, 0.02), (0.09, 0.14), (0.02, 0.16)], (-2.6, 0, 3.2), TIN, "paint", (70, 20, 0), sides=7)
     for x, turn in ((-4.5, 4), (-5.5, -9)):
-        m.box((1.5, 0.03, m.uneven(0.6, 0.15)), (x, -0.008, 0.05 + (x + 5.0) * 0.12), m.tone(RUT, 0.05), "sand", (0, turn, 0), bevel=0.012, wob=0.03)
-    _stones(m, [(4.9, -1.2, 0.3), (5.4, 0.2, 0.2), (-3.6, 3.3, 0.26), (1.2, 4.3, 0.2), (-4.9, -1.6, 0.3), (0.9, -2.9, 0.24)])
+        m.box((1.5, 0.03, m.uneven(0.6, 0.15)), (x, -0.008, 0.05 + (x + 5.0) * 0.12), m.tone(TRODDEN, 0.05), "sand", (0, turn, 0), bevel=0.012, wob=0.03)
+    stones(m, [(4.9, -1.2, 0.3), (5.4, 0.2, 0.2), (-3.6, 3.3, 0.26), (1.2, 4.3, 0.2), (-4.9, -1.6, 0.3), (0.9, -2.9, 0.24)])
     m.solid((0.2, 1.3, 0.2), (0.3, 0, 2.0))
     m.solid((0.2, 1.3, 0.2), (-0.6, 0, -1.8))
 

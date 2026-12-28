@@ -176,9 +176,18 @@ def find(kind, title, **options):
     return register
 
 
+BOARD_GROWN = 1.35      # a board is drawn at a size easy to think in and stood this much bigger: read from 60 m at 15 m/s
+
+
 def sign(**options):
     """The board at the road for a find: a piece named <find>_sign, built with `arrow_board`. Seen from as far as the find."""
-    return piece("finds", **{"sight": SEEN, **options})
+    def grown(build):
+        def bigger(m):
+            with scaled(m, BOARD_GROWN):
+                build(m)
+        bigger.__name__, bigger.__doc__ = build.__name__, build.__doc__
+        return piece("finds", **{"sight": SEEN, **options})(bigger)
+    return grown
 
 
 def bits(**options):
@@ -283,6 +292,42 @@ def bone(m, length, at, rot=(0, 0, 0), r=0.035):
             ball(m, r * 1.7, (x, -r * 1.7, 0), BONE, sides=6, rings=4)
 
 
+TRODDEN = (0.70, 0.50, 0.36)       # sand that feet and wheels have packed down
+
+
+def trail(m, points, wide, mat="sand", color=TRODDEN):
+    """Feet or wheels wore this into the ground: a string of worn patches through the points [(x, z), ...], no two the
+    same (a strip would read as a plank). Nothing solid."""
+    for (x0, z0), (x1, z1) in zip(points, points[1:]):
+        long = math.hypot(x1 - x0, z1 - z0)
+        count = max(2, round(long / (wide * 0.62)))
+        for k in range(count):
+            t = (k + m.rnd.uniform(0.2, 0.8)) / count
+            x, z = x0 + (x1 - x0) * t + m.stray(wide * 0.12), z0 + (z1 - z0) * t
+            r = min(wide * m.rnd.uniform(0.42, 0.62), 6.9 - abs(x), 6.9 - abs(z))            # (a find's ground is 14 m square)
+            if r > 0.1:
+                m.lathe([(r, 0.0), (r * 0.82, 0.022)], (x, -0.002, z), m.tone(color, 0.04), mat, (0, m.rnd.uniform(0, 60), 0), sides=7)
+
+
+def ruts(m, way, apart=1.6, wide=0.4, color=TRODDEN, mat="sand"):
+    """Wheel ruts along the points [(x, z), ...]: two trails, a truck's width apart."""
+    for side in (-0.5, 0.5):
+        line = []
+        for i, (x, z) in enumerate(way):
+            a, b = way[max(i - 1, 0)], way[min(i + 1, len(way) - 1)]
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            long = math.hypot(dx, dz) or 1.0
+            line.append((x - dz / long * apart * side, z + dx / long * apart * side))
+        trail(m, line, wide, mat, color)
+
+
+def stones(m, places, color=ROCK, mat="rock"):
+    """Stones half in the sand: [(x, z, r), ...]. Nothing solid."""
+    for x, z, r in places:
+        ball(m, r, (x, -r * 0.3, z), m.tone(color, 0.12), mat, sides=6, rings=3, squash=m.rnd.uniform(0.5, 0.85),
+             rot=(m.rnd.uniform(-14, 14), m.rnd.uniform(0, 180), m.rnd.uniform(-14, 14)))
+
+
 def crate(m, size, at, color=WOOD_PALE, rot=(0, 0, 0)):
     """A wooden box with slats; stands on `at`."""
     w, h, d = size
@@ -321,7 +366,7 @@ def arrow_board(m, lines, color, ink=CREAM, second=None, tall=0.7, low=3.0):
             for nail in (-0.25, 0.25):
                 m.cyl(0.04, 0.12, (-w / 2 + 0.2, nail * h, 0), PLUM, "paint", sides=6, lie="z", bevel=0.0)
         y -= 0.08
-    m.solid_round(0.16, high, (0, 0, 0))
+    round_here(m, 0.16, high, (0, 0, 0))
     return high
 
 
