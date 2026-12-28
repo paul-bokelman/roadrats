@@ -64,6 +64,11 @@ func lay_rough() -> TrackRough:
 	return rough
 
 
+func _exit_tree() -> void:
+	if rough != null:
+		RideWheels.softness = Callable()      # (the next track's wheels must not feel this one's sand)
+
+
 ## The rig on the rough ground, so far along it, at this speed.
 func place_rough(along: float, speed := 0.0) -> void:
 	lay_rough()

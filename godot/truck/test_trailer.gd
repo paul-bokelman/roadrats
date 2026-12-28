@@ -77,21 +77,24 @@ func test_a_lap_with_it() -> void:
 func test_it_folds_up_in_reverse() -> void:
 	var does := TruckControls.new()
 	truck.script_controls = does
-	does.go = -0.6
-	does.steer = 0.25
-	var folds := 0.0
-	var time := 0.0
-	for i in 120 * 8:
-		await steps(1)
-		time += 1.0 / 120.0 if absf(_fold()) < 40.0 else 0.0
-		folds = maxf(folds, absf(_fold()))
-	print("    backing up: folded past 40 degrees after %.1f s, %.0f at most; the hitch gives %.0f mm" % [time, folds, _hitch_gap() * 1000.0])
-	check(folds > 40.0 and folds < 100.0, "it folds, and no further than the two bodies let it: %.0f" % folds)
-	check(_hitch_gap() < 0.05 and truck.velocity.length() < 10.0, "and nothing explodes")
-	does.go = 1.0
-	does.steer = 0.0
-	await seconds(6.0)
-	check(absf(_fold()) < 6.0, "forwards it straightens: %.1f" % _fold())
+	for steer: float in [0.25, -0.25]:          # (to either side: nothing of the one may catch on the other)
+		does.go = -0.6
+		does.steer = steer
+		var folds := 0.0
+		var time := 0.0
+		for i in 120 * 8:
+			await steps(1)
+			time += 1.0 / 120.0 if absf(_fold()) < 40.0 else 0.0
+			folds = maxf(folds, absf(_fold()))
+		print("    backing up: folded past 40 degrees after %.1f s, %.0f at most; the hitch gives %.0f mm" % [time, folds, _hitch_gap() * 1000.0])
+		check(folds > 40.0 and folds < 100.0, "it folds, and no further than the two bodies let it: %.0f" % folds)
+		check(_hitch_gap() < 0.05 and truck.velocity.length() < 10.0, "and nothing explodes")
+		does.go = 1.0
+		does.steer = 0.0
+		await seconds(6.0)
+		check(absf(_fold()) < 6.0, "forwards it straightens: %.1f" % _fold())
+		does.go = -1.0
+		await until(func() -> bool: return truck.velocity.length() < 0.3, 10.0)
 
 
 func test_undone_at_speed_it_rolls_on_and_stops() -> void:
