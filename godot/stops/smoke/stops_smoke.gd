@@ -66,7 +66,8 @@ func _client() -> void:
 	check(await until(func() -> bool: return Net.is_online() and _here() and place.run.crew.size() == 2, FIRST_WAIT), "joined over the bad line")
 	_begin()
 	check(await until(func() -> bool: return pump.blown), "I find the pump burnt out")
-	check(gas.gas_gone and gas.get_node(^"Goods/Gas").get_child_count() == 0 and gas.get_node_or_null(^"PumpHose") == null, "no gas, no nozzle, no hose here either")
+	check(gas.gas_gone and await until(func() -> bool: return gas.get_node(^"Goods/Gas").get_child_count() == 0 and gas.get_node_or_null(^"PumpHose") == null, 2.0),
+			"no gas, no nozzle, no hose here either")
 	check(_heard.is_empty(), "without a bang: I came late")
 	check(plane.visible and not buyer.plane_is_gone(), "the plane still stands there")
 	var stood := plane.position
