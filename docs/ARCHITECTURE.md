@@ -414,6 +414,7 @@ figure.pose(at, yaw, velocity, delta)                                   # every 
 - His feet find the ground under them, one ray each while it moves: slopes and steps up to 0.4 m. Four of them walking cost 0.2 ms of script a frame, 0.4 on a Mac busy with other work.
 - The six first guys rest in `art/characters/cast/six`, outside the game, in case the owner wants them back.
 - The model: `art/characters/cast`, `tools/make_cast.sh`. Look at him: `res://cast/viewer.tscn`.
+- **His skeleton is even, his flesh is not.** Every joint lies by a turned shape that never changes; on it sit his lumps (a gut to his right, a hump on his left shoulder, a chin, mismatched ears), and what he wears is cut to those. What is painted on him is in the vertices (`art/characters/cast/paint.py`): his skin in greys under white, which the player's colour multiplies, so a painted shade is that colour darker, lighter or redder. The model's `README.md` lists what the code counts on.
 - **The keepers at the stops** are the same guy: `Outfit.for_keeper(&"gas_station")` (also `scrapyard`, `diner`, `stall`, `buyer`). What only they wear has `keepers = true` in its def, so no player can choose it or send it, and lies in `keepers.glb` (`art/characters/cast/keepers.py`), loaded with the first of them. Picture: `docs/pictures/cast/keepers.jpg`.
 - **Known:** the edge of a friend's shirt is jagged from very close.
 
