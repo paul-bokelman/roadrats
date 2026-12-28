@@ -9,32 +9,60 @@ from recipe import *
 
 # ---------------------------------------------------------------- truck
 SIX = "R16_56"                                     # one old truck, sputtering, at idle, pulling and strained
-def exhaust(n, hz, seed, uneven=.3, dark=170):
-    """Six cylinders firing, one of them weak: the weight the old recording has lost."""
-    r = rng(seed); y = np.zeros(n); amp = np.array([1, .9, 1.05, .55, 1, .85]); t = np.arange(int(.09 * SR)) / SR
-    p = np.sin(2 * np.pi * 62 * t) * np.exp(-t * 55) + .5 * np.sin(2 * np.pi * 118 * t) * np.exp(-t * 80); i = 0
-    while True:
-        k = int(i * SR / hz + r.normal(0, .006) * SR / hz)
-        if k >= n: break
-        k = max(0, k); q = p[:n - k]; y[k:k + len(q)] += q * (1 - uneven + uneven * amp[i % 6] + r.normal(0, .08)); i += 1
-    return lp(y, dark)
-def engine(a, b, guide, hz, sec, weight, seed, top=6500, grit=1.2):
+POP = "R03_12"                                     # an antique that sputters and backfires
+WEAK = np.array([1, .8, 1.1, .3, 1.05, .7])        # six cylinders, and the fourth is tired
+rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-12
+def firing(n, hz, seed, lope=.3, miss=0.):
+    """When each cylinder fires and how hard: (samples, strengths). lope: how much the tired one is felt; miss: stumbles a
+    second, each a firing or two that doesn't come, and two hard ones after it."""
+    r = rng(seed); at, amp = [], []; i = 0; t = 0.; skip = 0; kick = 0
+    while t < n / SR:
+        a = 1 + lope * (WEAK[i % 6] - 1) + r.normal(0, .07); drags = skip or kick
+        if skip: a *= .12; skip -= 1; kick = 0 if skip else 2
+        elif kick: a *= 1.35; kick -= 1
+        elif r.random() < miss / hz: skip = int(r.integers(1, 3))
+        at.append(int(t * SR)); amp.append(max(a, 0.)); i += 1; t += (1 + r.normal(0, .012) + (.08 if drags else 0)) / hz
+    return np.array(at), np.array(amp)
+def exhaust(n, at, amp, seed, dark=170):
+    """Each firing as it comes out of the pipe: the weight the old recording has lost."""
+    r = rng(seed); m = int(.09 * SR); y = np.zeros(n + m); t = np.arange(m) / SR
+    p = np.sin(2 * np.pi * 62 * t) * np.exp(-t * 55) + .5 * np.sin(2 * np.pi * 118 * t) * np.exp(-t * 80) + .22 * np.sin(2 * np.pi * 203 * t) * np.exp(-t * 120)
+    for k, a in zip(at, amp): y[k:k + m] += (p * r.uniform(.9, 1.1) + lp(r.standard_normal(m), 900, 1) * np.exp(-t * 180) * .5) * a
+    return lp(y[:n], dark)
+def engine(a, b, guide, hz, sec, weight, seed, top=6500, grit=1.2, lope=.3, miss=0., wheeze=None, drift=.025, tilt=0.):
+    """The old recording held at one speed, the exhaust under it, and both working as hard as each cylinder does. Then the
+    tape drifts and the whistles are taken out: it fires, it doesn't hum."""
     x, _ = straighten(clean(raw(SIX)[int(a * SR):int(b * SR)], raw(SIX)[int(.35 * SR):int(.6 * SR)] * .5, 8), guide, hz)
-    x = lp(hp(steady(x), 45), top); x /= np.sqrt((x ** 2).mean()); e = exhaust(len(x), hz, seed); e /= np.sqrt((e ** 2).mean())
-    return loop(drive((x + e * db(weight)) * .22, grit), sec, .6)
+    x = shelf(lp(hp(steady(x), 45), top), 280, tilt); x /= rms(x); n = len(x); at, amp = firing(n, hz, seed, lope, miss); e = exhaust(n, at, amp, seed); e /= rms(e)
+    x = x * (.3 + .7 * np.interp(np.arange(n), at, amp))
+    if wheeze is not None:                         # the breath it draws for every firing, when it is asked for too much
+        w = bp(np.resize(hiss(n / SR + .1, seed + 9, -3), n), 190, 620); g = np.zeros(n); g[at[at < n]] = amp[at < n]
+        puff = signal.fftconvolve(g, np.hanning(int(SR / hz * 1.7)))[:n]; x = x + w / rms(w) * (.45 + puff / puff.max()) * db(wheeze) * slow(n, seed, 2.5, 1, 2, 3)
+    return detone(wander(loop(drive((x + e * db(weight)) * .22, grit), sec, .6), drift, seed))
 @sound("truck", -34, loop=True)
-def engine_idle(): return engine(49, 54.2, [(0, 47), (5, 47)], 33, 5.4, 2, 1, 5000)      # 660 a minute
+def engine_idle(): return engine(49, 54.2, [(0, 47), (5, 47)], 33, 6.6, 3, 1, 5000, lope=1., miss=.75)       # 660 a minute, and it lopes
 @sound("truck", -32, loop=True)
-def engine_low(): return engine(10.5, 18, [(0, 58), (6, 74), (7.5, 72)], 70, 5.6, 0, 2)  # 1400
+def engine_low(): return engine(10.5, 18, [(0, 58), (6, 74), (7.5, 72)], 70, 5.6, 3, 2, lope=.6, miss=.25, tilt=-4)   # 1400
 @sound("truck", -31.5, loop=True)
-def engine_mid(): return engine(61, 74, [(0, 112), (8, 116), (13, 117)], 105, 8, -3, 3)  # 2100
+def engine_mid(): return engine(61, 74, [(0, 112), (8, 116), (13, 117)], 105, 8, 3, 3, lope=.4, wheeze=-12, tilt=-8)  # 2100
 @sound("truck", -29, loop=True)
-def engine_high(): return bell(engine(61, 74, [(0, 112), (8, 116), (13, 117)], 140, 7, -4, 4, 7500, 2.2), 450, 3)   # 2800
+def engine_high(): return bell(engine(61, 74, [(0, 112), (8, 116), (13, 117)], 140, 7, 6, 4, 6000, 2.2, lope=.3, wheeze=-7, tilt=-17), 240, 2)   # 2800: it wheezes
 @sound("truck", -37, loop=True)
-def engine_coast():                                # foot off: the exhaust goes, the gears whine
-    x, _ = straighten(raw(SIX)[int(61 * SR):int(74 * SR)], [(0, 112), (8, 116), (13, 117)], 85); x = lp(steady(x), 900)
-    n = len(x); t = np.arange(n) / SR; w = np.sin(2 * np.pi * 340 * t + .4 * np.sin(2 * np.pi * 5.1 * t)) + .4 * np.sin(2 * np.pi * 680 * t)
-    return loop(x / np.sqrt((x ** 2).mean()) + w * .10, 7, .6)
+def engine_coast():                                # foot off: nothing pulls, the pipe burbles and pops as it likes
+    x, _ = straighten(raw(SIX)[int(61 * SR):int(74 * SR)], [(0, 112), (8, 116), (13, 117)], 85); x = lp(steady(x), 700); n = len(x); r = rng(6)
+    at = np.sort(r.integers(0, n - 1, int(n / SR * 6))); e = exhaust(n, at, r.uniform(.25, 1, len(at)) ** 2, 6, 260)
+    return detone(wander(loop(x / rms(x) + e / rms(e) * .8, 7, .6), .03, 6), 120, 5)
+def pops(*which, most=.3): return [peak(lp(x, 3800)) for x in ev(POP, *which, most=most, tail=.08)]
+@sound("truck", -15, kind=(.25, 1.8, 60, 1800))
+def engine_backfire():                             # off the throttle after pulling hard: the charge goes off in the pipe
+    out = []; p = pops(5, 12, 20, 24, 3, 9, 16, most=.1)
+    for i, after in enumerate(((), (.21, .34), (.17,), (.19, .3, .52))):
+        r = rng(40 + i); n = int(.5 * SR); t = np.arange(n) / SR; crack = lp(r.standard_normal(n), 2600, 1) * np.exp(-t * 160) + lp(r.standard_normal(n), 420, 2) * np.exp(-t * 26) * 2.5
+        pipe = ring([168 + 9 * i, 371 + 14 * i, 612, 930], [.22, .16, .1, .06], [0, -5, -9, -14], .5, i) * (1 - np.exp(-t * 400))
+        parts = [(peak(crack), 0, -2), (peak(pipe), .004, -8), (p[i], .002, -9), (thump(88 + 6 * i, 38, .3), 0, 0), (thump(132, 96, .2), .012, -6)]
+        for k, at in enumerate(after): parts += [(pitch(p[4 + (i + k) % 3], 1.15 + .1 * k), at + r.uniform(0, .03), -12 - 3 * k), (thump(120, 70, .08), at, -14)]
+        out.append(room(mix(*parts), .45, -17, 1600, i))
+    return out
 def churn(which, rate=1.): return [pitch(x, rate) for x in ev("week_battery", *which, tail=.05)]
 def catch(): x = raw(SIX)[int(9.05 * SR):int(12.6 * SR)]; return fade(hp(x, 40) * env(len(x), (0, 1), (.7, 1), (1.6, .6), (3.4, .28)), .01, .8)
 def cranked(which, rates, last):
@@ -52,12 +80,17 @@ def engine_stop():                                 # runs down, shakes, is still
     x = clean(raw("G14_16")[int(38.2 * SR):int(42.6 * SR)], noise_of("G14_16", 2.0, 3.0), 14); x = lp(pitch(x, .8), 4000) * env(int(len(x) / .8) + 1, (0, 1), (2.2, .8), (3.6, .1), (5, 0))[:len(pitch(x, .8))]
     k = ev("R16_35", 1)[0]
     return [end(mix(peak(x[int(o * SR):]), (lp(peak(k), 1800), at, -14))) for o, at in ((.3, 1.7),)]
-@sound("truck", -24)
-def engine_cough():                                # out of gas
-    s = clean(raw("G14_16")[int(38.6 * SR):int(43.6 * SR)], noise_of("G14_16", 2.0, 3.0), 14)
-    out = []
-    for i, (a, l) in enumerate(((.2, .9), (1.0, 1.1), (1.7, 1.3))):
-        c = drive(peak(fade(pitch(s[int(a * SR):int((a + l) * SR)], .9 - .08 * i), .01, .25)), 2); out.append(mix(c, (exhaust(len(c) // 2, 17, i) * 3, .02, -8)))
+@sound("truck", -22, kind=(.6, 2.4, 60, 1500))
+def engine_cough():                                # nearly dry: it stumbles, misses for a moment, and catches with a sputter
+    out = []; p = pops(2, 6, 13, 18, 25, most=.22)
+    for i, (gap, back) in enumerate(((.28, .5), (.36, .42), (.22, .6), (.4, .5))):
+        r = rng(50 + i); n = int((.4 + gap + back + .12) * SR); t1 = np.cumsum(1 / np.linspace(30, 11, 8)); t1 = t1[t1 < .4]
+        t2 = .4 + gap + np.cumsum(1 / np.linspace(15, 38, int(back * 26))); t2 = t2[t2 < n / SR - .1]          # dying, then catching
+        amp = np.concatenate([np.linspace(1, .35, len(t1)), np.linspace(.5, 1.2, len(t2)) * r.uniform(.6, 1.1, len(t2))])
+        e = exhaust(n, (np.concatenate([t1, t2]) * SR).astype(int), amp, 50 + i, 300); m = int((gap + .08) * SR)
+        suck = bp(hiss(gap + .1, i), 180, 700)[:m] * np.linspace(0, 1, m) ** 2; suck[-400:] *= np.linspace(1, 0, 400)
+        sputter = [(pitch(p[(i + j) % 5], .85 + .1 * j), .4 + gap + j * r.uniform(.09, .15), -10 - 2 * j) for j in range(2 + i % 2)]
+        out.append(fade(mix((peak(e), 0, 0), (peak(suck), .34, -15), *sputter), .005, .2))
     return out
 @sound("truck", -25)
 def gear_shift(): return each(ev("gear_shift_lever", 3, 5, 9, 11, tail=.15), lambda x: mix(peak(lp(x, 5500)), (thump(95, 60, .12), .02, -9)))
@@ -71,7 +104,7 @@ def handbrake_off(): x = ev("R15_06", 2) + ev("MECHLock", 8); return [mix(peak(l
 @sound("truck", -27)
 def brake_squeal():
     out = []
-    for p, a, b, r in (("G13_37", 9.15, 10.4, .9), ("R16_30", 3.5, 4.8, .62), ("R16_30", 5.2, 6.6, .7)): x = pitch(clean(cut(p, a, b), noise_of(p), 10), r); out.append(fade(lp(hp(x, 250), 5500), .1, .3))
+    for p, a, b, r in (("G13_37", 9.15, 10.4, .9), ("R16_30", 3.5, 4.8, .62), ("R16_30", 5.2, 6.6, .7)): x = pitch(clean(cut(p, a, b), noise_of(p), 10), r); x = mix(x, (pitch(x, 1.31), .03, -6), (pitch(x, .77)[:len(x)], 0, -9)); out.append(fade(lp(hp(x, 250), 5500), .1, .3))   # a drum sings with more than one voice
     return out
 HORN = "G37_03"                                    # one steady 1951 horn; a second one, a third higher, beside it
 def horn_raw(a, b): x = pitch(raw(HORN)[int(a * SR):int(b * SR)], .84); x = mix(x, (pitch(x, 1.26), 0, -6))[:int((b - a) / .84 / 1.27 * SR)]; return lp(hp(x, 120), 5500)
@@ -94,11 +127,6 @@ def body_knock():                                  # a bump goes through the woo
 @sound("truck", -25)
 def load_slide(): return each([ev("R18_47", 0)[0]] + ev("R26_07", 2, 3, 11), lambda x: lp(end(x), 4500))
 @sound("truck", -30, loop=True)
-def radiator_hiss(): x = lp(steady(raw("G39_23")[int(22 * SR):int(36 * SR)]), 4500); return loop(x * slow(len(x), 4, 1.5, 3, 7, 11), 6, .6)
-@sound("truck", -20)
-def radiator_burst():
-    x = peak(lp(cut("G39_24", 4, 7), 7000)); return [mix((x[int(o * SR):] * env(len(x) - int(o * SR), (0, 0), (.015, 1), (.5, .45), (2 - o, 0)), .01, 0), (thump(90, 45, .3), 0, -13), (peak(lp(hiss(.3, 2), 500)) * env(int(.3 * SR), (0, 1), (.3, 0)), 0, -14)) for o in (0,)]
-@sound("truck", -30, loop=True)
 def water_pour(): x = steady(raw("R16_26")[int(13.3 * SR):int(15.4 * SR)], .5); return loop(lp(hp(x, 150), 6000), 1.5, .4)
 @sound("truck", -30)
 def metal_tick():                                  # hot metal cooling
@@ -110,6 +138,27 @@ def truck_crash():
     m = ev("Car_crash_no_motor", 0, 1, tail=.4); l = ev("Large_hard_metal", 0, tail=.3)[0]; w = ev("R25_09", 7, 13)
     return [end(mix(peak(lp(a, 6500)), (peak(lp(b, 5000)), .03, -5), (thump(66, 30, .5), 0, 0))) for a, b in ((m[0], w[0]), (m[1], w[1]), (l, w[0]))]
 
+@sound("truck", -23, kind=(.12, .7, 60, 1200))
+def susp_thump():                                  # one wheel takes a hit: the leaf spring's thud, and a squeak or a clack out of its shackle
+    sq = ev("R16_29", 1, 4, 6, 7, gate=0, most=.14); cl = ev("MECHClik", 3, 5, 7); m = ev("R16_35", 1)[0]; out = []
+    for i in range(7):
+        after = peak(lp(short(pitch(sq[i // 2], .8 + .1 * (i % 2)), .12, .08), 4500)) if i % 2 == 0 else peak(lp(short(pitch(cl[i // 2], .7), .08, .05), 3500))
+        out.append(mix((thump(76 + 7 * i, 44 + 2 * i, .17), 0, 0), (peak(lp(short(pitch(m, .7 + .04 * i), .16, .1), 1100)), .003, -7), (after, .06 + .01 * (i % 3), -15 if i % 2 == 0 else -12)))
+    return out
+@sound("truck", -15, kind=(.6, 2.4, 50, 1500))
+def susp_land():                                   # down after air: front, then rear, the springs bottom out, and everything aboard jumps
+    w = ev("R25_09", 7, 13); spring = raw("G39_10"); rat = ev("R22_02", 4, 5, 11, 17, tail=.2); out = []
+    for i in range(4):
+        gap = .11 + .03 * i; sp = fade(lp(pitch(spring[int((18.5 + 1.7 * i) * SR):][:int(.5 * SR)], .7), 3000), .005, .3)
+        out.append(end(mix((thump(62 + 2 * i, 30, .4), 0, 0), (thump(58 + 2 * i, 28, .45), gap, -1), (peak(lp(short(w[i % 2], .5, .3), 1400)), 0, -8), (peak(sp), gap, -12), (peak(lp(short(rat[i], .7, .5), 5000)), gap + .1, -10))))
+    return out
+@sound("truck", -26, kind=(.4, 1.8, 60, 900))
+def frame_groan():                                 # the steel frame twisting over uneven ground
+    out = []
+    for p, a, l, r in (("R16_30", 3.6, .36, .32), ("R16_30", 5.0, .3, .36), ("R16_30", 4.2, .4, .3), ("R15_22", 1.7, .34, .36), ("R15_22", 2.8, .38, .33), ("R15_22", 8.0, .28, .36)):
+        y = lp(hp(pitch(raw(p)[int(a * SR):int((a + l) * SR)], r), 45), 800, 3); n = len(y) / SR
+        out.append(room(bell(y, 120, 7, .8) * env(len(y), (0, 0), (.15, 1), (n - .4, .8), (n, 0)), .5, -14, 1200))
+    return out
 # ---------------------------------------------------------------- trailer
 @sound("trailer", -22)
 def hitch_clank():
@@ -127,17 +176,46 @@ def trailer_creak(): return each(ev("G52_16", 5, 9) + ev("R22_45", 24, 28, 36), 
 @sound("trailer", -31)
 def chain_swing(): return each(ev("Rattling_chains", 2, 4, 8, 12, 9), lambda x: lp(pitch(x, .6), 5500))
 # ---------------------------------------------------------------- road (loops are at 15 m/s; the game moves pitch and level with speed)
-@sound("road", -38, loop=True)
-def tyres_road():
-    x = ring_noise(8, 11, -4, (40, -8), (90, 0), (180, -3), (700, 3), (1100, 1), (2500, -10), (8000, -24)); n = len(x); t = np.arange(n) / SR
-    return x * (1 + .12 * np.sin(2 * np.pi * 52 * t)) * slow(n, 2, 1.2, 3, 5, 9)
-def grit(seed, rate): s = ev("R11_01", 3, 5, 7, 9, 11, 13, 15, gate=20, tail=.03); return scatter(8, [peak(short(x, .09, .04)) for x in s], rate, seed, -18, 0, .3)
-@sound("road", -35, loop=True)
-def tyres_dirt():
-    x = ring_noise(8, 12, -4.5, (40, -9), (110, -3), (300, 0), (900, 0), (2500, -5), (9000, -16)); n = len(x)
-    g = grit(3, 34); return x * slow(n, 7, 2, 4, 7, 13, 22) + lp(g, 5500) * .1 / (np.sqrt((g ** 2).mean()) + 1e-9) * db(-5)
-@sound("road", -37, loop=True)
-def tyres_sand(): x = ring_noise(8, 13, -5, (40, -10), (150, -3), (400, 0), (1500, -3), (4000, -4), (9000, -14)); return x * slow(len(x), 9, 2.5, 3, 5, 11)
+def laid(sec, clips, times, seed, lo=-6, spread=.08, shake=.02):
+    """Sounds at these seconds of a stretch that joins up with itself, never the same one twice running."""
+    n = int(sec * SR); y = np.zeros(n); r = rng(seed); last = -1
+    for at in times:
+        i = int(r.integers(len(clips))); i = (i + 1) % len(clips) if i == last else i; last = i
+        c = pitch(clips[i], 1 + r.uniform(-spread, spread)) * db(r.uniform(lo, 0)); k = int((at + r.normal(0, shake)) * SR) % n
+        y[(k + np.arange(len(c))) % n] += c
+    return y
+def held(pat, a, b, top=7000, low=120, rate=1.): return lp(hp(steady(pitch(raw(pat)[int(a * SR):int(b * SR)], rate), .8), low), top)
+@sound("road", -38, loop=True, kind=(8, 40, 40, 500))
+def tyres_road():                                  # tar: a low hum of rubber, and a joint in the road now and then (front axle, back axle)
+    x = ring_noise(12, 11, -5, (40, -6), (70, 0), (160, -2), (300, -10), (700, -22), (2500, -38), (8000, -50)); n = len(x); t = np.arange(n) / SR
+    y = x * (1 + .12 * np.sin(2 * np.pi * 52 * t)) * slow(n, 2, 2, 1, 2, 3)
+    return y + laid(12, [thump(74, 48, .12), thump(68, 44, .14)], [1.4, 1.63, 5.2, 5.43, 9.9, 10.13], 12, -3, .04, 0) * .22
+def grit(seed, rate, sec=8): s = ev("R11_01", 3, 5, 7, 9, 11, 13, 15, gate=20, tail=.03); return scatter(sec, [peak(short(x, .09, .04)) for x in s], rate, seed, -18, 0, .3)
+@sound("road", -35, loop=True, kind=(8, 40, 50, 900))
+def tyres_dirt():                                  # packed dirt: a low rumble, grains under the tread, a stone against the floor now and then
+    x = ring_noise(12, 12, -5, (40, -5), (80, 0), (200, -3), (420, -12), (1000, -24), (4000, -38)); n = len(x); g = lp(grit(3, 6, 12), 6000)
+    ping = [peak(hp(short(pitch(q, 1.2), .12, .08), 500)) for q in ev("R15_07", 2, 6, 9)]
+    return x * slow(n, 7, 2.5, 1, 2, 3, 5) + g / rms(g) * .1 * db(-11) + laid(12, ping, [2.9, 7.3, 10.6], 13, -6, .1, .3) * .1
+@sound("road", -37, loop=True, kind=(8, 40, 50, 900))
+def tyres_sand():                                  # firm sand: a soft low hush
+    x = ring_noise(12, 13, -5, (40, -9), (100, -3), (250, 0), (500, -6), (1200, -15), (4000, -26), (9000, -38)); return x * slow(len(x), 9, 2.5, 1, 2, 3)
+@sound("road", -34, loop=True, kind=(8, 40, 50, 1200))
+def tyres_soft():                                  # soft sand: the tyres dig, and drag it along in slow surges
+    x = ring_noise(12, 14, -5, (40, -3), (90, 0), (250, -3), (600, -9), (1500, -15), (5000, -25), (9000, -36)); n = len(x)
+    d = strewn(held("R23_18", .05, 9.4, 4500, 150, .7), 12, 15); return x * slow(n, 3, 4.5, 1, 2, 3) + d / rms(d) * .1 * db(-9) * slow(n, 4, 4, 1, 2)
+@sound("road", -29, loop=True, kind=(6, 30, 50, 1500))
+def tyres_washboard():                             # corrugations: fourteen thuds a second, the whole body buzzing with them, loose things chattering
+    sec = 8; r = rng(16); at = np.cumsum(r.normal(1 / 14, .008, 112)); at = at * sec / (at[-1] + 1 / 14)
+    wood = [peak(lp(short(pitch(x, .7), .07, .04), 1800)) for x in ev("R22_35", 0, 1, 2, 11)]
+    y = laid(sec, [thump(84 + 6 * i, 50, .07) for i in range(4)], at, 17, -5, .05, 0) + laid(sec, wood, at[::2], 18, -8, .08, .004) * .5
+    e = np.sqrt(np.maximum(ndimage.uniform_filter1d(y ** 2, int(.05 * SR), mode="wrap"), 0)); ch = strewn(held("R27_41", .9, 10.9, 6500, 500), sec, 19, (.4, .9), .08)
+    return (y + ch / rms(ch) * e * db(-7)) * slow(len(y), 6, 2.5, 1, 2, 3, 5)
+@sound("road", -31, loop=True, kind=(6, 30, 60, 2500))
+def tyres_rock():                                  # a rock field: stones knock, crunch and pop out from under the tyres
+    sec = 10; x = ring_noise(sec, 20, -5, (40, -4), (80, 0), (200, -3), (450, -12), (1200, -24), (4000, -36)); n = len(x); r = rng(21)
+    rock = [peak(lp(short(q, .25, .15), 5000)) for q in ev("Falling_rock", 0, 1, 2, 5, 9, 12, 13, gate=0)]; nut = [peak(hp(short(q, .12, .08), 400)) for q in ev("R21_39", 0, 5, 7, 9, 17, 18)]
+    kn = [thump(f, 52, .12) for f in (78, 92, 104, 118)]
+    return x * slow(n, 8, 3, 1, 2, 3) + (scatter(sec, rock, 5, 22, -14, 0, .2) * .5 + scatter(sec, nut, 3, 23, -16, -3, .25) * .35 + laid(sec, kn, np.sort(r.uniform(0, sec, 26)), 24, -9, .08, 0) * .8) * .25
 @sound("road", -29, loop=True)
 def tyres_planks():                                # the rickety bridge: every plank speaks
     h = [peak(short(lp(pitch(x, .62), 2200), .22, .12)) for x in ev("R22_35", 0, 1, 2, 3, 4, 9, 10, 12)]; r = rng(21); n = 6 * SR; y = np.zeros(n)
@@ -157,72 +235,83 @@ def bridge_groan():                                # a ship's timbers, larger
         y = lp(hp(pitch(clean(x[int(a * SR):int(b * SR)], noise_of("G27_11", 5.8, 7.0), 12), .6), 45), 1500); n = len(y) / SR
         out.append(bell(y, 130, 5, .8) * env(len(y), (0, 0), (.25, 1), (n - 1.6, .8), (n, 0)))
     return out
-# ---------------------------------------------------------------- tiger
-def big(x, r=.86, low=3): return bell(pitch(x, r), 95, low, .8)                           # a larger throat
-@sound("tiger", -33, loop=True)
-def tiger_breath():                                # a horse's slow breath in and out, in a larger chest
-    x = clean(raw("R13_05"), noise_of("R13_05"), 12); r = .64; into, out = x[int(.28 * SR):int(1.28 * SR)], x[int(1.40 * SR):int(2.42 * SR)]
-    into, out = (fade(bell(lp(hp(pitch(b, r), 55), t), 95, g, .8), .12, .3) for b, t, g in ((into, 2400, 1), (out, 1900, 5)))
-    y = np.zeros(int(7.6 * SR))
-    for at, b, gain, m in ((.1, into, -7, 1.), (1.75, out, 0, 1.), (4.0, into, -8, .96), (5.6, out, -2, .95)):
-        b = pitch(b, m); k = int(at * SR); b = b[:len(y) - k]; y[k:k + len(b)] += fade(b, .02, .2) * db(gain)
-    return y
-@sound("tiger", -27)
-def tiger_chuff():                                 # the soft fluttering snort of a calm one
-    h = ev("Lion_growls_close_up", 1, 4, 6, 7); out = []
-    for i, x in enumerate(h):
-        x = lp(big(end(x), .9), 1800); t = np.arange(len(x)) / SR; out.append(fade(x * (.35 + .65 * np.clip(np.sin(2 * np.pi * (15 + i) * t), 0, 1)), .01, .1))
+# ---------------------------------------------------------------- parts: what is loose rattles, what comes off clangs, what goes back on clunks
+@sound("parts", -30, loop=True, kind=(6, 30, 100, 3500))
+def rattle_wheel():                                # a wheel working loose: it knocks once a turn, there and back, and its nuts tick
+    k = [mix(peak(lp(short(pitch(x, .8), .2, .1), 1600)), (thump(96 + 5 * i, 60, .1), 0, -4)) for i, x in enumerate(ev("R16_35", 1) + ev("R26_14", 1, 3))]
+    turns = np.arange(26) * 8 / 26; y = laid(8, k, turns, 31, -5, .05, .012) + laid(8, [c * .5 for c in k], turns + .11, 32, -8, .05, .02)
+    tick = [peak(hp(short(x, .05, .03), 1800)) for x in ev("R27_41", 2, 5, 11, 15, 16, 19, gate=0)]
+    return y + scatter(8, tick, 7, 33, -16, -4, .2) * db(-9)
+@sound("parts", -30, loop=True, kind=(6, 30, 150, 4500))
+def rattle_door():                                 # a door banging in its latch: tinny double knocks, the window buzzing in its frame
+    k = [peak(lp(short(pitch(x, .85), .22, .12), 4500)) for x in ev("R15_07", 2, 6, 9, 11)]; r = rng(34); at = np.cumsum(r.uniform(.25, .75, 22)); at = at[at < 9.6]
+    y = laid(10, k, at, 35, -7, .06) + laid(10, k, at + r.uniform(.07, .11, len(at)), 36, -10, .06)
+    glass = strewn(held("R27_43", .8, 30, 9000, 1500), 10, 37); return y + glass / rms(glass) * rms(y) * db(-7)
+@sound("parts", -30, loop=True, kind=(6, 30, 150, 4500))
+def rattle_hood(): return strewn(held("Fender_flapping", .7, 22, 7500, 140), 12, 38, (.7, 1.6))             # sheet metal fluttering and slapping
+@sound("parts", -30, loop=True, kind=(6, 30, 150, 4500))
+def rattle_tailgate():                             # planks clapping, and a chain jingling
+    x = strewn(held("R18_59", .75, 14.3, 6500, 100), 11, 39); c = [peak(lp(short(pitch(q, .7), .5, .3), 6500)) for q in ev("Rattling_chains", 2, 4, 8, 12, 9)]
+    return x / rms(x) + scatter(11, c, 1.3, 40, -10, 0, .1) * 1.4
+@sound("parts", -30, loop=True, kind=(6, 30, 80, 3000))
+def rattle_bumper():                               # heavy iron buzzing and clanking on its one bolt
+    x = strewn(np.concatenate([held("R16_43", .2, 7.1, 5000, 70, .72), held("R16_43", 8.9, 16, 5000, 70, .72)]), 10, 41)
+    k = [mix(peak(lp(short(pitch(q, .6), .35, .2), 3000)), (thump(78, 46, .16), 0, -5)) for q in ev("R26_14", 1, 3, 12)]
+    return x / rms(x) + scatter(10, k, .9, 42, -8, 0, .08) * 2.5
+def scrape(i, sec, rate=1.):
+    """A stretch of metal sliding on something hard, about its loudest moment."""
+    x = ev("Sliding_metal", i, gate=0)[0]; k = int(np.argmax(level(x, .1, .01)) * .01 * SR); return fade(pitch(x[max(0, k - int(sec * SR * rate / 2)):][:int(sec * SR * rate)], rate), .01, sec * .5)
+@sound("parts", -14, kind=(.4, 2.4, 150, 4500))
+def part_tear():                                   # the bolts shear, sheet metal shrieks for a quarter of a second, and it is off with a bang
+    snap = ev("R04_32", 0, 1, 0, 1, most=.08); bang = [ev("R09_01", 1)[0], ev("Car_crash_no_motor", 0, tail=.3)[0], ev("Large_hard_metal", 0, tail=.3)[0], ev("R09_01", 1)[0]]
+    sq = [short(pitch(x, r), .3, .12) for x, r in zip(ev("R16_30", 0, 1) + [scrape(0, .3, 1.4), scrape(6, .3, 1.2)], (1.1, .9, 1, 1))]
+    return [end(mix((peak(hp(pitch(snap[i], (.7, .8, .62, .9)[i]), 500)), 0, -3), (peak(lp(sq[i], 7000)), .03, -5), (peak(lp(short(pitch(bang[i], (.9, 1, 1, .78)[i]), .8, .4), 5500)), .24 + .03 * i, 0), (thump(74 + 4 * i, 36, .3), .24 + .03 * i, -3))) for i in range(4)]
+@sound("parts", -18, kind=(.5, 3, 200, 4500))
+def part_clang():                                  # a door, the hood, the bumper: it hits the ground, tumbles, and scrapes to rest
+    c = ev("G26_08", 0, 8, tail=.3) + ev("G26_08", 4, more=.8, tail=.3) + ev("G26_11a", 4, tail=.3) + ev("R15_08", 2, more=1.1, tail=.3)
+    return [end(mix(peak(lp(pitch(x, (.8, .74, .86, .7, .78)[i]), 6500)), (thump(84 + 5 * i, 45, .2), 0, -6), (peak(lp(scrape(i + 1, .5, .8), 4500)), min(len(x) / SR / .8 - .25, 1.3), -13))) for i, x in enumerate(c)]
+@sound("parts", -18, kind=(.4, 2.4, 100, 3500))
+def part_wood():                                   # the tailgate: its planks clatter down, its chain after them
+    w = ev("R26_06", 5, 8, 12, 13, 9, 15); ch = ev("Hitting_chain", 5, 7, 8); out = []
+    for i in range(3):
+        r = rng(44 + i); parts = [(peak(lp(pitch(w[(i + j) % 6], r.uniform(.8, 1.2)), 5000)), (0, r.uniform(.09, .16), r.uniform(.26, .38))[j], (0, -4, -8)[j]) for j in range(3)]
+        out.append(end(mix(*parts, (thump(88, 48, .2), 0, -5), (peak(lp(ch[i], 6000)), .2, -12))))
     return out
-@sound("tiger", -20)
-def tiger_growl(): return each(ev("G12_46", 1, 5, 6, 8, 12, 16, gate=22), lambda x: bell(lp(big(end(x), .84), 5500), 620, 6, .7))   # its throat, above the engine's rumble
-@sound("tiger", -19)
-def tiger_hiss(): return each(ev("G12_45", 3, 4, 5, 7, gate=22), lambda x: lp(big(end(x), .82), 7000))
-@sound("tiger", -16)
-def tiger_snarl(): return each(ev("Lion_growl_snarl", 4, 5, 6, 8, 10), lambda x: big(end(x), .88))
-@sound("tiger", -12)
-def tiger_roar():
-    a = ev("Lion_growl_snarl", 2)[0]; b = ev("Two_lions", 4)[0]; c = ev("Short_lion_roars", 0)[0]; d = ev("Two_lions", 8)[0]
-    low = big(ev("Deep_throated", 2, most=4)[0], 1.25, 4)
-    return [end(mix(peak(big(x, r, 5)), (peak(lp(low[:int(len(x) / r)], 700)) * env(min(len(low), int(len(x) / r)), (0, 0), (.3, 1), (len(x) / r / SR * .7, 1), (len(x) / r / SR, 0)), 0, -5))) for x, r in ((a, .84), (b, .84), (c, .8), (d, .82))]
-@sound("tiger", -13)
-def tiger_lunge():                                 # all at once: the snarl that comes with the leap
-    x = [ev("Lion_growl_snarl", 7)[0], ev("Lion_growl_snarl", 11)[0], ev("Lion_roars_snarls_1", 11)[0][int(.42 * SR):], ev("Lion_roars_snarls_1", 12)[0][int(.47 * SR):]]
-    return [mix(peak(big(end(s), .87, 4)), (thump(72, 38, .35), .01, -6)) for s in x]
-@sound("tiger", -27)
-def tiger_eat():
-    x = raw("Lion_eating"); return [fade(big(hp(x[int(a * SR):int(b * SR)], 60), .9), .04, .3) for a, b in ((4.0, 6.7), (11.5, 14.4), (20.0, 22.6), (24.0, 27.0))]
-@sound("tiger", -27)
-def tiger_step():                                  # a heavy soft paw on planks
-    return [mix(peak(lp(short(pitch(x, .8), .25, .15), 700)), (thump(75, 50, .13), 0, -3), (peak(short(hp(c, 1500), .05, .03)), .02, -24)) for x, c in zip(ev("R28_55", 0, 1, 5, 6), ev("R22_35", 1, 3, 9, 10))]
-@sound("tiger", -21)
-def tiger_swipe():
-    w = whoosh((2, 3, 8), 1.1); s = ev("Lion_growls_close_up", 0, 3)
-    return [mix(peak(lp(x, 5000)), (peak(short(big(s[i % 2], .9), .5, .25)), .02, -5)) for i, x in enumerate(w)]
-
-# ---------------------------------------------------------------- cage
-@sound("cage", -24)
-def cage_rattle():
-    x = ev("Shaking_prison", 2)[0]; y = ev("Shaking_prison", 7, 9); return [fade(lp(s, 6000), .01, .15) for s in (x[:int(1.1 * SR)], x[int(1.2 * SR):int(2.5 * SR)], y[0], short(y[1], 1.3, .2))]
-@sound("cage", -14)
-def cage_slam():                                   # 250 kilos against the bars
-    d = ev("R09_01", 1)[0]; m = ev("Metal_hits_against", 0, 1, 4, 5); r = ev("Shaking_prison", 7, 8, 2, 7); w = ev("G24_10_", 3, 4, 5, 6)
-    return [end(mix(peak(lp(pitch(d, .85 + .05 * i), 4500)), (peak(lp(m[i], 5000)), .01, -9), (peak(lp(short(r[i], .6, .3), 5500)), .09, -13), (peak(lp(w[i], 1500)), 0, -7), (thump(64 + 3 * i, 34, .38), 0, -1))) for i in range(4)]
-@sound("cage", -26)
-def cage_bolt(): return each(ev("MECHLock", 3, 6, 8), lambda x: lp(pitch(x, .75), 6000))
-@sound("cage", -23)
-def cage_door(): x = ev("Jail_door", 5, 11); return [lp(end(x[0]), 5500), lp(end(short(x[1], 2.2, .3)), 5500)]
-@sound("cage", -11)
-def cage_burst():
-    a = ev("R25_09", 4, 7); m = ev("Large_hard_metal", 0) + ev("Car_crash_no_motor", 1); w = ev("G26_12a", 2, 6); d = ev("R09_01", 1)[0]
-    return [end(mix(peak(lp(pitch(m[i], .85), 5500)), (peak(lp(a[i], 5000)), .04, -3), (peak(w[i]), .1, -8), (peak(lp(d, 3000)), 0, -3), (thump(60, 28, .6), 0, 1))) for i in range(2)]
-@sound("cage", -25, loop=True)
-def cage_slide():
-    x = raw("R26_07")[int(40.9 * SR):int(48.6 * SR)]; x = lp(steady(pitch(x, .8), .6, 1.), 3500); from check import seam
-    return min((loop(x[int(o * SR):], sec, 1.) for o in (0, .4, .8, 1.3) for sec in (4.6, 5, 5.4, 5.8)), key=lambda y: seam(y)[1])
-@sound("cage", -26)
-def strap_on(): x = ev("G27_01", 3)[0]; return [fade(lp(pitch(x[int(a * SR):int((a + .9) * SR)], 1.25), 6500), .01, .08) for a in (.3, 3.2)]
-@sound("cage", -25)
-def strap_off(): b = ev("Hitting_chain", 7, 8); c = ev("R26_10", 7, 11); return [mix(peak(lp(short(c[i], .5, .2), 5000)), (peak(lp(b[i], 6500)), .1, -6)) for i in range(2)]
+@sound("parts", -15, kind=(.4, 2.4, 80, 3000))
+def wheel_off():                                   # the studs snap, and the hub comes down on the ground with a crunch
+    snap = ev("MECHClik", 7, 8, 9); rang = ev("R16_31", 0)[0]; rock = ev("Falling_rock", 2, 0, 1, most=.6); out = []
+    for i in range(3):
+        st = [(peak(hp(pitch(snap[(i + j) % 3], .8 + .12 * j), 400)), j * (.05 + .015 * i), -5 - j) for j in range(3)]
+        out.append(end(mix(*st, (peak(lp(short(pitch(rang, .62 + .05 * i), .5, .3), 3500)), .16, -6), (thump(64 + 3 * i, 30, .42), .2 + .02 * i, 2), (peak(lp(rock[i], 3500)), .21 + .02 * i, -5))))
+    return out
+@sound("parts", -21, kind=(.12, .8, 50, 900))
+def wheel_bounce():                                # one bounce of a heavy wheel: the rubber, the air in it, and the dirt under it
+    s = ev("R28_56", 5, 7, 8, 9, 6, most=.3); d = ev("R11_22", 1, 3, 7, 9, 4, tail=.06); out = []
+    for i in range(5):
+        n = int(.3 * SR); t = np.arange(n) / SR; f = (104 + 7 * i) * (1 + .25 * np.exp(-t * 30))
+        boing = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 16) + .4 * np.sin(2 * np.pi * np.cumsum(f * 1.52) / SR) * np.exp(-t * 26)
+        out.append(mix((peak(lp(short(pitch(s[i], .8), .3, .2), 800)), 0, 0), (fade(boing, .003, .1), .004, -5), (thump(72 + 4 * i, 44, .16), 0, -4), (peak(hp(short(d[i], .12, .08), 700)), .01, -15)))
+    return out
+@sound("parts", -33, loop=True, kind=(6, 30, 50, 1500))
+def wheel_roll():                                  # rolling away over the dirt, wobbling
+    x = ring_noise(8, 45, -5, (40, -8), (90, 0), (220, -2), (500, -12), (1500, -26), (6000, -40)); n = len(x); t = np.arange(n) / SR; g = lp(grit(46, 7), 5000)
+    return x * (1 + .55 * np.sin(2 * np.pi * 2.25 * t + .6 * np.sin(2 * np.pi * .375 * t))) * slow(n, 4, 1.5, 2, 3) + g / rms(g) * .1 * db(-12)
+@sound("parts", -24, loop=True, kind=(6, 30, 80, 3500))
+def axle_drag():                                   # a wheel short: the hub ploughs the dirt and grinds on its stones
+    s = np.concatenate([x[int(.25 * SR):-int(.3 * SR)] for x in ev("Sliding_metal", 0, 2, 3, 4, 6, 7, gate=0, tail=0)]); m = strewn(lp(hp(pitch(steady(s, .25), .7), 150), 5000), 9, 47, (.4, .9), .2)
+    low = ring_noise(9, 48, -5, (40, -6), (100, 0), (300, -4), (800, -14), (3000, -30)); n = min(len(m), len(low))
+    return m[:n] / rms(m) * db(-4) + low[:n] / rms(low) * slow(n, 5, 3, 2, 3, 5)
+@sound("parts", -19, kind=(.3, 1.2, 80, 2500))
+def part_fit():                                    # lifted into place, a heavy seated clunk, and its pin clicks home
+    lift = ev("R15_07", 2, 6, 9, 11); cl = ev("R09_01", 1)[0]; pin = ev("MECHLock", 3, 5, 8, 12)
+    return [mix((peak(lp(short(lift[i], .12, .08), 3500)), 0, -13), (peak(lp(short(pitch(cl, .74 + .05 * i), .35, .2), 2600)), .13, 0), (thump(82 + 5 * i, 44, .24), .13, -1), (peak(hp(short(pin[i], .12, .06), 600)), .36 + .03 * i, -8)) for i in range(4)]
+@sound("parts", -19, kind=(.8, 2.6, 150, 3500))
+def wheel_fit():                                   # onto its studs with a thunk and a ring, and three nuts spun on
+    rang = ev("R16_31", 0)[0]; ck = [peak(hp(short(x, .045, .03), 700)) for x in ev("MECHClik", 3, 5, 7, 8)]; out = []
+    for i in range(3):
+        r = rng(49 + i); nuts = [(pitch(ck[(i + j + k) % 4], 1.15 + .1 * j + r.uniform(-.04, .04)) * (1.6 if k == 4 else 1), .5 + j * (.36 + .02 * i) + k * .05 - k * k * .003, -12 + k) for j in range(3) for k in range(5)]
+        out.append(mix((peak(lp(short(pitch(rang, .66 + .06 * i), .55, .35), 3500)), 0, 0), (thump(86 + 4 * i, 48, .2), 0, -3), *nuts))
+    return out
 # ---------------------------------------------------------------- people
 @sound("people", -31)
 def step_ground(): return each(distinct(ev("R11_22", 1, 2, 3, 4, 7, 8, 9, 10, tail=.08)), lambda x: lp(x, 6000))

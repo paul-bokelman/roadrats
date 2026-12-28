@@ -6,14 +6,11 @@
   "gulp",
   "pill_swallow"
  ],
+ "G_12_Animals_G12_13_Dog_Howling.wav": [
+  "coyote_far"
+ ],
  "G_12_Animals_G12_16_Cows_Mooing.wav": [
   "cattle_moo"
- ],
- "G_12_Animals_G12_45_Tiger_Hiss_and_Growl.wav": [
-  "tiger_hiss"
- ],
- "G_12_Animals_G12_46_Growls_and_Snarls.wav": [
-  "tiger_growl"
  ],
  "G_13_13_1_Cars_G13_1_04_Old_Car_Gearshift_Grind.wav": [
   "gear_grind"
@@ -22,29 +19,40 @@
   "brake_squeal"
  ],
  "G_14_Trucks_G14_16_Old_Truck_with_Sputtering_Idle.wav": [
-  "engine_cough",
   "engine_stop"
  ],
  "G_24_Body_Falls_G24_02_Body_Fall_on_Dirt.wav": [
-  "fall_ground"
+  "fall_ground",
+  "fall_tumble"
  ],
  "G_24_Body_Falls_G24_10_Hard_Fall_on_Wood.wav": [
-  "cage_slam",
-  "fall_wood"
+  "fall_wood",
+  "marble_fall"
  ],
  "G_24_Body_Falls_G24_10a_Various_Falls_onto_Wood.wav": [
   "fall_wood"
  ],
- "G_26_Crashes_G26_09_Jars_Break.wav": [
-  "glass_break"
+ "G_26_Crashes_G26_04_Bricks_Fall.wav": [
+  "marble_break",
+  "marble_fall",
+  "stone_soft"
  ],
- "G_26_Crashes_G26_12a_Wood_Splinters.wav": [
-  "cage_burst"
+ "G_26_Crashes_G26_08_Garbage_Cans.wav": [
+  "part_clang"
+ ],
+ "G_26_Crashes_G26_09_Jars_Break.wav": [
+  "glass_break",
+  "pump_explode"
+ ],
+ "G_26_Crashes_G26_11a_Metal_Tray_Drop.wav": [
+  "part_clang"
  ],
  "G_27_Creaks_G27_01_Ratchet_Crank.wav": [
   "handbrake_on",
-  "strap_on",
   "wrench"
+ ],
+ "G_27_Creaks_G27_05_Wooden_Creaks_and_Squeaks.wav": [
+  "grip_slip"
  ],
  "G_27_Creaks_G27_11_Ship_Creaks.wav": [
   "bridge_groan"
@@ -56,18 +64,21 @@
  "G_32_Electricity_G32_04_Electric_Buzzing.wav": [
   "neon_buzz"
  ],
+ "G_33_Explosions_and_War_G33_18_Explosion_with_Debris.wav": [
+  "pump_explode"
+ ],
  "G_37_Horns_G37_03_1951_Plymouth_Horn.wav": [
   "horn",
   "horn_tap"
  ],
+ "G_39_Miscellaneous_G39_10_Metal_Spring_Stretching.wav": [
+  "susp_land"
+ ],
  "G_39_Miscellaneous_G39_17_Flashbulb.wav": [
   "photo"
  ],
- "G_39_Miscellaneous_G39_23_Steam_Hiss.wav": [
-  "radiator_hiss"
- ],
- "G_39_Miscellaneous_G39_24_Steam_Hiss.wav": [
-  "radiator_burst"
+ "G_43_Seismic_Effects_G43_08_Large_Rock_Rolls_Down_Hill.wav": [
+  "marble_scrape"
  ],
  "G_46_Thunderstorm_Rain_G46_04_Distant_Storm.wav": [
   "thunder_far"
@@ -82,20 +93,43 @@
  "G_55_56_Weather_Wind_G55_10_Slow_Howling_Wind.wav": [
   "wind_canyon"
  ],
+ "R_Animals_Birds_R01_27_Great_Horned_Owl_Hoot.wav": [
+  "owl"
+ ],
  "R_Animals_Birds_R30_34_Red_Tailed_Hawk.wav": [
   "bird_hawk"
  ],
- "R_Animals_Horses_1_R13_05_Horse_Breathing.wav": [
-  "tiger_breath"
+ "R_Animals_Birds_R30_39_Canyon_Wren_Sings.wav": [
+  "air_golden"
+ ],
+ "R_Animals_Birds_R30_40_Western_Meadow_Lark_Calls.wav": [
+  "air_golden"
  ],
  "R_Animals_Horses_1_R13_26_Horse_Muffled_Hooves_on_Dirt.wav": [
   "stampede"
+ ],
+ "R_Animals_Misc_R01_26_Crickets_Chirping_at_Night.wav": [
+  "air_dusk"
+ ],
+ "R_Animals_Misc_R01_42_Night_Time_Crickets.wav": [
+  "air_golden",
+  "air_midday"
+ ],
+ "R_Animals_Misc_R01_45_Far_Away_Crickets.wav": [
+  "air_night"
  ],
  "R_Animals_Misc_R24_14_Cricket_Chirps_Outside.wav": [
   "insects_dusk"
  ],
  "R_Animals_Misc_R27_36_Crickets_and_Flies.wav": [
   "flies"
+ ],
+ "R_Animals_Misc_R28_15_Chirping_Crickets.wav": [
+  "air_dusk"
+ ],
+ "R_Cars_1_R03_12_Antique_Auto_Sputter_and_Backfire.wav": [
+  "engine_backfire",
+  "engine_cough"
  ],
  "R_Cars_1_R03_15_Old_Auto_Door_Open_and_Close.wav": [
   "truck_door_close",
@@ -106,7 +140,7 @@
   "truck_door_open"
  ],
  "R_Crashes_R25_09_Big_Sustained_Crash_Wood_and_Metal.wav": [
-  "cage_burst",
+  "susp_land",
   "truck_crash"
  ],
  "R_Crashes_R28_10_Many_Bottles_Break.wav": [
@@ -116,8 +150,14 @@
   "ui_open"
  ],
  "R_Doors_R09_01_Metal_Door_Slam.wav": [
-  "cage_burst",
-  "cage_slam"
+  "part_fit",
+  "part_tear"
+ ],
+ "R_Explosions_R09_48_Huge_Explosion_with_Wood_and_Sand_Debris.wav": [
+  "pump_explode"
+ ],
+ "R_Fights_R09_79_Fall_on_Gravel.wav": [
+  "fall_tumble"
  ],
  "R_Fights_R15_03_Boxing_Punches.wav": [
   "punch"
@@ -138,6 +178,9 @@
  "R_Fights_R19_27_Big_Fight_Punches.wav": [
   "punch"
  ],
+ "R_Fire_R27_25_Large_Fire_Burning.wav": [
+  "pump_fire"
+ ],
  "R_Foley_Props_1_R15_04_Newspaper_Being_Opened.wav": [
   "photo_land"
  ],
@@ -155,7 +198,11 @@
   "pill_swallow"
  ],
  "R_Foley_Props_1_R17_26_Canvas_Bag.wav": [
-  "grab"
+  "grab",
+  "grip_iron",
+  "grip_slip",
+  "grip_wood",
+  "rope_tie"
  ],
  "R_Foley_Props_2_R17_54_Turning_Magazine_Pages.wav": [
   "money"
@@ -168,11 +215,14 @@
   "broom_swing"
  ],
  "R_Foley_Props_2_R18_47_Drag_Large_Object_Over_Wood.wav": [
-  "load_slide"
+  "load_slide",
+  "marble_scrape"
  ],
  "R_Foley_Props_2_R19_09_Putting_Objects_onto_Wooden_Table.wav": [
   "broom_hit",
+  "grip_wood",
   "photo_land",
+  "rope_slip",
   "score_sum",
   "score_tick",
   "ui_back",
@@ -183,6 +233,9 @@
   "ui_open",
   "wood_soft"
  ],
+ "R_Foley_Props_3_R15_08_Noisy_Metal_Item_Dropping.wav": [
+  "part_clang"
+ ],
  "R_Foley_Props_3_R22_37_Wooden_Drawer_Slide_and_Close.wav": [
   "till"
  ],
@@ -190,36 +243,66 @@
   "trailer_creak",
   "wood_creak"
  ],
+ "R_Foley_Props_3_R23_18_Movement_on_Dirt.wav": [
+  "tyres_soft"
+ ],
  "R_Foley_Props_3_R24_18_Tent_or_Tarp_Whoosh.wav": [
   "broom_swing",
-  "throw",
-  "tiger_swipe"
+  "rope_off",
+  "throw"
  ],
  "R_Foley_Props_3_R26_06_Large_Wood_Object_Put_onto_Wood_Floor.wav": [
+  "part_wood",
   "wood_hard"
  ],
  "R_Foley_Props_3_R26_07_Large_Wooden_Object_Dragged_on_Wood_Floor.wav": [
-  "cage_slide",
   "load_slide"
  ],
  "R_Foley_Props_3_R26_10_Shaking_Heavy_Cloth.wav": [
   "climb",
   "drag_out",
+  "grip_slip",
   "jump",
   "outfit_change",
-  "shove",
-  "strap_off"
+  "rope_off",
+  "rope_slip",
+  "rope_tie",
+  "shove"
  ],
  "R_Foley_Props_4_R04_32_Wood_Sticks_Break.wav": [
-  "egg_break"
+  "egg_break",
+  "marble_break",
+  "marble_crack",
+  "part_tear"
+ ],
+ "R_Foley_Props_4_R21_39_Nut_Shells_Breaking.wav": [
+  "marble_break",
+  "marble_crack",
+  "tyres_rock"
  ],
  "R_Foley_Props_4_R22_35_Wood_Foley_Hollow_Flat_Surface.wav": [
   "body_knock",
-  "tiger_step",
-  "tyres_planks"
+  "rope_off",
+  "tyres_planks",
+  "tyres_washboard"
+ ],
+ "R_Foley_Props_4_R26_22_Hitting_Objects_on_Stone_Wall_with_Breakage.wav": [
+  "marble_break",
+  "marble_crack",
+  "marble_fall",
+  "marble_knock",
+  "step_rock",
+  "stone_hard"
  ],
  "R_Foley_Props_4_R26_23_Smashing_Wood_on_Wall.wav": [
   "wood_break"
+ ],
+ "R_Foley_Props_5_R27_41_Metal_Gear_Rattles_on_Army.wav": [
+  "rattle_wheel",
+  "tyres_washboard"
+ ],
+ "R_Foley_Props_5_R27_43_Metal_Gear_Rattles_on_Army.wav": [
+  "rattle_door"
  ],
  "R_Foley_Props_5_R28_32_Bottles_Moving_on_Wood_Surface.wav": [
   "glass_clink"
@@ -227,52 +310,92 @@
  "R_Foley_Props_5_R30_41_Pull_Corks_Out_of_Bottle.wav": [
   "bottle_open"
  ],
+ "R_Footsteps_1_R10_08_Walking_Outside_on_Gravel.wav": [
+  "step_rock"
+ ],
  "R_Footsteps_1_R10_09_Heavy_Boots_on_Wooden_Floor.wav": [
   "step_wood"
  ],
  "R_Footsteps_1_R10_24_Footsteps_on_Wooden_Floor.wav": [
   "step_floor"
  ],
+ "R_Footsteps_2_R10_43_Footsteps_on_Hard_Hollow_Floor.wav": [
+  "step_tar"
+ ],
  "R_Footsteps_3_R11_01_Footsteps_on_Gravel.wav": [
-  "tyres_dirt"
+  "tyres_dirt",
+  "wheel_roll"
  ],
  "R_Footsteps_3_R11_22_Uneven_Footsteps_on_Dirt.wav": [
+  "fall_tumble",
   "jump",
   "land",
   "step_ground",
-  "step_small"
+  "step_small",
+  "step_tar",
+  "wheel_bounce"
+ ],
+ "R_Footsteps_4_R19_19_Slow_Footsteps_Deep_Dirt.wav": [
+  "step_sand"
  ],
  "R_Impacts_R28_55_Thumps_on_Large_Hollow_Wooden_Surface.wav": [
   "land_wood",
-  "tiger_step"
+  "marble_knock"
  ],
  "R_Impacts_R28_56_Sand_Bags_Dropped_onto_Wood_Floor.wav": [
   "hay_drop",
-  "soft_hit"
+  "marble_break",
+  "soft_hit",
+  "wheel_bounce"
  ],
  "R_Machines_1_R16_26_Water_Pump.wav": [
   "water_pour"
  ],
  "R_Metal_R15_07_Metal_Clangs_and_Hollow_Hits.wav": [
   "bottle_open",
-  "metal_soft"
+  "grip_iron",
+  "metal_soft",
+  "part_fit",
+  "pump_explode",
+  "rattle_door",
+  "tyres_dirt"
+ ],
+ "R_Metal_R15_22_Metal_Clanging_and_Squeaking.wav": [
+  "frame_groan"
+ ],
+ "R_Metal_R16_29_Squeaky_Wheel.wav": [
+  "susp_thump"
  ],
  "R_Metal_R16_30_Large_Metal_Squeak.wav": [
   "brake_squeal",
+  "frame_groan",
+  "part_tear",
   "tin_creak"
+ ],
+ "R_Metal_R16_31_Metal_Clank_and_Ring.wav": [
+  "wheel_fit",
+  "wheel_off"
  ],
  "R_Metal_R16_35_Metal_Thump.wav": [
   "engine_stop",
   "hitch_clank",
-  "hitch_on"
+  "hitch_on",
+  "rattle_wheel",
+  "susp_thump"
+ ],
+ "R_Metal_R16_43_Metal_Rattling_and_Dragging.wav": [
+  "rattle_bumper"
  ],
  "R_Metal_R26_14_Hitting_Metal_with_Wood_.wav": [
   "hitch_clank",
   "hitch_off",
   "hitch_on",
-  "metal_hard"
+  "metal_hard",
+  "rattle_bumper",
+  "rattle_wheel"
  ],
  "R_Metal_R27_37_Metal_Clanks_and_Hits.wav": [
+  "grip_iron",
   "hitch_clank",
   "metal_hard"
  ],
@@ -291,11 +414,22 @@
   "grunt_hurt",
   "hiccup"
  ],
+ "R_Voices_Men_1_R15_33_Man_Out_of_Breath.wav": [
+  "breath_gasp",
+  "breath_hard",
+  "breath_ragged"
+ ],
  "R_Voices_Men_1_R15_34_Man_Straining.wav": [
   "grunt_effort"
  ],
+ "R_Voices_Men_1_R15_42_Man_Sighing.wav": [
+  "breath_relief"
+ ],
  "R_Voices_Men_1_R15_46_Man_Choking.wav": [
   "hiccup"
+ ],
+ "R_Voices_Men_1_R15_49_Man_Hyperventilating_and_Screaming.wav": [
+  "breath_ragged"
  ],
  "R_Voices_Men_2_R19_16_Male_Grunts.wav": [
   "drag_out",
@@ -312,60 +446,51 @@
   "meat_slap",
   "pill_swallow"
  ],
+ "R_Voices_Mixed_R17_51_Man_Breathing.wav": [
+  "breath_easy"
+ ],
+ "R_Wagons_R18_59_Objects_Rattle_on_Horse_Drawn_Wagon.wav": [
+  "rattle_tailgate"
+ ],
  "R_Wagons_R21_63_Wooden_Wagon_Rattles_and_Rolls.wav": [
   "trailer_rattle"
+ ],
+ "R_Wagons_R22_02_Metal_Rattle_Wood_Rattle_for_Wagon.wav": [
+  "susp_land"
  ],
  "S_AMBIENCE_AMBInd_Factory_interior_with_large_exhaust_fan_CS_USC.wav": [
   "pump_run"
  ],
- "S_ANIMALS_ANMLWcat_Lion_eating_with_a_low_growl_CS_USC.wav": [
-  "tiger_eat"
- ],
- "S_ANIMALS_ANMLWcat_Lion_growl_snarl_CS_USC.wav": [
-  "tiger_lunge",
-  "tiger_roar",
-  "tiger_snarl"
- ],
- "S_ANIMALS_ANMLWcat_Lion_growls_close_up_CS_USC.wav": [
-  "tiger_chuff",
-  "tiger_swipe"
- ],
- "S_ANIMALS_ANMLWcat_Lion_roars_snarls_1_CS_USC.wav": [
-  "tiger_lunge"
- ],
- "S_ANIMALS_ANMLWcat_Short_lion_roars_CS_USC.wav": [
-  "tiger_roar"
- ],
- "S_ANIMALS_ANMLWcat_Two_lions_roaring_medium_distance_CS_USC.wav": [
-  "tiger_roar"
- ],
  "S_BIRDS_BIRDMisc_Raven_scolding_CS_USC.wav": [
   "bird_raven"
  ],
+ "S_BOATS_BOATMisc_CREAKS_Boat_creaking_CS_USC.wav": [
+  "rope_creak",
+  "rope_off",
+  "rope_slip",
+  "rope_tie"
+ ],
  "S_CHAINS_CHAINMvmt_Hitting_chain_with_metal_object_dragging_CS_USC.wav": [
   "hitch_off",
-  "strap_off"
+  "part_wood"
  ],
  "S_CHAINS_CHAINMvmt_Rattling_chains_or_spurs_high_metal_clinks_CS_USC.wav": [
-  "chain_swing"
- ],
- "S_CREATURES_CREAMnstr_Deep_throated_growls_of_a_big_cat_slowed_CS_USC.wav": [
-  "tiger_roar"
+  "chain_swing",
+  "marble_fall",
+  "rattle_tailgate"
  ],
  "S_DIRT_SAND_DIRTMvmt_Falling_rock_dirt_debris_CS_USC.wav": [
-  "gravel_spit"
+  "gravel_spit",
+  "tyres_rock",
+  "wheel_off"
  ],
  "S_DOORS_DOORPrisn_Jail_door_squeak_could_be_other_large_door_CS_USC.wav": [
-  "cage_door",
   "sign_squeak",
   "tin_creak"
  ],
- "S_DOORS_DOORPrisn_Shaking_prison_cell_door_or_other_metal_CS_USC.wav": [
-  "cage_rattle",
-  "cage_slam"
- ],
  "S_FIGHT_FGHTBf_Body_falls_on_dirt_grunts_CS_USC.wav": [
-  "fall_ground"
+  "fall_ground",
+  "fall_tumble"
  ],
  "S_FOOD_DRINK_FOODDrnk_Opening_a_can_of_beer_or_soda_with_opener_CS_USC.wav": [
   "bottle_open"
@@ -373,22 +498,30 @@
  "S_MECHANICAL_MECHClik_Metal_clicks_several_takes_CS_USC.wav": [
   "nozzle",
   "photo",
-  "pump_run"
+  "pump_run",
+  "susp_thump",
+  "wheel_fit",
+  "wheel_off"
  ],
  "S_MECHANICAL_MECHLock_Lock_opens_could_be_door_gun_or_other_small_CS_USC.wav": [
-  "cage_bolt",
-  "handbrake_off"
+  "handbrake_off",
+  "part_fit"
  ],
  "S_METAL_METLCrsh_Car_crash_no_motor_sound_metallic_CS_USC.wav": [
-  "cage_burst",
+  "part_tear",
   "truck_crash"
  ],
  "S_METAL_METLCrsh_Large_hard_metal_crash_optical_CS_USC.wav": [
-  "cage_burst",
+  "part_tear",
   "truck_crash"
  ],
- "S_METAL_METLImpt_Metal_hits_against_metal_foley_CS_USC.wav": [
-  "cage_slam"
+ "S_METAL_METLFric_Sliding_metal_scrapes_CS_USC.wav": [
+  "axle_drag",
+  "part_clang",
+  "part_tear"
+ ],
+ "S_METAL_METLMvmt_Fender_flapping_on_damaged_car_bouncing_CS_USC.wav": [
+  "rattle_hood"
  ],
  "S_VEHICLES_VEHCar_Car_engine_tries_to_start_with_week_battery_CS_USC.wav": [
   "engine_fail",

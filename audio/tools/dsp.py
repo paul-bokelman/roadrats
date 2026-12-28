@@ -168,6 +168,19 @@ def straighten(x, guide, to, width=.12):
     want = np.arange(0, pos[-1]); src = np.interp(want, pos, np.arange(len(pos)))
     return np.interp(src, np.arange(len(x)), x), line
 
+def wander(x, depth=.025, seed=0, cycles=(2, 3, 5)):
+    """A loop on a tape whose speed drifts by up to `depth` and is back where it began at the join: nothing in it holds one pitch."""
+    n = len(x); t = np.arange(n) / n; r = rng(seed)
+    w = sum(np.sin(2 * np.pi * (c * t + r.uniform())) for c in cycles) / len(cycles)
+    pos = (np.cumsum(1 + depth * w) - 1) % n
+    return np.interp(pos, np.arange(n + 1), np.append(x, x[0]))
+def detone(x, above=150., keep=6., width=170.):
+    """Takes the whistles out of a loop: above `above` Hz no narrow line is left more than `keep` dB over what lies round it."""
+    n = len(x); X = np.fft.rfft(x); f = np.fft.rfftfreq(n, 1 / SR); k = max(1, int(2.7 * n / SR))       # 2.7 Hz: what an ear takes for one pitch
+    P = ndimage.uniform_filter1d(np.abs(X) ** 2, k); c = P[::k]; base = ndimage.median_filter(c, int(width / 2.7) | 1, mode="nearest")
+    g = np.sqrt(np.clip(base * db(keep) ** 2 / (np.maximum(c, 0) + 1e-20), 0, 1)); g = np.interp(np.arange(len(P)), np.arange(len(c)) * k, g)
+    return np.fft.irfft(X * np.where(f > above, g, 1), n)
+
 def alike(a, b):
     """How much two takes are the same recording: 1 is the same, whatever their level or start."""
     a, b = [hp(x[:int(1.5 * SR)], 150) for x in (a, b)]; n = len(a) + len(b)
