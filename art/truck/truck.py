@@ -130,10 +130,10 @@ def build(palette='turquoise'):
         g = grid([[Vector((x, front(x)+.014, f(x))) for x in gx] for f in (lo, hi)], 'paint_main')
         if sum(p.normal.y for p in g.data.polygons) > 0: g.data.flip_normals()
         B.append(g)
-    lx = [-.52+i*.08 for i in range(14)]; B.append(tube([(x, front(x)-.014, lip_t(x)) for x in lx]+[(x, front(x)-.014, lip_b(x)) for x in lx[::-1]], .040, 'paint_second', 6, True))
+    lx = [-.52+i*.08 for i in range(14)]; B.append(tube([(x, front(x)-.014, lip_t(x)) for x in lx]+[(x, front(x)-.014, lip_b(x)) for x in lx[::-1]], .048, 'paint_second', 6, True))
     for i in range(8):
         x = -.42+i*.12+rnd.uniform(-.008, .008); h = lip_t(x)-lip_b(x)-.045
-        if i != 5: B.append(box((x, front(x)-.004, (lip_t(x)+lip_b(x))/2), (.086, .05, h), 'toy_mustard' if i == 2 else 'toy_bone', .026, (0, rnd.uniform(-.06, .06), 0), rnd.uniform(.9, 1.04)))
+        if i != 5: B.append(box((x, front(x)-.004, (lip_t(x)+lip_b(x))/2), (.100, .05, h), 'toy_mustard' if i == 2 else 'toy_bone', .026, (0, rnd.uniform(-.06, .06), 0), rnd.uniform(.9, 1.04)))
     # sills, running boards
     for s in (1, -1):
         B.append(box((s*.90, -1.62, .60), (.12, 1.30, .14), 'paint_dark', .02)); B.append(box((s*1.055, -1.42, .52), (.34, 1.00, .07), 'paint_dark', .028, seg=2))

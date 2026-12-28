@@ -35,6 +35,10 @@ VIEWS = {  # mood, eye, at, lens, w/h, people, pose, exposure
     'gas': ('noon', (-4.3, -.9, 1.75), (-.9, .15, .95), 42, 1.6, '', {}, 0), 'pills': ('noon', (.36, -1.20, 1.98), (-.12, -2.2, 1.62), 26, 1.6, '', {}, .7),
     'things': ('noon', (0, -5.6, 2.0), (0, 0, .25), 52, 2.2, 'things', {}, 0),
     'bare': ('noon', (4.6, -7.4, 2.4), (.2, -1.6, 1.0), 40, 1.6, 'nocargo', {'off': ('wheel_FL', 'door_L', 'hood', 'bumper_front', 'headlight_L')}, 0), 'bareback': ('noon', (5.2, 8.6, 2.6), (.2, 2.6, .9), 40, 1.6, 'nocargo', {'off': ('wheel_RL', 'tailgate')}, 0),
+    'off1': ('noon', (3.3, -5.4, 1.3), (.9, -2.8, .65), 40, 1.6, 'nocargo', {'off': ('wheel_FL',)}, 0), 'off2': ('noon', (3.8, 4.6, 1.5), (.9, 2.0, .65), 40, 1.6, 'nocargo', {'off': ('wheel_RL',)}, 0),
+    'off3': ('noon', (3.9, -3.4, 1.9), (.9, -1.6, 1.3), 40, 1.6, 'nocargo', {'off': ('door_L',)}, 0), 'off4': ('noon', (2.6, -6.6, 2.7), (0, -2.9, 1.25), 40, 1.6, 'nocargo', {'off': ('hood',)}, 0),
+    'off5': ('noon', (2.2, -6.6, 1.3), (0, -3.3, .75), 40, 1.6, 'nocargo', {'off': ('bumper_front',)}, 0), 'off6': ('noon', (-2.8, 8.2, 2.4), (0, 3.5, 1.0), 40, 1.6, 'nocargo', {'off': ('tailgate',), 'trailer_off': 1}, 0),
+    'off7': ('noon', (4.6, 10.0, 1.6), (1.0, 7.3, .6), 40, 1.6, 'nocargo', {'toff': ('wheel_FL', 'wheel_RL')}, 0), 'off8': ('noon', (6.0, -8.2, 2.6), (.1, -.8, 1.2), 46, 1.6, 'nocargo', {'off': ('wheel_FL', 'wheel_RL', 'door_L', 'hood', 'bumper_front', 'tailgate')}, 0),
     'eye': ('noon', (.42, -1.36, 1.80), (.36, -6.0, 1.52), 13.5, 1.778, '', {}, .5), 'gate': ('noon', (-2.6, 9.0, 2.3), (0, 3.6, 1.2), 50, 1.6, 'nocargo', {'gate': 90, 'trailer_off': 1}, 0), 'eyedusk': ('golden', (.42, -1.38, 1.92), (.20, -6.0, 1.30), 13.5, 1.778, '', {}, .5),           # what the driver sees in the game
 }
 Z = truck.DECK; TZ = trailer.DECK; TY = OFF; seat = lambda k, dy=.10: tuple(sp[k]+Vector((0, -.0, .06))); HAY = Z+.46
@@ -75,8 +79,8 @@ for v in want:
         if n == 'trailer_off':
             for o in T.values(): o.hide_render = True
             continue
-        if n == 'off':
-            for k in a: P[k].hide_render = True
+        if n in ('off', 'toff'):
+            for k in a: (P if n == 'off' else T)[k].hide_render = True
             continue
         a = math.radians(a)
         if n == 'steer':

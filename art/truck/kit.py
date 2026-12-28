@@ -302,11 +302,12 @@ def fade(o):
     me.color_attributes.remove(me.color_attributes['Col']); wear = [x.value for x in me.attributes['Wear'].data]; me.attributes.remove(me.attributes['Wear'])
     a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = a
     side = {i: SIDE[m.name.split('.')[0]] for i, m in enumerate(me.materials) if m and m.name.split('.')[0] in SIDE}; base = [tuple(m.diffuse_color)[:3] if m else (1, 1, 1) for m in me.materials]
+    clean = [bool(m) and m.name.split('.')[0].startswith(('eye', 'chrome', 'toy', 'paint_hold')) for m in me.materials]      # what is wiped, held or lit keeps its colour
     for p in me.polygons:
         sd = side.get(p.material_index)
         for li in p.loop_indices:
             v = me.vertices[me.loops[li].vertex_index]; c = src[v.index]
             if sd:
                 k = max(0., min(1., v.normal.z*1.05)); k = k*k*(3-2*k); c = [c[i]*(sd[i]*(1-k)+k) for i in range(3)]
-            d = max(0, min(1, (1.05-v.co.z)/.85))**1.6*DUST; c = [c[k]*(1-d)+min(4., DUSTY[k]/max(base[p.material_index][k], .02))*d for k in range(3)]      # a skirt of road dust, thicker lower down
+            d = max(0, min(1, (1.05-v.co.z)/.85))**1.6*(DUST*.3 if clean[p.material_index] else DUST); c = [c[k]*(1-d)+min(4., DUSTY[k]/max(base[p.material_index][k], .02))*d for k in range(3)]      # a skirt of road dust, thicker lower down
             a.data[li].color = (*c, wear[li])
