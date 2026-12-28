@@ -32,27 +32,27 @@ visibility_range_end = 900.0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
 position = Vector3(-3.39, 2.719, -2.499)
-rotation = Vector3(0, -0.166912, 0)
+rotation = Vector3(0.0698132, -0.174533, -0.10472)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
 position = Vector3(-4.613, 1.933, -2.77)
-rotation = Vector3(0, -0.166912, 0)
+rotation = Vector3(0.0698132, -0.174533, -0.10472)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
 position = Vector3(-0.507, 1.015, -2.112)
-rotation = Vector3(0, -0.166912, 0)
+rotation = Vector3(0.0698132, -0.174533, -0.10472)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
 position = Vector3(-0.2396, 2.07, -3.031)
-rotation = Vector3(0, -0.166912, 0)
+rotation = Vector3(0.0698132, -0.174533, -0.10472)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
 position = Vector3(-0.5941, 1.928, -1.021)
-rotation = Vector3(0, -0.166912, 0)
+rotation = Vector3(0.0698132, -0.174533, -0.10472)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]

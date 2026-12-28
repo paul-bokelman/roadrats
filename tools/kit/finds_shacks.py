@@ -1,28 +1,7 @@
 """Shacks: what somebody built out here, and what is left in it."""
 import math
 
-from mathutils import Matrix, Vector
-
 from finds import *  # noqa: F403
-
-
-class _Grown:
-    """`with _Grown(m, at, k):` what is built inside stands on `at`, k times as big: its marks and `_solid`s with it."""
-
-    def __init__(self, m, at, k):
-        self.m, self.place = m, Matrix.Translation(at) @ Matrix.Scale(k, 4)
-
-    def __enter__(self):
-        self.m.stack.append(self.m.stack[-1] @ self.place)
-
-    def __exit__(self, *_):
-        self.m.stack.pop()
-
-
-def _solid(m, size, at, rot=(0, 0, 0)):
-    """A collision box standing on `at`, placed and grown as the parts built now are (not turned)."""
-    k = m.stack[-1].to_scale()[0]
-    m.solids.append(("box", tuple(v * k for v in size), tuple(m.stack[-1] @ Vector((at[0], at[1] + size[1] / 2, at[2]))), tuple(rot)))
 
 
 def dome(m, r, h, at, color, mat="rock", sides=12, rings=5):
@@ -48,7 +27,7 @@ BIG = 1.22                   # the shack is built this much bigger than its numb
 def miners_shack(m, site):
     """A board shack that leans, its porch down at one end; a hole in a mound with a hoist over it."""
     w, d = MW, MD
-    with _Grown(m, (MX, 0, MZ), BIG), m.moved((0, 0, 0), (0, 0, 2.5)):
+    with m.moved((MX, 0, MZ)), scaled(m, BIG), m.moved((0, 0, 0), (0, 0, 2.5)):
         boards(m, w - 0.1, d - 0.1, (0, 0.06, d / 2 - 0.05), WOOD_DARK, 10, rot=(-90, 0, 0), ragged=0.0, lean=0.4)
         boards(m, 0.7, 2.5, (-1.85, 0, d / 2), WOOD_PALE, 3)
         boards(m, 2.3, 2.5, (1.05, 0, d / 2), WOOD_PALE, 8, missing=(5,))
@@ -112,16 +91,16 @@ def miners_shack(m, site):
     rope(m, [(top[0] + 0.03, top[1] - 0.9, top[2] + 0.45), (top[0] + 0.05, 2.6, gz + 2.9), (top[0], 2.1, gz + 2.95)], 0.025)
     m.lathe([(0.2, 0), (0.26, 0.05), (0.3, 0.42), (0.27, 0.45)], (top[0], 1.6, gz + 2.95), YELLOW, "paint", (5, 0, 8), sides=8)
 
-    with _Grown(m, (MX, 0, MZ), BIG):
-        _solid(m, (w, 2.1, 0.1), (0, 0, -d / 2))
-        _solid(m, (0.1, 2.3, d), (-w / 2, 0, 0))
-        _solid(m, (0.1, 2.3, d), (w / 2, 0, 0))
-        _solid(m, (0.7, 2.5, 0.1), (-1.85, 0, d / 2))
-        _solid(m, (2.3, 2.5, 0.1), (1.05, 0, d / 2))
-        _solid(m, (4.8, 0.1, 4.1), (-0.1, 2.38, 0.05), (-8, 0, 0))
-        _solid(m, (1.9, 0.58, 0.8), (-1.1, 0, -1.05))
-        _solid(m, (1.4, 0.06, 0.34), (1.2, 1.2, -1.40))
-        _solid(m, (0.7, 0.69, 0.6), (1.5, 0, 0.5))
+    with m.moved((MX, 0, MZ)), scaled(m, BIG):
+        solid_here(m, (w, 2.1, 0.1), (0, 0, -d / 2))
+        solid_here(m, (0.1, 2.3, d), (-w / 2, 0, 0))
+        solid_here(m, (0.1, 2.3, d), (w / 2, 0, 0))
+        solid_here(m, (0.7, 2.5, 0.1), (-1.85, 0, d / 2))
+        solid_here(m, (2.3, 2.5, 0.1), (1.05, 0, d / 2))
+        solid_here(m, (4.8, 0.1, 4.1), (-0.1, 2.38, 0.05), (-8, 0, 0))
+        solid_here(m, (1.9, 0.58, 0.8), (-1.1, 0, -1.05))
+        solid_here(m, (1.4, 0.06, 0.34), (1.2, 1.2, -1.40))
+        solid_here(m, (0.7, 0.69, 0.6), (1.5, 0, 0.5))
         site.spot("small", (1.25, 1.27, -1.40))
         site.spot("small", (-0.9, 0.60, -1.05), 90)
         site.spot("small", (1.5, 0.70, 0.5), 20)

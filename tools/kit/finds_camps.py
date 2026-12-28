@@ -1,8 +1,7 @@
 """Camps: where somebody lived out here for a while, and what he left."""
-import contextlib
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 from finds import *  # noqa: F403
 from finds import bits, find
@@ -14,31 +13,6 @@ BOARD_RED = (0.82, 0.30, 0.24)
 
 
 # --- Tools of this file ------------------------------------------------------------------------------
-
-def solid_at(m, size, centre, rot=(0, 0, 0)):
-    """A collision box with its middle on `centre`, inside whatever `m.moved` or `scaled` is open (which may only turn about y)."""
-    here = m.stack[-1] @ Vector(centre)
-    grown = m.stack[-1].to_scale().x
-    yaw = math.degrees(m.stack[-1].to_3x3().normalized().to_euler("YXZ").y)
-    m.solids.append(("box", tuple(v * grown for v in size), tuple(here), (rot[0], rot[1] + yaw, rot[2])))
-
-
-def round_at(m, r, h, at):
-    """A collision cylinder standing on `at`, inside whatever `m.moved` or `scaled` is open."""
-    here = m.stack[-1] @ Vector(at)
-    grown = m.stack[-1].to_scale().x
-    m.solids.append(("cylinder", (r * grown, h * grown), (here.x, here.y + h * grown / 2, here.z), (0, 0, 0)))
-
-
-@contextlib.contextmanager
-def scaled(m, by):
-    """`with scaled(m, 1.4):` everything built inside is that much bigger, about the place `m.moved` put it."""
-    m.stack.append(m.stack[-1] @ Matrix.Scale(by, 4))
-    try:
-        yield
-    finally:
-        m.stack.pop()
-
 
 def cloth(m, outline, depth, at, color, rot=(0, 0, 0), bevel=0.012):
     m.extrude(outline, depth, at, tone(m, color, 0.05), "cloth", rot, bevel)
@@ -77,7 +51,7 @@ def ridge_tent(m, deep, half, high, color, patches):
             patch(m, w, h, (0, 0, 0), col, mat="cloth")
     length = math.hypot(half, high)
     for side in (-1, 1):
-        solid_at(m, (length, 0.08, deep), (side * half / 2, high / 2, 0), (0, 0, -side * slope))
+        solid_here(m, (length, 0.08, deep), (side * half / 2, high / 2, 0), (0, 0, -side * slope), middle=True)
 
 
 # --- The prospector -------------------------------------------------------------------------------
@@ -133,9 +107,9 @@ def _mule(m, site):
         m.box((0.26, 0.34, 0.04), (0.78, 2.50, -0.30), SOOT, "paint", (0, 0, -9), bevel=0.012, taper=0.8)
         for x in (-0.3, 0.28):
             rope(m, [(x, 0.0, 0.42), (x, 0.52, 0.42), (x + 0.03, 1.0, 0.36), (x + 0.05, 1.42, 0.2), (x + 0.05, 1.46, -0.2), (x + 0.03, 1.0, -0.36), (x, 0.52, -0.42), (x, 0.0, -0.42)], 0.018)
-    solid_at(m, (1.9, 1.24, 0.9), (0.0, 0.62, 0))
-    solid_at(m, (1.1, 1.0, 0.9), (-0.02, 1.76, 0))
-    solid_at(m, (0.8, 1.14, 0.7), (0.05, 2.83, 0))
+    solid_here(m, (1.9, 1.24, 0.9), (0.0, 0.62, 0), middle=True)
+    solid_here(m, (1.1, 1.0, 0.9), (-0.02, 1.76, 0), middle=True)
+    solid_here(m, (0.8, 1.14, 0.7), (0.05, 2.83, 0), middle=True)
 
 
 @find("camp", "Gone Prospecting")
@@ -188,9 +162,9 @@ def prospector_fire(m):
         m.cyl(0.03, 0.95, (2.25, 0.2, 3.85), WOOD, "wood", (14, 0, 20), sides=6)                    # (his pick, left in it)
         with m.moved((2.25, 0.2, 3.85), (14, 0, 20)):
             m.tube([(-0.36, 0.86, 0), (-0.18, 0.93, 0), (0, 0.95, 0), (0.18, 0.93, 0), (0.36, 0.86, 0)], 0.03, SOOT, "paint", sides=5)
-        round_at(m, 0.75, 0.3, fire)
-        solid_at(m, (0.8, 0.5, 0.56), (-0.7, 0.25, 2.75), (0, 14, 0))
-        round_at(m, 0.45, 0.3, (2.3, 0, 3.9))
+        round_here(m, 0.75, 0.3, fire)
+        solid_here(m, (0.8, 0.5, 0.56), (-0.7, 0.25, 2.75), (0, 14, 0), middle=True)
+        round_here(m, 0.45, 0.3, (2.3, 0, 3.9))
 
 
 # --- The hermit -----------------------------------------------------------------------------------
@@ -300,8 +274,8 @@ def hermit_things(m):
         m.box((0.56, 0.14, 0.60), (0, 0.48, 0.08), tone(m, YELLOW), "cloth", (0, 6, 0), bevel=0.06)
         for at, r in (((0.46, 0.70, 0.30), 0.13), ((0.50, 0.62, 0.42), 0.10), ((-0.2, 1.22, -0.42), 0.12), ((-0.34, 1.16, -0.36), 0.09)):
             ball(m, r, at, WHITE, "cloth", sides=7, rings=4)
-        solid_at(m, (1.05, 0.5, 0.92), (0, 0.25, 0))
-        solid_at(m, (1.05, 0.8, 0.3), (0, 0.85, -0.4))
+        solid_here(m, (1.05, 0.5, 0.92), (0, 0.25, 0), middle=True)
+        solid_here(m, (1.05, 0.8, 0.3), (0, 0.85, -0.4), middle=True)
     with m.moved((1.9, 0, 4.4), (0, 125, 0)):                                                 # (the television it faces)
         crate(m, (0.7, 0.45, 0.5), (0, 0, 0), WOOD_PALE, (0, 6, 0))
         m.box((0.78, 0.58, 0.46), (0, 0.45, 0), tone(m, WOOD), "wood", (0, -5, 0), bevel=0.06)
@@ -310,7 +284,7 @@ def hermit_things(m):
             m.cyl(0.04, 0.04, (0.27, y, 0.21), CREAM, "paint", sides=8, lie="z")
         m.tube([(0, 1.03, 0), (-0.34, 1.62, 0)], 0.014, TIN, "paint", sides=4)
         m.tube([(0, 1.03, 0), (0.30, 1.56, 0.05)], 0.014, TIN, "paint", sides=4)
-        solid_at(m, (0.78, 1.0, 0.5), (0, 0.5, 0))
+        solid_here(m, (0.78, 1.0, 0.5), (0, 0.5, 0), middle=True)
     # The washing, on a line from the lean-to to a pole.
     post(m, 0.13, 2.5, (5.3, 0, 1.9), WOOD, (-5, 3), taper=0.7)
     line = [(0.75, 2.12, 1.4), (2.0, 1.90, 1.52), (3.4, 1.84, 1.68), (4.6, 2.05, 1.84), (5.14, 2.36, 1.92)]
@@ -327,8 +301,8 @@ def hermit_things(m):
         m.box((0.5, 0.8, 0.03), (0, -0.8, 0), TEAL, "cloth", bevel=0.012, wob=0.03)
     m.box((0.14, 0.34, 0.03), (4.62, 1.72, 1.85), YELLOW, "cloth", (0, 8, -6), bevel=0.012)
     drum(m, (4.9, 0, -0.9), ORANGE, (0, 0, 0))
-    round_at(m, 0.3, 0.88, (4.9, 0, -0.9))
-    round_at(m, 0.08, 2.4, (5.3, 0, 1.9))
+    round_here(m, 0.3, 0.88, (4.9, 0, -0.9))
+    round_here(m, 0.08, 2.4, (5.3, 0, 1.9))
 
 
 # --- The sky watchers -----------------------------------------------------------------------------
@@ -378,16 +352,16 @@ def _listening_tower(m, site):
     m.box((0.6, 0.4, 0.02), (0.33, 3.7, 0), RED, "cloth", (0, 30, 0), bevel=0.0, taper=0.3)                  # (a flag)
     bike_wheel(m, (0.2, 2.5, -0.7), (0, 150, 20))
     bike_wheel(m, (1.0, 2.3, 0.5), (10, 35, -15), r=0.38)
-    round_at(m, 0.15, 4.0, (0, 0, 0))
+    round_here(m, 0.15, 4.0, (0, 0, 0))
     for foot in feet:
-        solid_at(m, (0.34, 1.2, 0.34), (foot[0] * 0.82, 0.6, foot[2] * 0.82))
+        solid_here(m, (0.34, 1.2, 0.34), (foot[0] * 0.82, 0.6, foot[2] * 0.82), middle=True)
     # The look-out and the ladder up to it.
     boards(m, 1.4, 1.25, (-1.1, 3.0, 1.3), WOOD_PALE, 6, rot=(-90, 0, 0), thick=0.07, ragged=0.1, lean=2.5)
     for z in (0.2, 1.15):
         m.box((1.5, 0.12, 0.12), (-1.05, 2.86, z), tone(m, WOOD), "wood", (0, 0, 2), bevel=0.02)
         m.tube([(-1.7, 2.9, z), (-0.2, 1.75, z * 0.3)], 0.06, WOOD_DARK, "wood", sides=5)
     crate(m, (0.5, 0.36, 0.4), (-0.75, 3.07, 0.45), TEAL, (0, 20, 0))
-    solid_at(m, (1.4, 0.12, 1.25), (-1.1, 2.99, 0.68))
+    solid_here(m, (1.4, 0.12, 1.25), (-1.1, 2.99, 0.68), middle=True)
     site.spot("small", (-0.7, 3.07, 1.05), 20, high=True)
     site.spot("small", (-1.35, 3.07, 0.8), -30, high=True)
     for x in (-0.34, 0.34):
@@ -412,7 +386,7 @@ def _visitor(m):
     m.box((0.11, 0.72, 0.05), (-0.2, 1.14, 0), MINT, "paint", (0, 0, 38), bevel=0.012)           # (one waving)
     for k in range(3):
         m.box((0.05, 0.22, 0.05), (-0.63, 1.68, 0), MINT, "paint", (0, 0, 38 + (k - 1) * 28), bevel=0.01)
-    solid_at(m, (0.7, 1.9, 0.1), (0, 0.95, 0))
+    solid_here(m, (0.7, 1.9, 0.1), (0, 0.95, 0), middle=True)
 
 
 def dome_tent(m, r, high, color, door):
@@ -426,7 +400,7 @@ def dome_tent(m, r, high, color, door):
         m.tube(arc, 0.03, CREAM, "cloth", sides=4)
     arch = [(math.cos(a) * 0.5, math.sin(a) * 0.95) for a in (k * math.pi / 8 for k in range(9))]
     m.extrude(arch, 0.06, (0, 0.0, r + 0.02), door, "cloth", (-12, 0, 0), bevel=0.0)
-    round_at(m, r * 0.9, high * 0.85, (0, 0, 0))
+    round_here(m, r * 0.9, high * 0.85, (0, 0, 0))
 
 
 @find("camp", "They Are Coming")
@@ -477,7 +451,7 @@ def sky_watchers_things(m):
     for k, (x, color, fallen) in enumerate(((-1.0, RED, False), (0.6, TEAL, True), (2.2, YELLOW, False))):
         with m.moved((x, 0.66 if fallen else 0, 4.4 + (0.6 if fallen else 0)), (-96 if fallen else 0, 180 + (k - 1) * 9, 0)), scaled(m, 1.35):
             lawn_chair(m, color)
-        solid_at(m, (0.8, 0.36 if fallen else 0.5, 0.8), (x, 0.18 if fallen else 0.25, 4.95 if fallen else 4.4))
+        solid_here(m, (0.8, 0.36 if fallen else 0.5, 0.8), (x, 0.18 if fallen else 0.25, 4.95 if fallen else 4.4), middle=True)
     m.lathe([(0.02, 0.0), (0.2, 0.02), (0.02, 0.42)], (0.75, 0.0, 3.6), FOIL, "paint", sides=8)                  # (a hat of foil)
     with m.moved((3.9, 0, 3.5), (0, 30, 0)), scaled(m, 1.3):                                    # (the telescope)
         for k in range(3):
@@ -485,11 +459,11 @@ def sky_watchers_things(m):
             m.tube([(math.cos(a) * 0.5, 0, math.sin(a) * 0.5), (0, 1.25, 0)], 0.04, WOOD, "wood", sides=5)
         m.cyl(0.085, 1.15, (0, 1.32, 0), TEAL, "paint", (-52, 0, 0), sides=10, lie="z", bevel=0.02)
         m.cyl(0.11, 0.2, (0, 1.32 + 0.39, -0.30), YELLOW, "paint", (-52, 0, 0), sides=10, lie="z", bevel=0.02)
-        round_at(m, 0.3, 1.3, (0, 0, 0))
+        round_here(m, 0.3, 1.3, (0, 0, 0))
     with m.moved((-2.7, 0, 4.1), (0, 20, 0)), scaled(m, 1.25):                                  # (the cool box)
         m.box((0.78, 0.38, 0.48), (0, 0, 0), RED, "paint", bevel=0.05)
         m.box((0.82, 0.11, 0.52), (0, 0.38, 0), CREAM, "paint", (0, 4, 0), bevel=0.04)
-        solid_at(m, (0.78, 0.48, 0.48), (0, 0.24, 0))
+        solid_here(m, (0.78, 0.48, 0.48), (0, 0.24, 0), middle=True)
 
 
 # --- The cowboy's camp ----------------------------------------------------------------------------
@@ -557,18 +531,18 @@ def _chuck_wagon(m, site):
         site.spot("small", (-0.75, 0.09, 0.25), 90)
         site.spot("small", (0.0, 1.27, -0.2), 90, high=True)
         site.lamp((-0.95, 0.09, -0.05))
-        solid_at(m, (0.55, 1.25, 1.34), (0, 0.62, 0))
-        solid_at(m, (0.95, 0.08, 1.3), (-0.75, 0.03, 0))
+        solid_here(m, (0.55, 1.25, 1.34), (0, 0.62, 0), middle=True)
+        solid_here(m, (0.95, 0.08, 1.3), (-0.75, 0.03, 0), middle=True)
     m.lathe([(0.26, 0.0), (0.33, 0.2), (0.34, 0.4), (0.31, 0.62), (0.25, 0.74), (0.02, 0.74)], (0.3, 0.9, 0.98), tone(m, WOOD), "wood", sides=10)      # (the water barrel)
     for y in (1.05, 1.5):
         m.tube([(0.3 + math.cos(k * math.tau / 10) * 0.335, y, 0.98 + math.sin(k * math.tau / 10) * 0.335) for k in range(11)], 0.02, TIN, "paint", sides=4)
     m.box((0.8, 0.07, 0.5), (0.3, 0.83, 0.95), WOOD_DARK, "wood", bevel=0.02)
     site.spot("small", (0.3, 1.65, 0.98), 0)
     site.spot("two_hands", (0.4, 1.01, 0.0), 0)
-    solid_at(m, (3.5, 0.62, 1.34), (0, 0.66, 0))
+    solid_here(m, (3.5, 0.62, 1.34), (0, 0.66, 0), middle=True)
     for side in (-1, 1):
-        solid_at(m, (3.5, 0.66, 0.1), (0, 1.3, side * 0.66))
-    round_at(m, 0.33, 0.74, (0.3, 0.9, 0.98))
+        solid_here(m, (3.5, 0.66, 0.1), (0, 1.3, side * 0.66), middle=True)
+    round_here(m, 0.33, 0.74, (0.3, 0.9, 0.98))
 
 
 @find("camp", "Chuck Wagon")
@@ -608,7 +582,7 @@ def cowboy_camp_things(m):
         m.cyl(0.24, 1.3, (0, 0.24, 0), tone(m, RED), "cloth", sides=10, lie="x", bevel=0.06)
         m.box((1.6, 0.06, 0.8), (0.9, 0, 0), tone(m, MINT), "cloth", (0, 4, 0), bevel=0.02, wob=0.03)
         m.lathe([(0.36, 0.0), (0.38, 0.03), (0.17, 0.06), (0.16, 0.22), (0.10, 0.26), (0.01, 0.26)], (1.0, 0.06, 0.1), CARD, "cloth", (0, 0, 5), sides=10)
-        solid_at(m, (1.3, 0.3, 0.5), (0, 0.15, 0))
+        solid_here(m, (1.3, 0.3, 0.5), (0, 0.15, 0), middle=True)
     with m.moved((-3.9, 0, 1.6), (0, 72, 0)), scaled(m, 1.25):                                  # (the rail, a saddle on it)
         post(m, 0.2, 1.3, (-1.3, 0, 0), WOOD_DARK, (3, 2))
         post(m, 0.2, 1.25, (1.3, 0, 0), WOOD, (-4, -2))
@@ -622,4 +596,4 @@ def cowboy_camp_things(m):
                 m.tube([(0, -0.42, z * 1.08), (0, -0.78, z * 1.1)], 0.02, CARD, "cloth", sides=4)
                 m.box((0.2, 0.06, 0.12), (0, -0.84, z * 1.12), TIN, "paint", bevel=0.015)
             m.box((0.9, 0.05, 1.1), (0, -0.03, 0), RED, "cloth", bevel=0.015, wob=0.03)
-        solid_at(m, (3.1, 1.25, 0.2), (0, 0.62, 0))
+        solid_here(m, (3.1, 1.25, 0.2), (0, 0.62, 0), middle=True)

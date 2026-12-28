@@ -1,32 +1,13 @@
 """Wrecks: what did not make it across, and what was in it."""
 import math
 
-from mathutils import Matrix, Vector
-
 from finds import *  # noqa: F403
 from finds import bits, find
-from look import _Moved, _place, piece
+from look import piece
 
 GREEN = (0.25, 0.50, 0.30)
 GREEN_PALE = (0.50, 0.68, 0.38)
 FLESH = (0.90, 0.30, 0.28)
-
-
-def scaled(m, k):
-    """`with scaled(m, 1.2):` what is built inside is that much bigger."""
-    return _Moved(m, Matrix.Scale(k, 4))
-
-
-def solid_here(m, size, at=(0, 0, 0)):
-    """A collision box standing on `at` in the place being built in (inside `m.moved`), turned and scaled as that place is."""
-    place = m.stack[-1]
-    _, turn, scale = place.decompose()
-    centre = place @ Vector((at[0], at[1] + size[1] / 2, at[2]))
-    rot = tuple(math.degrees(a) for a in turn.to_euler("ZXY"))
-    off = _place((0, 0, 0), rot).to_3x3() - turn.to_matrix()
-    if max(abs(v) for row in off for v in row) > 0.001:
-        raise ValueError(f"{m.name}: a solid's turn does not match its place")
-    m.solids.append(("box", tuple(v * scale.x for v in size), tuple(centre), rot))
 
 
 def _wheel(m, x, y, z, side, r=0.44, wide=0.30, hub=CREAM):

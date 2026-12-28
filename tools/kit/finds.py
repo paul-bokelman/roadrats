@@ -10,12 +10,13 @@ finds_wrecks.py, finds_shacks.py and finds_camps.py.
 writes the model and piece (kit/finds/nose_dive), the place (finds/places/nose_dive.tscn: a Find with its marks) and, the
 first time, its def (finds/defs/nose_dive.tres). A find is crooked on purpose: lean, sag and patch with the tools below.
 """
+import contextlib
 import math
 from pathlib import Path
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
-from look import piece
+from look import _place, piece
 from palette import *  # noqa: F403
 
 GODOT = Path(__file__).resolve().parent.parent.parent / "godot"
@@ -145,6 +146,39 @@ def _turned(rot):
 
 def _title(name):
     return "".join(word.capitalize() for word in name.split("_"))
+
+
+# --- Placing ---------------------------------------------------------------------------------------
+
+@contextlib.contextmanager
+def scaled(m, by):
+    """`with m.moved(at, rot), scaled(m, 1.4):` what is built inside is that much bigger: its spots and `solid_here`s with it."""
+    m.stack.append(m.stack[-1] @ Matrix.Scale(by, 4))
+    try:
+        yield
+    finally:
+        m.stack.pop()
+
+
+def solid_here(m, size, at=(0, 0, 0), rot=(0, 0, 0), middle=False):
+    """A collision box placed, turned and grown as the parts being built now are (inside `m.moved` and `scaled`, where
+    `m.solid` would not follow): standing on `at`, or with its middle there."""
+    place = m.stack[-1]
+    grown = place.to_scale().x
+    turn = place.to_3x3().normalized() @ _place((0, 0, 0), rot).to_3x3()
+    degrees = tuple(math.degrees(a) for a in turn.to_euler("ZXY"))
+    off = _place((0, 0, 0), degrees).to_3x3() - turn
+    if max(abs(v) for row in off for v in row) > 0.001:
+        raise ValueError(f"{m.name}: a solid's turn does not match its place")
+    centre = place @ Vector((at[0], at[1] + (0 if middle else size[1] / 2), at[2]))
+    m.solids.append(("box", tuple(v * grown for v in size), tuple(centre), tuple(0.0 if abs(a) < 1e-4 else a for a in degrees)))
+
+
+def round_here(m, r, h, at=(0, 0, 0)):
+    """A collision cylinder standing on `at`, placed and grown as the parts being built now are. It stays upright."""
+    here = m.stack[-1] @ Vector(at)
+    grown = m.stack[-1].to_scale().x
+    m.solids.append(("cylinder", (r * grown, h * grown), (here.x, here.y + h * grown / 2, here.z), (0, 0, 0)))
 
 
 # --- Crooked on purpose ----------------------------------------------------------------------------

@@ -71,7 +71,7 @@ shape = SubResource("solid7")
 
 [node name="Solid8" type="CollisionShape3D" parent="."]
 position = Vector3(1.126, 1.423, -2.51)
-rotation = Vector3(0, -0.139437, 0)
+rotation = Vector3(0, -0.139626, 0.0523598)
 shape = SubResource("solid8")
 
 [node name="Solid9" type="CollisionShape3D" parent="."]
