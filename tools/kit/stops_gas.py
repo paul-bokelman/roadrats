@@ -142,7 +142,7 @@ def giant_can(m):
 
 
 @piece("stops")
-@made_of(steel="paint")
+@made_of(steel="paint", plaster="paint")
 def air_post(m):
     """FREE AIR, on a post that leans, with a meter that has a face like the pumps and a hose nobody has coiled since."""
     m.rounds = 2
