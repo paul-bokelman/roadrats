@@ -20,6 +20,7 @@ size = Vector3(1.2, 1.71, 1.05)
 [node name="Prospector" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 900.0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
 position = Vector3(-3.813, 1.2, -0.9381)

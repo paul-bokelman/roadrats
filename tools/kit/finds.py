@@ -23,6 +23,7 @@ KINDS = ("wreck", "shack", "camp")
 SUITS = ("small", "two_hands", "heavy")
 PAD = 6.0                # metres from the middle: a find stays inside this
 FAR = 150.0              # metres after which small pieces are no longer drawn
+SEEN = 900.0             # and the find itself: further off it is a dot in the haze
 RUST = (0.66, 0.36, 0.24)
 RUST_DARK = (0.48, 0.26, 0.20)
 WHITE = (0.96, 0.93, 0.86)
@@ -124,7 +125,7 @@ def find(kind, title, **options):
             build(m, site)
             site.write()
         whole.__name__ = build.__name__
-        piece("finds", **options)(whole)
+        piece("finds", **{"sight": SEEN, **options})(whole)
         return build
     return register
 

@@ -39,6 +39,7 @@ size = Vector3(1.5, 2, 1.4)
 [node name="MinersShack" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 900.0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
 position = Vector3(-2, 1.281, -3.152)

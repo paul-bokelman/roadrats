@@ -28,6 +28,7 @@ height = 0.45
 [node name="CowboyCamp" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 900.0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
 position = Vector3(-3.39, 2.719, -2.499)
