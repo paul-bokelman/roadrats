@@ -15,14 +15,14 @@ def crate():
     a, b, h = .56, .44, .385; P = []; r = random.Random(7)
     for i in range(3):
         z = .068+i*.127
-        for s in (-1, 1): P.append(board((r.uniform(-.012, .012), s*(b/2), z), (a+.012+r.uniform(-.02, .075), .032, .114+r.uniform(-.012, .006)), {(1, 1): 'wood_new', (0, -1): 'wood_red', (2, 1): 'wood_grey', (0, 1): 'wood_old'}.get((i, s), 'wood'), (0, R(6.5 if (i, s) == (2, -1) else 0 if (i, s) == (1, -1) else r.uniform(-2.2, 2.2)), 0), jit(r.random(), .10), seg=1, wob=.002 if (i, s) == (1, -1) else .006)); P.append(board((s*(a/2), r.uniform(-.01, .01), z), (.032, b-.03+r.uniform(-.01, .02), .114+r.uniform(-.012, .006)), {(2, 1): 'wood_old', (1, -1): 'wood_blue', (0, 1): 'wood_grey'}.get((i, s), 'wood'), (R(r.uniform(-2.5, 2.5)), 0, 0), jit(r.random(), .10), seg=1, wob=.006))
+        for s in (-1, 1): P.append(board((r.uniform(-.012, .012), s*(b/2), z), (a+.012+r.uniform(-.02, .075), .032, .114+r.uniform(-.012, .006)), 'wood_blue' if i == 1 else {(0, -1): 'wood_red', (2, 1): 'wood_grey', (0, 1): 'wood_old'}.get((i, s), 'wood'), (0, R(6.5 if (i, s) == (2, -1) else 0 if (i, s) == (1, -1) else r.uniform(-2.2, 2.2)), 0), jit(r.random(), .10), seg=1, wob=.002 if (i, s) == (1, -1) else .006)); P.append(board((s*(a/2), r.uniform(-.01, .01), z), (.032, b-.03+r.uniform(-.01, .02), .114+r.uniform(-.012, .006)), 'wood_blue' if i == 1 else {(2, 1): 'wood_old', (0, 1): 'wood_grey'}.get((i, s), 'wood'), (R(r.uniform(-2.5, 2.5)), 0, 0), jit(r.random(), .10), seg=1, wob=.006))
     for x in (-1, 1):
         for y in (-1, 1):
             tall = .085 if (x, y) == (1, 1) else 0     # (one post was never sawn off)
             P.append(board((x*(a/2-.032), y*(b/2+.025), (h+tall)/2+.003), (.072+r.uniform(-.008, .02), .026, h+tall), 'wood_dark', (0, R(r.uniform(-3.5, 3.5)), 0), t=r.uniform(.9, 1.2), bevel=.009, seg=1, wob=.005)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.038), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0), .016) for i in range(3)]
     P.append(board((0, 0, .022), (a-.02, b-.02, .024), 'wood_old', t=.7, bevel=0, seg=1))
     for s in (-1, 1): P.append(tube(smooth_path([(s*(a/2+.012), -.075, .285), (s*(a/2+.040), -.060, .245), (s*(a/2+.046), 0, .232), (s*(a/2+.040), .060, .245), (s*(a/2+.012), .075, .285)], 2), .0175, 'cloth_hemp', 6)); P += [box((s*(a/2+.020), y, .29), (.026, .040, .040), 'cloth_hemp_dark', .010) for y in (-.075, .075)]
-    F = flat((0, -b/2-.0185, .195), (1, 0, 0), (0, 0, 1)); P += scrawl('SOCKS', F, (-.155, -.043), .088, .052, .017, .0155, 'toy_red_d', seed=4, wob=.05)
+    F = flat((0, -b/2-.0185, .195), (1, 0, 0), (0, 0, 1)); P += scrawl('SOCKS', F, (-.155, -.043), .088, .052, .017, .0155, 'toy_cream', seed=4, wob=.05)
     t = bvh(P); P += [chip(t, (.13, -b/2-.02, .075), (0, 1, 0), .011, .017, 3, 'wood_dark', (1, 0, 0), .001, .15), chip(t, (-a/2-.02, .06, .20), (1, 0, 0), .010, .016, 5, 'wood_dark', (0, 1, 0), .001, .15)]
     P.append(board((-.07, b/2+.036, .235), (.085, .026, .50), 'wood_new', (0, R(-21), 0), jit(.4, .08), seg=1, wob=.006)); P += [nail((-.07+dx, b/2+.052, .235+dz), (0, 1, 0), .016) for dx, dz in ((.055, -.15), (-.05, .13))]     # a brace nailed on behind, far too long
     dent(P, (-a/2, -b/2, h), .17, (.040, .035, -.035))     # a corner it was dropped on
@@ -178,10 +178,10 @@ PROPS['rock_big'] = rock('rock_big', (.50, .41, .35), ((.34, 1.0, 'plaster_red')
 def traffic_cone():
     """Borrowed. 0.38 square, 0.55 high, leaning a little."""
     b = box((0, 0, .020), (.38, .38, .040), 'rubber_cone', .014, seg=2, tint=.80); s = b.modifiers.new('b', 'BEVEL'); s.width = .02; apply(b); P = [b]; q = lambda z: .137-.110*(z-.036)/.50
-    zs = [.036, .05, .16, .165, .25, .265, .268, .36, .375, .378, .46, .536]; pr = [(.150, .036), (.140, .046)]+[(q(z), z) for z in zs[1:]]+[(.024, .548), (.016, .546), (.014, .50), (0, .49)]; n = len(pr)-1; mat = [0]*n
+    zs = [.036, .05, .11, .115, .26, .265, .268, .33, .335, .338, .47, .536]; pr = [(.150, .036), (.140, .046)]+[(q(z), z) for z in zs[1:]]+[(.024, .548), (.016, .546), (.014, .50), (0, .49)]; n = len(pr)-1; mat = [0]*n
     for i in range(n):
         z = (pr[i][1]+pr[i+1][1])/2
-        if .165 <= z <= .265 or .375 <= z <= .46 and i < n-3: mat[i] = 1
+        if .115 <= z <= .262 or .336 <= z <= .47 and i < n-3: mat[i] = 1     # (two fat cream stripes: they keep it apart from warm ground)
         if i >= n-2: mat[i] = 2
     c = lathe(pr, 20, (0, 0, 0), (0, 0, 1), ['rubber_cone', 'rubber_white', 'rubber_dark'], mat)
     for v in c.data.vertices: v.co.x += .035*max(0, (v.co.z-.05)/.5)**2+.07*max(0, (v.co.z-.40)/.15)**2; v.co.z -= .03*max(0, (v.co.z-.40)/.15)**2

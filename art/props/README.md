@@ -25,7 +25,7 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 ## The jar
 **Approved by the owner as it is: don't change how the jar or the pills look.** As shown, full with its lid on, it is under 5,000 triangles.
 
-`jar_fun_pills.glb`, 0.09 x 0.12, 0.4 kg, glass. Collider: cylinder, radius 0.044, height 0.122.
+`jar_fun_pills.glb`, 0.12 x 0.16 (built at 0.09 x 0.12 and made 1.3 times bigger as a whole, so it is seen on the ground: nothing else about it changed), 0.4 kg, glass. Collider: cylinder, radius 0.057, height 0.159.
 
 | Part | What |
 |---|---|
@@ -34,43 +34,43 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 | `lid` | Lift it 0.03 and take it away for the jar with its lid off. Origin at its foot, y 0.102 |
 | `pills_full`, `pills_half`, `pills_low` | **Show one, hide the other two** (none when empty). 46, 24 and 8 pills. They are simple ones, with the faces nobody can see taken out and a dark middle: never take a pill out of a heap, use `pill_1` to `pill_8` |
 
-`pill_1` to `pill_8`: capsule, star, face, button, glowing one, egg, stripes, bitten heart. 2.4 to 4.3 cm, 430 to 830 triangles each, 0.005 kg. Collider: a ball of radius 0.012 (0.009 lets them lie closer). They stand upright on their origin; spilled, turn 2, 3, 4 and 8 by 90 degrees about X so that they lie flat. Nothing about a pill says what it does: pick its effect without looking at its number.
+`pill_1` to `pill_8`: capsule, star, face, button, glowing one, egg, stripes, bitten heart. 3 to 5.5 cm (1.3 times as built, like the jar), 430 to 830 triangles each, 0.005 kg. Collider: a ball of radius 0.0156. They stand upright on their origin; spilled, turn 2, 3, 4 and 8 by 90 degrees about X so that they lie flat. Nothing about a pill says what it does: pick its effect without looking at its number.
 
 ## Everything else
 Sizes are x, y, z. Triangles are with all parts.
 
 | Prop | Size | Triangles | Parts | Grips | Kilos | Stuff | Collider |
 |---|---|---|---|---|---|---|---|
-| `hay_bale` | 1.15 x 0.41 x 0.58, straws included; twisted, sagging, fat red twine | 2,300 | | two | 18 | straw | box 1.0 x 0.42 x 0.52 |
-| `crate` (SOCKS) | 0.69 x 0.49 x 0.59, hollow, wider at the foot; boards of different lengths and paints, one askew, one post and a brace behind stick up, a corner knocked in | 2,000 | `lid` lifts off | two (rope handles) | 7 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick, 0.39 high |
-| `egg_crate` | 0.69 x 0.46 x 0.58, open, wider at the top; posts of different heights | 1,700 | `egg_1` to `egg_4`, on straw: hide one when it falls out or breaks, and put an `egg` or `egg_broken` in the world | two (its ends) | 5 | wood | floor at 0.26 and four walls 0.03 thick, 0.40 high |
+| `hay_bale` | 1.15 x 0.41 x 0.58, straws included; twisted, sagging, fat teal twine | 2,300 | | two | 18 | straw | box 1.0 x 0.42 x 0.52 |
+| `crate` (SOCKS) | 0.69 x 0.49 x 0.59, hollow, wider at the foot; boards of different lengths and paints, one askew, one post and a brace behind stick up, a corner knocked in; the middle boards painted teal right round, SOCKS in cream | 2,000 | `lid` lifts off | two (rope handles) | 7 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick, 0.39 high |
+| `egg_crate` | 0.69 x 0.46 x 0.58, open, wider at the top; posts of different heights; the middle boards painted cream right round | 1,700 | `egg_1` to `egg_4`, on straw: hide one when it falls out or breaks, and put an `egg` or `egg_broken` in the world | two (its ends) | 5 | wood | floor at 0.26 and four walls 0.03 thick, 0.40 high |
 | `egg` | 0.11 x 0.09 x 0.09, on its side | 96 | | one | 0.06 | egg | ball, radius 0.043 |
 | `egg_broken` | 0.22 x 0.09 x 0.20 | 400 | the splat and two bits of shell | | | | none |
 | `cooler` | 0.82 x 0.43 x 0.50, hollow; a fat foot, the lid askew and taped | 2,800 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.68 x 0.42 x 0.45; open: floor and four walls 0.035 thick, 0.34 high |
 | `gas_can` | 0.30 x 0.49 x 0.43; a fat belly, dents, a riveted cream patch | 1,600 | `cap`; `spout` (crooked), carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.21 x 0.40 x 0.37, box 0.12 x 0.07 x 0.17 on top |
 | `water_jug` | 0.32 x 0.43 x 0.34; fat foot, big orange cap | 1,700 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.15, height 0.35 |
-| `beer_bottle` | 0.10 x 0.22; stubby, a short thick neck, leaning; a pale band right round and a teal cap, so it shows on warm ground | 1,300 | `cap` | one | 0.6 | glass | cylinder, radius 0.047, height 0.21 |
-| `beer_bottle_empty` | 0.10 x 0.21 | 970 | | one | 0.3 | glass | the same |
-| `beer_broken_neck` | 0.09 x 0.16; keeps its cap and a strip of the label | 630 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.041, height 0.15 |
-| `beer_broken_base`, `beer_shard_1` to `3` | 0.07, 0.05, 0.04, 0.03 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |
+| `beer_bottle` | 0.12 x 0.28 (a third bigger than life); stubby, a short thick neck, leaning; a pale band right round and a teal cap, so it shows on warm ground | 1,300 | `cap` | one | 0.6 | glass | cylinder, radius 0.052, height 0.27 |
+| `beer_bottle_empty` | 0.12 x 0.28 | 970 | | one | 0.3 | glass | the same |
+| `beer_broken_neck` | 0.10 x 0.20; keeps its cap and a strip of the label | 630 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.046, height 0.195 |
+| `beer_broken_base`, `beer_shard_1` to `3` | 0.11, 0.07, 0.05, 0.04 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |
 | `spare_wheel` | 1.02 x 0.35 x 1.00, lies flat, hubcap (dented) up; three sewn patches | 2,300 | | two | 22 | rubber | cylinder, radius 0.50, height 0.32 |
 | `rope_coil` | 0.54 x 0.21 x 0.41, lies flat: three fat loops of orange hemp, a loose end with a red whipping | 980 | | one | 3 | cloth | box 0.46 x 0.19 x 0.34 |
 | `plank` | 3.06 x 0.07 x 0.47 (0.13 at its bent nail): the long one that bridges a washout; warped, split at one end, a chipped red stripe | 1,170 | | two (`grip_two_a`, `_b` near its -X end) | 9 | wood | box 3.0 x 0.07 x 0.45 |
 | `shovel` | 1.21 x 0.09 x 0.31, along x, blade at +x; a bent handle | 930 | | two | 2.5 | metal | box 0.90 x 0.05 x 0.05, box 0.34 x 0.06 x 0.30 at x 0.48 |
-| `rock_small` | 0.22 x 0.15 x 0.15; three beds shoved out of line, a dark band, a pale top | 550 | | one | 3 | stone | box 0.19 x 0.14 x 0.14 |
+| `rock_small` | 0.25 x 0.18 x 0.17; three beds shoved out of line, a dark band, a pale top | 550 | | one | 3 | stone | box 0.22 x 0.16 x 0.17 |
 | `rock_big` | 0.50 x 0.39 x 0.38; five beds, two dark bands, a pale top | 1,400 | | two | 35 | stone | convex |
-| `traffic_cone` | 0.49 x 0.46 x 0.49; squashed, its tip bent over | 840 | | one (near the top) | 2 | rubber | box 0.44 x 0.04 x 0.44 and a cone |
+| `traffic_cone` | 0.49 x 0.46 x 0.49; squashed, its tip bent over, two fat cream stripes | 840 | | one (near the top) | 2 | rubber | box 0.44 x 0.04 x 0.44 and a cone |
 | `cattle_skull` | 0.73 x 0.50 x 0.48; big eye holes, one horn long and curling, one broken short, a crack, a tooth missing | 2,000 | | two (the horns) | 4 | bone (stone) | box 0.22 x 0.22 x 0.42, box 0.66 x 0.10 x 0.08 at y 0.24 |
 | `cash_roll` | 0.22 x 0.14 x 0.14; fat and lopsided, a pale note with $50 on it over the top, a thick red band off the middle, one corner come loose, the inner notes sticking out at one end | 2,800 | | one | 0.2 | paper | cylinder along x, radius 0.066, length 0.19 |
 | `cash_note` | 0.20 x 0.02 x 0.09 | 540 | printed on both sides | one | 0.001 | paper | box |
 | `lantern` | 0.24 x 0.35 x 0.17; leans, a big head | 1,700 | `glass`; `flame`: hide it when out; `handle` swings about X | one (the handle) | 1.5 | metal | cylinder, radius 0.085, height 0.28 |
-| `bean_can` (BEANS) | 0.18 x 0.27 x 0.16, lid peeled back, its label pale right round | 1,100 | | one | 0.5 | metal | cylinder, radius 0.073, height 0.177 |
+| `bean_can` (BEANS) | 0.20 x 0.30 x 0.19 (a third bigger than life), lid peeled back, its label pale right round | 1,100 | | one | 0.5 | metal | cylinder, radius 0.082, height 0.2 |
 | `sandwich` | 0.28 x 0.20 x 0.26 with its pick | 900 | | one | 0.4 | | box 0.22 x 0.11 x 0.17 |
 | `melon` | 0.41 x 0.30 x 0.30 | 700 | | two (its ends) | 5 | | capsule along x, radius 0.145, length 0.37 |
 | `melon_splat` | 0.70 x 0.16 x 0.58: three pieces, bits, a wet place | 860 | | | | | none (remains) |
 | `plank_half` | 1.45 x 0.07 x 0.46, splintered at +x; a bent nail stands 0.06 out of it | 280 | | two | 4 | wood | box 1.36 x 0.07 x 0.45 at x -0.05 |
 | `boot` | 0.21 x 0.35 x 0.43, toe forward, tongue out | 1,600 | | one (the leg) | 1.2 | cloth | box 0.15 x 0.10 x 0.34, box 0.15 x 0.24 x 0.16 behind |
-| `hubcap` | 0.40 x 0.07 x 0.38, lies good side up, one edge bent | 650 | | one (the rim) | 1.0 | metal | cylinder, radius 0.19, height 0.06 |
+| `hubcap` | 0.40 x 0.12 x 0.38, domed, a wide teal ring and a red middle, lies good side up, one edge bent | 650 | | one (the rim) | 1.0 | metal | cylinder, radius 0.19, height 0.1 |
 | `flamingo` | 0.96 x 0.21 x 0.66, lying on its side: wire leg at -x, head at +x, beak forward | 1,500 | | one (the leg: a club) | 0.9 | plastic | three boxes: body, neck and head, leg |
 | `trophy` (LAST) | 0.33 x 0.42 x 0.18 | 1,300 | | one (the stem) | 1.5 | metal | box 0.15 x 0.056 x 0.12, cylinder radius 0.08, height 0.32 |
 | `radio` | 0.38 x 0.49 x 0.14 with its aerial | 1,100 | | one (the handle: it hangs) | 1.8 | plastic | box 0.30 x 0.185 x 0.10 |

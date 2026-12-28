@@ -40,7 +40,7 @@ def hay_bale():
         m = mesh(vs, [(2*k, 2*k+1, 2*k+3, 2*k+2) for k in range(3)], ('cloth_hay_pale', 'cloth_hay_dark', 'cloth_hay_pale', 'cloth_hay')[i % 4], None, (.97, .96, .97, .88)[i % 4], fix=False)
         if m.data.polygons[1].normal.dot(d) > 0: m.data.flip_normals()
         P.append(m)
-    for x, k in ((-.24, .03), (.24, -.04)): P.append(tube(smooth_path([(x+k, -.236, .02), (x+k*.5, -.238, .40), (x, 0, .402), (x-k*.6, .238, .40), (x-k, .236, .02)], 2), .017, 'toy_red', 5)); P.append(box((x+.01, -.06, .415), (.05, .045, .03), 'toy_red', .012, (.3, .2, .5), .9))
+    for x, k in ((-.24, .03), (.24, -.04)): P.append(tube(smooth_path([(x+k, -.236, .02), (x+k*.5, -.238, .40), (x, 0, .402), (x-k*.6, .238, .40), (x-k, .236, .02)], 2), .021, 'cloth_twine_teal', 5)); P.append(box((x+.01, -.06, .418), (.06, .052, .036), 'cloth_twine_teal_d', .012, (.3, .2, .5), .9))
     for i in range(30):                                                                 # a few ends that have sprung out: flat, and hugging it
         s = r.choice((-1, 1)); f = r.random()
         o_, d, e = ((s*.8, r.uniform(-.2, .2), r.uniform(.05, .37)), (-s, 0, 0), (s*.55, r.uniform(-1, 1), r.uniform(-.5, .5))) if f < .45 else ((r.uniform(-.44, .44), s*.5, r.uniform(.05, .37)), (0, -s, 0), (r.choice((-1, 1)), s*.30, r.uniform(-.4, .4))) if f < .75 else ((r.uniform(-.44, .44), r.uniform(-.2, .2), .7), (0, 0, -1), (r.choice((-1, 1)), r.uniform(-.5, .5), .30))
@@ -59,8 +59,8 @@ def egg_crate():
         for y in (-1, 1): hh = h+r.uniform(-.02, .085); P.append(box((x*(a/2-.03), y*(b/2-.03), hh/2), (.058, .058, hh), 'wood_dark' if (x, y) == (1, -1) else 'wood_old', .012, (R(r.uniform(-3, 3)), R(r.uniform(-4, 4)), 0), r.uniform(.9, 1.1), 1))
     for i in range(3):
         z = .07+i*.13
-        for y in (-1, 1): P.append(crooked((0, y*(b/2), z), (a+.03, .030, .105 if (i, y) == (1, -1) else .105+r.uniform(-.014, .004)), {(0, -1): 'wood_grey', (2, 1): 'wood_blue', (0, 1): 'wood_old'}.get((i, y), 'wood'), i*7+y, 0 if (i, y) == (1, -1) else 2.4, 0 if (i, y) == (1, -1) else .045, .09, .010, 1))
-        for x in (-1, 1): P.append(crooked((x*(a/2), 0, z), (.030, b+.03, .105+r.uniform(-.014, .004)), {(2, -1): 'wood_old', (1, 1): 'wood_grey'}.get((i, x), 'wood'), i*5+x+40, 5.5 if (i, x) == (2, 1) else 2.2, .04, .09, .010, 1))
+        for y in (-1, 1): P.append(crooked((0, y*(b/2), z), (a+.03, .030, .105 if (i, y) == (1, -1) else .105+r.uniform(-.014, .004)), 'wood_cream' if i == 1 else {(0, -1): 'wood_grey', (2, 1): 'wood_blue', (0, 1): 'wood_old'}.get((i, y), 'wood'), i*7+y, 0 if (i, y) == (1, -1) else 2.4, 0 if (i, y) == (1, -1) else .045, .09, .010, 1))
+        for x in (-1, 1): P.append(crooked((x*(a/2), 0, z), (.030, b+.03, .105+r.uniform(-.014, .004)), 'wood_cream' if i == 1 else {(2, -1): 'wood_old'}.get((i, x), 'wood'), i*5+x+40, 5.5 if (i, x) == (2, 1) else 2.2, .04, .09, .010, 1))
     P.append(box((0, 0, .03), (a-.03, b-.03, .03), 'wood_old', 0)); P += straw((0, 0, .27), .19, 26, r, .2); P.append(box((0, 0, .25), (a-.07, b-.07, .02), 'cloth_hay', 0)); P.append(words('EGGS', .13, 'toy_red', (0, -b/2-.0215, .20), (1, 0, 0), (0, 0, 1), None, .004, seed=2))
     o = part('egg_crate', dusty(P))
     for i, (x, y) in enumerate(((-.12, .02), (.05, -.07), (.14, .08), (-.02, .10))): e = part(f'egg_{i+1}', dusty([egg_shape()])); e.matrix_world = Matrix.Translation((x, y, .305)) @ kit.frame_to((.4, .2, 1)); bpy.context.view_layer.update(); e.parent = o; e.matrix_parent_inverse = o.matrix_world.inverted()

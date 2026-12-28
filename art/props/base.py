@@ -28,7 +28,7 @@ COLOURS = {
     'plaster_red': '#b5614d', 'plaster_pale': '#dda07a', 'plaster_rock': '#cc7d5c', 'plaster_rock_l': '#e5a87e', 'plaster_rock_d': '#a9604c', 'rubber_cone': '#f0702a', 'rubber_white': '#f7ecd6', 'rubber_scuff': '#8d4738',
     'cloth_note': '#9db983', 'cloth_note_d': '#4c7556', 'cloth_note_l': '#dbe2b6', 'cloth_label': '#f5e4bd', 'glow_flame': '#ffd27a', 'paint_blue': '#3f7f96', 'paint_blue_d': '#2f6076',
 }
-COLOURS.update({'cloth_hemp': '#e39a2e', 'cloth_hemp_dark': '#b06a22', 'cloth_hemp_pale': '#f4c35c', 'toy_cap': '#f0642f', 'rubber_patch': '#d8552f', 'rubber_patch_2': '#e8c06a', 'wood_blue': '#4f8f96', 'wood_grey': '#9a8f8a'})
+COLOURS.update({'cloth_hemp': '#e39a2e', 'cloth_hemp_dark': '#b06a22', 'cloth_hemp_pale': '#f4c35c', 'toy_cap': '#f0642f', 'rubber_patch': '#d8552f', 'rubber_patch_2': '#e8c06a', 'wood_blue': '#4f8f96', 'wood_grey': '#9a8f8a', 'wood_cream': '#f0e2bf', 'cloth_twine_teal': '#3f978f', 'cloth_twine_teal_d': '#2f7670'})
 ROUGH = {'glass': .1, 'eye': .22, 'toy': .45, 'cloth': .92, 'paint': .45, 'steel': .5, 'wood': .85, 'rubber': .75, 'plaster': .92, 'chrome': .34, 'glow': .5}
 
 def start():
@@ -160,11 +160,11 @@ def grip(name, at, up=(0, 0, 1), parent=None):
 
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 # How far each finished prop is pushed out of true (wonk): nothing stands straight, most have a fat foot.
-WONK = {'bean_can': dict(fat=(1.18, 1.18, 1.18)), 'crate': dict(lean=(.07, .035), taper=.20, twist=6), 'water_jug': dict(lean=(.05, -.03), taper=.20, fat=(1.05, 1.05, 1)), 'cash_note': dict(fat=(1.3, 1.3, 1.3)),
+WONK = {'hubcap': dict(fat=(1, 1, 1.7)), 'bean_can': dict(fat=(1.33, 1.33, 1.33)), 'jar_fun_pills': dict(fat=(1.3, 1.3, 1.3)), 'jar_broken': dict(fat=(1.3, 1.3, 1.3)), **{f'pill_{i}': dict(fat=(1.3, 1.3, 1.3)) for i in range(1, 9)}, **{f'beer_shard_{i}': dict(fat=(1.3, 1.3, 1.3)) for i in range(1, 4)}, 'crate': dict(lean=(.07, .035), taper=.20, twist=6), 'water_jug': dict(lean=(.05, -.03), taper=.20, fat=(1.05, 1.05, 1)), 'cash_note': dict(fat=(1.3, 1.3, 1.3)),
         'cooler': dict(lean=(.07, .05), taper=.22, twist=4), 'lantern': dict(lean=(.09, .05), taper=-.18, fat=(1.14, 1.14, 1)), 'traffic_cone': dict(lean=(.16, .06), fat=(1.16, 1.16, .88), twist=8), 'hay_bale': dict(taper=.10, twist=6, sag=.045, lean=(.05, .02)),
         'egg_crate': dict(lean=(-.09, .05), taper=-.16, twist=-7), 'spare_wheel': dict(fat=(1.0, .985, 1.06), lean=(.02, 0)), 'cattle_skull': dict(fat=(1.12, 1.12, 1.12), lean=(.06, .02), twist=5),
-        'beer_bottle': dict(fat=(1.30, 1.30, 1), lean=(.07, .03), taper=.24, twist=10), 'beer_bottle_empty': dict(fat=(1.30, 1.30, 1), lean=(.07, .03), taper=.24, twist=10), 'beer_broken_neck': dict(fat=(1.28, 1.28, 1), lean=(.07, .03)), 'beer_broken_base': dict(fat=(1.36, 1.36, 1)),
-        'rock_small': dict(fat=(1.1, 1.0, 1.05)), 'rock_big': dict(taper=.12, lean=(.05, .02))}
+        'beer_bottle': dict(fat=(1.45, 1.45, 1.3), lean=(.07, .03), taper=.24, twist=10), 'beer_bottle_empty': dict(fat=(1.45, 1.45, 1.3), lean=(.07, .03), taper=.24, twist=10), 'beer_broken_neck': dict(fat=(1.42, 1.42, 1.3), lean=(.07, .03)), 'beer_broken_base': dict(fat=(1.5, 1.5, 1.3)),
+        'rock_small': dict(fat=(1.27, 1.2, 1.22)), 'rock_big': dict(taper=.12, lean=(.05, .02))}
 def export(name, root):
     if name in WONK: wonk(root, **WONK[name])
     objs = [root, *root.children_recursive]; bpy.context.view_layer.update()
