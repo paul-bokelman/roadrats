@@ -16,7 +16,7 @@ GOLD = (0.98, 0.70, 0.16)
 
 
 @piece("stops")
-@made_of(steel="paint")
+@made_of(steel="paint", cloth="paint")
 def gas_shop(m):
     w, d, h = 8.4, 5.4, 3.0
     door = (1.0, 2.5, 0, 2.4)
@@ -31,6 +31,9 @@ def gas_shop(m):
     wall(m, door[0] - 0.12, door[1] + 0.12, 0, door[3] + 0.12, 0.28, RED, [(door[0], door[1], -1, door[3])], (0, 0, d / 2 - 0.1), mat="paint", bevel=0.02)
     _open_door(m, door[1] + 0.12, d / 2 + 0.06, 2.35, RED, 1.35)
     words(m, "NO REFUNDS", 0.36, (-2.3, 2.5, -d / 2 + T + 0.10), RED, thick=0.02, gap=1.05, crooked=4)
+    awning(m, 4.5, (-1.6, 2.92, d / 2 + 0.03), (0.93, 0.66, 0.16), WHITE, out=1.05, drop=0.55, stripes=9)       # (it has seen better summers)
+    for x, long in ((-3.75, 0.62), (0.55, 0.48)):
+        m.box((0.05, long, 0.05), (x, 2.35 - long * 0.4, d / 2 + 0.95), WOOD_DARK, "paint", (-35, 0, 0), bevel=0.01)
     # (lit in the window, day and night)
     with m.moved((-1.6, 1.62, d / 2 - 0.22), (0, 0, -5)):
         m.box((1.5, 0.62, 0.05), (0, 0, 0), PLUM, "paint", bevel=0.02)
@@ -136,6 +139,28 @@ def giant_can(m):
         # (the drop, straight down from the spout's mouth whatever the can does)
         m.lathe([(0.02, -0.80), (0.19, -0.76), (0.27, -0.60), (0.25, -0.44), (0.14, -0.22), (0.06, -0.08), (0.03, 0.0)], (3.75, -0.12, 0.04), (0.92, 0.66, 0.16), "glow", sides=14)      # (lit from inside: at night it is what you steer for)
         m.solid((2.95, 2.3, 1.2), (1.5, 0.05, 0))
+
+
+@piece("stops")
+@made_of(steel="paint")
+def air_post(m):
+    """FREE AIR, on a post that leans, with a meter that has a face like the pumps and a hose nobody has coiled since."""
+    m.rounds = 2
+    post(m, (0, 0, 0), 2.5, 0.09, (0.86, 0.80, 0.70), "paint", (0, 0), top=0.85)
+    m.cyl(0.26, 0.2, (0, 0, 0), CONCRETE, "plaster", sides=12, top=0.2, bevel=0.05)
+    m.box((0.46, 0.6, 0.3), (0, 1.25, 0.02), RED, "paint", bevel=0.08, wob=0.02)
+    m.cyl(0.19, 0.06, (0, 1.6, 0.18), WHITE, "toy", sides=18, lie="z", bevel=0.015)
+    m.box((0.02, 0.15, 0.015), (0.02, 1.6, 0.215), PLUM, "toy", (0, 0, -40), bevel=0)
+    m.tube([(0.2, 1.4, 0.05), (0.34, 1.3, 0.08), (0.36, 0.7, 0.1), (0.3, 0.25, 0.14), (0.42, 0.06, 0.3), (0.75, 0.04, 0.42), (0.95, 0.04, 0.2), (0.8, 0.04, -0.05), (0.55, 0.04, 0.1)], 0.028, PLUM, "rubber", sides=6)
+    for turn in (0, 180):
+        with m.moved((0, 2.05, 0), (0, turn, 0)):
+            with m.moved((0.05, 0, 0.1), (0, 0, 6)):
+                planks(m, 1.5, 0.8, (0, 0, 0), CREAM, 3, ragged=0.12, thick=0.05)
+                words(m, "FREE AIR", 0.26, (0, 0.56, 0.03), TEAL, thick=0.015, wide=1.3, crooked=4)
+                words(m, "NOT TODAY", 0.2, (0, 0.2, 0.03), RED, thick=0.015, wide=1.3, crooked=6)
+    bend(m, lean=(-6.0, 3.0))
+    m.solid_round(0.12, 2.4)
+    m.solid((0.5, 0.6, 0.34), (0, 1.25, 0.02))
 
 
 @piece("stops")

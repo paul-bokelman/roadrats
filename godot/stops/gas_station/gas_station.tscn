@@ -27,6 +27,9 @@
 [ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
 [ext_resource type="PackedScene" path="res://kit/stops/tyre_stack.tscn" id="tyre_stack"]
 [ext_resource type="PackedScene" path="res://kit/stops/giant_can.tscn" id="giant_can"]
+[ext_resource type="PackedScene" path="res://kit/stops/air_post.tscn" id="air_post"]
+[ext_resource type="PackedScene" path="res://kit/stops/wreck_car.tscn" id="wreck_car"]
+[ext_resource type="PackedScene" path="res://kit/stops/tyre_heap.tscn" id="tyre_heap"]
 [ext_resource type="PackedScene" path="res://things/thing.tscn" id="thing"]
 [ext_resource type="PackedScene" path="res://stops/gas_station/pump.tscn" id="pump_blows"]
 
@@ -133,6 +136,18 @@ position = Vector3(-6.4, 0, -4.7)
 [node name="Drum3" parent="." instance=ExtResource("drum")]
 position = Vector3(-7.1, 0, -4.3)
 rotation_degrees = Vector3(0, 40, 0)
+
+[node name="AirPost" parent="." instance=ExtResource("air_post")]
+position = Vector3(7.6, 0, -3.3)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="WreckCar" parent="." instance=ExtResource("wreck_car")]
+position = Vector3(-12.6, 0, -7.6)
+rotation_degrees = Vector3(0, 32, 0)
+
+[node name="TyreHeap" parent="." instance=ExtResource("tyre_heap")]
+position = Vector3(-10.2, 0, -5.4)
+rotation_degrees = Vector3(0, 70, 0)
 
 [node name="Loose" type="Node3D" parent="."]
 
