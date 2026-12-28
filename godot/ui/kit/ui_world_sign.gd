@@ -8,8 +8,10 @@ extends Node3D
 const PLANK := Vector2(3.3, 0.37)        ## each of the three, metres
 const TOP := 3.3                         ## of the planks, over the ground
 const HANGS := -3.5                      ## degrees: one nail has gone
-const SWINGS := 9.0                      ## degrees further, as it arrives
-const SETTLES := 1.6                     ## seconds
+const SWINGS := 13.0                     ## degrees further, as it arrives
+const DROPS := 0.35                      ## metres the cardboard slips down then
+const WAITS := 0.7                       ## seconds: the place has just been uncovered
+const SETTLES := 1.8                     ## seconds
 const CARD_LEANS := 2.5                  ## degrees
 const POSTS := 1.38                      ## to each side
 const CARD_WIDE := 1.75
@@ -79,11 +81,14 @@ func show_words(title: String, lines: PackedStringArray, note := "") -> void:
 
 ## Somebody has just hung it up: the planks swing on their nail and the cardboard settles.
 func arrive() -> void:
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var rest := _card.position
 	_planks.rotation_degrees.z = HANGS - SWINGS
 	_card.rotation_degrees.z = CARD_LEANS + SWINGS
-	tween.tween_property(_planks, ^"rotation_degrees:z", HANGS, SETTLES)
-	tween.tween_property(_card, ^"rotation_degrees:z", CARD_LEANS, SETTLES * 0.8).set_delay(0.12)
+	_card.position = rest + Vector3.UP * DROPS
+	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT)
+	tween.tween_property(_planks, ^"rotation_degrees:z", HANGS, SETTLES).set_trans(Tween.TRANS_ELASTIC).set_delay(WAITS)
+	tween.tween_property(_card, ^"rotation_degrees:z", CARD_LEANS, SETTLES * 0.8).set_trans(Tween.TRANS_ELASTIC).set_delay(WAITS + 0.15)
+	tween.tween_property(_card, ^"position", rest, SETTLES * 0.4).set_trans(Tween.TRANS_BOUNCE).set_delay(WAITS + 0.15)
 
 
 ## Where a line is on the screen: what lies over it can be pressed.
