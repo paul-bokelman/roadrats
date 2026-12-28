@@ -177,7 +177,7 @@ def find(kind, title, **options):
     return register
 
 
-BOARD_GROWN = 1.35      # a board is drawn at a size easy to think in and stood this much bigger: read from 60 m at 15 m/s
+BOARD_GROWN = 1.8      # a board is drawn at a size easy to think in and stood this much bigger: read from 60 m at 15 m/s
 
 
 def sign(**options):

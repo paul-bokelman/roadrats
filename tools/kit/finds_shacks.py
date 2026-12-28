@@ -644,6 +644,13 @@ def throne_row(m, site):
             site.spot("small", (-0.1, 0.52, 0.0), 20)
         crate(m, (0.7, 0.5, 0.6), (3.7, deck, -0.6), rot=(0, 14, 0))
         solid_here(m, (0.7, 0.5, 0.6), (3.7, deck, -0.6), (0, 14, 0))
+        # (the mark seen from the road: a mast taller than all of it, a paper roll on its top unrolling in the wind)
+        post(m, 0.34, 7.6, (-4.7, 0, -1.0), WOOD_DARK, lean=(-4, 3), taper=0.6)
+        with m.moved((-5.2, 7.5, -0.6), (0, 12, 0)):
+            m.cyl(0.42, 0.6, (0, 0, 0), CREAM, "cloth", sides=10, lie="x", bevel=0.04)
+            m.box((0.56, 3.0, 0.03), (0.05, -2.9, 0.42), CREAM, "cloth", (7, 0, 5), bevel=0.0, wob=0.06, sag=0.25)
+            m.box((0.56, 1.1, 0.03), (0.1, -3.9, 0.7), m.tone(CREAM, 0.06), "cloth", (24, 0, 9), bevel=0.0, wob=0.06, sag=0.2)
+        round_here(m, 0.16, 7.0, (-4.9, 0, -0.85))
         site.spot("small", (3.7, deck + 0.61, -0.6), 14)
         site.spot("heavy", (-2.2, deck + 0.02, -1.2), 0)
         site.spot("two_hands", (-1.5, 0, 2.3), 90)
@@ -714,7 +721,7 @@ def wind_pump_sign(m):
 
 @sign()
 def throne_row_sign(m):
-    top = arrow_board(m, ["FOUR SEATS", "NO WAITING"], AQUA, CREAM)
+    top = arrow_board(m, ["FOUR SEATS", "NO WAITING"], CREAM, BRICK)      # (never the colour of the sky: it would not be read against it)
     m.lathe([(0.34, 0), (0.34, 0.05), (0.2, 0.05), (0.2, 0)], (-0.02, top + 0.02, 0.1), WHITE, "paint", (80, 0, 8), sides=12)      # (a seat, hung on the post)
     m.box((0.6, 0.04, 0.04), (-0.3, top - 0.5, 0), WOOD_PALE, "wood", (0, 0, 6), bevel=0.01)
     m.cyl(0.13, 0.2, (-0.5, top - 0.6, 0), WHITE, "paint", sides=10, lie="x")

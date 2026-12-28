@@ -625,7 +625,7 @@ def desert_boat_bits(m):
 
 @sign()
 def nose_dive_sign(m):
-    top = arrow_board(m, ["PARKING", "GOOD VIEW"], AQUA, CREAM, second=BRICK)
+    top = arrow_board(m, ["PARKING", "GOOD VIEW"], BRICK, CREAM, second=ORANGE)
     tyre(m, (0, top - 0.12, -0.14), (90, 0, 0), r=0.55, wide=0.28, hub=CREAM)             # (a wheel that did not make it up)
 
 
@@ -657,7 +657,7 @@ def school_bus_sign(m):
 
 @sign()
 def desert_boat_sign(m):
-    top = arrow_board(m, ["SEA VIEW", "SOON"], NAVY, CREAM, second=AQUA)
+    top = arrow_board(m, ["SEA VIEW", "SOON"], RED, CREAM, second=BRICK)
     with m.moved((0, top - 0.5, 0.2), (90, 0, 0)):                                              # (a life ring, in case)
         m.lathe([(0.30, 0), (0.42, 0.11), (0.54, 0), (0.42, -0.11), (0.30, 0)], (0, 0, 0), ORANGE, "paint", sides=12)
         for k in range(4):

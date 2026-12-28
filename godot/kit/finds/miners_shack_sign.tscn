@@ -3,8 +3,8 @@
 [ext_resource type="PackedScene" path="res://kit/models/finds/miners_shack_sign.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="solid1"]
-radius = 0.216
-height = 7.749
+radius = 0.288
+height = 10.33
 
 [node name="MinersShackSign" type="StaticBody3D"]
 
@@ -12,5 +12,5 @@ height = 7.749
 visibility_range_end = 900.0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 3.875, 0)
+position = Vector3(0, 5.166, 0)
 shape = SubResource("solid1")
