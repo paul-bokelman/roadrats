@@ -1,7 +1,7 @@
 extends Node
 ## The road events, to look at: the rig drives itself into one of them.
 ##   tools/film.sh /abs/out.mp4 res://events/events_film.tscn --seconds=20 --event=stampede|dust_devil|ravine
-##     [--race: straight on, however fast] [--view=seat|bed|back|above|side] [--top=12] [--before=230] [--wait=metres before it that the rig stops] [--from=seconds] [--seed=1] [--meet=seconds: somebody the dust devil lifts] [--day=0.6: golden hour; 0 midday to 1 night] [--gust: tumbleweeds blow across the road at once]
+##     [--race: straight on, however fast] [--view=seat|bed|back|above|side] [--top=12] [--before=230] [--wait=metres before it that the rig stops] [--from=seconds] [--seed=1] [--meet=seconds: somebody the dust devil lifts] [--day=0.6: golden hour; 0 midday to 1 night] [--gust: tumbleweeds blow across the road at once] [--plume: somebody drives by on the far side at once]
 
 var stage: EventsStage
 var _args: Dictionary[String, String] = {}
@@ -60,6 +60,8 @@ func _ready() -> void:
 		stage.me.put_at(Transform3D(Basis.IDENTITY, there))
 	if _args.has("gust"):
 		(stage.events.get_node(^"Tumbleweeds") as Tumbleweeds).gust.call_deferred()
+	if _args.has("plume"):
+		(stage.events.get_node(^"FarPlume") as FarPlume).pass_by.call_deferred()
 	if _args.has("measure"):
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_camera.fov = _number("fov", 70.0)

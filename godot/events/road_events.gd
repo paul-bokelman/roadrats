@@ -39,7 +39,8 @@ func setup(desert: Desert, truck: Truck, trailer: Trailer) -> void:
 	EventsRehearsal.hold(self)
 
 
-## A little life, only to be seen: vultures over the ravine and over something far off the road, tumbleweeds in gusts.
+## A little life, only to be seen: vultures over the ravine and over something far off the road, tumbleweeds in gusts,
+## the dust of somebody who drives on the far side of the valley.
 ## (The cattle that graze before the herd's stretch are solid, so they stand on every machine.)
 func _bring_life(desert: Desert, truck: Truck) -> void:
 	var road := desert.road
@@ -52,6 +53,9 @@ func _bring_life(desert: Desert, truck: Truck) -> void:
 	var weeds := Tumbleweeds.new()
 	add_child(weeds)
 	weeds.setup(desert, truck)
+	var plume := FarPlume.new()
+	add_child(plume)
+	plume.setup(desert, truck)
 
 
 func _physics_process(delta: float) -> void:
