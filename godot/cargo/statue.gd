@@ -11,6 +11,7 @@ signal lost                           ## host: it fell where nobody comes (fall_
 
 const PIECES: Array[StringName] = [&"statue_arm_point", &"statue_arm_hip", &"statue_head"]      ## in the order they go when nothing says which
 const HELPERS_EVERY := 30             ## steps between two looks at who helps heave it
+const SHOVES_EVERY := 0.7             ## seconds between two shoves of those who heave it, as seen
 const PARTS: Dictionary[StringName, String] = {&"statue_arm_point": "ArmPoint", &"statue_arm_hip": "ArmHip", &"statue_head": "Head"}
 
 var numbers: StatueTuning             ## tuning, as what it is
@@ -27,6 +28,7 @@ var _heaved_by: Player = null          ## host: who began it
 var _heaved_from := Vector3.ZERO      ## host: where it lay, in the world: who stands there still helps as it goes up
 var _helping: Array[Player] = []      ## host: who heaves now
 var _heave_looks := 0
+var _shoves_left := 0.0               ## host: seconds until they put their backs into it again
 var _went := Vector3.ZERO             ## its speed one step ago
 var _hit := Vector3.ZERO             ## speed lost in the blow that is going on
 var _hit_steps := 0
@@ -187,6 +189,10 @@ func _heave_up(delta: float) -> void:
 	_heave_looks = (_heave_looks + 1) % HELPERS_EVERY
 	if _heave_looks == 0:
 		_helping = _helpers(_heaved_by if is_instance_valid(_heaved_by) else null)
+	_shoves_left -= delta
+	if _shoves_left <= 0.0:
+		_shoves_left = SHOVES_EVERY
+		Net.tell_all(self, &"shoved", [_helping.map(func(one: Player) -> int: return one.authority)])
 	var seconds := numbers.heave_seconds[heaving() - 1]
 	for one: Player in _helping:
 		if is_instance_valid(one):
@@ -381,6 +387,14 @@ func fall_for_good() -> void:
 
 
 # --- On every machine --------------------------------------------------------------------------------------------------------------
+
+## Those who heave it up put both hands to it: seen by everybody, themselves too.
+func shoved(who: Array) -> void:
+	for player: Player in Player.everyone:
+		var hands := Hands.of(player)
+		if player.authority in who and hands != null:
+			hands.motion.start(HandsMotion.Move.FLING, HandsMotion.BOTH, Hands.RIGHT)
+
 
 func crack(strength: float) -> void:
 	ThingBurst.at(self, middle(), ThingDef.Stuff.STONE, strength)

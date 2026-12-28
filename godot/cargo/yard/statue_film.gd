@@ -60,6 +60,7 @@ func _ready() -> void:
 	match _show:
 		"heave":
 			_lay_beside()
+			Hands.give(me)
 			for i in _option("friends", "0").to_int():
 				_add_friend(i + 1, Vector3(3.3 + 0.3 * i, 0.05, 0.5 - 1.6 * i), -1.9 + 0.9 * i)
 		"drag":
