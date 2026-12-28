@@ -324,7 +324,7 @@ def build(palette='turquoise'):
     for nm, x, y, tw in (('wheel_FL', X_F, AXLE_F, 0), ('wheel_FR', -X_F, AXLE_F, 0), ('wheel_RL', X_R, AXLE_R, .325), ('wheel_RR', -X_R, AXLE_R, .325)):
         parts[nm] = wheel(nm, (x, y, R_WHEEL), 1 if x > 0 else -1, root, w=W_WHEEL if not tw else .29, twin=tw, rim='paint_odd' if nm == 'wheel_RR' else 'paint_main', cap=None if tw else 'chrome', wall='paint_second' if nm != 'wheel_RR' else None)
     # ---- places
-    E = {'seat_driver': cab.big((.375, -1.02, 1.035)), 'seat_passenger': cab.big((-.375, -1.02, 1.035)), 'hitch': HITCH, 'exhaust': (-1.31, -.61, 2.855), 'bed_floor': (0, mid, DECK), 'cab_roof': (0, -1.60, 2.54), 'steam': LEAN @ Vector(rc), 'dash_light': LEAN @ cab.big(cab.POD+cab.AXG*.14), 'headlight': LEAN @ Vector((.865, -3.63, 1.0)),
+    E = {'seat_driver': cab.big((.375, -1.02, 1.035)), 'seat_passenger': cab.big((-.375, -1.02, 1.035)), 'hitch': HITCH, 'exhaust': (-1.31, -.61, 2.855), 'bed_floor': (0, mid, DECK), 'cab_roof': (0, -1.60, 2.54), 'steam': LEAN @ Vector(rc), 'dash_light': LEAN @ cab.big(cab.POD+cab.AXG*.26+cab.UPG*.05), 'headlight': LEAN @ Vector((.865, -3.63, 1.0)),
          'spot_hay_1': (-.83, -.40, DECK), 'spot_hay_2': (-.82, -.40, DECK+.42), 'spot_hay_3': (-.35, -.42, DECK), 'spot_hay_4': (.89, -.42, DECK), 'spot_hay_5': (.48, 1.78, DECK), 'spot_crate': (-.86, 1.64, DECK), 'spot_cooler': (.36, -.60, DECK), 'spot_gas_cans': (-1.00, 2.16, DECK), 'spot_meat': (-.30, 3.05, DECK), 'spot_pills': pills+Vector((0, 0, .005)), 'fuel_filler': fc, 'spot_spare': (.90, 2.32, DECK), 'spot_rope': (-1.13, 2.2, DECK+.62)}
     for nm, at in E.items(): empty(nm, at, root)
     return root, parts

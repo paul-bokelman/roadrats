@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 46,200 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 46,100 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |
@@ -50,7 +50,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `hooter` | A bicycle hooter outside the driver's window, (1.05, 1.62, 2.20); its origin is the rubber bulb: squeeze it (scale) when the horn sounds |
 | `body` (with the bed, its walls and steps, and both wings), `windscreen` | Fixed |
 
-**Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`, `dash_light` (0.14 in front of the gas dial: a small light there makes it readable at night), `headlight` (on the glass of the lamp that works, the left one, (0.88, 0.97, 3.63), +Z ahead: the spot light goes here). Where loose things start (they are not in this file; moved so that no opening is blocked): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`; `1`, `3`, `4` and the cooler stand along the front wall, `5` and the spare by the left wall between the openings), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate), `spot_spare`, `spot_rope` (under the right rail). `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
+**Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`, `dash_light` (0.28 in front of the gas dial and a little above: a small light there makes it readable at night; nearer, it bleaches the letters), `headlight` (on the glass of the lamp that works, the left one, (0.88, 0.97, 3.63), +Z ahead: the spot light goes here). Where loose things start (they are not in this file; moved so that no opening is blocked): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`; `1`, `3`, `4` and the cooler stand along the front wall, `5` and the spare by the left wall between the openings), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate), `spot_spare`, `spot_rope` (under the right rail). `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
 
 **Colour:** faded turquoise (chosen by the owner) with cream; red for the odd door and what is turned; **yellow is what hands hold**. The other two are still in `truck.py` (`PALETTES`) for pictures.
 
