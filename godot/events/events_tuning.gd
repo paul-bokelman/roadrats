@@ -36,7 +36,8 @@ extends Resource
 @export var devil_shoves := 9000.0          ## newtons on the trailer, at the strongest place
 @export var devil_twists := 14000.0         ## newton metres
 @export var devil_shakes := 1.6             ## metres a second: a gust's knock on a ride that stands (Ride.knock)
-@export var devil_meets := 0.3              ## and so much of the ride's own speed on top: at 9 m/s a gust stays under what a rope feels (4.5), at 15 it is 6 and costs one, flat out it costs the statue
+@export var devil_meets := 0.032            ## and so much of the square of the ride's own speed on top: under what a rope feels (4.5) at 9 m/s, 8.8 at 15
+@export var devil_hardest := 9.5            ## metres a second: no gust knocks harder (a wheel comes off at 10)
 @export var devil_takes := 7                ## things at once
 @export var devil_lifts := 30.0             ## kilos: nothing heavier
 

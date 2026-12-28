@@ -209,7 +209,7 @@ func _shake(ride: Ride) -> void:
 	var blows := wind(middle)
 	var side := ride.global_basis.x * signf(ride.global_basis.x.dot(_around(middle)) + 0.001)
 	var at := Vector3(middle.x, ride.global_position.y + HIT_HIGH, middle.z) - side * 1.2
-	var speed := blows * (T.devil_shakes + T.devil_meets * Vector2(ride.velocity.x, ride.velocity.z).length())
+	var speed := blows * minf(T.devil_shakes + T.devil_meets * Vector2(ride.velocity.x, ride.velocity.z).length_squared(), T.devil_hardest)
 	_knock(ride, speed, at)
 
 
