@@ -39,6 +39,8 @@ VIEWS = {  # mood, eye, at, lens, w/h, people, pose, exposure
     'off3': ('noon', (3.9, -3.4, 1.9), (.9, -1.6, 1.3), 40, 1.6, 'nocargo', {'off': ('door_L',)}, 0), 'off4': ('noon', (2.6, -6.6, 2.7), (0, -2.9, 1.25), 40, 1.6, 'nocargo', {'off': ('hood',)}, 0),
     'off5': ('noon', (2.2, -6.6, 1.3), (0, -3.3, .75), 40, 1.6, 'nocargo', {'off': ('bumper_front',)}, 0), 'off6': ('noon', (-2.8, 8.2, 2.4), (0, 3.5, 1.0), 40, 1.6, 'nocargo', {'off': ('tailgate',), 'trailer_off': 1}, 0),
     'off7': ('noon', (4.6, 10.0, 1.6), (1.0, 7.3, .6), 40, 1.6, 'nocargo', {'toff': ('wheel_FL', 'wheel_RL')}, 0), 'off8': ('noon', (6.0, -8.2, 2.6), (.1, -.8, 1.2), 46, 1.6, 'nocargo', {'off': ('wheel_FL', 'wheel_RL', 'door_L', 'hood', 'bumper_front', 'tailgate')}, 0),
+    'off9': ('noon', (2.9, -1.0, 1.55), (1.0, -2.15, 1.15), 40, 1.6, 'nocargo', {'off': ('door_L',)}, 0),
+    'roof': ('noon', (-2.6, 2.6, 3.9), (-.5, -1.3, 2.2), 40, 1.6, 'cargo', {}, 0),
     'eye': ('noon', (.42, -1.36, 1.80), (.36, -6.0, 1.52), 13.5, 1.778, '', {}, .5), 'gate': ('noon', (-2.6, 9.0, 2.3), (0, 3.6, 1.2), 50, 1.6, 'nocargo', {'gate': 90, 'trailer_off': 1}, 0), 'eyedusk': ('golden', (.42, -1.38, 1.92), (.20, -6.0, 1.30), 13.5, 1.778, '', {}, .5),           # what the driver sees in the game
 }
 Z = truck.DECK; TZ = trailer.DECK; TY = OFF; seat = lambda k, dy=.10: tuple(sp[k]+Vector((0, -.0, .06))); HAY = Z+.46
