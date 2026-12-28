@@ -16,6 +16,7 @@ const READS_INPUT: Array[String] = [
 const BUILDS_MESHES: Array[String] = [
 	"res://world/",                         # the land and the road are made from the run's seed
 	"res://events/bridge_look.gd",          # the bridge's kit pieces, many of each: planks leave it one by one
+	"res://events/vultures.gd",             # a flock is many of one model, flown in a shader
 	"res://truck/track/",                   # the test track is a road made from numbers
 	"res://ui/kit/ui_world_sign.gd",        # the start menu's sign is cut by the paint box, as the paper on the screens is
 ]
