@@ -110,6 +110,7 @@ func _hang() -> void:
 	var bridge := stage.events.bridge.global_transform
 	var z := BridgePlan.row_z(HOLDS_AT)
 	var floor_ := BridgePlan.height(z) + BridgePlan.THICK
+	check(await until(func() -> bool: return not me.down, 20.0), "I am on my feet again")      # (the whirl dropped him from 6 m: a fall is a knock-down)
 	me.put_at(Transform3D(Basis.IDENTITY, bridge * Vector3(1.2, floor_ + 0.06, z)))
 	me.refresh(1.0)                          # (run over and dropped from 6 m, he is spent, and a spent man's hands hold no rope)
 	await pause(0.8)
