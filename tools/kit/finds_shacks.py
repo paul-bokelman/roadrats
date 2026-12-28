@@ -469,3 +469,25 @@ def wind_pump(m, site):
     site.spot("small", (1.0, 0.60, -1.8), 30)
     site.lamp((-0.75, 2.78, 1.02))
     m.tube([(-0.75, 3.22, 1.02), (-0.75, 3.19, 1.02)], 0.012, CAGE, "paint", sides=4)
+
+
+# --- The boards at the road ---------------------------------------------------------------------------
+
+@sign()
+def miners_shack_sign(m):
+    arrow_board(m, ["GOLD!", "MAYBE"], YELLOW, PLUM)
+
+
+@sign()
+def leaky_tank_sign(m):
+    arrow_board(m, ["WATER", "BRING A CUP"], TEAL, CREAM)
+
+
+@sign()
+def flamingo_trailer_sign(m):
+    arrow_board(m, ["KEEP OFF", "THE LAWN"], PINK, CREAM)
+
+
+@sign()
+def wind_pump_sign(m):
+    arrow_board(m, ["NO WIND", "TODAY"], RED, CREAM)

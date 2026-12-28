@@ -599,3 +599,25 @@ def cowboy_camp_things(m):
                 m.box((0.2, 0.06, 0.12), (0, -0.84, z * 1.12), TIN, "paint", bevel=0.015)
             m.box((0.9, 0.05, 1.1), (0, -0.03, 0), RED, "cloth", bevel=0.015, wob=0.03)
         solid_here(m, (3.1, 1.25, 0.2), (0, 0.62, 0), middle=True)
+
+
+# --- The boards at the road ---------------------------------------------------------------------------
+
+@sign()
+def prospector_sign(m):
+    arrow_board(m, ["BACK SOON", "DIGGING"], ORANGE, CREAM)
+
+
+@sign()
+def hermit_sign(m):
+    arrow_board(m, ["GO AWAY", "PLEASE"], BOARD_RED, YELLOW)
+
+
+@sign()
+def sky_watchers_sign(m):
+    arrow_board(m, ["THEY ARE", "COMING"], MINT, PLUM)
+
+
+@sign()
+def cowboy_camp_sign(m):
+    arrow_board(m, ["HOT BEANS", "COLD NOW"], TEAL, CREAM)

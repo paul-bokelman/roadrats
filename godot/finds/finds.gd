@@ -5,8 +5,12 @@ extends Node3D
 ##   finds.setup(road, seed)      finds.all()
 
 const LIT := 2                     ## at most this many have a lamp left on
+const SIGN_OUT := 8.2              ## metres from the middle of the road to a find's board: the rig passes inside it
+const SIGN_BEFORE := 7.0           ## metres before the track leaves the road
+const SIGN_SUNK := 0.25            ## the land beside the road may lie a little lower than the road
 
 var _all: Array[Find] = []
+var _signs: Array[Node3D] = []
 
 
 ## A find on each of the road's places for them, by its kind and the run's seed.
@@ -17,13 +21,16 @@ func setup(road: Road, seed_to_use: int) -> void:
 		places.append(slot.place)
 		kinds.append(slot.kind)
 	put_out(places, kinds, seed_to_use)
+	for i: int in _all.size():
+		_stand_sign(Content.find(&"find", _all[i].id) as FindDef, _at_the_road(road, places[i].origin))
 
 
 ## A find on each place (the middle of its flat ground, +Z towards its track), of the kind asked for there.
 func put_out(places: Array[Transform3D], kinds: Array[StringName], seed_to_use: int) -> void:
-	for find: Find in _all:
-		find.queue_free()
+	for gone: Node in _all + _signs:
+		gone.queue_free()
 	_all.clear()
+	_signs.clear()
 	var defs := choose(kinds, seed_to_use)
 	for i: int in defs.size():
 		var find := defs[i].scene.instantiate() as Find
@@ -38,6 +45,32 @@ func put_out(places: Array[Transform3D], kinds: Array[StringName], seed_to_use: 
 
 func all() -> Array[Find]:
 	return _all
+
+
+## The boards at the road, one for each find, in the same order.
+func signs() -> Array[Node3D]:
+	return _signs
+
+
+func _stand_sign(def: FindDef, at: Transform3D) -> void:
+	var board := def.sign.instantiate() as Node3D
+	board.name = "%s_sign" % def.id
+	add_child(board)
+	board.global_transform = at
+	_signs.append(board)
+
+
+## Where the board of a find stands: beside the road on the find's side, a little before its track leaves (the track that
+## ends at the find), its +X away from the road, so its arrow points down the track from either way.
+static func _at_the_road(road: Road, find: Vector3) -> Transform3D:
+	var leaves := road.nearest(find)
+	for track: PackedVector2Array in road.tracks:
+		if track[-1].distance_to(Vector2(find.x, find.z)) < 2.0:
+			leaves = road.nearest(Vector3(track[0].x, find.y, track[0].y))
+	var here := road.at(maxf(leaves - SIGN_BEFORE, 0.0))
+	var right := Vector3(here.basis.x.x, 0.0, here.basis.x.z).normalized()
+	var out := right * (1.0 if (find - here.origin).dot(right) > 0.0 else -1.0)
+	return Transform3D(Basis(out, Vector3.UP, out.cross(Vector3.UP)), here.origin + out * SIGN_OUT + Vector3.DOWN * SIGN_SUNK)
 
 
 ## Which find lies on each place: of its kind while there are any, and never the same one twice while there are others.

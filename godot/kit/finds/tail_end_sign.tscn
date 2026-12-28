@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/finds/tail_end_sign.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="solid1"]
+radius = 0.16
+height = 5.74
+
+[node name="TailEndSign" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 900.0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.87, 0)
+shape = SubResource("solid1")

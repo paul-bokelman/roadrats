@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://finds/places/cowboy_camp.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/finds/cowboy_camp_sign.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ id = &"cowboy_camp"
 title = "Chuck Wagon"
 kind = &"camp"
 scene = ExtResource("2")
+sign = ExtResource("3")

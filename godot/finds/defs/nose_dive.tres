@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://finds/places/nose_dive.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/finds/nose_dive_sign.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ id = &"nose_dive"
 title = "Nose Dive"
 kind = &"wreck"
 scene = ExtResource("2")
+sign = ExtResource("3")

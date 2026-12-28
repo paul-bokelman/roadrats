@@ -18,6 +18,7 @@ from mathutils import Matrix, Vector
 
 from look import PIECES, Model, _place, piece
 from palette import *  # noqa: F403
+from stops_parts import words
 
 GODOT = Path(__file__).resolve().parent.parent.parent / "godot"
 KINDS = ("wreck", "shack", "camp")
@@ -72,10 +73,10 @@ class Site:
         self._make_room()
         (GODOT / "finds/places").mkdir(parents=True, exist_ok=True)
         (GODOT / "finds/places" / f"{name}.tscn").write_text(self._scene())
-        def_file = GODOT / "finds/defs" / f"{name}.tres"
-        if not def_file.exists():
-            def_file.parent.mkdir(parents=True, exist_ok=True)
-            def_file.write_text(DEF.format(name=name, title=self.title, kind=self.kind))
+        if f"{name}_sign" not in PIECES:
+            raise ValueError(f"{name}: no board for the road: a piece {name}_sign built with arrow_board")
+        (GODOT / "finds/defs").mkdir(parents=True, exist_ok=True)
+        (GODOT / "finds/defs" / f"{name}.tres").write_text(DEF.format(name=name, title=self.title, kind=self.kind))
 
     def _make_room(self):
         """A spot for two hands or more has room for the longest such thing, a plank lying along the mark's x. Where it has
@@ -130,6 +131,7 @@ DEF = """[gd_resource type="Resource" script_class="FindDef" format=3]
 
 [ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://finds/places/{name}.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/finds/{name}_sign.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -137,6 +139,7 @@ id = &"{name}"
 title = "{title}"
 kind = &"{kind}"
 scene = ExtResource("2")
+sign = ExtResource("3")
 """
 
 
@@ -171,6 +174,11 @@ def find(kind, title, **options):
         piece("finds", **{"sight": SEEN, **options})(whole)
         return build
     return register
+
+
+def sign(**options):
+    """The board at the road for a find: a piece named <find>_sign, built with `arrow_board`. Seen from as far as the find."""
+    return piece("finds", **{"sight": SEEN, **options})
 
 
 def bits(**options):
@@ -288,6 +296,33 @@ def drum(m, at, color, rot=(0, 0, 0), r=0.30, h=0.88):
     """An oil drum standing on `at`."""
     m.lathe([(r * 0.96, 0), (r, 0.02), (r, h * 0.31), (r * 1.05, h * 0.33), (r, h * 0.35), (r, h * 0.65), (r * 1.05, h * 0.67), (r, h * 0.69), (r, h - 0.03), (r * 1.04, h), (r * 0.93, h), (r * 0.92, h - 0.06), (0.01, h - 0.06)],
             at, m.tone(color), "paint", rot, sides=14)
+
+
+def arrow_board(m, lines, color, ink=CREAM, second=None, tall=0.7, low=3.0):
+    """The board at the road for a find (`@sign()`): a fat crooked post and an arrow plank for each line of words, pointing
+    to +x, where the find is; the words are on both faces, for whoever comes the other way. Two lines of one or two short
+    words, read from 60 m. Its foot is 1.2 m in the ground; the post's top is the place for the find's own mark.
+    Returns the height of the post's top."""
+    high = low + len(lines) * (tall + 0.42) + 0.5
+    post(m, 0.30, high + 1.2, (0, -1.2, 0), WOOD_DARK, lean=(m.stray(2.5), m.stray(2.5)), taper=0.7)
+    y = high - 0.55
+    for k, text in enumerate(lines):
+        h = tall + 0.34
+        w = min(5.4, max(2.6, len(text) * tall * 0.66 + 1.2))
+        tint = m.tone(color if k % 2 == 0 or second is None else second, 0.1)
+        y -= h
+        x = w / 2 + 0.08 + m.stray(0.06)                      # (nailed to the post by its tail: the post hides no letter)
+        with m.moved((0, y + h / 2, m.stray(0.04)), (0, 0, m.stray(6.0))), m.moved((x, 0, 0)):
+            outline = [(-w / 2, -h / 2), (w / 2 - h * 0.55, -h / 2), (w / 2, 0), (w / 2 - h * 0.55, h / 2), (-w / 2, h / 2), (-w / 2 + 0.12, 0)]
+            m.extrude(outline, 0.08, (0, 0, 0), tint, "wood", bevel=0.02)
+            middle = -h * 0.22 + 0.1
+            for z, turn in ((0.04, 0), (-0.04, 180)):
+                words(m, text, tall, (middle if turn == 0 else middle, 0, z), ink, (0, turn, 0), thick=0.03, wide=w - h * 0.55 - 0.6, crooked=5.0)
+            for nail in (-0.25, 0.25):
+                m.cyl(0.04, 0.12, (-w / 2 + 0.2, nail * h, 0), PLUM, "paint", sides=6, lie="z", bevel=0.0)
+        y -= 0.08
+    m.solid_round(0.16, high, (0, 0, 0))
+    return high
 
 
 # --- What every find shares ------------------------------------------------------------------------

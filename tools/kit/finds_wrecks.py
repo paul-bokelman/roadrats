@@ -435,3 +435,25 @@ def school_bus_inside(m):
     m.solid((0.5, 0.7, 0.5), (2.2, FLOOR, -0.75))
     m.solid((1.4, 0.05, 0.28), (-0.6, 1.30, -0.95))
     m.solid((0.6, 0.45, 0.5), (-0.6, FLOOR, 0.72), (0, 10, 0))
+
+
+# --- The boards at the road ---------------------------------------------------------------------------
+
+@sign()
+def nose_dive_sign(m):
+    arrow_board(m, ["FREE CAR", "RUNS GREAT"], AQUA, CREAM)
+
+
+@sign()
+def spilled_load_sign(m):
+    arrow_board(m, ["MELONS", "FREE NOW"], GREEN, CREAM)
+
+
+@sign()
+def tail_end_sign(m):
+    arrow_board(m, ["AIRPORT", "SORT OF"], CREAM, RED)
+
+
+@sign()
+def school_bus_sign(m):
+    arrow_board(m, ["SCHOOL", "IS OUT"], YELLOW, PLUM)

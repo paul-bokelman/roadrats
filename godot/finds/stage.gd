@@ -47,6 +47,10 @@ func _on_the_flat(args: Dictionary[String, String]) -> void:
 		_place.add_child(find)
 		find.position.x = (i - (defs.size() - 1) * 0.5) * APART
 		find.lit = args.has("lit")
+		if defs.size() == 1:                              # (its board, as it stands at the road: here beside the track)
+			var board := (defs[i] as FindDef).sign.instantiate() as Node3D
+			_place.add_child(board)
+			board.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(9.0, 0.0, 15.0))
 
 
 ## The real land of a seed and every find on it; the eye is given from the place of one of them.

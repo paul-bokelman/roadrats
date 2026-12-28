@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://finds/places/leaky_tank.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/finds/leaky_tank_sign.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ id = &"leaky_tank"
 title = "Still Dripping"
 kind = &"shack"
 scene = ExtResource("2")
+sign = ExtResource("3")
