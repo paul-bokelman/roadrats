@@ -11,7 +11,7 @@ const RATTLES: Dictionary[StringName, StringName] = {       ## how a part's name
 const LANDS: Dictionary[StringName, StringName] = {         ## the same -> what it sounds like where it lands
 	&"wheel": &"wheel_bounce", &"trailer_wheel": &"wheel_bounce", &"tailgate": &"part_wood",
 }
-const HARD: Array[StringName] = [&"metal_hard", &"wood_hard"]       ## a Thing's own knocks that a part answers for
+const HARD: Array[StringName] = [&"metal_hard", &"wood_hard", &"metal_soft", &"wood_soft"]   ## a Thing's own knocks that a part answers for
 
 var loose: Dictionary[RidePart, SoundLoop] = {}     ## the parts that rattle now
 
@@ -124,7 +124,7 @@ func look(_delta: float) -> void:
 	for part: RidePart in _drags:
 		var fast := _ride_of[part].velocity.length()
 		_drags[part].pitch = 0.8 + 0.3 * minf(fast / T.made_at, 1.5)
-		_drags[part].to(clampf(fast / T.drags_full, 0.0, 1.2) if fast > 0.3 else 0.0, LOOKS_EVERY)
+		_drags[part].to(clampf(fast / T.drags_full, 0.0, 1.0) * T.drag if fast > 0.3 else 0.0, LOOKS_EVERY)
 	for thing: Thing in _rolls.keys():
 		var fast := thing.solid.linear_velocity.length() if is_instance_valid(thing) and thing.held_by == null else 0.0
 		if fast < 0.25:
@@ -144,4 +144,4 @@ func _shake(part: RidePart, ride: Ride, seconds: float) -> void:
 ## How loud a part rattles: how loose it is (0 to 1), how fast its Ride goes, how hard the deck is pushed about (Ride.felt).
 static func level_of(looseness: float, speed: float, felt: float) -> float:
 	var going := clampf(speed / T.rattles_full, 0.0, 1.0) + felt * T.rattles_felt
-	return pow(looseness, T.rattles_curve) * minf(going, 1.3) * T.rattle
+	return pow(looseness, T.rattles_curve) * minf(going, 1.2) * T.rattle

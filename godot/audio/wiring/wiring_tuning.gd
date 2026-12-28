@@ -43,6 +43,8 @@ extends Resource
 @export var thump_full := 0.0              ## and here as hard as it gets
 @export var thump := Vector2.ZERO          ## its level, lightest and hardest
 @export var thump_wait := 0.0              ## seconds until the same wheel is heard again
+@export var thump_apart := 0.0             ## and until any other wheel of the same Ride is
+@export var thump_judders := 0.0           ## on washboard a wheel must be hit so many times harder to be heard for itself
 @export var air_least := 0.0               ## seconds with no wheel on the ground: after that it lands
 @export var lands_full := 0.0              ## metres a second it came down with: the hardest landing
 @export var groans_from := 0.0             ## metres the frame is twisted further (one corner up, the next down): it groans
@@ -64,6 +66,7 @@ extends Resource
 @export var rattles_felt := 0.0            ## and for each metre per second per second the deck is pushed about (Ride.felt)
 @export var rattle_pitch := Vector2.ZERO   ## nearly tight, about to go
 @export var drags_full := 0.0              ## metres a second: a corner with no wheel ploughs as loud as it gets
+@export var drag := 0.0                    ## which is this level
 @export var rope_creaks_every := Vector2.ZERO      ## tight ropes, under way
 @export var creaks_loose := 0.0            ## so many times as often when a rope is about to let go
 @export var scrapes_from := 0.0            ## metres a second the statue slides over what it stands on
@@ -98,9 +101,11 @@ extends Resource
 @export var gusts_every := Vector2.ZERO
 @export var far_every := Vector2.ZERO      ## one of `far`
 @export var far: Array[StringName] = []
+@export var far_golden: Array[StringName] = []
 @export var far_dusk: Array[StringName] = []
 @export var far_night: Array[StringName] = []
-@export var dusk_from := 0.0               ## DesertAir.day from which the far things are dusk's, and night's
+@export var golden_from := 0.0             ## DesertAir.day from which the far things are golden hour's, dusk's, and night's
+@export var dusk_from := 0.0
 @export var night_from := 0.0
 @export var golden_at := 0.0               ## DesertAir.day at which the clock speaks
 @export var dusk_at := 0.0

@@ -158,11 +158,13 @@ func test_a_loose_part_rattles_until_it_goes() -> void:
 	var parts := place.truck.parts
 	if parts.parts.is_empty():
 		return                               # (a truck with nothing that comes off)
+	await seconds(0.1)                       # (until his eyes are in his head)
 	var hood := 0
 	for i in parts.parts.size():
 		if parts.parts[i].wheels.is_empty():
 			hood = i
 	var part := parts.parts[hood]
+	parts.set_on(hood, true)
 	parts.shake(hood, 0.3)
 	check(sounds.parts.loose.has(part), "loose, it has a rattle of its own")
 	check(PartsSounds.level_of(0.9, 9.0, 0.0) > PartsSounds.level_of(0.3, 9.0, 0.0) * 1.5, "the looser the louder")

@@ -202,7 +202,8 @@ heard_to = Dictionary[StringName, float]({
 &"hero_night": 0.0,
 &"ui_move": 0.0,
 &"ui_select": 0.0,
-&"ui_tick": 0.0
+&"ui_tick": 0.0,
+&"bird_evening": 0.0
 })
 priority = Dictionary[StringName, float]({
 &"": 1.0,
@@ -400,7 +401,8 @@ priority = Dictionary[StringName, float]({
 &"hero_night": 3.0,
 &"ui_move": 0.0,
 &"ui_select": 2.0,
-&"ui_tick": 1.0
+&"ui_tick": 1.0,
+&"bird_evening": 0.0
 })
 most = Dictionary[StringName, float]({
 &"": 3.0,

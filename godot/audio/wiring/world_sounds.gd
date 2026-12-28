@@ -89,7 +89,7 @@ func look(delta: float) -> void:
 	if _far_in < 0.0:
 		_far_in = any(T.far_every)
 		if not _quiet.call():
-			var far: Array[StringName] = T.far_night if day > T.night_from else T.far_dusk if day > T.dusk_from else T.far
+			var far: Array[StringName] = T.far_night if day > T.night_from else T.far_dusk if day > T.dusk_from else T.far_golden if day > T.golden_from else T.far
 			Audio.play(far.pick_random() as StringName, null, 0.4 if cab else 1.0)
 
 

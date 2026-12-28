@@ -31,6 +31,7 @@ class Springs:
 	var ride: Ride
 	var heights := PackedFloat32Array()
 	var rests := PackedFloat32Array()      ## seconds until that wheel is heard again
+	var rest := 0.0                        ## and until any of them is
 	var aloft := 0.0                       ## seconds with no wheel on the ground
 	var falls := 0.0                       ## metres a second it came down with
 
@@ -76,6 +77,8 @@ func _physics_process(delta: float) -> void:
 func _feel(springs: Springs, delta: float) -> void:
 	var wheels := springs.ride.wheels.wheels
 	var touches := false
+	var from := T.thump_from * (T.thump_judders if _under_now == &"tyres_washboard" else 1.0)   # (the judder is the tyres' own sound)
+	springs.rest -= delta
 	for i in wheels.size():
 		var wheel := wheels[i]
 		var rate := (wheel.height - springs.heights[i]) / delta
@@ -84,9 +87,10 @@ func _feel(springs: Springs, delta: float) -> void:
 		if wheel.is_up:
 			continue
 		touches = touches or wheel.on_ground
-		if wheel.on_ground and rate > T.thump_from and springs.rests[i] <= 0.0 and springs.aloft < T.air_least:
+		if wheel.on_ground and rate > from and springs.rests[i] <= 0.0 and springs.rest <= 0.0 and springs.aloft < T.air_least:
 			springs.rests[i] = T.thump_wait
-			_thump(springs.ride, i, clampf(inverse_lerp(T.thump_from, T.thump_full, rate), 0.0, 1.0))
+			springs.rest = T.thump_apart
+			_thump(springs.ride, i, clampf(inverse_lerp(from, T.thump_full, rate), 0.0, 1.0))
 	if not touches:
 		springs.aloft += delta
 		springs.falls = maxf(-springs.ride.velocity.y, 0.0)
@@ -104,7 +108,7 @@ func _thump(ride: Ride, wheel: int, hard: float) -> void:
 	Audio.play(&"susp_thump", at, lerpf(T.thump.x, T.thump.y, hard))
 	if hard > 0.35:
 		Audio.play(&"body_knock" if ride == _truck else &"trailer_creak", at + Vector3.UP * 0.8, hard)
-	if _trailer != null and _trailer.truck != null and (ride == _trailer or randf() < T.bump_clanks):
+	if _trailer != null and _trailer.truck != null and hard > 0.3 and randf() < T.bump_clanks:
 		after(0.08, func() -> void: Audio.play(&"hitch_clank", _hitch(), lerpf(0.35, 1.0, hard)))
 
 
@@ -113,6 +117,7 @@ func _lands(springs: Springs) -> void:
 	var hard := clampf(springs.falls / T.lands_full, 0.35, 1.2)
 	for i in springs.rests.size():
 		springs.rests[i] = T.thump_wait
+	springs.rest = T.thump_wait
 	Audio.play(&"susp_land", springs.ride.global_position, hard)
 	if springs.ride == _truck:
 		Audio.play(&"load_slide", _truck.global_transform * Vector3(0.0, _truck.deck_height, -1.5), hard)

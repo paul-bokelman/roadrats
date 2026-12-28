@@ -51,7 +51,7 @@ func _ready() -> void:
 		var part := StopSounds.new()
 		part.name = "Stop%d" % i
 		add_child(part)
-		part.setup(_place.stops[i], TripWay.def_of(way.road.stops[i]).id)
+		part.setup(_place.stops[i], way.def_of(way.slots[i]).id)
 		stops.append(part)
 	menu.setup(truck, _place.ending, stops[0])
 	_place.child_entered_tree.connect(_on_joined)
