@@ -4,6 +4,7 @@ extends Node3D
 ##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=pump [--speed=9] [--eye=13,3,11] [--people] --seconds=11
 ## --people: three stand about the pump and one rides the bed, to see them thrown.
 ##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=plane [--day=0.9] [--eye=3,2,20] --seconds=14
+##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=wreck [--eye=6,2.2,3] --seconds=5      the scrapyard's wreck comes off its pole
 
 const LOOSE: Array[StringName] = [&"traffic_cone", &"crate", &"spare_tyre", &"traffic_cone", &"crate"]
 const STAND: Array[Vector3] = [Vector3(-2.6, 0.2, 1.4), Vector3(-4.6, 0.2, 3.4), Vector3(3.2, 0.2, 2.6)]     ## from the pump
@@ -21,8 +22,19 @@ func _ready() -> void:
 	var plane: bool = args.get("what", "pump") == "plane"
 	var air := $Air as DesertAir
 	air.day = args.get("day", "0.9" if plane else "0").to_float()
-	_stop = (Content.find(&"stop", &"buyer" if plane else &"gas_station") as StopDef).scene.instantiate() as Stop
+	var wreck: bool = args.get("what", "pump") == "wreck"
+	var things := Things.new()              # (what lies loose in a stop belongs to one)
+	things.name = "Things"
+	add_child(things)
+	_stop = (Content.find(&"stop", &"buyer" if plane else (&"scrapyard" if wreck else &"gas_station")) as StopDef).scene.instantiate() as Stop
 	add_child(_stop)
+	if wreck:                                # (shaken off by hand: the fall is what is looked at)
+		var from: PackedFloat64Array = args.get("eye", "6,2.2,3").split_floats(",")
+		_camera.position = Vector3(from[0], from[1], from[2])
+		_looks_at = _stop.get_node(^"PoleCar") as Node3D
+		get_tree().create_timer(1.5).timeout.connect((_stop.get_node(^"PoleWreck") as PoleWreck).knock_off)
+		_process(0.0)
+		return
 	var eye: PackedFloat64Array = args.get("eye", "3,2,20" if plane else "13,3,11").split_floats(",")
 	_camera.position = Vector3(eye[0], eye[1], eye[2])
 	if plane:
@@ -49,9 +61,7 @@ func _drive_into(pump: Vector3, speed: float, with_people: bool) -> void:
 	truck.set_off(Vector3.FORWARD * speed)
 	trailer.put_behind(truck)
 	trailer.set_off(truck.velocity)
-	var things := Things.new()
-	things.name = "Things"
-	add_child(things)
+	var things := $Things as Things
 	for i in LOOSE.size():
 		things.put_out(LOOSE[i], Transform3D(Basis.IDENTITY, pump + Vector3(-2.6 + i * 1.3, 0.4, 1.3 + (i % 2) * 0.9)))
 	if with_people:
