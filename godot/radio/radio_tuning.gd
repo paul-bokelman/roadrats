@@ -47,16 +47,20 @@ extends Resource
 @export var rare_in := 8.0                 ## seconds
 @export var rare_out := 15.0
 @export var rare_flees := 3.5              ## the same for a crisis or a hero sound
-@export var rare_waits := Vector2(480.0, 960.0)      ## seconds since any music
-@export var rare_calm := 60.0              ## seconds of calm driving before one
-@export var rare_speed := 8.0              ## metres a second: slower isn't driving
+@export var rare_most := 1                 ## so many in a run (of 15 to 20 minutes), the sunset's not counted
+@export var rare_waits := Vector2(240.0, 420.0)      ## seconds since any music, or since the run began
+@export var rare_calm := 30.0              ## seconds of calm driving before one
+@export var rare_speed := 5.0              ## metres a second: slower isn't driving (the road is rough)
 @export var rare_no_voice := 10.0          ## seconds nobody has spoken
 @export var rare_place := 300.0            ## metres to the next place
 @export var rare_hero := 20.0              ## seconds around a hero sound
-@export var rare_asks := 60.0              ## seconds between two chances
+@export var rare_asks := 30.0              ## seconds between two chances
 @export var rare_chance := 0.333
-@export var rare_not_before := 0.2         ## of the evening
+@export var rare_not_before := 0.2         ## of the day (0 midday, 1 night)
+@export var rare_not_after := 0.7          ## from here on the sunset's piece is waited for
 @export var rare_likes := 0.5              ## from here on the chance doubles
+@export var sunset_piece := 4              ## rare_<this>.ogg is kept for the sunset: the longest, and it comes in slowly
+@export var sunset_day := Vector2(0.78, 0.83)        ## of the day: it begins in here, so it is over before dusk (0.9)
 
 
 static func standard() -> RadioTuning:

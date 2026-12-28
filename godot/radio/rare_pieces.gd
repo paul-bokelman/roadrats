@@ -1,11 +1,15 @@
 class_name RarePieces
 extends Node
-## Now and then, after a long quiet, a guitar from nowhere. The host waits for the right moment; everybody hears the same piece
-## at once. The rules are in docs/MUSIC.md; whoever knows the run says what it is like now (moment) and tells of hero sounds.
+## Now and then, after a long quiet, a guitar from nowhere: at most `rare_most` in a run, and one more that is kept for the
+## sunset. The host waits for the right moment; everybody hears the same piece at once. The rules are in docs/MUSIC.md;
+## whoever knows the run says what it is like now (moment) and tells of hero sounds.
 
 class Moment:
 	var speed := 0.0                    ## of the truck, metres a second
-	var evening := 0.0
+	var day := 0.0                      ## Run.day(): 0 midday, 0.6 golden hour, 0.8 sunset, 1 night
+	var evening: float:                 ## (the old name of it, until TripMusic says `day`)
+		set(value): day = value
+		get: return day
 	var to_place := INF                 ## metres to the nearest place
 	var other_music := false            ## a radio or a jukebox plays
 	var crisis := false
@@ -27,6 +31,7 @@ var _since_hero := INF
 var _until_asked := 0.0
 var _left := 0.0                        ## seconds of the one that plays; 0: none
 var _now := -1
+var _sunset := _tuning.sunset_piece - 1 ## which of the pieces is kept for the sunset
 
 
 func _ready() -> void:
@@ -67,23 +72,39 @@ func step(delta: float) -> void:
 	if moment.other_music or moment.crisis:
 		_begin_waiting()
 	_quiet += delta
-	if _quiet >= _wait and _until_asked <= 0.0 and _may():
+	if _is_sunset():
+		_start(_sunset)
+	elif _quiet >= _wait and _until_asked <= 0.0 and _may():
 		_until_asked = _tuning.rare_asks
-		if (chance.call() as float) < _tuning.rare_chance * (2.0 if moment.evening > _tuning.rare_likes else 1.0):
+		if (chance.call() as float) < _tuning.rare_chance * (2.0 if moment.day > _tuning.rare_likes else 1.0):
 			_start()
 
 
+## A moment for one of the ordinary pieces.
 func _may() -> bool:
-	return played.size() < _pieces.size() and _calm >= _tuning.rare_calm and _unspoken >= _tuning.rare_no_voice \
-			and _since_hero >= _tuning.rare_hero and moment.evening >= _tuning.rare_not_before and moment.to_place >= _tuning.rare_place
+	var had := played.size() - (1 if _sunset in played else 0)
+	return had < _tuning.rare_most and _calm >= _tuning.rare_calm and _unspoken >= _tuning.rare_no_voice \
+			and _since_hero >= _tuning.rare_hero and moment.to_place >= _tuning.rare_place \
+			and moment.day >= _tuning.rare_not_before and moment.day < _tuning.rare_not_after
 
 
-func _start() -> void:
-	var left: Array[int] = []
-	for i in _pieces.size():
-		if i not in played:
-			left.append(i)
-	_now = left[mini(int((chance.call() as float) * left.size()), left.size() - 1)]
+## The sun is going: its piece comes wherever the truck is and whoever talks, once. Only a crisis, a radio or a hero sound
+## keeps it away, and then it waits for as long as the sun is still there.
+func _is_sunset() -> bool:
+	return _sunset not in played and _sunset >= 0 and _sunset < _pieces.size() and _since_hero >= _tuning.rare_hero \
+			and not moment.crisis and not moment.other_music \
+			and moment.day >= _tuning.sunset_day.x and moment.day <= _tuning.sunset_day.y
+
+
+## which: the piece; none given: any of the ordinary ones that hasn't played in this run.
+func _start(which := -1) -> void:
+	if which < 0:
+		var left: Array[int] = []
+		for i in _pieces.size():
+			if i not in played and i != _sunset:
+				left.append(i)
+		which = left[mini(int((chance.call() as float) * left.size()), left.size() - 1)]
+	_now = which
 	played.append(_now)
 	_left = _pieces[_now].get_length()
 	Net.tell_all(self, &"begin", [_now, 0.0])
