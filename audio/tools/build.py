@@ -640,6 +640,7 @@ def make(name):
         x = np.nan_to_num(np.asarray(x, float))
         if not s["loop"]: x = end(start(x, .004, .02), 52, .06)
         x = to_level(x, s["lufs"], s["loop"])
+        if s["wide"]: low = lp(np.tile(x, 2), 250, 1)[len(x):]; x = np.stack([x, low + np.roll(x - low, len(x) // 2)], 1)     # (the low end stays in the middle)
         sf.write(f"{folder}/{name}{f'_{i + 1}' if many else ''}.ogg", x.astype(np.float32), SR, format="OGG", subtype="VORBIS", compression_level=.45)
     return name, len(got), {k: sorted(v) for k, v in USED.items()}
 def safe(name):

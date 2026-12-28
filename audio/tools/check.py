@@ -45,7 +45,8 @@ if __name__ == "__main__":
             s = ALL[name]; x, sr = sf.read(path); said = []; total += 1; sec = len(x) / SR; lo, hi, fl, fh = s.get("kind") or KIND.get(name, GROUP.get(group, (.03, 40, 30, 8000)))
             twin = [os.path.basename(q)[:-4] for q in heard.get(name, {}) if alike(x, heard[name][q]) > .6] if not s['loop'] and name not in ONE_NOTE else []; heard.setdefault(name, {})[path] = x
             if twin: said.append('the same as ' + twin[0])
-            if x.ndim > 1 or sr != SR: said.append("not mono 44.1k")
+            wide = x.ndim > 1; x = x[:, 0] if wide else x
+            if wide != bool(s.get("wide")) or sr != SR: said.append("not mono 44.1k" if wide else "should be stereo")
             pk = 20 * np.log10(np.abs(x).max() + 1e-9); l = loud(x, s["loop"]); c = centroid(x); b = bands(x)
             if pk > -.5: said.append(f"clips ({pk:.1f})")
             if abs(x.mean()) > .004: said.append("DC offset")

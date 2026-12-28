@@ -6,9 +6,10 @@ import soundfile as sf
 from dsp import *
 OUT = os.path.join(HERE, "..", "..", "godot", "audio", "sounds")
 ALL = {}
-def sound(group, lufs, loop=False, top=False, kind=None):
-    """kind: (shortest, longest seconds, lowest, highest middle of the spectrum in Hz) that check.py holds it to; None: its group's."""
-    def wrap(f): ALL[f.__name__] = dict(group=group, lufs=lufs, loop=loop, make=f, kind=kind); return f
+def sound(group, lufs, loop=False, top=False, kind=None, wide=False):
+    """kind: (shortest, longest seconds, lowest, highest middle of the spectrum in Hz) that check.py holds it to; None: its group's.
+    wide: a bed that is all round us and is played flat: saved in stereo, its right side half a loop behind its left above 250 Hz."""
+    def wrap(f): ALL[f.__name__] = dict(group=group, lufs=lufs, loop=loop, make=f, kind=kind, wide=wide); return f
     return wrap
 def ev(pat, *which, tail=.12, gate=18, low=40, most=None, more=0.):
     """The sounds of these numbers in a recording (survey.py shows the numbers)."""
