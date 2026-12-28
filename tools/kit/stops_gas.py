@@ -15,6 +15,11 @@ SOOT, ASH = (0.13, 0.11, 0.15), (0.25, 0.21, 0.25)
 GOLD = (0.98, 0.70, 0.16)
 
 
+def _lit(color, by=0.85):
+    """The colour for a panel lit from inside (`glow`): by day it is the paint it was, at night it is what is seen from far."""
+    return tuple(c * by for c in color)
+
+
 @piece("stops")
 @made_of(steel="paint", cloth="paint", wood="paint")
 def gas_shop(m):
@@ -182,7 +187,7 @@ def _fascia(m, long, at, rot, y=0.2):
         tone = (YELLOW, (0.99, 0.80, 0.30), YELLOW, RUST, (0.93, 0.66, 0.16), None)[(k * 5 + int(abs(at[2]) * 3)) % 6]
         if tone:
             with m.moved(at, rot):
-                m.box((each - 0.03, 0.24, 0.07), (x + each / 2, y + m.rnd.uniform(-0.03, 0.02), 0), tone, "paint", (0, 0, m.rnd.uniform(-1.5, 1.5)), bevel=0.02)
+                m.box((each - 0.03, 0.24, 0.07), (x + each / 2, y + m.rnd.uniform(-0.03, 0.02), 0), _lit(tone), "glow", (0, 0, m.rnd.uniform(-1.5, 1.5)), bevel=0.02)      # (a lit band round the roof)
         x += each
         k += 1
 
@@ -374,13 +379,13 @@ def sign_gas(m):
     m.box((6.2, 0.26, 0.26), (0, 11.55, 0), RED, "paint", (0, 0, 2.2), bevel=0.05)
     m.box((5.8, 0.22, 0.22), (0, 8.35, 0), RED, "paint", (0, 0, -1.5), bevel=0.05)
     drop = [(math.cos(a) * 0.86, math.sin(a) * 0.86) for a in (math.radians(-215 + 250 * k / 14) for k in range(15))] + [(0.36, 1.16), (0.06, 1.96), (-0.30, 1.16)]
-    m.extrude(drop, 0.36, (0.1, 12.55, 0), RED, "paint", (0, 0, -6), bevel=0.10)
+    m.extrude(drop, 0.36, (0.1, 12.55, 0), _lit(RED), "glow", (0, 0, -6), bevel=0.10)
     w, h = 1.8, 2.35
     panels = (((-1.95, 9.95, 0), 5, False), ((0.0, 10.12, 0), -3, False), ((1.12, 11.25, 0), -31, True))
     for k, (at, turn, hangs) in enumerate(panels):
         with m.moved(at, (0, 0, turn)):
             with m.moved((w / 2 - 0.2, -h / 2 + 0.2, 0) if hangs else (0, 0, 0)):
-                board(m, w, h, 0.34, (0, 0, 0), m.rnd.choice((YELLOW, (0.99, 0.80, 0.30), (0.93, 0.66, 0.16))), WHITE, rim=0.13, r=0.3)
+                board(m, w, h, 0.34, (0, 0, 0), _lit(m.rnd.choice((YELLOW, (0.99, 0.80, 0.30), (0.93, 0.66, 0.16)))), _lit(WHITE), rim=0.13, r=0.3, mat="glow")       # (lit from inside)
                 words(m, "GAS"[k], 1.62, (0, 0, 0.195), PLUM, thick=0.09, wide=1.45)
                 with m.moved((0, 0, 0), (0, 180, 0)):
                     words(m, "GAS"[2 - k], 1.62, (0, 0, 0.195), PLUM, thick=0.09, wide=1.45)

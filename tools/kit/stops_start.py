@@ -66,7 +66,8 @@ def tank_tower(m):
         each = 15.0
         for k, letter in enumerate(text):
             a = math.radians((k - (len(text) - 1) / 2) * each + (-4 if row else 3) - 30)      # (turned to where a run begins, between the road and the lot)
-            words(m, letter, tall_of, (math.sin(a) * (r + 0.065), low + y, math.cos(a) * (r + 0.065)), CREAM if row == 0 else YELLOW, (0, math.degrees(a), m.rnd.uniform(-5, 5)), thick=0.03)
+            lit = tuple(c * 0.85 for c in (CREAM if row == 0 else YELLOW))      # (the letters are lit: by day the paint they were, at night what is seen from far)
+            words(m, letter, tall_of, (math.sin(a) * (r + 0.065), low + y, math.cos(a) * (r + 0.065)), lit, (0, math.degrees(a), m.rnd.uniform(-5, 5)), thick=0.03, mat="glow")
     patch(m, 0.9, 0.7, (math.sin(2.2) * (r + 0.08), low + 1.3, math.cos(2.2) * (r + 0.08)), TIN, (0, math.degrees(2.2), 9), mat="steel")
     patch(m, 0.7, 0.9, (math.sin(-1.9) * (r + 0.08), low + 2.0, math.cos(-1.9) * (r + 0.08)), RUST, (0, math.degrees(-1.9), -6), mat="steel")
     with m.moved((0.12, low + tall - 0.05, -0.08), (4, 0, -6)):       # (the lid sits crooked)
@@ -83,7 +84,7 @@ def tank_tower(m):
     # the arrow: hung from the deck's corner by one bolt, the other chain let go long ago
     with m.moved((-1.9, deck - 0.25, 2.12), (0, 0, -24)):
         arrow = [(-0.3, 0.55), (-3.0, 0.55), (-3.0, 1.05), (-4.6, 0.0), (-3.0, -1.05), (-3.0, -0.55), (-0.3, -0.55), (0.3, 0.0)]
-        m.extrude(arrow, 0.16, (0, -0.55, 0), YELLOW, "paint", bevel=0.05)
+        m.extrude(arrow, 0.16, (0, -0.55, 0), tuple(c * 0.85 for c in YELLOW), "glow", bevel=0.05)
         words(m, "VIEW", 0.62, (-1.75, -0.55, 0.085), PLUM, thick=0.03, wide=2.3, crooked=4)
         with m.moved((0, 0, 0), (0, 180, 0)):
             words(m, "VIEW", 0.62, (1.75, -0.55, 0.085), PLUM, thick=0.03, wide=2.3, crooked=4)
