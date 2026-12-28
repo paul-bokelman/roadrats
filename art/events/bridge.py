@@ -9,7 +9,7 @@ ROPE, ROPE_OLD, IRON = (.78, .57, .27), (.58, .40, .23), (.36, .30, .36)
 WOOD, WOOD_DARK, WOOD_PALE = (.61, .38, .23), (.41, .24, .16), (.78, .58, .38)
 GREYED, BLEACHED, UMBER = (.48, .33, .26), (.78, .58, .36), (.34, .20, .15)
 BARN, TIN = (.72, .25, .19), (.20, .54, .54)
-ROUGH = (-.02, .05, .028)               # how far a plank lies under or over the curve, and how much its neighbour may differ, under a wheel
+ROUGH = (-.02, .05, .024)               # how far a plank lies under or over the curve, and how much its neighbour may differ, under a wheel
 WHEEL = 1.2                             # metres from the middle that a wheel runs
 
 def board(m, L, w, t, color, mat='wood', bow=0., curve=0., taper=1., skew=(0., 0.), n=4, bevel=.018, at=(0, 0, 0)):
@@ -172,7 +172,7 @@ def layout(span, seed=5):
         if k == door: z += pitch; put('plank_door', T((0, deck(z) + lift, z)) @ Ro(-slope(z), 4, 'X') @ Ro(roll, 4, 'Z') @ Ro(deg(5.5), 4, 'Y'), bay); k += 3; continue
         part = ('plank_half_l', 'plank_half_r')[k % 2] if k in stubs else 'plank_cracked' if k in crack else None if k in gone else odd.get(k) or r.choices(('plank_a', 'plank_b', 'plank_c', 'plank_d'), (5, 4, 3, 3))[0]
         if part in LONG:
-            long = LONG[part] * r.uniform(.94, 1.13); long = min(max(long, 3.3), 4.1); room = min(.24, long / 2 - 1.62, 2.12 - long / 2); x = r.uniform(-room, room) if room > 0 else 0.
+            long = LONG[part] * r.uniform(.92, 1.16); long = min(max(long, 3.3), 4.15); room = min(.24, long / 2 - 1.62, 2.12 - long / 2); x = r.uniform(-room, room) if room > 0 else 0.
             put(part, T((x, deck(z) + lift, z)) @ Ro(-slope(z) + nod, 4, 'X') @ Ro(roll, 4, 'Z') @ Ro(yaw + math.pi * r.randrange(2), 4, 'Y') @ Matrix.Diagonal((long / LONG[part], 1, 1, 1)), bay)
         elif part: put(part, T((r.uniform(-.06, .06), deck(z) + lift, z)) @ Ro(-slope(z) + nod, 4, 'X') @ Ro(roll, 4, 'Z') @ Ro(yaw * .6, 4, 'Y'), bay)
         k += 1
@@ -183,6 +183,7 @@ def layout(span, seed=5):
     hold = {(s, b): .93 + r.uniform(-.09, .08) for s in (-1, 1) for b in range(bays + 1)}                    # how high the hand rope is tied
     for b in range(bays + 1):
         z = -half + b * step; y = deck(z); own = min(b, bays - 1)
+        if b in (int(bays * .25), int(bays * .5) + 1, int(bays * .75), bays - 3): put('rope_end', T(((-1.98, 2.0)[b % 2], y - .30, z)) @ Ro(b, 4, 'Y'), own)       # what once held something
         if 0 < b < bays: put('bearer', T((r.uniform(-.10, .10), y - .25, z)) @ Ro(deg(r.uniform(-3, 3)), 4, 'Y') @ Ro(deg(r.uniform(-2, 2)), 4, 'Z') @ Ro(math.pi * r.randrange(2), 4, 'Y'), own)
         for s in (-1, 1):
             if 0 < b < bays:
