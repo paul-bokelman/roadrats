@@ -164,7 +164,7 @@ def each(name, items, eye, at, lens, asp=1.8, mood='noon', back='#e3b48e'):
 @view
 def g_load(): each('g_load', [('hay_bale', (-1.12, .10, 0), (0, 0, 14)), ('crate', (-.24, -.02, 0), (0, 0, -8)), ('egg_crate', (.46, -.06, 0), (0, 0, -10)), ('egg', (.10, -.42, 0), (0, 0, 40)), ('egg_broken', (.30, -.56, 0), (0, 0, 20)), ('gas_can', (.98, -.10, 0), (0, 0, 62)), ('spare_wheel', (1.36, .55, .50), (0, -78, 66))], (.12, -3.5, 1.35), (.16, 0, .36), 38)
 @view
-def g_food(): each('g_food', [('meat', (-.62, -.05, 0), (0, 0, -6)), ('cooler', (.06, .10, 0), (0, 0, 0), dict(open=95)), ('water_jug', (.62, 0, 0), (0, 0, -14))], (0, -2.0, 1.2), (-.02, 0, .22), 40)
+def g_food(): each('g_food', [('melon', (-.62, -.05, 0), (0, 0, -6)), ('cooler', (.06, .10, 0), (0, 0, 0), dict(open=95)), ('water_jug', (.62, 0, 0), (0, 0, -14))], (0, -2.0, 1.2), (-.02, 0, .22), 40)
 @view
 def g_beer(): each('g_beer', [('beer_bottle', (-.17, 0, 0), (0, 0, 8)), ('beer_bottle_empty', (-.06, .02, 0), (0, 0, -14)), ('beer_broken_neck', (.075, .0, 0), (0, 0, 20)), ('beer_broken_base', (.18, .02, 0), (0, 0, 0)), ('beer_shard_1', (.125, -.06, 0), (0, 0, 30)), ('beer_shard_2', (.03, -.07, 0), (0, 0, 110)), ('beer_shard_3', (.19, -.075, 0), (0, 0, 200))], (0, -.66, .30), (.01, 0, .085), 48, 1.5)
 @view
@@ -185,7 +185,7 @@ def e_rot(r_): return Matrix.Rotation(R(r_[2]), 4, 'Z') @ Matrix.Rotation(R(r_[1
 def two(rho, arm=(.02, -.42, -.10)): f = lambda: fist(rho, 0, 46-rho*40, -30, arm, .029, 8); return f, lambda: gone(f())
 def gone(a): m = mirrored(a); bpy.data.objects.remove(a); return m
 @view
-def hold_meat(): a, b = two(.135); eyes([('meat', (.02, .50, -.52), (0, 0, -30))], [(a, (.075, .585, -.39), (0, 0, 14)), (b, (-.05, .50, -.40), (0, 0, 0))], 'hold_meat')
+def hold_melon(): a, b = two(.135); eyes([('melon', (.02, .50, -.52), (0, 0, -30))], [(a, (.075, .585, -.39), (0, 0, 14)), (b, (-.05, .50, -.40), (0, 0, 0))], 'hold_melon')
 @view
 def hold_bale(): a, b = two(.16); eyes([('hay_bale', (0, .62, -.74), (0, 0, 0))], [(a, (.33, .60, -.52), (0, 0, 0)), (b, (-.33, .60, -.52), (0, 0, 0))], 'hold_bale')
 @view
@@ -199,14 +199,14 @@ def bed():
     """Everything there is, in the back of the truck."""
     truck(); sun((.55, .62, .62), 5.0); Z = 1.105; put_ = lambda n, x, y, yaw=0, z=0, rot=None, **k: get(n, (x, y, Z+z), rot or (0, 0, 180+yaw), **k)
     put_('hay_bale', .62, -.58, 4); put_('hay_bale', .58, -.56, -5, .40); put_('cooler', -.30, .52, -8, open=95); put_('spare_wheel', -.93, .30, 0, .49, (0, 74, 12)); put_('egg_crate', .84, 1.50, 8); put_('crate', .78, .55, 14); put_('lantern', .66, .50, -20, .449); put_('jar_fun_pills', .92, .60, 10, .449, hide=FULL)
-    put_('water_jug', .30, .62, -16); put_('gas_can', -.50, 1.12, -62); put_('meat', .16, 1.22, 14); put_('traffic_cone', -.84, 1.50, 20); put_('cattle_skull', -.22, 1.62, -10); put_('rope_coil', .30, 1.98, 30); put_('rock_big', .80, 2.22, 40); put_('rock_small', .40, 2.48, 10); put_('shovel', -.42, 2.42, 6); put_('plank', .15, 2.72, -3)
+    put_('water_jug', .30, .62, -16); put_('gas_can', -.50, 1.12, -62); put_('melon', .16, 1.22, 14); put_('traffic_cone', -.84, 1.50, 20); put_('cattle_skull', -.22, 1.62, -10); put_('rope_coil', .30, 1.98, 30); put_('rock_big', .80, 2.22, 40); put_('rock_small', .40, 2.48, 10); put_('shovel', -.42, 2.42, 6); put_('plank', .15, 2.72, -3)
     put_('beer_bottle', .14, 1.60, 10); put_('beer_bottle_empty', .30, 1.66, 0, .0365, (90, 0, 60)); put_('beer_broken_neck', .02, 2.05, 30); put_('beer_shard_1', -.06, 2.10); put_('beer_shard_2', .09, 2.13); put_('cash_roll', -.38, 2.05, 10); put_('cash_note', -.52, 2.12, 30); put_('cash_note', -.24, 2.14, -30)
     stage.guy('blue', (-.10, -.42, Z), 176, 'stand', 'cap'); snap('bed', (.02, 4.35, 3.05), (0, 1.02, 1.42), 25, 1.5, .1)
 @view
 def lineup():
     """From ten metres: does each still say what it is?"""
     start(); stage.world('noon', S); sun((-.5, -.75, .8)); x = -2.55; stage.guy('yellow', (-3.15, 0, 0), 0)
-    for n, w in (('hay_bale', 1.0), ('crate', .66), ('egg_crate', .64), ('cooler', .74), ('gas_can', .34), ('water_jug', .36), ('meat', .62), ('traffic_cone', .42), ('cattle_skull', .68), ('spare_wheel', 1.0), ('rock_big', .56), ('lantern', .24), ('beer_bottle', .14), ('jar_fun_pills', .14)):
+    for n, w in (('hay_bale', 1.0), ('crate', .66), ('egg_crate', .64), ('cooler', .74), ('gas_can', .34), ('water_jug', .36), ('melon', .62), ('traffic_cone', .42), ('cattle_skull', .68), ('spare_wheel', 1.0), ('rock_big', .56), ('lantern', .24), ('beer_bottle', .14), ('jar_fun_pills', .14)):
         x += w/2+.05; get(n, (x, 0, .50 if n == 'spare_wheel' else 0), (78, 0, 0) if n == 'spare_wheel' else (0, 0, 62 if n == 'gas_can' else 0), hide=FULL); x += w/2
     snap('lineup', (.95, -10, 1.6), (.92, 0, .66), 38, 4.9)
 if __name__ == '__main__':

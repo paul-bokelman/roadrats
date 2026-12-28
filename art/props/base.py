@@ -1,4 +1,4 @@
-"""What every prop here is built with. The modelling tools are the truck's (art/truck/kit.py) and the tiger's (art/tiger/lib.py);
+"""What every prop here is built with. The modelling tools are the truck's (art/truck/kit.py) and the sculpting ones in lib.py;
 this adds the colours, small details for things in the hand, and the export.
 Axes while building: x = the prop's left, y = backwards, z = up, so the .glb faces +Z."""
 import sys, os, math, random
@@ -64,7 +64,7 @@ def fix(o):
     o.data.polygons.foreach_set('use_smooth', [True]*len(o.data.polygons)); return o
 
 def sdf(f, lo, hi, vox, tris, mat, k=1):
-    """A smooth sculpted shape (tiger/lib.py) thinned to `tris` triangles."""
+    """A smooth sculpted shape (lib.py) thinned to `tris` triangles."""
     import lib
     o = lib.sculpt_mesh('s', lambda P: f(P), lo, hi, vox, tris); o.data.materials.append(MATS[mat]); kit.paint(o); return o
 

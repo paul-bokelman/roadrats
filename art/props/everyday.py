@@ -1,4 +1,4 @@
-"""The everyday set: things people carry, throw, drink, feed to the tiger or fall over. Every one stands or lies on its origin."""
+"""The everyday set: things people carry, throw, drink, eat or fall over. Every one stands or lies on its origin."""
 from base import *
 import lib
 PROPS = {}
@@ -88,40 +88,6 @@ def shard(seed, w, h):
         r = random.Random(seed); pts = [(-w/2, -h*.3), (w*.1, -h/2), (w/2, -h*.1), (w*.22, h/2), (-w*.3, h*.25)]; vs = [Vector((a+r.uniform(-.003, .003), b, .0025+.0035-16*a*a*.5+k)) for k in (0, .0042) for a, b in pts]; n = len(pts); o = mesh(vs, [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], ['eye_amber', 'eye_amber_l'], [0, 0]+[1]*n); o.data.transform(Matrix.Translation((0, 0, -min(v.co.z for v in o.data.vertices)))); return part(f'beer_shard_{seed}', [o], sharp=30)
     return f
 for i, (w, h) in enumerate(((.040, .052), (.030, .036), (.026, .024))): PROPS[f'beer_shard_{i+1}'] = shard(i+1, w, h)
-
-# ---------- meat ----------
-@prop
-def meat():
-    """The tiger's dinner: a leg of something, dressed like a bouquet. 0.70 x 0.32 x 0.31, along x."""
-    C = .152; A = np.array; ax = A([.82, -.55, .14]); ax = ax/np.linalg.norm(ax)            # the cut face looks to the side and to whoever carries it
-    def body(P):
-        d = lib.ell((.085, 0, C), (.205, .150, .150))(P); d = lib.smin(d, lib.cone((-.02, .0, C-.006), (-.215, .012, C-.02), .118, .046)(P), .07); d = lib.smin(d, lib.ell((.06, .07, C+.045), (.13, .09, .095))(P), .05); return lib.smax(d, (P-A([.150, 0, C])) @ ax, .020)
-    o = sdf(body, (-.30, -.19, -.03), (.30, .19, .34), .0052, 720, 'toy_skin'); shade(o, .72, 1.12); P = [o]; X = Vector((-ax[1], ax[0], 0)).normalized()*-1; N = Vector(ax); Y = N.cross(X); X = Y.cross(N); O = Vector((.150, 0, C)); t = bvh([o])
-    def F(a, b, l=0): return O+X*a+Y*b+N*(l+.0012)
-    ring = []
-    for i in range(30):                                                                  # find the edge of the cut face
-        q = 2*math.pi*i/30; d = X*math.cos(q)+Y*math.sin(q); lo = .02
-        while lo < .2 and body(np.array([O+d*lo-N*.004]))[0] < 0: lo += .002
-        ring.append(lo)
-    ring = [(ring[i-1]+ring[i]+ring[(i+1) % 30])/3 for i in range(30)]
-    def disc(k, m, l, wob=0, seed=1, c=(0, 0)):
-        r = random.Random(seed); return face_out(mesh([F(c[0], c[1], l+.0015)]+[F(c[0]+ring[i]*k*(1+r.uniform(-wob, wob))*math.cos(2*math.pi*i/30), c[1]+ring[i]*k*(1+r.uniform(-wob, wob))*math.sin(2*math.pi*i/30), l) for i in range(30)], [(0, i+1, (i+1) % 30+1) for i in range(30)], m, fix=False), F)
-    P += [disc(.985, 'toy_fat', .000), disc(.86, 'toy_meat', .0014, .035, 2)]; bx, by = .018, -.012
-    P += [ribbon([(a+bx*0, b) for a, b in q], w, lambda a, b, l=0: F(a, b, l+.0040), 'toy_fat', 3) for q, w in (([(-.095, .030), (-.060, .045), (-.040, .082)], .010), ([(-.085, -.040), (-.050, -.035), (-.028, -.070)], .009), ([(.062, .060), (.070, .025), (.100, .015)], .009), ([(.050, -.078), (.070, -.048)], .008), ([(-.052, .006), (-.036, .010)], .007))]
-    P += [lathe([(.036, -.01), (.036, .007), (.030, .011), (.021, .011), (.018, .006), (0, .006)], 16, F(bx, by), N, ['toy_bone', 'toy_marrow'], [0, 0, 0, 0, 1])]
-    b = sdf(lambda Q: lib.smin(lib.smin(lib.cone((-.20, .010, C-.018), (-.330, .018, C-.028), .026, .021)(Q), lib.ell((-.352, -.004, C-.018), (.030, .027, .030))(Q), .014), lib.ell((-.350, .042, C-.040), (.028, .026, .027))(Q), .014), (-.40, -.05, .05), (-.17, .09, .19), .0036, 230, 'toy_bone'); shade(b, .82, 1.04); P.append(b); M = 24; r = random.Random(5); rows = []
-    for x, g in ((-.262, .012), (-.235, .006), (-.205, .004), (-.175, .010), (-.12, .012), (-.06, .013), (-.01, .016), (.022, .030), (.042, .050)):      # the paper, pleated and flaring
-        row = []; c = Vector((x, .006 if x < -.1 else 0, C-.012 if x < -.1 else C))
-        for i in range(M):
-            q = 2*math.pi*i/M; d = Vector((0, math.cos(q), math.sin(q))); h = .015
-            while h < .24 and body(np.array([c+d*h]))[0] < 0: h += .003
-            pl = (.006 if i % 2 else -.001)*(1 if x > -.19 else .5); e = (.030 if (i*7) % 5 < 2 else -.012)*r.uniform(.5, 1.2) *.8 if x > .04 else (.006 if (i*7) % 5 < 2 else -.003) if x > .02 else 0; f = g+pl; z = c+d*(h+f)+Vector((e, 0, 0)); z.z = max(.004, z.z); row.append(z)
-        rows.append(row)
-    pa = kit.grid(rows, 'cloth_paper', wrap=True)
-    if sum(p.normal.dot(p.center-Vector((p.center.x, 0, C)))*p.area for p in pa.data.polygons) < 0: pa.data.flip_normals()
-    shade(pa, .84, 1.06, 0, .30); m = pa.modifiers.new('s', 'SOLIDIFY'); m.thickness = .005; m.offset = 1; apply(pa); P.append(pa); tie = [rows[2][i]+Vector((0, 0, .001)) for i in range(0, M, 2)]; cc = Vector((-.205, .006, C-.012)); tie = [cc+(v-cc)*1.05 for v in tie]; P += [tube(tie, .0075, 'cloth_twine', 5, True), tube([v+Vector((.016, 0, 0)) for v in tie], .0075, 'cloth_twine', 5, True)]
-    k = min(tie, key=lambda v: v.y-v.z); P += [tube(smooth_path([k, k+Vector((-.05*s-.005, -.030, .030)), k+Vector((-.075*s, -.036, -.004)), k+Vector((-.02*s, -.018, -.004)), k], 2), .0070, 'cloth_twine', 5) for s in (1, -1)]+[tube([k, k+Vector((-.02, -.020, -.030)), k+Vector((-.012, -.018, -.062))], .0065, 'cloth_twine', 4), box(k+Vector((0, -.010, 0)), (.024, .020, .022), 'cloth_twine', .007)]
-    o = part('meat', P, sharp=55); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_two_a', (.13, 0, .15), parent=o); grip('grip_two_b', (-.20, 0, .13), parent=o); return o
 
 # ---------- off the truck ----------
 @prop

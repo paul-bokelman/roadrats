@@ -49,7 +49,6 @@ Sizes are x, y, z. Triangles are with all parts.
 | `cooler` | 0.82 x 0.43 x 0.50, hollow; a fat foot, the lid askew and taped | 2,800 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.68 x 0.42 x 0.45; open: floor and four walls 0.035 thick, 0.34 high |
 | `gas_can` | 0.30 x 0.49 x 0.43; a fat belly, dents, a riveted cream patch | 1,600 | `cap`; `spout` (crooked), carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.21 x 0.40 x 0.37, box 0.12 x 0.07 x 0.17 on top |
 | `water_jug` | 0.32 x 0.43 x 0.34; fat foot, big orange cap | 1,700 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.15, height 0.35 |
-| `meat` | 0.60 x 0.37 x 0.43 | 2,600 | | two | 7 | meat | capsule along x, radius 0.14, length 0.50 |
 | `beer_bottle` | 0.09 x 0.22 | 1,200 | `cap` | one | 0.6 | glass | cylinder, radius 0.043, height 0.21 |
 | `beer_bottle_empty` | 0.09 x 0.21 | 860 | | one | 0.3 | glass | the same |
 | `beer_broken_neck` | 0.09 x 0.15 | 450 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.041, height 0.15 |
