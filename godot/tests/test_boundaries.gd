@@ -3,7 +3,7 @@ extends TestSuite
 ## A failure here means the code reaches round a system. Fix the code; an exception needs its reason beside it.
 
 ## Signals nobody listens to yet. Take them off as somebody does (the test asks for it), and keep it empty then.
-const UNLISTENED: Array[StringName] = [&"floored", &"plane_leaving", &"plane_left", &"coughed"]     # (Hands'; Stop's two: until sound and the ending hear the buyer's plane go; Truck's: until sound hears each stumble)
+const UNLISTENED: Array[StringName] = [&"floored", &"plane_leaving", &"plane_left"]     # (Hands'; Stop's two: until sound and the ending hear the buyer's plane go)
 ## Actions nothing reads yet. The test asks to take them off once they are read.
 const UNREAD: Array[StringName] = []
 ## Where the player's buttons are read. The player's own reader gets a line here; everybody else asks him.
