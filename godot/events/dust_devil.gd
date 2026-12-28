@@ -131,10 +131,12 @@ func _wander(delta: float) -> void:
 func is_at(place: Vector2, heading: Vector2, along: Vector2, goes: Vector2, then: float) -> void:
 	if Net.is_host() or not is_running():
 		return
-	if absf(seconds - then) > DRIFTS:           # (this machine was busy and its count of the seconds fell behind: the host's count is the one)
+	if absf(seconds - then) > DRIFTS:           # (this machine was busy and its count of the seconds fell behind: the host's count is the one, and his place with it)
 		seconds = then
-	place += goes * (seconds - then)             # (the word was on its way a while: where it is by now, by this machine's own count)
-	_at = place if _at.distance_to(place) > JUMPS else _at.lerp(place, 0.8)
+		_at = place
+	else:
+		place += goes * (seconds - then)         # (the word was on its way a while: where it is by now, by this machine's own count)
+		_at = place if _at.distance_to(place) > JUMPS else _at.lerp(place, 0.8)
 	_heading = heading
 	_along = along
 
