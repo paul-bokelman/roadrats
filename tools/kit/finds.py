@@ -7,8 +7,9 @@ finds_wrecks.py, finds_shacks.py and finds_camps.py.
         site.spot("small", (0.4, 0.9, 1.2))         # loot may lie here
         site.also("nose_dive_bits")                 # another piece of the kit that stands here too
 
-writes the model and piece (kit/finds/nose_dive), the place (finds/places/nose_dive.tscn: a Find with its marks) and, the
-first time, its def (finds/defs/nose_dive.tres). A find is crooked on purpose: lean, sag and patch with the tools below.
+writes the model and piece (kit/finds/nose_dive), the place (finds/places/nose_dive.tscn: a Find with its marks) and its
+def (finds/defs/nose_dive.tres). Its board at the road is a piece named nose_dive_sign (`@sign()`, `arrow_board`).
+A find is crooked on purpose: lean, sag and patch with the tools below.
 """
 import contextlib
 import math
