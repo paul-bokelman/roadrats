@@ -11,8 +11,7 @@ var target: Player = null           ## whom he is after
 var anger := 0.0                    ## seconds left of it
 var fury := 0                       ## how often he has been floored
 var furious := false                ## it doesn't pass while they are here: his pump is gone
-var loot: Dictionary[int, int] = {}              ## taken behind his back (the thing's instance id, and the thief's): he minds once he sees it in those hands
-var his: Dictionary[int, Vector3] = {}           ## what lay about his place when the run began (by instance id), and where
+var eyes: KeeperEyes                ## what he sees, and which things are his
 var map: KeeperMap
 
 var _keeper: Keeper
@@ -41,9 +40,7 @@ func _init(keeper: Keeper, place: TripPlace, stop: int) -> void:
 	_place = place
 	_stop = stop
 	map = KeeperMap.new(place.stops[stop].global_transform)
-	for thing: Thing in Thing.all:
-		if place.stops[stop].is_ancestor_of(thing):
-			his[thing.get_instance_id()] = thing.global_position
+	eyes = KeeperEyes.new(keeper, place.stops[stop])
 
 
 # --- What happens to him ----------------------------------------------------------------------------------------------------
@@ -84,44 +81,6 @@ func notice(by: Player) -> void:
 		_faces = target.eyes()
 		_tell(Keeper.Sign.POINTS, target.eyes())
 	_speak(true)
-
-
-## Is this one before his eyes right now? One ray, when something has happened: never every step.
-func sees(who: Player) -> bool:
-	if _keeper.doing == Keeper.Doing.LIES or not is_instance_valid(who):
-		return false
-	var eye := _keeper.global_position + Vector3.UP * _tuning.eyes
-	var to := who.eyes() - eye
-	var flat := Vector3(to.x, 0.0, to.z)
-	var ahead := Basis(Vector3.UP, _keeper.yaw) * Vector3.FORWARD
-	if flat.length() > _tuning.sees_far or flat.normalized().dot(ahead) < cos(deg_to_rad(_tuning.sees_wide)):
-		return false
-	var query := PhysicsRayQueryParameters3D.create(eye, who.eyes(), Layers.WORLD | Layers.TRUCK)
-	var through: Array[RID] = []
-	for i in 4:                                            # (glass and wire are no wall to his eyes)
-		query.exclude = through
-		var hit := _keeper.get_world_3d().direct_space_state.intersect_ray(query)
-		if hit.is_empty():
-			return true
-		if not (hit[&"collider"] as Node).is_in_group(Kit.SEE_THROUGH):
-			return false
-		through.append(hit[&"rid"] as RID)
-	return false
-
-
-## Is it one of his: it lay about his place, or was taken from his shelf without paying.
-func owns(thing: Thing) -> bool:
-	return his.has(thing.get_instance_id()) or loot.has(thing.get_instance_id())
-
-
-## Something was taken here behind his back: what the thief has in his hands now is what he must not be seen with.
-func suspect(thief: Player) -> void:
-	var hands := Hands.of(thief)
-	if hands == null:
-		return
-	for hold: HandsHold in hands.holds:
-		if hold.thing != null:
-			loot[hold.thing.get_instance_id()] = thief.get_instance_id()
 
 
 ## By hand. A shove makes him stagger, that is all; a fist floors him, and he minds.
@@ -272,27 +231,16 @@ func _look_about() -> void:
 func _look_for_his_things() -> void:
 	if _keeper.is_cross or _keeper.doing in [Keeper.Doing.LIES, Keeper.Doing.SHOUTS]:
 		return
-	for id: int in loot.keys():
-		var thing := instance_from_id(id) as Thing
-		var who := instance_from_id(loot[id]) as Player
-		if thing == null or who == null:
-			loot.erase(id)
-		elif thing.held_by != null and thing.held_by == Hands.of(who) and map.holds(who.global_position) and sees(who):
-			loot.clear()
-			_mind(who)
-			return
-	for player: Player in Player.everyone:   # (to pick his things up and throw them about is one thing, to walk off with them another)
-		var hands := Hands.of(player)
-		if hands == null or not map.holds(player.global_position):
-			continue
-		for hold: HandsHold in hands.holds:
-			var id := hold.thing.get_instance_id() if hold.thing != null else 0
-			if his.has(id) and player.global_position.distance_to(his[id]) > _tuning.carries_off and sees(player):
-				his.erase(id)
-				_mind(player)
-				return
-	if furious and _place.run.stop_here() == _stop and map.holds(_near.global_position) and not _near.ghost and sees(_near):
+	var caught := eyes.catches(map)
+	if caught != null:
+		_mind(caught)
+	elif furious and _place.run.stop_here() == _stop and map.holds(_near.global_position) and not _near.ghost and sees(_near):
 		notice(_near)
+
+
+## Is this one before his eyes right now?
+func sees(who: Player) -> bool:
+	return eyes.sees(who)
 
 
 func nearest(within: float) -> Player:
@@ -378,18 +326,8 @@ func _hunt(delta: float) -> Vector3:
 ## Whoever is before the broom gets it, thief or not.
 func _land_it() -> void:
 	_rests = _tuning.swing_rests
-	var at := _keeper.global_position
 	var ahead := Basis(Vector3.UP, _keeper.yaw) * Vector3.FORWARD
-	var hit: Player = null
-	var least := _tuning.swing_reach
-	for player: Player in Player.everyone:
-		var to := player.place().origin - at
-		var flat := Vector3(to.x, 0.0, to.z)
-		if player.down or player.seat != null or absf(to.y) > _tuning.swing_height or flat.length() > least \
-				or flat.normalized().dot(ahead) < _tuning.swing_wide:
-			continue
-		least = flat.length()
-		hit = player
+	var hit := eyes.before_broom(ahead)
 	if hit != null:
 		Hits.strike(hit, (ahead + Vector3.UP * 0.25).normalized() * _tuning.swing_blow)
 		Net.tell_all(_keeper, &"lands", [hit.global_position + Vector3.UP])
@@ -469,28 +407,13 @@ func _move(delta: float, way: Vector3) -> void:
 	elif _staggers > 0.0:
 		speed = speed.move_toward(Vector3.ZERO, _tuning.tumble_drag * delta)
 	else:
-		speed = _mind_people(speed.move_toward(way, _tuning.acceleration * delta))
+		speed = eyes.gives_way(speed.move_toward(way, _tuning.acceleration * delta))
 	if speed.is_zero_approx() and _keeper.is_on_floor() and _keeper.velocity.y <= 0.0:
 		_keeper.velocity = Vector3.ZERO
 		return
 	_keeper.velocity = Vector3(speed.x, maxf(_keeper.velocity.y - _tuning.gravity * delta, -20.0), speed.z)
 	_keeper.move_and_slide()
 	_stay_on_the_lot()
-
-
-## Nobody stands inside anybody: he gives way, so a friend can hold him up.
-func _mind_people(speed: Vector3) -> Vector3:
-	for player: Player in Player.everyone:
-		if player.ride != null or player.seat != null or player.down:
-			continue
-		var from := _keeper.global_position - player.place().origin
-		var apart := Vector3(from.x, 0.0, from.z)
-		var inside := _tuning.radius + player.tuning.radius - apart.length()
-		if inside <= 0.0 or absf(from.y) > player.body_height():
-			continue
-		var out := apart.normalized() if apart.length() > 0.01 else Vector3.RIGHT
-		speed += out * maxf(0.0, minf(inside * 15.0, 3.5) - speed.dot(out))
-	return speed
 
 
 func _stay_on_the_lot() -> void:

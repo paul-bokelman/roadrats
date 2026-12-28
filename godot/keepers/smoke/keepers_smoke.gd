@@ -165,7 +165,7 @@ func _client() -> void:
 	App.join("127.0.0.1:%d" % option("port").to_int())
 	check(await until(func() -> bool: return Net.is_online() and _here() and place.run.crew.size() == 2, FIRST_WAIT), "joined over the bad line")
 	_begin()
-	check(keeper.is_cross and _from_middle() > 15.0, "he is angry, and out at the edge, at once")
+	check(keeper.is_cross and _from_middle() > 15.0, "he is angry, and out at the edge, at once: %.1f m from the middle" % _from_middle())
 	_stand(Vector3(-26.0, 0.3, 4.0))
 	await pause(1.0)
 	check(keeper.show.broom.visible or get_viewport().get_camera_3d().global_position.distance_to(keeper.global_position) > Keeper.TUNING.wakes, "the broom is seen")

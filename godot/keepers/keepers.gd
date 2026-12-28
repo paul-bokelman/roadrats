@@ -50,8 +50,7 @@ func _ready() -> void:
 		_place.run.cash_changed.connect(_on_cash)
 		_place.things.broke.connect(_on_broke)
 		for stop: int in of_stop:
-			if _place.stops[stop].has_signal(&"pump_blew"):
-				_place.stops[stop].connect(&"pump_blew", _on_pump_blew.bind(stop))
+			_place.stops[stop].pump_blew.connect(_on_pump_blew.bind(stop))
 
 
 ## The shared cash is less, and somebody stands before a keeper: he was paid.
@@ -87,8 +86,9 @@ func anger(stop: int, by: Player = null) -> void:
 	if not of_stop.has(stop):
 		return
 	_cross[stop] = true
-	if _place.run.has_method(&"anger"):
-		_place.run.call(&"anger", stop)
+	if not _place.run.is_angry(stop):            # (the rules sell nothing where something is owed: until they have a call for it, he is owed a dollar)
+		_place.run.stolen[stop] += 1
+		_stolen[stop] = _place.run.stolen[stop]
 	of_stop[stop].mind.notice(by)
 
 
@@ -126,7 +126,7 @@ func _on_changed() -> void:
 				if saw(stop, player):
 					anger(stop, player)
 				else:
-					of_stop[stop].mind.suspect.call_deferred(player)       # (once he has it in his hands)
+					of_stop[stop].mind.eyes.suspect.call_deferred(player)       # (once he has it in his hands)
 				break
 
 
@@ -136,13 +136,13 @@ func _on_broke(thing: Thing, by: Player) -> void:
 		return
 	for stop: int in of_stop:
 		var mind := of_stop[stop].mind
-		if mind.owns(thing) and mind.map.holds(thing.global_position) and mind.nearest(Keeper.TUNING.wakes) != null:
+		if mind.eyes.owns(thing) and mind.map.holds(thing.global_position) and mind.nearest(Keeper.TUNING.wakes) != null:
 			anger(stop, by)
 			return
 
 
 ## His pump is gone: at whoever drove into it, or whoever is nearest, for as long as they stay.
-func _on_pump_blew(_at: Variant, stop: int) -> void:
+func _on_pump_blew(_at: Vector3, stop: int) -> void:
 	var mind := of_stop[stop].mind
 	mind.furious = true
 	mind.fury = Keeper.TUNING.fury_most
@@ -152,12 +152,4 @@ func _on_pump_blew(_at: Variant, stop: int) -> void:
 
 func _on_stage(stage: Run.Stage) -> void:
 	if stage == Run.Stage.DELIVERED:
-		buyer_looks_at(_cargo_at())
-
-
-## Where the cargo stands, whatever it is this week.
-func _cargo_at() -> Vector3:
-	var cargo: Variant = _place.get(&"cargo")
-	if cargo is Node and (cargo as Node).get(&"statue") is Node3D:
-		cargo = (cargo as Node).get(&"statue")
-	return (cargo as Node3D).global_position if cargo is Node3D else _place.trailer.global_position
+		buyer_looks_at(_place.cargo.global_position)

@@ -82,7 +82,7 @@ func test_taken_behind_his_back_he_minds_when_he_sees_it_in_my_hands() -> void:
 	var beer := await take(stop)
 	await seconds(1.0)
 	check(keeper.doing == Keeper.Doing.STANDS and not keeper.is_cross and keepers.sells(stop), "he knows nothing: %s" % Keeper.Doing.keys()[keeper.doing])
-	eq(keeper.mind.loot.keys(), [beer.get_instance_id()], "but it is his beer")
+	eq(keeper.mind.eyes.loot.keys(), [beer.get_instance_id()], "but it is his beer")
 	keeper.mind._works = false
 	keeper.mind._glance = 0.0
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.SHOUTS, 3.0), "he turns round, and there I stand with it")
@@ -106,7 +106,7 @@ func test_a_fist_floors_him_and_he_comes_for_whoever_it_was() -> void:
 	Hits.strike(keeper, (keeper.global_position - me.global_position).normalized() * 62.0, me)
 	await steps(3)
 	eq(keeper.doing, Keeper.Doing.LIES, "down he goes")
-	check(not keepers.sells(stop), "and sells nothing any more")
+	check(not keepers.sells(stop) and run.is_angry(stop), "and sells nothing any more, as the rules know")
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.CHASES and keeper.is_cross, 5.0), "up again, with the broom")
 	eq([keeper.mind.target, keeper.mind.fury], [me, 1], "after me, and angrier")
 
@@ -129,17 +129,17 @@ func test_his_things_broken_or_carried_off_anger_him() -> void:
 	await stand_before(3.0)
 	await he_watches(true)
 	var cone := place.things.put_out(&"traffic_cone", Transform3D(Basis.IDENTITY, me.global_position + Vector3(0.6, 0.3, 0.0)))
-	keeper.mind.his[cone.get_instance_id()] = cone.global_position
+	keeper.mind.eyes.his[cone.get_instance_id()] = cone.global_position
 	Hands.of(me).perform(&"pick_up", cone)
 	await seconds(0.6)
 	check(not keeper.is_cross and keeper.doing == Keeper.Doing.STANDS, "to pick it up is nothing")
-	keeper.mind.his[cone.get_instance_id()] = cone.global_position + Vector3(0.0, 0.0, 30.0)
+	keeper.mind.eyes.his[cone.get_instance_id()] = cone.global_position + Vector3(0.0, 0.0, 30.0)
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.SHOUTS, 1.0), "to walk off with it is")
 	eq(keeper.mind.target, me, "he saw who")
 	var other := await come_to(&"diner")
 	await stand_before(3.0)
 	var bottle := place.things.put_out(&"beer", Transform3D(Basis.IDENTITY, me.global_position + Vector3(0.6, 0.3, 0.0)))
-	keeper.mind.his[bottle.get_instance_id()] = bottle.global_position
+	keeper.mind.eyes.his[bottle.get_instance_id()] = bottle.global_position
 	await he_watches(false)
 	place.things.broke.emit(bottle, me)
 	check(keeper.doing == Keeper.Doing.SHOUTS and not keepers.sells(other), "what breaks he hears, looking or not")
@@ -148,11 +148,8 @@ func test_his_things_broken_or_carried_off_anger_him() -> void:
 
 func test_his_pump_blown_up_he_is_furious_for_as_long_as_we_stay() -> void:
 	var stop := await come_to(&"gas_station")
-	if not place.stops[stop].has_signal(&"pump_blew"):
-		print("    keepers: the gas station has no pump_blew yet")
-		return
 	await stand(Vector3(-1.0, 0.1, 7.0), stop)
-	place.stops[stop].emit_signal(&"pump_blew", place.stops[stop].global_position)
+	place.stops[stop].pump_blew.emit(place.stops[stop].global_position)
 	check(keeper.mind.furious and not keepers.sells(stop), "furious")
 	var hit := await until(func() -> bool: return me.down, 14.0)
 	check(hit, "he got me: %s" % here(stop))
@@ -250,7 +247,7 @@ func test_the_buyer_peers_at_the_cargo_and_steps_aside() -> void:
 	keepers.buyer_content.connect(func() -> void: told.append(1))
 	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 5.0), "delivered")
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.PEERS, 12.0), "he walks to it: %s" % here(stop))
-	var cargo := keepers._cargo_at()
+	var cargo := place.cargo.global_position
 	check(Vector2(keeper.global_position.x - cargo.x, keeper.global_position.z - cargo.z).length() < 3.0, "near the cargo: %s from it" % (keeper.global_position - cargo))
 	check(await until(func() -> bool: return keeper.doing == Keeper.Doing.STANDS and here(stop).z > -1.0, 25.0), "then beside the photo: %s" % here(stop))
 	eq(told.size(), 1, "and said so, once")
