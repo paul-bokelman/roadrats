@@ -162,6 +162,38 @@ func test_the_hud_is_empty_until_told_something() -> void:
 	hud.queue_free()
 
 
+func test_the_cash_shows_only_when_it_changes_and_no_meter_ever() -> void:
+	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	add_child(hud)
+	var trip := hud.get_node(^"%Trip") as Control
+	check(not trip.visible, "nothing at first")
+	hud.show_trip(0.9, 0.2, false, 40, "Next: the diner", 1200.0)
+	check(trip.visible and (trip.get_node(^"%Cash") as Label).text == "$40", "the wad, once")
+	eq(trip.find_children("*", "Control", true, false).size(), 1, "and nothing else: no gas, no heat, no way")
+	await seconds(HudTrip.STAYS + UiLook.FADE * 2.0)
+	check(not trip.visible, "then it is gone")
+	hud.show_trip(0.1, 0.9, true, 40, "Next: the diner", 300.0)
+	check(not trip.visible, "an empty tank shows nothing here: the dash does")
+	hud.show_trip(0.1, 0.9, true, 65, "Next: the diner", 300.0)
+	check(trip.visible and (trip.get_node(^"%Cash") as Label).text == "$65", "more money shows again")
+	hud.queue_free()
+
+
+func test_a_friend_is_listed_only_while_he_talks_or_is_in_trouble() -> void:
+	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	add_child(hud)
+	hud.set_member(2, "Sam")
+	var line := hud.get_node(^"%Crew").get_node(^"%Members").get_child(0) as Control
+	check(not line.visible, "quiet and fine: not there")
+	hud.set_talking(2, true)
+	check(line.visible, "talking: his name")
+	hud.set_talking(2, false)
+	check(not line.visible, "and gone again")
+	hud.set_member(2, "Sam", "Left behind")
+	check(line.visible, "in trouble: there until he isn't")
+	hud.queue_free()
+
+
 func test_what_he_can_do_with_what_he_holds() -> void:
 	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	add_child(hud)

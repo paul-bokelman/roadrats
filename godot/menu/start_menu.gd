@@ -12,6 +12,7 @@ var tuning := MenuTuning.standard()
 var crew := MenuCrew.new()
 var camera := MenuCamera.new()
 var screen: StartScreen = null            ## null once the run has begun
+var board := UiWorldSign.new()            ## the name and the choices, painted; it stays where it stands when the run begins
 
 var wardrobe: Wardrobe
 
@@ -43,12 +44,25 @@ func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	Net.player_left.connect(_on_left)
 	screen = SCREEN.instantiate() as StartScreen
 	add_child(screen)
+	add_child(board)
+	_stand_the_sign()
+	screen.paint_on(board)
 	screen.play.connect(Net.ask_host.bind(self, &"ask_begin"))
 	screen.dresses.connect(_dress)
 	screen.invites.connect(_invite)
 	place.hud.hud.hide()
 	if Net.is_host():
 		place.music.radio.play_quietly.call_deferred()      # (once: it tells whoever comes later by itself)
+
+
+## Beside the rig, on the ground, turned to the first view.
+func _stand_the_sign() -> void:
+	var frame := _place.truck.global_transform
+	var foot := frame * tuning.sign_at
+	foot.y = _place.desert.height(foot.x, foot.z)
+	var faces := frame * tuning.from - foot
+	faces.y = 0.0
+	board.global_transform = Transform3D(Basis.looking_at(-faces.normalized()).rotated(Vector3.UP, deg_to_rad(tuning.sign_turned)), foot)
 
 
 ## Host: only he starts the run.

@@ -78,16 +78,22 @@ func _get_draw_rect(rect: Rect2) -> Rect2:
 
 
 static func _add(item: RID, shape: PackedVector2Array, at: Vector2, colour: Color) -> void:
+	var points := tidy(shape)
+	if points.size() > 2:
+		RenderingServer.canvas_item_add_polygon(item, Transform2D(0.0, at) * points, PackedColorArray([colour]))
+		_pen(item, points, at, colour, 1.0)                 # (a soft edge: the fill alone is jagged)
+
+
+## The same shape, so that it can be filled: no two points on top of each other.
+static func tidy(shape: PackedVector2Array) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	for p: Vector2 in shape:                # (points on top of each other can't be filled)
+	for p: Vector2 in shape:
 		if points.is_empty() or (p.distance_to(points[-1]) > CLOSE and p.distance_to(points[0]) > CLOSE):
 			points.append(p)
 	if Geometry2D.triangulate_polygon(points).is_empty():
 		points = Geometry2D.convex_hull(shape)
 		points.resize(maxi(points.size() - 1, 0))
-	if points.size() > 2:
-		RenderingServer.canvas_item_add_polygon(item, Transform2D(0.0, at) * points, PackedColorArray([colour]))
-		_pen(item, points, at, colour, 1.0)                 # (a soft edge: the fill alone is jagged)
+	return points
 
 
 ## A line all the way round a shape.

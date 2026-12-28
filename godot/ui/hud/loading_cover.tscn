@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/hud/loading_cover.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme/ui_theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/kit/ui_route.gd" id="3"]
 
 [node name="LoadingCover" type="CanvasLayer"]
 layer = 5
@@ -15,12 +16,20 @@ anchor_bottom = 1.0
 theme = ExtResource("2")
 theme_type_variation = &"Cover"
 
-[node name="Words" type="Label" parent="Root"]
+[node name="Route" type="Control" parent="Root"]
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -32.0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Words" type="Label" parent="Root"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 96.0
+offset_bottom = 180.0
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_type_variation = &"HeadingText"
+theme_type_variation = &"TitleText"

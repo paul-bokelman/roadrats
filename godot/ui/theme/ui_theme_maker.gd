@@ -96,7 +96,7 @@ static func _edge(kind: StringName, wide: int) -> void:
 static func _panels() -> void:
 	var shadow := Color(_look.under, 0.45)
 	_panel(&"Shade", &"Panel", _flat(_look.shade))
-	_panel(&"Cover", &"Panel", _flat(_look.card))
+	_panel(&"Cover", &"Panel", _flat(_look.paper))
 	var sheet := _box(PaintBox.Kind.SHEET, _look.paper, UiLook.EDGE, UiLook.EDGE)       # the back of a road map, taped up
 	sheet.under = shadow
 	sheet.tape = _look.tape

@@ -37,6 +37,22 @@ func test_he_sits_on_the_truck_until_play() -> void:
 	check(not is_instance_valid(menu.crew), "a friend who leaves now finds nobody sitting there, and nothing breaks")
 
 
+func test_the_name_and_the_choices_are_painted_on_a_sign_in_the_world() -> void:
+	await _open()
+	await steps(3)
+	var camera := get_viewport().get_camera_3d()
+	check(not (menu.screen.get_node(^"%Logo") as Control).visible, "no name over the picture")
+	var spot := menu.board.rect_of(0, camera)
+	check(get_viewport().get_visible_rect().encloses(spot), "its first line is on the screen: %s" % spot)
+	check(_button("Play").get_global_rect().get_center().distance_to(spot.get_center()) < 16.0, "Play lies over it, unseen")
+	check(absf(menu.board.global_position.y - place.desert.height(menu.board.global_position.x, menu.board.global_position.z)) < 0.01, "it stands on the ground")
+	_button("Settings").grab_focus()
+	eq(menu.board.lit, 3, "the highlighter is on the line he is on")
+	_button("Play").pressed.emit()
+	await seconds(menu.tuning.swings + 0.3)
+	check(is_instance_valid(menu.board) and menu.board.lit == -1, "the run begins: the sign stays where it stands, with nothing marked")
+
+
 func test_every_place_can_be_stood_on() -> void:
 	await _open()
 	var me := place.players.me()

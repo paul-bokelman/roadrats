@@ -27,6 +27,10 @@ extends Resource
 @export var sun_turned := 0.0                       ## degrees, seen from the truck: the same light on it on every road
 @export var day_comes := 2.2                        ## seconds, from Play, until the run's own light
 
+@export_group("The sign")
+@export var sign_at := Vector3.ZERO                 ## its foot; it stands on the ground there, whatever this says of its height
+@export var sign_turned := 0.0                      ## degrees away from facing the first view squarely
+
 @export_group("The outfit")
 @export var near := Vector3.ZERO                    ## the camera, seen from the one who dresses: his -Z is ahead
 @export var near_at := Vector3.ZERO

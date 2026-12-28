@@ -83,6 +83,7 @@ func test_long_messages() -> void:
 func test_the_hud_at_its_fullest() -> void:
 	var hud := await _hud()
 	hud.show_carried("The heaviest spare wheel", 1234567)
+	hud.show_trip(0.0, 0.0, false, 1234567, "", 0.0)
 	hud.show_countdown(30, "Waiting for %s" % _name)
 	hud.say("%s is driving off: get on the truck!" % _name)
 	for id in 3:
@@ -92,12 +93,27 @@ func test_the_hud_at_its_fullest() -> void:
 	hud.show_prompt([UiKeyLine.make("Locked: ask the driver", &"use"), UiKeyLine.make("Grab", &"reach")])
 	await _fits(hud, "the whole HUD")
 	var parts: Array[Control] = []
-	for part: String in ["%Crew", "%Carry", "%Prompt", "%Countdown", "%Notice"]:
+	for part: String in ["%Crew", "%Carry", "%Prompt", "%Countdown", "%Notice", "%Trip"]:
 		parts.append(hud.get_node(part) as Control)
 	for i in parts.size():
 		for j in i:
 			check(not parts[i].get_global_rect().intersects(parts[j].get_global_rect()), "%s lies over %s" % [parts[i].name, parts[j].name])
 	hud.free()
+
+
+func test_the_longest_receipt() -> void:
+	var results := await _open("res://ui/screens/results_screen.tscn") as ResultsScreen
+	var ending := RunEnding.new()
+	for i in 6:
+		ending.lines.append(RunEnding.Line.new("Loose pieces", "Both arms and the head, brought along in a bucket", 123456))
+	ending.total = 1234567
+	for rank: String in RunEnding.RANKS:
+		if rank.length() > ending.rank.length():
+			ending.rank = rank
+	results.show_ending(ending, false, _name)
+	await get_tree().create_timer(ResultsScreen.FIRST + ResultsScreen.EVERY * 8.0 + ResultsScreen.STAMPED + 0.4).timeout
+	await _fits(results, "the longest receipt")
+	await _shut()
 
 
 func test_this_test_sees_what_is_wrong_in() -> void:

@@ -12,6 +12,13 @@ back_closes = false
 [node name="Shade" parent="Root" index="0"]
 visible = false
 
+[node name="Spots" type="Control" parent="Root" index="1"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Logo" type="Label" parent="Root/Edge" index="0"]
 unique_name_in_owner = true
 size_flags_horizontal = 0
@@ -19,8 +26,6 @@ size_flags_vertical = 0
 mouse_filter = 2
 theme = ExtResource("3")
 theme_type_variation = &"LogoText"
-text = "Road
-Rats"
 uppercase = true
 
 [node name="Panel" parent="Root/Edge" index="1"]

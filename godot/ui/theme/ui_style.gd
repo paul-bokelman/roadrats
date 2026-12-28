@@ -21,6 +21,8 @@ extends Resource
 @export var pencil := Color("6d5d4b")        ## what is written small, and ruled lines
 @export var accent := Color("ffd53d")        ## a highlighter over the one you are on
 @export var grease := Color("d8432b")        ## the red grease pencil: arrows, ticks, stamps
+@export var wood := Color("8a6444")          ## a sign in the world: its posts
+@export var sign_paint := Color("c8472e")    ## and what its planks were painted with
 @export var good_ink := Color("3d7a3a")
 @export var warning_ink := Color("b3601a")
 @export var bad_ink := Color("b3301f")

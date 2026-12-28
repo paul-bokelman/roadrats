@@ -12,8 +12,8 @@ const MUSIC: Array[String] = [
 const MUSIC_NOTE := "From freemusicarchive.org. We cut and levelled all of it, and made most of it sound like a small speaker."
 const LICENCES := "creativecommons.org/licenses/by/4.0\ncreativecommons.org/licenses/by/3.0\ncreativecommons.org/licenses/by/2.0/fr"
 const FONTS: Array[String] = [
-	"Lilita One. Copyright 2011 Juan Montoreano. SIL Open Font License 1.1",
-	"Fredoka. Copyright 2016 The Fredoka Project Authors. SIL Open Font License 1.1",
+	"Caveat Brush. Copyright 2015 Google Inc. SIL Open Font License 1.1",
+	"Patrick Hand. Copyright 2010-2012 Patrick Wagesreiter. SIL Open Font License 1.1",
 ]
 const FONTS_NOTE := "openfontlicense.org"
 const STEP := 90                            ## pixels a press scrolls
