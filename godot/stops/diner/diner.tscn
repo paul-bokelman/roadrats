@@ -113,7 +113,6 @@ rotation_degrees = Vector3(0, 0, 0)
 [node name="DinerLamps" parent="." instance=ExtResource("diner_lamps")]
 position = Vector3(12.6, 8.4, -3.4)
 rotation_degrees = Vector3(0, 169, 0)
-scale = Vector3(1.12, 1, 1)
 
 [node name="MenuBoard" parent="." instance=ExtResource("menu_board")]
 position = Vector3(3.0, 0, -2.7)

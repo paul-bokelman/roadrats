@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://things/thing.tscn" id="thing"]
 [ext_resource type="PackedScene" path="res://kit/stops/runway_lamp.tscn" id="runway_lamp"]
 [ext_resource type="PackedScene" path="res://kit/stops/fuel_drums.tscn" id="fuel_drums"]
+[ext_resource type="PackedScene" path="res://kit/stops/stash.tscn" id="stash"]
 [ext_resource type="PackedScene" path="res://kit/stops/folding_table.tscn" id="folding_table"]
 [ext_resource type="PackedScene" path="res://kit/stops/cash_case.tscn" id="cash_case"]
 [ext_resource type="PackedScene" path="res://kit/stops/lone_chair.tscn" id="lone_chair"]
@@ -92,6 +93,14 @@ rotation_degrees = Vector3(0, 40, 0)
 position = Vector3(1.0, 0, -10.0)
 rotation_degrees = Vector3(0, 15, 0)
 
+[node name="Stash" parent="." instance=ExtResource("stash")]
+position = Vector3(-9.6, 0.05, -12.6)
+rotation_degrees = Vector3(0, 28, 0)
+
+[node name="Stash2" parent="." instance=ExtResource("stash")]
+position = Vector3(-2.9, 0.05, -12.3)
+rotation_degrees = Vector3(0, -78, 0)
+
 [node name="Loose" type="Node3D" parent="."]
 
 [node name="Crate" parent="Loose" instance=ExtResource("thing")]
@@ -110,7 +119,7 @@ rotation_degrees = Vector3(0, 35, 0)
 kind = &"crate"
 
 [node name="Crate4" parent="Loose" instance=ExtResource("thing")]
-position = Vector3(-3.2, 0.4, -12.5)
+position = Vector3(-6.2, 0.4, -13.2)
 rotation_degrees = Vector3(0, 0, 0)
 kind = &"crate"
 
@@ -125,7 +134,7 @@ rotation_degrees = Vector3(0, -40, 0)
 kind = &"gas_can"
 
 [node name="Rope" parent="Loose" instance=ExtResource("thing")]
-position = Vector3(-3.0, 1.0, -12.5)
+position = Vector3(-6.2, 1.0, -13.2)
 rotation_degrees = Vector3(0, 0, 0)
 kind = &"rope"
 

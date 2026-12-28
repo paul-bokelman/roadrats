@@ -173,7 +173,7 @@ def sign_buyer(m):
             for z in (-1, 1):
                 m.tube([(x, 0.1, z * 0.1), (x, 0.55, z * 0.35), (x, 0.42, z * 0.7)], 0.035, CAGE, "paint", sides=5)
                 ball(m, 0.13, (x, 0.34, z * 0.72), WARM, "glow", 8, 5)
-    m.solid((5.6, 3.6, 0.36), (0.6, 4.9, 0))
+    m.solid((5.3, 3.6, 0.36), (0.45, 4.9, 0))
 
 
 @piece("stops")
@@ -380,3 +380,29 @@ def bulb(m):
     m.lathe([(0.05, -0.92), (0.07, -1.0), (0.24, -1.13), (0.25, -1.15), (0.20, -1.13)], (0, 0, 0), GREEN, "paint", sides=18)
     ball(m, 0.075, (0, -1.15, 0), WARM, "glow", 12, 8)
     m.solid((0.4, 0.25, 0.4), (0, -1.2, 0))
+
+
+@piece("stops")
+def stash(m):
+    """What the buyer bought before: big crates stacked anyhow, their labels fooling nobody. Faces +z; 3.4 wide, 2.6 high."""
+    m.rounds = 2
+
+    def crate(size, at, turn, tone, text=None, ink=PLUM):
+        w, h, d = size
+        with m.moved(at, turn):
+            m.box((w, h, d), (0, 0, 0), tone, "wood", bevel=0.03, wob=0.03)
+            for x in (-1, 1):
+                m.box((0.12, h + 0.03, d + 0.05), (x * (w / 2 - 0.1), 0, 0), tuple(c * 0.82 for c in tone), "wood", bevel=0.015)
+            for y in (0.02, h - 0.14):
+                m.box((w + 0.05, 0.12, d + 0.05), (0, y, 0), tuple(c * 0.88 for c in tone), "wood", bevel=0.015)
+            if text:
+                words(m, text, min(0.26, h * 0.3), (0, h * 0.5, d / 2 + 0.005), ink, thick=0.012, wide=w - 0.45, crooked=4)
+        m.solid(size, at, turn)
+    crate((1.5, 1.1, 1.1), (-0.9, 0, 0), (0, 6, 0), WOOD, "NOT ART")
+    crate((1.3, 1.0, 1.0), (0.7, 0, 0.1), (0, -9, 0), WOOD_PALE, "SOCKS", RED)
+    crate((1.2, 0.8, 0.9), (-0.5, 1.1, -0.05), (0, -14, 3), WOOD_PALE, "FRAGILE", RED)
+    crate((0.8, 0.7, 0.7), (0.8, 1.0, 0.0), (0, 20, -4), WOOD, "?")
+    crate((0.7, 0.6, 0.6), (-0.3, 1.9, -0.05), (0, 31, -6), WOOD_DARK)
+    # under a sheet at the end: nobody asks
+    m.lathe([(0.75, 0), (0.7, 0.5), (0.42, 1.25), (0.3, 1.5), (0.34, 1.7), (0.2, 1.95), (0.02, 2.0)], (2.1, 0, -0.1), (0.46, 0.66, 0.82), "cloth", (0, 0, -3), sides=10)
+    m.solid_round(0.7, 1.9, (2.1, 0, -0.1))

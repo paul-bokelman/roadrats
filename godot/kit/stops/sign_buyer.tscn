@@ -11,7 +11,7 @@ radius = 0.27
 height = 9.18
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(7.56, 4.86, 0.486)
+size = Vector3(7.155, 4.86, 0.486)
 
 [node name="SignBuyer" type="StaticBody3D"]
 
@@ -26,5 +26,5 @@ position = Vector3(2.565, 4.59, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(0.81, 9.045, 0)
+position = Vector3(0.6075, 9.045, 0)
 shape = SubResource("solid3")

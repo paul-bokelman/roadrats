@@ -161,13 +161,13 @@ def sign_diner(m):
         with m.moved((1.5, -0.65, 0)):
             both_sides(m, lambda: words(m, "NOT", 0.9, (0, 0, 0.055), PLUM, thick=0.04, crooked=4, wide=2.7))
         m.cyl(0.11, 0.3, (0.1, -0.12, 0), CAGE, "paint", sides=8, lie="z", bevel=0.02)
-    m.solid((5.5, 2.6, 0.44), (0, 5.45, 0))
+    m.solid((5.0, 2.6, 0.44), (0.25, 5.45, 0))
 
 
 @piece("stops", shadow=False)
 def diner_lamps(m):
-    """Ten metres of lamps on a wire that hangs: from 0 to +x, where it ends 2 m lower. Between a sign and a roof."""
-    span, fall, sag = 10.0, -2.0, 1.3
+    """Eleven metres of lamps on a wire that hangs: from 0 to +x, where it ends 2 m lower. Between a sign and a roof."""
+    span, fall, sag = 11.3, -2.0, 1.3
     points = []
     for k in range(21):
         t = k / 20
@@ -178,6 +178,7 @@ def diner_lamps(m):
         tone = (WARM, WARM, (1.0, 0.45, 0.3), WARM, (0.6, 0.95, 0.8))[k % 5]
         m.cyl(0.035, 0.07, (x, y - 0.08, z), PLUM, "rubber", sides=6, bevel=0)
         ball(m, 0.085, (x, y - 0.15, z), tone, "glow", 8, 5, squash=1.2)
+    m.solid((0.3, 0.2, 0.3), (span / 2, -2.4, 0.15))      # (where it hangs lowest, far over everybody's head)
 
 
 @piece("stops")
