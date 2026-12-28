@@ -94,6 +94,7 @@ void fragment() {
 	SPECULAR = gloss * mix(0.22, 0.6, metal);        // (the sky barely shows in paint)
 	streak = hand.r;
 	glint = gloss;
+	FOG = haze(VERTEX, INV_VIEW_MATRIX);
 #ifdef SEE_THROUGH
 	ALPHA = there;
 #endif

@@ -31,3 +31,5 @@ haze_most = 0.92
 exposure = 1.0
 dust = 0.4
 haze_sun = 0.15
+haze_far = Color(0.5, 0.44, 0.62, 1)
+haze_turn = 700.0

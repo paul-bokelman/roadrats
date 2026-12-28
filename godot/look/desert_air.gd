@@ -95,6 +95,15 @@ func _show_mood() -> void:
 	environment.fog_depth_curve = mood.haze_curve
 	environment.fog_density = mood.haze_most
 	environment.fog_sun_scatter = mood.haze_sun
+	var near := mood.haze.srgb_to_linear() * SKY_BRIGHTNESS
+	var far := mood.haze_far.srgb_to_linear() * SKY_BRIGHTNESS
+	var light := mood.sun_colour.srgb_to_linear() * mood.sun_energy
+	var to_sun := way(mood.sun_height, mood.sun_turn)
+	RenderingServer.global_shader_parameter_set(&"haze_near", Vector4(near.r, near.g, near.b, mood.haze_most))
+	RenderingServer.global_shader_parameter_set(&"haze_far", Vector4(far.r, far.g, far.b, mood.haze_turn))
+	RenderingServer.global_shader_parameter_set(&"haze_span", Vector4(mood.haze_begin, mood.haze_end, mood.haze_curve, mood.haze_sun))
+	RenderingServer.global_shader_parameter_set(&"haze_glow", Vector4(light.r, light.g, light.b, 0.0))
+	RenderingServer.global_shader_parameter_set(&"haze_sun", Vector4(to_sun.x, to_sun.y, to_sun.z, 0.0))
 	environment.tonemap_exposure = mood.exposure
 	_dust.visible = mood.dust > 0.02
 	var specks := _dust.material_override as ShaderMaterial

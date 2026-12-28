@@ -43,6 +43,7 @@ void fragment() {
 	colour = mix(colour, mix(dust.rgb, rock * 1.3 + 0.05, 0.35) * mix(0.93, 1.05, hand.r), lying * 0.9);
 	ALBEDO = colour;
 	ROUGHNESS = 1.0;
+	FOG = haze(VERTEX, INV_VIEW_MATRIX);
 }
 
 void light() {

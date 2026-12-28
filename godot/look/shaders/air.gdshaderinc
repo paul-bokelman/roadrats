@@ -22,4 +22,21 @@ float sheen(vec3 n, vec3 l, vec3 v, float rough) {
 	float d = nh * nh * (a * a - 1.0) + 1.0;
 	return a * a / (PI * d * d) * max(dot(n, l), 0.0) * 0.25;
 }
+
+// The haze: its own colour near, turning to another far off, and glowing toward the sun. DesertAir sets these for the
+// whole game (project.godot, shader_globals); every surface ends its fragment() with `FOG = haze(VERTEX, INV_VIEW_MATRIX);`,
+// which takes the place of the engine's fog (that one still covers whatever is not drawn by the look's shaders).
+global uniform vec4 haze_near;   // rgb: linear, as bright as the sky. a: the most it hides
+global uniform vec4 haze_far;    // rgb. a: metres by which the colour has turned
+global uniform vec4 haze_span;   // metres where it begins, where it is thickest; the curve; how much it glows toward the sun
+global uniform vec4 haze_glow;   // rgb: the sun's light in it
+global uniform vec4 haze_sun;    // xyz: toward the sun, in the world
+vec4 haze(vec3 vertex, mat4 to_world) {
+	float far = length(vertex);
+	float thick = pow(smoothstep(haze_span.x, haze_span.y, far), haze_span.z) * haze_near.a;
+	vec3 colour = mix(haze_near.rgb, haze_far.rgb, smoothstep(haze_span.x, haze_far.a, far));
+	float toward = max(dot((to_world * vec4(vertex / max(far, 0.001), 0.0)).xyz, haze_sun.xyz), 0.0);
+	toward *= toward; toward *= toward;
+	return vec4(colour + haze_glow.rgb * (toward * toward * haze_span.w), thick);
+}
 #endif

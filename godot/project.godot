@@ -147,3 +147,26 @@ theme/custom="res://ui/theme/ui_theme.tres"
 [rendering]
 
 occlusion_culling/use_occlusion_culling=true
+
+[shader_globals]
+
+haze_near={
+"type": "vec4",
+"value": Vector4(1, 0.9, 0.7, 0.88)
+}
+haze_far={
+"type": "vec4",
+"value": Vector4(0.75, 0.72, 1, 900)
+}
+haze_span={
+"type": "vec4",
+"value": Vector4(30, 1000, 0.58, 0.12)
+}
+haze_glow={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
+haze_sun={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}

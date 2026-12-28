@@ -14,6 +14,7 @@ void fragment() {
 	float near = 1.0 - smoothstep(25.0, 90.0, -VERTEX.z);
 	ALBEDO = desert_floor(world.xz, to_linear(COLOR.rgb) * base.rgb, COLOR.a, near);
 	ROUGHNESS = 1.0;
+	FOG = haze(VERTEX, INV_VIEW_MATRIX);
 }
 
 void light() {

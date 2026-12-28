@@ -26,6 +26,8 @@ extends Resource
 @export var fill_energy := 1.0
 @export_group("Haze")
 @export var haze := Color.WHITE
+@export var haze_far := Color.WHITE       ## what the haze turns to far off
+@export var haze_turn := 900.0            ## metres by which it has turned
 @export var haze_begin := 60.0            ## metres
 @export var haze_end := 2600.0
 @export var haze_curve := 0.6             ## below 1: it comes on quickly, then slowly

@@ -43,6 +43,7 @@ void fragment() {
 	dirt = mix(dirt, ground, smoothstep(half_width + shoulder * 0.2, half_width + shoulder, across + ragged * 0.9));
 	ALBEDO = mix(hard, dirt, on_dirt);
 	ROUGHNESS = 1.0;
+	FOG = haze(VERTEX, INV_VIEW_MATRIX);
 }
 
 void light() {
