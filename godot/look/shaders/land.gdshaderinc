@@ -27,3 +27,12 @@ vec3 desert_floor(vec2 at, vec3 ground, float plain, float near) {
 	}
 	return mix(colour, colour * vec3(0.90, 0.84, 0.84), (1.0 - plain) * 0.6);
 }
+
+// The sand at the feet of whoever walks: the brush seen from near. Hard-edged dabs and dry strokes a hand wide (one more
+// look at the paint, only within 9 m). close: 1 at the feet, 0 from 9 m.
+vec3 desert_close(vec2 at, vec3 colour, float close, float plain) {
+	vec4 hand = texture(paint, at * vec2(0.41, 0.73) + 0.21);
+	colour *= 1.0 + (hand.b - 0.5) * 0.18 * close;
+	colour = mix(colour, colour * vec3(0.87, 0.82, 0.84), smoothstep(0.70, 0.72, hand.g) * close * plain * 0.8);
+	return mix(colour, colour * vec3(1.08, 1.07, 1.02) + 0.015, smoothstep(0.72, 0.74, 1.0 - hand.g) * close * 0.85);
+}

@@ -62,7 +62,7 @@ A model carries **shape and plain colour only**. The paint is laid on by the one
 
 ## 3. The land
 - **Rock** (`rock`): strata in four flat tones whose edges a dry brush has dragged, lying level through the whole valley; a cap of gold sand on whatever lies flat, with a ragged edge, tinted by the rock under it; a few dabs of redder and bluer rock up close. Give it the rock's colour in the vertices and alpha 0 on edges. Big simple forms: a few dozen faces, each plane one value of light.
-- **Sand** (`sand`): long sweeps of the brush with the wind, two tones with a dragged edge between them, dabs of a redder and a paler sand, fields of ripples near. Vertex colour is the ground's colour there; alpha 0 is gravel.
+- **Sand** (`sand`): long sweeps of the brush with the wind, two tones with a dragged edge between them, dabs of a redder and a paler sand, fields of ripples near, and at the feet of whoever walks hard-edged dabs and dry strokes a hand wide. Vertex colour is the ground's colour there; alpha 0 is gravel.
 - **Road** (`asphalt`, `dirt`): rolled on along the road; its edge crumbles into the sand.
 - Far off only the big tones are left. Nothing shows as a weave.
 - **Dense where it matters** (the road's edge, stops, finds, landmarks), wide open between. Landmarks are read from a kilometre: one strong silhouette each.

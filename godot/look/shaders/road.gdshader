@@ -20,6 +20,10 @@ void vertex() {
 void fragment() {
 	float near = 1.0 - smoothstep(25.0, 90.0, -VERTEX.z);
 	vec3 ground = desert_floor(world.xz, to_linear(COLOR.rgb), COLOR.a, near);
+	float close = 1.0 - smoothstep(2.5, 9.0, -VERTEX.z);       // (as the sand does, or the shoulder shows a seam)
+	if (close > 0.0) {
+		ground = desert_close(world.xz, ground, close, COLOR.a);
+	}
 	float across = abs(UV.x);
 	float px = fwidth(UV.x);
 	float ragged = texture(marks, UV * vec2(0.05, 0.11)).r * 0.6 + texture(marks, UV.yx * 0.43).r * 0.4;   // 0..1

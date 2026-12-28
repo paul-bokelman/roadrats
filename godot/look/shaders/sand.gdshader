@@ -12,7 +12,9 @@ void vertex() {
 
 void fragment() {
 	float near = 1.0 - smoothstep(25.0, 90.0, -VERTEX.z);
-	ALBEDO = desert_floor(world.xz, to_linear(COLOR.rgb) * base.rgb, COLOR.a, near);
+	float close = 1.0 - smoothstep(2.5, 9.0, -VERTEX.z);
+	vec3 colour = desert_floor(world.xz, to_linear(COLOR.rgb) * base.rgb, COLOR.a, near);
+	ALBEDO = close > 0.0 ? desert_close(world.xz, colour, close, COLOR.a) : colour;
 	ROUGHNESS = 1.0;
 	FOG = haze(VERTEX, INV_VIEW_MATRIX);
 }
