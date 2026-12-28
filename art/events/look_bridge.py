@@ -13,7 +13,7 @@ if 'b' in want: shoot(T('b'), (-1.5, SP / 2 + 9.6, 1.75), (-1.75, 0, 1.0), 26, s
 L = loose.build()
 for s in [s for o in L.values() for s in o.material_slots]: dress(s.material)
 loose.put(L, 'wreck', (3.2, 4.0, -52), 24); loose.hide(L)
-r = rig(-1.6, z=-sag * .93, tigers=True, pitch=0)
+r = rig(-1.6, z=-sag * .93, tigers=False, pitch=0)
 if 'c' in want: shoot(T('c'), (-29, 13, 3.4), (0, 0, -2.6), 27, sz)
 if 'd' in want: shoot(T('d'), (1.05, 6.9, 2.45 - sag * .9), (2.6, 3.4, -8), 15, sz)
 if 'e' in want: shoot(T('e'), (.75, 6.0, 2.5 - sag * .9), (1.2, 18, -.6), 20, sz)
