@@ -59,6 +59,16 @@ Names may be added to; don't change these without telling the lead.
 ### Screen (`ui`)
 The HUD keeps the calls it has (it may add): `flow` stops calling the meters. Nothing on the screen shows gas, heat or strength.
 
+### Names added since the start (newest last; look here again when you join something up)
+- **`truck`, 19:35:**
+  - For `people`: `ride.tossed(speed)` fires on every machine when the deck drops away under riders (a bump, a landing): whoever rides it and holds nothing gets `speed` m/s upwards (2 to 5) and loses his footing. `ride.felt.y` is the middle of the deck and can exceed gravity. Rails: bodies `RailLeft`, `RailRight`, `RailFront` under the truck, in `HandRail.GROUP`.
+  - For `terrain`: wheels read `RideWheels.softness`, a `Callable(position) -> 0..1` (joined to `desert.softness` when it exists); from about 0.45 the rig bogs to a stop. To make the truck buck, the ground needs real size: washboard 4 to 5 cm at 1.2 m, ruts 20 cm deep, rocks 15 to 35 cm, a washout 0.5 m deep.
+  - For `things`: a laid plank's body goes in the group `RideWheels.GROUND` (`&"wheel_ground"`): then it is ground to a wheel.
+  - For `flow`: `ride.parts.lost(id)` and `fitted(id)` on every machine (`truck` adds the two lines in `trip_joins` that tell the run), `truck.set_coughs(on)` (host), `truck.lights(on)` (each machine), `(truck.look as TruckLook).gas = 0..1` for the needle.
+  - For `events` and `stops`: `ride.knock(speed, at_world)`.
+  - For `sound`: `ride.parts.rattles(id, 0..1)`, `truck.coughed`, `truck.engine_loud()` (1, or 1.6 with the hood off), `ride.tossed`.
+  - The tailgate is now shut (a 0.54 m board at the back), so that losing it lets the load out.
+
 ## Who builds what
 Each owner: read the charter, TEAM.md, this file, your sections of `docs/ARCHITECTURE.md` and the `CLAUDE.md` in your folders; rewrite your architecture section and your folder's `CLAUDE.md` when you change how it works.
 
