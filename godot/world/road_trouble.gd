@@ -19,6 +19,7 @@ var across := Vector2.ZERO
 var rocks := PackedVector3Array()
 ## The way past, for a script driver: metres along (x) and metres across to steer for (y), in order.
 var way := PackedVector2Array()
+var ease := 24.0                 ## metres in which the way leaves the middle and comes back to it
 var track := PackedVector2Array() ## a washout right across the road: the way round it on the map, worn by others (it is in road.tracks too)
 
 
@@ -37,8 +38,8 @@ func way_at(metres: float) -> float:
 	if way.is_empty():
 		return 0.0
 	if metres <= way[0].x:
-		return way[0].y * smoothstep(way[0].x - 24.0, way[0].x, metres)
+		return way[0].y * smoothstep(way[0].x - ease, way[0].x, metres)
 	for i in range(1, way.size()):
 		if metres <= way[i].x:
 			return lerpf(way[i - 1].y, way[i].y, smoothstep(way[i - 1].x, way[i].x, metres))
-	return way[-1].y * (1.0 - smoothstep(way[-1].x, way[-1].x + 24.0, metres))
+	return way[-1].y * (1.0 - smoothstep(way[-1].x, way[-1].x + ease, metres))

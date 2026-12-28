@@ -109,17 +109,21 @@ static func _washout(road: Road, one: RoadTrouble, dice: RandomNumberGenerator) 
 	for k in range(maxi(i - 20, 0), mini(i + 21, road.points.size())):
 		room = minf(room, (road.room_right[k] if side > 0.0 else road.room_left[k]) if (road.rim_right[k] if side > 0.0 else road.rim_left[k]) > 0.0 else 0.0)
 	whole = whole and room > 36.0 and road.kinds[i] in [Kind.FLATS, Kind.HILLS]
-	var ends := 8.6 if whole else dice.randf_range(0.2, 1.0)
+	for squeeze: Vector3 in road.squeezes:
+		whole = whole and absf(squeeze.x - one.at) > 60.0          # (a fin of rock would stand in the way round)
+	var ends := 7.0 if whole else dice.randf_range(0.2, 1.0)
 	one.across = Vector2(-40.0, ends) if side > 0.0 else Vector2(-ends, 40.0)
 	var past := (ends + (3.4 if whole else 2.5)) * side
-	one.way = PackedVector2Array([Vector2(one.at - 13.0, past), Vector2(one.at + 13.0, past)])
+	var hold := 9.0 if whole else 13.0
+	one.way = PackedVector2Array([Vector2(one.at - hold, past), Vector2(one.at + hold, past)])
 	if whole:
-		# others have gone round it before: their wheels show, and nothing stands in the way
+		# others have gone round it before: their wheels show, and nothing stands in the way. A long way out and back:
+		# the trailer has to follow (over 21 m it folded 42 degrees)
+		one.ease = 33.0
 		var track := PackedVector2Array()
-		for step in 21:
-			var metres := one.at - 34.0 + step * 3.4
-			var out := past * smoothstep(34.0, 13.0, absf(metres - one.at))
-			var at := road.at(metres) * Vector3(out, 0.0, 0.0)
+		for step in 23:
+			var metres := one.at - 44.0 + step * 4.0
+			var at := road.at(metres) * Vector3(one.way_at(metres), 0.0, 0.0)
 			track.append(Vector2(at.x, at.z))
 		one.track = track
 
