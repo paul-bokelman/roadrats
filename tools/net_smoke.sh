@@ -4,7 +4,6 @@
 #   (100 20 5 if not given), measured. IDLE=300: how many seconds the client stands still on the trailer (10 if not given). KEEP=/abs/folder keeps what they saw, for truck/track/track_film.tscn (--view=friend --seen=/abs/folder).
 #   tools/net_smoke.sh game [delay] [jitter] [loss]: two copies play a short run, from the start to the buyer, over the same bad line. FRIENDS=2 or 3: one more grabs the wheel, another is left behind.
 #   tools/net_smoke.sh edges [delay] [jitter] [loss]: three copies; the host opens his game from the pause menu in the middle of a drive, friends leave (at the wheel, with the meat, knocked out, as a ghost) and come back, all die, and both failed endings.
-#   tools/net_smoke.sh tiger [delay] [jitter] [loss]: two copies watch the same tiger, are swiped and shut it in again, over the same bad line. FRIENDS=3: four copies.
 #   tools/net_smoke.sh player [delay] [jitter] [loss]: two copies see each other as ghosts, small, floating, put elsewhere and dressed, over the same bad line.
 #   tools/net_smoke.sh things [delay] [jitter] [loss]: two copies pick up, hand over, throw, knock out, drag and lift, over the same bad line.
 #   tools/net_smoke.sh radio [delay] [jitter] [loss]: two copies hear the same bar on the truck's radio, and both turn it, over the same bad line.
@@ -12,7 +11,7 @@
 #   tools/net_smoke.sh events [delay] [jitter] [loss]: two copies live through the herd, the dust devil and the bridge's planks, over the same bad line.
 #   tools/net_smoke.sh sound [delay] [jitter] [loss]: two copies talk near and far; the music and the beds make way, over the same bad line.
 #   tools/net_smoke.sh menu [delay] [jitter] [loss]: two copies sit in the start menu, dress, play and end up in one photo, over the same bad line.
-#   tools/net_smoke.sh keepers [delay] [jitter] [loss]: two copies rob a keeper, one before the other joins, and are chased; the buyer looks at the tiger, over the same bad line.
+#   tools/net_smoke.sh keepers [delay] [jitter] [loss]: two copies rob a keeper, one before the other joins, and are chased; the buyer looks at the cargo, over the same bad line.
 #   tools/net_smoke.sh crowd: four copies, over a good line: each holds and throws his own thing, two lift one, all lies the same.
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 { # (read whole before it runs: an edit to this file while a run is under way can't break that run)
@@ -28,9 +27,9 @@ fi
 SCENE=res://net/smoke/net_smoke.tscn; CLIENTS=${1:-1}
 PORT=$((25000 + RANDOM % 5000)); CLIENT_PORT=$PORT
 OUT=$(mktemp -d); LINE=
-if [ "$1" = truck ] || [ "$1" = edges ] || [ "$1" = game ] || [ "$1" = tiger ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ] || [ "$1" = events ] || [ "$1" = effects ] || [ "$1" = sound ] || [ "$1" = menu ] || [ "$1" = keepers ]; then
-	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = edges ] && SCENE=res://game/trip/smoke/edges_smoke.tscn; [ "$1" = tiger ] && SCENE=res://tiger/smoke/tiger_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn; [ "$1" = events ] && SCENE=res://events/smoke/events_smoke.tscn; [ "$1" = effects ] && SCENE=res://effects/smoke/effects_smoke.tscn; [ "$1" = sound ] && SCENE=res://audio/smoke/sound_smoke.tscn; [ "$1" = menu ] && SCENE=res://menu/smoke/menu_smoke.tscn; [ "$1" = keepers ] && SCENE=res://keepers/smoke/keepers_smoke.tscn
-	CLIENTS=1; { [ "$1" = tiger ] || [ "$1" = game ]; } && CLIENTS=${FRIENDS:-1}; [ "$1" = edges ] && CLIENTS=2; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
+if [ "$1" = truck ] || [ "$1" = edges ] || [ "$1" = game ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ] || [ "$1" = events ] || [ "$1" = effects ] || [ "$1" = sound ] || [ "$1" = menu ] || [ "$1" = keepers ]; then
+	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = edges ] && SCENE=res://game/trip/smoke/edges_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn; [ "$1" = events ] && SCENE=res://events/smoke/events_smoke.tscn; [ "$1" = effects ] && SCENE=res://effects/smoke/effects_smoke.tscn; [ "$1" = sound ] && SCENE=res://audio/smoke/sound_smoke.tscn; [ "$1" = menu ] && SCENE=res://menu/smoke/menu_smoke.tscn; [ "$1" = keepers ] && SCENE=res://keepers/smoke/keepers_smoke.tscn
+	CLIENTS=1; [ "$1" = game ] && CLIENTS=${FRIENDS:-1}; [ "$1" = edges ] && CLIENTS=2; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
 	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
 fi
 if [ "$1" = crowd ]; then SCENE=res://things/smoke/crowd_smoke.tscn; CLIENTS=3; mkdir "$OUT.seen"; fi
