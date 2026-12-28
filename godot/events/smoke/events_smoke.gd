@@ -69,7 +69,8 @@ func _host() -> void:
 	Net.tell_all(self, &"begin", ["whirl"])
 	check(await until(func() -> bool: return stage.events.devil.is_over, 60.0), "the dust devil has come and gone")
 	stage.events.bridge.give(GIVES)
-	friend.refresh(1.0)                          # (run over and dropped, he has little left in his arms, and he is to hang from a rope)
+	if is_instance_valid(friend):
+		friend.refresh(1.0)                        # (run over and dropped, he has little left in his arms, and he is to hang from a rope)
 	Net.tell_all(self, &"begin", ["planks"])
 	await _sees_him_hang(friend)
 	check(await until(func() -> bool: return FileAccess.file_exists(_file())), "the client wrote down what he saw")
@@ -89,11 +90,16 @@ func _client() -> void:
 	check(await until(func() -> bool: return stage.me.down, 40.0), "I am run over")
 	check(await until(func() -> bool: return _part == "whirl", 90.0), "the herd is gone")
 	check(await until(func() -> bool: return events.devil.seconds > 9.0, 20.0), "the dust devil comes")
-	var at := events.devil.where(events.devil.seconds + 0.6)
-	stage.desert.prepare_solid(at)
-	at.y = stage.desert.height(at.x, at.z) + 0.05
-	stage.me.put_at(Transform3D(Basis.IDENTITY, at))
-	check(await until(func() -> bool: return stage.me.global_position.y > at.y + 3.0, 10.0), "up I go")
+	var up := false
+	for go in 4:                                 # (it swoops and turns: a man who was missed gets in its way again)
+		var at := events.devil.where(events.devil.seconds + 0.6)
+		stage.desert.prepare_solid(at)
+		at.y = stage.desert.height(at.x, at.z) + 0.05
+		stage.me.put_at(Transform3D(Basis.IDENTITY, at))
+		up = await until(func() -> bool: return stage.me.global_position.y > at.y + 3.0, 3.0)
+		if up or not events.devil.is_running():
+			break
+	check(up, "up I go")
 	check(await until(func() -> bool: return _part == "planks", 60.0), "it is gone")
 	check(await until(func() -> bool: return GIVES.all(func(row: int) -> bool: return events.bridge.broken.has(row)), 10.0), "the planks give here too")
 	var broke := _broke

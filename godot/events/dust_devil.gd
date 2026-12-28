@@ -17,6 +17,7 @@ const STARTS_AT := 40.0                     ## metres past its middle on the roa
 const NEARS := 0.2                          ## a second: how much of the way to the rig it covers, from far off
 const WEAVES := 0.4                         ## radians beside the straight way
 const TOLD_EVERY := 2.0                     ## seconds: the host says where it is
+const DRIFTS := 0.15                        ## seconds that this machine's count may be off the host's before it takes his
 const JUMPS := 25.0                         ## metres: farther off than told, it is put there
 const TURNS := 0.38                         ## a second: what it carries
 const WIND_HIGH := 1.1                      ## metres over the ground that it pushes a ride at
@@ -130,7 +131,9 @@ func _wander(delta: float) -> void:
 func is_at(place: Vector2, heading: Vector2, along: Vector2, goes: Vector2, then: float) -> void:
 	if Net.is_host() or not is_running():
 		return
-	place += goes * clampf(seconds - then, -0.5, 0.5)      # (the word was on its way a while: where it is by now, by this machine's own count of its seconds)
+	if absf(seconds - then) > DRIFTS:           # (this machine was busy and its count of the seconds fell behind: the host's count is the one)
+		seconds = then
+	place += goes * (seconds - then)             # (the word was on its way a while: where it is by now, by this machine's own count)
 	_at = place if _at.distance_to(place) > JUMPS else _at.lerp(place, 0.8)
 	_heading = heading
 	_along = along
