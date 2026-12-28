@@ -79,19 +79,6 @@ func _process(_delta: float) -> void:
 				_begun.append("%s %.1f" % [id, _known[id]])
 
 
-## Until the place has the statue itself: one on the trailer with two ropes over it, and the crate out of its way.
-func _bring_the_statue() -> void:
-	_place.cargo.put_on(_place.truck, Transform3D(Basis.IDENTITY, Vector3(0.0, _place.truck.deck_height, 0.8)))
-	var statue := (load("res://cargo/statue.tscn") as PackedScene).instantiate() as Statue
-	statue.name = "Statue"
-	_place.add_child(statue)
-	var cargo := Cargo.new()
-	cargo.name = "FilmCargo"
-	_place.add_child(cargo)
-	cargo.setup(null, statue, _place.trailer)
-	cargo.place_roped(2)
-
-
 ## The hour, for the air that has one and for the ears.
 func _set_day(day: float) -> void:
 	var air := _place.get_node_or_null("Air") as DesertAir
@@ -114,8 +101,6 @@ func _rough() -> void:
 	_stand_in_the_bed()
 	var sounds := _place.get_node("Sounds") as SoundWiring
 	var parts := _place.truck.parts
-	if sounds.cargo.lashings.is_empty():
-		_bring_the_statue()
 	await _seconds(4.0)
 	for i in parts.parts.size():               # (a door, the hood, a wheel: looser and looser)
 		if parts.parts[i].name in [&"door_l", &"hood", &"wheel_rl", &"tailgate"]:
