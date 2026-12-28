@@ -13,6 +13,7 @@
 #   tools/net_smoke.sh menu [delay] [jitter] [loss]: two copies sit in the start menu, dress, play and end up in one photo, over the same bad line.
 #   tools/net_smoke.sh keepers [delay] [jitter] [loss]: two copies rob a keeper, one before the other joins, and are chased; the buyer looks at the cargo, over the same bad line.
 #   tools/net_smoke.sh stops [delay] [jitter] [loss]: the host's gas pump goes up before the client comes, who finds it burnt out; both see the buyer's plane leave, over the same bad line.
+#   tools/net_smoke.sh cargo [delay] [jitter] [loss]: two copies and the statue: ropes work loose and are undone and tied, it falls off, a piece snaps, it is heaved back; the client comes late and sees it all as the host has it, over the same bad line.
 #   tools/net_smoke.sh crowd: four copies, over a good line: each holds and throws his own thing, two lift one, all lies the same.
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 { # (read whole before it runs: an edit to this file while a run is under way can't break that run)
@@ -28,8 +29,8 @@ fi
 SCENE=res://net/smoke/net_smoke.tscn; CLIENTS=${1:-1}
 PORT=$((25000 + RANDOM % 5000)); CLIENT_PORT=$PORT
 OUT=$(mktemp -d); LINE=
-if [ "$1" = truck ] || [ "$1" = edges ] || [ "$1" = game ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ] || [ "$1" = events ] || [ "$1" = effects ] || [ "$1" = sound ] || [ "$1" = menu ] || [ "$1" = keepers ] || [ "$1" = stops ]; then
-	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = edges ] && SCENE=res://game/trip/smoke/edges_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn; [ "$1" = events ] && SCENE=res://events/smoke/events_smoke.tscn; [ "$1" = effects ] && SCENE=res://effects/smoke/effects_smoke.tscn; [ "$1" = sound ] && SCENE=res://audio/smoke/sound_smoke.tscn; [ "$1" = menu ] && SCENE=res://menu/smoke/menu_smoke.tscn; [ "$1" = keepers ] && SCENE=res://keepers/smoke/keepers_smoke.tscn; [ "$1" = stops ] && SCENE=res://stops/smoke/stops_smoke.tscn
+if [ "$1" = truck ] || [ "$1" = edges ] || [ "$1" = game ] || [ "$1" = things ] || [ "$1" = player ] || [ "$1" = radio ] || [ "$1" = events ] || [ "$1" = effects ] || [ "$1" = sound ] || [ "$1" = menu ] || [ "$1" = keepers ] || [ "$1" = stops ] || [ "$1" = cargo ]; then
+	SCENE=res://truck/smoke/truck_smoke.tscn; [ "$1" = game ] && SCENE=res://game/trip/smoke/trip_smoke.tscn; [ "$1" = edges ] && SCENE=res://game/trip/smoke/edges_smoke.tscn; [ "$1" = things ] && SCENE=res://things/smoke/things_smoke.tscn; [ "$1" = player ] && SCENE=res://characters/smoke/player_smoke.tscn; [ "$1" = radio ] && SCENE=res://radio/smoke/radio_smoke.tscn; [ "$1" = events ] && SCENE=res://events/smoke/events_smoke.tscn; [ "$1" = effects ] && SCENE=res://effects/smoke/effects_smoke.tscn; [ "$1" = sound ] && SCENE=res://audio/smoke/sound_smoke.tscn; [ "$1" = menu ] && SCENE=res://menu/smoke/menu_smoke.tscn; [ "$1" = keepers ] && SCENE=res://keepers/smoke/keepers_smoke.tscn; [ "$1" = stops ] && SCENE=res://stops/smoke/stops_smoke.tscn; [ "$1" = cargo ] && SCENE=res://cargo/smoke/cargo_smoke.tscn
 	CLIENTS=1; [ "$1" = game ] && CLIENTS=${FRIENDS:-1}; [ "$1" = edges ] && CLIENTS=2; CLIENT_PORT=$((PORT + 5000)); mkdir "$OUT.seen"
 	python3 tools/bad_line.py $CLIENT_PORT $PORT "${2:-100}" "${3:-20}" "${4:-5}" & LINE=$!; disown
 fi
