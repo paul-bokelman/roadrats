@@ -44,6 +44,16 @@ LEAN, FROM = .20, 1.10                  # chin up: his top is so far back, from 
 HEAD_CUT = (A(0, 0, 1.275), unit((.07, .04, 1)))     # in the space before he leans
 GAP = .003
 def lean(z): t = np.clip((z-FROM)/.9, 0, 1); return LEAN*t*t
+def broke(cut):
+    "Where it snapped: the plane, stepping in and out by a centimetre or two as stone does. Positive on the piece's side."
+    p, n = np.asarray(cut[0], float), unit(cut[1]); u = unit(np.cross(n, (.31, .52, .8))); v = np.cross(n, u)
+    def f(P):
+        q = P-p; return q @ n+.012*np.tanh(4*np.sin(q @ u*47+1.3))+.009*np.tanh(4*np.sin(q @ v*36+q @ u*11+.4))
+    return f
+def shaved(p, n, r):
+    "A flat flake off: what lies beyond the plane, near the point."
+    p, n = np.asarray(p, float), unit(n); return lambda P: np.maximum(-((P-p) @ n), np.sqrt(((P-p)**2).sum(1))-r)
+CHIPS = dict(peak=shaved((.125, -.43, 1.77), (1, -1.25, .25), .2), belly=shaved((-.225, -.337, .800), (-.30, -.84, -.45), .085), plinth=ell((-.20, -.345, .375), (.085, .05, .045), rot(0, 0, 12)), back=ell((.30, .30, .37), (.05, .06, .04)))
 def straight(P): Q = P.copy(); Q[:, 1] -= lean(P[:, 2]); return Q
 def wide(P): Q = P.copy(); Q[:, 1] /= .92; return Q
 R_AT = lambda z: .40-(z-.90)*(.145/.82)                    # the trunk's radius
@@ -59,7 +69,7 @@ def grin(Q):
     top = Q[:, 2]-(1.485+1.25*Q[:, 0]**2); return smax(ell((0, -.30, 1.50), (.285, .2, .185))(Q), top, .02)
 TONGUE = ell((0.012, -.215, 1.345), (.125, .1, .04))
 EYES = [(sg*.165+.008, 1.635+sg*.006) for sg in (1, -1)]
-def head(Q):
+def head(Q, chips=True):
     d = skin(Q)
     lip = smax(np.abs(grin(Q))-.02, np.abs(d)-.016, .012); d = smin(d, lip, .03)
     d = smax(d, -grin(Q), .015)
@@ -70,6 +80,7 @@ def head(Q):
     cap = smax(skin(Q)-.032, side((0, 0, 1.755), (.03, -.10, -1))(Q), .012)
     cap = smin(cap, ell((0, .01, 2.012), (.04, .04, .022))(Q), .01)
     peak = smax(ell((0.01, -.305, 1.775), (.225, .185, .024), rot(0, -17, 4))(Q), -(skin(Q)-.01), .0)
+    if chips: peak = smax(peak, -CHIPS['peak'](Q))
     d = smin(d, smin(cap, peak, .02), .012)
     for sg in (1, -1):                                              # the laurel: leaves from the back round to his temples
         for i in range(7):
@@ -91,26 +102,31 @@ def arm_hip(P):
     d = smin(cone(s, e, .105, .09)(P), cone(e, w, .09, .078)(P), .035)
     return smin(d, block(w+A(-.02, -.015, -.012), (.085, .1, .092), .036, rot(-14, 6, 20))(P), .03)
 ARM_HIP_CUT = (A(.425, .024, 1.178), unit(A(.70, .09, 1.02)-A(.325, .0, 1.235)))
-def plinth(P):
+def plinth(P, chips=True):
     low = block((0, 0, .075), (.42, .37, .075), .022, rot(2.5, 0, 1.2))(P); up = block((.01, 0, .245), (.375, .33, .118), .03, rot(-2, 1.3, -1.5))(P)
     d = smin(low, up, .02)
     d = smax(d, side((.33, -.27, .25), (1, -1.1, .9))(P), .01)             # the chipped corner
-    return smax(d, side((-.37, .30, .09), (-1, 1.2, .7))(P), .008)
+    d = smax(d, side((-.37, .30, .09), (-1, 1.2, .7))(P), .008)
+    return smax(smax(d, -CHIPS['plinth'](P)), -CHIPS['back'](P)) if chips else d
 def legs(P):
     d = None
     for sg, f in ((1, -.02), (-1, .02)):
         l = smin(cone((sg*.17, f, .74), (sg*.185, f, .46), .1, .085)(P), ell((sg*.195, f-.07, .40), (.105, .17, .07))(P), .04); d = l if d is None else np.minimum(d, l)
     return d
 def body(P):
-    Q = straight(P); below = -side(*HEAD_CUT)(Q)
-    d = smin(smax(smin(skin(Q), shirt(Q), .006), -below+GAP), smin(legs(P), plinth(P), .03), .05)
-    d = np.minimum(d, smax(arm_point(P), side(*ARM_POINT_CUT)(P)+GAP))
-    return np.minimum(d, smax(arm_hip(P), side(*ARM_HIP_CUT)(P)+GAP))
-PARTS = {   # name: (shape, box, triangles, where it broke: a point and the way out of the body)
-    'Body': (body, ((-.6, -.55, -.02), (.6, .55, 1.5)), 2500, None),
-    'Head': (lambda P: smax(head(straight(P)), -side(*HEAD_CUT)(straight(P))+GAP), ((-.45, -.75, 1.2), (.45, .55, 2.12)), 2000, HEAD_CUT),
-    'ArmPoint': (lambda P: smax(arm_point(P), -side(*ARM_POINT_CUT)(P)+GAP), ((-1.05, -1.2, 1.15), (-.2, .15, 2.4)), 520, ARM_POINT_CUT),
-    'ArmHip': (lambda P: smax(arm_hip(P), -side(*ARM_HIP_CUT)(P)+GAP), ((.25, -.3, .7), (.85, .25, 1.4)), 480, ARM_HIP_CUT),
+    Q = straight(P)
+    d = smin(smax(smax(smin(skin(Q), shirt(Q), .006), -CHIPS['belly'](Q)), broke(HEAD_CUT)(Q)+GAP), smin(legs(P), plinth(P), .03), .05)
+    d = np.minimum(d, smax(arm_point(P), broke(ARM_POINT_CUT)(P)+GAP))
+    return np.minimum(d, smax(arm_hip(P), broke(ARM_HIP_CUT)(P)+GAP))
+def body_whole(P):
+    "Before anything broke or chipped: what lies well inside this is raw stone."
+    Q = straight(P); d = smin(smin(skin(Q), shirt(Q), .006), smin(legs(P), plinth(P, False), .03), .05)
+    return np.minimum(d, np.minimum(arm_point(P), arm_hip(P)))
+PARTS = {   # name: (shape, box, triangles, where it broke: a point and the way out of the body, the same before it broke)
+    'Body': (body, ((-.6, -.55, -.02), (.6, .55, 1.5)), 2600, None, body_whole),
+    'Head': (lambda P: smax(head(straight(P)), -broke(HEAD_CUT)(straight(P))+GAP), ((-.45, -.75, 1.2), (.45, .55, 2.12)), 2000, HEAD_CUT, lambda P: head(straight(P), False)),
+    'ArmPoint': (lambda P: smax(arm_point(P), -broke(ARM_POINT_CUT)(P)+GAP), ((-1.05, -1.2, 1.15), (-.2, .15, 2.4)), 540, ARM_POINT_CUT, arm_point),
+    'ArmHip': (lambda P: smax(arm_hip(P), -broke(ARM_HIP_CUT)(P)+GAP), ((.25, -.3, .7), (.85, .25, 1.4)), 500, ARM_HIP_CUT, arm_hip),
 }
 
 # ---------- meshing ----------
@@ -135,24 +151,37 @@ def carve(name, f, lo, hi, target, flats=9.):
     o.data.polygons.foreach_set('use_smooth', [False]*len(o.data.polygons)); o.data.validate(); return o
 
 # ---------- marble ----------
-CREAM, VIOLET, RAW, GILT, BRASS, DARK = (.925, .885, .815), (.56, .48, .72), (.60, .55, .57), (.80, .62, .30), (.78, .60, .28), (.33, .26, .25)
+CREAM, VIOLET, RAW, GILT, BRASS, DARK = (.94, .92, .87), (.66, .62, .84), (.42, .40, .47), (.80, .62, .30), (.78, .60, .28), (.33, .26, .25)      # (the look's MARBLE; its MARBLE_SHADE a little deeper, or a vein is lost in the brush)
+CHIPPED = (.87, .85, .89)
 def mixc(a, b, t): return tuple(a[i]*(1-t)+b[i]*t for i in range(3))
 def vein(p):
     v = Vector(p); g = (v.x*.9+v.z*1.5+v.y*.6)*2.1+1.5*noise.noise(v*1.6); s = abs(g-math.floor(g)-.5)*2; a = max(0, 1-s/.42)**2
     g = (v.x*-1.4+v.z*.5+v.y*1.1)*1.6+1.3*noise.noise(v*2.3+Vector((7, 3, 1))); s = abs(g-math.floor(g)-.5)*2; b = max(0, 1-s/.3)**2
     return min(1, (a*.75+b*.4)*(.55+.45*noise.noise(v*.9+Vector((2, 9, 4)))))
 SHADE = (.40, .34, .47)
-def marble(o, cuts=(), gilt=None, deep=None):
-    "Cream with soft violet veins, each flat a shade of its own, raw stone where it broke. In the corners, as the game reads it."
-    me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name); zs = [v.co.z for v in me.vertices]
+def marble(o, whole=None, gilt=None, deep=None):
+    """Cream with soft lilac veins, each flat a shade of its own; dark raw stone where it broke, paler where it is chipped.
+    In the corners, as the game reads it; alpha 0 on the sharp ridges, where the game dry-brushes an edge."""
+    me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
+    C = np.array([tuple(p.center) for p in me.polygons]); inside = whole(C) if whole is not None else np.zeros(len(C))
+    Q = straight(C); chip = np.minimum(np.minimum(CHIPS['belly'](Q), CHIPS['peak'](Q)), np.minimum(CHIPS['plinth'](C), CHIPS['back'](C)))
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); ridge = [0.]*len(bm.verts)
+    for e in bm.edges:
+        if len(e.link_faces) == 2:
+            t = e.calc_face_angle(0)
+            for v in e.verts: ridge[v.index] = max(ridge[v.index], t)
+    bm.free()
     for p in me.polygons:
-        c = p.center; n = p.normal; k = r.uniform(.955, 1.03)*(.93+.07*max(0, n.z))*(.9+.1*min(1, max(0, (c.z+.3)/1.2)))
-        raw = any(abs((np.array(c)-q[0]) @ q[1]) < .007 and abs(np.array(n) @ q[1]) > .96 and np.linalg.norm(np.array(c)-q[0]) < .5 for q in cuts)
-        gold = gilt is not None and gilt(c); kr = r.uniform(.84, 1.05)
+        c = p.center; n = p.normal; k = r.uniform(.975, 1.02)*(.96+.04*max(0, n.z))*(.95+.05*min(1, max(0, (c.z+.3)/1.2)))
+        chipped = chip[p.index] < .012 and inside[p.index] < -.004; raw = not chipped and inside[p.index] < -.013
+        gold = gilt is not None and gilt(c); kr = r.uniform(.8, 1.12)
         for li in p.loop_indices:
-            v = me.vertices[me.loops[li].vertex_index].co; t = vein(v)
-            col = mixc(RAW, (.40, .36, .42), min(1, 1.6*noise.noise(Vector(v)*11)**2)) if raw else mixc(mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)), SHADE, .75 if deep is not None and deep(v) else 0)
-            a.data[li].color = (*[min(1, x*(kr if raw else k)) for x in col], 1)
+            vi = me.loops[li].vertex_index; v = me.vertices[vi].co; t = vein(v)
+            if raw: col = mixc(RAW, (.30, .28, .36), min(1, 1.6*noise.noise(Vector(v)*11)**2))
+            elif chipped: col = mixc(CHIPPED, RAW, .12*r.random())
+            else: col = mixc(mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)), SHADE, .75 if deep is not None and deep(v) else 0)
+            worn = 0 if raw or gold else min(1, max(0, (math.degrees(ridge[vi])-38)/22))*(1 if p.area < .006 else .35)
+            a.data[li].color = (*[min(1, x*(kr if raw else k)) for x in col], 1-worn)
     me.color_attributes.active_color = a; me.materials.append(mat('marble')); return o
 def flat_colour(o, col, kind, wob=.04):
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
@@ -208,14 +237,40 @@ def eyes(o):
         if sum((p.normal.dot(n) for p in d.data.polygons)) < 0: d.data.flip_normals()
         out.append(flat_colour(d, (.34, .29, .40), 'plaster', 0))
     return out
+def stain(o):
+    """A pigeon was here: a white splat on the front of his cap, a dark middle, two runs down towards the peak. Thin shells laid on
+    what was carved, in matt plaster, so that they sit on the marble's sheen."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]); r = random.Random(11); out = []
+    c = Vector((.085, -.02, 1.95)); n = Vector((.22, -.72, .66)).normalized(); t1 = Vector((0, 0, 1)).cross(n).normalized(); t2 = n.cross(t1)      # t2: up along the cap
+    def laid(pts, lift):
+        vs = []
+        for a, b in pts:
+            hit, hn, _, _ = tree.ray_cast(c+n*.4+t1*a+t2*b, -n); vs.append((hit+hn*lift) if hit else c+t1*a+t2*b+n*lift)
+        return vs
+    def blob(name, at, rx, ry, col, lift, k=11, wob=.22):
+        pts = [at]+[(at[0]+rx*math.cos(2*math.pi*i/k)*(1+r.uniform(-wob, wob)), at[1]+ry*math.sin(2*math.pi*i/k)*(1+r.uniform(-wob, wob))) for i in range(k)]
+        d = pydata(name, laid(pts, lift), [(0, 1+i, 1+(i+1) % k) for i in range(k)]); fix(d); out.append(flat_colour(d, col, 'plaster', 0))
+    def run(name, x, top, long, w, col, lift, lean=.0):
+        pts = []; m = 5
+        for i in range(m+1):
+            f = i/m; ww = w*(1-.35*f)*(1.5 if i == m else 1); xx = x+lean*f; pts += [(xx-ww, top-long*f), (xx+ww, top-long*f)]
+        pts.append((x+lean, top-long-w*1.6)); fs = [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(m)]+[(2*m, 2*m+1, 2*m+2)]
+        d = pydata(name, laid(pts, lift), fs); fix(d); out.append(flat_colour(d, col, 'plaster', 0))
+    def fix(d):
+        if sum(p.normal.dot(n) for p in d.data.polygons) < 0: d.data.flip_normals()
+    WHITE, GREY, MIDDLE = (.99, .99, .96), (.70, .71, .64), (.36, .38, .30)
+    blob('splat', (0, 0), .078, .058, WHITE, .006); run('run_a', -.03, -.03, .12, .016, WHITE, .006, -.008); run('run_b', .04, -.03, .065, .012, WHITE, .006, .006)
+    blob('splat_grey', (.006, .006), .048, .034, GREY, .009, 9); blob('splat_middle', (.012, .01), .024, .017, MIDDLE, .012, 7, .3); run('run_grey', -.03, -.02, .105, .008, GREY, .009, -.007)
+    return out
 def statue():
     made = {}
-    for name, (f, (lo, hi), n, cut) in PARTS.items():
+    for name, (f, (lo, hi), n, cut, whole) in PARTS.items():
         o = carve(name, f, lo, hi, n if not ROUGH else n//2)
         gilt = (lambda c: c.z > 1.775+lean(c.z)*0 and (c.x**2+((c.y-lean(c.z))/.92)**2)**.5 > .268 and c.z < 1.98 and c.y-lean(c.z) > -.2) if name == 'Head' else None
-        marble(o, CUTS if cut is None else [leaned(cut)], gilt, in_mouth if name == 'Head' else None); made[name] = (o, leaned(cut) if name == 'Head' else cut)
+        marble(o, whole, gilt, in_mouth if name == 'Head' else None); made[name] = (o, leaned(cut) if name == 'Head' else cut)
     body = join([made['Body'][0]]+plaque(), 'Body'); out = [body]
-    made['Head'] = (join([made['Head'][0]]+eyes(made['Head'][0]), 'Head'), made['Head'][1])
+    made['Head'] = (join([made['Head'][0]]+eyes(made['Head'][0])+stain(made['Head'][0]), 'Head'), made['Head'][1])
     for name in ('ArmPoint', 'ArmHip', 'Head'): o, cut = made[name]; out.append(pivot(o, cut[0]))
     return out
 
@@ -283,6 +338,6 @@ span, knot = rope_span(), rope_knot(); export('rope_span', [span]); export('rope
 if 'look' in ARGS:
     for i, o in enumerate(loose.values()): o.location = ((i-1)*1.25, 0, 0)
     span.location = (-.6, -.6, .03); knot.location = (.3, -.9, .04)
-    look({'statue': (parts, [('front', (0, -6.2, 1.5), (0, 0, 1.12)), ('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.12)), ('side', (-6.2, 0, 1.5), (0, 0, 1.12)), ('back', (2.2, 5.8, 1.7), (0, 0, 1.12)), ('face', (-.9, -2.6, 1.9), (0, -.05, 1.62)), ('far', (-14, -24, 2.4), (0, 0, 1.3))]),
-          'broken': ([parts[0]], [('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.0))]),
+    look({'statue': (parts, [('front', (0, -6.2, 1.5), (0, 0, 1.12)), ('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.12)), ('side', (-6.2, 0, 1.5), (0, 0, 1.12)), ('back', (2.2, 5.8, 1.7), (0, 0, 1.12)), ('face', (-.9, -2.6, 1.9), (0, -.05, 1.62)), ('stain', (.9, -2.4, 2.3), (.05, 0, 1.8)), ('far', (-14, -24, 2.4), (0, 0, 1.3))]),
+          'broken': ([parts[0]], [('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.0)), ('front', (0, -6.2, 1.5), (0, 0, 1.0)), ('far', (-9, -17, 2.4), (0, 0, 1.0))]),
           'pieces': (list(loose.values())+[span, knot], [('lying', (.6, -11, 7), (0, -.3, .2)), ('behind', (-.6, 11, 6), (0, -.3, .2))])})
