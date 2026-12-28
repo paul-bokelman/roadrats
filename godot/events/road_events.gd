@@ -31,11 +31,27 @@ func setup(desert: Desert, truck: Truck, trailer: Trailer) -> void:
 	stampede.setup(desert, truck, trailer, desert.road.slot(&"stampede").metres)
 	devil.setup(desert, truck, trailer, desert.road.slot(&"dust_devil").metres)
 	bridge.setup(desert, truck, trailer)
-	if DisplayServer.get_name() != "headless":       # (only to be seen)
-		var grazers := Grazers.new()
-		add_child(grazers)
-		grazers.setup(desert, stampede.metres)
+	if DisplayServer.get_name() != "headless":
+		_bring_life(desert, truck)
 	EventsRehearsal.hold(self)
+
+
+## A little life, only to be seen, and never in the way: cattle that graze before the herd's stretch, vultures over the
+## ravine and over something far off the road, tumbleweeds in gusts.
+func _bring_life(desert: Desert, truck: Truck) -> void:
+	var road := desert.road
+	var grazers := Grazers.new()
+	add_child(grazers)
+	grazers.setup(desert, stampede.metres)
+	var ravine := road.slot(&"ravine").place
+	add_child(Vultures.over(ravine.origin + ravine.basis.x * 26.0, 5, 38.0, 40.0, road.seed_))        # (low: from the seat the sky ends 15 degrees up)
+	var far := road.at(clampf(devil.metres - 320.0, 0.0, road.length))
+	var carcass := far.origin - far.basis.x * 120.0
+	carcass.y = desert.height(carcass.x, carcass.z)
+	add_child(Vultures.over(carcass, 3, 34.0, 30.0, road.seed_ + 1))
+	var weeds := Tumbleweeds.new()
+	add_child(weeds)
+	weeds.setup(desert, truck)
 
 
 func _physics_process(delta: float) -> void:

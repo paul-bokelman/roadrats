@@ -20,6 +20,7 @@ func _ready() -> void:
 	name = "Rehearsal"
 	add_child(DustDevilLook.sample())
 	add_child(FigureVeil.sample())          # (a friend right before the camera)
+	add_child(Vultures.over(Vector3.ZERO, 1, 0.0, 0.3, 1))
 	var dust := DustPuff.trail(self, 8, Vector3.ONE, 1.0)
 	dust.local_coords = true
 	dust.preprocess = 1.0
