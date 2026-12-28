@@ -179,7 +179,7 @@ One seed makes one road, about 4.5 km, and the valley it runs through, the same 
 - **Look at it from above:** `tools/godot.sh --headless --path godot --script res://world/world_map.gd -- --seed=1,3,7 --out=/abs/map` draws a map of each (`--list` only says what is where, `--flood` tints what can be reached on foot, `--probe=1300` the land across the road there).
 
 ### What stands in the land (`world/scenery*.gd`, `kit/desert/`)
-`SceneryPlan` decides from the road's own dice what stands where; `Scenery` shows it and makes it solid. Nothing here goes over the network. Its numbers are in `scenery_tuning.tres`.
+`SceneryPlan` decides from the road's own dice what stands where (three files: `scenery_plan_room.gd` what it knows, where there is room and the one way to put a thing down; `scenery_plan_rock.gd` rock, buttes and the valley's sides; `scenery_plan.gd` the order, landmarks, the road's edge and what people put up); `Scenery` shows it and makes it solid. Nothing here goes over the network. Its numbers are in `scenery_tuning.tres`.
 
 | What | Where | How it is drawn |
 |---|---|---|
