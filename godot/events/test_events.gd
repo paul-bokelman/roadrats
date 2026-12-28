@@ -78,6 +78,32 @@ func test_at_a_crawl_the_herd_runs_round_the_rig() -> void:
 	eq(knocks.size(), 0, "and none touched it: %s" % [knocks])
 
 
+func test_the_herd_comes_over_to_a_rig_beside_the_road() -> void:
+	await _stage(&"stampede", 40.0)
+	var herd := stage.events.stampede
+	var knocks := _knocks(herd)
+	var there := stage.desert.road.at(stage.desert.road.slot(&"stampede").metres - 40.0)
+	var at := there.origin + there.basis.x * 13.0
+	stage.desert.prepare(at)
+	at.y = stage.desert.height(at.x, at.z) + 0.3
+	stage.truck.put_at(Transform3D(Basis.looking_at(Vector3(there.basis.z.x, 0.0, there.basis.z.z)), at))
+	stage.trailer.put_behind(stage.truck)
+	stage.truck.handbrake_on = true
+	herd.goes_on(5, 8.0)
+	var beside := 0
+	var farthest := 0.0
+	for i in 150:
+		await steps(24)
+		if herd.herd == null:
+			break
+		farthest = maxf(farthest, absf(herd.drift))
+		for cow: Herd.Cow in herd.herd.cattle:
+			beside += 1 if cow.at.distance_to(stage.truck.global_position) < 5.0 else 0
+	check(farthest > 9.0, "it came %.1f m off its way" % farthest)
+	check(beside > 20, "13 m beside the road he has them all round him (%d sightings within 5 m)" % beside)
+	eq(knocks.size(), 0, "he stands: none touched him")
+
+
 func test_racing_into_the_herd_costs() -> void:
 	await _stage(&"stampede", 225.0)
 	var herd := stage.events.stampede

@@ -19,6 +19,7 @@ extends Resource
 @export var sees_ahead := 9.0               ## metres
 @export var minds_to := 3.5                 ## metres a second: a rig no faster than this is run round by every one of them, and never hit
 @export var blind_from := 9.0               ## and from this on none gets out of its way in time
+@export var herd_drifts := Vector2(3.0, 14.0)     ## metres a second, and metres at most, that the whole herd comes over to a rig that leaves the road
 @export var stubborn := 0.2                 ## the part of them that hardly steps aside
 @export var tramples := 95.0                ## a blow (Hits): over a punch
 

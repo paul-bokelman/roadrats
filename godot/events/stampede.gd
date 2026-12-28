@@ -17,13 +17,17 @@ const FLOORS_IT := 5.5                      ## metres a second between them, and
 const DOWN_FOR := 1.9                       ## seconds
 const BACK_AT := 2.6                        ## metres a second that it goes back to its place in the herd
 const SPARED := 2.5                         ## seconds that somebody isn't run over again
+const DRIFTS_FROM := 2.5                    ## metres beside the road's middle: a rig farther out than this draws the herd over
+const DRIFTS_NEAR := 170.0                  ## metres from the herd's middle: farther off it doesn't care
 
 var herd: Herd
 var centre := Vector3.ZERO                  ## the middle of the herd, and how fast it runs: for the sound
 var pace := 0.0
+var drift := 0.0                            ## metres that the whole herd has come off its way, towards the rig: this machine's own
 
 var _look: StampedeLook
 var _spared: Dictionary[int, float] = {}         ## seconds, by player
+var _side := 1.0                            ## which of the road's sides its own "beside" is
 
 
 ## A ride as something in the way: its frame, half its width, and its ends.
@@ -43,6 +47,9 @@ class Block:
 func _start(with_seed: int) -> void:
 	herd = Herd.new(with_seed, desert.road, metres, T)
 	centre = Vector3.ZERO
+	drift = 0.0
+	var across := desert.road.at(metres).basis.x
+	_side = signf(herd.beside(herd.length * 0.5).dot(Vector2(across.x, across.z)) + 0.001)       # (in its middle it runs along the road)
 	for i in herd.cattle.size():
 		var cow := herd.cattle[i]
 		var at := herd.place(cow, _metres(cow))
@@ -79,6 +86,7 @@ func _step(delta: float) -> void:
 	for ride: Ride in [truck, trailer]:
 		if ride != null:
 			blocks.append(_block(ride))
+	_drift(delta)
 	var sum := Vector3.ZERO
 	for cow: Herd.Cow in herd.cattle:
 		cow.spared -= delta
@@ -95,6 +103,17 @@ func _step(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _look != null:
 		_look.show_herd(delta)
+
+
+## The herd comes for whoever comes: a rig that leaves the road to drive round it has it in front of it again.
+func _drift(delta: float) -> void:
+	var wants := 0.0
+	if truck != null and centre != Vector3.ZERO and truck.global_position.distance_squared_to(centre) < DRIFTS_NEAR * DRIFTS_NEAR:
+		var road := desert.road.at(desert.road.nearest(truck.global_position))
+		var out := (truck.global_position - road.origin).dot(road.basis.x)
+		if absf(out) > DRIFTS_FROM:
+			wants = clampf(out * _side, -T.herd_drifts.y, T.herd_drifts.y)
+	drift = move_toward(drift, wants, T.herd_drifts.x * delta)
 
 
 func _block(ride: Ride) -> Block:
@@ -115,8 +134,8 @@ func _block(ride: Ride) -> Block:
 
 func _run(cow: Herd.Cow, delta: float, blocks: Array[Block]) -> void:
 	var along := _metres(cow)
-	var home := herd.place(cow, along)
-	var next := herd.place(cow, along + 1.0)
+	var home := herd.place(cow, along, drift)
+	var next := herd.place(cow, along + 1.0, drift)
 	var way := (next - home) * T.herd_pace
 	var goes := Vector3(way.x, 0.0, way.y)
 	var was := cow.at
@@ -230,7 +249,7 @@ func _tumble(cow: Herd.Cow, delta: float) -> void:
 	if cow.tumbles <= 0.0:
 		cow.felt_at = -INF
 		cow.ground_next = cow.at.y
-		var home := herd.place(cow, _metres(cow))
+		var home := herd.place(cow, _metres(cow), drift)
 		cow.aside = Vector2(cow.at.x - home.x, cow.at.z - home.y)
 
 

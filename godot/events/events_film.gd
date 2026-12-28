@@ -14,6 +14,7 @@ var _frames := 0
 var _since := 0.0
 var _worst := 0.0
 var _racing: TruckControls = null
+var _eyes: Player = null                    ## whose the film's are, aboard
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func _ready() -> void:
 	add_child(stage)
 	_view = _args.get("view", "seat")
 	_wait = _number("wait", -1.0)
+	_eyes = stage.me
 	if _is_aboard():
 		_man_the_rig()
 	else:
@@ -77,14 +79,13 @@ func _is_aboard() -> bool:
 ## Four of them: at the wheel, beside him, and two in the bed. The film's eyes are those of the one it is about.
 func _man_the_rig() -> void:
 	var others: Array[Player] = [stage.person(1), stage.person(2), stage.person(3)]
-	for each: Player in others:
-		(each.look as PlayerFigure).figure.set_own(false)      # (seen by somebody else: with a head)
 	var in_bed := others[1]
-	var at_wheel := stage.me
-	if _view in ["bed", "back"]:
-		at_wheel = others[1]
-		in_bed = stage.me
-	stage.truck.seats.sit(0, at_wheel)
+	_eyes = in_bed if _view in ["bed", "back"] else stage.me
+	_eyes.local.view.far = Desert.SIGHT
+	for each: Player in others + ([stage.me] as Array[Player]):
+		if each != _eyes:
+			(each.look as PlayerFigure).figure.set_own(false)      # (seen by somebody else: with a head)
+	stage.truck.seats.sit(0, stage.me)      # (this machine's own player drives, whoever looks: so the rig is its own, and what hits it pushes it)
 	stage.truck.seats.sit(1, others[0])
 	stage.ride(in_bed, 0.45, -2.4, stage.truck)
 	stage.ride(others[2], -0.5, -1.3 if _view != "back" else -3.3, stage.truck)
@@ -104,7 +105,7 @@ func _process(delta: float) -> void:
 	var rig := stage.truck.shown_transform()
 	match _view:
 		"seat", "bed", "back":
-			stage.me.local.view.make_current()
+			_eyes.local.view.make_current()
 		"above":
 			_eye = _eye.lerp(rig.origin, 1.0 - exp(-delta * 3.0)) if _eye != _middle() else rig.origin
 			var ahead := Vector3(rig.basis.z.x, 0.0, rig.basis.z.z).normalized()

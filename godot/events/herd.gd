@@ -93,9 +93,14 @@ func lasts(pace: float) -> float:
 	return (length - START + cattle[-1].lag) / pace
 
 
-## Where one of them would run, were nothing in its way. metres: along the way.
-func place(cow: Cow, metres: float) -> Vector2:
+## Where one of them would run, were nothing in its way. metres: along the way; aside: how far the whole herd has drifted.
+func place(cow: Cow, metres: float, aside := 0.0) -> Vector2:
 	var exact := clampf(metres, 0.0, length) * CELLS
 	var i := int(exact)
 	var part := exact - i
-	return _places[i].lerp(_places[i + 1], part) + _beside[i].lerp(_beside[i + 1], part) * (cow.lane + 0.7 * sin(cow.weaves + metres * 0.07))
+	return _places[i].lerp(_places[i + 1], part) + _beside[i].lerp(_beside[i + 1], part) * (cow.lane + aside + 0.7 * sin(cow.weaves + metres * 0.07))
+
+
+## Which way is beside its way there (the side that lanes and drift count towards).
+func beside(metres: float) -> Vector2:
+	return _beside[int(clampf(metres, 0.0, length) * CELLS)]
