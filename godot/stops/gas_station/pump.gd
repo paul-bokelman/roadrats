@@ -60,9 +60,10 @@ func set_off() -> void:
 	Net.tell_all(self, &"blow", [])
 	var from := global_position + Vector3.UP * HIGH
 	for player: Player in Player.everyone:          # (where he really is, also on the truck)
-		var blow := _away(from, player.place().origin + Vector3.UP * 0.8, 0.5) * TUNING.blast_blow
-		if not blow.is_zero_approx():
-			Hits.strike(player, blow)
+		var at := player.place().origin + Vector3.UP * 0.8
+		var down := Hits.strike(player, _away(from, at, 0.5) * TUNING.blast_blow)
+		if down > 0.0:                               # (a blow lays him down near where he stood: this throws him)
+			player.knock_down(down, _away(from, at, 0.9) * TUNING.blast_flings)
 	for thing: Thing in Thing.all.duplicate():       # (what breaks is gone from the list at once)
 		if thing.held_by == null and thing.holders.is_empty():
 			Hits.strike(thing, _away(from, thing.middle(), 0.5) * thing.def.mass * TUNING.blast_throws)
@@ -103,7 +104,7 @@ func blow() -> void:
 	var from := global_position + Vector3.UP * HIGH
 	for ride: Ride in Ride.all:           # (whoever moves a ride is the one who may push it)
 		var hit := _nearest_of(ride, from)
-		var push := _away(from, ride.global_position, 0.2).normalized() * _left(from.distance_to(hit))
+		var push := _away(from, ride.global_position, 0.45).normalized() * _left(from.distance_to(hit))
 		if ride.synced != null and ride.synced.is_mine() and not push.is_zero_approx():
 			ride.apply_impulse(push * ride.mass * TUNING.blast_push, (hit - ride.global_position) * 0.5)
 	if DisplayServer.get_name() != "headless":

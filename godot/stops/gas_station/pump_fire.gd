@@ -4,7 +4,7 @@ extends Node3D
 ## only smoke, then nothing. Its light is the only one a stop has. Made by Pump when it goes up; gone by itself.
 
 const FLASH := 14.0                  ## the light at the bang, and while it burns
-const GLOW := 3.5
+const GLOW := 2.5
 const SMOKES_ON := 5.0               ## seconds of smoke after the flames
 
 @onready var _ball := $Ball as CPUParticles3D
@@ -20,10 +20,10 @@ func burn(seconds: float) -> void:
 	_smoke.emitting = true
 	_light.light_energy = FLASH
 	var goes := create_tween()
-	goes.tween_interval(0.25)
+	goes.tween_interval(0.08)
+	goes.tween_property(_light, ^"light_energy", GLOW, 0.17)          # (down before the smoke is out: lit by the flash it was salmon)
 	goes.tween_callback(func() -> void: _soot.emitting = true)        # (the black cloud comes out of the ball of flame)
-	goes.tween_property(_light, ^"light_energy", GLOW, 0.6)
-	goes.tween_interval(maxf(seconds - 0.85, 0.1))
+	goes.tween_interval(maxf(seconds - 0.25, 0.1))
 	goes.tween_callback(func() -> void: _flames.emitting = false)
 	goes.tween_property(_light, ^"light_energy", 0.0, 1.5)
 	goes.tween_interval(SMOKES_ON)

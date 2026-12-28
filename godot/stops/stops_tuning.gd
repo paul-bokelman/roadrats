@@ -3,13 +3,14 @@ extends Resource
 ## What happens at the stops by itself: the pump that blows up, the buyer's plane. Metres, seconds, metres a second.
 
 @export_group("The pump blows up")
-@export var pump_blows_from := 2.5          ## the truck or its trailer touches it this fast: faster than a walk
+@export var pump_blows_from := 4.0          ## the truck or its trailer touches it this fast: a run, not a parking nudge
 @export var pump_touch := 0.4               ## metres round the pump that count as touching it
 @export var blast_reach := 9.0              ## nobody further off feels it
 @export var blast_blow := 170.0             ## on a person right at it, in kilos times metres a second (a full punch is 62)
 @export var blast_throws := 9.0             ## a loose thing right at it flies off this fast
 @export var blast_knock := 18.0             ## what it counts as for a truck right at it: a crash at this speed, there
-@export var blast_push := 3.5               ## and how fast its body is shoved away
+@export var blast_push := 6.0               ## and how fast its body is shoved away, and up
+@export var blast_flings := 11.0            ## metres a second somebody right at it is thrown, on top of the blow
 @export var burns := 20.0                   ## how long the fire lasts
 
 @export_group("The buyer's plane leaves")

@@ -1,10 +1,12 @@
 extends Node3D
 ## Two things that happen at a stop by themselves, to look at: the truck driven into the gas pump, and the buyer's plane
 ## leaving. On flat ground under the game's air; the truck and its trailer are the real ones.
-##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=pump [--speed=9] [--eye=13,3,11] --seconds=11
+##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=pump [--speed=9] [--eye=13,3,11] [--people] --seconds=11
+## --people: three stand about the pump and one rides the bed, to see them thrown.
 ##   tools/film.sh /abs/out.mp4 res://stops/stops_film.tscn --what=plane [--day=0.9] [--eye=3,2,20] --seconds=14
 
 const LOOSE: Array[StringName] = [&"traffic_cone", &"crate", &"spare_tyre", &"traffic_cone", &"crate"]
+const STAND: Array[Vector3] = [Vector3(-2.6, 0.2, 1.4), Vector3(-4.6, 0.2, 3.4), Vector3(3.2, 0.2, 2.6)]     ## from the pump
 
 var _stop: Stop
 var _looks_at: Node3D
@@ -28,12 +30,12 @@ func _ready() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_stop.plane_leaves)
 	else:
 		_looks_at = _stop.get_node(^"Pump") as Node3D
-		_drive_into(_looks_at.global_position, args.get("speed", "9").to_float())
+		_drive_into(_looks_at.global_position, args.get("speed", "9").to_float(), args.has("people"))
 	_process(0.0)
 
 
 ## The rig comes over the lot from the road, straight at the pump, and things lie about it.
-func _drive_into(pump: Vector3, speed: float) -> void:
+func _drive_into(pump: Vector3, speed: float, with_people: bool) -> void:
 	var truck := (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
 	var trailer := (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
 	add_child(truck)
@@ -52,8 +54,27 @@ func _drive_into(pump: Vector3, speed: float) -> void:
 	add_child(things)
 	for i in LOOSE.size():
 		things.put_out(LOOSE[i], Transform3D(Basis.IDENTITY, pump + Vector3(-2.6 + i * 1.3, 0.4, 1.3 + (i % 2) * 0.9)))
+	if with_people:
+		for i in STAND.size():
+			_person(i, pump + STAND[i])
+		_person(STAND.size(), truck.global_position + Vector3.UP * 3.0).move_to(truck, Vector3(0.0, 1.15, -1.2), NAN, Vector3.ZERO)        # (on the bed)
+
+
+## Somebody played here by nobody: he stands where he is put, and falls as anybody does.
+func _person(slot: int, at: Vector3) -> Player:
+	var made := Player.create(slot)
+	made.name = "Person%d" % slot
+	made.position = at
+	add_child(made)
+	ThingsLab.dress(made)
+	(made.look as PlayerFigure).figure.set_own(false)
+	Hands.give(made)
+	made.local.input.script_intent = PlayerIntent.new()
+	made.put_at(Transform3D(Basis.IDENTITY, at))
+	return made
 
 
 func _process(_delta: float) -> void:
+	_camera.make_current()               # (the people bring eyes of their own)
 	if is_instance_valid(_looks_at):
 		_camera.look_at(_looks_at.global_position + Vector3.UP * 1.6)
