@@ -9,7 +9,7 @@ extends Resource
 
 @export_group("Along the road's edge", "edge_")
 @export var edge_apart := 5.0             ## a chance of a clump of plants every so many metres, on each side
-@export var edge_chance := Vector2(0.4, 1.0)      ## in a bare stretch, in a lush one
+@export var edge_chance := Vector2(0.6, 1.0)      ## inside a drift of plants: in a bare stretch, in a lush one
 @export var edge_out := Vector2(5.8, 15.0)         ## from the centre line: nearest, farthest
 @export var edge_solid := 7.4             ## nothing that stops a truck nearer than this
 @export var edge_behind := 0.35           ## the chance of a second clump behind it, out to 42 m

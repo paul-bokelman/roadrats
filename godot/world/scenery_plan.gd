@@ -35,6 +35,8 @@ const ON_GROUND := 0.06                   ## what has no height yet (NAN) stands
 const SUNK: Dictionary[StringName, float] = {&"talus_a": 0.3, &"talus_b": 0.3, &"stack_a": 0.3, &"stack_b": 0.3, &"stack_c": 0.3, &"wreck": 0.12}
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]     ## where a pole's wires hang
 const SIGN_SIZE := 1.4                    ## a warning is read from a moving truck
+const OUTCROP: Array[float] = [0.9, 1.45, 0.6, 0.9]         ## the sizes of an outcrop's pieces, in the order they stand
+const OUTCROPS_APART := Vector2(22.0, 64.0)                ## metres of bare cliff between two outcrops
 const MOST_EMPTY := 420.0                 ## metres of road with nothing big to look at: 28 s at 15 m/s
 
 ## What grows in a stretch of the valley: every run has its saguaro country, its joshua trees, its bare stone.
@@ -126,20 +128,31 @@ func _init(new_land: Land) -> void:
 
 # --- Rock walls ---
 
+## Outcrops at the foot of a canyon's sides: two to four pieces in three sizes, one clearly the tallest, and bare cliff
+## between one outcrop and the next (a row of blocks all of one size reads as a fence).
 func _walls() -> void:
 	for side: float in [-1.0, 1.0]:
 		var i := 0
+		var left := 0
+		var pieces := 0
 		while i < road.points.size():
 			var wall := road.walls_right[i] if side > 0.0 else road.walls_left[i]
 			if wall < 5.0:
 				i += 3
 				continue
+			if left == 0:
+				left = _dice.randi_range(2, 4)
+				pieces = left
+				i += roundi(_dice.randf_range(OUTCROPS_APART.x, OUTCROPS_APART.y) / Road.STEP)
+				continue
+			var share: float = OUTCROP[pieces - left]
+			left -= 1
 			var here := _beside(i, side * T.canyon_width)
 			var foot := land.wall_foot(here.x, here.z)
-			var size := clampf(wall / T.canyon_height, 0.35, 1.0) * _dice.randf_range(1.0, 1.25)
+			var size := clampf(wall / T.canyon_height, 0.35, 1.0) * _dice.randf_range(1.0, 1.2) * share
 			_wall_piece(i, side, foot + 3.2 * size, foot - 2.0, size)
-			if wall > T.canyon_height * 0.6:
-				_wall_piece(i + 2, side, foot + 12.5, foot + 7.5, size * 0.95)
+			if wall > T.canyon_height * 0.6 and share > 1.0:
+				_wall_piece(i + 2, side, foot + 12.5, foot + 7.5, size * 0.8)
 			i += roundi(_dice.randf_range(9.0, 11.5) * size / Road.STEP)
 
 
@@ -418,11 +431,14 @@ func _roadside() -> void:
 	for i in range(step, road.points.size() - step, step):
 		var metres := i * Road.STEP
 		var kind := road.kinds[i]
-		var thin := 0.4 if kind in [Kind.CANYON, Kind.CLIMB] else 1.0
+		var sparse := 0.4 if kind in [Kind.CANYON, Kind.CLIMB] else 1.0
 		var lush := 0.5 + 0.5 * sin(metres * 0.0105 + _phase) * sin(metres * 0.0041 + _phase * 2.0)
 		var flora := _flora(metres)
 		for side: float in [-1.0, 1.0]:
 			var room := _side_room(i, side) - (2.0 if _side_rim(i, side) > 0.0 else 4.0)
+			# (drifts 40 to 130 m long with bare sand between, each side of the road its own: never a hedge)
+			var drift := smoothstep(0.4, 0.6, 0.5 + 0.5 * sin(metres * 0.061 + side * 1.7 + _phase * 3.0) * sin(metres * 0.023 + side * 0.6 + _phase))
+			var thin := sparse * lerpf(0.08, 1.0, drift)
 			if _dice.randf() < lerpf(S.edge_chance.x, S.edge_chance.y, lush) * thin:
 				var out := lerpf(S.edge_out.x, S.edge_out.y, pow(_dice.randf(), 1.7))
 				if out < room:
@@ -440,8 +456,8 @@ func _clump(middle: Vector3, flora: Flora, rich: float, near := -1) -> void:
 	near = _nearest(middle, near)
 	if _dice.randf() < 0.45 * rich:
 		_stand(_one_of_flora(TALL, flora), middle + _aside(_dice.randf_range(0.0, 1.5)), _dice.randf_range(0.75, 1.35), S.edge_solid, NAN, near)
-	for one in roundi(_dice.randf_range(4.0, 9.0) * rich):
-		_stand(_one_of_flora(LOW, flora), middle + _aside(_dice.randf_range(0.5, 5.0)), _dice.randf_range(0.8, 1.6), S.edge_out.x - 0.4, NAN, near)
+	for one in roundi(_dice.randf_range(3.0, 7.0) * rich):
+		_stand(_one_of_flora(LOW, flora), middle + _aside(_dice.randf_range(0.5, 3.6)), _dice.randf_range(0.8, 1.6), S.edge_out.x - 0.4, NAN, near)
 	if _dice.randf() < 0.22:
 		_stand(&"boulder_b", middle + _aside(_dice.randf_range(1.0, 4.0)), _dice.randf_range(0.35, 0.8), S.edge_solid, NAN, near)
 
