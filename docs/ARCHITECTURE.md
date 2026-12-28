@@ -21,6 +21,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `world/` | The road and the desert of a run |
 | `events/` | What happens on the way: the stampede, the dust devil, the bridge |
 | `stops/` | The places along the road: the start, four stops, the buyer |
+| `finds/` | The small places beside the road: wrecks, shacks and camps, and where loot lies in them |
 | `truck/` | The truck, the trailer, whatever rides on them, and a test track |
 | `tiger/` | The tiger, its cage and straps, and what joins them to the rules |
 | `characters/` | The players |
@@ -191,6 +192,33 @@ Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `sce
 - **Indoors** a `ReflectionProbe` (drawn once) gives the room its own pale fill instead of the sky's; there are no lamps.
 - **Budget**, held by the tests: 55,000 triangles and 90 surfaces a stop.
 - **To judge one:** `tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=x,y,z --look=x,y,z [--crew] [--evening=1] [--desert=3]`; `--walk` for a film (see `stage.gd`). `--desert` puts it on the real road.
+
+## Finds (`finds/`)
+The small places off the road that are worth stopping for: wrecks, shacks and camps, each a `FindDef` (`Content.all(&"find")`: `title`, `kind`, `scene`) on 14 x 14 m of flat ground, +Z towards its track. A find runs nothing; what lies there is the run's business.
+
+| To | Use |
+|---|---|
+| Put a run's finds out | A `Finds` node in the place, on every machine: `finds.put_out(places, kinds, seed)`, one find on each place (the middle of its ground), of the kind asked for there (`&"wreck"`, `&"shack"`, `&"camp"`: `Find.KINDS`) |
+| Go through them | `finds.all()`: `Find`s, each with its `id` and `kind` |
+| Know where loot may lie | `find.spots()`: four to eight `FindSpot`s. Put a thing down with its foot on the mark, turned as the mark is. `suits` is the biggest thing that fits (`FindSpot.SMALL`, `TWO_HANDS`, `HEAVY`); `high`: it takes a climb or a friend's boost, so the better loot goes there |
+| Know which are found in the dark | `find.lit`: a lantern was left burning there (one or two a run, chosen by `Finds`) |
+| Hold on and climb | A find's ladders and ropes are `HandRail`s (the bodies under its `Rails`) |
+
+- **The seed decides:** `Finds.choose(kinds, seed)` gives the same finds on every machine, of the kind each place asks for, and none twice while there are others; `Finds.lit(count, seed)` says whose lamp is on. Nothing is sent.
+- **To add one:** a function in `tools/kit/finds_wrecks.py`, `finds_shacks.py` or `finds_camps.py`, built with the tools in `finds.py`:
+```python
+@find("camp", "Gone Prospecting")
+def prospector(m, site):
+    post(m, 0.16, 2.4, (-1.5, 0, 0), WOOD, lean=(4, -3))    # the model, as any kit piece
+    m.solid((3.2, 2.0, 0.2))
+    site.spot("small", (-0.6, 0.52, 1.2))                   # loot may lie here; high=True: up on something
+    site.rail((0.5, 2.6, 0.1), (1.8, 0, 0.3))               # a ladder to hold on to
+    site.lamp((0, 0, 2.0))                                  # where the lantern stands if this one is lit
+    site.also("prospector_bits")                            # another piece of the group `finds` (`@bits()`)
+```
+  Then `tools/make_kit.sh prospector` writes the model and piece (`kit/finds/`), the place (`finds/places/prospector.tscn`: a `Find` with `Spots`, `Rails` and `Lamp`) and, the first time, the def (`finds/defs/prospector.tres`); `tools/check.sh --import`, `tools/test.sh --only=finds/`. Never edit what it wrote, except the def.
+- **Budget**, held by the tests: 9,000 triangles a kit piece, 14,000 and three pieces a find, inside 12.4 x 12.4 m; its only light is the lantern's (no shadows), and only where it is lit. Small pieces (`@bits()`) cast no shadow and are not drawn past 150 m. Nothing in a find runs.
+- **To judge one:** `tools/shot.sh /abs/out.png res://finds/stage.tscn --find=prospector --eye=x,y,z --look=x,y,z [--crew] [--evening=1] [--lit] [--fov=55]` (flat desert, the truck on the track and two people for size; `--all=wreck` or `--all=` for a row of them; `--walk` for a film: see `stage.gd`). From the road: `--eye=0,1.8,60 --fov=40`.
 
 ## Settings and saves
 - `Settings` holds typed values that apply when they change. To add one: a variable with a setter, its name in `KEYS`, how it applies in `_apply`, and a row in the settings screen whose `key` is that name.
@@ -543,7 +571,7 @@ def barrel(m):
     m.cyl(0.3, 0.9, (0, 0, 0), ORANGE)
     m.solid_round(0.3, 0.9)
 ```
-Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --only=kit`, and look: `tools/shot.sh /abs/out.png res://kit/things/barrel.tscn` (all of them: `res://kit/catalogue.tscn`). A new group is a new file there, a name in `Kit.GROUPS` and a line in the budget.
+Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --only=kit`, and look: `tools/shot.sh /abs/out.png res://kit/things/barrel.tscn` (all of them: `res://kit/catalogue.tscn`). A new group is a new file there, a name in `Kit.GROUPS` and a line in the budget. A find (group `finds`) is built by `@find` instead of `@piece`: see Finds.
 
 ## UI (`ui/`)
 1. **One kit.** Every screen is built from the kit's parts. No screen makes its own buttons, lists, sliders or panels.
