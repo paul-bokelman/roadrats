@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/kit/ui_crosshair.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud_countdown.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud_trip.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud_title.tscn" id="11"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -31,6 +32,10 @@ theme_type_variation = &"ScreenEdge"
 size_flags_horizontal = 4
 size_flags_vertical = 0
 mouse_filter = 2
+
+[node name="Title" parent="Root/Edge/Top" instance=ExtResource("11")]
+unique_name_in_owner = true
+size_flags_horizontal = 4
 
 [node name="Countdown" parent="Root/Edge/Top" instance=ExtResource("9")]
 unique_name_in_owner = true

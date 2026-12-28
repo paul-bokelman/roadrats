@@ -179,6 +179,21 @@ func test_the_cash_shows_only_when_it_changes_and_no_meter_ever() -> void:
 	hud.queue_free()
 
 
+func test_the_big_moment_is_lettered_and_goes_by_itself() -> void:
+	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	add_child(hud)
+	var title := hud.get_node(^"%Title") as HudTitle
+	check(not title.visible, "nothing at first")
+	hud.show_title("Night", "the buyer has left")
+	var big := title.get_node(^"%Big") as Label
+	check(title.visible and big.visible_characters == 0, "it begins with no letter")
+	await seconds(HudTitle.A_LETTER * 5.0 + HudTitle.UNDER_AFTER + HudTitle.UNDER_TAKES + 0.2)
+	check(big.visible_characters == 5 and is_equal_approx((title.get_node(^"%Under") as Label).visible_ratio, 1.0), "then all of it is there")
+	await seconds(HudTitle.STAYS + UiLook.FADE * 2.0)
+	check(not title.visible, "and it goes by itself")
+	hud.queue_free()
+
+
 func test_a_friend_is_listed_only_while_he_talks_or_is_in_trouble() -> void:
 	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	add_child(hud)

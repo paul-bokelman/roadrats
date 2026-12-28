@@ -84,6 +84,8 @@ func test_the_hud_at_its_fullest() -> void:
 	var hud := await _hud()
 	hud.show_carried("The heaviest spare wheel", 1234567)
 	hud.show_trip(0.0, 0.0, false, 1234567, "", 0.0)
+	hud.show_title("Dead Horse Valley", "one statue for the buyer, by sundown")
+	await get_tree().create_timer(3.0).timeout
 	hud.show_countdown(30, "Waiting for %s" % _name)
 	hud.say("%s is driving off: get on the truck!" % _name)
 	for id in 3:
@@ -93,7 +95,7 @@ func test_the_hud_at_its_fullest() -> void:
 	hud.show_prompt([UiKeyLine.make("Locked: ask the driver", &"use"), UiKeyLine.make("Grab", &"reach")])
 	await _fits(hud, "the whole HUD")
 	var parts: Array[Control] = []
-	for part: String in ["%Crew", "%Carry", "%Prompt", "%Countdown", "%Notice", "%Trip"]:
+	for part: String in ["%Crew", "%Carry", "%Prompt", "%Countdown", "%Notice", "%Trip", "%Title"]:
 		parts.append(hud.get_node(part) as Control)
 	for i in parts.size():
 		for j in i:

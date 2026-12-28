@@ -67,9 +67,11 @@ static func _lettering(in_play: bool) -> void:
 	_label(&"StampText", UiLook.BIG_BUTTON + 12, Color(_look.grease, 0.6), _look.big_font)   # banged on with a rubber stamp
 	_label(&"CashText", _look.button_size + 14, _look.good, _look.big_font)      # the wad, when it changes
 	_label(&"NameText", _look.button_size, _look.text, _look.big_font)     # what he looks at: on the world, always
-	for kind: StringName in [&"CashText", &"NameText", &"LogoText"]:
+	_label(&"SkyText", UiLook.COUNT, _look.text, _look.big_font)           # the one big moment, across the sky
+	for kind: StringName in [&"CashText", &"NameText", &"LogoText", &"SkyText"]:
 		_edge(kind, _look.text_edge)
-	for kind: StringName in [&"TitleText", &"HeadingText", &"StampText", &"CashText", &"NameText"]:
+	_theme.set_constant(&"outline_size", &"SkyText", _look.text_edge * 2)
+	for kind: StringName in [&"TitleText", &"HeadingText", &"StampText", &"CashText", &"NameText", &"SkyText"]:
 		_theme.set_constant(&"line_spacing", kind, -6)
 
 

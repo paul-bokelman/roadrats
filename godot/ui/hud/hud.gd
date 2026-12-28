@@ -9,6 +9,7 @@ extends CanvasLayer
 @onready var _notice: UiNotice = %Notice
 @onready var _countdown: HudCountdown = %Countdown
 @onready var _trip: HudTrip = %Trip
+@onready var _title: HudTitle = %Title
 
 
 func _ready() -> void:
@@ -50,6 +51,12 @@ func hide_carried() -> void:
 ## One line at the top that goes away by itself: "There is a sandstorm ahead".
 func say(message: String, time := UiLook.NOTICE_TIME) -> void:
 	_notice.say(message, time)
+
+
+## The one big moment of a run ("Dead Horse Valley", "Night has fallen"): a few words lettered across the sky a letter at a
+## time, a smaller line under them; they go by themselves, and the game goes on meanwhile.
+func show_title(words: String, under := "") -> void:
+	_title.show_words(words, under)
 
 
 ## Big seconds at the top, until told otherwise. words: what happens then. urgent: he has to do something about it.

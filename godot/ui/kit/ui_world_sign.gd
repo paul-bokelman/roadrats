@@ -48,13 +48,10 @@ func show_words(title: String, lines: PackedStringArray, note := "") -> void:
 	_swipes.clear()
 	var look := UiLook.STYLE
 	for side: float in [-1.0, 1.0]:
-		var post := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.13, TOP + 0.5 + side * 0.12, 0.13)
-		post.mesh = box
-		post.material_override = _paint(look.wood.darkened(0.25), true)
-		post.position = Vector3(POSTS * side, box.size.y * 0.5 - 0.3, -0.08)
-		post.rotation_degrees = Vector3(2.0 * side, 0.0, -2.5 * side - 1.0)
+		var high := TOP + 0.5 + side * 0.12
+		var post := slab(Vector2(0.15, high), PaintBox.Kind.SCRAP, look.wood.darkened(0.25) * SUNLIT, true, 3 + int(side))
+		post.position = Vector3(POSTS * side, high * 0.5 - 0.3, -0.04)
+		post.rotation_degrees.z = -2.5 * side - 1.0
 		add_child(post)
 	var nail := Vector3(-PLANK.x * 0.5 + 0.25, TOP - PLANK.y * 0.5, 0.0)       # the one that still holds
 	_planks = Node3D.new()
@@ -65,7 +62,7 @@ func show_words(title: String, lines: PackedStringArray, note := "") -> void:
 	board.position = Vector3(0.0, TOP - PLANK.y * 1.5, 0.0) - nail
 	_planks.add_child(board)
 	for i in 3:
-		var plank := _slab(Vector2(PLANK.x - 0.1 * (i % 2), PLANK.y), PaintBox.Kind.SCRAP, look.sign_paint.darkened(0.07 * ((i + 1) % 3)) * SUNLIT, true, i + 11)
+		var plank := slab(Vector2(PLANK.x - 0.1 * (i % 2), PLANK.y), PaintBox.Kind.SCRAP, look.sign_paint.darkened(0.07 * ((i + 1) % 3)) * SUNLIT, true, i + 11)
 		plank.position = Vector3(0.05 * (i - 1), (1 - i) * (PLANK.y + 0.012), 0.0)
 		plank.rotation_degrees.z = 0.7 * (i - 1)
 		board.add_child(plank)
@@ -109,9 +106,9 @@ func _cardboard(lines: PackedStringArray, note: String) -> void:
 	_card.position = Vector3(CARD_ASIDE, TOP - PLANK.y * 3.0 - CARD_UNDER - high * 0.5, 0.05)
 	_card.rotation_degrees.z = CARD_LEANS
 	add_child(_card)
-	_card.add_child(_slab(Vector2(CARD_WIDE, high), PaintBox.Kind.SHEET, look.card * SUNLIT, true, 5))
+	_card.add_child(slab(Vector2(CARD_WIDE, high), PaintBox.Kind.SHEET, look.card * SUNLIT, true, 5))
 	for side: float in [-1.0, 1.0]:
-		var strip := _slab(Vector2(0.36, 0.11), PaintBox.Kind.TAPE, look.tape, true, 7 + int(side))
+		var strip := slab(Vector2(0.36, 0.11), PaintBox.Kind.TAPE, look.tape, true, 7 + int(side))
 		strip.position = Vector3(CARD_WIDE * 0.5 * side - 0.04 * side, high * 0.5 - 0.03, LIFT)
 		strip.rotation_degrees.z = -38.0 * side
 		_card.add_child(strip)
@@ -125,7 +122,7 @@ func _cardboard(lines: PackedStringArray, note: String) -> void:
 	for i in lines.size():
 		var tall := BIG if i == 0 else LINE
 		var spot := Rect2(left, y - tall, CARD_WIDE - MARGIN * 2.0, tall)
-		var swipe := _slab(spot.size * Vector2(1.04, 0.86), PaintBox.Kind.SWIPE, look.accent * BRIGHT, false, 20 + i)
+		var swipe := slab(spot.size * Vector2(1.04, 0.86), PaintBox.Kind.SWIPE, look.accent * BRIGHT, false, 20 + i)
 		swipe.position = Vector3(0.0, spot.get_center().y, LIFT)
 		_card.add_child(swipe)
 		_swipes.append(swipe)
@@ -157,7 +154,7 @@ static func _wide(label: Label3D) -> float:
 
 
 ## A flat piece cut as the paint box cuts, standing up, its middle at its origin.
-static func _slab(size: Vector2, kind: PaintBox.Kind, colour: Color, sunlit: bool, number: int) -> MeshInstance3D:
+static func slab(size: Vector2, kind: PaintBox.Kind, colour: Color, sunlit: bool, number: int) -> MeshInstance3D:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = number
 	var shape := PaintBox.tidy(PaintBox.outline(size * GRAIN, kind, UiLook.STYLE.wonk * 1.5, UiLook.STYLE.corner, dice))

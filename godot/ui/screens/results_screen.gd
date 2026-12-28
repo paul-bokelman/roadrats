@@ -25,9 +25,8 @@ func show_ending(ending: RunEnding, decides: bool, host_name := "") -> void:
 	var delivered := ending.is_delivered()
 	(%Title as Label).text = title_of(ending)
 	for line: RunEnding.Line in ending.lines.slice(0 if delivered else 1):      # (the title says what was lost)
-		var paid := _amount(line)
 		_rows.append([_say(line.label + "  ", &"QuietText"), _say(line.value, &"", true),
-				_say(UiText.money(paid) if paid != 0 else "", &"")])
+				_say(UiText.money(line.dollars) if line.dollars != 0 else "", &"")])
 	if delivered:
 		_rows.append([%Rule as Control, %Sum as Control, %Rank as Control])
 	(%Rule as Control).visible = delivered
@@ -55,12 +54,6 @@ static func title_of(ending: RunEnding) -> String:
 
 func arriving() -> Array[Control]:
 	return super().filter(func(part: Control) -> bool: return part not in [%Sum, %Rule, %Rank])
-
-
-## What the buyer paid for it. (The rules call it an amount; before the statue they were points.)
-static func _amount(line: RunEnding.Line) -> int:
-	var paid: Variant = line.get(&"amount")
-	return (paid if paid != null else line.get(&"points")) as int
 
 
 func _tell_lines() -> void:
