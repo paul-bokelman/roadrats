@@ -53,7 +53,7 @@ def broke(cut):
 def shaved(p, n, r):
     "A flat flake off: what lies beyond the plane, near the point."
     p, n = np.asarray(p, float), unit(n); return lambda P: np.maximum(-((P-p) @ n), np.sqrt(((P-p)**2).sum(1))-r)
-CHIPS = dict(peak=shaved((.125, -.43, 1.77), (1, -1.25, .25), .2), belly=shaved((-.225, -.337, .800), (-.30, -.84, -.45), .085), plinth=ell((-.20, -.345, .375), (.085, .05, .045), rot(0, 0, 12)), back=ell((.30, .30, .37), (.05, .06, .04)))
+CHIPS = dict(peak=shaved((.125, -.43, 1.77), (1, -1.25, .25), .2), belly=shaved((-.225, -.337, .800), (-.30, -.84, -.45), .085), plinth=ell((-.21, -.322, .358), (.10, .05, .045), rot(0, 0, 12)), back=ell((.30, .30, .37), (.05, .06, .04)))
 def straight(P): Q = P.copy(); Q[:, 1] -= lean(P[:, 2]); return Q
 def wide(P): Q = P.copy(); Q[:, 1] /= .92; return Q
 R_AT = lambda z: .40-(z-.90)*(.145/.82)                    # the trunk's radius
@@ -242,7 +242,7 @@ def stain(o):
     what was carved, in matt plaster, so that they sit on the marble's sheen."""
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]); r = random.Random(11); out = []
-    c = Vector((.085, -.02, 1.95)); n = Vector((.22, -.72, .66)).normalized(); t1 = Vector((0, 0, 1)).cross(n).normalized(); t2 = n.cross(t1)      # t2: up along the cap
+    c = Vector((.115, -.01, 1.945)); n = Vector((.22, -.72, .66)).normalized(); t1 = Vector((0, 0, 1)).cross(n).normalized(); t2 = n.cross(t1)      # t2: up along the cap
     def laid(pts, lift):
         vs = []
         for a, b in pts:
@@ -259,9 +259,11 @@ def stain(o):
         d = pydata(name, laid(pts, lift), fs); fix(d); out.append(flat_colour(d, col, 'plaster', 0))
     def fix(d):
         if sum(p.normal.dot(n) for p in d.data.polygons) < 0: d.data.flip_normals()
-    WHITE, GREY, MIDDLE = (.99, .99, .96), (.70, .71, .64), (.36, .38, .30)
-    blob('splat', (0, 0), .078, .058, WHITE, .006); run('run_a', -.03, -.03, .12, .016, WHITE, .006, -.008); run('run_b', .04, -.03, .065, .012, WHITE, .006, .006)
-    blob('splat_grey', (.006, .006), .048, .034, GREY, .009, 9); blob('splat_middle', (.012, .01), .024, .017, MIDDLE, .012, 7, .3); run('run_grey', -.03, -.02, .105, .008, GREY, .009, -.007)
+    WHITE, RIM, GREY, MIDDLE = (.99, .99, .96), (.78, .80, .74), (.66, .68, .60), (.34, .36, .28)      # (white on marble is lost: a dull rim round it)
+    blob('splat_rim', (0, 0), .098, .074, RIM, .004, 12, .25); run('run_a_rim', -.035, -.03, .15, .024, RIM, .004, -.012); run('run_b_rim', .045, -.03, .085, .019, RIM, .004, .008)
+    blob('spot_a', (.13, .035), .017, .014, RIM, .004, 6, .3); blob('spot_b', (-.115, -.075), .012, .011, RIM, .004, 6, .3)
+    blob('splat', (0, 0), .078, .058, WHITE, .0065); run('run_a', -.035, -.03, .135, .015, WHITE, .0065, -.011); run('run_b', .045, -.03, .07, .011, WHITE, .0065, .007)
+    blob('splat_grey', (.006, .006), .048, .034, GREY, .009, 9); blob('splat_middle', (.012, .01), .024, .017, MIDDLE, .012, 7, .3); run('run_grey', -.035, -.02, .105, .007, GREY, .009, -.008)
     return out
 def statue():
     made = {}
