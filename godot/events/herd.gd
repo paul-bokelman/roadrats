@@ -7,11 +7,12 @@ const START := 88.0                         ## metres along its way that the mas
 const STEP := 2.0
 const CELLS := 4                            ## a metre: how finely its way is written down
 const CALF := 0.56
-const LANES: Array[float] = [0.0, -0.8, 0.35, 0.9, -0.35, 0.1, 0.7, -0.15]
+const LANES := 11                           ## across its width: they fill it from edge to edge, in no order
 const COATS: Array[int] = [0, 1, 0, 2]      ## rust, cream, rust, plum
 ## Metres along the road from the event's middle, and to the side it comes from.
-const WAY: Array[Vector2] = [Vector2(98, 138), Vector2(82, 95), Vector2(64, 50), Vector2(46, 17), Vector2(28, 3), Vector2(0, 0), Vector2(-30, 0),
-		Vector2(-52, -6), Vector2(-70, -24), Vector2(-92, -66), Vector2(-116, -120), Vector2(-140, -175)]
+## (On the road for 150 m: whoever stops when he sees them has them all come past him.)
+const WAY: Array[Vector2] = [Vector2(122, 132), Vector2(112, 96), Vector2(98, 62), Vector2(82, 30), Vector2(64, 9), Vector2(46, 0), Vector2(10, 0), Vector2(-30, 0),
+		Vector2(-70, 0), Vector2(-104, 0), Vector2(-122, -10), Vector2(-138, -34), Vector2(-156, -76), Vector2(-176, -126)]
 
 class Cow:
 	var lag := 0.0                          ## metres behind the first of the mass
@@ -73,7 +74,7 @@ func _init(with_seed: int, road: Road, metres: float, tuning: EventsTuning) -> v
 		elif i < many - 1:
 			var share := (i - tuning.strays + dice.randf_range(-0.4, 0.4)) / tuning.cattle
 			cow.lag = maxf(share, 0.0) * tuning.herd_long
-			cow.lane = LANES[i % LANES.size()] * tuning.herd_wide + dice.randf_range(-0.6, 0.6)
+			cow.lane = (float((i - tuning.strays) * 4 % LANES) / (LANES - 1) * 2.0 - 1.0) * tuning.herd_wide + dice.randf_range(-0.5, 0.5)
 		else:
 			cow.lag = tuning.herd_long + 26.0        # (the smallest comes last, all alone)
 			cow.lane = 0.6

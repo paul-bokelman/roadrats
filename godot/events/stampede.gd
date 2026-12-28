@@ -1,11 +1,11 @@
 class_name Stampede
 extends RoadEvent
-## A herd comes over the road and runs along it towards the rig: dust and a few strays first, then the mass, and a calf that
-## is late. It flows round whatever stands still; what doesn't slow down is hit, cow by cow. Whoever is on the ground is run
-## over. The cattle are no bodies: each machine runs the same herd, lets it step aside from the rig as it sees it, and pushes
-## the rig if it is its own. The host runs over the people.
-
-signal trailer_hit(speed: float)            ## host: metres a second that the trailer lost or was shoved
+## A herd comes over the road and runs along it towards the rig, from edge to edge and wider: dust and a few strays first,
+## then the mass, and a calf that is late. It flows round a rig that stands or crawls and never touches it; one that comes
+## fast is not seen in time and is hit, cow by cow: a real blow where it lands, and a knock there (RoadEvent._knock), so
+## what is bolted on at that corner comes off and the load's ropes feel it. Whoever is on the ground is run over.
+## The cattle are no bodies: each machine runs the same herd, lets it step aside from the rig as it sees it, and pushes
+## the rig if it is its own. The host knocks, and runs over the people.
 
 const HIT_HIGH := 1.0                       ## metres over the ground
 const COW_HALF := 0.5                       ## of its width
@@ -36,6 +36,8 @@ class Block:
 	var half: float
 	var back: float
 	var front: float
+	var wild := 0.0                          ## 0: slow enough that all of them get round it; 1: none does
+	var hits := false                        ## it is fast enough to be hit at all
 
 
 func _start(with_seed: int) -> void:
@@ -105,6 +107,9 @@ func _block(ride: Ride) -> Block:
 	out.half = SIDE_FACES
 	out.back = ride.deck.outline.position.z
 	out.front = ride.deck.outline.end.z
+	var fast := Vector2(out.speed.x, out.speed.z).length()
+	out.wild = smoothstep(T.minds_to, T.blind_from, fast)
+	out.hits = fast > T.minds_to
 	return out
 
 
@@ -163,7 +168,8 @@ func _dodge(cow: Herd.Cow, block: Block, at: Vector3, goes: Vector3) -> Vector3:
 	if gap > T.sees_ahead or (gap > 0.0 and speed.z * (seen.z - to) > 0.0):
 		return Vector3.ZERO
 	var side := signf(seen.x) if absf(seen.x) > 0.25 else signf(cow.lane + 0.01)
-	return block.left * side * T.steps_aside * (0.15 if cow.is_stubborn else 1.0)
+	var blind := minf(block.wild * 3.0, 1.0) if cow.is_stubborn else block.wild       # (the stubborn give up first)
+	return block.left * side * T.steps_aside * lerpf(1.0, 0.08, blind)
 
 
 ## It never runs through a ride: it hits it.
@@ -181,7 +187,7 @@ func _keep_out(cow: Herd.Cow, block: Block, at: Vector3, goes: Vector3) -> Vecto
 	if end < side or (end < 1.2 and absf(speed.z) > 3.0 and side > 0.3):
 		out = Vector3(0.0, 0.0, 1.0 if to - seen.z < seen.z - from else -1.0)
 	var closes := -speed.dot(out)
-	if closes > 1.2 and cow.spared <= 0.0:
+	if block.hits and closes > 1.2 and cow.spared <= 0.0:
 		cow.spared = AGAIN
 		_hit(cow, block, at, out, closes)
 	return at + block.ride.global_basis * (out * (side if out.x != 0.0 else end))
@@ -192,10 +198,11 @@ func _hit(cow: Herd.Cow, block: Block, at: Vector3, out: Vector3, closes: float)
 	var weighs := T.cow_mass * cow.size
 	var push := minf(closes * weighs * ride.mass / (weighs + ride.mass), ride.mass * T.cow_slows)
 	var way := ride.global_basis * out
+	var seen := block.into * at
+	var on_it := ride.global_transform * Vector3(clampf(seen.x, -block.half, block.half), HIT_HIGH, clampf(seen.z, block.back, block.front))
 	if ride.synced.is_mine():
-		ride.apply_impulse(-way * push, at + Vector3.UP * HIT_HIGH - ride.global_position)
-	if ride == trailer and Net.is_host():
-		trailer_hit.emit(push / ride.mass)
+		ride.apply_impulse(-way * push, on_it - ride.global_position)
+	_knock(ride, closes * weighs / (weighs + ride.mass), on_it)
 	if closes > FLOORS_IT:
 		cow.tumbles = DOWN_FOR
 		var aside := signf((block.into * at).x + 0.01) * (3.0 + closes * 0.12)       # (out of the way, or it would be driven through)

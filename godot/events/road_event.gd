@@ -5,6 +5,7 @@ extends Node3D
 ## beginning is told, to late joiners too. Before and after, it costs nothing.
 
 signal started                              ## on every machine
+signal knocked(ride: Ride, speed: float, at: Vector3)     ## host: it struck a ride there (the world), so hard
 
 const T: EventsTuning = preload("res://events/events_tuning.tres")
 
@@ -85,7 +86,10 @@ func _my_rides() -> Array[Ride]:
 ## the part that is there comes off, the load's ropes feel it, riders are thrown (all of it the ride's own rules). The body
 ## itself is pushed by whoever moves it, with apply_impulse: this is only the telling.
 func _knock(ride: Ride, speed: float, at: Vector3) -> void:
-	if Net.is_host() and ride != null and ride.has_method(&"knock"):
+	if not Net.is_host() or ride == null:
+		return
+	knocked.emit(ride, speed, at)
+	if ride.has_method(&"knock"):
 		ride.call(&"knock", speed, at)
 
 

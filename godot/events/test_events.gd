@@ -28,37 +28,61 @@ func test_far_off_they_cost_nothing() -> void:
 
 # --- The stampede --------------------------------------------------------------------------------------------------------------------
 
-func test_the_herd_comes_and_goes_and_leaves_a_waiting_rig_alone() -> void:
+func test_the_herd_comes_and_goes_and_never_touches_a_waiting_rig() -> void:
 	await _stage(&"stampede", 60.0)
 	var herd := stage.events.stampede
-	var bumps := [0.0, 0]
+	var knocks := _knocks(herd)
 	stage.truck.handbrake_on = true
-	herd.trailer_hit.connect(func(speed: float) -> void:
-		bumps[0] = maxf(bumps[0], speed)
-		bumps[1] += 1)
 	check(await until(herd.is_running, 2.0), "it begins as the rig comes near")
 	var from := stage.truck.global_position
 	var first := -1.0
 	var last := 0.0
-	while herd.is_running() and herd.seconds < 70.0:
+	var widest := 0.0
+	while herd.is_running() and herd.seconds < 80.0:
 		await steps(6)
 		if herd.herd == null:
 			break
+		var on_it := Vector2.ZERO
 		for cow: Herd.Cow in herd.herd.cattle:
-			if stage.desert.road.distance(cow.at) < 3.5:
+			var beside := stage.desert.road.distance(cow.at)
+			if beside < 3.5:
 				first = herd.seconds if first < 0.0 else first
 				last = herd.seconds
-	check(first > 2.0 and first < 8.0, "the first is on the road after %.1f s" % first)
-	check(last - first > 14.0 and last - first < 29.0, "they are on it for %.1f s" % (last - first))
+			if beside < 9.0 and cow.at.distance_to(from) > 25.0:
+				var across := (stage.desert.road.at(stage.desert.road.nearest(cow.at)).affine_inverse() * cow.at).x
+				on_it = Vector2(minf(on_it.x, across), maxf(on_it.y, across))
+		widest = maxf(widest, on_it.y - on_it.x)
+	check(first > 1.0 and first < 9.0, "the first is on the road after %.1f s" % first)
+	check(last - first > 22.0 and last - first < 45.0, "they are on it for %.1f s" % (last - first))
+	check(widest > 10.6, "they fill it and more: %.1f m from side to side (it can be driven on for 10.6)" % widest)
 	check(herd.is_over and _is_idle(herd) and herd.get_child_count() == 0, "it is over and gone")
 	check(not stage.truck.is_tipped() and not stage.trailer.is_tipped(), "the rig stands")
-	check(stage.truck.global_position.distance_to(from) < 3.0, "pushed %.1f m" % stage.truck.global_position.distance_to(from))
-	check(bumps[0] < 2.0, "the hardest bump on the trailer: %.1f, of %d" % bumps)
+	check(stage.truck.global_position.distance_to(from) < 0.5, "pushed %.1f m" % stage.truck.global_position.distance_to(from))
+	eq(knocks.size(), 0, "nothing hit it: %s" % [knocks])
+
+
+func test_at_a_crawl_the_herd_runs_round_the_rig() -> void:
+	await _stage(&"stampede", 150.0)
+	var herd := stage.events.stampede
+	var knocks := _knocks(herd)
+	herd.goes_on(5, 0.0)
+	stage.go(3.0)
+	var among := 0
+	for i in 200:
+		await steps(24)
+		for cow: Herd.Cow in herd.herd.cattle if herd.herd != null else []:
+			among += 1 if cow.at.distance_to(stage.truck.global_position) < 6.0 else 0
+		if herd.is_over:
+			break
+	check(among > 40, "it was in the middle of them (%d sightings within 6 m)" % among)
+	eq(knocks.size(), 0, "and none touched it: %s" % [knocks])
 
 
 func test_racing_into_the_herd_costs() -> void:
 	await _stage(&"stampede", 225.0)
-	stage.events.stampede.goes_on(5, 0.0)
+	var herd := stage.events.stampede
+	var knocks := _knocks(herd)
+	herd.goes_on(5, 0.0)
 	var slowest := 99.0
 	stage.go(24.0)
 	stage.truck.set_off(stage.truck.global_basis.z * 20.0)
@@ -66,8 +90,21 @@ func test_racing_into_the_herd_costs() -> void:
 	for i in 120:
 		await steps(12)
 		slowest = minf(slowest, stage.truck.forward_speed())
-	check(slowest < 19.0, "it is slowed to %.1f m/s" % slowest)
-	check(stage.events.stampede.herd.cattle.any(func(cow: Herd.Cow) -> bool: return cow.aside.length() > 0.5), "they are out of order")
+	check(slowest < 12.0, "it is slowed to %.1f m/s" % slowest)
+	check(knocks.size() >= 3, "it is knocked %d times: %s" % [knocks.size(), knocks])
+	var in_front := knocks.filter(func(knock: Vector4) -> bool: return knock.w > 0.0 and knock.z > stage.truck.deck.outline.end.z - 1.0)
+	check(not in_front.is_empty(), "on the truck's nose first of all")
+	check(knocks.all(func(knock: Vector4) -> bool: return absf(knock.x) < 1.5 and knock.y > 0.5 and knock.y < 1.5), "each where it landed, on the outside of the rig")
+	check(herd.herd.cattle.any(func(cow: Herd.Cow) -> bool: return cow.aside.length() > 0.5), "they are out of order")
+
+
+## What strikes a ride during it: where on the ride (its own frame), and w: the speed, negative for the trailer.
+func _knocks(event: RoadEvent) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	event.knocked.connect(func(ride: Ride, speed: float, at: Vector3) -> void:
+		var on_it := ride.global_transform.affine_inverse() * at
+		out.append(Vector4(on_it.x, on_it.y, on_it.z, speed if ride is Truck else -speed)))
+	return out
 
 
 func test_whoever_is_on_the_ground_is_run_over() -> void:
