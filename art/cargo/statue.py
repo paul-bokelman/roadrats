@@ -147,7 +147,7 @@ def marble(o, cuts=(), gilt=None, deep=None):
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name); zs = [v.co.z for v in me.vertices]
     for p in me.polygons:
         c = p.center; n = p.normal; k = r.uniform(.955, 1.03)*(.93+.07*max(0, n.z))*(.9+.1*min(1, max(0, (c.z+.3)/1.2)))
-        raw = any(abs((np.array(c)-q[0]) @ q[1]) < .012 and abs(np.array(n) @ q[1]) > .8 and np.linalg.norm(np.array(c)-q[0]) < .5 for q in cuts)
+        raw = any(abs((np.array(c)-q[0]) @ q[1]) < .007 and abs(np.array(n) @ q[1]) > .96 and np.linalg.norm(np.array(c)-q[0]) < .5 for q in cuts)
         gold = gilt is not None and gilt(c); kr = r.uniform(.84, 1.05)
         for li in p.loop_indices:
             v = me.vertices[me.loops[li].vertex_index].co; t = vein(v)
