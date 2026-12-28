@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b6cv7o64ulm5x"
-path="res://.godot/imported/start_sign_card.glb-9566b54027124c813ccd39969c39e3a6.scn"
+uid="uid://5m4c1ribuabh"
+path="res://.godot/imported/start_sign_play.glb-b9085269940d57ac47732b0d8b2a23c2.scn"
 
 [deps]
 
-source_file="res://kit/models/stops/start_sign_card.glb"
-dest_files=["res://.godot/imported/start_sign_card.glb-9566b54027124c813ccd39969c39e3a6.scn"]
+source_file="res://kit/models/stops/start_sign_play.glb"
+dest_files=["res://.godot/imported/start_sign_play.glb-b9085269940d57ac47732b0d8b2a23c2.scn"]
 
 [params]
 

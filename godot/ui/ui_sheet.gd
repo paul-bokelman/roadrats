@@ -1,10 +1,13 @@
 extends Node
 ## Every screen, the HUD over the brightest and the darkest ground, the loading cover and the sign, each drawn into a
 ## picture of its own in one run of Godot (a run is dear when many wait for one):
-##   tools/shot.sh /abs/folder/none.png res://ui/ui_sheet.tscn --to=/abs/folder --frames=100000
+##   tools/shot.sh /abs/folder/none.png res://ui/ui_sheet.tscn --to=/abs/folder --frames=100000 [--wide]
 ## It ends by itself; the picture shot.sh asks for never comes.
 
 const SIZE := Vector2i(1280, 720)
+const WIDE := Vector2i(1707, 720)          ## what a 2560x1080 screen is to the interface
+
+var _size := SIZE
 const SCREENS: Array[String] = ["start_screen", "pause_menu", "settings_screen", "outfit_screen", "join_screen", "invite_screen", "credits_screen", "results_screen"]
 const SETTLES := 4.0                    ## seconds: the receipt has been read out, the photo has landed
 
@@ -16,6 +19,8 @@ func _ready() -> void:
 	for option: String in OS.get_cmdline_user_args():
 		if option.begins_with("--to="):
 			to = option.trim_prefix("--to=")
+		if option == "--wide":
+			_size = WIDE
 	for i in SCREENS.size():
 		var screen := (load("res://ui/screens/%s.tscn" % SCREENS[i]) as PackedScene).instantiate() as UiScreen
 		_room(SCREENS[i], "sand" if i % 2 == 0 else "night").add_child(screen)
@@ -46,7 +51,7 @@ func _ready() -> void:
 
 func _room(title: String, ground: String) -> SubViewport:
 	var room := SubViewport.new()
-	room.size = SIZE
+	room.size = _size
 	room.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	room.own_world_3d = true
 	add_child(room)
@@ -95,7 +100,7 @@ func _sign(room: SubViewport) -> void:
 	room.add_child(sand)
 	var board := UiWorldSign.new()
 	room.add_child(board)
-	board.show_words("ROAD RATS", PackedStringArray(["PLAY", "INVITE", "OUTFIT", "SETTINGS", "QUIT"]))
+	board.show_words("ROAD RATS", "PLAY", PackedStringArray(["INVITE", "OUTFIT", "SETTINGS", "QUIT"]))
 	board.lit = 0
 	var camera := Camera3D.new()
 	camera.fov = 50.5

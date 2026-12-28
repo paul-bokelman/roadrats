@@ -1,33 +1,36 @@
 class_name UiWorldSign
 extends Node3D
-## A sign somebody made, standing in the world (the kit's start_sign models): the game's name painted across a board of
-## three planks that hangs by its last nail between two leaning posts, and under it the side of a cardboard box, taped to
-## old boards, with the choices lettered down it in marker. The highlighter lies over the
-## line that `lit` says. A screen lays its unseen buttons over the lines (rect_of): the words are in the picture, not on it.
-## It faces its own +Z and stands on its origin.
+## A sign somebody made, standing in the world (the kit's start_sign models): the game's name painted across a board that
+## hangs by its last nail between two leaning posts; under it one whitewashed arrow with the one thing to do, pointing at
+## the truck; and under that the small choices, each on a scrap of cardboard taped to old boards. The highlighter lies
+## over the line that `lit` says. A screen lays its unseen buttons over the lines (rect_of): the words are in the picture,
+## not on it. It faces its own +Z and stands on its origin.
 
 const POSTS := preload("res://kit/models/stops/start_sign_posts.glb")      ## what stands (tools/kit/menu_sign.py)
 const NAME := preload("res://kit/models/stops/start_sign_name.glb")        ## the board: its origin is its one nail
-const CARD := preload("res://kit/models/stops/start_sign_card.glb")        ## the cardboard: its origin is its top edge
+const PLAY := preload("res://kit/models/stops/start_sign_play.glb")        ## the arrow: its origin is its middle
+const SCRAP := preload("res://kit/models/stops/start_sign_scrap.glb")      ## its origin is its middle
 
-const NAIL := Vector3(-1.32, 3.5, 0.05)   ## where the board hangs
-const BOARD := Rect2(0.12, -0.96, 2.62, 1.1)     ## on the board, from its nail: where the name is painted
+const NAIL := Vector3(-1.32, 3.7, 0.05)  ## where the name's board hangs
+const BOARD := Rect2(0.12, -0.96, 2.62, 1.1)     ## on that board, from its nail: where the name is painted
 const HANGS := -7.0                      ## degrees: the other nail has gone
+const ARROW := Vector3(0.05, 1.98, 0.06)         ## the arrow's middle
+const ARROW_FACE := Rect2(-0.92, -0.3, 1.6, 0.6)         ## on it: where its word is
+const POINTS := -4.0                     ## degrees: down the road
+const SCRAPS := Vector3(-0.55, 1.34, 0.0)        ## the first scrap's middle
+const SCRAP_FACE := Rect2(-0.46, -0.13, 0.94, 0.26)
+const SCRAP_EVERY := 0.3                 ## metres down to the next
+const STRAYS: Array[Vector2] = [Vector2(-0.12, 4.0), Vector2(0.14, -3.0), Vector2(-0.04, 2.0), Vector2(0.1, -5.0), Vector2(-0.1, 3.0)]   ## each scrap: metres aside, degrees
 const SWINGS := 16.0                     ## degrees further, as it arrives
-const DROPS := 0.35                      ## metres the cardboard slips down then
 const WAITS := 0.7                       ## seconds: the place has just been uncovered
 const SETTLES := 1.8                     ## seconds
-const TAPED := Vector3(-0.55, 2.32, 0.03)        ## the middle of the cardboard's top edge
-const CARD_LEANS := 3.0                  ## degrees
-const CARD_WIDE := 1.75                  ## what of it is written on
-const BIG := 0.46                        ## how high a line is: the first
-const LINE := 0.26                       ## the others
-const NOTE := 0.2                        ## what is written small above them
-const MARGIN := 0.13
+const EACH := 0.09                       ## seconds between one scrap and the next
+const NOTE := 0.2                        ## how high small writing is
 const BRIGHT := 1.25                     ## highlighter that has to stay light beside sunlit sand
 const FONT := 128                        ## pixels the letters are drawn at
 const LIFT := 0.014                      ## metres between what lies on what
-const PROUD := 0.062                     ## the board's face, in front of its nail
+const SCRAP_PROUD := 0.026                ## a scrap's face, in front of its middle
+const PROUD := 0.062                     ## a board's face, in front of its middle
 const GRAIN := 100.0                     ## the paint box cuts in pixels: this many to a metre
 
 var lit := -1:
@@ -36,46 +39,55 @@ var lit := -1:
 		for i in _swipes.size():
 			_swipes[i].visible = i == lit
 
-var _planks: Node3D                      ## they turn about their nail
-var _card: Node3D
-var _spots: Array[Rect2] = []            ## of the lines, on the cardboard: x to the right, y up, from its middle
+var _hung: Array[Node3D] = []            ## the name, the arrow, the scraps: what swings as it arrives
+var _on: Array[Node3D] = []              ## what each line is lettered on
+var _spots: Array[Rect2] = []            ## and where on it: x to the right, y up, from its middle
 var _swipes: Array[MeshInstance3D] = []
 
 
-## title: on the board. lines: on the cardboard, the first one big. note: small above them; empty: nothing.
-func show_words(title: String, lines: PackedStringArray, note := "") -> void:
+## title: on the name's board. big: the one thing to do, on the arrow; empty: the arrow says `note` and cannot be pressed.
+## lines: the small choices, a scrap each. The lines are counted from the arrow, if it has one.
+func show_words(title: String, big: String, lines: PackedStringArray, note := "") -> void:
 	for old: Node in get_children():
 		remove_child(old)
 		old.queue_free()
+	_hung.clear()
+	_on.clear()
 	_spots.clear()
 	_swipes.clear()
 	var look := UiLook.STYLE
 	add_child(POSTS.instantiate())
-	_planks = NAME.instantiate() as Node3D
-	_planks.position = NAIL
-	_planks.rotation_degrees.z = HANGS
-	add_child(_planks)
-	var named := _letter(title, look.big_font, BOARD.size.y, look.paper_lit, BOARD.size.x)
-	named.shaded = true                    # (white paint is as bright as the sun on it)
-	named.position = Vector3(BOARD.get_center().x, BOARD.get_center().y, PROUD)
-	named.rotation_degrees.z = -HANGS * 0.35       # (painted before it slipped, but never level)
-	named.outline_size = 22
-	named.outline_modulate = look.ink
-	_planks.add_child(named)
-	_cardboard(lines, note)
+	var named := _hang(NAME, NAIL, HANGS)
+	var name_paint := _letter(title, look.big_font, BOARD.size.y, look.paper_lit, BOARD.size.x)
+	name_paint.shaded = true               # (white paint is as bright as the sun on it)
+	name_paint.position = Vector3(BOARD.get_center().x, BOARD.get_center().y, PROUD)
+	name_paint.rotation_degrees.z = -HANGS * 0.35      # (painted before it slipped, but never level)
+	name_paint.outline_size = 22
+	name_paint.outline_modulate = look.ink
+	named.add_child(name_paint)
+	var arrow := _hang(PLAY, ARROW, POINTS)
+	if big.is_empty():
+		var waits := _letter(note, look.font, NOTE, look.ink, INF)
+		waits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		waits.width = ARROW_FACE.size.x / waits.pixel_size
+		waits.position = Vector3(ARROW_FACE.get_center().x, ARROW_FACE.get_center().y, PROUD)
+		arrow.add_child(waits)
+	else:
+		_line(arrow, ARROW_FACE, big, PROUD)
+	for i in lines.size():
+		var stray := STRAYS[i % STRAYS.size()]
+		var scrap := _hang(SCRAP, SCRAPS + Vector3(stray.x, -SCRAP_EVERY * i, LIFT * (i % 2)), stray.y)
+		_line(scrap, SCRAP_FACE, lines[i], SCRAP_PROUD)
 	lit = lit
 
 
-## Somebody has just hung it up: the board swings on its nail and the cardboard settles.
+## Somebody has just put it up: each board swings on its nail, each scrap flutters as it is stuck on, one after the other.
 func arrive() -> void:
-	var rest := _card.position
-	_planks.rotation_degrees.z = HANGS - SWINGS
-	_card.rotation_degrees.z = CARD_LEANS + SWINGS
-	_card.position = rest + Vector3.UP * DROPS
-	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT)
-	tween.tween_property(_planks, ^"rotation_degrees:z", HANGS, SETTLES).set_trans(Tween.TRANS_ELASTIC).set_delay(WAITS)
-	tween.tween_property(_card, ^"rotation_degrees:z", CARD_LEANS, SETTLES * 0.8).set_trans(Tween.TRANS_ELASTIC).set_delay(WAITS + 0.15)
-	tween.tween_property(_card, ^"position", rest, SETTLES * 0.4).set_trans(Tween.TRANS_BOUNCE).set_delay(WAITS + 0.15)
+	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
+	for i in _hung.size():
+		var rests := _hung[i].rotation_degrees.z
+		_hung[i].rotation_degrees.z = rests + SWINGS * (-1.0 if i % 2 == 0 else 1.0)
+		tween.tween_property(_hung[i], ^"rotation_degrees:z", rests, SETTLES).set_delay(WAITS + EACH * i)
 
 
 ## Where a line is on the screen: what lies over it can be pressed.
@@ -84,37 +96,32 @@ func rect_of(line: int, camera: Camera3D) -> Rect2:
 	var seen := Rect2()
 	for i in 4:
 		var corner := spot.position + Vector2(spot.size.x * (i % 2), spot.size.y * floorf(i * 0.5))
-		var at := camera.unproject_position(_card.global_transform * Vector3(corner.x, corner.y, 0.0))
+		var at := camera.unproject_position(_on[line].global_transform * Vector3(corner.x, corner.y, 0.0))
 		seen = Rect2(at, Vector2.ZERO) if i == 0 else seen.expand(at)
 	return seen
 
 
-func _cardboard(lines: PackedStringArray, note: String) -> void:
+func _hang(model: PackedScene, at: Vector3, turned: float) -> Node3D:
+	var part := model.instantiate() as Node3D
+	part.position = at
+	part.rotation_degrees.z = turned
+	add_child(part)
+	_hung.append(part)
+	return part
+
+
+## One line that can be chosen: its word in marker, the highlighter under it.
+func _line(on: Node3D, face: Rect2, words: String, proud: float) -> void:
 	var look := UiLook.STYLE
-	_card = CARD.instantiate() as Node3D
-	_card.position = TAPED
-	_card.rotation_degrees.z = CARD_LEANS
-	add_child(_card)
-	var left := -CARD_WIDE * 0.5
-	var y := -MARGIN * 1.6
-	if not note.is_empty():
-		var small := _letter(note, look.font, NOTE, look.ink, CARD_WIDE)
-		small.position = Vector3(left + _wide(small) * 0.5, y - NOTE * 0.5, LIFT * 2.0)
-		_card.add_child(small)
-		y -= NOTE + MARGIN * 0.5
-	for i in lines.size():
-		var tall := BIG if i == 0 else LINE
-		var spot := Rect2(left, y - tall, CARD_WIDE, tall)
-		var swipe := slab(spot.size * Vector2(1.03, 0.86), PaintBox.Kind.SWIPE, look.accent * BRIGHT, false, 20 + i)
-		swipe.position = Vector3(0.0, spot.get_center().y, LIFT)
-		_card.add_child(swipe)
-		_swipes.append(swipe)
-		var words := _letter(lines[i], look.big_font, tall, look.ink, spot.size.x - 0.1)
-		words.position = Vector3(left + 0.07 + _wide(words) * 0.5, spot.get_center().y, LIFT * 2.0)
-		words.rotation_degrees.z = (i % 3 - 1) * 1.2
-		_card.add_child(words)
-		_spots.append(spot)
-		y -= tall
+	var swipe := slab(face.size * Vector2(1.04, 0.88), PaintBox.Kind.SWIPE, look.accent * BRIGHT, false, 20 + _spots.size())
+	swipe.position = Vector3(face.get_center().x, face.get_center().y, proud)
+	on.add_child(swipe)
+	_swipes.append(swipe)
+	var written := _letter(words, look.big_font, face.size.y, look.ink, face.size.x - 0.08)
+	written.position = Vector3(face.position.x + 0.05 + _wide(written) * 0.5, face.get_center().y, proud + LIFT)
+	on.add_child(written)
+	_on.append(on)
+	_spots.append(face)
 
 
 ## high: of its letters' line, metres. most: it is made smaller until it is no wider than this.

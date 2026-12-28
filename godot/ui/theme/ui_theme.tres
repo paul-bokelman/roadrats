@@ -589,6 +589,7 @@ Unseen/colors/font_focus_color = Color(1, 1, 1, 0)
 Unseen/colors/font_hover_color = Color(1, 1, 1, 0)
 Unseen/colors/font_hover_pressed_color = Color(1, 1, 1, 0)
 Unseen/colors/font_pressed_color = Color(1, 1, 1, 0)
+Unseen/font_sizes/font_size = 1
 Unseen/styles/disabled = SubResource("StyleBoxEmpty_whyf1")
 Unseen/styles/focus = SubResource("StyleBoxEmpty_yy7dh")
 Unseen/styles/hover = SubResource("StyleBoxEmpty_6omd4")

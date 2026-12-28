@@ -203,6 +203,7 @@ static func _unseen() -> void:
 		_theme.set_stylebox(state, &"Unseen", _nothing(0))
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		_theme.set_color(state, &"Unseen", Color.TRANSPARENT)
+	_theme.set_font_size(&"font_size", &"Unseen", 1)       # (its word is in the picture: the button is only where to press)
 
 
 ## A line to write on.

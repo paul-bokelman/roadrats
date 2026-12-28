@@ -1,7 +1,6 @@
 class_name StartScreen
 extends UiScreen
-## The words of the start menu (menu/): the name painted across the sky, and the choices lettered on a piece of cardboard:
-## one big Play and a few small ones. The crew on the truck is the picture.
+## The words of the start menu (menu/): the name, one big Play on a board of its own, and a few small choices on scraps. The crew on the truck is the picture.
 ## Only the host has a Play; the others see whom they are waiting for.
 
 signal play
@@ -77,8 +76,12 @@ func _choices() -> Array[UiButton]:
 func _letter() -> void:
 	_on_sign = _choices().filter(func(button: UiButton) -> bool: return button.visible)
 	var waits := %Waiting as Label
-	_sign.show_words(UiLook.STYLE.worded(NAME), PackedStringArray(_on_sign.map(func(button: UiButton) -> String: return UiLook.STYLE.worded(button.words))),
-			waits.text if waits.visible else "")
+	var small := PackedStringArray(_on_sign.map(func(button: UiButton) -> String: return UiLook.STYLE.worded(button.words)))
+	var big := ""
+	if (%Play as Control).visible:         # (the one thing to do has a board of its own)
+		big = small[0]
+		small.remove_at(0)
+	_sign.show_words(UiLook.STYLE.worded(NAME), big, small, waits.text if waits.visible else "")
 	waits.hide()
 
 
