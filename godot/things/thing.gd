@@ -170,6 +170,8 @@ func enter_hand(hands: Hands) -> void:
 	_glint(false)
 	rattle()
 	_take_out_of_physics()
+	if def.money > 0 and Net.is_host():
+		Things.here(self).pocket.call_deferred(self, hands.player)
 
 
 func leave_hand() -> void:

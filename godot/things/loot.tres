@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://things/loot_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+often = Dictionary[StringName, float]({
+&"gas_can": 5.0,
+&"beans": 5.0,
+&"sandwich": 4.0,
+&"beer": 3.0,
+&"cash": 3.0,
+&"rope": 2.0,
+&"fun_pills": 1.0,
+&"lantern": 1.0,
+&"boot": 2.0,
+&"hubcap": 2.0,
+&"radio": 2.0,
+&"trophy": 1.0,
+&"flamingo": 2.0,
+&"traffic_cone": 1.0,
+&"water_jug": 5.0,
+&"melon": 3.0,
+&"plank": 4.0,
+&"crate": 2.0,
+&"skull": 1.0,
+&"shovel": 1.0,
+&"cooler": 1.0,
+&"spare_tyre": 1.0
+})
+nothing = 0.25
+once = Array[StringName]([&"cash", &"fun_pills", &"cooler"])

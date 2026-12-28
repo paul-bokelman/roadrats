@@ -17,6 +17,7 @@ food_for = 1
 work = 2
 holds = &"beer"
 amount = 0.5
+food = 0.1
 rolls = true
 hits_like = 2.2
 breaks_at = 6.2

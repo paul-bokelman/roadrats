@@ -10,6 +10,7 @@ signal cash_found(amount: int, by: Player)   ## host: somebody picked up money. 
 signal broke(thing: Thing, by: Player)       ## host: by: who threw it, or null. It is gone right after
 
 const SCENE := preload("res://things/thing.tscn")
+const LOOT: LootTable = preload("res://things/loot.tres")      ## what lies at a find
 const KICKS_EVERY := 6               ## steps
 
 static var _now: Things = null
@@ -76,6 +77,14 @@ func consume(thing: Thing, by: Player) -> void:
 	used_up.emit(thing, by)
 	if thing.def.work != ThingDef.Work.DRINK and (inside == null or inside.is_empty()):
 		take_away(thing)
+
+
+## Host: money he picked up is the crew's.
+func pocket(thing: Thing, by: Player) -> void:
+	if thing.is_queued_for_deletion():
+		return
+	cash_found.emit(thing.def.money, by)
+	take_away(thing)
 
 
 ## Host: in pieces, where it is and as fast as it goes.

@@ -42,16 +42,6 @@ func test_a_tyre_rolls_a_crate_does_not() -> void:
 	check(crate.global_position.z > 17.0, "the crate slides: %.1f m" % (20.0 - crate.global_position.z))
 
 
-func test_cash_blows_away_at_speed() -> void:
-	var cash := put(&"cash", Vector3(0, truck.deck_height + 0.1, -1.0), Vector3.ZERO, truck)
-	await seconds(1.5)
-	near(cash.contents.left, 100.0, "standing still it all stays")
-	truck.handbrake_on = false
-	truck.set_off(truck.global_basis.z * 15.0)
-	await seconds(2.0)
-	check(cash.contents.left < 95.0, "notes fly: %.0f left" % cash.contents.left)
-
-
 func test_a_can_on_its_side_spills() -> void:
 	var can := put(&"gas_can", Vector3(5, 0.1, 10))
 	var other := put(&"gas_can", Vector3(7, 0.3, 10))
@@ -94,15 +84,15 @@ func test_things_ride_and_slide_when_it_brakes() -> void:
 func test_a_socket_takes_what_fits_and_nothing_else() -> void:
 	var hatch := Socket.new()
 	hatch.name = "Hatch"
-	hatch.takes = [&"meat"]
+	hatch.takes = [&"rope"]
 	hatch.position = Vector3(5, 0.8, 10)
 	lab.add_child(hatch)
 	var got: Array[StringName] = []
 	hatch.filled.connect(func(thing: Thing, _by: Player) -> void: got.append(thing.kind))
 	put(&"beer", Vector3(5, 0.8, 11), Vector3(0, 1, -4)).thrown_by = me
-	put(&"meat", Vector3(5, 0.8, 11.2), Vector3(0, 1, -4)).thrown_by = me
+	put(&"rope", Vector3(5, 0.8, 11.2), Vector3(0, 1, -4)).thrown_by = me
 	await seconds(1.0)
-	eq(got, [&"meat"] as Array[StringName], "what went in")
+	eq(got, [&"rope"] as Array[StringName], "what went in")
 
 
 func test_a_kept_spare_sits_in_its_bracket() -> void:

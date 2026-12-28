@@ -18,7 +18,8 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export var friction := 0.6
 @export var bounce := 0.1
 @export var rolls := false                ## round: it goes on rolling
-@export var worth := 0.0                  ## dollars, whole
+@export var worth := 0.0                  ## dollars, whole: what a keeper asks for it
+@export var money := 0                    ## dollars it IS: picked up, it is gone and the crew has them (Things.cash_found)
 @export var food_for := Food.NOBODY
 @export var burns := false                ## (nothing sets fire to anything yet)
 @export var work := Work.NOTHING
