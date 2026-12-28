@@ -12,7 +12,12 @@ const TUNING: KeeperTuning = preload("res://keepers/keeper_tuning.tres")
 
 var kind := &""                     ## of his stop
 var post: Transform3D               ## where he stands, looking to -Z
-var doing := Doing.STANDS
+var doing := Doing.STANDS:
+	set(value):
+		var changes := value != doing
+		doing = value
+		if changes and is_node_ready():
+			_fit_body()
 var is_cross := false               ## the broom stays in his hand
 var yaw := 0.0
 var pitch := 0.0
@@ -22,6 +27,7 @@ var show: KeeperShow
 
 var _before := Vector3.ZERO
 var _now := Vector3.ZERO
+var _lifted := 0.0                  ## metres his body is higher than he is: he stands on his crate
 
 
 static func create(for_kind: StringName, at: Transform3D) -> Keeper:
@@ -42,6 +48,9 @@ func _ready() -> void:
 	if show.crate != null:
 		add_child(show.crate)
 	add_child(Synced.make())
+	for part: CollisionShape3D in [$Shape, $Hit/Shape] as Array[CollisionShape3D]:
+		part.shape = part.shape.duplicate()                # (each keeper his own: it grows on the crate)
+	_fit_body()
 
 
 ## Host: he begins to live.
@@ -62,6 +71,20 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera != null and camera.global_position.distance_to(_now) < TUNING.wakes:
 		show.step(_before.lerp(_now, Engine.get_physics_interpolation_fraction()), delta)
+
+
+## At his post, on his crate, his body reaches as high as he is seen: a fist or a bottle at his face meets him.
+func _fit_body() -> void:
+	var up := 0.0
+	if doing in [Doing.STANDS, Doing.SHOUTS] and global_position.distance_to(post.origin) < 0.5:
+		up = TUNING.stands_up.get(kind, 0.0)
+	if is_equal_approx(up, _lifted):
+		return
+	for part: CollisionShape3D in [$Shape, $Hit/Shape] as Array[CollisionShape3D]:
+		var body := part.shape as CapsuleShape3D
+		body.height += up - _lifted
+		part.position.y += (up - _lifted) * 0.5
+	_lifted = up
 
 
 ## Where his voice comes from.

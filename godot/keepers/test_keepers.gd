@@ -229,16 +229,18 @@ func test_shoved_he_staggers() -> void:
 	check(keeper.doing != Keeper.Doing.LIES and not keeper.is_cross, "on his feet, and not angry")
 
 
-func test_the_truck_knocks_him_over() -> void:
+func test_the_truck_knocks_him_over_and_he_minds() -> void:
 	var stop := await come_to(&"stall")
-	rob(stop)
-	await until(func() -> bool: return here(stop).z > 0.0, 6.0)
-	var side := place.truck.global_basis.x
-	place.truck.put_at(Transform3D(place.truck.global_basis, keeper.global_position - side * 0.6 - place.truck.global_basis.z * 4.5 + Vector3.UP * 0.05))
+	var ground := place.stops[stop].global_transform          # (before the stop, where nothing stands)
+	await stand(Vector3(12.0, 0.1, 10.0), stop)
+	keeper.global_position = ground * Vector3(2.0, 0.1, 10.0)
+	place.truck.put_at(Transform3D(ground.basis * Basis(Vector3.UP, PI * 0.5), ground * Vector3(-4.5, 0.05, 10.0)))
+	place.trailer.put_behind(place.truck)
 	place.truck.handbrake_on = false
 	place.truck.set_off(place.truck.global_basis.z * 9.0)
 	var down := await until(func() -> bool: return keeper.doing == Keeper.Doing.LIES, 2.0)
 	check(down, "down he goes: the truck does %.1f m/s, %s from him" % [place.truck.velocity.length(), place.truck.global_transform.affine_inverse() * keeper.global_position])
+	check(not keepers.sells(stop), "and sells nothing any more")
 
 
 func test_the_buyer_peers_at_the_cargo_and_steps_aside() -> void:

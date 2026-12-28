@@ -5,14 +5,15 @@ extends Node3D
 ##   --do=gas     he fills up at the pump, and the keeper nods behind his window         (--seconds=11)
 ##   --do=block   he has stolen at the stall; two friends get in the keeper's way       (--seconds=14)
 ##   --do=steal   he takes a beer at the diner before the keeper's eyes, and runs       (--seconds=17)
-##   --do=sneak   he takes one at the stall behind the keeper's back, and is seen with it (--seconds=12)
+##   --do=sneak   he takes one at the stall behind the keeper's back, and is seen with it (--seconds=13)
+##   --do=seen    he takes one before the keeper's eyes: a shout, a finger, the broom    (--seconds=9)
 ##   --do=punch   he floors the stall's keeper with his fist, who gets up with the broom (--seconds=9)
 ##   --do=bottle  he throws a bottle at him                                             (--seconds=8)
 ##   --do=buyer   the rig is parked, and the buyer looks at the cargo                   (--seconds=16)
 ##   --beside     from outside, a few metres off the keeper
 
 const STOPS: Dictionary[String, StringName] = {"buy": &"gas_station", "gas": &"gas_station", "block": &"stall", "steal": &"diner", "buyer": &"buyer",
-	"sneak": &"stall", "punch": &"stall", "bottle": &"stall"}
+	"sneak": &"stall", "seen": &"stall", "punch": &"stall", "bottle": &"stall"}
 
 var place: TripPlace
 var keepers: Keepers
@@ -60,7 +61,8 @@ func _ready() -> void:
 		"block": await _block()
 		"steal": await _steal()
 		"buyer": await _buyer()
-		"sneak": await _sneak()
+		"sneak": await _sneak(false)
+		"seen": await _sneak(true)
 		"punch": await _punch()
 		"bottle": await _bottle()
 
@@ -153,21 +155,21 @@ func _steal() -> void:
 	await _face(9.0)
 
 
-## He waits until the keeper has turned to his work, takes a beer, and stands there with it until the keeper turns back.
-func _sneak() -> void:
+## He waits until the keeper has turned to his work (watched: until he looks), takes a beer, and stands there with it
+## until the keeper has seen it.
+func _sneak(watched: bool) -> void:
 	_before(2.3, 0.5)
 	await _face(0.6)
-	for i in 120 * 6:
-		if not keeper.mind.sees(me) and keeper.mind._glance_in > 2.0:
+	for i in 120 * 7:
+		if keeper.mind.sees(me) == watched and keeper.mind._glance_in > 2.0:
 			break
 		await _face(0.01)
 	await _use(&"beer", true)
-	await _face(0.4)
-	for i in 120 * 6:
+	for i in 120 * 7:
 		if keeper.doing == Keeper.Doing.SHOUTS:
 			break
 		await _face(0.01)
-	await _face(0.9)
+	await _face(0.8)
 	await _run_off()
 
 
