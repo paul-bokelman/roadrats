@@ -65,7 +65,7 @@ extends Resource
 @export var soft_drag := 7.0                ## metres per second per second in ground of softness 1
 @export var soft_slips := 0.5               ## of the engine's pull that is lost there
 @export var soft_sinks := 0.14              ## metres a wheel goes into it
-@export var soft_every := 6                 ## steps between two looks at how soft it is
+@export var soft_every := 12               ## steps between two looks at how soft it is
 @export var soft_spins := 9.0               ## metres a second that a driven wheel spins in it at most, going nowhere
 @export var soft_pushed := 0.4              ## of the drag that is left for each who pushes
 
