@@ -5,7 +5,7 @@ player's colour. A change to paint.py alone meshes nothing again."""
 import bpy, sys, os, hashlib, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 from rig import Rig, S
-import numpy as np, sdf, glb, hand, keepers, paint
+import numpy as np, sdf, glb, hand, keepers, paint, wrists
 OUT = os.path.join(H, '..', '..', '..', 'godot', 'cast', 'guy.glb'); CA = os.path.join(H, '.cache'); os.makedirs(CA, exist_ok=True)
 own = open(f'{H}/keepers.py').read()
 src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', 'hand', '../concepts/guys', '../concepts/sdf'))
@@ -19,7 +19,8 @@ MINE = ('Top_attendant', 'Top_overalls', 'Top_apron', 'Top_loud', 'Top_suit', 'H
 SUNK = .026                         # metres his skin lies deeper under the undershirt
 COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem'), 'hat': ('hat_band',)}
 LOOSE = ('tash', 'teeth', 'tooth', 'shorts_name', 'shorts_button', 'shorts_flower', 'polo_collar_', 'eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
-def count(n): return COUNT[max((c for c in COUNT if n.startswith(c)), key=len)]
+HERE = {('Top_polo', 'shorts_patch'): 110, ('Top_polo', 'polo_cuffs'): 270}          # (where one part of that name gets by with fewer)
+def count(n, node=''): return HERE.get((node.removesuffix('_near'), n)) or COUNT[max((c for c in COUNT if n.startswith(c)), key=len)]
 def material(n, look):
     if look is None: return 'toy'
     if n.startswith('eye') or n == 'glasses_lens': return 'eye'
@@ -72,7 +73,7 @@ def build(dressed=None, path=OUT):
             over = [f2 for node2, n2, f2, _, _ in parts if node2 == top and n2.startswith(COVERS.get(n, ('-',))) and n2 != n]
             if over: X, T = drop(X, T, np.min([g(X) for g in over], axis=0) < -.004)
         if keep is None: keep = paint.fine(r.guy, node, n, X)
-        X, T = thin(X, T, int(count(n) * (.88 if dressed else 1)) if not near else NEAR if n == 'skin' else count(n) * (1 if n.startswith(LOOSE) else 5), keep)
+        X, T = thin(X, T, int(count(n, node) * (.88 if dressed else 1)) if not near else NEAR if n == 'skin' else count(n, node) * (1 if n.startswith(LOOSE) else 5), keep)
         for _ in range(3):
             g = sdf.grad(f, X, res * .35); s = f(X)[:, None] / np.maximum((g * g).sum(1, keepdims=True), .15); X = X - g * np.clip(s, -.004, .004)
         N = sdf.grad(f, X, res * .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
@@ -95,6 +96,8 @@ def build(dressed=None, path=OUT):
                 P = h['to'](P); N = N @ h['R']; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
                 if (f * N[T[:, 0]]).sum() < 0: T = T[:, ::-1]
                 out[body]['toy'].append((P, N, C, r.only(P, bone), T)); tris[body] += len(T)
+    for body in [] if dressed else ('Body', 'Body_near'):           # what is round his wrists: cloth, so it keeps its own colours
+        for P, N, C, T in wrists.worn(skin, r.hands, body.endswith('_near')): out[body].setdefault('cloth', []).append((P, N, C, r.weights('band', P), T)); tris[body] += len(T)
     hand.write_poses(os.path.join(os.path.dirname(OUT), 'hand_poses.tres'))
     for w in out:
         for m, ps in out[w].items():

@@ -7,6 +7,7 @@ from shapes import ramp, round_him, FLOOR, SLANT
 
 SKIN = 230                          # his skin where nothing is painted on it: under white, so that nails and the top of his head can be lighter
 WARM, COOL, DARK, PALE = (1.0, .78, .80), (.76, .80, .90), (.72, .70, .78), (1.11, 1.11, 1.11)
+SHADE, DEEP = (.80, .69, .88), (.58, .49, .70)          # what shade is on him: darker and towards plum, whatever colour he is
 
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 def blob(P, c, r):
@@ -18,8 +19,10 @@ def times(C, by, t): return C * (1 + (np.asarray(by, float) - 1) * np.clip(t, 0,
 def skin(g, X, N):
     b, fl = g.body, g.flesh; z = X[:, 2]; u = round_him(b, X); on = ramp(.05, .02, fl(X)); C = np.full((len(X), 3), float(SKIN))       # (on: his trunk, not his limbs)
     C = times(C, PALE, ramp(.95, 1.42, z))                                                      # the sun on his head
-    C = times(C, DARK, .95 * ramp(.2, -.7, N[:, 2]) * ramp(.66, .36, z) * on)                   # under his belly
-    C = times(C, DARK, .45 * ramp(.36, .16, z) * on)
+    C = times(C, SHADE, .85 * ramp(.0, .8, N[:, 1]))                                            # his back, and the backs of his arms and legs
+    C = times(C, SHADE, .3 * (.5 + .5 * np.sin(9 * X[:, 0] + 1.3) * np.sin(7 * z + .4) * np.cos(8 * X[:, 1])))      # and patches, as a brush leaves them
+    C = times(C, DEEP, ramp(.3, -.6, N[:, 2]) * ramp(.74, .40, z) * on)                         # under his belly
+    C = times(C, SHADE, .55 * ramp(.56, .14, z))                                                # and darker the lower he goes
     paper = g.paper(X); low = z - SLANT * u
     C = times(C, COOL, .72 * on * ramp(.16, .06, paper) * ramp(-.01, .02, paper) * ramp(FLOOR + .15, FLOOR + .03, low))     # he hasn't shaved: round the mouth's lower half, and his chin
     C = times(C, WARM, .95 * ramp(.034, .012, np.abs(paper)) * ramp(.04, .015, np.abs(fl(X))))  # lips
@@ -35,6 +38,7 @@ def skin(g, X, N):
     for h in g.hands:
         L = (X - h['W']) @ h['R'].T; near = np.linalg.norm(L, axis=1) < .2                       # (right, up, back) from the wrist
         for n in hand.FINGERS: C = times(C, WARM, .9 * near * blob(L, np.array(hand.LINKS[n][0]) + (0, .022, .004), .03))      # knuckles
+        C = times(C, WARM, .45 * near * ramp(.02, -.005, L[:, 2]))                               # his hands are redder than his arms
         C = times(C, PALE, .8 * near * ramp(-.004, -.026, L[:, 1]) * ramp(.03, -.02, L[:, 2]))   # his palm is paler
     return np.clip(C, 0, 255)
 
@@ -42,7 +46,7 @@ def finger(n, i, P, N, a, m):
     "one link (i: 0 the first), in the hand's own directions: a warm knuckle on its back and a pale underside"
     a, m = np.asarray(a, float), np.asarray(m, float); d = (m - a) / np.linalg.norm(m - a); t = (P - a) @ d / np.linalg.norm(m - a)
     up = np.array(NAIL_UP.get(n, (0, 1, 0)), float); up = up - d * (up @ d); top = N @ (up / np.linalg.norm(up)); C = np.full((len(P), 3), float(SKIN))
-    C = times(C, WARM, .9 * ramp(.5, .05, t) * ramp(.1, .75, top)); C = times(C, PALE, .8 * ramp(-.25, -.75, top))
+    C = times(C, WARM, np.full(len(P), .45)); C = times(C, WARM, .9 * ramp(.5, .05, t) * ramp(.1, .75, top)); C = times(C, PALE, .8 * ramp(-.25, -.75, top))
     return np.clip(C, 0, 255)
 
 NAIL_UP = dict(thumb=(-.25, 1, .2))          # which way a finger's nail faces (the others: straight up from the back of the hand)
