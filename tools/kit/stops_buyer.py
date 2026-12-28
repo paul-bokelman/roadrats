@@ -488,5 +488,5 @@ def junk_dish(m):
             m.tube([(x, 0.72, z), (0, 1.75, 0)], 0.03, CAGE, "paint", sides=5)
         m.cyl(0.16, 0.26, (0, 1.6, 0), CAGE, "paint", sides=8, bevel=0.03)
         ball(m, 0.3, (0, 2.0, 0), BEACON, "glow", 10, 6)
-    m.solid_round(0.14, 5.0)
-    m.solid((2.6, 1.8, 2.4), (0.1, 4.8, 0.6))
+    m.solid_round(0.1, 4.7)
+    m.solid((1.9, 1.3, 1.5), (0.0, 5.0, 0.45))
