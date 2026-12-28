@@ -388,7 +388,7 @@ def _listening_tower(m, site):
         m.tube([(-1.7, 2.9, z), (-0.2, 1.75, z * 0.3)], 0.06, WOOD_DARK, "wood", sides=5)
     crate(m, (0.5, 0.36, 0.4), (-0.75, 3.07, 0.45), TEAL, (0, 20, 0))
     solid_at(m, (1.4, 0.12, 1.25), (-1.1, 2.99, 0.68))
-    site.spot("small", (-0.75, 3.45, 0.45), 20, high=True)
+    site.spot("small", (-0.7, 3.07, 1.05), 20, high=True)
     site.spot("small", (-1.35, 3.07, 0.8), -30, high=True)
     for x in (-0.34, 0.34):
         m.tube([(x - 1.2, 0, 1.92), (x - 1.2, 3.75, 1.42)], 0.06, tone(m, WOOD), "wood", sides=5)

@@ -6,4 +6,4 @@ The small places beside the road: wrecks, shacks and camps. Details: `docs/ARCHI
 - Inside 13 x 13 m (the ground is 14 x 14; what is stuck in the sand may go 1.5 m under it), +Z towards its track, the way in from +Z. Doorways 1.2 m or more, so a person carrying something gets through.
 - Four to eight spots, at least one `high` where it is cheap (a roof, a tank, a wing); `heavy` only on the ground. A spot is the foot of the thing: put it on a surface that is solid.
 - Cost: 9,000 triangles a piece and 14,000 a find, at most three pieces; small pieces are not drawn past 150 m and cast no shadow.
-- Look at it: `tools/shot.sh /abs/out.png res://finds/stage.tscn --find=<id> --eye=x,y,z --look=x,y,z [--evening=1] [--crew] [--lit]`; from the track at 60 m (`--eye=0,1.8,60 --fov=40`), on foot, inside.
+- Look at it: `tools/shot.sh /abs/out.png res://finds/stage.tscn --find=<id> --eye=x,y,z --look=x,y,z [--day=0.6] [--crew] [--lit]`; from the track at 60 m (`--eye=0,1.8,60 --fov=40`), on foot, inside; on the real land: `--desert=3 --place=0`.

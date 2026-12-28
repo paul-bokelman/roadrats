@@ -1,9 +1,10 @@
 extends Node3D
 ## A find on flat desert under the game's air, to judge it in. Places are in the find's own metres (+z to its track).
-##   tools/shot.sh /abs/out.png res://finds/stage.tscn --find=nose_dive --eye=5,1.6,9 --look=0,1,0 [--evening=1] [--crew] [--lit] [--fov=55]
+##   tools/shot.sh /abs/out.png res://finds/stage.tscn --find=nose_dive --eye=5,1.6,9 --look=0,1,0 [--day=0.6] [--crew] [--lit] [--fov=55]
 ##   tools/film.sh /abs/out.mp4 res://finds/stage.tscn --find=nose_dive --walk="0,1.8,60,0,1,0;4,1.6,6,0,1,0" --seconds=8
 ## A walk is a list of eye and look, six numbers each. --crew stands the truck on the track and two people at the find.
-## --all=wreck shows every find of that kind in a row (15 m apart), --all= every find.
+## --all=wreck shows every find of that kind in a row (15 m apart), --all= every find. --day: 0 midday, 0.6 golden hour,
+## 0.9 dusk, 1 night. --desert=7 --place=2 is the real land of that seed with all its finds, seen from its third one.
 
 const APART := 15.0
 
@@ -21,15 +22,11 @@ func _ready() -> void:
 	var args: Dictionary[String, String] = {}
 	for arg: String in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
-	($Air as DesertAir).evening = args.get("evening", "0").to_float()
-	var defs: Array[Def] = [Content.find(&"find", StringName(args.get("find", "")))]
-	if args.has("all"):
-		defs = Content.all(&"find").filter(func(def: FindDef) -> bool: return args["all"].is_empty() or def.kind == StringName(args["all"]))
-	for i: int in defs.size():
-		var find := (defs[i] as FindDef).scene.instantiate() as Find
-		_place.add_child(find)
-		find.position.x = (i - (defs.size() - 1) * 0.5) * APART
-		find.lit = args.has("lit")
+	($Air as DesertAir).day = args.get("day", "0").to_float()
+	if args.has("desert"):
+		_to_the_desert(args["desert"].to_int(), args.get("place", "0").to_int())
+	else:
+		_on_the_flat(args)
 	_seconds = args.get("seconds", "8").to_float()
 	for part: String in args.get("walk", "%s,%s" % [args.get("eye", "7,1.7,11"), args.get("look", "0,1.2,0")]).split(";"):
 		var n := part.split_floats(",")
@@ -41,6 +38,35 @@ func _ready() -> void:
 	_show(0.0)
 
 
+func _on_the_flat(args: Dictionary[String, String]) -> void:
+	var defs: Array[Def] = [Content.find(&"find", StringName(args.get("find", "")))]
+	if args.has("all"):
+		defs = Content.all(&"find").filter(func(def: FindDef) -> bool: return args["all"].is_empty() or def.kind == StringName(args["all"]))
+	for i: int in defs.size():
+		var find := (defs[i] as FindDef).scene.instantiate() as Find
+		_place.add_child(find)
+		find.position.x = (i - (defs.size() - 1) * 0.5) * APART
+		find.lit = args.has("lit")
+
+
+## The real land of a seed and every find on it; the eye is given from the place of one of them.
+func _to_the_desert(seed_to_use: int, place: int) -> void:
+	for flat: Node in [$Land, $MesaA]:
+		flat.queue_free()
+	var road := Road.make(seed_to_use)
+	var finds := Finds.new()
+	add_child(finds)
+	finds.setup(road, seed_to_use)
+	for i: int in finds.all().size():
+		var slot := road.finds()[i]
+		print("find %d: %s (%s) at %d m along the road, %d m off it%s" % [i, finds.all()[i].id, slot.kind, slot.metres, road.distance(slot.place.origin), ", lit" if finds.all()[i].lit else ""])
+	_place.global_transform = road.finds()[place].place
+	var desert := Desert.new()
+	add_child(desert)
+	desert.build(seed_to_use, _place.global_position)
+	_camera.far = Desert.SIGHT
+
+
 func _process(delta: float) -> void:
 	for figure: Figure in _people:
 		figure.pose(_people[figure].origin, _people[figure].basis.get_euler().y, Vector3.ZERO, delta)
@@ -50,7 +76,7 @@ func _process(delta: float) -> void:
 
 func _show(at: float) -> void:
 	var i := mini(int(at), maxi(_eyes.size() - 2, 0))
-	_camera.look_at_from_position(_along(_eyes, i, at - i), _along(_looks, i, at - i))
+	_camera.look_at_from_position(_place.global_transform * _along(_eyes, i, at - i), _place.global_transform * _along(_looks, i, at - i))
 
 
 func _along(points: PackedVector3Array, i: int, share: float) -> Vector3:
@@ -67,9 +93,9 @@ func _stand_in() -> void:
 		look.owner = null
 		look.set_script(null)
 		$Crew.add_child(look)
-		look.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-7.0, 0.0, 10.7))
+		look.global_transform = _place.global_transform * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-7.0, 0.0, 10.7))
 	truck.free()
 	for i: int in 2:
 		var figure := Figure.create(Outfit.for_slot(i))
 		$Crew.add_child(figure)
-		_people[figure] = Transform3D(Basis(Vector3.UP, 0.5 - i * 1.0), Vector3(-4.4 + i * 8.6, 0.0, 3.0 - i * 0.8))
+		_people[figure] = _place.global_transform * Transform3D(Basis(Vector3.UP, 0.5 - i * 1.0), Vector3(-4.4 + i * 8.6, 0.0, 3.0 - i * 0.8))

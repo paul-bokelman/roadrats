@@ -6,7 +6,7 @@
 size = Vector3(1.95, 0.5, 0.82)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(0.5, 1, 0.92)
+size = Vector3(0.5, 0.46, 0.92)
 
 [sub_resource type="BoxShape3D" id="solid3"]
 size = Vector3(0.5, 0.7, 0.5)
@@ -28,7 +28,7 @@ position = Vector3(-1.95, 0.81, -0.68)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0.45, 1.06, -0.65)
+position = Vector3(0.45, 0.79, -0.65)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]

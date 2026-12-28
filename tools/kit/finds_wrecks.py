@@ -171,7 +171,7 @@ def spilled_load(m, site):
             solid_here(m, (2.3, 0.62, 0.12), (-1.76, 0.74, z * 0.93))
         site.spot("two_hands", (0.5, 0.48, 0.1), 20, high=True)
         site.spot("small", (-1.2, 0.44, -0.3), -40, high=True)
-    m.solid((2.6, 1.0, 1.8), (0.55, 0.0, -1.45), (0, 20, 0))        # (the cab, upside down: level, so no corner is under the sand)
+    m.solid((2.6, 1.4, 1.8), (0.55, 0.0, -1.45), (0, 20, 0))        # (the cab, upside down: level, so no corner is under the sand)
     with m.moved((3.2, -0.1, -2.5), (0, 0, -12)):
         m.box((0.30, 6.6, 0.30), (0, 0, 0), WOOD_DARK, "wood", bevel=0.05, taper=0.72, wob=0.03, bend=(0.10, 0.06))
         m.box((2.3, 0.16, 0.16), (0, 5.7, 0.14), tone(m, WOOD), "wood", (0, 0, 9), bevel=0.03)
@@ -447,7 +447,7 @@ def school_bus_inside(m):
     for x, z, color in ((-1.5, -1.08, RED), (-0.5, -1.08, RED), (0.5, 1.08, MINT), (-2.5, 1.08, MINT)):
         m.box((0.42, 0.86, 0.04), (x - 0.25, 1.50, z), m.tone(color), "cloth", (0, 0, m.stray(3)), bevel=0.015)
     m.solid((1.95, 0.5, 0.82), (-1.95, FLOOR, -0.68))
-    m.solid((0.5, 1.0, 0.92), (0.45, FLOOR, -0.65))
+    m.solid((0.5, 0.46, 0.92), (0.45, FLOOR, -0.65))
     m.solid((0.5, 0.7, 0.5), (2.2, FLOOR, -0.75))
     m.solid((1.4, 0.05, 0.28), (-0.6, 1.30, -0.95))
     m.solid((0.6, 0.45, 0.5), (-0.6, FLOOR, 0.72), (0, 10, 0))

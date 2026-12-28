@@ -76,6 +76,36 @@ func test_finds_are_solid_and_their_rails_can_be_held() -> void:
 		find.free()
 
 
+## Loot is put down on a mark: something solid is under it (the ground, a seat, a shelf, a roof) and nothing solid is in it.
+func test_every_spot_has_something_under_it() -> void:
+	var ground := StaticBody3D.new()
+	var flat := CollisionShape3D.new()
+	flat.shape = WorldBoundaryShape3D.new()
+	ground.add_child(flat)
+	add_child(ground)
+	var apart := 0.0
+	var finds: Array[Find] = []
+	for def: FindDef in Content.all(&"find"):
+		var find := def.scene.instantiate() as Find
+		find.id = def.id
+		add_child(find)
+		find.position.x = apart
+		apart += 40.0
+		finds.append(find)
+	await steps(3)
+	var space := get_viewport().find_world_3d().direct_space_state
+	for find: Find in finds:
+		for spot: FindSpot in find.spots():
+			var at := spot.global_position
+			var under := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.DOWN * 0.3, Layers.WORLD))
+			check(not under.is_empty(), "%s: nothing is under %s (%s)" % [find.id, spot.name, spot.position])
+			if not under.is_empty():
+				var gap := at.y - (under["position"] as Vector3).y
+				check(gap > -0.2, "%s: %s is %.2f m inside something solid" % [find.id, spot.name, -gap])
+		find.queue_free()
+	ground.queue_free()
+
+
 func test_the_lamp_is_dark_until_it_is_lit() -> void:
 	for def: FindDef in Content.all(&"find"):
 		var find := def.scene.instantiate() as Find
