@@ -35,7 +35,7 @@ position = Vector3(0, 1.66, -0.02)
 shape = SubResource("head")
 
 [node name="SolidArmPoint" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.616, 0.788, 0, -0.788, 0.616, -0.39, 1.78, 0.44)
+transform = Transform3D(0.852, 0.319, -0.416, 0, 0.795, 0.608, 0.524, -0.518, 0.677, -0.585, 1.61, 0.44)
 shape = SubResource("arm_point")
 
 [node name="SolidArmHip" type="CollisionShape3D" parent="."]

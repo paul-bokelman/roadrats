@@ -78,7 +78,7 @@ def head(Q):
             long = unit(along*.8+A(0, 0, .62 if i % 2 else .25)); third = np.cross(out, long); M = np.stack([long, unit(out-long*(out @ long)), third], 1)
             d = smin(d, ell(c+out*.014, (.108, .024, .05), M)(Q), .006)
     return d
-ARM = (A(-.325, -.02, 1.235), A(-.425, -.33, 1.615), A(-.457, -.615, 1.974))
+ARM = (A(-.325, -.02, 1.235), A(-.544, -.343, 1.548), A(-.731, -.662, 1.820))      # ahead and up: seen from the front it must not be one finger held up
 def arm_point(P):
     s, e, w = ARM; to = unit(w-e)
     d = smin(cone(s, e, .105, .085)(P), cone(e, w, .085, .075)(P), .04)
@@ -109,7 +109,7 @@ def body(P):
 PARTS = {   # name: (shape, box, triangles, where it broke: a point and the way out of the body)
     'Body': (body, ((-.6, -.55, -.02), (.6, .55, 1.5)), 2500, None),
     'Head': (lambda P: smax(head(straight(P)), -side(*HEAD_CUT)(straight(P))+GAP), ((-.45, -.75, 1.2), (.45, .55, 2.12)), 2000, HEAD_CUT),
-    'ArmPoint': (lambda P: smax(arm_point(P), -side(*ARM_POINT_CUT)(P)+GAP), ((-.7, -1.0, 1.15), (-.2, .15, 2.4)), 520, ARM_POINT_CUT),
+    'ArmPoint': (lambda P: smax(arm_point(P), -side(*ARM_POINT_CUT)(P)+GAP), ((-1.05, -1.2, 1.15), (-.2, .15, 2.4)), 520, ARM_POINT_CUT),
     'ArmHip': (lambda P: smax(arm_hip(P), -side(*ARM_HIP_CUT)(P)+GAP), ((.25, -.3, .7), (.85, .25, 1.4)), 480, ARM_HIP_CUT),
 }
 
