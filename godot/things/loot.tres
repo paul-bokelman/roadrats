@@ -9,7 +9,7 @@ often = Dictionary[StringName, float]({
 &"beans": 5.0,
 &"sandwich": 4.0,
 &"beer": 3.0,
-&"cash": 3.0,
+&"cash": 6.0,
 &"rope": 2.0,
 &"fun_pills": 1.0,
 &"lantern": 1.0,

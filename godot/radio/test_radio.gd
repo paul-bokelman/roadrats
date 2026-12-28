@@ -162,10 +162,17 @@ func test_the_owners_tracks() -> void:
 
 
 func test_the_places() -> void:
-	eq(place.music.places.size(), 2, "the jukebox and the pocket radio")
-	var diner := place.music.places[0]
-	var stop := place.stops[3]
-	check(place.music.places[1].get_parent() == place.stops[4], "the pocket radio is at the stall, not at the buyer's")
+	var marked := place.stops.filter(func(one: Stop) -> bool: return one.spot(StopSpot.JUKEBOX) != null or one.spot(StopSpot.RADIO) != null)
+	eq(place.music.places.size(), marked.size(), "music at every stop with a jukebox or a radio on its table, and nowhere else")
+	check(not marked.is_empty(), "this seed's run has the diner, the stall or both")
+	for music: PlaceMusic in place.music.places:
+		check(music.get_parent() in marked, "it plays at its own stop")
+	var with_jukebox := place.stops.filter(func(one: Stop) -> bool: return one.spot(StopSpot.JUKEBOX) != null)
+	if with_jukebox.is_empty():
+		print("    no diner on this seed's road: the jukebox's room is not tried")
+		return
+	var stop: Stop = with_jukebox[0]
+	var diner: PlaceMusic = place.music.places.filter(func(music: PlaceMusic) -> bool: return music.get_parent() == stop)[0]
 	diner.silent = false
 	diner._programme.starts_at = -clock.seconds         # (its first piece begins)
 	var room := stop.get_node("DinerBox") as Node3D

@@ -79,8 +79,8 @@ func test_what_matters_more_cuts_what_matters_less() -> void:
 	var player := pool.take(&"wood_soft", 0) as AudioStreamPlayer
 	player.stream = Audio._sounds.pick(&"horn")
 	player.play()
-	check(pool.take(&"tiger_roar", 3) == player, "a roar takes the place of a plank")
-	check(pool.take(&"step_wood", 0) == null, "a step doesn't take the roar's")
+	check(pool.take(&"truck_crash", 3) == player, "a crash takes the place of a plank")
+	check(pool.take(&"step_wood", 0) == null, "a step doesn't take the crash's")
 	pool.free()
 
 
