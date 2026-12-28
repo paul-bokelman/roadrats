@@ -62,7 +62,7 @@ A model carries **shape and plain colour only**. The paint is laid on by the one
 
 ## 3. The land
 - **Rock** (`rock`): strata in four flat tones whose edges a dry brush has dragged, lying level through the whole valley; a cap of gold sand on whatever lies flat, with a ragged edge, tinted by the rock under it; a few dabs of redder and bluer rock up close. Give it the rock's colour in the vertices and alpha 0 on edges. Big simple forms: a few dozen faces, each plane one value of light.
-- **Sand** (`sand`): long sweeps of the brush with the wind, dabs of a redder and a paler sand, ripples near. Vertex colour is the ground's colour there; alpha 0 is gravel.
+- **Sand** (`sand`): long sweeps of the brush with the wind, two tones with a dragged edge between them, dabs of a redder and a paler sand, fields of ripples near. Vertex colour is the ground's colour there; alpha 0 is gravel.
 - **Road** (`asphalt`, `dirt`): rolled on along the road; its edge crumbles into the sand.
 - Far off only the big tones are left. Nothing shows as a weave.
 - **Dense where it matters** (the road's edge, stops, finds, landmarks), wide open between. Landmarks are read from a kilometre: one strong silhouette each.
@@ -84,7 +84,7 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 - **What sings against it:** the cool colours: `TEAL`, `TURQUOISE`, `MINT`, `AQUA`; then `RED`, `YELLOW`, `PINK` as accents. Whitewash is `WHITE`, tin is `TIN`, rust is `RUST`.
 - **The statue is `MARBLE`**, the palest thing in the valley, with `MARBLE_SHADE` in its folds: it must read from the far end of the truck at night.
 - Blue, red, green and yellow all over belong to the players.
-- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet. Shade is brick at midday, plum at golden hour, wine at sunset, lilac at dusk and blue at night: never grey, never bright pink.
+- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet. Shade is brick at midday, toffee and plum at golden hour, wine at sunset, lilac at dusk and blue at night: never grey, never bright pink.
 
 ## 5. Light: the day
 `DesertAir.day` runs with the run's clock. The moods are `look/*.tres`; the air blends from each to the next.
@@ -92,12 +92,12 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 | `day` | Mood | Sun | Shade | Sky and air |
 |---|---|---|---|---|
 | 0 | **Midday** | High, white | Short, brick | Soft blue, white clouds, cream haze |
-| 0.6 | **Golden hour** | Low, amber | Long, plum | Pale gold at the horizon, dust in the light, the haze glows toward the sun |
+| 0.6 | **Golden hour** | Low, amber | Long: toffee on sand, plum on tarmac | Pale gold at the horizon, dust in the light, the haze glows toward the sun |
 | 0.8 | **Sunset** | On the horizon, huge, red-orange | Very long, wine | On fire: gold below, orange, deep red above; burning clouds. No pink, no violet |
 | 0.9 | **Dusk** | Gone; a peach afterglow where it set | None: even lilac light | Deep blue above, lilac, one muted rose band on the horizon; the first stars, the moon |
 | 1 | **Night** | The moon: a little cold light from the other side | Soft, blue | Stars, a crescent, an ember on the horizon, dark blue haze. A lamp or the truck's headlight is what you see by |
 
-- **The haze is thick and warm** (decided 27 December 2026 while the owner was away, from the references; before that the air was "clean"). It is what gives the valley its depth: a wall 100 m off has lost a fifth of its colour, at 300 m nearly half, past a kilometre only its outline is left. Cream by day, gold at sunset, lilac at dusk, blue at night. So: a far thing needs only a strong outline, and near things must be stronger in colour than you think.
+- **The haze is thick and warm** (decided 27 December 2026 while the owner was away, from the references; before that the air was "clean"). It is what gives the valley its depth: a wall 100 m off has lost a fifth of its colour, at 300 m nearly half, past a kilometre only its outline is left. Cream by day, gold at sunset, lilac at dusk, blue at night; the farthest things take a little lilac at every hour, and toward a low sun the haze glows. So: a far thing needs only a strong outline, and near things must be stronger in colour than you think.
 - **Pink:** one muted rose band on the horizon at dusk, and nowhere else in the sky (decided the same day; before that "never pink"). Sunset is gold, orange and red.
 - Shade is filled from above and by warm sand from below: never black, at any hour.
 - A place adds no light of its own by day; at dusk and at night its lamps and signs are what draws you to it. The minutes when the sky still has colour and the lamps are already on are the best of the day: do not spend them at noon.
