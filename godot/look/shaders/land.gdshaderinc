@@ -2,6 +2,7 @@
 #include "res://look/shaders/air.gdshaderinc"
 
 uniform sampler2D marks : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white; // look/textures/marks.png
+uniform sampler2D paint : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white; // look/textures/paint.png: the painter's hand
 
 // ground: the colour the vertex carries. plain: 1 sand, 0 gravel. near: 1 here, 0 far off.
 vec3 desert_floor(vec2 at, vec3 ground, float plain, float near) {
@@ -14,8 +15,10 @@ vec3 desert_floor(vec2 at, vec3 ground, float plain, float near) {
 		float wave = dot(at, vec2(0.83, 0.55)) * 17.0 + texture(marks, at * 0.05).r * 22.0;  // ripples, here and there
 		float fine = 1.0 - smoothstep(0.5, 1.8, fwidth(wave));
 		colour *= 1.0 + 0.055 * sin(wave + 0.5 * sin(wave)) * fine * near * plain * smoothstep(0.52, 0.80, patch_of);
-		float drift = texture(marks, (at + vec2(mid, wide) * 0.9) * vec2(0.09, 0.16)).g;    // wind-drawn strokes
-		colour *= mix(1.0, mix(0.955, 1.04, smoothstep(0.15, 0.85, drift)), near);
+		vec4 hand = texture(paint, (at + vec2(mid, wide) * 1.4) * vec2(0.055, 0.10));        // long sweeps of the brush, with the wind
+		colour *= 1.0 + (hand.r - 0.5) * 0.13 * near;
+		colour = mix(colour, colour * vec3(1.08, 0.95, 0.86), smoothstep(0.83, 0.86, hand.g) * near * 0.55);              // dabs of a redder sand
+		colour = mix(colour, colour * vec3(1.05, 1.04, 0.99) + 0.012, smoothstep(0.83, 0.86, 1.0 - hand.g) * near * 0.6);   // and of a paler one
 		float here = smoothstep(0.55, 0.95, texture(marks, at * 0.083 + 0.37).r * 0.7 + (1.0 - plain) * 0.75);
 		float grit = smoothstep(0.15, 0.5, texture(marks, at * 1.15).a);                     // specks only: real stones are models
 		float light_grit = smoothstep(0.2, 0.6, texture(marks, at.yx * 0.83 + 0.31).a);

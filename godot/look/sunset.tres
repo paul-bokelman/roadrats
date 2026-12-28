@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AirMood" format=3]
+
+[ext_resource type="Script" path="res://look/air_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sun_colour = Color(1.0, 0.55, 0.2, 1)
+sun_energy = 3.4
+sun_height = 3.5
+sun_turn = 72.0
+sun_size = 0.046
+disc = Color(1.0, 0.62, 0.3, 1)
+high = Color(0.2, 0.22, 0.5, 1)
+middle = Color(0.98, 0.5, 0.26, 1)
+low = Color(1.0, 0.66, 0.18, 1)
+cloud_lit = Color(1.0, 0.4, 0.16, 1)
+cloud_shade = Color(0.5, 0.24, 0.36, 1)
+glow = Color(1.0, 0.44, 0.08, 1)
+glow_size = 2.2
+fill_above = Color(0.5, 0.52, 0.86, 1)
+fill_side = Color(0.62, 0.44, 0.52, 1)
+fill_below = Color(0.74, 0.42, 0.26, 1)
+fill_energy = 0.85
+haze = Color(1.0, 0.56, 0.28, 1)
+haze_begin = 30.0
+haze_end = 2000.0
+haze_curve = 0.5
+haze_most = 0.92
+exposure = 1.0
+dust = 0.8

@@ -1,11 +1,26 @@
 extends Node3D
 ## The place to judge the look in: a stretch of road, with the game's own gas station, rig and crew, and the worked examples of
 ## the crooked style (tools/look/wonk_examples.py: each straight piece beside the same piece made crooked), under the real air.
-##   tools/shot.sh /abs/out.png res://look/lab.tscn [--golden | --evening=0.5] [--graphics=0|1|2] [--from=x,y,z --at=x,y,z]
-## Leaving the evening out shows midday. `--day` runs through a whole day (for tools/film.sh). `--drive` moves the camera up the road.
+##   tools/shot.sh /abs/out.png res://look/lab.tscn [--time=0.8 | --golden] [--graphics=0|1|2] [--from=x,y,z --at=x,y,z]
+## --time is DesertAir.day: 0 midday (the default), 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night.
+## `--day` runs through a whole day (for tools/film.sh). `--drive` moves the camera up the road.
 ## `--costs` prints what each graphics level and effect takes on the graphics card, in milliseconds.
 
 const DRIVE_SPEED := 18.0                ## metres a second
+## Where the tour stands and what it looks at (`--tour=/abs/folder`): each at every time in TOUR_TIMES, in one run.
+const TOUR: Dictionary[String, Array] = {
+	"road": [Vector3(0, 1.7, 14), Vector3(0, 1.6, 0)],
+	"crew": [Vector3(8, 2.0, 6), Vector3(3, 1.2, -3)],
+	"truck": [Vector3(5.5, 1.8, -8.5), Vector3(2, 1.3, -5.5)],
+	"station": [Vector3(12, 1.8, 2), Vector3(21, 1.5, -4)],
+	"things": [Vector3(-5.2, 1.1, 11.2), Vector3(-5.2, 0.5, 9)],
+	"shack": [Vector3(-15, 1.9, 6.5), Vector3(-16, 1.3, -1)],
+	"rock": [Vector3(-12, 2.5, 14), Vector3(-17, 2.0, 9)],
+	"mesa": [Vector3(-20, 6, -10), Vector3(-30, 5, -22)],
+	"west": [Vector3(4, 1.7, 16), Vector3(-30, 6, -10)],
+	"sun": [Vector3(-6, 1.7, 10), Vector3(20, 5.5, 2)],
+}
+const TOUR_TIMES: Dictionary[String, float] = {"midday": 0.0, "golden": 0.6, "sunset": 0.8, "dusk": 0.9, "night": 1.0}
 const CREW_AT: Array[Vector3] = [Vector3(4.6, 0.04, 4.4), Vector3(5.5, 0.04, 3.6), Vector3(6.4, 0.04, 4.2), Vector3(7.3, 0.04, 5.2)]
 const CREW_TURN: Array[float] = [3.58, 2.97, 2.62, 2.27]
 
@@ -22,7 +37,7 @@ var _figures: Array[Figure] = []
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--golden":
-			_air.evening = 1.0
+			_air.day = DesertAir.GOLDEN_AT
 		elif arg == "--day":
 			_running = true
 		elif arg == "--drive":
@@ -31,6 +46,10 @@ func _ready() -> void:
 			_costs.call_deferred()
 		elif arg.begins_with("--evening="):
 			_air.evening = arg.get_slice("=", 1).to_float()
+		elif arg.begins_with("--tour="):
+			_tour.call_deferred(arg.get_slice("=", 1))
+		elif arg.begins_with("--time="):
+			_air.day = arg.get_slice("=", 1).to_float()
 		elif arg.begins_with("--graphics="):
 			Settings.graphics = arg.get_slice("=", 1).to_int() as Settings.Graphics
 	for i in 4:
@@ -43,7 +62,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_stand(delta)
 	if _running:
-		_air.evening += delta / day_seconds
+		_air.day += delta / day_seconds
 	if _driving:
 		get_viewport().get_camera_3d().position.z -= DRIVE_SPEED * delta
 
@@ -51,6 +70,31 @@ func _process(delta: float) -> void:
 func _stand(delta: float) -> void:
 	for i: int in _figures.size():
 		_figures[i].pose(CREW_AT[i], CREW_TURN[i], Vector3.ZERO, delta)
+
+
+## Pictures of every view in TOUR at every time of day, into a folder: `--tour=/abs/folder`, with `--views=road,rock` and
+## `--times=midday,night` for some of them only. One run for all of them.
+func _tour(folder: String) -> void:
+	var views := TOUR.keys()
+	var times := TOUR_TIMES.keys()
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--views="):
+			views = arg.get_slice("=", 1).split(",")
+		elif arg.begins_with("--times="):
+			times = arg.get_slice("=", 1).split(",")
+	var camera := get_viewport().get_camera_3d()
+	DirAccess.make_dir_recursive_absolute(folder)
+	for time: String in times:
+		_air.day = TOUR_TIMES[time]
+		for i in 12:                             # (the fill light is redrawn over a few pictures)
+			await get_tree().process_frame
+		for view: String in views:
+			camera.look_at_from_position(TOUR[view][0], TOUR[view][1])
+			for i in 6:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(folder.path_join("%s_%s.png" % [view, time]))
+	get_tree().quit()
 
 
 func _costs() -> void:

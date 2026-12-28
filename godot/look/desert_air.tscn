@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://look/desert_air.gd" id="script"]
 [ext_resource type="Shader" path="res://look/shaders/sky.gdshader" id="sky"]
 [ext_resource type="Texture2D" path="res://look/textures/clouds.png" id="clouds"]
+[ext_resource type="Shader" path="res://look/shaders/dust.gdshader" id="dust"]
 
 [sub_resource type="ShaderMaterial" id="sky_paint"]
 shader = ExtResource("sky")
@@ -36,6 +37,17 @@ adjustment_enabled = true
 adjustment_saturation = 1.12
 adjustment_contrast = 1.06
 
+[sub_resource type="ShaderMaterial" id="dust_paint"]
+resource_local_to_scene = true
+shader = ExtResource("dust")
+
+[sub_resource type="ParticleProcessMaterial" id="dust_places"]
+emission_shape = 3
+emission_box_extents = Vector3(11, 11, 11)
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="QuadMesh" id="speck"]
+
 [node name="DesertAir" type="Node3D"]
 script = ExtResource("script")
 
@@ -47,3 +59,15 @@ shadow_enabled = true
 directional_shadow_blend_splits = true
 shadow_bias = 0.09
 shadow_normal_bias = 2.2
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+material_override = SubResource("dust_paint")
+cast_shadow = 0
+amount = 420
+lifetime = 900.0
+explosiveness = 1.0
+fixed_fps = 0
+local_coords = false
+visibility_aabb = AABB(-10000, -10000, -10000, 20000, 20000, 20000)
+process_material = SubResource("dust_places")
+draw_pass_1 = SubResource("speck")

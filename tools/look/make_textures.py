@@ -1,6 +1,11 @@
-"""The two pictures the look is painted with, into godot/look/textures/: python3 tools/look/make_textures.py [marks] [clouds]
+"""The pictures the look is painted with, into godot/look/textures/: python3 tools/look/make_textures.py [marks] [paint] [clouds]
 marks.png   seamless, four grey fields spread evenly over 0-1 (so a threshold of 0.3 covers 30% of the surface):
             R big soft blotches, G brush strokes along u, B wood grain along u, A pebbles (round, bright in the middle)
+paint.png   seamless, the painter's hand, spread evenly over 0-1 too:
+            R broad brush strokes along u, one over the other, each its own tone, with the bristles showing
+            G dabs: ragged islands (a threshold of 0.9 leaves a tenth of the surface in chips)
+            B a dry brush dragged along u: broken streaks, for ragged edges
+            A big soft blotches
 clouds.png  a panorama of puffy clouds, 360 degrees round and TOP degrees up:
             R how lit (the sun is at the middle of the picture), G how solid, B how thin (glows with the sun behind it)"""
 import sys
@@ -50,6 +55,38 @@ def marks():
     rows = (np.arange(N)[:, None] + bend).astype(int) % N
     grain = even(np.take_along_axis(noise(rnd, 3, 40) * 0.65 + noise(rnd, 6, 104) * 0.35, rows, axis=0))
     save("marks", [blotch, stroke, grain, pebbles(rnd)])
+
+
+def strokes(rnd):
+    """Brush strokes laid one over the other, as a painter fills a surface: each has one tone, bristle lines and ragged ends."""
+    y, x = np.mgrid[0:N, 0:N].astype(float)
+    out = np.full((N, N), 0.5)
+    bristle = noise(rnd, 3, 170) * 0.6 + noise(rnd, 9, 256) * 0.4
+    ragged = noise(rnd, 40, 40)
+    for k in range(520):
+        cx, cy = rnd.random(2) * N
+        long, wide = rnd.uniform(70, 230), rnd.uniform(16, 46)
+        turn, curve = rnd.normal(0, 0.16), rnd.normal(0, 0.0012)
+        dx, dy = (x - cx + N / 2) % N - N / 2, (y - cy + N / 2) % N - N / 2
+        a = dx * np.cos(turn) + dy * np.sin(turn)
+        b = dy * np.cos(turn) - dx * np.sin(turn) - curve * a * a
+        side = np.clip((wide / 2 - np.abs(b)) / 2.5 + (ragged - 0.5) * 2.0, 0, 1)
+        end = np.clip((long / 2 - np.abs(a)) / 22 + (bristle - 0.5) * 2.2, 0, 1)        # (the brush lifts: its bristles leave one by one)
+        tone = rnd.uniform(0.15, 0.85) + (np.roll(bristle, int(rnd.integers(N)), axis=0) - 0.5) * 0.5 - 0.10 * np.clip(1 - (wide / 2 - np.abs(b)) / 5, 0, 1)
+        cover = side * end * rnd.uniform(0.75, 1.0)
+        out = out * (1 - cover) + tone * cover
+    return out
+
+
+def paint():
+    rnd = np.random.default_rng(11)
+    stroke = even(strokes(rnd))
+    warp = (noise(rnd, 7, 7) - 0.5) * 26
+    rows = (np.arange(N)[:, None] + warp).astype(int) % N
+    dabs = np.take_along_axis(noise(rnd, 7, 9) * 0.50 + noise(rnd, 17, 22) * 0.28 + noise(rnd, 46, 60) * 0.15 + noise(rnd, 128, 128) * 0.07, rows, axis=0)
+    dry = (noise(rnd, 4, 60) * 0.35 + noise(rnd, 9, 150) * 0.35 + noise(rnd, 22, 256) * 0.30) * (0.55 + 0.45 * noise(rnd, 6, 12))
+    blotch = noise(rnd, 3, 3) * 0.55 + noise(rnd, 7, 7) * 0.27 + noise(rnd, 17, 17) * 0.12 + noise(rnd, 50, 50) * 0.06
+    save("paint", [stroke, even(dabs), even(dry), even(blotch)])
 
 
 def cloud(rnd, width, tall, px, lit_from):
@@ -129,5 +166,5 @@ def save(name, fields):
     print("LOOK", name)
 
 
-for which in sys.argv[1:] or ["marks", "clouds"]:
-    {"marks": marks, "clouds": clouds}[which]()
+for which in sys.argv[1:] or ["marks", "paint", "clouds"]:
+    {"marks": marks, "paint": paint, "clouds": clouds}[which]()

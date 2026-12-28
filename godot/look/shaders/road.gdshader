@@ -25,6 +25,7 @@ void fragment() {
 	float ragged = texture(marks, UV * vec2(0.05, 0.11)).r * 0.6 + texture(marks, UV.yx * 0.43).r * 0.4;   // 0..1
 	float wide = texture(marks, UV.yx * vec2(0.021, 0.06)).r;
 	vec3 hard = top.rgb * mix(vec3(0.88, 0.87, 0.92), vec3(1.12, 1.09, 1.05), smoothstep(0.25, 0.75, wide * 0.65 + ragged * 0.35));
+	hard *= 1.0 + (texture(paint, UV.yx * vec2(0.07, 0.26)).r - 0.5) * 0.13 * near;                 // rolled on along the road
 	hard *= 1.0 + 0.10 * exp(-pow((across - half_width * 0.5) / 0.55, 2.0)) - 0.08 * exp(-pow(across / 0.5, 2.0));   // polished by tyres, oily between
 	hard = mix(hard, beside.rgb * 0.92, smoothstep(0.58, 0.95, ragged + (across / half_width - 0.75) * 0.55) * 0.55);   // blown sand
 	if (lines) {
