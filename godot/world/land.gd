@@ -88,7 +88,7 @@ func _fin(x: float, z: float) -> float:
 		var half := 7.0 + 0.035 * (out - fin[2].x) + 2.5 * _dunes.get_noise_2d(x * 6.0 + 40.0, z * 6.0)
 		# (its nose is a step lower than the rest, and here and there a notch is broken out of its top)
 		var notch := 3.0 * smoothstep(0.25, 0.5, _dunes.get_noise_2d(x * 4.0 - 300.0, z * 4.0 + 120.0))
-		most = maxf(most, minf(minf(half - along, (out - fin[2].x) * 0.8), 0.6 + maxf(out - fin[2].x - 9.0, 0.0) * 0.5 - notch))
+		most = maxf(most, minf(minf(half - along, (out - fin[2].x) * 0.8), 1.2 + maxf(out - fin[2].x - 3.0, 0.0) * 0.9 - notch * 0.6))
 	return most
 
 

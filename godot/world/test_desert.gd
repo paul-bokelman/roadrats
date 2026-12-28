@@ -262,6 +262,25 @@ func test_nobody_leaves_the_valley() -> void:
 		check(count * CELL * CELL > 300000.0, "seed %d: only %d ha of valley" % [number, count * CELL * CELL / 10000.0])
 
 
+## A fin of rock stands where the road says the rock comes to it: high beside the road, and never on it.
+func test_fins_stand_beside_the_road() -> void:
+	for number: int in [1, 3, 7]:
+		var road := Road.make(number)
+		var land := Land.new(road)
+		check(road.squeezes.size() >= 2, "seed %d: only %d places where the rock comes to the road" % [number, road.squeezes.size()])
+		for squeeze: Vector3 in road.squeezes:
+			var place := road.at(squeeze.x)
+			for stop: RoadSlot in road.stops:
+				check(absf(stop.metres - squeeze.x) > 150.0, "seed %d: a fin at %d m, by %s" % [number, squeeze.x, stop.id])
+			for side: float in [-1.0, 1.0]:
+				var on := place * Vector3(side * 8.5, 0.0, 0.0)
+				near(land.height(on.x, on.z), place.origin.y, "seed %d, %d m: the verge under a fin" % [number, squeeze.x], 0.35)
+				if squeeze.y == 0.0 or squeeze.y == side:
+					var in_it := place * Vector3(side * (squeeze.z + 9.0), 0.0, 0.0)
+					check(land.height(in_it.x, in_it.z) > place.origin.y + 8.0, "seed %d, %d m: the fin is %.1f m high, 9 m behind its nose" % [number, squeeze.x,
+							land.height(in_it.x, in_it.z) - place.origin.y])
+
+
 func test_finds_are_level() -> void:
 	const CELL := SolidGround.CELL
 	for number: int in [3, 12]:
