@@ -171,7 +171,8 @@ def paint(o, part, f, coat, size, name, far=False):
     c = mix(c, k['brush'], ss(.60, .56, z + j) * (fw < -1.08))                                                                                          # tail brush
     # soft shade in the creases, and the strokes of a broad brush: along the body, down the legs
     o_ = ao(f, P, N, (.03, .08, .16, .28)); c = c * mix(hexc('A8685E'), A(1, 1, 1), ss(.30, .92, o_))
-    c = c * (1 + (stroke - .5) * .20 * (z > .15))[:, None]
+    c = mix(c, c * .55 + k['pale'] * .45 + .04, ss(.60, .66, b2) * ss(.95, 1.30, z) * (1 - M) * .55)                                                # a few strokes of light along the back
+    c = c * (1 + (stroke - .5) * .30 * (z > .15))[:, None]
     # the other parts
     t = np.clip((hx - .07) / .86, 0, 1) + np.clip((hz - .22) / .9, 0, 1); hc = mix(mix(full(hexc('B98F68')), full(hexc('F3E2BE')), ss(.0, .20, t + (n1 - .5) * .10)), full(hexc('5A3B42')), ss(.92, 1.10, t + (n1 - .5) * .06)); hc = hc * (1 + .05 * np.sin(t * 95 + n2 * 5) * ss(.35, .1, t))[:, None]
     hc = mix(hc, hexc('6A3F3A'), ss(.66, .70, hx + (n2 - .5) * .05) * ~left)                                                                                            # where the right one broke
