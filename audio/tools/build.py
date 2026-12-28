@@ -527,6 +527,17 @@ def pump_run():                                    # an old electric pump, count
     x = raw("exhaust_fan"); x = steady(lp(x[int(1 * SR):int(19 * SR)], 1800), 1); x /= np.sqrt((x ** 2).mean()); y = loop(x, 8, 1); n = len(y); t = np.arange(n) / SR; h = np.sin(2 * np.pi * round(118 * n / SR) / (n / SR) * t) * .5; c = np.zeros(n); k = [peak(short(s, .06, .03)) for s in ev("MECHClik", 8, 9)]
     for i in range(16): p = int(i * n / 16); s = k[i % 2] * 1.6; c[(p + np.arange(len(s))) % n] += s
     return y + h + c
+@sound("stops", -22, kind=(.4, 2.5, 1500, 7000))
+def counter_bell():                                # the bell on a counter, slapped: the striker's knock on the plate, and a small steel dome ringing
+    out = []
+    for i, f in enumerate((2390, 2460, 2350)):
+        r = ring([f, f * 2.71, f * 5.15, f * 1.003, f * 8.2], [1.3, .7, .35, 1.1, .15], [0, 0, -4, -4, -8], 1.6, 30 + i)
+        out.append(fade(mix((r, .004, 0), (thump(210, 120, .06), 0, -3), (tap((5, 9, 15)[i], 1.1, .06, 3000), .002, -4), (peak(hp(hiss(.012, i), 3000)) * np.linspace(1, 0, int(.012 * SR)), 0, -14)), .0005, .5))
+    return out
+@sound("stops", -24, loop=True, kind=(4, 40, 40, 1200))
+def plane_engine():                                # the buyer's plane: the old six again, faster, and a propeller's blades beating the air
+    x = engine(61, 74, [(0, 112), (8, 116), (13, 117)], 150, 7, 5, 9, 5000, 1.8, lope=.15, tilt=-12); n = len(x); t = np.arange(n) / SR
+    return lp(np.tile(x, 2), 520, 3)[n:] * (1 + .5 * np.sin(2 * np.pi * round(41 * n / SR) / (n / SR) * t))
 @sound("stops", -30)
 def pump_ding(): return [fade(ring([2093, 4210, 5650, 1046], [.9, .4, .25, .5], [0, -9, -14, -18], 1.1, 2), .001, .2)]
 @sound("stops", -25)

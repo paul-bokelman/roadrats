@@ -31,6 +31,9 @@ func setup(stop: Stop, kind: StringName) -> void:
 	_kind = kind
 	_keeper = stop.spot(StopSpot.KEEPER)
 	stop.pump_blew.connect(_on_pump_blew)
+	stop.bell_rang.connect(func(at: Vector3) -> void: Audio.play(&"counter_bell", at))
+	stop.wreck_fell.connect(func(at: Vector3) -> void: Audio.play(&"truck_crash", at, 1.0, 0.7))
+	stop.plane_leaving.connect(func(plane: Node3D) -> void: Audio.loop(&"plane_engine", plane).to(1.0, 2.0))       # (it ends with the plane)
 	var signs := stop.find_children("Sign*", "Node3D", true, false)
 	sign_here = signs[0] as Node3D if not signs.is_empty() else null
 	for begins: StringName in LOOPS:

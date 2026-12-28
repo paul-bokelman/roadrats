@@ -26,7 +26,7 @@ const SPEAKS: Dictionary[StringName, Array] = {
 	&"spilled_load": [&"tin_creak", Vector3(0.0, 2.0, -1.5)],
 	&"tail_end": [&"tin_creak", Vector3(-1.6, 3.0, -1.2)],
 	&"school_bus": [&"shack_door", Vector3(-0.6, 1.2, 0.6)],
-	&"desert_boat": [&"tin_creak", Vector3(0.0, 2.5, 0.0), &"spanner_chime", Vector3(0.0, 4.0, 0.0)],
+	&"desert_boat": [&"tin_creak", Vector3(0.3, 1.5, -1.0), &"spanner_chime", Vector3(2.1, 5.0, -1.1)],
 }
 
 

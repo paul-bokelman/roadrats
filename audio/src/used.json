@@ -234,6 +234,7 @@
  ],
  "R_Foley_Props_2_R19_09_Putting_Objects_onto_Wooden_Table.wav": [
   "broom_hit",
+  "counter_bell",
   "grip_wood",
   "photo_land",
   "rope_slip",
@@ -425,7 +426,8 @@
   "engine_idle",
   "engine_low",
   "engine_mid",
-  "engine_start"
+  "engine_start",
+  "plane_engine"
  ],
  "R_Voices_Men_1_R15_24_Man_Clearing_Throat_and_Coughing.wav": [
   "hiccup"

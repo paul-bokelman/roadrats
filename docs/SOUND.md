@@ -166,6 +166,9 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 | **awning_flap, windpump, camp_fire** | What goes on at a place and carries to the road (`PlaceSounds`, from 170 m; heard to 150 m, falling gently: quiet close by, 14 dB over the land at 80 m with the engine off): the stall's awning and parasol, the buyer's windsock, tents, canvas, washing, a parachute, bed sheets; the pit stop's tank tower and the wind pump; the prospector's fire (small: 100 m) | loop, loop, loop |
 | **shack_door**, sign_squeak | What a place says in a gust, one thing every 4 to 10 s (heard to 200-250 m): a door at the shacks, the trailer and the bus; every stop's sign | 4, 3 |
 | tin_creak, spanner_chime | Tin roofs, fences, canopies, wrecks and towers working in the wind, at stops and finds (`StopSounds.SPEAKS`, `FindSounds`); the scrapyard besides, anywhere in it, every 8 to 25 s; no music there | 3, 5 |
+| **counter_bell** | Somebody slaps the bell on a counter (`Stop.bell_rang`) | 3 |
+| plane_engine | The buyer's plane rolls and flies off (`Stop.plane_leaving`): it follows the plane and ends with it; heard to 300 m | loop |
+| truck_crash, lower | The scrapyard's wreck comes down off its pole (`Stop.wreck_fell`) | |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 |
 | coins, money, till | Paid; earned; a sale closed | 2, 3, 1 |
 | wrench | Repairs | 4 |
