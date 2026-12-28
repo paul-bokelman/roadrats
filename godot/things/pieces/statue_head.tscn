@@ -3,12 +3,13 @@
 [ext_resource type="PackedScene" path="res://cargo/models/statue_head.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="s1"]
-size = Vector3(0.7, 0.7, 0.62)
+size = Vector3(0.68, 0.68, 0.7)
 
 [node name="StatueHead" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0.4, 0.39)
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.36, 0)
+position = Vector3(0, 0.34, 0)
 shape = SubResource("s1")
