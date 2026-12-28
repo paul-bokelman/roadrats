@@ -24,9 +24,9 @@ func _ready() -> void:
 	add_child(things)
 	var def := Content.find(&"stop", StringName(args.get("stop", "gas_station"))) as StopDef
 	var stop := def.scene.instantiate() as Stop
-	_place.add_child(stop)
 	if args.has("desert"):
 		_to_the_desert(args["desert"].to_int(), def.kind)
+	_place.add_child(stop)                  # (once its place is where it stays: what lies loose in it doesn't move with it afterwards)
 	_seconds = args.get("seconds", "8").to_float()
 	for part: String in args.get("walk", "%s,%s" % [args.get("eye", "14,1.6,22"), args.get("look", "0,2,-3")]).split(";"):
 		var n := part.split_floats(",")
