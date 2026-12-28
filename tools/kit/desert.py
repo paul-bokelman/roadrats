@@ -357,13 +357,13 @@ def _skirt(c, w, d, h, x=0.0, z=0.0, spread=2.4):
 
 def _butte(m, w, d, foot, layers, sides=11, lean=(0.0, 0.0), x=0.0, z=0.0, spread=2.4):
     """foot: height of the skirt of fallen rock. layers: (width share, height) of the cliff bands; a thin band is a ledge."""
-    c = Crag(m, sides, 0.15)
+    c = Crag(m, sides, 0.27, 0.75)             # (ragged and squarish: a round one with pale ledges is a layer cake)
     _skirt(c, w, d, foot, x, z, spread)
     made = []
     for i, (share, h) in enumerate(layers):
         ledge = h < foot * 0.3
         color = ROCK_PALE if ledge and i % 2 else (ROCK_RED if ledge else _strata(m, i))
-        made.append((w * share * (1.03 if ledge else 1.0), d * share * (1.03 if ledge else 1.0), h, color, 0.99 if ledge else 0.96))
+        made.append((w * share * (1.012 if ledge else 1.0), d * share * (1.012 if ledge else 1.0), h, color, 0.995 if ledge else 0.965))
     return c.stack(made, foot * 0.9, x, z, lean)
 
 

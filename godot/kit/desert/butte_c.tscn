@@ -12,16 +12,16 @@ size = Vector3(44, 15, 33)
 size = Vector3(28.8, 30, 21.6)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(29.66, 4, 22.25)
+size = Vector3(29.15, 4, 21.86)
 
 [sub_resource type="BoxShape3D" id="solid5"]
 size = Vector3(24.77, 22, 18.58)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(24.92, 4, 18.69)
+size = Vector3(24.48, 4, 18.36)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(17.8, 8, 13.35)
+size = Vector3(17.49, 8, 13.12)
 
 [sub_resource type="BoxShape3D" id="solid8"]
 size = Vector3(9, 60, 8)

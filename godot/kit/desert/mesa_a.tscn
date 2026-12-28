@@ -12,16 +12,16 @@ size = Vector3(209, 17, 105.6)
 size = Vector3(136.8, 22, 69.12)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(140.9, 5, 71.19)
+size = Vector3(138.4, 5, 69.95)
 
 [sub_resource type="BoxShape3D" id="solid5"]
 size = Vector3(130, 24, 65.66)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(132.4, 5, 66.92)
+size = Vector3(130.1, 5, 65.75)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(126.8, 6, 64.07)
+size = Vector3(124.6, 6, 62.95)
 
 [node name="MesaA" type="StaticBody3D"]
 

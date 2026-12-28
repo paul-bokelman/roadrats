@@ -12,13 +12,13 @@ size = Vector3(57.2, 14, 44)
 size = Vector3(37.44, 24, 28.8)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(38.56, 5, 29.66)
+size = Vector3(37.89, 5, 29.15)
 
 [sub_resource type="BoxShape3D" id="solid5"]
 size = Vector3(30.7, 20, 23.62)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(30.85, 4, 23.73)
+size = Vector3(30.31, 4, 23.32)
 
 [node name="ButteB" type="StaticBody3D"]
 

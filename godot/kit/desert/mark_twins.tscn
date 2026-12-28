@@ -12,19 +12,19 @@ size = Vector3(33, 13, 28.6)
 size = Vector3(21.6, 30, 18.72)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(21.58, 3, 18.7)
+size = Vector3(21.2, 3, 18.38)
 
 [sub_resource type="BoxShape3D" id="solid5"]
 size = Vector3(18.58, 26, 16.1)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(18.69, 3, 16.2)
+size = Vector3(18.36, 3, 15.91)
 
 [sub_resource type="BoxShape3D" id="solid7"]
 size = Vector3(15.55, 9, 13.48)
 
 [sub_resource type="BoxShape3D" id="solid8"]
-size = Vector3(39, 12, 34.01)
+size = Vector3(39, 12, 32.87)
 
 [sub_resource type="BoxShape3D" id="solid9"]
 size = Vector3(28.6, 12, 26.4)
@@ -33,7 +33,7 @@ size = Vector3(28.6, 12, 26.4)
 size = Vector3(18.72, 24, 17.28)
 
 [sub_resource type="BoxShape3D" id="solid11"]
-size = Vector3(18.7, 3, 17.26)
+size = Vector3(18.38, 3, 16.96)
 
 [node name="MarkTwins" type="StaticBody3D"]
 
@@ -68,7 +68,7 @@ position = Vector3(-29.66, 89.9, 0)
 shape = SubResource("solid7")
 
 [node name="Solid8" type="CollisionShape3D" parent="."]
-position = Vector3(32, 6, 5.004)
+position = Vector3(32, 6, 4.435)
 shape = SubResource("solid8")
 
 [node name="Solid9" type="CollisionShape3D" parent="."]
