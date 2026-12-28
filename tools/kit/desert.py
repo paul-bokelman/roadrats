@@ -281,20 +281,20 @@ def stack_c(m):
 
 @piece("desert")
 def boulder_a(m):
-    lump(m, 3.8, 2.6, 3.1, (0, -0.3, 0), ROCKS[0], rough=0.14, smooth=38, foot=0.3)
+    lump(m, 3.8, 2.6, 3.1, (0, -0.3, 0), ROCKS[0], rough=0.14, smooth=72, foot=0.3)
     m.solid((2.4, 2.0, 2.0))
 
 
 @piece("desert")
 def boulder_b(m):
-    lump(m, 2.5, 1.5, 2.0, (0, -0.15, 0), ROCKS[2], sides=7, rows=3, rough=0.16, smooth=38, foot=0.3)
+    lump(m, 2.5, 1.5, 2.0, (0, -0.15, 0), ROCKS[2], sides=7, rows=3, rough=0.16, smooth=72, foot=0.3)
     m.solid((1.6, 1.2, 1.3))
 
 
 @piece("desert")
 def boulder_c(m):
-    lump(m, 5.4, 2.4, 4.0, (0, -0.4, 0), ROCKS[1], sides=9, rough=0.12, smooth=38, foot=0.32)
-    lump(m, 3.0, 1.9, 2.5, (-0.6, 1.5, 0.2), ROCKS[0], sides=7, rows=3, rough=0.15, rot=(0, 30, 9), smooth=38, foot=0.3)
+    lump(m, 5.4, 2.4, 4.0, (0, -0.4, 0), ROCKS[1], sides=9, rough=0.12, smooth=72, foot=0.32)
+    lump(m, 3.0, 1.9, 2.5, (-0.6, 1.5, 0.2), ROCKS[0], sides=7, rows=3, rough=0.15, rot=(0, 30, 9), smooth=72, foot=0.3)
     m.solid((3.9, 1.8, 2.8))
     m.solid((2.0, 1.4, 1.6), (-0.6, 1.7, 0.2))
 
@@ -302,8 +302,8 @@ def boulder_c(m):
 @piece("desert")
 def boulder_d(m):
     """A split one: two halves leaning apart."""
-    lump(m, 2.6, 3.4, 2.4, (-1.0, -0.3, 0), ROCKS[3], sides=7, rough=0.13, rot=(0, 0, 10), smooth=38, foot=0.3)
-    lump(m, 2.2, 2.7, 2.6, (1.25, -0.3, 0.2), ROCKS[1], sides=7, rough=0.13, rot=(0, 40, -13), smooth=38, foot=0.3)
+    lump(m, 2.6, 3.4, 2.4, (-1.0, -0.3, 0), ROCKS[3], sides=7, rough=0.13, rot=(0, 0, 10), smooth=72, foot=0.3)
+    lump(m, 2.2, 2.7, 2.6, (1.25, -0.3, 0.2), ROCKS[1], sides=7, rough=0.13, rot=(0, 40, -13), smooth=72, foot=0.3)
     m.solid((3.6, 2.4, 2.0))
 
 
@@ -321,7 +321,7 @@ def slab_b(m):
     """A plate standing on its edge, leaning."""
     with m.moved((0, -0.3, 0), (0, 0, 72)):
         slab(m, 5.0, 1.1, 3.6, (2.0, -0.5, 0), ROCKS[0], sides=6, taper=0.86, bevel=0.3)
-    lump(m, 2.2, 1.3, 1.8, (1.9, -0.2, 0.4), ROCKS[1], sides=6, rows=3, smooth=38, foot=0.3)
+    lump(m, 2.2, 1.3, 1.8, (1.9, -0.2, 0.4), ROCKS[1], sides=6, rows=3, smooth=72, foot=0.3)
     m.solid((1.6, 3.6, 3.0), (-0.3, 0, 0))
 
 
@@ -332,7 +332,7 @@ def _talus(m, count, reach, big):
         out = reach * math.sqrt(k / count)
         size = big * (1.0 - 0.6 * k / count) * m.rnd.uniform(0.8, 1.15)
         lump(m, size * 1.3, size, size * 1.1, (math.cos(a) * out, -size * 0.2, math.sin(a) * out), ROCKS[k % 4] if k % 3 else TALUS, sides=6, rows=3,
-             rough=0.18, rot=(m.rnd.uniform(-14, 14), m.rnd.uniform(0, 360), m.rnd.uniform(-14, 14)), smooth=38, foot=0.3)
+             rough=0.18, rot=(m.rnd.uniform(-14, 14), m.rnd.uniform(0, 360), m.rnd.uniform(-14, 14)), smooth=72, foot=0.3)
     m.solid((reach * 1.1, big * 0.7, reach * 1.1))
 
 
@@ -480,9 +480,9 @@ def _arch(m, span, rise, thick, bands=5, at=(0.0, 0.0)):
     for b in range(steps // 2):
         i = b * 2
         level = min(b, steps // 2 - 1 - b)
-        sweep(m, points[i:i + 3], radii[i:i + 3], ROCK_PALE if level % 3 == 1 else ROCKS[level % 4], sides=7, flat=0.8, rough=0.08, smooth=38)
+        sweep(m, points[i:i + 3], radii[i:i + 3], ROCK_PALE if level % 3 == 1 else ROCKS[level % 4], sides=7, flat=0.8, rough=0.08, smooth=72)
     for side in (-1, 1):
-        lump(m, thick * 3.2, thick * 1.5, thick * 2.6, (at[0] + side * span / 2, -thick * 0.3, at[1]), TALUS, sides=8, rows=3, smooth=38, foot=0.36)
+        lump(m, thick * 3.2, thick * 1.5, thick * 2.6, (at[0] + side * span / 2, -thick * 0.3, at[1]), TALUS, sides=8, rows=3, smooth=72, foot=0.36)
         m.solid_round(thick * 0.8, rise * 0.55, (at[0] + side * span * 0.46, 0, at[1]))
 
 
@@ -496,7 +496,7 @@ def arch_a(m):
 def balanced_a(m):
     """A rock on a neck too thin for it."""
     Crag(m, 6, 0.2).stack([(2.6, 2.4, 1.3, ROCKS[1], 0.7), (1.7, 1.6, 0.4, ROCK_PALE, 1.0), (1.5, 1.4, 1.5, ROCKS[3], 0.62)], -0.2, 0, 0, (0.06, 0.0), solid=False)
-    lump(m, 3.6, 2.5, 3.0, (0.35, 2.75, 0), ROCKS[0], sides=8, rough=0.12, rot=(0, 20, -9), smooth=38, foot=0.22)
+    lump(m, 3.6, 2.5, 3.0, (0.35, 2.75, 0), ROCKS[0], sides=8, rough=0.12, rot=(0, 20, -9), smooth=72, foot=0.22)
     m.solid_round(0.8, 3.0)
     m.solid((2.6, 2.0, 2.3), (0.35, 3.0, 0))
 
@@ -844,7 +844,7 @@ def sign_rocks(m):
         _ink(m, [(-0.04, -0.2), (0.02, 0.1), (0.2, 0.16), (0.32, -0.04), (0.3, -0.2)])
         _ink(m, [(-0.16, 0.2), (-0.06, 0.3), (0.04, 0.22), (-0.04, 0.12)])
     _diamond(m, mark, post=2.2, lean=(0, 52), hang=-20)
-    lump(m, 1.25, 0.95, 1.1, (-0.75, -0.1, 0.05), ROCKS[0], sides=7, rows=3, rough=0.15, smooth=38, foot=0.3)
+    lump(m, 1.25, 0.95, 1.1, (-0.75, -0.1, 0.05), ROCKS[0], sides=7, rows=3, rough=0.15, smooth=72, foot=0.3)
     m.solid((1.0, 0.8, 0.9), (-0.75, 0, 0.05))
 
 
@@ -1103,7 +1103,7 @@ def cairn(m):
     y = -0.05
     for k, (w, h) in enumerate(((0.75, 0.24), (0.6, 0.2), (0.5, 0.2), (0.36, 0.16), (0.3, 0.2), (0.17, 0.12))):
         lump(m, w, h * 1.5, w * 0.85, (m.rnd.uniform(-0.04, 0.04), y - h * 0.2, m.rnd.uniform(-0.04, 0.04)), ROCKS[k % 4] if k != 3 else ROCK_PALE, sides=6,
-             rows=2, rough=0.12, rot=(m.rnd.uniform(-5, 5), k * 50, m.rnd.uniform(-5, 5)), smooth=38, foot=0.25)
+             rows=2, rough=0.12, rot=(m.rnd.uniform(-5, 5), k * 50, m.rnd.uniform(-5, 5)), smooth=72, foot=0.25)
         y += h
     m.solid_round(0.3, 1.0)
 
@@ -1163,7 +1163,7 @@ def mark_twins(m):
 def mark_needle(m):
     """A needle of rock, taller than anything, leaning a little."""
     top = _spire(m, 15, [(1.0, 16), (0.96, 3), (0.74, 20), (0.7, 3), (0.5, 17), (0.46, 2.5), (0.3, 14), (0.16, 9)], (0.035, 0.01), foot=12)
-    lump(m, 4.5, 3.4, 4.0, (top * 0.035 + 0.6, top - 0.8, top * 0.01), ROCKS[0], sides=7, rows=3, rough=0.14, rot=(0, 0, -10), smooth=38, foot=0.22)
+    lump(m, 4.5, 3.4, 4.0, (top * 0.035 + 0.6, top - 0.8, top * 0.01), ROCKS[0], sides=7, rows=3, rough=0.14, rot=(0, 0, -10), smooth=72, foot=0.22)
 
 
 @piece("desert")
@@ -1173,8 +1173,8 @@ def mark_balanced(m):
     c.band(c.ring(34, 30, wob=0.08), -1.0, c.ring(15, 14), 6.0, TALUS, 0.5)
     c.stack([(13, 12, 5, ROCKS[1], 0.7), (9, 8.4, 1.4, ROCK_PALE, 1.0), (8, 7.6, 6, ROCKS[3], 0.6), (5.2, 5.0, 1.2, ROCK_PALE, 1.02), (4.8, 4.6, 3, ROCKS[0], 0.8)], 5.0,
             0, 0, (0.04, 0.0), solid=False)
-    lump(m, 19, 14, 15.5, (2.4, 19.2, 0.5), ROCKS[0], sides=10, rows=5, rough=0.1, rot=(0, 15, -8), smooth=38, foot=0.2)
-    lump(m, 5, 3.5, 4.5, (9.5, 3.2, 6), ROCKS[2], sides=7, rows=3, rough=0.14, smooth=38, foot=0.3)
+    lump(m, 19, 14, 15.5, (2.4, 19.2, 0.5), ROCKS[0], sides=10, rows=5, rough=0.1, rot=(0, 15, -8), smooth=72, foot=0.2)
+    lump(m, 5, 3.5, 4.5, (9.5, 3.2, 6), ROCKS[2], sides=7, rows=3, rough=0.14, smooth=72, foot=0.3)
     m.solid_round(4.0, 20)
     m.solid((14, 11, 12), (2.4, 20.5, 0.5))
 
@@ -1184,8 +1184,8 @@ def mark_skull(m):
     """A rock that looks like a skull from the road: two hollows, a nose, a row of teeth."""
     c = Crag(m, 10, 0.14)
     c.band(c.ring(46, 40, wob=0.07), -1.0, c.ring(26, 24), 4.0, TALUS, 0.5)
-    lump(m, 26, 20, 24, (0, 7.5, -1.5), ROCK_PALE, sides=11, rows=5, rough=0.07, smooth=38, foot=0.2)          # (the brain pan)
-    lump(m, 18, 9, 15, (0, 2.5, 3.5), ROCKS[2], sides=9, rows=3, rough=0.08, smooth=38, foot=0.3)             # (cheeks and jaw)
+    lump(m, 26, 20, 24, (0, 7.5, -1.5), ROCK_PALE, sides=11, rows=5, rough=0.07, smooth=72, foot=0.2)          # (the brain pan)
+    lump(m, 18, 9, 15, (0, 2.5, 3.5), ROCKS[2], sides=9, rows=3, rough=0.08, smooth=72, foot=0.3)             # (cheeks and jaw)
     for x in (-1, 1):
         lump(m, 7.0, 6.4, 3.6, (x * 5.0, 10.6, 8.2), ROCK_DARK, sides=8, rows=3, rough=0.08, rot=(-12, x * 14, x * 10), smooth=50, foot=0.12)
     lump(m, 3.2, 4.4, 2.4, (0, 6.6, 10.4), ROCK_DARK, sides=5, rows=3, rough=0.08, rot=(-8, 0, 0), smooth=50, foot=0.1)
@@ -1238,7 +1238,7 @@ def mark_saguaro(m):
         _arm(m, 0.55, 2.4, 11.0, 2.6, 250, CACTUS_DARK, -0.4)
         _arm(m, 0.5, 2.0, 3.6, 2.2, 300, CACTUS_PALE)
     for a in range(5):
-        lump(m, 2.6, 1.7, 2.2, (math.cos(a * 1.3) * 7.5, 4.2, math.sin(a * 1.3) * 7.0), ROCKS[a % 4], sides=6, rows=3, rough=0.16, smooth=38, foot=0.3)
+        lump(m, 2.6, 1.7, 2.2, (math.cos(a * 1.3) * 7.5, 4.2, math.sin(a * 1.3) * 7.0), ROCKS[a % 4], sides=6, rows=3, rough=0.16, smooth=72, foot=0.3)
     m.solid((26, 5.5, 24))
     m.solid_round(1.1, 16.5, (0, 5.6, 0))
 
