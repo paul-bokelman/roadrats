@@ -195,7 +195,7 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 - **Made ready while loading:** the first time a surface is drawn the graphics card prepares it, which is felt as a jerk. `EventsRehearsal` draws the events' dust, funnel and haze, and a see-through friend, once behind the loading cover, too small to see. A new surface that first shows in the middle of a drive goes in there.
 - `EventsStage` is the desert with the rig and the roped statue before one event, for tests, `tools/net_smoke.sh events` and films (`events_film.tscn`: `--view=seat|bed|side`, `--day=0.6`, `--wait=`, `--race`). `events/drive.tscn -- --seeds=1,3,7 [--careful=crawl|wait]` drives the rig through all three and says what each cost: knocks, parts off, ropes.
 - **Cost:** the herd of 54 about 200 draws and 0.45 million triangles at its worst, under 2 ms of GPU and of a physics step (read on a busy Mac: not exact); the dust devil about 0.5 ms and 30 draws. `events_film.tscn --measure` prints it.
-- **Not there:** the small life beside the road (vultures, tumbleweeds, cattle grazing far off, a far dust plume). **Not proven:** every event on seeds 3 and 7 with `--race`; the wreck in the ravine is still in the old style.
+- **A little life:** `Grazers`: nine cattle that graze 15 to 48 m beside the road before the herd's stretch, by the seed; one held pose each, no bodies, only where there is a screen. **Not there:** vultures, tumbleweeds in gusts, a far dust plume. **Not proven:** every event on seeds 3 and 7 with `--race`; the wreck in the ravine is still in the old style.
 
 ## Stops (`stops/`)
 Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `scene`). `kind` is what `RunRoute` and `RunTuning.sells` call it.
