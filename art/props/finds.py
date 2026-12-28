@@ -8,7 +8,7 @@ COLOURS.update({
     'paint_bean': '#d2452f', 'paint_bean_d': '#a83228', 'toy_sauce': '#e0702c', 'toy_bean': '#f2a252', 'toy_bread': '#f6dfb0', 'toy_toast': '#d99a55', 'toy_leaf': '#8fc93e', 'toy_ham': '#f28d94', 'toy_cheese': '#ffc233', 'toy_tomato': '#e23b2e', 'toy_olive': '#7d9a35',
     'toy_melon': '#58ad42', 'toy_melon_in': '#ef4a55', 'toy_rind': '#e9f0b4', 'toy_melon_wet': '#f58f8a', 'toy_seed': '#3a2a36',
     'cloth_boot': '#a8643a', 'cloth_boot_d': '#7a4530', 'cloth_boot_in': '#e9c58d', 'rubber_sole': '#4a3a44', 'cloth_lace': '#f1e2bd',
-    'chrome_cap': '#c2bed0', 'steel_cap_d': '#5a4f60', 'paint_cap': '#c8483b',
+    'steel_cap': '#dedae6', 'steel_cap_d': '#5a4f60', 'paint_cap': '#c8483b',
     'toy_flamingo': '#f76c9c', 'toy_flamingo_d': '#e04a80', 'toy_flamingo_l': '#ffa4c0', 'toy_beak': '#ffc233', 'steel_wire': '#6c6470',
     'paint_gold': '#f2b632', 'paint_gold_d': '#c98a22', 'paint_gold_l': '#ffd866', 'wood_base': '#6d4638', 'cloth_plate': '#f1e2bd',
     'paint_radio': '#d5483a', 'paint_radio_d': '#a83630', 'toy_radio_face': '#f3e4c2', 'toy_radio_dial': '#f2b632', 'steel_grille': '#5d5262', 'toy_crack': '#3b2b3c',
@@ -51,7 +51,7 @@ def bean_can():
     """A fat tin of beans, 0.13 across, 0.15 high, its lid peeled back. One hand."""
     r, h = .060, .150; S, L, B = 0, 1, 2
     pr = [(0, 0, S), (r*.93, 0, S), (r*1.09, .005, S), (r*1.09, .015, S), (r, .020, L), (r*1.03, .075, L), (r, h-.020, S), (r*1.09, h-.015, S), (r*1.09, h-.004, S), (r*.95, h, S), (r*.92, h-.012, B), (r*.5, h-.006, B), (0, h-.003, B)]
-    c = lathe([p[:2] for p in pr], 16, (0, 0, 0), (0, 0, 1), ['steel_bare', 'paint_bean', 'toy_sauce'], [p[2] for p in pr[:-1]]); kit.move_near(c, (r*.95, .02, .095), .07, (-.014, -.004, 0)); kit.move_near(c, (-r*.8, -.03, .04), .05, (.008, .004, 0))
+    c = lathe([p[:2] for p in pr], 16, (0, 0, 0), (0, 0, 1), ['steel_bare', 'paint_bean', 'toy_sauce'], [p[2] for p in pr[:-1]]); kit.move_near(c, (r*.95, .02, .095), .08, (-.022, -.004, 0)); kit.move_near(c, (-r*.8, -.03, .04), .05, (.008, .004, 0))
     tint(c, lambda p, n: .84+.2*min(1, p.z/h)); P = [c]; rr = random.Random(4)
     for i in range(7): a = i*2.4; d = r*(.18+.5*rr.random()); P.append(ball((d*math.cos(a), d*math.sin(a), h-.004+rr.uniform(-.002, .003)), .012, 'toy_bean', 6, 4, (1.25, .85, .7), rr.uniform(.9, 1.08)))
     F = round_(r*1.018, .076, tilt=-7, lift=.0010); k = lambda b: .047*math.sqrt(max(0, 1-(b/.0375)**2))
@@ -61,7 +61,7 @@ def bean_can():
     lid = lathe([(0, 0), (r*.90, 0), (r*.92, .003), (0, .0045)], 14, (0, 0, 0), (0, 0, 1), 'steel_bare', None, 1.12)
     for v in lid.data.vertices: v.co.z += .9*max(0, -v.co.y)**2*6                       # curled where it was pulled
     lid.data.transform(Matrix.Translation((0, r*.86, h-.002)) @ Matrix.Rotation(R(-34), 4, 'X') @ Matrix.Rotation(R(9), 4, 'Y') @ Matrix.Translation((0, -r*.90, 0))); P.append(lid)
-    lean(P, .10, -.04); o = part('bean_can', P, sharp=42); grip('grip_r', (.007, 0, .075), parent=o); grip('grip_l', (.007, 0, .075), parent=o); return o
+    lean(P, .17, -.06); o = part('bean_can', P, sharp=42); grip('grip_r', (.007, 0, .075), parent=o); grip('grip_l', (.007, 0, .075), parent=o); return o
 
 @prop
 def sandwich():
@@ -157,14 +157,14 @@ def boot():
 def hubcap():
     """Off somebody's car, dented, one edge bent up. 0.38 across; lies with its good side up. It rolls, and flies. One hand."""
     r = .19; pr = [(0, .050, 1), (.026, .049, 1), (.038, .042, 2), (.046, .030, 0), (.064, .036, 0), (.074, .028, 0), (.095, .033, 0), (.150, .025, 0), (.170, .017, 0), (.182, .022, 0), (r, .016, 0), (r*1.01, .006, 0), (r*.985, 0, 2), (.150, .008, 2), (.06, .016, 2), (0, .018, 2)]
-    c = lathe([q[:2] for q in pr], 20, (0, 0, 0), (0, 0, 1), ['chrome_cap', 'paint_cap', 'steel_cap_d'], [q[2] for q in pr[:-1]])
+    c = lathe([q[:2] for q in pr], 20, (0, 0, 0), (0, 0, 1), ['steel_cap', 'paint_cap', 'steel_cap_d'], [q[2] for q in pr[:-1]])
     kit.move_near(c, (.12, .06, .03), .085, (0, 0, -.017)); kit.move_near(c, (-.05, -.13, .03), .06, (0, 0, -.010))
     for v in c.data.vertices: v.co.z += max(0, -v.co.x-.10)**1.5*1.9; v.co.x *= 1.04
     tint(c, lambda p, n: (.74+.34*min(1, (p.x*p.x+p.y*p.y)**.5/r))*(1.1 if int((math.atan2(p.y, p.x)+3.2)*2.5) % 2 else .96) if n.z > 0 else .6); P = [c]; t = bvh([c])
     for i in range(8):
         if i == 5: continue
         a = i*math.pi/4+.2+.07*math.sin(i*3); P.append(chip(t, (.122*math.cos(a), .122*math.sin(a), .2), (0, 0, -1), .036, .015, i, 'steel_cap_d', (math.cos(a), math.sin(a), 0), .0012, .10))
-    P += [chip(t, (x, y, .2), (0, 0, -1), a, b, i, m, (1, .4, 0), .0014, .45) for i, (x, y, a, b, m) in enumerate(((.07, -.15, .030, .014, 'steel_rust'), (-.13, .08, .020, .012, 'steel_rust'), (.01, .0, .012, .008, 'chrome_cap')))]
+    P += [chip(t, (x, y, .2), (0, 0, -1), a, b, i, m, (1, .4, 0), .0014, .45) for i, (x, y, a, b, m) in enumerate(((.07, -.15, .030, .014, 'steel_rust'), (-.13, .08, .020, .012, 'steel_rust'), (.01, .0, .012, .008, 'steel_cap')))]
     o = part('hubcap', P, sharp=40); rest(o); grip('grip_r', (.165, 0, .014), (0, 1, 0), o); grip('grip_l', (.165, 0, .014), (0, 1, 0), o); return o
 
 @prop
@@ -207,12 +207,12 @@ def trophy():
 def radio():
     """A portable radio that fell off something: cracked face, bent aerial, a foot missing. 0.32 x 0.50 x 0.12 with the aerial. One hand, by its handle."""
     w, d, h = .30, .095, .175; z = h/2+.012; yf = -d/2
-    b = box((0, 0, z), (w, d, h), 'paint_radio', .028, (0, R(2.5), 0), seg=3, taper=(.93, .88), wob=.008); tint(b, lambda p, n: .86+.2*min(1, p.z/h)); P = [b]; t = bvh([b])
+    b = box((0, 0, z), (w, d, h), 'paint_radio', .030, (0, R(4.5), 0), seg=3, taper=(.89, .86), wob=.010); tint(b, lambda p, n: .86+.2*min(1, p.z/h)); P = [b]; t = bvh([b])
     P += [chip(t, (x, 0, zz), (-s, 0, -.2), a, c, i, 'paint_radio_d', (0, 1, 0), .0012, .4) for i, (s, x, zz, a, c) in enumerate(((1, .3, .05, .02, .03), (-1, -.3, .15, .016, .02)))]
     P.append(box((-.004, yf-.001, z+.002), (w-.052, .014, h-.052), 'toy_radio_face', .006, (R(-2), 0, R(0)), seg=2, wob=.004)); f = yf-.0085
     P.append(lathe([(0, 0), (.056, 0), (.059, .004), (0, .005)], 14, (-.068, f, z+.004), (0, -1, 0), 'steel_grille'))
     for dz in (-.034, -.012, .010, .032): l = 2*math.sqrt(.053**2-dz*dz); P.append(box((-.068, f-.006, z+.004+dz), (l, .006, .009), 'toy_radio_face', .002, (0, R(2), 0), tint=.9))
-    P.append(lathe([(0, 0), (.047, 0), (.047, .013), (.037, .024), (0, .026)], 12, (.082, f, z+.022), (0, -1, 0), 'toy_radio_dial')); P.append(box((.092, f-.027, z+.036), (.008, .004, .034), 'toy_crack', .0015, (0, R(35), 0)))
+    P.append(lathe([(0, 0), (.056, 0), (.057, .015), (.044, .028), (0, .030)], 12, (.080, f, z+.020), (0, -1, 0), 'toy_radio_dial')); P.append(box((.092, f-.031, z+.036), (.010, .004, .042), 'toy_crack', .0015, (0, R(35), 0)))
     P += [lathe([(0, 0), (.014, 0), (.012, .014), (0, .016)], 8, (x, f, z-.045), (0, -1, 0), m) for x, m in ((.052, 'paint_radio'), (.105, 'steel_grille'))]
     F = flat((0, f-.0012, z+.002), (1, 0, 0), (0, 0, 1)); P.append(ribbon([(-.122, .058), (-.094, .030), (-.104, .008), (-.066, -.020), (-.078, -.052)], .0055, F, 'toy_crack', 2)); P.append(ribbon([(-.094, .030), (-.060, .040), (-.040, .028)], .004, F, 'toy_crack', 2))
     P.append(tube(smooth_path([(-.098, 0, h+.004), (-.092, 0, h+.052), (0, .006, h+.066), (.086, 0, h+.048), (.094, 0, h+.002)], 3), .0115, 'toy_radio_face', 6, tint=.92))
