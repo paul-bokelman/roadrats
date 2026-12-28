@@ -71,11 +71,6 @@ func _begin() -> void:
 		for seed_number: int in range(1, 9):
 			print(seed_number, ": ", Road.make(seed_number).troubles().map(func(one: RoadTrouble) -> String: return "%s %.0f-%.0f (%.2f)" % [one.kind, one.from, one.to, one.hard]))
 		get_tree().quit()
-	if _args.has("dump"):                 # (only to measure the road: nothing works loose, so every run has its whole time)
-		var numbers: LashingTuning = load("res://cargo/lashing_tuning.tres") as LashingTuning
-		numbers.works_rate = 0.0
-		numbers.jolt_slips = 0.0
-		numbers.works_crash = 0.0
 	if _args.has("runs"):
 		for one: String in _args["runs"].split(","):
 			_runs.append([StringName(one.get_slice(":", 0)), one.get_slice(":", 1).to_float(), one.get_slice(":", 2).to_int() if one.get_slice_count(":") > 2 else 0])

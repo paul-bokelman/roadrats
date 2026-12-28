@@ -317,7 +317,7 @@ func _physics_process(delta: float) -> void:
 
 ## How much looser a step of such jerking makes a rope: a little all the time it is rough, and a lot at once after one very hard jolt.
 func _worked_by(rough: float, delta: float) -> float:
-	var amount := maxf(rough - TUNING.works_from, 0.0) * TUNING.works_rate * delta
+	var amount := maxf(minf(rough, TUNING.works_most) - TUNING.works_from, 0.0) * TUNING.works_rate * delta
 	_jolt_wait -= delta
 	if rough > TUNING.jolts_from:
 		_peak = maxf(_peak, rough)
