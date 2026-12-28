@@ -10,7 +10,6 @@ const PLAIN := 0.005                ## less than this off its own pitch, a voice
 
 var route := Callable()             ## (player_id, bus): Net.voice.sound_through
 var place := Callable()             ## (player_id, mouth: Node3D): Net.voice.speak_from
-var tiger_mouth: Node3D = null      ## where the voice goes when only two are aboard
 
 var _buses: Dictionary[int, StringName] = {}
 var _warps: Array[AudioEffect] = []  ## on Master, while everything is warped
@@ -107,9 +106,7 @@ func swap(swapped: Array[int], bodies: Dictionary[int, Player], since: Dictionar
 	ids.sort()
 	for id: int in swapped:
 		var friend := _friend_of(id, ids, since.get(id, 0))
-		if tiger_mouth != null and ids.size() == 2:
-			speaks[id] = tiger_mouth
-		elif friend != 0:
+		if friend != 0:
 			var his := speaks[id]
 			speaks[id] = speaks[friend]
 			speaks[friend] = his

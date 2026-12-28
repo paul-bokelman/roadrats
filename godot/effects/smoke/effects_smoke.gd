@@ -5,7 +5,7 @@ extends SmokeTest
 const WAITS_FOR_A_SLOT := 900.0
 const PILLS: Array[StringName] = [&"small", &"float", &"legs", &"strange", &"swapped", &"places"]
 
-var yard: TigerYard
+var yard: EffectsYard
 var effects: Effects
 var me: Player
 var friend: Player
@@ -16,6 +16,7 @@ var _part := ""
 var _checked := ""                  ## host: the last part the client has seen
 var _hiccups := PackedFloat64Array()        ## the client's, by the clock on the wall
 var _theirs := PackedFloat64Array()
+var _changed: Array[Player] = []     ## who has changed places with somebody, as this machine heard it
 
 
 func _ready() -> void:
@@ -42,7 +43,7 @@ func so_far() -> String:
 
 
 func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
-	yard = TigerYard.make()
+	yard = EffectsYard.make()
 	add_child(yard)
 	me = yard.me
 	me.local.input.script_intent = PlayerIntent.new()
@@ -50,7 +51,9 @@ func _on_place_requested(_place: StringName, _data: Dictionary) -> void:
 	effects.name = "Effects"
 	yard.add_child(effects)
 	effects.setup(yard.run, yard.track.players, yard.rules)
-	effects.voices.tiger_mouth = yard.tiger
+	effects.changed_places.connect(func(who: Player, with: Node3D) -> void:
+		if with != null:
+			_changed.append(who))
 	effects.hiccuped.connect(func(who: Player) -> void:
 		if who.slot == 1:
 			_hiccups.append(Time.get_unix_time_from_system()))
@@ -75,6 +78,9 @@ func _host() -> void:
 	me.put_at(Transform3D(Basis.IDENTITY, yard.track.truck.global_position + Vector3(60.0, 0.0, 0.0)))      # (out of reach of a swap)
 	yard.run.eat("0")
 	for pill: StringName in PILLS:
+		if pill == &"places":                # (within reach of a swap again)
+			me.put_at(Transform3D(Basis.IDENTITY, yard.track.truck.global_position + Vector3(4.0, 0.0, 0.0)))
+			await pause(0.5)
 		_give("1", pill)
 		_begin(pill)
 		check(await until(func() -> bool: return _shows(pill, friend), 14.0), "%s: I see it on him" % pill)
@@ -165,8 +171,8 @@ func _shows(pill: StringName, who: Player) -> bool:
 		&"float": return who.floating and who.global_position.y > 2.2
 		&"legs": return who.velocity.length() > 2.0 or who.look is PlayerFigure and (who.look as PlayerFigure).figure.treads > 2.0
 		&"strange": return effects.of(who).effects.any(func(each: Effect) -> bool: return each is StrangeEffect) and (not who.is_mine or effects.of(who).view.strange > 0.3)
-		&"swapped": return effects.voices._mouths.get(who.authority) == yard.tiger
-		&"places": return yard.cage.holds(who.global_position) and not yard.tiger.inside and not yard.run.tiger.in_cage
+		&"swapped": return effects.voices._mouths.get(who.authority) == (friend if who == me else me)
+		&"places": return who in _changed and who.ride == null
 	return false
 
 

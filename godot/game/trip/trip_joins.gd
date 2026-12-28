@@ -24,7 +24,6 @@ static func join(place: TripPlace) -> void:
 	effects.loudness = Net.voice.loudness_of
 	effects.voices.place = Net.voice.speak_from
 	effects.voices.route = Net.voice.sound_through
-	effects.voices.tiger_mouth = place.tiger
 	# sound
 	place.add_child(SoundWiring.create(place))
 	# road events (world)

@@ -12,7 +12,7 @@ extends Node
 signal hiccuped(player: Player)
 signal effect_started(player: Player, pill: StringName)
 signal effect_ended(player: Player, pill: StringName)       ## the pill is over; what is left of it fades
-signal changed_places(player: Player, with: Node3D)         ## a friend or the tiger. null: nobody was near
+signal changed_places(player: Player, with: Node3D)         ## a friend. null: nobody was near
 
 var tuning: RunTuning
 var voices := EffectVoices.new()
@@ -63,16 +63,6 @@ func others(than: Player) -> Array[Player]:
 	return out
 
 
-## The real one, or null.
-func tiger() -> Tiger:
-	return voices.tiger_mouth as Tiger
-
-
-## Host: the rules hear where it is now.
-func move_tiger(into_cage: bool) -> void:
-	_run.move_tiger(into_cage)
-
-
 ## Every machine: two have just been put in each other's place, or nobody was there to do it with. The places: seen from
 ## what they are on, so that the dust goes along with the truck.
 func hear_places(who: Player, with: Node3D, on: Ride = null, at := Vector3.ZERO, other_on: Ride = null, other_at := Vector3.ZERO) -> void:
@@ -84,7 +74,7 @@ func hear_places(who: Player, with: Node3D, on: Ride = null, at := Vector3.ZERO,
 			say("Nothing. How sad.")
 		return
 	var tuned := Effect.TUNING
-	var much := tuned.places_puff.y if with is Tiger else tuned.places_puff.x
+	var much := tuned.places_puff
 	_puff(on, at, much)
 	_puff(other_on, other_at, much)
 	for id: int in _affected:

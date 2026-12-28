@@ -217,7 +217,6 @@ func test_reception() -> void:
 
 func test_a_crash_does_not_stop_it() -> void:
 	radio.hear(TruckRadio.Power.ON, 1, 1, radio.on_dial, me)
-	place.run.tiger.open_door(place.run.now)
 	place.people.knock_down(me, 3.0, Vector3.RIGHT)
 	await seconds(2.5)
 	eq(radio.power, TruckRadio.Power.ON, "it plays on")

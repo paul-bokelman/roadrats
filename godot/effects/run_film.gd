@@ -1,7 +1,7 @@
 class_name EffectsRunFilm
 extends Node
 ## A pill on the moving truck in a real run, through the eyes of the friend who rides in the bed with him.
-##   tools/film.sh /abs/out.mp4 res://effects/run_film.tscn --do=small|float|places --seconds=14 [--seed=1]
+##   tools/film.sh /abs/out.mp4 res://effects/run_film.tscn --do=small|float --seconds=14 [--seed=1]
 
 const ALONG := 250.0                ## metres down the road
 const TAKEN_AT := 2.0
@@ -14,7 +14,6 @@ var _do := EffectsLab._option("do", "small")
 var _driver := RoadDriver.new()
 var _time := 0.0
 var _taken := false
-var _swapped := INF
 
 
 func _ready() -> void:
@@ -47,11 +46,10 @@ func _ready() -> void:
 	var effects := place.find_child("Effects", false, false) as Effects
 	(effects.screen.get_child(0) as CanvasItem).hide()      # (his sight, not mine)
 	effects.says = Callable()                # (his words)
-	var only_him := Players.new()            # (so that it is the tiger he changes places with, not me)
+	var only_him := Players.new()            # (so that only he is affected, not me)
 	only_him.of_id = {2: him}
 	effects._players = only_him
 	effects._hear()
-	effects.changed_places.connect(func(_who: Player, _with: Node3D) -> void: _swapped = _time)
 
 
 func _physics_process(delta: float) -> void:
@@ -72,8 +70,6 @@ func _process(delta: float) -> void:
 	if him.local.view.current:                # (it took over when he was made)
 		me.local.view.make_current()
 	var at := him.shown_transform().origin + Vector3.UP * him.body_height() * 0.6
-	if _time - _swapped < 3.0 and place.tiger != null:       # (what stands there now; then he looks for his friend)
-		at = place.tiger.global_position + Vector3.UP * 0.6
 	var to := place.truck.shown_transform().basis.orthonormalized().inverse() * (at - me.local.view.global_position)      # (he looks round from the truck's nose)
 	var much := 1.0 - exp(-6.0 * delta)
 	me.yaw = lerp_angle(me.yaw, atan2(-to.x, -to.z), much)

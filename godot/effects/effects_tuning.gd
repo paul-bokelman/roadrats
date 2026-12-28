@@ -77,8 +77,7 @@ extends Resource
 @export var places_staggers := 0.7          ## seconds both need to find their feet
 @export var places_leans := 0.42            ## radians, at first
 @export var places_step := 0.5              ## of a walk, for the first third of that
-@export var places_puff := Vector2(0.55, 1.0)         ## how big the dust is: a friend's, the tiger's
-@export var places_planks := -1.0           ## metres along the truck: where the tiger stands if he sat in the cab
+@export var places_puff := 0.55             ## how big the dust is
 @export_group("Strange")
 @export var strange_comes := 9.0            ## seconds until it is at its worst
 @export var strange_goes := 14.0            ## seconds before the end it begins to ease off

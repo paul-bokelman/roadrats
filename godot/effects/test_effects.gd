@@ -243,10 +243,8 @@ func test_mouths_are_swapped_and_given_back() -> void:
 	eq([voices.voice_in(1, me), voices.voice_in(other, bodies[other])], [other, 1], "whose voice is in whom")
 	voices.swap([] as Array[int], bodies, {})
 	check(said[1] == me and said[other] == bodies[other], "each has his own again")
-	voices.tiger_mouth = track
 	voices.swap([1] as Array[int], {1: me, 2: bodies[2]} as Dictionary[int, Player], {1: 60})
-	check(said[1] == track, "with two aboard it is the tiger who speaks")
-	eq(voices.voice_in(1, me), 0, "and he moves his mouth in vain")
+	check(said[1] == bodies[2] and said[2] == me, "with two aboard they speak out of each other")
 
 
 func test_a_bent_voice_gets_a_bus_and_loses_it_again() -> void:
