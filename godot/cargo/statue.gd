@@ -16,6 +16,7 @@ var numbers: StatueTuning             ## tuning, as what it is
 var pieces_off: Array[StringName] = []
 var mount: Ride = null                ## where it belongs: heaved up, it goes to its place on that
 var is_lost := false
+var last_blow := 0.0                  ## host: how hard the last one was that it felt (metres a second)
 
 var _heave: Heave
 var _lifts := false                   ## it is on its way up
@@ -26,8 +27,10 @@ var _went := Vector3.ZERO             ## its speed one step ago
 var _hit := Vector3.ZERO             ## speed lost in the blow that is going on
 var _hit_steps := 0
 var _hit_at: Array[Vector3] = []     ## where it touched as that began, seen from itself
-var _quiet := 0.5                     ## seconds until a blow counts again
-var _hauled := 0.0
+var _quiet := 0.2                     ## seconds until a blow counts again
+var _rode: Ride = null                ## what it was on a step ago
+var _fall_speed := 0.0                ## how fast it went as it came off
+var _fall_left := 0.0                 ## seconds until it lands
 
 
 ## What somebody looks at to heave it up: asked as he looks, so nothing looks every step.
@@ -57,6 +60,11 @@ func _ready() -> void:
 
 
 # --- For everybody ------------------------------------------------------------------------------------------------------
+
+## On its way back up.
+func is_heaved() -> bool:
+	return _lifts
+
 
 ## Upright, on whatever it is on.
 func stands() -> bool:
@@ -88,7 +96,11 @@ func can_heave() -> bool:
 
 
 func _heave_onto() -> Ride:
-	var all: Array[Ride] = [mount] if mount != null else Ride.all
+	var all: Array[Ride] = []
+	if mount != null:
+		all.append(mount)
+	else:
+		all.assign(Ride.all)
 	var best: Ride = null
 	var nearest := numbers.heave_within
 	for one: Ride in all:
@@ -111,14 +123,15 @@ func heave(by: Player = null) -> bool:
 	var helpers := _helpers(by)
 	_lift_seconds = maxf(numbers.heave_seconds_least, numbers.heave_seconds_alone / maxi(helpers.size(), 1))
 	for one: Player in helpers:
-		_tire(one, numbers.tires_heaving / helpers.size())
+		one.tire(numbers.tires_heaving / helpers.size())
 	for hands: Hands in holders.duplicate():
 		Net.tell_all(hands, &"has_heavy", [null])
 	solid.freeze = true
 	change_to(onto)
-	_pulled_from = in_frame()
+	_pulled_from = _body_at()
 	_pull = 1.0
 	_lifts = true
+	_fall_left = 0.0
 	stir()
 	return true
 
@@ -129,11 +142,6 @@ func _helpers(by: Player) -> Array[Player]:
 		if one == by or not one.down and one.seat == null and one.place().origin.distance_to(place().origin) < numbers.helpers_within:
 			out.append(one)
 	return out
-
-
-## What it costs him. (`people` is building strength: until a player has it, this costs nothing.)
-func _tire(_who: Player, _amount: float) -> void:
-	pass
 
 
 ## Stood up first, lifted, then pushed on: so it clears the side of the deck.
@@ -165,19 +173,8 @@ func _physics_process(delta: float) -> void:
 		return
 	super(delta)
 	if is_mine and held_by == null:
+		_feel_falls(delta)
 		_feel_blows(delta)
-		_haul(delta)
-
-
-## Whoever drags or carries it pays for it.
-func _haul(delta: float) -> void:
-	if holders.is_empty():
-		return
-	_hauled += delta
-	if _hauled >= 1.0:
-		_hauled = 0.0
-		for hands: Hands in holders:
-			_tire(hands.player, numbers.tires_hauling)
 
 
 func _turned(by: float) -> void:
@@ -192,6 +189,40 @@ func fly(velocity: Vector3, turning: Vector3, by: Player) -> void:
 
 
 # --- Blows (host) ----------------------------------------------------------------------------------------------------------------
+
+## Off what it rode on, and not by anybody's hands: a moment later it lands, as hard as the rig went. (What its body feels
+## in that moment says nothing: it is measured from something else, and lies half on the deck still.)
+func _feel_falls(delta: float) -> void:
+	var fell := _rode != null and ride == null and holders.is_empty()
+	_rode = ride
+	if fell:
+		_fall_speed = true_velocity().length()
+		_fall_left = numbers.fall_seconds
+	if _fall_left <= 0.0:
+		return
+	_fall_left -= delta
+	if _fall_left > 0.0:
+		return
+	last_blow = _fall_speed
+	_quiet = numbers.knock_every
+	Net.tell_all(self, &"crack", [clampf(inverse_lerp(0.0, numbers.fall_breaks_two_from, _fall_speed), 0.3, 1.0)])
+	if _fall_speed >= numbers.fall_breaks_from:
+		_snap(_lowest_piece())
+	if _fall_speed >= numbers.fall_breaks_two_from:
+		_snap(_lowest_piece())
+
+
+## The piece still on it that is nearest the ground.
+func _lowest_piece() -> StringName:
+	var best := &""
+	var lowest := INF
+	for piece: StringName in PIECES:
+		var high := (place() * _shape_of(piece).position).y
+		if piece not in pieces_off and high < lowest:
+			lowest = high
+			best = piece
+	return best
+
 
 ## One blow is spread over several steps: it counts as a whole. In somebody's hands only what he doesn't do himself counts:
 ## dragged, a drop; carried, nothing.
@@ -219,6 +250,7 @@ func _feel_blows(delta: float) -> void:
 	_hit_steps = 0
 	if knock < numbers.cracks_from:
 		return
+	last_blow = knock
 	_quiet = numbers.knock_every
 	Net.tell_all(self, &"crack", [clampf(inverse_lerp(numbers.cracks_from, numbers.breaks_two_from, knock), 0.05, 1.0)])
 	if knock >= numbers.breaks_from:

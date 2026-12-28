@@ -4,7 +4,7 @@ extends LooseTuning
 ## LooseTuning; its weight and grip are its ThingDef's.
 
 @export_group("Top-heavy")
-@export var mass_middle := Vector3(0.0, 1.15, 0.0)     ## where its weight is, from the middle of its foot: high, so a bend tips it before it slides
+@export var mass_middle := Vector3(0.0, 1.3, 0.0)     ## where its weight is, from the middle of its foot: high, so a bend tips it before it slides
 @export var stands_from := 0.94             ## its up points up at least so much: it stands
 @export_group("On the trailer")
 @export var stands_at := Vector3(0.0, 0.0, -0.1)       ## the middle of its foot, seen from the middle of the planks; it faces the truck
@@ -17,6 +17,9 @@ extends LooseTuning
 @export var breaks_two_from := 8.0          ## and two
 @export var struck_from := 110.0            ## hit by something (Hits: kilos times metres a second), it cracks
 @export var struck_breaks := 190.0          ## and a piece comes off: a boulder thrown hard, a truck's corner
+@export var fall_seconds := 0.3             ## off the rig, it lands so much later
+@export var fall_breaks_from := 4.0         ## metres a second the rig did as it fell off: a piece snaps. Slower, it only cracks
+@export var fall_breaks_two_from := 14.0    ## and two
 @export var reaches := 0.75                 ## metres from a blow to the piece it takes; further, the next in order goes
 @export var flies := 1.8                    ## metres a second a piece leaves it with
 @export_group("Heaved back up")
@@ -26,5 +29,4 @@ extends LooseTuning
 @export var heave_high := 0.6               ## metres over the straight way there
 @export var helpers_within := 3.0           ## metres: whoever stands this near lends a hand
 @export_group("What it costs them")
-@export var tires_heaving := 0.35           ## of his strength, for one who heaves it alone; shared among those who help
-@export var tires_hauling := 0.05           ## a second, for each who drags or carries it
+@export var tires_heaving := 0.35           ## of his strength, for one who heaves it alone; shared among those who help. (Dragging and carrying cost as any heavy thing: PlayerStrength)

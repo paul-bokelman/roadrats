@@ -11,11 +11,11 @@ func _tows() -> bool:
 
 
 func _ready() -> void:
-	super()
-	box_away()
 	things = Things.new()
 	things.name = "Things"
-	track.add_child(things)
+	add_child(things)
+	super()
+	box_away()
 	statue = (load("res://cargo/statue.tscn") as PackedScene).instantiate() as Statue
 	track.add_child(statue)
 	cargo = Cargo.new()
@@ -52,7 +52,7 @@ func test_a_gentle_bend_leaves_it_standing_and_a_hard_one_tips_it_off() -> void:
 
 
 func test_a_hard_blow_snaps_off_the_arm_it_meets() -> void:
-	await seconds(0.5)
+	await seconds(1.0)
 	Hits.strike(statue, trailer.global_basis * Vector3(60.0, 0.0, 0.0), me)
 	check(statue.is_whole(), "a punch is nothing to marble")
 	Hits.strike(statue, trailer.global_basis * Vector3(300.0, 0.0, 0.0), me)
@@ -63,13 +63,27 @@ func test_a_hard_blow_snaps_off_the_arm_it_meets() -> void:
 	eq(lies.size(), 1, "and it lies there as a thing")
 
 
-func test_a_fall_from_the_trailer_breaks_it() -> void:
+func test_a_fall_at_a_standstill_cracks_it() -> void:
+	var cracks: Array[float] = []
+	statue.cracked.connect(func(strength: float) -> void: cracks.append(strength))
 	await seconds(0.5)
 	await _lean_on(7.0, 1.2)
-	await seconds(4.0)
-	print("    fell off the trailer: %s came off" % [statue.pieces_off])
-	check(not statue.is_whole(), "something came off")
-	check(statue.pieces_off.size() < 3, "but not everything at once")
+	await seconds(3.0)
+	check(statue.ride == null and not cracks.is_empty(), "it fell and cracked: %s" % [cracks])
+	check(statue.pieces_off.size() <= 1, "and lost one piece at most, if it landed on it: %s" % [statue.pieces_off])
+
+
+func test_a_fall_at_speed_snaps_a_piece_off() -> void:
+	track.place(300.0, 12.0)
+	track.drive(300.0).top = 12.0
+	await seconds(1.0)
+	await _lean_on(7.0, 1.2)
+	check(await until(func() -> bool: return statue.ride == null, 4.0), "it fell off")
+	await seconds(1.0)
+	print("    fell off at %.1f m/s: %s came off" % [statue.last_blow, statue.pieces_off])
+	eq(statue.pieces_off.size(), 1, "one piece came off")
+	var lies := Thing.all.filter(func(thing: Thing) -> bool: return thing.kind == statue.pieces_off[0])
+	check(lies.size() == 1 and (lies[0] as Thing).global_position.distance_to(statue.global_position) < 6.0, "and lies near it")
 
 
 func test_one_alone_heaves_it_back_up() -> void:
@@ -79,7 +93,7 @@ func test_one_alone_heaves_it_back_up() -> void:
 	check(statue.can_heave() and not statue.stands(), "it lies beside the trailer")
 	var off := statue.pieces_off.size()
 	check(statue.heave(me), "he heaves")
-	check(await until(func() -> bool: return statue.ride == trailer and statue.stands() and not statue.can_heave(), 8.0), "and it stands on the trailer again")
+	check(await until(func() -> bool: return statue.ride == trailer and statue.stands() and not statue.is_heaved(), 8.0), "and it stands on the trailer again")
 	await seconds(1.5)
 	near(statue.in_frame().origin.distance_to(statue.place_on(trailer).origin), 0.0, "in its place", 0.05)
 	eq(statue.pieces_off.size(), off, "nothing broke on the way")

@@ -12,12 +12,16 @@ var aboard := true                  ## host: it is on something of the rig
 var ropes := 0                      ## host: how many hold it
 
 var _steps := 0
+var _metres := Callable()
+var _along: Array[StringName] = []  ## host: the loose pieces on the rig, as the rules last heard
 
 
-func setup(the_run: Run, the_statue: Statue, onto: Ride) -> void:
+## metres: where a place in the world is along the route (for where it lies once it has fallen off); left out: where the truck is.
+func setup(the_run: Run, the_statue: Statue, onto: Ride, metres := Callable()) -> void:
 	run = the_run
 	statue = the_statue
 	mount = onto
+	_metres = metres
 	statue.mount = onto
 	if not Net.is_host():
 		return
@@ -47,14 +51,19 @@ func pieces_on_rig() -> Array[StringName]:
 
 func _on_ropes_changed() -> void:
 	ropes = Lashing.of(statue).count()
+	if run != null:
+		run.statue_roped(ropes)
 
 
-func _on_broke(_piece: StringName) -> void:
-	pass
+func _on_broke(piece: StringName) -> void:
+	if run != null:
+		run.statue_broke(piece)
 
 
 func _on_lost() -> void:
 	aboard = false
+	if run != null:
+		run.statue_lost()
 
 
 ## Host: something fell where nobody comes. The place joins its drops to this: drop.body_entered.connect(cargo.fell_in).
@@ -69,5 +78,16 @@ func _physics_process(_delta: float) -> void:
 	if statue == null or _steps % LOOKS_EVERY != 0 or not Net.is_host() or statue.is_lost:
 		return
 	var on_rig := statue.ride != null
-	if on_rig != aboard:
-		aboard = on_rig
+	var was := aboard
+	aboard = on_rig
+	if run == null:
+		return
+	if on_rig and not was:
+		run.statue_loaded()
+		run.statue_roped(ropes)
+	elif not on_rig and (was or statue.is_resting()):
+		run.statue_fell(_metres.call(statue.global_position) as float if _metres.is_valid() else -1.0)
+	var along := pieces_on_rig()
+	if along != _along:
+		_along = along
+		run.statue_carries(along)

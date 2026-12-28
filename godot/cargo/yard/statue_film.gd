@@ -33,12 +33,9 @@ static func _option(called: String, otherwise: String) -> String:
 func _ready() -> void:
 	process_physics_priority = -1
 	var drives := _show in ["roped", "tip"]
-	var from := _option("along", "980" if _show == "tip" else "1330").to_float()
-	track.place(from, _option("speed", "16").to_float() if drives else 0.0)
+	var from := _option("along", "640" if _show == "tip" else "1330").to_float()
+	track.place(from, _option("speed", "21" if _show == "tip" else "16").to_float() if drives else 0.0)
 	track.box.put_at(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, -60)))
-	var things := Things.new()
-	things.name = "Things"
-	track.add_child(things)
 	statue = (load("res://cargo/statue.tscn") as PackedScene).instantiate() as Statue
 	statue.name = "Statue"
 	track.add_child(statue)
@@ -131,7 +128,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	var frame := track.trailer.shown_transform()
 	var heading := Basis(Vector3.UP, frame.basis.get_euler().y)
-	_level = lerpf(_level if _level != INF else frame.origin.y, frame.origin.y, 0.02)
+	_level = lerpf(_level if _level != INF else frame.origin.y, frame.origin.y, 0.12)
 	frame.origin.y = _level                 # (the camera doesn't bounce with it)
 	var from := Vector3(5.2, 2.3, -0.9)
 	var at := Vector3(0.0, 1.9, -0.2)
