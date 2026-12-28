@@ -9,7 +9,7 @@ extends Resource
 @export var blast_blow := 170.0             ## on a person right at it, in kilos times metres a second (a full punch is 62)
 @export var blast_throws := 9.0             ## a loose thing right at it flies off this fast
 @export var blast_knock := 18.0             ## what it counts as for a truck right at it: a crash at this speed, there
-@export var blast_push := 2.2               ## and how fast its body is shoved away
+@export var blast_push := 3.5               ## and how fast its body is shoved away
 @export var burns := 20.0                   ## how long the fire lasts
 
 @export_group("The buyer's plane leaves")

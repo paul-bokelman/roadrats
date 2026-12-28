@@ -16,16 +16,16 @@ func _ready() -> void:
 	var args: Dictionary[String, String] = {}
 	for arg: String in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
-	var plane := args.get("what", "pump") == "plane"
+	var plane: bool = args.get("what", "pump") == "plane"
 	var air := $Air as DesertAir
-	var day := args.get("day", "0.9" if plane else "0").to_float()
+	var day: float = args.get("day", "0.9" if plane else "0").to_float()
 	if "day" in air:                        # (`look` is building it; until then the evening does)
 		air.set("day", day)
 	else:
 		air.set("evening", clampf(day / 0.6, 0.0, 1.0))
 	_stop = (Content.find(&"stop", &"buyer" if plane else &"gas_station") as StopDef).scene.instantiate() as Stop
 	add_child(_stop)
-	var eye := args.get("eye", "16,2.2,17" if plane else "13,3,11").split_floats(",")
+	var eye: PackedFloat64Array = args.get("eye", "16,2.2,17" if plane else "13,3,11").split_floats(",")
 	_camera.position = Vector3(eye[0], eye[1], eye[2])
 	if plane:
 		_looks_at = _stop.get_node(^"Plane") as Node3D
@@ -47,13 +47,15 @@ func _drive_into(pump: Vector3, speed: float) -> void:
 	truck.script_controls = controls
 	truck.handbrake_on = false
 	truck.put_at(Transform3D(Basis.looking_at(Vector3.BACK), Vector3(pump.x + 0.3, 0.15, pump.z + 15.0)))
-	trailer.put_behind(truck)
+	truck.handbrake_on = false
 	truck.set_off(Vector3.FORWARD * speed)
+	trailer.put_behind(truck)
+	trailer.set_off(truck.velocity)
+	var things := Things.new()
+	things.name = "Things"
+	add_child(things)
 	for i in LOOSE.size():
-		var thing := (load("res://things/thing.tscn") as PackedScene).instantiate() as Thing
-		thing.kind = LOOSE[i]
-		thing.position = pump + Vector3(-2.6 + i * 1.3, 0.4, -1.4 - (i % 2) * 0.9)
-		add_child(thing)
+		things.put_out(LOOSE[i], Transform3D(Basis.IDENTITY, pump + Vector3(-2.6 + i * 1.3, 0.4, 1.3 + (i % 2) * 0.9)))
 
 
 func _process(_delta: float) -> void:

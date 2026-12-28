@@ -121,6 +121,8 @@ func blow() -> void:
 		var fire := FIRE.instantiate() as PumpFire
 		add_child(fire)
 		fire.burn(TUNING.burns)
+		ThingBurst.at(self, from, ThingDef.Stuff.METAL, 1.0)
+		ThingBurst.at(self, from, ThingDef.Stuff.GLASS, 1.0)
 	_stop.pump_blew.emit(global_position)
 
 
