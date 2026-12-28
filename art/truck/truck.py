@@ -26,7 +26,7 @@ def materials(p):
     kit.MATS.clear(); kit.SIDE.clear()
     for n, r in (('main', .46), ('second', .46), ('odd', .5), ('door', .46)):
         material('paint_'+n, p[n][1], r, coat=.1); kit.SIDE['paint_'+n] = ratio(*p[n])
-    material('paint_hold', '#f3cf6e', .5); kit.SIDE['paint_hold'] = ratio('#e2a02a', '#f3cf6e'); material('paint_dark', p['dark'], .5); material('paint_inside', '#e8d6ae', .55); material('paint_red', '#c23c33', .45)
+    material('paint_hold', '#f3cf6e', .5); kit.SIDE['paint_hold'] = ratio('#e2a02a', '#f3cf6e'); material('paint_dark', p['dark'], .5); material('paint_inside', '#ecdcb6', .55); material('paint_card', '#4f9d94', .55); kit.SIDE['paint_card'] = ratio('#3c8780', '#4f9d94'); material('paint_bare', '#b4bcb1', .4); kit.SIDE['paint_bare'] = ratio('#9fa9a2', '#b4bcb1'); material('paint_stain', '#c7a574', .7); material('paint_stain2', '#dfc998', .7); material('paint_red', '#c23c33', .45)
     material('chrome', '#d9d3c8', .34, .7); material('steel', '#94929b', .5, .4); material('steel_frame', '#4d4452', .65); material('steel_rust', '#7d5650', .75); material('steel_engine', '#6f7480', .55)
     material('rubber', '#3b3543', .75); material('rubber_tyre', '#4b4450', .7); material('rubber_hole', '#2c2433', .9)
     material('wood', '#c49f76', .8); material('wood_old', '#a8917c', .85); material('wood_new', '#e3c08a', .75); material('wood_paint', '#86aaa0', .8); material('wood_cream', '#dccba6', .8)
@@ -148,6 +148,12 @@ def build(palette='turquoise'):
     bk = Vector((.76, -1.09, 2.38)); B += [lathe([(0, -.13), (.085, -.13), (.115, .10), (.122, .11)], 12, bk, (-.06, .10, 1), 'paint_second'), tube([bk+Vector((.11*math.cos(t), .02, .10+.17*abs(math.sin(t)))) for t in [i*math.pi/6 for i in range(7)]], .009, 'steel', 4)]      # a bucket hangs off its back corner
     for x, zz, sh, m, sd in ((.66, 1.90, blob(.062, .062, 41, 14, .04), 'toy_mustard', 0), (.66, 1.90, blob(.028, .028, 42, 10, .04), 'toy_red', 1), (.655, 1.755, rrect(.075, .038, .012, 3), 'toy_sky', 0), (-.665, 1.775, rrect(.07, .045, .012, 3), 'toy_red', 0), (-.665, 1.775, rrect(.045, .014, .005, 2), 'toy_cream', 1)):      # stickers on the cab's back, where the riders look all day
         B.append(decal(bvh([B[0]]), cab.big((x, .5, zz)), (0, -1, 0), (1, .12 if x < .66 else -.06, 0) if not sd else (1, 0, 0), sh, m, 2, .005+.004*sd))
+    it = bvh([B[0]]); up = Vector((0, 0, 1))                                              # inside, what the driver looks at all day: a stained headliner, a taped tear, chips round the glass
+    for x, y, w, h, sd in ((.36, -1.30, .17, .11, 51), (-.36, -1.22, .12, .15, 52), (.55, -1.00, .10, .08, 53), (-.08, -.93, .20, .09, 54)):
+        B += [decal(it, cab.big((x, y, 1.7)), up, (1, .2*sd % 3 - .3, 0), blob(w, h, sd, 16, .22), 'paint_stain', 2, .004), decal(it, cab.big((x+.008, y+.006, 1.7)), up, (1, 0, 0), blob(w*.84, h*.82, sd, 16, .22), 'paint_stain2', 2, .0065)]
+    for a in (.5, -.6): B.append(decal(it, cab.big((.05, -1.12, 1.7)), up, (1, a, 0), rrect(.085, .017, .004, 2), 'cloth_tape', 2, .008+.002*a))
+    for to, w, h, sd in (((.80, -1.80, 1.62), .020, .045, 61), ((.86, -1.70, 2.07), .035, .013, 62), ((.30, -1.95, 2.10), .05, .012, 63), ((-.80, -1.82, 1.60), .018, .04, 64), ((-.45, -1.95, 2.09), .04, .012, 65)):
+        o = cab.big((.1, -1.2, 1.75)); d = cab.big(to)-o; B.append(decal(it, o, d, up.cross(d), blob(w, h, sd, 12, .3), 'cloth_rust', 2, .004))
     for s in (1, -1):                                                                  # hinge pins, for when a door is gone
         for z in (.90, 1.28): B += [tube([cab.big((s*.893, -1.70, z-.06)), cab.big((s*.893, -1.70, z+.07))], .013, 'steel', 6), box(cab.big((s*.875, -1.69, z-.052)), (.06, .06, .03), 'steel_frame', .008), box(cab.big((s*.900, -1.745, z+.005)), (.012, .075, .085), 'steel', .004, (0, 0, s*.5))]      # and a leaf of each hinge, bent out
     move(B, LEAN); move(panes, LEAN)                                                   # all of the cab sags to the left; what follows stands straight

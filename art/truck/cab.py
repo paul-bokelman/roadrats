@@ -28,8 +28,9 @@ def cab():
         if 1 <= s <= 3 and 3 <= r <= 5: return True                 # windscreen
         if 13 <= s <= 14 and 3 <= r <= 5: return True               # back window
         return 6 <= s <= 9 and 1 <= r <= 5                          # doorway
-    o = grid(rows, ['paint_main', 'paint_second', 'paint_inside', 'paint_inside'], lambda r, c: 1 if r >= 2 else 0, hole, True, Vector((0, mid.y, 2.325)))
-    return worn(thin_inside(sub(o, 1, .045, -1, 2), 2, .24))
+    # inside: teal metal below the windows, bare worn metal round them, a cream headliner
+    o = grid(rows, ['paint_main', 'paint_second', 'paint_second', 'paint_card', 'paint_bare', 'paint_inside'], lambda r, c: 0 if r < 2 else 1 if r <= 6 else 2, hole, True, Vector((0, mid.y, 2.325)))
+    return worn(thin_inside(sub(o, 1, .045, -1, 3), 3, .24))
 
 def door(side):
     rows = []
@@ -41,7 +42,7 @@ def door(side):
         rows.append([Vector((side*(w+(.008 if 0 < i < 6 else .002)), y, zz)) for i, y in enumerate(ys)])
     hole = lambda r, c: 1 <= c <= 4 and 3 <= r <= 5
     # keep a frame round the window: the hole starts one row above the belt
-    o = grid(rows, ['paint_main', 'paint_second', 'paint_inside', 'paint_inside'], lambda r, c: 1 if r >= 2 else 0, hole)
+    o = grid(rows, ['paint_main', 'paint_second', 'paint_card', 'paint_bare'], lambda r, c: 1 if r >= 2 else 0, hole)
     if (sum((p.normal.x for p in o.data.polygons))*side) < 0: o.data.flip_normals()
     return worn(thin_inside(sub(o, 1, .045, -1, 2), 2, .24))
 
@@ -105,7 +106,9 @@ def parts():
     for x in (.30, .42, .56): B.append(box((x, -1.70, .78), (.085, .03, .13), 'steel', .01, (.5, 0, 0)))
     B.append(tube([(.40, -1.86, 1.00), (.40, -1.50, 1.275)], .034, 'paint_dark', 8))
     B += [tube([(0, -1.62, .66), (.0, -1.50, .98), (.02, -1.40, 1.16)], .016, 'steel', 6), lathe([(0, -.045), (.034, -.03), (.045, 0), (.034, .03), (0, .045)], 12, (.02, -1.395, 1.19), (0, .2, 1), 'paint_second')]
-    B += [box((0, -1.572, 1.950), (.27, .035, .085), 'chrome', .015, (.15, 0, 0)), tube([(0, -1.66, 2.03), (0, -1.582, 1.96)], .012, 'steel', 6)]       # the mirror
+    mr = (.15, .16, .10); mc = Vector((.012, -1.574, 1.948))                           # the mirror: small, hung crooked, cracked
+    B += [box(mc, (.185, .030, .066), 'chrome', .012, mr, seg=2), box(mc+Vector((0, .0125, -.002)), (.158, .012, .044), 'toy_sky', .004, mr), tube([(0, -1.66, 2.03), (.004, -1.60, 1.985), mc+Vector((0, -.012, .02))], .010, 'steel', 5)]
+    B.append(tube([mc+Vector((.045, .0195, .020)), mc+Vector((.020, .0195, -.002)), mc+Vector((.030, .0195, -.024))], .0022, 'toy_ink', 3))
     # side marker lamps on the roof edge
     for x in (-.42, 0, .42): B.append(lathe([(.05, 0), (.05, .014), (.036, .034), (0, .046)], 12, (x, -1.36-.02*(x == 0), 2.268+.014*(x == 0)), (0, -.3, 1), ['eye_amber', 'chrome'], [1, 0, 0]))
 
@@ -226,7 +229,7 @@ def knob(at): return [lathe([(.012, 0), (.012, .012), (.026, .014), (.027, .036)
 def door_parts(side, mat, tree_out):
     """One door in the first truck's sizes; tree_out gets its surface, for the lettering."""
     s = side; d = door(s)
-    if mat != 'paint_main': d.data.materials[0] = MATS[mat]
+    if mat != 'paint_main': d.data.materials[0] = MATS[mat]; d.data.materials[2] = MATS[mat]      # a door off another lorry is its colour inside too
     dt = bvh([d]); D = [d]; tree_out.append(dt)
     D.append(box((s*.93, -.93, 1.33), (.034, .16, .036), 'chrome', .014, seg=2)); D.append(box((s*.91, -.985, 1.33), (.05, .034, .034), 'chrome', .008))
     for z in (.90, 1.28): D.append(tube([(s*.905, -1.70, z-.045), (s*.905, -1.70, z+.045)], .02, 'steel', 8))
@@ -234,4 +237,6 @@ def door_parts(side, mat, tree_out):
     D.append(box((s*.845, -1.02, 1.26), (.03, .11, .026), 'chrome', .01)); D.append(box((s*.842, -1.24, 1.02), (.03, .44, .05), 'cloth_seat', .015, seg=2))     # inside: handle, armrest
     k = Vector((s*.838, -1.46, 1.13)); D += [lathe([(.030, 0), (.030, .010), (.018, .020), (0, .022)], 12, k, (-s, 0, 0), 'chrome'), tube([k+Vector((-s*.018, 0, 0)), k+Vector((-s*.030, .055, -.055))], .010, 'chrome', 6), lathe([(0, 0), (.017, .004), (.019, .024), (.012, .034), (0, .036)], 10, k+Vector((-s*.022, .058, -.058)), (-s, 0, 0), 'paint_second')]      # the window's crank
     for y, z, w, h, sd in ((-1.52, .79, .12, .035, 21), (-.94, .80, .06, .045, 22), (-1.60, 1.12, .022, .07, 23)): D.append(decal(dt, (s*2, y, z), (-s, 0, 0), (0, 1, 0), blob(w, h, sd+s), 'cloth_rust', 1 if w < .06 else 2))
+    for y, z, w, h, sd, m in ((-1.25, .84, .15, .045, 31, 'cloth_primer'), (-1.52, .95, .05, .06, 32, 'cloth_rust'), (-1.05, 1.36, .07, .022, 33, 'cloth_primer'), (-1.60, 1.30, .03, .05, 34, 'cloth_rust'), (-.92, .92, .04, .03, 35, 'cloth_primer')):      # kicked and elbowed for years
+        D.append(decal(dt, (s*.3, y, z), (s, 0, 0), (0, 1, 0), blob(w, h, sd+s), m, 2))
     return D
