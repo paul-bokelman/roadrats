@@ -43,9 +43,9 @@ if what in ('dust', 'twister'):
     else: at(1.7); shot('dust_noon', *v); shot('dust_sand', (3, 34, 15), (0, 0, 3.4), 42); air('golden'); at(3.1); shot('dust_golden', *v); shot('dust_near', (-3.5, 11, 1.9), (.4, 0, 3.6), 24)
 if what == 'bridge':
     mood = 'noon'; world(mood, S); SP = 32.6; sag = .055 * SP; ravine(mood, SP / 2 + .6); P = bridge.pieces(bridge.KIT); wear(P); L = loose.build(('wreck',)); wear(L); B = bridge.assemble(P, SP); loose.put(L, 'wreck', (4.6, 2.5, -52), 24); loose.hide(L)
-    r = rig(SP / 2 + 15.5); shot('bridge_driver', (.42, SP / 2 + 13.98, 1.96), (.12, 0, 1.2), 17); [setattr(o, 'hide_render', True) for o in r.children_recursive if not o.name.startswith('Icosphere')]
+    r = rig(SP / 2 + 15.5, tigers=False); shot('bridge_driver', (.42, SP / 2 + 13.98, 1.96), (.12, 0, 1.2), 17); [setattr(o, 'hide_render', True) for o in r.children_recursive if not o.name.startswith('Icosphere')]
     shot('bridge_front', (-1.3, SP / 2 + 14.5, 1.75), (-1.0, 0, 1.2), 30)
     for o in list(r.children_recursive): bpy.data.objects.remove(o)
-    r = rig(-1.6, z=-sag * .93); g = [guy('green', (.1, 7.1 - 5.0, 1.1 - sag * .93), 180, 'stand', 'bucket'), guy('yellow', (.72, 6.9, 1.0 - sag * .93), 70, 'balance', 'cap')]
+    r = rig(-1.6, tigers=False, z=-sag * .93); g = [guy('green', (.1, 7.1 - 5.0, 1.1 - sag * .93), 180, 'stand', 'bucket'), guy('yellow', (.72, 6.9, 1.0 - sag * .93), 70, 'balance', 'cap')]
     shot('bridge_side', (-29, 13, 3.4), (0, 0, -2.6), 28); shot('bridge_above', (7.5, SP / 2 + 5, 4.4), (-.5, 0, -1.0), 29); [setattr(o, 'hide_render', True) for o in g[1].children_recursive]
     shot('bridge_down', (.98, 6.6, 2.40 - sag * .9), (2.7, 3.4, -9), 15); [setattr(o, 'hide_render', True) for o in r.children_recursive + g[0].children_recursive]; shot('bridge_wreck', (2.5, 1.2, .9 - sag), (4.4, 2.5, -52), 34); shot('bridge_walk', (.5, 11.2, 1.75 - sag * .55), (.1, 3.0, -1.9), 22)

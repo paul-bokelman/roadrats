@@ -46,30 +46,34 @@ Perfectly imperfect: a head too big for it (`HK` in `cow.py`), a barrel of a bod
 
 **Tumbleweed** (1,378 triangles, `cloth`): 0.95 across, origin in the middle: roll it as a ball of radius 0.46.
 
-## Bridge: `out/bridge_kit.glb` (19 parts; 32.6 m comes to 405 parts and 60,000 triangles before anything is dropped at a distance)
-A hanging bridge of planks and rope. Both kinds were tried in boxes (`block.py`): from the driver's seat a trestle is only a flat strip, while this has a gate to aim at and a dip to drive down into; from the trailer there is nothing under the planks; and it does not care how deep the ravine is.
+## Bridge: `out/bridge_kit.glb` (23 parts; 32.6 m comes to 459 parts and 66,000 triangles before anything is dropped at a distance)
+A hanging bridge of planks and rope that looks as if it should not hold. Both kinds were tried in boxes (`block.py`): from the driver's seat a trestle is only a flat strip, while this has a gate to aim at and a dip to drive down into; from the trailer there is nothing under the planks; and it does not care how deep the ravine is.
 
-`bridge.layout(span)` is the plan to copy into the game; `out/bridge_32m.json` is its result for 32.6 m (part, bay, 3 x 4 transform). Middle of the bridge = origin, the road at height 0, the bridge along Z, traffic from -Z sees the sign on its right.
-- **Dip:** 0.055 x span in the middle, a parabola: y = -dip (1 - (2z / span)^2). The steepest is 12.4 degrees, at the ends. The deck in the game must follow it.
-- **Bay:** 4 planks, 1.36 long, fitted to the span. A bay has 4 planks (or what is left of them), 2 stringers, 2 guards, 2 lengths of cable and hand rope, and a bearer with its 2 hangers.
+**Perfectly imperfect:** nothing in it is straight, level or of one length. The gate is two trunks that never grew straight, one a head taller (6.6 m and 4.7 m), with a rag on a pole at 8.7 m, a tyre over the short one, a warning off one nail, a bell and a bucket on a beam that sags and sticks out. Planks are 3.3 to 4.15 m long, of four woods, with a barn board, a road-works barrier and strips of roof tin among them, their ends sticking out as they like; ropes are fat, droop between their ties, and are knotted where they broke; the right cable hangs lower than the left. The colours are darker and warmer than the palette's wood and rope, because the game's shader pales what is round and thin and what faces the sun.
+
+`bridge.layout(span)` is the plan the game copies; `out/bridge_32m.json` is its result for 32.6 m (part, bay, 3 x 4 transform). Middle of the bridge = origin, the road at height 0, the bridge along Z, traffic from -Z sees the sign on its right. Only the bridge: `blender -b --factory-startup -P export.py -- bridge`, then `tools/make_events.sh`.
+- **Dip:** 0.055 x span in the middle, a parabola: y = -dip (1 - (2z / span)^2). The steepest is 12.4 degrees, at the ends.
+- **Roughness is in the plan** (`ROUGH`): each plank lies -0.02 to +0.05 m off the curve where the wheels run (x ±1.2), neighbours within 4 cm of each other there, with a roll of up to 1.8 degrees, a nod of up to 2.5 and a yaw of up to 9 (to look at only). The solid deck follows these transforms, so this is what a wheel feels. A plank's x axis is stretched (0.92 to 1.16) and it lies up to 0.24 off the middle: every one still covers both wheel tracks.
+- **Bay:** 4 planks, 1.36 long, fitted to the span. A bay has 4 planks (or what is left of them), 2 stringers, 2 guards, 2 lengths of cable, 4 of hand rope, and a bearer with its 2 hangers and their knots.
 - **Span:** make it about 1 m **less** than the gap between the rims, so the piled-rock abutments stand out in the ravine. The rims must be solid 1.9 back from the ends.
-- **Tried at** 30, 45 and 60 m (`look_span.py`): 371, 558 and 745 parts; 56,000, 79,000 and 103,000 triangles.
-- **Room:** 3.2 between the guards, 3.7 between the gate's posts, about 3.8 under its beam. The truck (2.74 x 2.92) clears it; **somebody standing on the cab roof (about 4.1) does not**. That is on purpose, and yours to undo by lifting `gate_beam`.
+- **Room:** 3.2 between the guards, 3.4 between the gate's trunks at their fattest, 3.65 under its beam where it sags most. The truck (2.74 x 2.92) clears it; **somebody standing on the cab roof (about 4.1) does not**. That is on purpose. What is solid of the gate (the game's boxes: posts 0.4 square at x ±2.12, the beam's underside at 3.62) lies inside the timber; the top of the tall trunk, the pole, the tyre, the bucket and the beam's long end are only seen.
 
 | Part | Origin | Size X, Y, Z | Use |
 |---|---|---|---|
-| `plank_a`, `_b`, `_c` | middle, underside | 3.4 to 3.6, 0.10, 0.3 | Sound ones, every 0.34 |
-| `plank_cracked` | the same | 3.46, 0.25, 0.28 | Sags in the middle: the next to go |
+| `plank_a`, `_b`, `_c`, `_d` | middle, underside | 3.3 to 3.7, 0.09 to 0.11, 0.27 to 0.32 | Sound ones, every 0.34: wood, bleached, greyed, a dark sleeper with a mend |
+| `plank_red`, `plank_sign`, `plank_tin` | the same | 3.5 to 3.6 | A barn board, a road-works barrier, a strip of corrugated roof: the colour on the deck, two or three of each |
+| `plank_cracked` | the same | 3.46, 0.25, 0.29 | Sags in the middle: the next to go |
 | `plank_half_l`, `plank_half_r` | the whole plank's | 1.8, 0.10, 0.29 | What is left of one; also the two halves when one breaks |
-| `plank_door` | the middle of three planks | 2.0, 0.17, 1.0 | Somebody's front door, over a hole three planks wide |
-| `bearer` | middle | 4.02 along X | Crossbeam under each bay's end, 0.24 under the deck |
-| `stringer` | middle, top | 0.18, 0.15, 1.52 | Under the wheels, x ±1.0 |
-| `guard` | middle, underside | 0.2, 0.2, 1.46 | Low log at x ±1.675 |
+| `plank_door` | the middle of three planks | 2.1, 0.19, 1.07 | Somebody's front door, over a hole three planks wide |
+| `bearer` | middle | 4.2 along X | Crooked crossbeam under each bay's end, 0.25 under the deck |
+| `stringer` | middle, top | 0.18, 0.18, 1.55 | A log under the wheels, x ±1.0 |
+| `guard` | middle, underside | 0.27, 0.28, 1.5 | Low log at x ±1.675 |
 | `cable`, `rope` | middle | 1.0 along Z | Stretch Z to length. Cable: gate to gate. Rope: hangers and hand rope |
-| `knot`, `rope_end` | where it ties | | Hanger on cable; a snapped end, hanging down |
-| `gate`, `gate_beam` | ground; the beam's middle | 4.5 x 5.0; 5.1 long | 0.45 back from the edge. The beam comes off |
-| `anchor`, `abutment`, `sign` | ground; deck height at the edge; ground | | Where the cables end; the piled rock; LIMIT 5, no, 2 TONS, probably |
+| `knot`, `rope_end` | where it ties | | Hanger on cable, a mended hand rope; a snapped end, hanging down |
+| `gate`, `gate_beam` | ground; the beam's middle | 6.1 x 9.3; 6.5 long | 0.45 back from the edge. The beam comes off |
+| `anchor`, `abutment`, `sign` | ground; deck height at the edge; ground | | Where the cables end; the piled rock; LIMIT 5, no, 2 TONS, probably, off its last nail |
 
+- **A name that begins with `plank`** is a plank to the game (it lies in a row and can break); nothing else may be called so.
 - **Breaking:** one plank: swap it for the two halves and let them fall. A bay: drop everything with its number, put a `rope_end` on each side. All of it: let go of one gate's cables; the deck swings down and hits the far wall.
 - **Speed:** draw the planks, ropes and knots as multimeshes; those still whole need no body of their own.
 
