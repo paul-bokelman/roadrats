@@ -3,7 +3,7 @@ import math
 
 from look import piece
 from palette import *  # noqa: F403
-from stops_parts import DARK_GLASS, RUST, WHITE, ball, made_of, planks, ring, tyre, wall, words
+from stops_parts import crooked, DARK_GLASS, RUST, WHITE, ball, made_of, planks, ring, tyre, wall, words
 
 PINK = (0.93, 0.55, 0.55)
 MEAT = (0.80, 0.24, 0.26)
@@ -125,6 +125,7 @@ def hammer(m):
 
 
 @piece("stops")
+@crooked(lean=(4.0, -2.0), swell=0.05)
 def water_barrel(m):
     """Blue, full to the brim, a dipper bucket hanging on it."""
     m.rounds = 2
@@ -141,6 +142,7 @@ def water_barrel(m):
 # --- In the shops --------------------------------------------------------------------------------
 
 @piece("stops")
+@crooked(lean=(3.0, 0.0), sag=0.04)
 def shelf(m):
     """Three boards, open at the front (+z)."""
     for x in (-0.86, 0.86):
@@ -182,6 +184,7 @@ def groceries(m):
 
 
 @piece("stops")
+@crooked(lean=(-2.0, 1.5), swell=0.04)
 def shop_counter(m):
     """With a till on it. Customers stand at +z."""
     m.rounds = 2
@@ -231,6 +234,7 @@ def big_fish(m):
 
 
 @piece("stops")
+@crooked(lean=(2.0, -1.5), swell=0.03)
 def cooler(m):
     """A chest of cold things with its lid slid open: meat lies in it. The bottom inside is 0.62 up."""
     m.rounds = 2
@@ -254,6 +258,7 @@ def cooler(m):
 
 
 @piece("stops")
+@crooked(lean=(-3.5, 2.0), swell=0.06)
 def ice_box(m):
     """Outside every gas station there is."""
     m.rounds = 3
@@ -266,138 +271,6 @@ def ice_box(m):
     m.box((1.52, 0.56, 0.05), (0, 0.98, 0.42), TEAL, "paint", bevel=0.02)
     words(m, "ICE", 0.42, (0, 1.26, 0.445), WHITE, thick=0.035, gap=1.25)
     m.solid((1.7, 1.65, 0.9))
-
-
-@piece("stops")
-def soda_machine(m):
-    m.rounds = 3
-    m.box((0.95, 1.85, 0.75), (0, 0.05, 0), RED, "paint", bevel=0.10, wob=0)
-    m.rounds = 2
-    m.box((0.85, 0.1, 0.65), (0, 0, 0), CAGE, "steel", bevel=0.02)
-    m.box((0.78, 0.60, 0.05), (0, 1.16, 0.36), WHITE, "toy", bevel=0.03)
-    words(m, "POP", 0.34, (0, 1.46, 0.385), RED, thick=0.025, wide=0.62)
-    for k in range(4):
-        m.box((0.13, 0.09, 0.04), (-0.27 + k * 0.18, 0.96, 0.37), (YELLOW, TEAL, WHITE, ORANGE)[k], "toy", bevel=0.015)
-    m.box((0.58, 0.24, 0.04), (0, 0.42, 0.36), PLUM, "toy", bevel=0.02)
-    m.box((0.62, 0.05, 0.10), (0, 0.38, 0.38), STEEL, "steel", bevel=0.015)
-    m.solid((0.95, 1.9, 0.78))
-
-
-@piece("stops")
-def diner_counter(m):
-    """Red, steel-topped. Guests sit at +z."""
-    m.rounds = 2
-    m.box((5.2, 0.94, 0.56), (0, 0, 0), RED, "paint", bevel=0.05, wob=0)
-    m.box((5.24, 0.16, 0.60), (0, 0, 0), NAVY, "paint", bevel=0.02, wob=0)
-    for y in (0.24, 0.32, 0.40):
-        m.box((5.22, 0.035, 0.585), (0, y, 0), WHITE, "paint", bevel=0.008, wob=0)
-    m.box((5.36, 0.09, 0.80), (0, 0.94, 0.03), WHITE, "eye", bevel=0.035, wob=0)
-    m.box((5.39, 0.045, 0.83), (0, 0.962, 0.03), (0.78, 0.78, 0.80), "chrome", bevel=0.01, wob=0)
-    m.solid((5.3, 1.03, 0.76), (0, 0, 0.03))
-
-
-@piece("stops", shadow=False)
-def stool(m):
-    m.rounds = 2
-    m.lathe([(0.21, 0), (0.20, 0.03), (0.07, 0.07), (0.045, 0.12), (0.045, 0.60)], (0, 0, 0), (0.74, 0.74, 0.78), "chrome", sides=18)
-    m.cyl(0.20, 0.09, (0, 0.60, 0), (0.80, 0.80, 0.83), "chrome", sides=22, bevel=0.012)
-    m.lathe([(0.195, 0.69), (0.215, 0.71), (0.21, 0.75), (0.16, 0.775), (0.02, 0.785)], (0, 0, 0), RED, "eye", sides=22)
-    m.solid_round(0.2, 0.78)
-
-
-@piece("stops")
-@made_of(steel="chrome", toy="eye")
-def booth(m):
-    """Two benches and a table between them; the benches face each other along x, the window is at +z."""
-    m.rounds = 3
-    for s in (-1, 1):
-        m.box((0.56, 0.16, 1.24), (s * 0.80, 0.34, 0), RED, "eye", bevel=0.06, wob=0)
-        m.box((0.54, 0.34, 1.20), (s * 0.80, 0, 0), WHITE, "paint", bevel=0.02, wob=0)
-        for k in range(4):
-            m.box((0.16, 0.72, 0.31), (s * 1.03, 0.44, -0.465 + k * 0.31), RED, "eye", (0, 0, -s * 5), bevel=0.055, wob=0)
-    m.rounds = 2
-    m.box((0.84, 0.06, 1.16), (0, 0.72, 0), WHITE, "eye", bevel=0.025, wob=0)
-    m.box((0.86, 0.035, 1.18), (0, 0.73, 0), (0.70, 0.70, 0.74), "steel", bevel=0.01, wob=0)
-    m.cyl(0.05, 0.72, (0, 0, 0), (0.74, 0.74, 0.78), "chrome", sides=12)
-    m.cyl(0.24, 0.04, (0, 0, 0), (0.74, 0.74, 0.78), "chrome", sides=16)
-    with m.moved((0.12, 0.78, 0.40)):      # (ketchup, mustard)
-        for x, tone in ((0, RED), (0.09, YELLOW)):
-            m.lathe([(0.032, 0), (0.034, 0.10), (0.012, 0.135), (0.006, 0.17)], (x, 0, 0), tone, "toy", sides=10)
-    for s in (-1, 1):
-        m.solid((0.56, 0.5, 1.24), (s * 0.80, 0, 0))
-        m.solid((0.16, 0.7, 1.24), (s * 1.02, 0.44, 0))
-    m.solid((0.86, 0.08, 1.18), (0, 0.70, 0))
-    m.solid_round(0.06, 0.72)
-
-
-@piece("stops")
-@made_of(toy="eye", paint="eye")
-def jukebox(m):
-    m.rounds = 3
-    arch = [(-0.46, 0.0), (0.46, 0.0), (0.46, 1.05)] + [(math.cos(math.pi * k / 12) * 0.46, 1.05 + math.sin(math.pi * k / 12) * 0.46) for k in range(1, 12)] + [(-0.46, 1.05)]
-    m.extrude(arch, 0.56, (0, 0, 0), WOOD_DARK, "wood", bevel=0.07)
-
-    def hoop(r, thick, tone, mat, z):
-        path = [(-r, 0.30, z), (-r, 1.05, z)] + [(-math.cos(math.pi * k / 10) * r, 1.05 + math.sin(math.pi * k / 10) * r, z) for k in range(1, 10)] + [(r, 1.05, z), (r, 0.30, z)]
-        m.tube(path, thick, tone, mat, sides=8)
-    hoop(0.40, 0.035, (1.0, 0.62, 0.25), "glow", 0.28)
-    hoop(0.32, 0.030, (0.95, 0.35, 0.35), "glow", 0.28)
-    m.extrude([(-0.27, 0.98), (0.27, 0.98), (0.27, 1.05)] + [(math.cos(math.pi * k / 10) * 0.27, 1.05 + math.sin(math.pi * k / 10) * 0.27) for k in range(1, 10)] + [(-0.27, 1.05)],
-              0.05, (0, 0, 0.275), DARK_GLASS, "eye", bevel=0.01)
-    m.cyl(0.17, 0.02, (0, 1.12, 0.31), PLUM, "eye", sides=20, lie="z", bevel=0)
-    m.cyl(0.06, 0.03, (0, 1.12, 0.31), YELLOW, "toy", sides=14, lie="z", bevel=0)
-    m.box((0.56, 0.13, 0.10), (0, 0.80, 0.29), CREAM, "toy", (-20, 0, 0), bevel=0.02)
-    for k in range(6):
-        m.box((0.05, 0.04, 0.03), (-0.20 + k * 0.08, 0.85, 0.345), RED if k % 2 else WHITE, "toy", bevel=0.01)
-    for k in range(5):
-        m.box((0.035, 0.44, 0.03), (-0.20 + k * 0.10, 0.28, 0.28), YELLOW, "paint", bevel=0.01)
-    m.solid((0.92, 1.45, 0.6))
-
-
-@piece("stops")
-@made_of(steel="eye", chrome="eye", toy="paint")
-def back_bar(m):
-    """Behind the diner's counter: a low cupboard with the coffee machine, a rack of mugs, the pie. Front +z."""
-    m.rounds = 2
-    m.box((5.2, 0.88, 0.46), (0, 0, 0), CREAM, "paint", bevel=0.03)
-    m.box((5.3, 0.07, 0.52), (0, 0.88, 0.02), WHITE, "eye", bevel=0.02)
-    for k in range(6):
-        m.box((0.74, 0.60, 0.03), (-2.15 + k * 0.86, 0.16, 0.235), RED, "paint", bevel=0.015)
-        m.box((0.16, 0.03, 0.03), (-2.15 + k * 0.86, 0.66, 0.26), STEEL, "steel", bevel=0.008)
-    for y in (1.55, 1.98):
-        m.box((3.0, 0.05, 0.28), (1.0, y, -0.08), WOOD, "wood", bevel=0.012)
-    for k in range(11):
-        if k != 4:
-            x = -0.36 + k * 0.265
-            tone = (WHITE, WHITE, RED, WHITE, TEAL)[k % 5]
-            m.cyl(0.07, 0.13, (x, 1.60, -0.05), tone, "eye", sides=12, bevel=0.01)
-            m.tube([(x + 0.065, 1.70, -0.05), (x + 0.115, 1.69, -0.05), (x + 0.115, 1.63, -0.05), (x + 0.065, 1.62, -0.05)], 0.011, tone, "eye", sides=5)
-    for k in range(7):
-        m.cyl(0.12, 0.012 * 1.2 * (3 + k % 3), (-0.3 + k * 0.42, 2.03, -0.08), WHITE, "eye", sides=16, bevel=0.006)
-    with m.moved((-1.55, 0.95, 0)):        # (the coffee machine)
-        m.box((0.90, 0.16, 0.42), (0, 0, 0), CAGE, "steel", bevel=0.03)
-        m.box((0.90, 0.60, 0.20), (0, 0.10, -0.10), (0.78, 0.78, 0.80), "chrome", bevel=0.04)
-        m.box((0.92, 0.24, 0.42), (0, 0.58, 0), RED, "paint", bevel=0.06)
-        words(m, "COFFEE", 0.12, (0, 0.71, 0.21), WHITE, thick=0.015, wide=0.72)
-        for x in (-0.23, 0.23):
-            m.lathe([(0.095, 0), (0.115, 0.05), (0.115, 0.14), (0.075, 0.22), (0.085, 0.25)], (x, 0.17, 0.06), BROWN, "eye", sides=16)
-            m.box((0.03, 0.15, 0.06), (x + 0.12, 0.22, 0.10), PLUM, "toy", bevel=0.01)
-    with m.moved((0.6, 0.95, 0.03)):       # (the pie, one slice gone)
-        m.cyl(0.20, 0.03, (0, 0, 0), WHITE, "eye", sides=20, bevel=0.008)
-        rim = [(0, 0)] + [(math.cos(math.radians(40 + 320 * k / 16)) * 0.16, math.sin(math.radians(40 + 320 * k / 16)) * 0.16) for k in range(17)]
-        m.extrude(rim, 0.08, (0, 0.03, 0), BUN, "toy", bevel=0.015, along="y")
-        m.lathe([(0.19, 0.03), (0.19, 0.12), (0.13, 0.19), (0.02, 0.215)], (0, 0, 0), (0.55, 0.78, 0.82), "glass", sides=18)
-    m.solid((5.25, 0.95, 0.5))
-    m.solid((3.0, 0.5, 0.28), (1.0, 1.55, -0.08))
-    m.solid((0.92, 0.85, 0.42), (-1.55, 0.95, 0))
-
-
-@piece("stops", shadow=False)
-def mug(m):
-    m.cyl(0.045, 0.09, (0, 0, 0), WHITE, "eye", sides=14, bevel=0.008)
-    m.cyl(0.036, 0.004, (0, 0.089, 0), BROWN, "eye", sides=12, bevel=0)
-    m.tube([(0.042, 0.072, 0), (0.078, 0.068, 0), (0.078, 0.028, 0), (0.042, 0.022, 0)], 0.008, WHITE, "eye", sides=5)
-    m.solid_round(0.045, 0.09)
 
 
 @piece("stops", shadow=False)
@@ -570,73 +443,6 @@ def sandwich_board(m):
                 words(m, "FOR", 0.17, (0, 0.55, 0.02), NAVY, thick=0.014, wide=0.6, crooked=5)
                 words(m, "YOU", 0.24, (0, 0.29, 0.02), RED, thick=0.014, wide=0.6, crooked=5)
     m.solid((0.74, 1.0, 0.4))
-
-
-# --- The buyer's ---------------------------------------------------------------------------------
-
-@piece("stops", shadow=False)
-def cash_case(m):
-    """Open, full, and turned to whoever comes from +z."""
-    m.rounds = 2
-    m.box((0.66, 0.12, 0.46), (0, 0, 0), WOOD_DARK, "toy", bevel=0.03)
-    m.box((0.60, 0.02, 0.40), (0, 0.105, 0), RED, "cloth", bevel=0)
-    with m.moved((0, 0.11, -0.23), (-14, 0, 0)):
-        m.box((0.66, 0.46, 0.09), (0, 0, -0.045), WOOD_DARK, "toy", bevel=0.03)
-        m.box((0.58, 0.39, 0.01), (0, 0.035, 0.002), RED, "cloth", bevel=0)
-    m.rounds = 1
-    for i in range(4):
-        for k in range(2):
-            with m.moved((-0.21 + i * 0.14, 0.115, -0.09 + k * 0.19), (0, m.rnd.uniform(-5, 5), 0)):
-                tall = 0.07 + 0.03 * ((i + k) % 2)
-                m.box((0.115, tall, 0.17), (0, 0, 0), (0.55, 0.72, 0.50), "toy", bevel=0.008)
-                m.box((0.12, tall + 0.004, 0.05), (0, 0, 0), CREAM, "toy", bevel=0)
-    for x in (-0.2, 0.2):
-        m.box((0.06, 0.05, 0.02), (x, 0.06, 0.235), YELLOW, "steel", bevel=0.006)
-    m.solid((0.66, 0.2, 0.46))
-    m.solid((0.66, 0.42, 0.1), (0, 0.11, -0.31))
-
-
-@piece("stops")
-def photo_camera(m):
-    """An old box camera on three legs, looking to +z."""
-    for a in (90, 210, 330):
-        x, z = math.cos(math.radians(a)), math.sin(math.radians(a))
-        m.tube([(x * 0.42, 0, z * 0.42), (x * 0.05, 1.22, z * 0.05)], 0.024, WOOD, "wood", sides=8)
-    m.rounds = 2
-    m.cyl(0.09, 0.06, (0, 1.20, 0), CAGE, "steel", sides=14)
-    m.box((0.40, 0.36, 0.14), (0, 1.25, -0.12), WOOD_DARK, "wood", bevel=0.025)
-    for k in range(4):
-        s = 0.31 - k * 0.025
-        m.box((s, s, 0.05), (0, 1.25 + (0.36 - s) / 2, -0.03 + k * 0.05), PLUM, "rubber", bevel=0.012)
-    m.box((0.27, 0.27, 0.05), (0, 1.295, 0.17), WOOD_DARK, "wood", bevel=0.02)
-    m.cyl(0.085, 0.10, (0, 1.43, 0.23), YELLOW, "steel", sides=18, lie="z", bevel=0.015)
-    m.cyl(0.065, 0.11, (0, 1.43, 0.235), DARK_GLASS, "eye", sides=18, lie="z", bevel=0.01)
-    m.solid((0.5, 1.6, 0.5))
-
-
-@piece("stops")
-def lone_chair(m):
-    """A kitchen chair on a spread sheet of plastic. Nobody says why."""
-    m.rounds = 2
-    out = [(-1.2, -0.95), (-0.3, -1.05), (1.15, -0.9), (1.25, 0.1), (1.1, 1.0), (0.1, 0.92), (-1.15, 1.02), (-1.08, 0.1)]
-    m.extrude(out, 0.012, (0, 0, 0), (0.46, 0.66, 0.82), "eye", along="y")
-    for x in (-0.19, 0.19):
-        m.box((0.05, 0.46, 0.05), (x, 0.01, 0.19), CREAM, "paint", bevel=0.012)
-        m.box((0.05, 1.0, 0.05), (x, 0.01, -0.19), CREAM, "paint", bevel=0.012)
-    m.box((0.46, 0.05, 0.46), (0, 0.45, 0), RED, "eye", bevel=0.02)
-    for y in (0.66, 0.84):
-        m.box((0.38, 0.11, 0.035), (0, y, -0.19), CREAM, "paint", bevel=0.012)
-    m.solid((0.46, 0.5, 0.46))
-    m.solid((0.44, 0.5, 0.07), (0, 0.5, -0.19))
-
-
-@piece("stops", shadow=False)
-def bulb(m):
-    """A lamp under a tin shade; 0 is where its cord is fastened, it hangs 1.2 down."""
-    m.tube([(0, 0, 0), (0, -1.0, 0)], 0.012, PLUM, "rubber", sides=5)
-    m.lathe([(0.05, -0.92), (0.07, -1.0), (0.24, -1.13), (0.25, -1.15), (0.20, -1.13)], (0, 0, 0), GREEN, "paint", sides=18)
-    ball(m, 0.075, (0, -1.15, 0), WARM, "glow", 12, 8)
-    m.solid((0.4, 0.25, 0.4), (0, -1.2, 0))
 
 
 # --- The rest area -------------------------------------------------------------------------------

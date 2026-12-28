@@ -3,16 +3,16 @@
 [ext_resource type="PackedScene" path="res://kit/models/stops/tin_shed.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(0.24, 4, 0.24)
+size = Vector3(0.26, 4, 0.26)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(0.24, 4, 0.24)
+size = Vector3(0.26, 4, 0.26)
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(0.24, 4, 0.24)
+size = Vector3(0.26, 4, 0.26)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(0.24, 4, 0.24)
+size = Vector3(0.26, 4, 0.26)
 
 [sub_resource type="BoxShape3D" id="solid5"]
 size = Vector3(7.4, 0.05, 8.4)
@@ -21,10 +21,10 @@ size = Vector3(7.4, 0.05, 8.4)
 size = Vector3(0.12, 4, 3.4)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(4.522, 0.1, 8.8)
+size = Vector3(4.706, 0.1, 8.8)
 
 [sub_resource type="BoxShape3D" id="solid8"]
-size = Vector3(4.522, 0.1, 8.8)
+size = Vector3(4.706, 0.1, 8.8)
 
 [node name="TinShed" type="StaticBody3D"]
 
@@ -55,11 +55,11 @@ position = Vector3(3.7, 2, -2.5)
 shape = SubResource("solid6")
 
 [node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(-1.85, 4.85, 0)
-rotation = Vector3(0, 0, 0.430693)
+position = Vector3(-1.85, 5, 0)
+rotation = Vector3(0, 0, 0.495552)
 shape = SubResource("solid7")
 
 [node name="Solid8" type="CollisionShape3D" parent="."]
-position = Vector3(1.85, 4.85, 0)
-rotation = Vector3(0, 0, -0.430693)
+position = Vector3(1.85, 5, 0)
+rotation = Vector3(0, 0, -0.495552)
 shape = SubResource("solid8")
