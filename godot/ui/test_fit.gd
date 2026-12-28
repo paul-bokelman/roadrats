@@ -105,7 +105,7 @@ func test_the_longest_receipt() -> void:
 	var results := await _open("res://ui/screens/results_screen.tscn") as ResultsScreen
 	var ending := RunEnding.new()
 	for i in 6:
-		ending.lines.append(RunEnding.Line.new("Loose pieces", "Both arms and the head, brought along in a bucket", 123456))
+		ending.lines.append(RunEnding.Line.new("Loose pieces", "Both arms and his head", 123456))
 	ending.total = 1234567
 	for rank: String in RunEnding.RANKS:
 		if rank.length() > ending.rank.length():

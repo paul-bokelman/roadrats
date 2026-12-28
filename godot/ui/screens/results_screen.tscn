@@ -26,7 +26,8 @@ unique_name_in_owner = true
 [node name="TotalWord" type="Label" parent="Root/Edge/Panel/Column/Content/Sum"]
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingText"
-text = "PAID"
+text = "Total"
+uppercase = true
 
 [node name="Total" type="Label" parent="Root/Edge/Panel/Column/Content/Sum"]
 unique_name_in_owner = true
@@ -34,9 +35,9 @@ theme_type_variation = &"HeadingText"
 
 [node name="Rank" type="Label" parent="Root/Edge/Panel/Column/Content"]
 unique_name_in_owner = true
-theme_type_variation = &"StampText"
 horizontal_alignment = 1
 autowrap_mode = 3
+uppercase = true
 
 [node name="Waiting" type="Label" parent="Root/Edge/Panel/Column/Content"]
 unique_name_in_owner = true
@@ -48,6 +49,20 @@ autowrap_mode = 3
 unique_name_in_owner = true
 items = Dictionary[StringName, String]({&"leave": "Leave"})
 wraps = true
+
+[node name="StampSpot" type="Control" parent="Root/Edge/Panel/Column/Content"]
+mouse_filter = 2
+
+[node name="Stamp" type="Label" parent="Root/Edge/Panel/Column/Content/StampSpot"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -104.0
+offset_bottom = -14.0
+mouse_filter = 2
+theme_type_variation = &"StampText"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Hints" parent="Root/Edge/Panel/Column" index="2"]
 alignment = 0

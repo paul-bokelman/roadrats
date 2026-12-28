@@ -64,7 +64,7 @@ static func _lettering(in_play: bool) -> void:
 	_label(&"WarningText", _look.body_size, _look.warning if in_play else _look.warning_ink)
 	_label(&"BadText", _look.body_size, _look.bad if in_play else _look.bad_ink)
 	_label(&"TapeText", _look.body_size, _look.ink)                         # on a strip of tape, wherever it is stuck
-	_label(&"StampText", _look.button_size + 8, _look.grease, _look.big_font)   # banged on with a rubber stamp
+	_label(&"StampText", UiLook.BIG_BUTTON + 12, Color(_look.grease, 0.6), _look.big_font)   # banged on with a rubber stamp
 	_label(&"CashText", _look.button_size + 14, _look.good, _look.big_font)      # the wad, when it changes
 	_label(&"NameText", _look.button_size, _look.text, _look.big_font)     # what he looks at: on the world, always
 	for kind: StringName in [&"CashText", &"NameText", &"LogoText"]:
@@ -113,7 +113,7 @@ static func _panels() -> void:
 	strip.under = Color(_look.under, 0.3)
 	strip.thick = 3.0
 	_panel(&"Tape", &"PanelContainer", strip)
-	var till := _box(PaintBox.Kind.RECEIPT, _look.paper_lit, UiLook.EDGE, UiLook.EDGE)
+	var till := _box(PaintBox.Kind.RECEIPT, _look.paper_lit, UiLook.WIDE * 1.5, UiLook.WIDE * 1.5)
 	till.under = shadow
 	_panel(&"Receipt", &"PanelContainer", till)
 	var photo := _box(PaintBox.Kind.SCRAP, _look.paper_lit, PHOTO_EDGE, PHOTO_EDGE)

@@ -5,7 +5,7 @@ extends Resource
 
 @export_group("On the world")
 @export var shade := Color("1a120c8c")       ## over the game, behind a screen
-@export var text := Color("f6ecd2")          ## marker on glass: words with nothing behind them but the game
+@export var text := Color("fff8e6")          ## marker on glass: words with nothing behind them but the game
 @export var quiet := Color("d8cbb0")
 @export var under := Color("241a14")         ## the dark round such words, and the shadow under paper
 @export var good := Color("a6e07c")

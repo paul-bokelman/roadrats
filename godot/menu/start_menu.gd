@@ -47,6 +47,7 @@ func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	add_child(board)
 	_stand_the_sign()
 	screen.paint_on(board)
+	board.arrive()
 	screen.play.connect(Net.ask_host.bind(self, &"ask_begin"))
 	screen.dresses.connect(_dress)
 	screen.invites.connect(_invite)

@@ -25,7 +25,7 @@ const OUTLINE := 2
 const DOT := 12                        ## small marks and the slider's track
 
 # Sizes of parts
-const PANEL_NARROW := 440
+const PANEL_NARROW := 500
 const PANEL_MIDDLE := 700                ## a question, or news: a few words in big letters
 const PANEL_WIDE := 760
 const NOTICE_WIDE := 640               ## a message longer than this goes on another line

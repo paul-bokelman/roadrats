@@ -6,16 +6,21 @@ extends Node3D
 ## It faces its own +Z and stands on its origin.
 
 const PLANK := Vector2(3.3, 0.37)        ## each of the three, metres
-const TOP := 3.0                         ## of the planks, over the ground
+const TOP := 3.3                         ## of the planks, over the ground
 const HANGS := -3.5                      ## degrees: one nail has gone
+const SWINGS := 9.0                      ## degrees further, as it arrives
+const SETTLES := 1.6                     ## seconds
+const CARD_LEANS := 2.5                  ## degrees
 const POSTS := 1.38                      ## to each side
 const CARD_WIDE := 1.75
 const CARD_UNDER := 0.16                 ## the gap between planks and cardboard
 const CARD_ASIDE := -0.5
-const BIG := 0.52                        ## how high a line is: the first
-const LINE := 0.31                       ## the others
+const BIG := 0.46                        ## how high a line is: the first
+const LINE := 0.27                       ## the others
 const NOTE := 0.2                        ## what is written small above them
-const MARGIN := 0.13
+const MARGIN := 0.12
+const SUNLIT := 0.8                       ## of its colours: the sun adds the rest
+const BRIGHT := 1.25                     ## paint that has to stay light beside sunlit sand
 const FONT := 128                        ## pixels the letters are drawn at
 const LIFT := 0.012                      ## metres between what lies on what
 const GRAIN := 100.0                     ## the paint box cuts in pixels: this many to a metre
@@ -26,6 +31,7 @@ var lit := -1:
 		for i in _swipes.size():
 			_swipes[i].visible = i == lit
 
+var _planks: Node3D                      ## they turn about their nail
 var _card: Node3D
 var _spots: Array[Rect2] = []            ## of the lines, on the cardboard: x to the right, y up, from its middle
 var _swipes: Array[MeshInstance3D] = []
@@ -48,22 +54,36 @@ func show_words(title: String, lines: PackedStringArray, note := "") -> void:
 		post.position = Vector3(POSTS * side, box.size.y * 0.5 - 0.3, -0.08)
 		post.rotation_degrees = Vector3(2.0 * side, 0.0, -2.5 * side - 1.0)
 		add_child(post)
+	var nail := Vector3(-PLANK.x * 0.5 + 0.25, TOP - PLANK.y * 0.5, 0.0)       # the one that still holds
+	_planks = Node3D.new()
+	_planks.position = nail
+	_planks.rotation_degrees.z = HANGS
+	add_child(_planks)
 	var board := Node3D.new()
-	board.position = Vector3(0.0, TOP - PLANK.y * 1.5, 0.0)
-	board.rotation_degrees.z = HANGS
-	add_child(board)
+	board.position = Vector3(0.0, TOP - PLANK.y * 1.5, 0.0) - nail
+	_planks.add_child(board)
 	for i in 3:
-		var plank := _slab(Vector2(PLANK.x - 0.1 * (i % 2), PLANK.y), PaintBox.Kind.SCRAP, look.sign_paint.darkened(0.07 * ((i + 1) % 3)), true, i + 11)
+		var plank := _slab(Vector2(PLANK.x - 0.1 * (i % 2), PLANK.y), PaintBox.Kind.SCRAP, look.sign_paint.darkened(0.07 * ((i + 1) % 3)) * SUNLIT, true, i + 11)
 		plank.position = Vector3(0.05 * (i - 1), (1 - i) * (PLANK.y + 0.012), 0.0)
 		plank.rotation_degrees.z = 0.7 * (i - 1)
 		board.add_child(plank)
 	var named := _letter(title, look.big_font, PLANK.y * 3.2, look.paper_lit, PLANK.x - 0.35)
+	named.shaded = true                    # (white paint is as bright as the sun on it)
 	named.position.z = LIFT * 2.0
 	named.outline_size = 22
 	named.outline_modulate = look.ink
 	board.add_child(named)
 	_cardboard(lines, note)
 	lit = lit
+
+
+## Somebody has just hung it up: the planks swing on their nail and the cardboard settles.
+func arrive() -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_planks.rotation_degrees.z = HANGS - SWINGS
+	_card.rotation_degrees.z = CARD_LEANS + SWINGS
+	tween.tween_property(_planks, ^"rotation_degrees:z", HANGS, SETTLES)
+	tween.tween_property(_card, ^"rotation_degrees:z", CARD_LEANS, SETTLES * 0.8).set_delay(0.12)
 
 
 ## Where a line is on the screen: what lies over it can be pressed.
@@ -82,9 +102,9 @@ func _cardboard(lines: PackedStringArray, note: String) -> void:
 	var high := MARGIN * 2.0 + (NOTE + MARGIN * 0.5 if not note.is_empty() else 0.0) + BIG + LINE * maxi(lines.size() - 1, 0)
 	_card = Node3D.new()
 	_card.position = Vector3(CARD_ASIDE, TOP - PLANK.y * 3.0 - CARD_UNDER - high * 0.5, 0.05)
-	_card.rotation_degrees.z = 2.5
+	_card.rotation_degrees.z = CARD_LEANS
 	add_child(_card)
-	_card.add_child(_slab(Vector2(CARD_WIDE, high), PaintBox.Kind.SHEET, look.card, true, 5))
+	_card.add_child(_slab(Vector2(CARD_WIDE, high), PaintBox.Kind.SHEET, look.card * SUNLIT, true, 5))
 	for side: float in [-1.0, 1.0]:
 		var strip := _slab(Vector2(0.36, 0.11), PaintBox.Kind.TAPE, look.tape, true, 7 + int(side))
 		strip.position = Vector3(CARD_WIDE * 0.5 * side - 0.04 * side, high * 0.5 - 0.03, LIFT)
@@ -100,7 +120,7 @@ func _cardboard(lines: PackedStringArray, note: String) -> void:
 	for i in lines.size():
 		var tall := BIG if i == 0 else LINE
 		var spot := Rect2(left, y - tall, CARD_WIDE - MARGIN * 2.0, tall)
-		var swipe := _slab(spot.size * Vector2(1.04, 0.86), PaintBox.Kind.SWIPE, look.accent, false, 20 + i)
+		var swipe := _slab(spot.size * Vector2(1.04, 0.86), PaintBox.Kind.SWIPE, look.accent * BRIGHT, false, 20 + i)
 		swipe.position = Vector3(0.0, spot.get_center().y, LIFT)
 		_card.add_child(swipe)
 		_swipes.append(swipe)

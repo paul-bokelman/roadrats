@@ -5,7 +5,7 @@ extends Control
 
 const STEPS := 44
 const PEN := 4.0                        ## pixels wide
-const TRUCK := 30.0                     ## pixels: half its length
+const TRUCK := 44.0                     ## pixels: half its length
 
 @export_range(0.0, 1.0) var along := 0.3:      ## how far the truck has got
 	set(share):
