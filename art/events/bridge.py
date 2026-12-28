@@ -4,9 +4,11 @@ from parts import *
 import random
 W, PITCH, BAY = 3.46, .34, 4            # a plank's length, planks from middle to middle, planks in a bay
 POST, TOP, LOW = 2.02, 4.05, .95        # the gate's posts from the middle, where the cables lie on it, how near the cable comes to the deck
-ROPE, ROPE_OLD, IRON = (.86, .69, .40), (.66, .49, .33), (.36, .30, .36)
-GREYED, BLEACHED, UMBER = (.58, .44, .37), (.87, .71, .50), (.44, .28, .22)
-BARN, TIN = (.76, .31, .24), (.27, .60, .60)
+# (darker and warmer than the palette's: the game's shader pales what is round and thin, and what faces the sun)
+ROPE, ROPE_OLD, IRON = (.78, .57, .27), (.58, .40, .23), (.36, .30, .36)
+WOOD, WOOD_DARK, WOOD_PALE = (.61, .38, .23), (.41, .24, .16), (.78, .58, .38)
+GREYED, BLEACHED, UMBER = (.48, .33, .26), (.78, .58, .36), (.34, .20, .15)
+BARN, TIN = (.72, .25, .19), (.20, .54, .54)
 ROUGH = (-.02, .05, .028)               # how far a plank lies under or over the curve, and how much its neighbour may differ, under a wheel
 WHEEL = 1.2                             # metres from the middle that a wheel runs
 
@@ -78,7 +80,7 @@ def cable(m): rope(m, [(0, 0, -.5), (0, 0, 0), (0, 0, .5)], .074, ROPE, .50, 6, 
 def rope_(m): rope(m, [(0, 0, -.5), (0, 0, 0), (0, 0, .5)], .041, ROPE, .40, 4, .14)
 def knot(m):
     """A big knot, and the end that was left over."""
-    wrap(m, (0, 0, 0), .078, 2, .13, (.76, .58, .34), .050, 'y')
+    wrap(m, (0, 0, 0), .078, 2, .13, (.68, .48, .24), .050, 'y')
     m.tube([(.05, -.03, .06), (.10, -.14, .11), (.07, -.27, .13)], .030, ROPE_OLD, 'cloth', sides=4)
 def rope_end(m):
     """A snapped end: it hangs down from its origin, its strands undone."""
@@ -89,9 +91,9 @@ def gate(m):
     """Two trunks that never grew straight, one a head taller, and what was hung on them. Stand it 0.45 back from the edge; the road
     goes through it towards -z, and whoever comes sees its +z face."""
     trunk(m, [(2.24, -.6, .10), (2.10, .6, .02), (1.95, 1.8, -.10), (2.07, 3.0, .0), (2.03, 4.05, .03), (2.15, 5.3, .13), (2.34, 6.60, .28)], [.35, .31, .26, .25, .23, .205, .16], WOOD_DARK)
-    trunk(m, [(-1.84, -.6, -.06), (-1.94, .7, 0), (-2.15, 1.7, .10), (-2.11, 2.8, .04), (-2.02, 4.05, 0), (-1.96, 4.72, -.08)], [.33, .295, .255, .245, .24, .22], (.47, .31, .24))
+    trunk(m, [(-1.84, -.6, -.06), (-1.94, .7, 0), (-2.15, 1.7, .10), (-2.11, 2.8, .04), (-2.02, 4.05, 0), (-1.96, 4.72, -.08)], [.33, .295, .255, .245, .24, .22], (.47, .28, .18))
     trunk(m, [(2.10, 3.20, .0), (2.36, 3.72, .05), (2.66, 4.42, .10)], [.14, .12, .085], WOOD_DARK, 7)                 # a branch that was left on
-    trunk(m, [(-2.16, 2.20, .06), (-2.50, 2.52, .10), (-2.70, 2.60, .12)], [.12, .10, .09], (.47, .31, .24), 7)
+    trunk(m, [(-2.16, 2.20, .06), (-2.50, 2.52, .10), (-2.70, 2.60, .12)], [.12, .10, .09], (.47, .28, .18), 7)
     for x, y, q, n, c in ((2.03, 3.98, .245, 5, ROPE), (-2.02, 3.92, .255, 5, ROPE), (1.98, 1.05, .30, 2, ROPE_OLD), (-2.13, 1.86, .275, 3, ROPE), (-2.11, 1.02, .30, 2, ROPE)): wrap(m, (x, y, 0), q, n, .075 * n, c, .042)
     m.box((.19, 1.45, .08), (-2.20, .78, .27), BLEACHED, 'wood', rot=(-3, 0, 3), bevel=.016, wob=.012)       # a splint where the left one cracked
     m.box((.15, 1.5, .14), (1.98, 2.70, -.04), GREYED, 'wood', rot=(0, 0, 41), bevel=.02, wob=.012)           # a prop that props nothing
