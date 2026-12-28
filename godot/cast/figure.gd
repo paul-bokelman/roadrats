@@ -20,6 +20,7 @@ const PINCHES := Vector3(-0.04, -0.03, -0.046)      ## from the palm: between hi
 const MODEL := preload("res://cast/guy.glb")
 const KEEPERS := "res://cast/keepers.glb"           ## what only the people at the stops wear, loaded with the first of them
 const ON_HEAD: Array[StringName] = [&"Head", &"Face"]
+const TIRES_AT: Array[float] = [0.3, 0.6, 0.9]
 
 static var TUNING: FigureTuning = preload("res://cast/figure_tuning.tres")
 
@@ -39,7 +40,17 @@ var floating := false               ## he hangs in the air, legs dangling, arms 
 var drinks := 0.0                   ## 0 to 1: his head goes back and his mouth opens, for a bottle or a pill
 var twist := 0.0                    ## radians his trunk is turned to his left, as in a swing
 var ducks := 0.0                    ## metres his head is further ahead as he sits: there is a wall behind it. His own eyes stay where they are
-var tired := 0.0                    ## 0 to 1: he pants, hunched, his head hangs, his arms and hands shake
+## 0 to 1: he pants, hunched, his head hangs, his arms and hands shake; and from 0.3, 0.6 and 0.9 he looks it: redder, his
+## shirt wet, sweat on him (the model's .._1 to .._3, changed only as he passes one of the three).
+var tired := 0.0:
+	set(to):
+		tired = to
+		var stage := int(to >= TIRES_AT[0]) + int(to >= TIRES_AT[1]) + int(to >= TIRES_AT[2])
+		var kept := int(to >= TIRES_AT[0] - 0.04) + int(to >= TIRES_AT[1] - 0.04) + int(to >= TIRES_AT[2] - 0.04)
+		if _stage < stage or _stage > kept:   # (a little less tired than it took, he still looks it)
+			_stage = clampi(_stage, stage, kept)
+			if outfit != null:
+				wear(outfit)
 var holds_on := false               ## his hand is on a rail where he stands: he stands wide and low, ready for what comes
 var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
@@ -57,6 +68,7 @@ var _parts: Dictionary[StringName, GeometryInstance3D] = {}      ## his meshes: 
 var _own := false
 var _hidden: Array[StringName] = []         ## what his own eyes never see
 var _seated_at := -1.0
+var _stage := 0                     ## 0 to 3: how tired he looks
 
 
 static func create(wears: Outfit) -> Figure:
@@ -70,15 +82,16 @@ static func create(wears: Outfit) -> Figure:
 func wear(what: Outfit) -> void:
 	veil.drop(_parts)
 	outfit = what
-	var on: Array[StringName] = [&"Head", &"Body_near" if _own else &"Body", &"Face"]
-	var hidden := ON_HEAD.duplicate()
+	var sweat := StringName("Sweat_%d" % _stage)
+	var on: Array[StringName] = [_staged(&"Head"), &"Body_near" if _own else &"Body", _staged(&"Face"), sweat]
+	var hidden: Array[StringName] = [on[0], on[2], sweat]
 	for place: WearDef.Place in WearDef.Place.values():
 		var def := outfit.worn(place)
 		if def.keepers and def.mesh != &"" and not _parts.has(def.mesh):
 			_add_parts(load(KEEPERS) as PackedScene)
 		var fitted := StringName("%s_on_%s" % [def.mesh, String(outfit.worn(WearDef.Place.TOP).mesh).trim_prefix("Top_")])
 		var shown := fitted if _parts.has(fitted) else def.mesh     # (what lies over a top may have a mesh for each)
-		on.append(StringName(shown + "_near") if _own and _parts.has(StringName(shown + "_near")) else shown)
+		on.append(StringName(shown + "_near") if _own and _parts.has(StringName(shown + "_near")) else _staged(shown))
 		if def.on_head:
 			hidden.append(def.mesh)
 	if outfit.worn(WearDef.Place.TOP).mesh == &"Top_undershirt":
@@ -89,11 +102,22 @@ func wear(what: Outfit) -> void:
 		_parts[part].visible = on.has(part)
 	_hidden = hidden
 	_hide_from_himself()
-	for skin: StringName in [&"Head", &"Body", &"Bare", &"Lap", &"Body_near", &"Bare_near"]:
+	for skin: StringName in [&"Head", &"Head_1", &"Head_2", &"Head_3", &"Body", &"Bare", &"Lap", &"Body_near", &"Bare_near"]:
 		_parts[skin].set_instance_shader_parameter(&"tint", outfit.worn(WearDef.Place.COLOUR).colour)
 
 
 ## Tumbling, his own eyes see nothing of him: they lie in the middle of it, where he is open. The others do, and his shadow stays.
+## That mesh as tired as he is, when the model has one.
+func _staged(part: StringName) -> StringName:
+	var tired_one := StringName("%s_%d" % [part, _stage])
+	return tired_one if _stage > 0 and _parts.has(tired_one) else part
+
+
+## Whether that mesh of his is drawn now.
+func shows(part: StringName) -> bool:
+	return _parts.has(part) and _parts[part].visible
+
+
 func _hide_from_himself() -> void:
 	for part: StringName in _parts:
 		_parts[part].layers = OWN_BODY if _own and (flop != null or _hidden.has(part)) else 1

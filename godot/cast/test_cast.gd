@@ -396,3 +396,22 @@ func test_knocked_down_he_comes_to_rest_and_gets_up() -> void:
 		figure.get_up()
 		_go(figure, 1.0, Vector3.ZERO, FLOOR + Vector3(0, 0, (f + 1) * 3.0))
 		check(figure.flop == null, "%s is on his feet" % _name(figure))
+
+
+
+func test_he_looks_as_tired_as_he_is() -> void:
+	for top: WearDef in Outfit.choices(WearDef.Place.TOP):
+		var guy := _made(Outfit.for_slot(0).with(top.id))
+		for tired: float in [0.0, 0.35, 0.7, 0.95, 0.5, 0.0]:
+			guy.tired = tired
+			var stage := int(tired >= 0.3) + int(tired >= 0.6) + int(tired >= 0.9)
+			for other in 4:
+				var end := "_%d" % other if other > 0 else ""
+				var said := "%s, tired %.2f: stage %d" % [top.id, tired, other]
+				check(guy.shows(StringName("Head" + end)) == (other == stage), said + " of his head")
+				check(guy.shows(StringName(String(top.mesh) + end)) == (other == stage), said + " of his top")
+				if other > 0:
+					check(guy.shows(StringName("Sweat" + end)) == (other == stage), said + " of his sweat")
+				if other != 1:
+					check(guy.shows(StringName("Face" + end)) == (other == stage or other == 0 and stage == 1), said + " of his face")
+		guy.queue_free()
