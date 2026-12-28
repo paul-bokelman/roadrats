@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/desert/mark_skull.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(20, 18, 18)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(30, 4, 28)
+
+[node name="MarkSkull" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 13, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, 0)
+shape = SubResource("solid2")

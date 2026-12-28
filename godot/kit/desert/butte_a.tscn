@@ -3,54 +3,54 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/butte_a.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(113.1, 15, 81.2)
+size = Vector3(102, 17, 78.2)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(78, 15, 56)
+size = Vector3(66, 17, 50.6)
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(62.4, 20, 44.8)
+size = Vector3(43.2, 26, 33.12)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(57.41, 7, 41.22)
+size = Vector3(43.16, 3, 33.09)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(49.92, 24, 35.84)
+size = Vector3(38.02, 30, 29.15)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(38.69, 8, 27.78)
+size = Vector3(38.27, 3, 29.34)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(34.32, 10, 24.64)
+size = Vector3(34.71, 9, 26.61)
 
 [node name="ButteA" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 7.5, 0)
+position = Vector3(0, 8.5, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0, 22.5, 0)
+position = Vector3(0, 25.5, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(0.3814, 37.6, 0.3573)
+position = Vector3(0, 43.6, 0)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(-0.8633, 51.1, -1.832)
+position = Vector3(0.78, 58.1, 0)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(2.832, 66.6, -1.566)
+position = Vector3(0.87, 74.6, 0)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
-position = Vector3(-0.1894, 82.6, 2.081)
+position = Vector3(1.77, 91.1, 0)
 shape = SubResource("solid6")
 
 [node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(-2.047, 91.6, 0.8337)
+position = Vector3(1.86, 97.1, 0)
 shape = SubResource("solid7")

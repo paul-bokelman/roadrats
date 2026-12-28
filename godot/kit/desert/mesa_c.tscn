@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/desert/mesa_c.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(121.8, 12, 87)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(92.4, 12, 66)
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(60.48, 18, 43.2)
+
+[sub_resource type="BoxShape3D" id="solid4"]
+size = Vector3(62.29, 4, 44.5)
+
+[sub_resource type="BoxShape3D" id="solid5"]
+size = Vector3(54.43, 14, 38.88)
+
+[sub_resource type="BoxShape3D" id="solid6"]
+size = Vector3(54.82, 4, 39.16)
+
+[sub_resource type="BoxShape3D" id="solid7"]
+size = Vector3(87, 11, 78.3)
+
+[sub_resource type="BoxShape3D" id="solid8"]
+size = Vector3(66, 11, 59.4)
+
+[sub_resource type="BoxShape3D" id="solid9"]
+size = Vector3(43.2, 16, 38.88)
+
+[sub_resource type="BoxShape3D" id="solid10"]
+size = Vector3(44.5, 4, 40.05)
+
+[sub_resource type="BoxShape3D" id="solid11"]
+size = Vector3(37.15, 18, 33.44)
+
+[node name="MesaC" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(-52, 6, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(-52, 18, 0)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(-52, 30.6, 0)
+shape = SubResource("solid3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(-52.54, 41.6, 0)
+shape = SubResource("solid4")
+
+[node name="Solid5" type="CollisionShape3D" parent="."]
+position = Vector3(-52.66, 50.6, 0)
+shape = SubResource("solid5")
+
+[node name="Solid6" type="CollisionShape3D" parent="."]
+position = Vector3(-53.08, 59.6, 0)
+shape = SubResource("solid6")
+
+[node name="Solid7" type="CollisionShape3D" parent="."]
+position = Vector3(50, 5.5, 8)
+shape = SubResource("solid7")
+
+[node name="Solid8" type="CollisionShape3D" parent="."]
+position = Vector3(50, 16.5, 8)
+shape = SubResource("solid8")
+
+[node name="Solid9" type="CollisionShape3D" parent="."]
+position = Vector3(50, 27.8, 8)
+shape = SubResource("solid9")
+
+[node name="Solid10" type="CollisionShape3D" parent="."]
+position = Vector3(50.64, 37.8, 8)
+shape = SubResource("solid10")
+
+[node name="Solid11" type="CollisionShape3D" parent="."]
+position = Vector3(50.8, 48.8, 8)
+shape = SubResource("solid11")

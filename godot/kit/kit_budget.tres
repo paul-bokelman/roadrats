@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 triangles = Dictionary[StringName, int]({
-&"desert": 1300,
+&"desert": 4400,
 &"finds": 9000,
 &"stops": 11000,
 &"things": 3000

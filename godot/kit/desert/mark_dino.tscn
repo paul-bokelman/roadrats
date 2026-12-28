@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/desert/mark_dino.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="solid1"]
+radius = 1.2
+height = 5.5
+
+[sub_resource type="CylinderShape3D" id="solid2"]
+radius = 1.2
+height = 5.5
+
+[sub_resource type="CylinderShape3D" id="solid3"]
+radius = 1.2
+height = 5.5
+
+[sub_resource type="CylinderShape3D" id="solid4"]
+radius = 1.2
+height = 5.5
+
+[sub_resource type="BoxShape3D" id="solid5"]
+size = Vector3(6, 6, 12)
+
+[sub_resource type="BoxShape3D" id="solid6"]
+size = Vector3(3, 10, 4)
+
+[node name="MarkDino" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(-2.6, 2.75, -3.4)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(2.6, 2.75, -3)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(-2.4, 2.75, 2.4)
+shape = SubResource("solid3")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(2.5, 2.75, 2.9)
+shape = SubResource("solid4")
+
+[node name="Solid5" type="CollisionShape3D" parent="."]
+position = Vector3(0, 8.2, -1)
+shape = SubResource("solid5")
+
+[node name="Solid6" type="CollisionShape3D" parent="."]
+position = Vector3(0, 16, 7.5)
+shape = SubResource("solid6")

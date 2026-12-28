@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/desert/sign_rocks.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="solid1"]
+radius = 0.08
+height = 2.2
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(1, 0.8, 0.9)
+
+[node name="SignRocks" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(-0.75, 0.4, 0.05)
+shape = SubResource("solid2")

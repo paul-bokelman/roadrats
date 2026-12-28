@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/sign_left.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="solid1"]
-radius = 0.06
+radius = 0.08
 height = 2.3
 
 [node name="SignLeft" type="StaticBody3D"]

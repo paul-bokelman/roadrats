@@ -3,54 +3,47 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/mesa_b.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(217.5, 14, 152.2)
+size = Vector3(196, 15, 126)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(150, 14, 105)
+size = Vector3(154, 15, 99)
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(120, 18, 84)
+size = Vector3(100.8, 20, 64.8)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(114, 7, 79.8)
+size = Vector3(103.8, 5, 66.74)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(103.2, 18, 72.24)
+size = Vector3(93.74, 20, 60.26)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(67.2, 7, 47.04)
-
-[sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(57.6, 20, 40.32)
+size = Vector3(95.52, 4, 61.4)
 
 [node name="MesaB" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 7, 0)
+position = Vector3(0, 7.5, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0, 21, 0)
+position = Vector3(0, 22.5, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(0.1133, 34.76, -0.9933)
+position = Vector3(0, 37, 0)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(2.852, 47.26, 2.039)
+position = Vector3(0, 49.5, 0)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(-2.538, 59.76, 1.968)
+position = Vector3(0, 62, 0)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
-position = Vector3(-5.801, 72.26, -0.8507)
+position = Vector3(0, 74, 0)
 shape = SubResource("solid6")
-
-[node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(4.938, 85.76, 4.081)
-shape = SubResource("solid7")

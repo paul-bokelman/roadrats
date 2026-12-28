@@ -6,13 +6,13 @@
 size = Vector3(4.32, 3, 3.946)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(2.56, 2.2, 2.087)
+size = Vector3(2.56, 2.2, 2.172)
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(1.92, 2.6, 1.678)
+size = Vector3(1.92, 2.6, 1.446)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(3.36, 1.7, 3.133)
+size = Vector3(3.36, 1.7, 3.042)
 
 [node name="StackC" type="StaticBody3D"]
 
@@ -23,13 +23,13 @@ position = Vector3(0, 1.5, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0.09474, 4.1, 0.1334)
+position = Vector3(-0.1691, 4.1, 0.1366)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(-0.03272, 6.5, -0.0409)
+position = Vector3(-0.03079, 6.5, 0.4014)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(-0.1727, 8.65, -0.007873)
+position = Vector3(-0.1122, 8.65, 0.5566)
 shape = SubResource("solid4")
