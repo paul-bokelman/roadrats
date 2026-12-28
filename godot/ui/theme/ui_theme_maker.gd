@@ -83,7 +83,8 @@ static func _stand_alone() -> void:
 		_theme.set_constant(&"outline_size", kind, 0)
 		_theme.set_constant(&"shadow_outline_size", kind, 0)
 		_theme.set_color(&"font_shadow_color", kind, Color(_look.under, 0.0))
-	_theme.set_constant(&"outline_size", &"SmallText", _look.text_edge - 1)
+	for size: StringName in [&"outline_size", &"shadow_outline_size"]:      # (small words keep their insides)
+		_theme.set_constant(size, &"SmallText", _look.text_edge - 2)
 
 
 static func _edge(kind: StringName, wide: int) -> void:
