@@ -15,7 +15,7 @@ const SAGE := Color(0.52, 0.62, 0.42)
 const CACTUS := Color(0.30, 0.55, 0.36)
 const STRAW := Color(0.90, 0.74, 0.38)
 
-## The players, by slot. Each reads against sand, rock and sky, and none is the tiger's orange.
+## The players, by slot. Each reads against sand, rock and sky.
 const PLAYERS: Array[Color] = [
 	Color(0.10, 0.66, 0.92),   # blue
 	Color(0.93, 0.22, 0.22),   # red

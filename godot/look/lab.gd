@@ -1,5 +1,5 @@
 extends Node3D
-## The place to judge the look in: a stretch of road, with the game's own gas station, rig, tiger and crew, under the real air.
+## The place to judge the look in: a stretch of road, with the game's own gas station, rig and crew, under the real air.
 ##   tools/shot.sh /abs/out.png res://look/lab.tscn [--golden | --evening=0.5] [--graphics=0|1|2] [--from=x,y,z --at=x,y,z]
 ## Leaving the evening out shows midday. `--day` runs through a whole day (for tools/film.sh). `--drive` moves the camera up the road.
 ## `--costs` prints what each graphics level and effect takes on the graphics card, in milliseconds.
@@ -12,12 +12,10 @@ const CREW_TURN: Array[float] = [3.58, 2.97, 2.62, 2.27]
 
 @onready var _air := $Air as DesertAir
 @onready var _crew := $Crew as Node3D
-@onready var _cage := $Cage as Node3D
 
 var _running := false
 var _driving := false
 var _figures: Array[Figure] = []
-var _tiger: TigerBody
 
 
 func _ready() -> void:
@@ -38,10 +36,6 @@ func _ready() -> void:
 		var figure := Figure.create(Outfit.for_slot(i))
 		_crew.add_child(figure)
 		_figures.append(figure)
-	_tiger = TigerBody.new()
-	_tiger.curl = 1.0
-	_tiger.room = TigerCage.INSIDE
-	add_child(_tiger)
 	_stand(0.0)
 
 
@@ -56,8 +50,6 @@ func _process(delta: float) -> void:
 func _stand(delta: float) -> void:
 	for i: int in _figures.size():
 		_figures[i].pose(CREW_AT[i], CREW_TURN[i], Vector3.ZERO, delta)
-	_tiger.stand_on(_cage.global_transform)
-	_tiger.pose(Transform3D.IDENTITY, Vector3.ZERO, 0.0, 0.0, Tiger.Act.NONE, 0.0, 1.0, delta)
 
 
 func _costs() -> void:

@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://stops/gas_station/gas_station.tscn" id="station"]
 [ext_resource type="PackedScene" path="res://truck/look/truck.glb" id="truck"]
 [ext_resource type="PackedScene" path="res://truck/look/trailer.glb" id="trailer"]
-[ext_resource type="PackedScene" path="res://tiger/models/cage.glb" id="cage"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/boulder_c.glb" id="boulders"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/stack_b.glb" id="outcrop"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/cactus_a.glb" id="cactus"]
@@ -36,9 +35,6 @@ transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 0.0
 
 [node name="Trailer" parent="." instance=ExtResource("trailer")]
 transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 0.05, 3.0)
-
-[node name="Cage" parent="." instance=ExtResource("cage")]
-transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.0, 1.05, 3.82)
 
 [node name="Boulders0" parent="." instance=ExtResource("boulders")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, -0.3, -6)
@@ -129,3 +125,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.25, 0, -236)
 
 [node name="Pole8" parent="." instance=ExtResource("pole")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.24, 0, -274)
+
+[node name="WonkStraightPost" parent="." instance=ExtResource("wonk_straight_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.02, 7)
+
+[node name="WonkPost" parent="." instance=ExtResource("wonk_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.02, 7)
+
+[node name="WonkStraightSign" parent="." instance=ExtResource("wonk_straight_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.02, 5.5)
+
+[node name="WonkSign" parent="." instance=ExtResource("wonk_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 0.02, 5.5)
+
+[node name="WonkStraightDrum" parent="." instance=ExtResource("wonk_straight_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0.02, 9)
+
+[node name="WonkDrum" parent="." instance=ExtResource("wonk_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.02, 9)
+
+[node name="WonkStraightShack" parent="." instance=ExtResource("wonk_straight_shack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.02, 1)
+
+[node name="WonkShack" parent="." instance=ExtResource("wonk_shack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.02, 1)
