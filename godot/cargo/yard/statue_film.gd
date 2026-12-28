@@ -118,7 +118,7 @@ func _physics_process(delta: float) -> void:
 		"drag":
 			if _time > 0.8 and _done == 0:
 				_done = 1
-				_stand(me, Vector3(3.4, 0.05, -0.5), PI)
+				_stand(me, Vector3(3.4, 0.05, -0.5), 0.0)
 				Net.tell_all(Hands.of(me), &"has_heavy", [statue])
 				_wants.reach_held = true
 			elif _time > 1.5:

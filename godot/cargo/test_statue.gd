@@ -104,3 +104,22 @@ func test_pieces_on_the_rig_are_counted() -> void:
 	things.put_out(&"statue_arm_hip", Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(4.0, 0.3, 0.0)))
 	await seconds(1.0)
 	eq(cargo.pieces_on_rig(), [&"statue_head"] as Array[StringName], "only what lies on it")
+
+
+func test_one_alone_drags_it_slowly() -> void:
+	statue.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(4.0, 0.05, 0.0)))
+	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(4.0, 0.05, 1.1)))
+	me.yaw = trailer.global_rotation.y
+	await seconds(1.0)
+	var hands := Hands.of(me)
+	var was := statue.global_position
+	Net.tell_all(hands, &"has_heavy", [statue])
+	wants.reach_held = true
+	await seconds(0.3)
+	check(hands.heavy.thing == statue, "he has hold of it")
+	wants.move = Vector2(0, 1)
+	await seconds(4.0)
+	var went := statue.global_position.distance_to(was)
+	print("    one alone drags it %.2f m in 4 s; his strength is %.2f; it stands: %s; he holds it: %s" % [went, me.strength, statue.stands(), hands.heavy.thing == statue])
+	check(went > 0.8 and went < 4.0, "it comes along, slowly: %.2f m" % went)
+	check(statue.is_whole(), "and nothing breaks")
