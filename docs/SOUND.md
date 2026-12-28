@@ -103,7 +103,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **marble_fall** | It goes over, or off the trailer | 3 |
 | **rope_creak** | Rope under load: rare while the ropes are tight, more and more often as they work loose | 7 |
 | rope_slip | A rope gives a hand's width | 4 |
-| rope_off, rope_tie | A rope lets go or is undone; tied down | 3, 3 |
+| rope_off, rope_tie | A rope lets go or is undone; tied down or pulled tight | 3, 3 |
 
 ### People
 | Id | When | Takes |
