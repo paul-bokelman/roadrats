@@ -24,8 +24,8 @@ static func order(dice: RandomNumberGenerator) -> Array[RoadStretch]:
 	var stop := 0
 	for i in middle.size():
 		out.append(middle[i])
-		# (a stop after every second stretch; a fourth, while something still asks for it, before the last)
-		if stop < T.stops and (i % 2 == 1 or i == middle.size() - 1):
+		# (a stop after every second stretch)
+		if stop < T.stops and i % 2 == 1:
 			stop += 1
 			out.append(RoadStretch.make(Kind.SLOT, T.length_slot, &"", StringName("stop_%d" % stop)))
 	out.append(RoadStretch.make(Kind.SLOT, T.length_slot, &"", &"buyer"))

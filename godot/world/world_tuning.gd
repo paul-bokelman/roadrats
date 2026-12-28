@@ -9,7 +9,7 @@ extends Resource
 @export var length_hills := 560.0
 @export var length_ravine := 300.0
 @export var length_slot := 160.0          ## of the quiet road past a stop
-@export var stops := 4                    ## between the start and the buyer (three, once nothing asks for stop_4)
+@export var stops := 3                    ## between the start and the buyer
 
 @export_group("Bends", "bend_")
 @export var bend_flats := 110.0           ## tightest radius

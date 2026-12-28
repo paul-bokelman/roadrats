@@ -12,7 +12,7 @@ const T: WorldTuning = preload("res://world/world_tuning.tres")
 var seed_: int
 var tries := 1                            ## how many layouts were thrown away, and this one
 var stretches: Array[RoadStretch] = []
-var stops: Array[RoadSlot] = []           ## start, stop_1 to stop_3 (and stop_4 while something asks for it), buyer
+var stops: Array[RoadSlot] = []           ## start, stop_1 to stop_3, buyer
 var events: Array[RoadSlot] = []          ## stampede, dust_devil, ravine: in the order they come
 var gashes: Array[Gash] = []
 var tracks: Array[PackedVector2Array] = []               ## side tracks and shortcuts, on the map: they show in the ground

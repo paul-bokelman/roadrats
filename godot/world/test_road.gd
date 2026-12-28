@@ -4,7 +4,7 @@ extends TestSuite
 const T: WorldTuning = preload("res://world/world_tuning.tres")
 const Kind := RoadStretch.Kind
 const SEEDS := 24
-const KNOWN := 3727277196
+const KNOWN := 3222781377
 
 
 func test_the_same_seed_gives_the_same_road() -> void:

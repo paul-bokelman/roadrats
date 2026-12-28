@@ -18,6 +18,7 @@ var _tracks: Array[Rect2] = []            ## the room each of the road's tracks 
 var _plain := PackedByteArray()           ## by the road's samples: 1 where nothing may stand on the valley's floor
 var _clear := PackedVector3Array()        ## the same round places: x, z, how far round
 var _sand_mood := PackedColorArray()      ## the colour of the sand and of the rock, on the valley's map of squares
+var _second_mood := PackedColorArray()    ## the sand's second colour there, in patches
 var _rock_mood := PackedColorArray()
 var _floor_mood := PackedColorArray()     ## what lies on the valley's floor there: r dunes, g rock shelves, b dry washes
 
@@ -306,33 +307,31 @@ func _on_pad(stop: RoadSlot, x: float, z: float) -> float:
 func colour(x: float, z: float, flatness: float, away: float, out_there := -100.0, track := 0.0, dune := 0.0, wash := 0.0) -> Color:
 	var tint := _tint.get_noise_2d(x, z)
 	var mood := _mood(_sand_mood, x, z)
-	var out := mood.lerp(Palette.SAND_RED, smoothstep(0.0, 0.55, tint) * 0.6).lerp(Palette.SAND_PALE, smoothstep(0.05, 0.6, -tint) * 0.6)
-	# broad bands of redder and paler ground, drifts of pale sand out from the foot of the rock, scree right under it, and
-	# the top of a mesa red and bare
+	var out := mood.lerp(_mood(_second_mood, x, z), smoothstep(0.0, 0.5, tint) * 0.7)
+	# drifts of pale sand out from the foot of the rock; at its very foot and on its flat parts the rock's own dust, which
+	# is what look's rock wears where it lies flat (so no saw's edge shows where the two meet); a mesa's top red and bare
 	var rock := _mood(_rock_mood, x, z)
-	out = out.lerp(rock, 0.45 * smoothstep(0.1, 0.34, _wide.get_noise_2d(x * 5.0 + 210.0, z * 5.0 - 80.0)))
+	var dusty := Color(0.95, 0.78, 0.50).lerp(rock * 1.3, 0.35)
 	out = out.lerp(Palette.SAND_PALE, 0.5 * smoothstep(-54.0, -30.0, out_there) * (1.0 - smoothstep(-26.0, -12.0, out_there)))
-	out = out.lerp(rock, 0.6 * smoothstep(-16.0, -3.0, out_there) * (1.0 - smoothstep(4.0, 30.0, out_there)))
-	out = out.lerp(Palette.SAND_RED, 0.5 * smoothstep(8.0, 40.0, out_there))
+	out = out.lerp(dusty, 0.9 * smoothstep(-13.0, -5.0, out_there))
+	out = out.lerp(Palette.SAND_RED, 0.5 * smoothstep(48.0, 80.0, out_there))
 	# darker, stonier ground in patches; pale dunes; the bleached bed of a wash
 	out = out.lerp(Palette.DIRT, 0.6 * smoothstep(0.1, 0.36, _dunes.get_noise_2d(x * 1.7 + 77.0, z * 1.7)) * (1.0 - dune))
 	out = out.lerp(Palette.SAND_PALE, 0.75 * dune)
 	out = out.lerp(Color(0.95, 0.86, 0.72), 0.8 * wash)
 	out = out.lerp(Palette.SAND_PALE.lerp(Palette.DIRT, 0.3), 0.8 * track)
 	var steep := 1.0 - smoothstep(0.70, 0.88, flatness)
-	out = out.lerp(rock, steep)
+	out = out.lerp(dusty.lerp(rock, 0.5), steep)
 	var gravel := smoothstep(0.1, 0.5, _tint.get_noise_2d(x * 4.0 + 90.0, z * 4.0)) * 0.6 + 0.25 * (1.0 - smoothstep(6.0, 16.0, away))
 	out.a = 1.0 - clampf(maxf(gravel, steep), 0.0, 1.0)
 	return out
 
 
-## The colour of bare rock there: for the faces too steep for sand to lie on. Broad bands, level, a little crooked.
-func rock_colour(x: float, y: float, z: float) -> Color:
-	var mood := _mood(_rock_mood, x, z)
-	var level := y / 15.0 + 0.6 * _tint.get_noise_2d(x * 2.0, z * 2.0 + 200.0)
-	var band := level - floorf(level)
-	var out := mood.lerp(Palette.ROCK_RED, 0.75 * smoothstep(0.0, 0.12, band) * (1.0 - smoothstep(0.38, 0.5, band)))
-	out = out.lerp(Palette.ROCK_PALE, 0.7 * smoothstep(0.62, 0.7, band) * (1.0 - smoothstep(0.82, 0.9, band)))
+## The colour of bare rock there: for the faces too steep for sand to lie on. The stretch's rock, a little redder or paler
+## in broad patches; the strata are look's (its rock material draws them level), never the mesh's.
+func rock_colour(x: float, _y: float, z: float) -> Color:
+	var tint := _tint.get_noise_2d(x * 0.7 + 400.0, z * 0.7)
+	var out := _mood(_rock_mood, x, z).lerp(Palette.ROCK_RED, 0.3 * smoothstep(0.1, 0.5, tint)).lerp(Palette.ROCK_PALE, 0.25 * smoothstep(0.1, 0.5, -tint))
 	out.a = 1.0
 	return out
 
@@ -348,25 +347,56 @@ func _mood(moods: PackedColorArray, x: float, z: float) -> Color:
 
 ## Every stretch has its own colours; they run into each other over a hundred metres or so.
 func _paint_moods() -> void:
-	const SAND: Array[Color] = [Color(0.92, 0.75, 0.53), Color(0.82, 0.52, 0.37), Color(0.88, 0.67, 0.46), Color(0.87, 0.62, 0.42),
-			Color(0.81, 0.56, 0.44), Color(0.88, 0.68, 0.50)]
+	# look's five stretches (Palette, docs/ART.md): the sand, its second colour, the rock
+	const LOOKS: Array[Array] = [
+		[Palette.SAND_PALE, Palette.SAND_RED, Palette.ROCK_PALE],       # flats
+		[Palette.SAND_OCHRE, Palette.SAND_WHITE, Palette.ROCK],         # wash and dunes
+		[Palette.SAND_PALE, Palette.SAND, Palette.ROCK_BONE],           # striped hills
+		[Palette.SAND_RED, Palette.SAND, Palette.ROCK_RUST],            # canyon, ravine, the climb
+		[Palette.SAND_WHITE, Palette.SAND_ROSE, Palette.ROCK_PALE]]     # high mesa: the buyer
 	# what lies on the floor by each kind of stretch: dunes, shelves, washes
 	const FLOOR: Array[Color] = [Color(1.0, 0.0, 0.4), Color(0.0, 0.0, 0.0), Color(0.0, 0.5, 0.0), Color(0.25, 1.0, 1.0),
 			Color(0.0, 0.7, 0.6), Color(0.0, 0.0, 0.5)]
-	const ROCK: Array[Color] = [Color(0.88, 0.63, 0.46), Color(0.70, 0.37, 0.29), Color(0.84, 0.58, 0.43), Color(0.80, 0.49, 0.36),
-			Color(0.73, 0.42, 0.34), Color(0.80, 0.49, 0.36)]
+	# which look each stretch has: by its kind; the second flats are the dunes; a stop looks like the road before it
+	var looks := PackedInt32Array()
+	var flats := 0
+	var before := 2
+	for stretch: RoadStretch in road.stretches:
+		var look := before
+		match stretch.kind:
+			RoadStretch.Kind.FLATS:
+				look = 0 if flats == 0 else 1
+				flats += 1
+			RoadStretch.Kind.HILLS:
+				look = 2
+			RoadStretch.Kind.CANYON, RoadStretch.Kind.CLIMB, RoadStretch.Kind.RAVINE:
+				look = 3
+		if stretch.slot == &"buyer":
+			look = 4
+		looks.append(look)
+		before = look
+	var of_sample := PackedInt32Array()
+	of_sample.resize(road.points.size())
+	for n in road.stretches.size():
+		var to := road.stretches[n + 1].from if n + 1 < road.stretches.size() else road.length + Road.STEP
+		for i in range(int(road.stretches[n].from / Road.STEP), mini(int(to / Road.STEP), of_sample.size())):
+			of_sample[i] = looks[n]
 	var size := valley.squares()
 	_sand_mood.resize(size.x * size.y)
+	_second_mood.resize(size.x * size.y)
 	_rock_mood.resize(size.x * size.y)
 	_floor_mood.resize(size.x * size.y)
 	for y in size.y:
 		for x in size.x:
 			var which := valley.which(x, y)
-			_sand_mood[x + y * size.x] = SAND[road.kinds[which]] if which >= 0 else Palette.SAND
-			_rock_mood[x + y * size.x] = ROCK[road.kinds[which]] if which >= 0 else Palette.ROCK
+			var look: Array = LOOKS[of_sample[which]] if which >= 0 else LOOKS[0]
+			_sand_mood[x + y * size.x] = look[0]
+			_second_mood[x + y * size.x] = look[1]
+			_rock_mood[x + y * size.x] = look[2]
 			_floor_mood[x + y * size.x] = FLOOR[road.kinds[which]] if which >= 0 and _plain[which] == 0 else Color(0.0, 0.0, 0.0)
 	for pass_ in 3:
 		_sand_mood = _evened(_sand_mood, size)
+		_second_mood = _evened(_second_mood, size)
 		_rock_mood = _evened(_rock_mood, size)
 		_floor_mood = _evened(_floor_mood, size)
 
