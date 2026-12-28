@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.74,0.2,0.22)
+
+[sub_resource type="BoxMesh" id="m1"]
+size = Vector3(0.74,0.2,0.22)
+
+[node name="StatueArmPoint" type="Node3D"]
+
+[node name="Model" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("m1")
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("s1")

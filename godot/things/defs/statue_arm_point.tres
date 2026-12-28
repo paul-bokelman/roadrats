@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/statue_arm_point.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 1
+stuff = 10
+mass = 14.0
+friction = 0.7
+bounce = 0.05
+worth = 40.0
+hits_like = 14.0
+id = &"statue_arm_point"
+title = "Marble arm"
