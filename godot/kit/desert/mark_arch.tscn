@@ -11,7 +11,7 @@ radius = 4.16
 height = 16.5
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(70, 4, 30)
+size = Vector3(68.63, 4, 30)
 
 [node name="MarkArch" type="StaticBody3D"]
 
@@ -26,5 +26,5 @@ position = Vector3(18.4, 8.25, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(0, 2, 0)
+position = Vector3(-0.6856, 2, 0)
 shape = SubResource("solid3")

@@ -3,23 +3,23 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/mark_screen.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="solid1"]
-radius = 0.4
+radius = 0.3784
 height = 16
 
 [sub_resource type="CylinderShape3D" id="solid2"]
-radius = 0.4
+radius = 0.3784
 height = 16
 
 [sub_resource type="CylinderShape3D" id="solid3"]
-radius = 0.4
+radius = 0.3784
 height = 16
 
 [sub_resource type="CylinderShape3D" id="solid4"]
-radius = 0.4
+radius = 0.3784
 height = 16
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(22, 11, 0.6)
+size = Vector3(22, 11, 0.2784)
 
 [node name="MarkScreen" type="StaticBody3D"]
 
@@ -42,5 +42,5 @@ position = Vector3(9, 8, -0.4)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(0, 10.9, 0)
+position = Vector3(0, 10.9, -0.1608)
 shape = SubResource("solid5")

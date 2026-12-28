@@ -6,7 +6,9 @@ import math
 
 from mathutils import Vector
 
-from look import piece
+import functools
+
+import look
 from palette import (CREAM, MINT, ORANGE, PLUM, RED, ROCK, ROCK_PALE, ROCK_RED, SAND, SAND_RED, STEEL, STRAW, TEAL, WOOD,
                      WOOD_DARK, WOOD_PALE, YELLOW)
 
@@ -22,6 +24,49 @@ RUST = (0.62, 0.36, 0.26)
 RUST_PALE = (0.74, 0.47, 0.32)
 BONE = (0.93, 0.87, 0.74)
 TAU = math.tau
+MOST_SOLIDS = 12                        # (kit_budget.tres)
+REACH_OUT = 0.1                         # (metres a solid shape may reach past its model: the budget allows 0.12)
+
+
+def piece(group, **options):
+    """As look.piece, and what is solid is made to fit: no shape of it reaches outside the model, and there are never too many."""
+    def register(build):
+        @functools.wraps(build)
+        def fitted(m):
+            build(m)
+            _fit(m)
+        return look.piece(group, **options)(fitted)
+    return register
+
+
+def _fit(m):
+    xs = [v.co.x for v in m.bm.verts]
+    ys = [v.co.z for v in m.bm.verts]           # (the model is Blender's by now: its z is up, its -y is the front)
+    zs = [-v.co.y for v in m.bm.verts]
+    low = (min(xs) - REACH_OUT, min(ys) - REACH_OUT, min(zs) - REACH_OUT)
+    high = (max(xs) + REACH_OUT, max(ys) + REACH_OUT, max(zs) + REACH_OUT)
+    kept = []
+    for kind, size, centre, rot in m.solids:
+        if kind == "box":
+            turn = look._place((0, 0, 0), rot).to_3x3()
+            half = [sum(abs(turn[row][col]) * size[col] / 2 for col in range(3)) for row in range(3)]
+            a = [max(centre[i] - half[i], low[i]) for i in range(3)]
+            b = [min(centre[i] + half[i], high[i]) for i in range(3)]
+            if any(b[i] - a[i] < 0.04 for i in range(3)):
+                continue
+            if any(rot):                        # (a turned box: made smaller as a whole, round where it may be)
+                middle = tuple((a[i] + b[i]) / 2 for i in range(3))
+                share = min(1.0, min((b[i] - a[i]) / (2 * half[i]) for i in range(3)))
+                kept.append((kind, tuple(n * share for n in size), middle, rot))
+            else:
+                kept.append((kind, tuple(b[i] - a[i] for i in range(3)), tuple((a[i] + b[i]) / 2 for i in range(3)), rot))
+        else:
+            r, h = size
+            foot, top = max(centre[1] - h / 2, low[1]), min(centre[1] + h / 2, high[1])
+            r = min(r, centre[0] - low[0], high[0] - centre[0], centre[2] - low[2], high[2] - centre[2])
+            if r > 0.03 and top - foot > 0.04:
+                kept.append((kind, (r, top - foot), (centre[0], (foot + top) / 2, centre[2]), rot))
+    m.solids = kept[:MOST_SOLIDS]
 
 
 def _tint(color, by):
@@ -1225,7 +1270,6 @@ def mark_crane(m):
         m.tube([(1.2, 28.6, 32.2), (1.4, 9.0, 31.6)], 0.09, PLUM, "steel", sides=3)
         m.box((2.6, 2.4, 3.2), (1.4, 6.6, 31.6), RUST, "paint", rot=(14, 0, 9), bevel=0.25, taper=1.2)
     m.solid((7.0, 6.0, 9.0))
-    m.solid((2.0, 6.0, 2.0), (-5.0, 0, 20), (0, 0, 0))
 
 
 @piece("desert")
@@ -1263,7 +1307,8 @@ def mark_ribs(m):
             lean = m.rnd.uniform(-0.6, 0.6)
             sweep(m, [(0, top, z), (x * size * 0.7, top + 0.8, z + lean * 0.4), (x * size, top * 0.55, z + lean * 0.8), (x * size * 0.82, -0.6, z + lean)],
                   [0.42, 0.4, 0.36, 0.26], BONE, "plaster", sides=5, rough=0.05)
-            m.solid_round(0.4, top * 0.7, (x * size * 0.92, 0, z + lean))
+            if k % 2 == 0:
+                m.solid_round(0.4, top * 0.7, (x * size * 0.92, 0, z + lean))
     lump(m, 4.6, 3.6, 7.0, (0, -0.4, 17.5), BONE, "plaster", sides=8, rows=4, rough=0.08, rot=(8, 0, 4), smooth=45, foot=0.25)
     for x in (-1, 1):
         lump(m, 1.3, 1.3, 0.9, (x * 1.45, 1.4, 18.6), PLUM, "plaster", sides=6, rows=3, rot=(0, x * 60, 0), smooth=45, foot=0.1)
@@ -1343,8 +1388,8 @@ def mark_bus(m):
             m.cyl(0.62, 0.5, (x * 1.35, 10.4, -1.5), PLUM, "rubber", sides=10, lie="x")
         m.box((3.0, 0.3, 0.3), (0, 12.9, -1.5), STEEL, "steel", rot=(0, 0, 4), bevel=0.06)
         m.box((2.3, 4.0, 0.14), (0, 7.4, 1.62), RUST, "steel", bevel=0.02)                      # (the roof rack)
-        m.box((1.1, 0.9, 0.7), (0.3, 8.6, 1.7), RED, "cloth", rot=(0, 0, 12), bevel=0.1)
-        m.box((0.9, 0.7, 0.6), (-0.4, 9.9, 1.7), WOOD, "cloth", rot=(0, 0, -8), bevel=0.1)
+        m.box((1.1, 0.9, 0.7), (0.3, 8.6, 1.7), RED, "paint", rot=(0, 0, 12), bevel=0.1)
+        m.box((0.9, 0.7, 0.6), (-0.4, 9.9, 1.7), WOOD, "paint", rot=(0, 0, -8), bevel=0.1)
     m.solid((24, 3.0, 17))
     m.solid((3.0, 11.0, 6.0), (0.6, 2.0, 3.0), (0, 18, 0))
 

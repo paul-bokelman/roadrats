@@ -3,21 +3,21 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/mark_tail.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(6.5, 6.5, 20)
+size = Vector3(5.37, 5.37, 16.52)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(1.5, 14, 9)
+size = Vector3(0.8914, 8.32, 5.348)
 
 [node name="MarkTail" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 3.25, -4)
+position = Vector3(-1.156, 3.25, -4.588)
 rotation = Vector3(-0.279253, 0.349066, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(-3.4, 11.5, -10.5)
+position = Vector3(-3.4, 8.251, -10.5)
 rotation = Vector3(-0.279253, 0.349066, 0.122173)
 shape = SubResource("solid2")

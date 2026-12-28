@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/mark_tower.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(11, 18, 11)
+size = Vector3(11, 18, 10.53)
 
 [sub_resource type="CylinderShape3D" id="solid2"]
 radius = 5.6
@@ -14,7 +14,7 @@ height = 13
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 9, 0)
+position = Vector3(0, 9, 0.2331)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]

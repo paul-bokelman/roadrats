@@ -3,12 +3,12 @@
 [ext_resource type="PackedScene" path="res://kit/models/desert/slab_b.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(1.6, 3.6, 3)
+size = Vector3(0.9995, 3.585, 3)
 
 [node name="SlabB" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(-0.3, 1.8, 0)
+position = Vector3(0.0002614, 1.793, 0)
 shape = SubResource("solid1")
