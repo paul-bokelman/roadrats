@@ -43,6 +43,10 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	all.erase(self)
+	if def != null and def.is_small():           # (nobody keeps an exception for a body that is gone)
+		for player: Player in Player.everyone:
+			if is_instance_valid(player.mover):
+				player.mover.remove_collision_exception_with(solid)
 
 
 func _ready() -> void:
