@@ -196,3 +196,19 @@ def build_jar():
     X = settle(46); root = part('jar', solid_glass()+label()+shines(), sharp=40); part('glass', [shell()], parent=root)
     heap(X, 'pills_full', root); heap(X[:24], 'pills_half', root); heap(X[:8], 'pills_low', root)
     part('lid', lid(), (0, 0, LID), root, 40); grip('grip_r', (0, 0, .040), parent=root); grip('grip_l', (0, 0, .040), parent=root); return root
+
+def build_broken():
+    """What the jar leaves where it breaks: its foot with teeth of glass, three shards, the lid beside it. Only to look at."""
+    n = 18; r = random.Random(7); rad = .0440; lo, hi = .018, .060; T = 2*math.pi; G = ['eye_aqua', 'eye_shine']
+    ring = lambda q, z: [Vector((q*math.cos(T*i/n), q*math.sin(T*i/n), z)) for i in range(n)]
+    rows = [ring(q, z) for q, z in ((.0005, .005), (.033, .005), (.040, 0), (.0432, .004), (rad, .012))]
+    out = [Vector((rad*math.cos(T*i/n), rad*math.sin(T*i/n), r.uniform(lo, hi) if i % 2 else lo+.004)) for i in range(n)]; inn = [Vector((v.x*.88, v.y*.88, v.z+.001)) for v in out]
+    foot = kit.grid(rows+[out, inn]+[[Vector((v.x*.86, v.y*.86, v.z)) for v in row] for row in rows[::-1]], G, lambda a, b: 1 if a == len(rows) else 0, wrap=True)
+    def shard(seed, w, h, at, turn):
+        q = random.Random(seed); pts = [(-w/2, -h*.3), (w*.1, -h/2), (w/2, -h*.1), (w*.22, h/2), (-w*.3, h*.25)]; m = len(pts)
+        vs = [Vector((a+q.uniform(-.003, .003), b, .006-8*a*a+k)) for k in (0, .0042) for a, b in pts]
+        o = mesh(vs, [tuple(range(m))[::-1], tuple(range(m, 2*m))]+[(i, (i+1) % m, m+(i+1) % m, m+i) for i in range(m)], G, [0, 0]+[1]*m)
+        o.data.transform(Matrix.Translation((0, 0, -min(v.co.z for v in o.data.vertices)))); o.data.transform(Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z')); return o
+    top = lid(); top = top if isinstance(top, (list, tuple)) else [top]
+    kit.move(top, Matrix.Translation((.125, .035, .0165)) @ Matrix.Rotation(R(22), 4, 'X') @ Matrix.Translation((0, 0, -LID)))
+    return part('jar_broken', [foot, shard(1, .050, .064, (-.10, .06, 0), .7), shard(2, .038, .046, (.03, -.12, 0), 2.1), shard(3, .032, .030, (-.08, -.09, 0), 4.0), shard(4, .028, .034, (.09, -.06, 0), 5.2), *top], sharp=35)
