@@ -229,3 +229,22 @@ func test_it_lies_on_the_trucks_bed() -> void:
 	await seconds(3.0)
 	check(statue.ride == truck and not statue.stands() and statue.is_resting(), "it lies there and sleeps: on %s, at %s" % [statue.ride, statue.in_frame().origin])
 	check(statue.is_whole() and cargo.aboard, "whole, and aboard")
+
+
+## A place puts it down beside the trailer (2.6 m from the middle of the deck): whoever stands anywhere beside it reaches it, and it goes up.
+func test_it_is_heaved_from_where_it_was_put_beside_the_trailer() -> void:
+	await seconds(0.5)
+	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(2.6, 0.6, 0.0)))
+	check(statue.can_heave(), "at once: ride %s, frozen %s" % [statue.ride, statue.solid.freeze])
+	await seconds(1.5)
+	check(statue.can_heave(), "and once it has landed: ride %s, stands %s" % [statue.ride, statue.stands()])
+	var eyes := Vector3(0.0, 1.45, 0.0)
+	var worst := 0.0
+	for spot: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4), Vector3(2.4, 0, 0)]:
+		worst = maxf(worst, Component.distance(statue.global_position + spot + eyes, statue._heave))
+	check(worst <= statue._heave.reach, "reached from every side of it, and from 2.4 m: %.2f of %.2f m" % [worst, statue._heave.reach])
+	check(statue.heave(), "it is heaved up")
+	await until(func() -> bool: return not statue.is_heaved(), 8.0)
+	await seconds(1.0)
+	check(statue.ride == trailer and statue.stands(), "and stands on the trailer")
+	print("    put 2.6 m beside the trailer: reached from %.2f m at most (reach %.2f); heaved up" % [worst, statue._heave.reach])

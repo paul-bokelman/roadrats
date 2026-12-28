@@ -278,10 +278,13 @@ func _host() -> void:
 	await _agree("after the truck moved", CLOSE)
 	# Put on the ground behind the trailer, at once (a place does that with what fell off): it lies there for everybody.
 	lashing.undo(_rope_on(), null)
-	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
-	check(await until(func() -> bool: return statue.ride == null and statue.is_resting(), 12.0), "put behind the trailer it comes to rest")
-	await pause(2.5)
+	await pause(1.0)
+	statue.solid.freeze = true                             # (held still: one state of it goes out and no more, and he must still see it get there)
+	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.01, -4.5)))
+	await pause(3.0)
 	await _agree("put behind the trailer", 0.1)
+	statue.solid.freeze = false
+	statue.stir()
 	_tell("done")
 	await pause(1.0)
 

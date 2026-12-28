@@ -28,6 +28,8 @@ extends LooseTuning
 @export var heave_within := 6.0             ## metres from its place on the deck
 @export var heave_seconds: PackedFloat32Array = [6.0, 2.5, 1.8, 1.4]      ## for the whole way, by how many heave: one alone, two, three, four
 @export var heave_high := 0.6               ## metres over the straight way there
+@export var heave_reach := 3.5              ## metres from his eyes to its middle: from anywhere beside it, standing or lying
+@export var reach_height := 1.0             ## its middle, from its foot
 @export var helpers_within := 3.0           ## metres: whoever stands this near lends a hand
 @export_group("What it costs them")
 @export var tires_heaving: PackedFloat32Array = [0.35, 0.1, 0.06, 0.04]      ## of his strength, for each of them, for the whole way: with a friend it costs each a third of what it costs alone. (Dragging and carrying cost as any heavy thing: PlayerStrength)

@@ -77,7 +77,7 @@ func _physics_process(_delta: float) -> void:
 	_steps += 1
 	if statue == null or _steps % LOOKS_EVERY != 0 or not Net.is_host() or statue.is_lost:
 		return
-	var on_rig := statue.ride != null
+	var on_rig := statue.ride != null and not statue.is_heaved()      # (on its way up it is not on yet: nobody ties it or drives off)
 	var was := aboard
 	aboard = on_rig
 	if run == null:

@@ -58,9 +58,13 @@ func _ready() -> void:
 	_heave = Heave.new()
 	_heave.name = "Heave"
 	_heave.statue = self
-	_heave.seen_at = self
+	var middle := Marker3D.new()            # (reach is measured to its middle, whichever way it lies: from its foot a man at its head would be too far)
+	middle.name = "Middle"
+	middle.position = Vector3(0.0, numbers.reach_height, 0.0)
+	add_child(middle)
+	_heave.seen_at = middle
 	_heave.prompt = "Heave it up"
-	_heave.reach = 2.6
+	_heave.reach = numbers.heave_reach
 	solid.add_child(_heave)
 	_heave.used.connect(func(by: Node) -> void: heave(by as Player))
 	Net.player_ready.connect(func(id: int) -> void:
