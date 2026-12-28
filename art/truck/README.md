@@ -49,7 +49,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `hitch_pin` | Up 0.25 to uncouple |
 | `wheel_*`, `bumper_front` | Come off: a bare hub with its studs and a scraped bright face, two brackets stay. The bumper's origin is its rope-tied right end (-0.80, 0.50, 3.69): loose, it droops from there |
 | `hooter` | A bicycle hooter outside the driver's window, (1.05, 1.62, 2.20); its origin is the rubber bulb: squeeze it (scale) when the horn sounds |
-| `body` (with the bed, its walls and steps, and both wings), `windscreen` | Fixed |
+| `body` (with the bed, its walls and steps, and both wings), `windscreen` | Fixed. The windscreen is two panes, each 0.74 wide and 0.82 tall (y 1.50 to 2.32), a post 0.07 thick between them |
 
 **Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`, `dash_light` (0.28 in front of the gas dial and a little above: a small light there makes it readable at night; nearer, it bleaches the letters), `headlight` (on the glass of the lamp that works, the left one, (0.88, 0.97, 3.63), +Z ahead: the spot light goes here). Where loose things start (they are not in this file; moved so that no opening is blocked): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`; `1`, `3`, `4` and the cooler stand along the front wall, `5` and the spare by the left wall between the openings), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate), `spot_spare`, `spot_rope` (under the right rail). `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
 

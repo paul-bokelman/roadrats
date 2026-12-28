@@ -12,7 +12,7 @@ LEVELS = [(.58, .800, -1.90, -.68), (.76, .872, -1.955, -.635), (1.40, .892, -1.
           (2.15, .752, -1.565, -.71)]
 def cab_cols(w, f, b):
     m = (f+b)/2; ds, de = f+.27, b-.19
-    return [(0, f-.035), (.03, f-.035), (.11, f-.033), (w*.70, f+.012), (w*.80, f+.035), (w*.945, f+.13), (w, ds),
+    return [(0, f-.035), (.016, f-.035), (.11, f-.033), (w*.70, f+.012), (w*.80, f+.035), (w*.945, f+.13), (w, ds),
             (w+.004, ds+.09), (w+.012, m+.02), (w+.004, de-.08), (w, de), (w*.965, b-.045), (w*.84, b), (.50, b+.005), (.44, b+.006), (0, b+.008)]
 def ring(half):
     return [Vector(p) for p in half]+[Vector((-p[0], p[1], p[2])) for p in half[-2:0:-1]]
@@ -25,7 +25,7 @@ def cab():
     n = len(top); seg = lambda c: min(c, n-1-c)
     def hole(r, c):
         s = seg(c)
-        if 1 <= s <= 3 and 2 <= r <= 5: return True                 # windscreen, down to the belt: the road is read from the seat
+        if 1 <= s <= 3 and 2 <= r <= 6: return True                 # windscreen, down to the belt: the road is read from the seat
         if 13 <= s <= 14 and 3 <= r <= 5: return True               # back window
         return 6 <= s <= 9 and 1 <= r <= 5                          # doorway
     # inside: teal metal below the windows, bare worn metal round them, a cream headliner
@@ -78,15 +78,15 @@ def parts():
         return out
     wz = lambda z: -1.94+(z-1.5)*(.295/.53)
     for s in (1, -1):
-        c = [(.035, 1.405), (.09, 1.383), (.35, 1.383), (.59, 1.383), (.672, 1.425), (.678, 1.72), (.652, 1.965), (.59, 2.028), (.35, 2.022), (.09, 2.022), (.035, 1.99), (.035, 1.76)]
+        c = [(.021, 1.405), (.08, 1.383), (.35, 1.383), (.59, 1.383), (.672, 1.425), (.678, 1.72), (.655, 2.055), (.59, 2.125), (.35, 2.122), (.08, 2.122), (.021, 2.09), (.021, 1.76)]      # tall, and the post between the two panes thin: the road is read through it
         P = [(s*x, wz(z)-.03+.07*(x/.7)**2.4, z) for x, z in c]
-        B.append(rim(P, .025)); ws.append(mesh([Vector(p)+Vector((0, .02, 0)) for p in P], [tuple(range(len(P)))], 'glass', fix=False))
+        B.append(rim(P, .017)); ws.append(mesh([Vector(p)+Vector((0, .02, 0)) for p in P], [tuple(range(len(P)))], 'glass', fix=False))
     P = [(x, -.640-(z-1.5)*.08, z) for x, z in [(.49, 1.56), (.43, 1.512), (0, 1.508), (-.43, 1.512), (-.49, 1.56), (-.49, 1.96), (-.43, 2.012), (0, 2.018), (.43, 2.012), (.49, 1.96)]]
     B.append(rim(P, .02))
     # sun visor, an eyebrow over the glass
     vis = []
-    for t, (dz, dy) in enumerate(((0, -.006), (.012, -.07), (-.022, -.17), (-.07, -.245))):
-        vis.append([Vector((x*(1+.03*t), -1.60+dy+.13*abs(x/.72)**2.6, 2.115+dz-.035*abs(x/.72)**2.5)) for x in (-.74, -.62, 0, .62, .74)])
+    for t, (dz, dy) in enumerate(((0, -.006), (.012, -.06), (-.008, -.12), (-.032, -.165))):
+        vis.append([Vector((x*(1+.03*t), -1.575+dy+.13*abs(x/.72)**2.6, 2.205+dz-.035*abs(x/.72)**2.5)) for x in (-.74, -.62, 0, .62, .74)])
     v = grid(vis, 'paint_odd');
     if sum(p.normal.z for p in v.data.polygons) < 0: v.data.flip_normals()
     B.append(sub(v, 1, .026))
@@ -183,7 +183,7 @@ def bench():
 
 def visor(s):
     """Folded up under the roof; turns about X. The driver keeps a picture of a hen on his."""
-    h = Vector((s*.355, -1.585, 2.070)); d = Vector((0, .155, .070)).normalized(); n = Vector((1, 0, 0)).cross(d)
+    h = Vector((s*.355, -1.560, 2.150)); d = Vector((0, .155, .050)).normalized(); n = Vector((1, 0, 0)).cross(d)
     if n.z > 0: n = -n
     P = [box(h+d*.085, (.47, .165, .026), 'cloth_seat', .012, (math.atan2(d.z, d.y), 0, 0), seg=2), tube([h+Vector((-.21, 0, 0)), h+Vector((.21, 0, 0))], .010, 'chrome', 6)]
     if s > 0:
@@ -221,7 +221,7 @@ def hen(c):
     return P
 
 def dice():
-    h = Vector((-0.600, -1.565, 2.030)); return [tube([h, (-0.595, -1.558, 1.915)], .006, 'cloth_rope', 4), tube([h, (-0.550, -1.558, 1.975)], .006, 'cloth_rope', 4), box((-0.595, -1.558, 1.890), (.062, .062, .062), 'paint_odd', .012, (.2, .3, .4), seg=2), box((-0.538, -1.553, 1.950), (.062, .062, .062), 'paint_odd', .012, (.5, .2, .9), seg=2)], h
+    h = Vector((-0.600, -1.565, 2.115)); return [tube([h, (-0.595, -1.558, 2.000)], .006, 'cloth_rope', 4), tube([h, (-0.550, -1.558, 2.060)], .006, 'cloth_rope', 4), box((-0.595, -1.558, 1.975), (.062, .062, .062), 'paint_odd', .012, (.2, .3, .4), seg=2), box((-0.538, -1.553, 2.035), (.062, .062, .062), 'paint_odd', .012, (.5, .2, .9), seg=2)], h
 
 KNOBS = {'radio_knob_L': (RADIO+.070, -1.650, 1.333), 'radio_knob_R': (RADIO-.070, -1.650, 1.333)}
 def knob(at): return [lathe([(.012, 0), (.012, .012), (.026, .014), (.027, .036), (.020, .042), (0, .042)], 14, at, (0, 1, .12), 'paint_second'), box(Vector(at)+Vector((0, .044, .020)), (.006, .006, .016), 'toy_ink', 0)]
@@ -237,6 +237,6 @@ def door_parts(side, mat, tree_out):
     D.append(box((s*.845, -1.02, 1.26), (.03, .11, .026), 'chrome', .01)); D.append(box((s*.842, -1.24, 1.02), (.03, .44, .05), 'cloth_seat', .015, seg=2))     # inside: handle, armrest
     k = Vector((s*.838, -1.46, 1.13)); D += [lathe([(.030, 0), (.030, .010), (.018, .020), (0, .022)], 12, k, (-s, 0, 0), 'chrome'), tube([k+Vector((-s*.018, 0, 0)), k+Vector((-s*.030, .055, -.055))], .010, 'chrome', 6), lathe([(0, 0), (.017, .004), (.019, .024), (.012, .034), (0, .036)], 10, k+Vector((-s*.022, .058, -.058)), (-s, 0, 0), 'paint_second')]      # the window's crank
     for y, z, w, h, sd in ((-1.52, .79, .12, .035, 21), (-.94, .80, .06, .045, 22), (-1.60, 1.12, .022, .07, 23)): D.append(decal(dt, (s*2, y, z), (-s, 0, 0), (0, 1, 0), blob(w, h, sd+s), 'cloth_rust', 1 if w < .06 else 2))
-    for y, z, w, h, sd, m in ((-1.25, .84, .15, .045, 31, 'cloth_primer'), (-1.52, .95, .05, .06, 32, 'cloth_rust'), (-1.05, 1.36, .07, .022, 33, 'cloth_primer'), (-1.60, 1.30, .03, .05, 34, 'cloth_rust'), (-.92, .92, .04, .03, 35, 'cloth_primer')):      # kicked and elbowed for years
+    for y, z, w, h, sd, m in ((-1.25, .84, .15, .045, 31, 'toy_dirt'), (-1.52, .95, .05, .06, 32, 'toy_dirt'), (-1.05, 1.36, .07, .022, 33, 'toy_dirt'), (-1.60, 1.30, .03, .05, 34, 'toy_dirt'), (-.92, .92, .04, .03, 35, 'toy_dirt')):      # kicked and elbowed for years
         D.append(decal(dt, (s*.3, y, z), (s, 0, 0), (0, 1, 0), blob(w, h, sd+s), m, 2))
     return D
