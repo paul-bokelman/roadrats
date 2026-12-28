@@ -29,7 +29,7 @@ float sheen(vec3 n, vec3 l, vec3 v, float rough) {
 global uniform vec4 haze_near;   // rgb: linear, as bright as the sky. a: the most it hides
 global uniform vec4 haze_far;    // rgb. a: metres by which the colour has turned
 global uniform vec4 haze_span;   // metres where it begins, where it is thickest; the curve; how much it glows toward the sun
-global uniform vec4 haze_glow;   // rgb: the sun's light in it
+global uniform vec4 haze_glow;   // rgb: the sun's light in it. a: how far into the night it is (0 until day 0.85, 1 at night)
 global uniform vec4 haze_sun;    // xyz: toward the sun, in the world
 vec4 haze(vec3 vertex, mat4 to_world) {
 	float far = length(vertex);

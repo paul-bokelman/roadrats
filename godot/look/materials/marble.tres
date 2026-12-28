@@ -10,6 +10,7 @@ shader = ExtResource("shader")
 shader_parameter/marks = ExtResource("marks")
 shader_parameter/paint = ExtResource("paint")
 shader_parameter/rough = 0.34
+shader_parameter/moonlit = 0.032
 shader_parameter/shine = 0.65
 shader_parameter/wrap = 0.3
 shader_parameter/rim = 0.45

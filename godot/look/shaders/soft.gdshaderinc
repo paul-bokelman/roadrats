@@ -26,6 +26,7 @@ uniform float grain : hint_range(0.0, 1.0) = 0.0;     // wood, along u (UVs in m
 uniform vec4 worn : source_color = vec4(1.0);         // what shows where the paint has gone
 uniform float wear : hint_range(0.0, 1.0) = 0.0;      // how much of an edge is dry-brushed and worn through
 uniform float chips : hint_range(0.0, 1.0) = 0.0;     // flakes gone from the faces too
+uniform float moonlit : hint_range(0.0, 0.2) = 0.0;   // a faint cream light of its own at night: the statue only, so it is never lost
 uniform bool tinted = false;                          // takes the instance's own colour (players)
 instance uniform vec4 tint : source_color = vec4(1.0);
 
@@ -94,6 +95,7 @@ void fragment() {
 	SPECULAR = gloss * mix(0.22, 0.6, metal);        // (the sky barely shows in paint)
 	streak = hand.r;
 	glint = gloss;
+	EMISSION = vec3(1.0, 0.93, 0.8) * (moonlit * haze_glow.a);
 	FOG = haze(VERTEX, INV_VIEW_MATRIX);
 #ifdef SEE_THROUGH
 	ALPHA = there;

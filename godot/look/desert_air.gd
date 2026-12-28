@@ -15,6 +15,7 @@ const NIGHT: AirMood = preload("res://look/night.tres")
 const MOODS: Array[AirMood] = [MIDDAY, GOLDEN, LATE, SUNSET, AFTERGLOW, DUSK, NIGHT]
 const TIMES: PackedFloat32Array = [0.0, 0.6, 0.7, 0.8, 0.85, 0.9, 1.0]      ## when each mood is whole
 const GOLDEN_AT := 0.6
+const MOONLIT_FROM := 0.85                 ## from here to night, what is `moonlit` (the statue) takes on its own faint light
 const DUSK_AT := 0.9                      ## the sun's light is out; after it the moon's comes up
 const STEPS := 400.0                      ## a change of light redraws the fill light: only this fine
 const SKY_BRIGHTNESS := 1.3               ## as in the sky's shader
@@ -113,7 +114,7 @@ func _show_mood() -> void:
 	RenderingServer.global_shader_parameter_set(&"haze_near", Vector4(near.r, near.g, near.b, mood.haze_most))
 	RenderingServer.global_shader_parameter_set(&"haze_far", Vector4(far.r, far.g, far.b, mood.haze_turn))
 	RenderingServer.global_shader_parameter_set(&"haze_span", Vector4(mood.haze_begin, mood.haze_end, mood.haze_curve, mood.haze_sun))
-	RenderingServer.global_shader_parameter_set(&"haze_glow", Vector4(light.r, light.g, light.b, 0.0))
+	RenderingServer.global_shader_parameter_set(&"haze_glow", Vector4(light.r, light.g, light.b, clampf((day - MOONLIT_FROM) / (1.0 - MOONLIT_FROM), 0.0, 1.0)))
 	RenderingServer.global_shader_parameter_set(&"haze_sun", Vector4(to_sun.x, to_sun.y, to_sun.z, 0.0))
 	environment.tonemap_exposure = mood.exposure
 	_dust.visible = mood.dust > 0.02
