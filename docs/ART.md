@@ -102,5 +102,6 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 ## 6. Judge it in the lab
 `godot/look/lab.tscn`: a stretch of road with the game's own truck, crew, gas station and rocks. Never judge a model alone on a grey background.
 - One picture: `tools/shot.sh /abs/out.png res://look/lab.tscn --time=0.8 --from=x,y,z --at=x,y,z` (`--graphics=0` for Low).
+- The truck's headlight comes on in the lab after dusk (`lamp` is the view along its beam): night is judged with it on.
 - Every view at every time of day in one run: `tools/godot.sh --path godot --audio-driver Dummy --resolution 1280x720 res://look/lab.tscn -- --tour=/abs/folder [--views=road,truck] [--times=midday,night]`.
 - A film of the whole day: `tools/film.sh /abs/out.mp4 res://look/lab.tscn --day --seconds=7`.

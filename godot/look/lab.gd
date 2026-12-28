@@ -7,11 +7,13 @@ extends Node3D
 ## `--costs` prints what each graphics level and effect takes on the graphics card, in milliseconds.
 
 const DRIVE_SPEED := 18.0                ## metres a second
+const LAMPS_FROM := 0.85                 ## of the day: the truck's headlight is on after this
 ## Where the tour stands and what it looks at (`--tour=/abs/folder`): each at every time in TOUR_TIMES, in one run.
 const TOUR: Dictionary[String, Array] = {
 	"road": [Vector3(0, 1.7, 14), Vector3(0, 1.6, 0)],
 	"crew": [Vector3(8, 2.0, 6), Vector3(3, 1.2, -3)],
 	"truck": [Vector3(5.5, 1.8, -8.5), Vector3(2, 1.3, -5.5)],
+	"lamp": [Vector3(-2.5, 2.2, 1.5), Vector3(1.5, 0.6, -14)],
 	"station": [Vector3(12, 1.8, 2), Vector3(21, 1.5, -4)],
 	"things": [Vector3(-5.2, 1.1, 11.2), Vector3(-5.2, 0.5, 9)],
 	"shack": [Vector3(-15.8, 3.0, 5.2), Vector3(-16, 1.2, -1)],
@@ -57,12 +59,14 @@ func _ready() -> void:
 		_crew.add_child(figure)
 		_figures.append(figure)
 	_stand(0.0)
+	_light_lamps()
 
 
 func _process(delta: float) -> void:
 	_stand(delta)
 	if _running:
 		_air.day += delta / day_seconds
+		_light_lamps()
 	if _driving:
 		get_viewport().get_camera_3d().position.z -= DRIVE_SPEED * delta
 
@@ -70,6 +74,11 @@ func _process(delta: float) -> void:
 func _stand(delta: float) -> void:
 	for i: int in _figures.size():
 		_figures[i].pose(CREW_AT[i], CREW_TURN[i], Vector3.ZERO, delta)
+
+
+## The truck's one headlight comes on when it gets dark, as a crew would switch it.
+func _light_lamps() -> void:
+	($Truck as TruckLook).light(_air.day > LAMPS_FROM)
 
 
 ## Pictures of every view in TOUR at every time of day, into a folder: `--tour=/abs/folder`, with `--views=road,rock` and
@@ -86,6 +95,7 @@ func _tour(folder: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for time: String in times:
 		_air.day = TOUR_TIMES[time]
+		_light_lamps()
 		for i in 12:                             # (the fill light is redrawn over a few pictures)
 			await get_tree().process_frame
 		for view: String in views:
