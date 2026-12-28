@@ -16,7 +16,8 @@ extends Resource
 @export var jolts_from := 14.0              ## one jerk this hard and a rope slips at once: a washout or a rock taken flat out
 @export var jolt_slips := 0.25              ## so much looser for every metre per second per second over that
 @export var jolt_every := 0.4               ## seconds between two that count
-@export var works_crash := 0.08             ## for every metre a second the ride loses in a crash
+@export var crash_from := 4.0                ## metres a second the ride loses at once (a crash, a gust's or a cow's knock): gentler, a rope stays as it is
+@export var works_crash := 0.12             ## for every metre a second over that
 @export var varies := 0.3                   ## one rope works this much faster than the mean, another slower
 @export var tightens_from := 0.2            ## looser than this, using it pulls it tight; else it undoes it
 @export_group("Slack")

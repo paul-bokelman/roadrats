@@ -3,7 +3,7 @@ extends WorldView
 ## world_view.gd, and:
 ##   --kind=rocks --speed=14      over the first trouble of that kind at that speed, again and again, until it has had --for=90
 ##                                seconds of it, or the statue is off. --nth=1: the second of that kind
-##   --runs=rocks:8,rocks:14:2,washout:20   several, one after the other, and a table at the end (:2 the third of that kind)
+##   --runs=rocks:8,rocks:14:2,washout:20   several, one after the other, and a table at the end (:2 the third of that kind; a speed of 0: as fast as a careful driver takes it, RoadTrouble.speed())
 ##   --through   straight over what a careful driver steers round (a washout, the rocks)
 ##   --list      the troubles of seeds 1 to 8, and quits
 ##   --view=bed  from the truck's bed, back at it; --view=beside  from beside the trailer
@@ -71,6 +71,10 @@ func _begin() -> void:
 		for seed_number: int in range(1, 9):
 			print(seed_number, ": ", Road.make(seed_number).troubles().map(func(one: RoadTrouble) -> String: return "%s %.0f-%.0f (%.2f)" % [one.kind, one.from, one.to, one.hard]))
 		get_tree().quit()
+	if _args.has("dump"):                 # (only to measure the road: nothing works loose, so every run has its whole time)
+		Lashing.TUNING.works_rate = 0.0
+		Lashing.TUNING.jolt_slips = 0.0
+		Lashing.TUNING.works_crash = 0.0
 	if _args.has("runs"):
 		for one: String in _args["runs"].split(","):
 			_runs.append([StringName(one.get_slice(":", 0)), one.get_slice(":", 1).to_float(), one.get_slice(":", 2).to_int() if one.get_slice_count(":") > 2 else 0])
@@ -119,7 +123,7 @@ func _next() -> void:
 	_hardest = 0.0
 	_loosest = 0.0
 	_passes = 0
-	_driver.top = _runs[_run][1]
+	_driver.top = _runs[_run][1] if _runs[_run][1] > 0.0 else _trouble.speed()
 	if _args.has("through"):
 		_trouble.way = PackedVector2Array()
 	_dump = FileAccess.open("%s/%s%d_%d.txt" % [_args["dump"], _trouble.kind, _runs[_run][2], int(_driver.top)], FileAccess.WRITE) if _args.has("dump") else null

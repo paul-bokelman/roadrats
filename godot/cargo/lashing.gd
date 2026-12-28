@@ -79,7 +79,7 @@ func _ready() -> void:
 	if not Net.is_host():
 		return
 	socket.filled.connect(func(_thing: Thing, by: Player) -> void: tie(by))
-	mount.crashed.connect(func(speed: float) -> void: jolt(speed * TUNING.works_crash))
+	mount.crashed.connect(func(speed: float) -> void: jolt(maxf(speed - TUNING.crash_from, 0.0) * TUNING.works_crash))
 	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"show", [Array(_state), -1, null]))
 	for i in _starts_with:
 		tie()
