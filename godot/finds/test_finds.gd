@@ -4,6 +4,8 @@ extends TestSuite
 const MOST_TRIANGLES := 14000        ## in one find, the lantern apart
 const MOST_PIECES := 3               ## kit pieces in one find, the lantern apart
 const ROOM := 6.5                    ## metres from the middle: nothing of a find is further out
+const PLANK := Vector3(3.1, 0.25, 0.5)  ## what a spot for two hands has room for, along its x
+const APART := 0.35                   ## metres between two spots, at least
 const PLACES: Array[StringName] = [&"wreck", &"shack", &"camp", &"wreck", &"shack", &"camp", &"shack"]
 
 
@@ -39,6 +41,9 @@ func test_spots_are_where_loot_can_lie() -> void:
 			check(at.y >= -0.01, "%s: %s is under the ground" % [def.id, spot.name])
 			if spot.suits == FindSpot.HEAVY:
 				check(at.y < 0.3 and not spot.high, "%s: %s is heavy and not on the ground" % [def.id, spot.name])
+			for other: FindSpot in spots:
+				check(other == spot or at.distance_to(Kit.place_in(find, other).origin) > APART, "%s: %s and %s are one place" % [def.id, spot.name, other.name])
+		check(spots.any(func(spot: FindSpot) -> bool: return spot.suits != FindSpot.SMALL and not spot.high), "%s: nowhere easy for a gas can or a plank" % def.id)
 		find.free()
 
 
@@ -76,7 +81,8 @@ func test_finds_are_solid_and_their_rails_can_be_held() -> void:
 		find.free()
 
 
-## Loot is put down on a mark: something solid is under it (the ground, a seat, a shelf, a roof) and nothing solid is in it.
+## Loot is put down on a mark: something solid is under it (the ground, a seat, a shelf, a roof), nothing solid is in it,
+## and where it suits two hands or more a plank has room to lie along it.
 func test_every_spot_has_something_under_it() -> void:
 	var ground := StaticBody3D.new()
 	var flat := CollisionShape3D.new()
@@ -94,6 +100,10 @@ func test_every_spot_has_something_under_it() -> void:
 		finds.append(find)
 	await steps(3)
 	var space := get_viewport().find_world_3d().direct_space_state
+	var long := PhysicsShapeQueryParameters3D.new()         # (the longest thing of two hands: a plank, lying along the mark's x)
+	long.shape = BoxShape3D.new()
+	(long.shape as BoxShape3D).size = PLANK
+	long.collision_mask = Layers.WORLD
 	for find: Find in finds:
 		for spot: FindSpot in find.spots():
 			var at := spot.global_position
@@ -102,6 +112,9 @@ func test_every_spot_has_something_under_it() -> void:
 			if not under.is_empty():
 				var gap := at.y - (under["position"] as Vector3).y
 				check(gap > -0.2, "%s: %s is %.2f m inside something solid" % [find.id, spot.name, -gap])
+			if spot.suits != FindSpot.SMALL:
+				long.transform = spot.global_transform.translated_local(Vector3.UP * 0.2)
+				check(space.intersect_shape(long, 1).is_empty(), "%s: no room for a plank at %s (%s)" % [find.id, spot.name, spot.position])
 		find.queue_free()
 	ground.queue_free()
 

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/spilled_load.tscn" id="spilled_load"]
 [ext_resource type="PackedScene" path="res://kit/finds/spilled_melons.tscn" id="spilled_melons"]
-[ext_resource type="PackedScene" path="res://kit/finds/find_lantern.tscn" id="find_lantern"]
+[ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [node name="SpilledLoad" type="Node3D"]
 script = ExtResource("find")
@@ -21,7 +21,7 @@ position = Vector3(0, 0, 0)
 position = Vector3(0.3276, 1.438, -1.634)
 rotation = Vector3(0, 0.34907, 0)
 script = ExtResource("spot")
-suits = &"two_hands"
+suits = &"small"
 high = true
 
 [node name="Spot2" type="Marker3D" parent="Spots"]
@@ -33,7 +33,7 @@ high = true
 
 [node name="Spot3" type="Marker3D" parent="Spots"]
 position = Vector3(-1.8, 0, -0.8)
-rotation = Vector3(0, 0.5236, 0)
+rotation = Vector3(0, 1.309, 0)
 script = ExtResource("spot")
 suits = &"heavy"
 
@@ -51,7 +51,7 @@ suits = &"small"
 
 [node name="Spot6" type="Marker3D" parent="Spots"]
 position = Vector3(-0.4, 0, 2.6)
-rotation = Vector3(0, 1.0472, 0)
+rotation = Vector3(0, 1.309, 0)
 script = ExtResource("spot")
 suits = &"two_hands"
 
@@ -67,6 +67,7 @@ position = Vector3(0.6, 0, 1.6)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
 position = Vector3(0, 0.2, 0)

@@ -257,6 +257,7 @@ def hermit(m, site):
     site.spot("small", (3.42, 0.60, 3.38), -50)
     site.spot("heavy", (4.6, 0, 0.2), 40)
     site.lamp((-0.35, 2.78, -1.02))
+    site.spot("two_hands", (-3.8, 0, 3.4), -20)                    # (on the sand beside it: room for a plank or a can)
 
 
 @bits()
@@ -560,6 +561,7 @@ def cowboy_camp(m, site):
     site.spot("heavy", (3.6, 0, 1.2), 30)
     site.spot("small", (1.4, 0.5, 3.4), 40)
     site.spot("two_hands", (-3.4, 0, 3.2), -20)
+    site.spot("two_hands", (3.6, 0, 3.6), 30)                    # (on the sand beside it: room for a plank or a can)
 
 
 @bits()

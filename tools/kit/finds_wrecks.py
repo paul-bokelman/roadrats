@@ -85,6 +85,7 @@ def nose_dive(m, site):
     site.spot("heavy", (-2.0, 0, -0.2), 15)
     site.spot("small", (0.1, 0, 2.5), 0)
     site.lamp((3.6, 0, 1.9))
+    site.spot("two_hands", (3.6, 0, 0.6), 70)                    # (on the sand beside it: room for a plank or a can)
 
 
 @bits(shadow=True)
@@ -241,6 +242,7 @@ def tail_end(m, site):
     site.spot("heavy", (2.4, 0, 3.9), 10)
     site.spot("small", (-2.9, 0, 3.6), 80)
     site.lamp((-1.6, 0, 3.3))
+    site.spot("two_hands", (-3.6, 0, 1.2), 60)                    # (on the sand beside it: room for a plank or a can)
 
 
 @piece("finds")
@@ -403,6 +405,7 @@ def school_bus(m, site):
         site.spot("heavy", (-4.3, 0, -1.6), 20)
         site.lamp((3.6, 1.5, 0.2))
     site.also("school_bus_inside", BUS_AT, BUS_TURN)
+    site.spot("two_hands", (2.5, 0, 3.6), 15)                    # (on the sand beside it: room for a plank or a can)
 
 
 @bits()

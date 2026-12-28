@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/miners_shack.tscn" id="miners_shack"]
 [ext_resource type="PackedScene" path="res://kit/finds/miners_cart.tscn" id="miners_cart"]
-[ext_resource type="PackedScene" path="res://kit/finds/find_lantern.tscn" id="find_lantern"]
+[ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [node name="MinersShack" type="Node3D"]
 script = ExtResource("find")
@@ -42,7 +42,7 @@ suits = &"two_hands"
 
 [node name="Spot5" type="Marker3D" parent="Spots"]
 position = Vector3(-0.414, 0, 1.972)
-rotation = Vector3(0, 1.2217, 0)
+rotation = Vector3(0, 0.43633, 0)
 script = ExtResource("spot")
 suits = &"heavy"
 
@@ -56,7 +56,7 @@ high = true
 position = Vector3(3, 1, 2.6)
 rotation = Vector3(0, 0.20944, 0)
 script = ExtResource("spot")
-suits = &"two_hands"
+suits = &"small"
 
 [node name="Spot8" type="Marker3D" parent="Spots"]
 position = Vector3(3.2, 0, -0.45)
@@ -70,6 +70,7 @@ position = Vector3(-4.3, 0.88, 1.3)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
 position = Vector3(0, 0.2, 0)

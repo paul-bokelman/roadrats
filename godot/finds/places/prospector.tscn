@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/prospector.tscn" id="prospector"]
 [ext_resource type="PackedScene" path="res://kit/finds/prospector_fire.tscn" id="prospector_fire"]
-[ext_resource type="PackedScene" path="res://kit/finds/find_lantern.tscn" id="find_lantern"]
+[ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [node name="Prospector" type="Node3D"]
 script = ExtResource("find")
@@ -25,7 +25,7 @@ suits = &"small"
 
 [node name="Spot2" type="Marker3D" parent="Spots"]
 position = Vector3(-2.158, 0, -0.7886)
-rotation = Vector3(0, -0.69813, 0)
+rotation = Vector3(0, -1.2217, 0)
 script = ExtResource("spot")
 suits = &"two_hands"
 
@@ -38,7 +38,6 @@ high = true
 
 [node name="Spot4" type="Marker3D" parent="Spots"]
 position = Vector3(2.552, 0, -0.09943)
-rotation = Vector3(0, 1.0472, 0)
 script = ExtResource("spot")
 suits = &"heavy"
 
@@ -66,6 +65,7 @@ position = Vector3(-1.27, 0.66, 3.7)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
 position = Vector3(0, 0.2, 0)

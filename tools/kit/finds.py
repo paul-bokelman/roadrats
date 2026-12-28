@@ -16,7 +16,7 @@ from pathlib import Path
 
 from mathutils import Matrix, Vector
 
-from look import _place, piece
+from look import PIECES, Model, _place, piece
 from palette import *  # noqa: F403
 
 GODOT = Path(__file__).resolve().parent.parent.parent / "godot"
@@ -69,6 +69,7 @@ class Site:
             raise ValueError(f"{name}: {len(self.spots)} spots, a find has four to eight")
         if self.lantern is None:
             raise ValueError(f"{name}: no place for its lamp")
+        self._make_room()
         (GODOT / "finds/places").mkdir(parents=True, exist_ok=True)
         (GODOT / "finds/places" / f"{name}.tscn").write_text(self._scene())
         def_file = GODOT / "finds/defs" / f"{name}.tres"
@@ -76,11 +77,35 @@ class Site:
             def_file.parent.mkdir(parents=True, exist_ok=True)
             def_file.write_text(DEF.format(name=name, title=self.title, kind=self.kind))
 
+    def _make_room(self):
+        """A spot for two hands or more has room for the longest such thing, a plank lying along the mark's x. Where it has
+        not, the mark is turned; on the ground it is also moved a little; up on something it becomes a spot for small things."""
+        blocks = [(kind, size, _place(centre, rot).inverted()) for kind, size, centre, rot in self.m.solids]
+        for other, at, rot in self.others:
+            model = Model(other)
+            PIECES[other]["build"](model)
+            blocks += [(kind, size, (_place(at, rot) @ _place(centre, turn)).inverted()) for kind, size, centre, turn in model.solids]
+            model.bm.free()
+        blocks.append(("cylinder", (0.12, 0.44), _place((self.lantern[0], self.lantern[1] + 0.22, self.lantern[2]), (0, 0, 0)).inverted()))
+        turns = [0] + [side * step for step in range(15, 91, 15) for side in (1, -1)]
+        moves = [(0.0, 0.0)] + [(math.cos(a) * far, math.sin(a) * far) for far in (0.4, 0.8, 1.2, 1.6, 2.0) for a in (k * math.tau / 8 for k in range(8))]
+        for i, (suits, at, turn, high) in enumerate(self.spots):
+            if suits == "small":
+                continue
+            tries = [(x, z, by) for x, z in (moves if at[1] < 0.05 else moves[:1]) for by in turns]
+            room = next(((x, z, by) for x, z, by in tries if _room(blocks, (at[0] + x, at[1], at[2] + z), turn + by)), None)
+            if room is None:
+                print(f"KIT finds/{self.m.name}: spot {i + 1} has no room for a plank" + ("" if at[1] < 0.05 else ": it is for small things now"))
+                self.spots[i] = ("small" if at[1] >= 0.05 else suits, at, turn, high)
+            else:
+                self.spots[i] = (suits, (at[0] + room[0], at[1], at[2] + room[1]), turn + room[2], high)
+
     def _scene(self):
         name = self.m.name
-        pieces = [name] + sorted({other[0] for other in self.others}) + ["find_lantern"]
+        pieces = [name] + sorted({other[0] for other in self.others})
         head = ['[ext_resource type="Script" path="res://finds/find.gd" id="find"]', '[ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]']
         head += [f'[ext_resource type="PackedScene" path="res://kit/finds/{p}.tscn" id="{p}"]' for p in pieces]
+        head.append('[ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]')
         shapes = []
         nodes = [f'[node name="{_title(name)}" type="Node3D"]\nscript = ExtResource("find")\nkind = &"{self.kind}"']
         nodes.append(f'[node name="Model" parent="." instance=ExtResource("{name}")]')
@@ -96,7 +121,7 @@ class Site:
             nodes.append(f'[node name="Rail{i}" type="StaticBody3D" parent="Rails"]\nposition = Vector3({_v(at)})' + _turned(rot) + "\ncollision_layer = 64\ncollision_mask = 0")
             nodes.append(f'[node name="Shape" type="CollisionShape3D" parent="Rails/Rail{i}"]\nshape = SubResource("rail{i}")')
         nodes.append(f'[node name="Lamp" type="Node3D" parent="."]\nposition = Vector3({_v(self.lantern)})\nvisible = false')
-        nodes.append('[node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]')
+        nodes.append('[node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]\ncast_shadow = 0')     # (only its model: nothing solid stands where no lamp is seen)
         nodes.append('[node name="Light" type="OmniLight3D" parent="Lamp"]\nposition = Vector3(0, 0.2, 0)\nlight_color = Color(1, 0.78, 0.46, 1)\nlight_energy = 2.5\nomni_range = 9.0\nomni_attenuation = 1.4')
         return "\n\n".join(["[gd_scene format=3]", "\n".join(head)] + shapes + nodes) + "\n"
 
@@ -113,6 +138,23 @@ title = "{title}"
 kind = &"{kind}"
 scene = ExtResource("2")
 """
+
+
+def _room(blocks, at, turn, long=1.75, wide=0.36, near=0.1):
+    """Whether a plank lying on `at` along the x of a mark turned by `turn` degrees touches none of the solids, inside the pad."""
+    place = _place(at, (0, turn, 0))
+    for i in range(-16, 17):
+        for z in (-wide, -wide / 2, 0.0, wide / 2, wide):
+            for y in (0.06, 0.2, 0.34):
+                point = place @ Vector((i * long / 16, y, z))
+                if max(abs(point.x), abs(point.z)) > PAD + 0.3:
+                    return False
+                for kind, size, inside in blocks:
+                    p = inside @ point
+                    if abs(p.y) <= size[1] / 2 + near and (
+                            math.hypot(p.x, p.z) <= size[0] + near if kind == "cylinder" else abs(p.x) <= size[0] / 2 + near and abs(p.z) <= size[2] / 2 + near):
+                        return False
+    return True
 
 
 def find(kind, title, **options):
@@ -271,14 +313,13 @@ def drum(m, at, color, rot=(0, 0, 0), r=0.30, h=0.88):
 
 # --- What every find shares ------------------------------------------------------------------------
 
-@piece("finds", shadow=False)
+@piece("finds", scene=None)
 def find_lantern(m):
     """A storm lantern somebody left burning."""
     m.lathe([(0.085, 0), (0.095, 0.02), (0.095, 0.06), (0.05, 0.08)], (0, 0, 0), RED, "paint", sides=10)
     m.lathe([(0.05, 0.08), (0.075, 0.13), (0.075, 0.22), (0.05, 0.27)], (0, 0, 0), WARM, "glow", sides=10)
     m.lathe([(0.06, 0.27), (0.07, 0.29), (0.03, 0.33), (0.03, 0.36)], (0, 0, 0), RED, "paint", sides=10)
     m.tube([(-0.085, 0.10, 0), (-0.10, 0.30, 0), (0, 0.42, 0), (0.10, 0.30, 0), (0.085, 0.10, 0)], 0.008, CAGE, "paint", sides=4)
-    m.solid_round(0.09, 0.36)
 
 
 @piece("finds", scene=None)

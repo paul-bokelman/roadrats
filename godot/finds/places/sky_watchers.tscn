@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/sky_watchers.tscn" id="sky_watchers"]
 [ext_resource type="PackedScene" path="res://kit/finds/sky_watchers_things.tscn" id="sky_watchers_things"]
-[ext_resource type="PackedScene" path="res://kit/finds/find_lantern.tscn" id="find_lantern"]
+[ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [sub_resource type="BoxShape3D" id="rail1"]
 size = Vector3(0.76, 3.1, 0.08)
@@ -36,13 +36,12 @@ high = true
 
 [node name="Spot3" type="Marker3D" parent="Spots"]
 position = Vector3(-2.661, 0, -1.061)
-rotation = Vector3(0, 0.69813, 0)
+rotation = Vector3(0, 0.43633, 0)
 script = ExtResource("spot")
 suits = &"two_hands"
 
 [node name="Spot4" type="Marker3D" parent="Spots"]
 position = Vector3(2.766, 0, -0.9348)
-rotation = Vector3(0, 0.2618, 0)
 script = ExtResource("spot")
 suits = &"two_hands"
 
@@ -78,6 +77,7 @@ position = Vector3(0.5, 0, -1.9)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
 position = Vector3(0, 0.2, 0)
