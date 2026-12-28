@@ -152,7 +152,7 @@ occlusion_culling/use_occlusion_culling=true
 
 haze_near={
 "type": "vec4",
-"value": Vector4(1, 0.9, 0.7, 0.88)
+"value": Vector4(1, 0.9, 0.7, 0)
 }
 haze_far={
 "type": "vec4",

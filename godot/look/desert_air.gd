@@ -41,11 +41,22 @@ var evening: float:
 	set(value):
 		day = clampf(value, 0.0, 1.0) * GOLDEN_AT
 
+static var _airs := 0                     ## how many there are: with none, nothing is hazed (a model on a plain ground, a menu)
 var _held := -1.0                         ## `--air-day=0.9` on the command line: that time, whatever the scene asks for
 
 @onready var sun := $Sun as DirectionalLight3D
 @onready var environment: Environment = ($World as WorldEnvironment).environment
 @onready var _dust := $Dust as GPUParticles3D
+
+
+func _enter_tree() -> void:
+	_airs += 1
+
+
+func _exit_tree() -> void:
+	_airs -= 1
+	if _airs == 0:
+		RenderingServer.global_shader_parameter_set(&"haze_near", Vector4.ZERO)
 
 
 func _ready() -> void:
