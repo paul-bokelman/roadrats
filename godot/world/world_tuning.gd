@@ -63,8 +63,9 @@ extends Resource
 
 @export_group("Troubles", "trouble_")
 @export var trouble_apart := Vector2(250.0, 400.0)      ## from one to the next
-@export var trouble_washboard := 0.045    ## half the height of its waves, at the worst
+@export var trouble_washboard := 0.075    ## half the height of its waves, at the worst
 @export var trouble_ruts := 0.2           ## how deep
+@export var trouble_hole := 0.15          ## and how much deeper a hole in a rut is
 @export var trouble_ditch := 0.75         ## a washout's depth
 @export var trouble_gap := Vector2(1.2, 2.5)            ## and its width
 @export var trouble_dune := 0.4           ## how high sand lies over the road

@@ -138,16 +138,21 @@ func rough(metres: float, across: float) -> float:
 	var edge := 1.0 - smoothstep(4.0, 5.2, absf(across))
 	match t.kind:
 		&"washboard":
-			return T.trouble_washboard * (0.6 + 0.4 * t.hard) * sin(u * TAU / 1.9 + 0.5 * sin(across * 0.9 + t.phase)) * ends * edge
+			# (waves 1.9 m long: a spring is jolted when it is pressed in at about 2.5 m/s, which these do from 9 m/s at
+			# their worst and from 13 m/s at their mildest)
+			return T.trouble_washboard * (0.75 + 0.25 * t.hard) * sin(u * TAU / 1.9 + 0.5 * sin(across * 0.9 + t.phase)) * ends * edge
 		&"ruts":
+			# two deep grooves that wander under the wheels, with holes in them: a hole's far side is a step up
 			var deep := T.trouble_ruts * (0.5 + 0.5 * t.hard) * ends * edge
-			var wander := 0.7 * sin(u * TAU / 23.0 + t.phase)
+			var wander := 0.35 * sin(u * TAU / 23.0 + t.phase)
 			var out := 0.0
 			for rut: float in [-1.0, 1.0]:
-				var off := (across - rut - wander) / 0.4
-				out -= deep * exp(-off * off)
-			var hole := sin(u * TAU / 7.3 + t.phase) * sin(across * 1.9 + u * 0.31)
-			return out - 0.7 * deep * maxf(hole - 0.55, 0.0) / 0.45
+				var off := (across - rut - wander) / 0.45
+				var every := 9.0 + 2.5 * rut
+				var along := fposmod(u + t.phase * 3.0 + rut * 2.0, every)
+				var hole := smoothstep(0.0, 0.5, along) * (1.0 - smoothstep(1.3, 1.6, along))
+				out -= (deep + T.trouble_hole * (0.6 + 0.4 * t.hard) * hole * ends) * exp(-off * off)
+			return out
 		&"rocks":
 			return 0.035 * sin(u * 3.1 + across * 2.3) * sin(u * 1.7 - across * 3.7 + t.phase) * ends * edge
 		&"loose_climb":

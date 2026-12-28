@@ -142,6 +142,9 @@ func test_troubles_and_finds() -> void:
 		var finds := road.finds()
 		check(finds.size() >= T.finds.x and finds.size() <= T.finds.y, "%s: %d finds" % [name, finds.size()])
 		for find: RoadSlot in finds:
+			near(road.distance(find.junction.origin), 6.5, "seed %d, %s: its junction is on the verge" % [number, find.id], 0.3)
+			check(find.junction_metres < find.metres and find.metres - find.junction_metres < 45.0, "seed %d, %s: its track leaves the road before it" % [number, find.id])
+		for find: RoadSlot in finds:
 			var off := road.distance(find.place.origin)
 			check(off > 18.0 and off < 122.0, "%s: %s lies %d m off the road" % [name, find.id, off])
 			check(find.kind in RoadExtras.FIND_KINDS, "%s: %s is a %s" % [name, find.id, find.kind])

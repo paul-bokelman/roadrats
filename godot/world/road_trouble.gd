@@ -4,7 +4,7 @@ extends RefCounted
 
 const KINDS: Array[StringName] = [&"washboard", &"ruts", &"rocks", &"loose_climb", &"sand", &"washout"]
 ## How fast a careful driver takes each (metres a second).
-const SPEEDS: Dictionary[StringName, float] = {&"washboard": 12.0, &"ruts": 10.0, &"rocks": 7.0, &"loose_climb": 14.0, &"sand": 11.0, &"washout": 4.5}
+const SPEEDS: Dictionary[StringName, float] = {&"washboard": 12.0, &"ruts": 9.5, &"rocks": 7.0, &"loose_climb": 14.0, &"sand": 11.0, &"washout": 4.5}
 
 var kind: StringName
 var from: float                  ## metres along the road
@@ -23,6 +23,11 @@ var way := PackedVector2Array()
 
 ## How fast to take it.
 func speed() -> float:
+	match kind:
+		&"washboard":
+			return SPEEDS[kind] - 3.5 * hard
+		&"ruts":
+			return SPEEDS[kind] - 3.0 * hard
 	return SPEEDS[kind]
 
 

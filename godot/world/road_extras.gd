@@ -203,6 +203,10 @@ static func _find(road: Road, metres: float, side: float, off: float, dice: Rand
 	# its track: off the road a little before it, in a curve
 	var lead := clampf(off * 0.8, 14.0, 40.0)
 	var begins := road.at(metres - lead).origin
+	var leaves := road.at(metres - lead)
+	slot.side = side
+	slot.junction_metres = metres - lead
+	slot.junction = Transform3D(leaves.basis, leaves.origin + leaves.basis.x * side * 6.5)
 	var bends := road.at(metres - lead * 0.25).origin + out * minf(off * 0.35, 12.0)
 	var track := PackedVector2Array()
 	for step in 13:
