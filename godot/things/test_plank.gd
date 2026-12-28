@@ -129,3 +129,45 @@ func test_against_a_ledge_two_are_a_ramp() -> void:
 	check(truck.global_position.z > 24.0 and truck.global_position.y > 0.3, "the truck is up: %.1f m along, %.2f high" % [truck.global_position.z, truck.global_position.y])
 	check(jolt < 1.2, "without a jolt: %.2f m/s up or down at most" % jolt)
 	check(await until(func() -> bool: return planks[0].is_laid() and planks[1].is_laid(), 2.0), "and the planks are ground again")
+
+
+func test_bogged_in_sand_a_wheel_on_a_plank_stands_firm() -> void:
+	lab.into_sand(258.0, 2.0)
+	var does := TruckControls.new()
+	truck.script_controls = does
+	does.go = 1.0
+	await seconds(6.0)
+	var stuck := truck.global_position
+	await seconds(5.0)
+	var crept := truck.global_position.distance_to(stuck)
+	check(crept < 0.2 and truck.wheels.bogged > 0.9, "in deep sand the rig sticks: %.2f m in 5 s at full throttle, bogged %.2f" % [crept, truck.wheels.bogged])
+	does.go = 0.0
+	# He lays one for each front wheel from ahead of the truck, towards it: its far end goes under the wheel.
+	var ahead := truck.global_basis.z
+	for i in 2:
+		var wheel := truck.wheels.wheels[i]
+		stand(me, wheel.ground + ahead * 3.0 + Vector3.UP * 0.2)
+		me.yaw = atan2(ahead.x, ahead.z)
+		await seconds(0.3)
+		var plank := hold(me, &"plank")
+		await seconds(0.2)
+		hands.perform(&"put_down", plank)
+		check(await until(plank.is_laid, 4.0), "put down before a wheel, it is laid")
+	stand(me, stuck + truck.global_basis.x * 5.0 + Vector3.UP * 0.2)
+	await seconds(0.2)
+	var fronts := truck.wheels.wheels.slice(0, 2)
+	check(fronts.all(func(wheel: RideWheels.Wheel) -> bool: return wheel.soft == 0.0 and wheel.on_ground), "both front wheels stand firm on them: %s" % [fronts.map(func(wheel: RideWheels.Wheel) -> float: return wheel.soft)])
+	does.go = 1.0
+	await seconds(5.0)
+	print("    [measured] plank: with a plank under each front wheel the bogged rig gains %.2f m in 5 s" % truck.global_position.distance_to(stuck))
+	does.go = 0.0
+	stuck = truck.global_position
+	for i in [2, 3]:
+		var wheel := truck.wheels.wheels[i]
+		lab.things.put_out(&"plank", Transform3D(ACROSS, wheel.ground + ahead * 1.2 + Vector3.UP * 0.25))
+	await seconds(2.5)
+	does.go = 1.0
+	await seconds(6.0)
+	var gained := (truck.global_position - stuck).dot(ahead)
+	check(gained > 3.0, "with one under every wheel of the truck it comes away: %.1f m in 6 s" % gained)
+
