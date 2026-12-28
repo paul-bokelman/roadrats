@@ -4,13 +4,14 @@ extends StaticBody3D
 ## Layers.WORLD, on every machine. Its own body is out of physics meanwhile; whatever moves the thing lifts this first
 ## (Thing._lift), and it is a loose thing again. Put down, it is laid ahead of him, where he faces (before()).
 ## Over a gap, a Ride that takes it faster than the def's `snaps_over` breaks it (host). The look-out for that is on
-## only while a Ride is over it: a plank lying alone does nothing at all.
+## only while a Ride is over it: a plank lying alone does nothing at all. When the Ride has gone, the thing is stirred
+## once, in case it leaned on it.
 
 const GROUP := &"firm_ground"       ## a wheel that stands on one of these doesn't sink, whatever the sand is like
 const GAP := 0.2                    ## metres of nothing under it: it spans something
 const ROOM := 1.6                   ## metres over it in which a Ride is looked for
-const AHEAD := 0.4                  ## metres from his feet to its near end, put down
-const DROPS := 0.04                 ## and so far above the ground it finds
+const AHEAD := 0.15                 ## metres from his feet to its near end, put down: at the edge of a ditch, it reaches
+const DROPS := 0.12                 ## and so far above the ground it finds: it is heard coming down
 const STEEP := 1.2                  ## metres from one end to the other: steeper than this, it is put down level
 const DEEP := 3.0
 
@@ -70,7 +71,7 @@ func lay(at: Transform3D) -> void:
 	global_transform = at
 	collision_layer = Layers.WORLD
 	spans = _spans()
-	_watch.set_deferred(&"monitoring", spans and thing.def.snaps_over > 0.0 and Net.is_host())
+	_watch.set_deferred(&"monitoring", Net.is_host())
 
 
 func lift() -> void:
@@ -147,12 +148,15 @@ func _on_ride_came(body: Node3D) -> void:
 	var ride := Ride.of(body)
 	if ride != null and laid and ride not in _over:
 		_over.append(ride)
-		set_physics_process(true)
+		set_physics_process(spans and thing.def.snaps_over > 0.0)
 
 
+## It may have leaned on that: so it is loose for a moment, and lies down again where it comes to rest.
 func _on_ride_left(body: Node3D) -> void:
 	_over.erase(Ride.of(body))
-	set_physics_process(not _over.is_empty())
+	if laid and _over.is_empty():
+		set_physics_process(false)
+		thing.stir.call_deferred()
 
 
 ## Host, while a Ride is over it: a wheel on it, going too fast.

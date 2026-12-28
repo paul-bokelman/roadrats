@@ -12,6 +12,7 @@ func test_lying_still_it_is_ground_and_in_his_hands_a_thing_again() -> void:
 	eq(plank.solid.collision_layer, 0, "its own body is out of the way")
 	check(not plank.ground.spans, "flat on the ground it spans nothing")
 	check(not plank.is_physics_processing() and not plank.ground.is_physics_processing(), "it costs nothing")
+	check(plank.is_resting(), "and rests")
 	eq(Thing.of_node(plank.ground.get_child(0)), plank, "looked at, it is still the plank")
 	var rock := put(&"rock", lay + Vector3(0.6, 0.5, 0))
 	await seconds(2.0)
@@ -28,7 +29,7 @@ func test_lying_still_it_is_ground_and_in_his_hands_a_thing_again() -> void:
 	hands.perform(&"put_down", plank)
 	check(await until(plank.is_laid, 3.0), "put down it is laid again")
 	var middle := plank.middle()
-	near(middle.z, YARD.z - 0.4 - 1.5, "ahead of him: %.2f" % (YARD.z - middle.z), 0.15)
+	near(middle.z, YARD.z - ThingGround.AHEAD - 1.5, "ahead of him: %.2f" % (YARD.z - middle.z), 0.15)
 	near(middle.x, YARD.x + 4.0, "straight ahead", 0.1)
 	check(absf(plank.global_basis.x.z) > 0.98 and plank.global_basis.y.y > 0.98, "pointing where he faces, flat")
 	check(middle.y < 0.1, "on the ground: %.2f" % middle.y)
@@ -41,8 +42,15 @@ func test_two_over_a_gap_carry_the_truck_and_one_snaps_when_rushed() -> void:
 		planks.append(lab.things.put_out(&"plank", Transform3D(ACROSS, gap + Vector3(side, 0.05, 0))))
 	check(await until(func() -> bool: return planks[0].is_laid() and planks[1].is_laid(), 3.0), "both are laid")
 	check(planks[0].ground.spans and planks[1].ground.spans, "they span the gap")
+	stand(me, gap + Vector3(0.99, 0.05, -1.6), PI, 0.0)
+	wants.move = Vector2(0, -1)
+	check(await until(func() -> bool: return me.global_position.z > gap.z + 1.3, 3.0), "he walks across on one: %.1f m" % (me.global_position.z - gap.z))
+	wants.move = Vector2.ZERO
+	check(me.global_position.y > gap.y - 0.05, "and didn't fall in: %.2f" % (me.global_position.y - gap.y))
+	stand(me, gap + Vector3(-3.0, 0.05, 4.0))
 	var broke: Array[Thing] = []
 	lab.things.broke.connect(func(thing: Thing, _by: Player) -> void: broke.append(thing))
+	var grip := 0.0
 	var does := TruckControls.new()
 	truck.script_controls = does
 	truck.handbrake_on = false
@@ -52,14 +60,20 @@ func test_two_over_a_gap_carry_the_truck_and_one_snaps_when_rushed() -> void:
 		does.go = clampf((3.0 - truck.forward_speed()) * 0.6, -1.0, 1.0)
 		fastest = maxf(fastest, truck.forward_speed())
 		lowest = minf(lowest, minf(truck.global_position.y, lab.track.trailer.global_position.y))
+		var wheel := truck.wheels.wheels[0]
+		if wheel.on_ground and absf(wheel.ground.z - gap.z) < 0.8:
+			grip = wheel.friction
 		if truck.global_position.z > gap.z + 11.0:
 			break
 		await steps(1)
 	check(truck.global_position.z > gap.z + 11.0, "the truck is across: %.1f m past the gap" % (truck.global_position.z - gap.z))
 	check(lab.track.trailer.global_position.z > gap.z + 1.5, "and its trailer: %.1f" % (lab.track.trailer.global_position.z - gap.z))
 	check(lowest > 0.6, "nothing fell in: lowest %.2f" % lowest)
+	near(grip, 1.0, "over the gap its wheel stood on the plank, which grips", 0.01)
 	check(fastest < 4.5, "at a crawl: %.1f m/s" % fastest)
-	check(broke.is_empty() and planks[0].is_laid() and planks[1].is_laid(), "the planks held and lie where they lay")
+	check(broke.is_empty(), "the planks held")
+	check(await until(func() -> bool: return planks[0].is_laid() and planks[1].is_laid(), 2.0), "and are ground again once the rig has gone")
+	near(planks[0].global_position.distance_to(gap + Vector3(-0.99, 0, 0)), 0.0, "where they lay", 0.05)
 	lab.dig_ditch(7.0)
 	truck.set_off(Vector3(0, 0, 9.0))
 	lab.track.trailer.set_off(Vector3(0, 0, 9.0))
@@ -68,3 +82,44 @@ func test_two_over_a_gap_carry_the_truck_and_one_snaps_when_rushed() -> void:
 	await seconds(0.3)
 	var halves := Thing.all.filter(func(thing: Thing) -> bool: return thing.kind == &"plank_half")
 	check(halves.size() >= 2, "and leaves two halves: %d" % halves.size())
+
+
+func test_against_a_ledge_two_are_a_ramp() -> void:
+	var ledge := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(8, 0.35, 10)
+	shape.shape = box
+	ledge.add_child(shape)
+	ledge.collision_layer = Layers.WORLD
+	ledge.position = Vector3(-16, 0.175, 25)
+	add_child(ledge)
+	var planks: Array[Thing] = []
+	for side: float in [-0.99, 0.99]:
+		stand(me, Vector3(-16 + side, 0.03, 17.4), PI)
+		await seconds(0.2)
+		planks.append(hold(me, &"plank"))
+		await seconds(0.2)
+		hands.perform(&"put_down", planks[-1])
+		check(await until(planks[-1].is_laid, 4.0), "put down before the ledge, it is laid")
+	for plank: Thing in planks:
+		var far := plank.place() * Vector3(-1.45 if plank.global_basis.x.z < 0.0 else 1.45, 0.0, 0.0)
+		var slope := rad_to_deg(asin(absf(plank.global_basis.x.y)))
+		check(slope > 4.0 and slope < 12.0, "it leans on the ledge: %.1f degrees" % slope)
+		check(far.z > 20.0 and far.y > 0.3, "its far end is up there: %.2f high, %.2f in" % [far.y, far.z - 20.0])
+	stand(me, Vector3(-11, 0.03, 15))
+	truck.put_at(Transform3D(Basis.IDENTITY, Vector3(-16, 0.05, 13.0)))
+	lab.track.trailer.put_behind(truck)
+	var does := TruckControls.new()
+	truck.script_controls = does
+	truck.handbrake_on = false
+	var jolt := 0.0
+	for i in 1200:
+		does.go = clampf((2.0 - truck.forward_speed()) * 0.6, -1.0, 1.0)
+		jolt = maxf(jolt, absf(truck.velocity.y))
+		if truck.global_position.z > 24.0:
+			break
+		await steps(1)
+	check(truck.global_position.z > 24.0 and truck.global_position.y > 0.3, "the truck is up: %.1f m along, %.2f high" % [truck.global_position.z, truck.global_position.y])
+	check(jolt < 1.2, "without a jolt: %.2f m/s up or down at most" % jolt)
+	check(await until(func() -> bool: return planks[0].is_laid() and planks[1].is_laid(), 2.0), "and the planks are ground again")

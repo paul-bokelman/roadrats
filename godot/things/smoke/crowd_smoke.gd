@@ -142,7 +142,7 @@ func _host() -> void:
 	check(await until(func() -> bool: return tyre.holders.size() == 2, 15.0), "two of them have the tyre")
 	check(await _all_said("lifted"), "while the third takes a pill")
 	_go("down")
-	check(await until(func() -> bool: return Thing.all.all(func(thing: Thing) -> bool: return thing.solid.sleeping or thing.held_by != null), 40.0), "all is still")
+	check(await until(func() -> bool: return Thing.all.all(func(thing: Thing) -> bool: return thing.is_resting() or thing.held_by != null), 40.0), "all is still")
 	await pause(1.0)
 	var all: Array = []
 	for thing: Thing in Thing.all:

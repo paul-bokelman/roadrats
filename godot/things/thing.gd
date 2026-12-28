@@ -129,6 +129,10 @@ func is_free() -> bool:
 	return held_by == null and holders.is_empty() and visible
 
 
+func is_resting() -> bool:
+	return solid.sleeping or is_laid()
+
+
 ## It lies still in the world as ground: nothing pushes it, wheels and feet go over it. Picking it up ends that.
 func is_laid() -> bool:
 	return ground != null and ground.laid

@@ -10,7 +10,7 @@ func test_every_kind_lies_still_and_sleeps() -> void:
 		i += 1
 	await seconds(6.0)
 	for thing: Thing in all:
-		check(is_instance_valid(thing) and thing.solid.sleeping, "%s sleeps" % thing.kind)
+		check(is_instance_valid(thing) and thing.is_resting(), "%s sleeps" % thing.kind)
 		check(not thing.is_physics_processing() and not thing.is_processing(), "%s costs nothing" % thing.kind)
 		check(thing.global_position.y > -0.05 and thing.global_position.y < 0.45, "%s lies on the ground: %.2f" % [thing.kind, thing.global_position.y])
 
@@ -285,7 +285,7 @@ func test_what_is_round_does_not_creep_on_for_ever() -> void:
 		all.append(thing)
 	await seconds(12.0)
 	for thing: Thing in all:
-		check(thing.solid.sleeping, "%s lies still, not %.2f m/s" % [thing.kind, thing.solid.linear_velocity.length()])
+		check(thing.is_resting(), "%s lies still, not %.2f m/s" % [thing.kind, thing.solid.linear_velocity.length()])
 
 
 func test_what_lies_in_the_cab_stays_in_it() -> void:
