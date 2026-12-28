@@ -246,9 +246,8 @@ func _staggers(delta: float) -> Vector3:
 func _pass_the_rails() -> void:
 	for rail: Node in _player.get_tree().get_nodes_in_group(HandRail.GROUP):
 		var body := rail as PhysicsBody3D
-		if body != null and body.get_parent() is Ride and body not in _mover.get_collision_exceptions():
-			_mover.add_collision_exception_with(body)
-			_ledge.ignore(body)
+		if body != null and body.get_parent() is Ride:
+			_ledge.ignore(body)                  # (once each: PlayerLedge keeps the list)
 
 
 func _listen_to(ride: Ride) -> void:

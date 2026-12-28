@@ -20,6 +20,7 @@ var _top_at := 0.0                  ## how high his feet go on the way
 var _found: Object = null           ## what _top() hit
 var _edge := Vector3.ZERO           ## where he has hold of it
 var _ray := PhysicsRayQueryParameters3D.new()
+var _ignored: Array[PhysicsBody3D] = []      ## the rails he passes through
 var _ahead := KinematicCollision3D.new()
 var _below := KinematicCollision3D.new()
 
@@ -32,13 +33,20 @@ func _init(player: Player) -> void:
 	_ray.collision_mask = _mover.collision_mask & ~Layers.THINGS      # (a rail that stops people is an edge like any other)
 
 
-## Its top is no edge to pull himself over.
+## It stops him no more, and its top is no edge to pull himself over. Forgotten when it leaves the tree: nothing here ever
+## asks the mover for its exceptions (one that was freed prints an error there).
 func ignore(body: PhysicsBody3D) -> void:
+	if body in _ignored:
+		return
+	_ignored.append(body)
+	_mover.add_collision_exception_with(body)
 	_ray.exclude = _ray.exclude + [body.get_rid()]
-	body.tree_exiting.connect(_forget.bind(body.get_rid()), CONNECT_ONE_SHOT)
+	body.tree_exiting.connect(_forget.bind(body, body.get_rid()), CONNECT_ONE_SHOT)
 
 
-func _forget(gone: RID) -> void:
+func _forget(body: PhysicsBody3D, gone: RID) -> void:
+	_ignored.erase(body)
+	_mover.remove_collision_exception_with(body)
 	_ray.exclude = _ray.exclude.filter(func(one: RID) -> bool: return one != gone)
 
 
