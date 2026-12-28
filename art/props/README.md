@@ -42,14 +42,14 @@ Sizes are x, y, z. Triangles are with all parts.
 | Prop | Size | Triangles | Parts | Grips | Kilos | Stuff | Collider |
 |---|---|---|---|---|---|---|---|
 | `hay_bale` | 1.15 x 0.41 x 0.58, straws included; twisted, sagging, fat red twine | 2,300 | | two | 18 | straw | box 1.0 x 0.42 x 0.52 |
-| `crate` (SOCKS) | 0.69 x 0.45 x 0.56, hollow; boards of different lengths and paints, one askew | 2,000 | `lid` lifts off | two (rope handles) | 7 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick, 0.39 high |
-| `egg_crate` | 0.67 x 0.46 x 0.56, open; posts of different heights | 1,700 | `egg_1` to `egg_4`, on straw: hide one when it falls out or breaks, and put an `egg` or `egg_broken` in the world | two (its ends) | 5 | wood | floor at 0.26 and four walls 0.03 thick, 0.40 high |
+| `crate` (SOCKS) | 0.69 x 0.49 x 0.59, hollow, wider at the foot; boards of different lengths and paints, one askew, one post and a brace behind stick up, a corner knocked in | 2,000 | `lid` lifts off | two (rope handles) | 7 | wood | box 0.58 x 0.42 x 0.50; open: floor and four walls 0.03 thick, 0.39 high |
+| `egg_crate` | 0.69 x 0.46 x 0.58, open, wider at the top; posts of different heights | 1,700 | `egg_1` to `egg_4`, on straw: hide one when it falls out or breaks, and put an `egg` or `egg_broken` in the world | two (its ends) | 5 | wood | floor at 0.26 and four walls 0.03 thick, 0.40 high |
 | `egg` | 0.11 x 0.09 x 0.09, on its side | 96 | | one | 0.06 | egg | ball, radius 0.043 |
 | `egg_broken` | 0.22 x 0.09 x 0.20 | 400 | the splat and two bits of shell | | | | none |
 | `cooler` | 0.82 x 0.43 x 0.50, hollow; a fat foot, the lid askew and taped | 2,800 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.68 x 0.42 x 0.45; open: floor and four walls 0.035 thick, 0.34 high |
 | `gas_can` | 0.30 x 0.49 x 0.43; a fat belly, dents, a riveted cream patch | 1,600 | `cap`; `spout` (crooked), carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.21 x 0.40 x 0.37, box 0.12 x 0.07 x 0.17 on top |
 | `water_jug` | 0.32 x 0.43 x 0.34; fat foot, big orange cap | 1,700 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.15, height 0.35 |
-| `beer_bottle` | 0.09 x 0.22 | 1,200 | `cap` | one | 0.6 | glass | cylinder, radius 0.043, height 0.21 |
+| `beer_bottle` | 0.09 x 0.22; a pale band right round and a teal cap, so it shows on warm ground | 1,300 | `cap` | one | 0.6 | glass | cylinder, radius 0.043, height 0.21 |
 | `beer_bottle_empty` | 0.09 x 0.21 | 860 | | one | 0.3 | glass | the same |
 | `beer_broken_neck` | 0.09 x 0.15 | 450 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.041, height 0.15 |
 | `beer_broken_base`, `beer_shard_1` to `3` | 0.07, 0.05, 0.04, 0.03 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |

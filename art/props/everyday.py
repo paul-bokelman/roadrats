@@ -18,15 +18,18 @@ def crate():
         for s in (-1, 1): P.append(board((r.uniform(-.012, .012), s*(b/2), z), (a+.012+r.uniform(-.02, .075), .032, .114+r.uniform(-.012, .006)), {(1, 1): 'wood_new', (0, -1): 'wood_red', (2, 1): 'wood_grey', (0, 1): 'wood_old'}.get((i, s), 'wood'), (0, R(6.5 if (i, s) == (2, -1) else 0 if (i, s) == (1, -1) else r.uniform(-2.2, 2.2)), 0), jit(r.random(), .10), seg=1, wob=.002 if (i, s) == (1, -1) else .006)); P.append(board((s*(a/2), r.uniform(-.01, .01), z), (.032, b-.03+r.uniform(-.01, .02), .114+r.uniform(-.012, .006)), {(2, 1): 'wood_old', (1, -1): 'wood_blue', (0, 1): 'wood_grey'}.get((i, s), 'wood'), (R(r.uniform(-2.5, 2.5)), 0, 0), jit(r.random(), .10), seg=1, wob=.006))
     for x in (-1, 1):
         for y in (-1, 1):
-            P.append(board((x*(a/2-.032), y*(b/2+.025), h/2+.003), (.072+r.uniform(-.008, .02), .026, h), 'wood_dark', (0, R(r.uniform(-3.5, 3.5)), 0), t=r.uniform(.9, 1.2), bevel=.009, seg=1, wob=.005)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.038), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0), .016) for i in range(3)]
+            tall = .085 if (x, y) == (1, 1) else 0     # (one post was never sawn off)
+            P.append(board((x*(a/2-.032), y*(b/2+.025), (h+tall)/2+.003), (.072+r.uniform(-.008, .02), .026, h+tall), 'wood_dark', (0, R(r.uniform(-3.5, 3.5)), 0), t=r.uniform(.9, 1.2), bevel=.009, seg=1, wob=.005)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.038), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0), .016) for i in range(3)]
     P.append(board((0, 0, .022), (a-.02, b-.02, .024), 'wood_old', t=.7, bevel=0, seg=1))
     for s in (-1, 1): P.append(tube(smooth_path([(s*(a/2+.012), -.075, .285), (s*(a/2+.040), -.060, .245), (s*(a/2+.046), 0, .232), (s*(a/2+.040), .060, .245), (s*(a/2+.012), .075, .285)], 2), .0175, 'cloth_hemp', 6)); P += [box((s*(a/2+.020), y, .29), (.026, .040, .040), 'cloth_hemp_dark', .010) for y in (-.075, .075)]
     F = flat((0, -b/2-.0185, .195), (1, 0, 0), (0, 0, 1)); P += scrawl('SOCKS', F, (-.155, -.043), .088, .052, .017, .0155, 'toy_red_d', seed=4, wob=.05)
     t = bvh(P); P += [chip(t, (.13, -b/2-.02, .075), (0, 1, 0), .011, .017, 3, 'wood_dark', (1, 0, 0), .001, .15), chip(t, (-a/2-.02, .06, .20), (1, 0, 0), .010, .016, 5, 'wood_dark', (0, 1, 0), .001, .15)]
+    P.append(board((-.07, b/2+.036, .235), (.085, .026, .50), 'wood_new', (0, R(-21), 0), jit(.4, .08), seg=1, wob=.006)); P += [nail((-.07+dx, b/2+.052, .235+dz), (0, 1, 0), .016) for dx, dz in ((.055, -.15), (-.05, .13))]     # a brace nailed on behind, far too long
+    dent(P, (-a/2, -b/2, h), .17, (.040, .035, -.035))     # a corner it was dropped on
     o = part('crate', P); L = []
     for i in range(4): L.append(board((r.uniform(-.02, .02), -.174+i*.116, .014), (a+.03+(-.05, .07, .0, .04)[i], .108+r.uniform(-.008, .004), .030), ('wood', 'wood_new', 'wood_grey', 'wood_old')[i], (0, 0, R((1.5, -1.2, 4.5, -.8)[i])), jit(r.random(), .09), seg=1, wob=.006))
     for x in (-.17, .17): L.append(board((x, 0, .040), (.066, b-.03+(.03 if x > 0 else -.02), .026), 'wood_dark', (0, 0, R(3.5 if x > 0 else -2)), t=1.05, bevel=.009, seg=1)); L += [nail((x+r.uniform(-.012, .012), -.174+i*.116, .053), (0, 0, 1), .016) for i in range(4)]
-    part('lid', move(L, Matrix.Translation((0, 0, h+.003))), (0, 0, h+.003), o); grip('grip_two_a', (a/2+.046, 0, .232), (0, 1, 0), o); grip('grip_two_b', (-a/2-.046, 0, .232), (0, 1, 0), o); return o
+    L = move(L, Matrix.Translation((0, 0, h+.003))); dent(L, (-a/2, -b/2, h), .17, (.040, .035, -.035)); part('lid', L, (0, 0, h+.003), o); grip('grip_two_a', (a/2+.046, 0, .232), (0, 1, 0), o); grip('grip_two_b', (-a/2-.046, 0, .232), (0, 1, 0), o); return o
 
 @prop
 def water_jug():
@@ -52,8 +55,8 @@ def beer_label(torn=False):
     P += scrawl('OLD DUST', K, (-.0225, -.0185), .0145, .0046, .0014, .0021, 'toy_red_d', seed=2, wob=.02); return P
 def bottle(full, low=False):
     n = 9 if low else 18; o = lathe(BOT if not low else BOT[3:], n, (0, 0, 0), (0, 0, 1), ['eye_amber', 'eye_amber_l']); tint(o, (lambda p, n: (.90+.25*max(0, 1-p.z/.03)*0 if p.z < .150 else 1.9)) if full else (lambda p, n: 1.75+.3*min(1, p.z/.2))); P = [o]
-    if low: return P+[lathe([(.0205, .198), (.0212, .206), (.0175, .216), (0, .217)], 9, (0, 0, 0), (0, 0, 1), 'paint_mustard'), sheet([(-.029, -.05, .05), (.029, -.05, .05)], round_(.0355, .066, 0, 0, 0, .001), 'cloth_label', 6)]
-    P.append(lip()); t = bvh(P[:1])
+    if low: return P+[lathe([(.0205, .198), (.0212, .206), (.0175, .216), (0, .217)], 9, (0, 0, 0), (0, 0, 1), 'paint_main'), sheet([(-.029, -.05, .05), (.029, -.05, .05)], round_(.0355, .066, 0, 0, 0, .001), 'cloth_label', 6)]
+    P.append(lip()); t = bvh(P[:1]); P.append(lathe([(.0357, .026), (.0361, .030), (.0361, .104), (.0357, .108)], n, (0, 0, 0), (0, 0, 1), 'cloth_label'))     # a pale band right round: it shows on warm ground
     def on(a, z, l=0): d = Vector((math.sin(a), -math.cos(a), 0)); h, *_ = t.ray_cast(d*.1+Vector((0, 0, z)), -d); return (h or d*.0355+Vector((0, 0, z)))+d*(.0004+l)
     for pts, w in (([(-.80, .101), (-.80, .122), (-.84, .140), (-.95, .160)], .15), ([(-.80, .012), (-.80, .030)], .13), ([(1.05, .104), (1.05, .124), (1.08, .136)], .08)):   # light on the glass
         rows = [on(a+s*w*(.5 if 0 < k < len(pts)-1 else .28), z) for k, (a, z) in enumerate(pts) for s in (-1, 1)]; o = mesh(rows, [(2*k, 2*k+1, 2*k+3, 2*k+2) for k in range(len(pts)-1)], 'eye_shine', fix=False)
@@ -63,7 +66,7 @@ def bottle(full, low=False):
 @prop
 def beer_bottle():
     """Old Dust: the sun going down behind nothing. 0.071 wide, 0.215 high."""
-    b = part('beer_bottle', bottle(True)+beer_label()); n = 28; o = lathe([(.0198, .1985), (.0216, .1990), (.0212, .2060), (.0180, .2155), (.0120, .2180), (0, .2185)], n, (0, 0, 0), (0, 0, 1), 'paint_mustard')
+    b = part('beer_bottle', bottle(True)+beer_label()); n = 28; o = lathe([(.0198, .1985), (.0216, .1990), (.0212, .2060), (.0180, .2155), (.0120, .2180), (0, .2185)], n, (0, 0, 0), (0, 0, 1), 'paint_main')
     for i, v in enumerate(o.data.vertices):
         if v.co.z < .2065: k = 1.10 if (i % n) % 2 else .99; v.co.x *= k; v.co.y *= k
     part('cap', [o], (0, 0, .1985), b); grip('grip_r', (0, 0, .085), parent=b); grip('grip_l', (0, 0, .085), parent=b); return b
