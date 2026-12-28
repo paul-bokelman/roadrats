@@ -1,10 +1,19 @@
 # Road Rats: the look
 
-Toys left out in the desert sun. Strong plain colours, big soft shapes, warm light, violet shade, clean air.
+**Perfectly imperfect, hand-painted.** Chunky, crooked, hand-built shapes; on them plain colour and paint that the shader lays on. (The rest of this page is being rewritten today; where it disagrees with this first section, this section wins.)
 
-![The crew, the cage and the buyer's hangar at midday](pictures/stops/buyer_1.jpg)
-![The truck at the gas station at midday](pictures/stops/gas_station_1.jpg)
-![Golden hour at the diner](pictures/look/12_golden_diner.jpg)
+## Crooked on purpose: the rule for every model
+The tools are in `tools/kit/look.py` (its top lists them); scripts with their own modelling tools do the same by hand. Worked examples, each straight piece beside the same piece made crooked: `tools/look/wonk_examples.py`, standing in the lab (`godot/look/lab.tscn`).
+1. **Nothing is square, straight, level or the same twice.** Every part gets at least one of: a lean, a taper, a bend, a sag, a twist. `m.box(size, at, color, wonk=1.0)` picks them by the model's seed; `lean=(4, -2), taper=0.8, bend=(0.05, 0), twist=6, sag=0.1` say them exactly.
+2. **Lean as one thing.** Build a whole shack, stall or fence inside `with m.crooked((w, h, d), lean=(5, -3), sag=0.1, twist=4):` so that its parts lean together and nothing comes apart. Walls and posts 3 to 6 degrees, small things up to 10; collision boxes stay straight, so no more than 6 on what people walk into.
+3. **Fat foot, thin top.** Posts, legs, poles and walls taper by 10 to 30% (`taper=0.7` to `0.9`). Thicker than real: posts 16 cm and up, planks 6 cm and up.
+4. **Level lines sag.** Roofs, rails, beams, shelves, awnings and wires hang in the middle: `sag` of 3 to 6% of the length.
+5. **Planks, not panels.** Anything of wood is `m.planks((w, h, thick), at, WOOD)`: each board has its own width, length, tilt and tone, gaps between, tops that don't line up, now and then one missing (`skip=0.1`). Never one box for a wooden wall.
+6. **Hung, not mounted.** A sign hangs from one nail, turned 10 to 20 degrees; a shutter from one hinge; a lamp off centre. Put the nail at the origin of a `m.moved(...)` and turn that.
+7. **Mended and knocked.** One or two `m.patch(w, h, at, color)` in another colour on a big surface; one `with m.dented(at, radius, deep):` on tin, drums and car bodies. Few and big, where eyes go.
+8. **Sets are uneven.** Rows of posts, bottles, steps, fence rails: `m.uneven(height, 0.1)`, `m.stray(0.05)` for each one's height, gap and turn. No two the same; none on a grid.
+9. **Colour strays a little, part by part:** it does by itself (5%); `m.tone(color, 0.09)` for more between boards and sheets. One main colour a thing, one second, one accent.
+10. **Edges stay round and the silhouette stays simple.** Crooked is in the big shape, seen from 30 m; it is never made of small noise, and never broken: a thing still looks as if it does its job.
 
 ## Shapes
 - **Big shape first.** It reads as a silhouette from 30 m, by its outline and one or two colours.

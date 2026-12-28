@@ -1,5 +1,6 @@
 extends Node3D
-## The place to judge the look in: a stretch of road, with the game's own gas station, rig and crew, under the real air.
+## The place to judge the look in: a stretch of road, with the game's own gas station, rig and crew, and the worked examples of
+## the crooked style (tools/look/wonk_examples.py: each straight piece beside the same piece made crooked), under the real air.
 ##   tools/shot.sh /abs/out.png res://look/lab.tscn [--golden | --evening=0.5] [--graphics=0|1|2] [--from=x,y,z --at=x,y,z]
 ## Leaving the evening out shows midday. `--day` runs through a whole day (for tools/film.sh). `--drive` moves the camera up the road.
 ## `--costs` prints what each graphics level and effect takes on the graphics card, in milliseconds.
