@@ -85,6 +85,11 @@ func put_rig(along: float) -> void:
 		trailer.put_behind(truck)
 
 
+## Host: the cargo stands in its place on the trailer again. For tests and films.
+func load_cargo() -> void:
+	cargo.load_on(trailer)
+
+
 func _stand_the_stops() -> void:
 	for slot: RoadSlot in way.road.stops:
 		var stop := TripWay.def_of(slot).scene.instantiate() as Stop

@@ -1,7 +1,7 @@
 class_name RunEnding
 ## How a run ended, for the end screen: lines to read, and for a delivery points, a total and a rank.
 
-enum Loss { NONE, TIGER_IN_RAVINE, TIGER_LEFT, TRUCK_WRECKED, TRUCK_IN_RAVINE }
+enum Loss { NONE, TIGER_IN_RAVINE, TIGER_LEFT, TRUCK_WRECKED, TRUCK_IN_RAVINE, STATUE_LOST, NIGHT }
 
 ## Worst first. The points each takes: RunTuning.ranks.
 const RANKS: Array[String] = ["Lose our number", "Technically a delivery", "Some guys with a truck", "Suspiciously competent", "Actual smugglers"]
@@ -14,6 +14,8 @@ const LOST: Dictionary[Loss, Array] = {   ## what, how
 	Loss.TIGER_LEFT: ["The tiger", "Nobody went back for it"],
 	Loss.TRUCK_WRECKED: ["The truck", "Driven to pieces"],
 	Loss.TRUCK_IN_RAVINE: ["The truck", "Into the ravine"],
+	Loss.STATUE_LOST: ["The statue", "Gone for good"],
+	Loss.NIGHT: ["The buyer", "He left at nightfall"],
 }
 
 
