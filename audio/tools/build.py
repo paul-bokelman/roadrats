@@ -152,12 +152,19 @@ def susp_land():                                   # down after air: front, then
         gap = .11 + .03 * i; sp = fade(lp(pitch(spring[int((18.5 + 1.7 * i) * SR):][:int(.5 * SR)], .7), 3000), .005, .3)
         out.append(end(mix((thump(62 + 2 * i, 30, .4), 0, 0), (thump(58 + 2 * i, 28, .45), gap, -1), (peak(lp(short(w[i % 2], .5, .3), 1400)), 0, -8), (peak(sp), gap, -12), (peak(lp(short(rat[i], .7, .5), 5000)), gap + .1, -10))))
     return out
+def stickslip(sec, f0, f1, seed, res=(138, 252, 407)):
+    """Something heavy rubbing in jerks: every slip rings what it is made of."""
+    n = int(sec * SR); r = rng(seed); m = int(.05 * SR); y = np.zeros(n + m); t = 0.; tt = np.arange(m) / SR
+    p = sum(np.sin(2 * np.pi * f * r.uniform(.95, 1.05) * tt) * np.exp(-tt * (55 + f * .25)) / (1 + i) for i, f in enumerate(res))
+    while t < sec: y[int(t * SR):int(t * SR) + m] += p * r.uniform(.5, 1); t += (1 + abs(r.normal(0, .18))) / (f0 + (f1 - f0) * t / sec)
+    return y[:n]
 @sound("truck", -26, kind=(.4, 1.8, 60, 900))
-def frame_groan():                                 # the steel frame twisting over uneven ground
+def frame_groan():                                 # the steel frame twisting over uneven ground: it rubs in jerks, and sings a little above them
     out = []
-    for p, a, l, r in (("R16_30", 3.6, .36, .32), ("R16_30", 5.0, .3, .36), ("R16_30", 4.2, .4, .3), ("R15_22", 1.7, .34, .36), ("R15_22", 2.8, .38, .33), ("R15_22", 8.0, .28, .36)):
-        y = lp(hp(pitch(raw(p)[int(a * SR):int((a + l) * SR)], r), 45), 800, 3); n = len(y) / SR
-        out.append(room(bell(y, 120, 7, .8) * env(len(y), (0, 0), (.15, 1), (n - .4, .8), (n, 0)), .5, -14, 1200))
+    for i, (p, a, l, r) in enumerate((("R16_30", 3.6, .36, .32), ("R16_30", 5.0, .3, .36), ("R16_30", 4.2, .4, .3), ("R15_22", 1.7, .34, .36), ("R15_22", 2.8, .38, .33), ("R15_22", 8.0, .28, .36))):
+        y = lp(hp(pitch(raw(p)[int(a * SR):int((a + l) * SR)], r), 45), 800, 3); n = len(y) / SR; up = i % 2 == 0
+        g = lp(stickslip(n, 30 if up else 52, 52 if up else 26, 70 + i, (126 + 9 * i, 240 + 14 * i, 395)), 650)[:len(y)]
+        out.append(room((peak(g) + peak(y) * db(-10)) * env(len(y), (0, 0), (.12, 1), (n - .4, .8), (n, 0)), .5, -15, 1200))
     return out
 # ---------------------------------------------------------------- trailer
 @sound("trailer", -22)
@@ -170,7 +177,7 @@ def hitch_off(): k = ev("Hitting_chain", 5, 8); m = ev("R26_14", 1, 24); return 
 def hitch_on(): m = ev("R26_14", 9)[0]; j = ev("R16_35", 1)[0]; return [mix(peak(lp(pitch(j, .8), 4000)), (peak(lp(m, 4500)), .13, -4), (thump(85, 45, .22), .13, -3))]
 @sound("trailer", -38, loop=True)
 def trailer_rattle():                              # it is heard for the whole drive: laid out anew, so that nobody learns it by heart
-    return strewn(lp(steady(raw("R21_63")[int(3.9 * SR):int(12.7 * SR)], .8), 6500), 31, 17)
+    x = lp(steady(raw("R21_63")[int(3.9 * SR):int(12.7 * SR)], .8), 6500); return strewn(x - .6 * bp(x, 320, 2800), 31, 17)       # (its middle is the voices')
 @sound("trailer", -26)
 def trailer_creak(): return each(ev("G52_16", 5, 9) + ev("R22_45", 24, 28, 36), lambda x: lp(pitch(x, .8), 4500))
 @sound("trailer", -31)
@@ -307,10 +314,10 @@ def part_fit():                                    # lifted into place, a heavy 
     return [mix((peak(lp(short(lift[i], .12, .08), 3500)), 0, -13), (peak(lp(short(pitch(cl, .74 + .05 * i), .35, .2), 2600)), .13, 0), (thump(82 + 5 * i, 44, .24), .13, -1), (peak(hp(short(pin[i], .12, .06), 600)), .36 + .03 * i, -8)) for i in range(4)]
 @sound("parts", -19, kind=(.8, 2.6, 150, 3500))
 def wheel_fit():                                   # onto its studs with a thunk and a ring, and three nuts spun on
-    rang = ev("R16_31", 0)[0]; ck = [peak(hp(short(x, .045, .03), 700)) for x in ev("MECHClik", 3, 5, 7, 8)]; out = []
+    rang = ev("R16_31", 0)[0]; ck = [peak(lp(hp(short(x, .045, .03), 500), 5000)) for x in ev("MECHClik", 3, 5, 7, 8)]; out = []
     for i in range(3):
-        r = rng(49 + i); nuts = [(pitch(ck[(i + j + k) % 4], 1.15 + .1 * j + r.uniform(-.04, .04)) * (1.6 if k == 4 else 1), .5 + j * (.36 + .02 * i) + k * .05 - k * k * .003, -12 + k) for j in range(3) for k in range(5)]
-        out.append(mix((peak(lp(short(pitch(rang, .66 + .06 * i), .55, .35), 3500)), 0, 0), (thump(86 + 4 * i, 48, .2), 0, -3), *nuts))
+        r = rng(49 + i); nuts = [(pitch(ck[(i + j + k) % 4], 1.15 + .1 * j + r.uniform(-.04, .04)) * (1.6 if k == 4 else 1), .5 + j * (.36 + .02 * i) + k * .05 - k * k * .003, -19 + k) for j in range(3) for k in range(5)]
+        out.append(mix((peak(lp(short(pitch(rang, .66 + .06 * i), .55, .35), 3500)), 0, -5), (thump(86 + 4 * i, 48, .24), 0, 0), *nuts))
     return out
 # ---------------------------------------------------------------- people
 @sound("people", -31)
