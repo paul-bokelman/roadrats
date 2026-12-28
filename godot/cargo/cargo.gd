@@ -32,7 +32,7 @@ func setup(the_run: Run, the_statue: Statue, onto: Ride, metres := Callable()) -
 ## Every machine: in its place on its mount, with so many ropes over it.
 func place_roped(with := 2) -> void:
 	statue.put_on(mount, statue.place_on(mount))        # (on the others until they hear where it really is)
-	var lashing := Lashing.give(statue, mount, with)
+	var lashing := Lashing.give(statue, mount, with, statue.lash_points)
 	if Net.is_host():
 		lashing.changed.connect(_on_ropes_changed)
 		_on_ropes_changed()

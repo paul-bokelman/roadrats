@@ -80,10 +80,10 @@ func place_on(one: Ride) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, (numbers.stands_at if one == mount else Vector3.ZERO) + Vector3(0.0, one.deck_height + 0.01, 0.0))
 
 
-## Where a rope lies on it (Lashing): under his arms, one across his chest, the next across his back.
+## Where a rope lies on it (Lashing): round his belly under his arms, one across his front, the next across his back.
 func lash_points(rope: int) -> PackedVector3Array:
-	var z := 0.33 if rope % 2 == 0 else -0.33
-	return PackedVector3Array([Vector3(0.4, 1.3, 0.0), Vector3(0.24, 1.32, z), Vector3(-0.24, 1.32, z), Vector3(-0.4, 1.3, 0.0)])
+	var z := 0.37 if rope % 2 == 0 else -0.37
+	return PackedVector3Array([Vector3(0.43, 1.1, 0.0), Vector3(0.28, 1.13, z), Vector3(-0.28, 1.13, z), Vector3(-0.43, 1.1, 0.0)])
 
 
 ## Whether somebody beside it could heave it up now: it lies or stands somewhere else than in its place, near enough.
