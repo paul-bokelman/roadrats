@@ -487,9 +487,9 @@ What plays when, and why: [MUSIC.md](MUSIC.md). `TripMusic` (`game/trip/`) joins
 
 ## The menu, the outfit and the photo (`menu/`)
 Parts of the run's place, not places of their own, so nothing loads between them and the run.
-- **`StartMenu`**: `TripJoins` opens it on every machine when the place comes with the menu. `MenuCrew` shows a `Figure` lounging on the parked rig for everybody who is here; on his own screen everybody has the place beside the cage, nearest to the camera; their `Player`s stand ready unseen. The host's Play (`ask_begin`) puts the players where their slots get up to and tells everybody `begin()`: `MenuCamera` swings into his own eyes. The trailer stands bent to the truck, so that cab and cage are both seen. The light on it is the same whatever the road (`sun_turned`); the run's own comes while the view swings. `begun` says Play was pressed. Invite, here and in the pause menu, opens the game to friends there and then (`App.open_to_friends()`). Joining by address is in Settings, opened from here. Numbers, seen from the truck: `menu_tuning.tres`.
+- **`StartMenu`**: `TripJoins` opens it on every machine when the place comes with the menu. `MenuCrew` shows a `Figure` lounging on the parked rig for everybody who is here; on his own screen everybody has the place beside the cage, nearest to the camera; their `Player`s stand ready unseen. The host's Play (`ask_begin`) puts the players where their slots get up to and tells everybody `begin()`: `MenuCamera` swings into his own eyes. The name and the choices are painted on a `UiWorldSign` that stands on the ground beside the rig (`menu_tuning.tres`: `sign_at`, `sign_turned`); `StartScreen.paint_on(sign)` lays its buttons over the lines, unseen, and the highlighter follows the one he is on. The sign stays there when the run begins. (Opened by itself, with no world, the screen shows the same choices on a piece of cardboard.) The trailer stands bent to the truck, so that cab and cage are both seen. The light on it is the same whatever the road (`sun_turned`); the run's own comes while the view swings. `begun` says Play was pressed. Invite, here and in the pause menu, opens the game to friends there and then (`App.open_to_friends()`). Joining by address is in Settings, opened from here. Numbers, seen from the truck: `menu_tuning.tres`.
 - **`Wardrobe`** is in every run: `choose(id)` dresses this machine's player and saves it (`outfit.json` beside the settings; tests save nothing). The host gives a colour that is taken to nobody else: the later one gets the next free one, until he changes something and his own is free again. Dress players through it, not with `player.wear()`.
-- **`RunEnd`** (from `TripEnding`, under it; after a delivery once the buyer has looked at the tiger, 10 seconds at most): `begin(place, ending)` on every machine shows `ResultsScreen`, whose lines come one by one (`line_came(last)`), and a `GroupPhoto` on the buyer's lot: the crew stand to both sides of the cage as they are (out cold, a ghost; whoever was left behind is missing). The host parks what is left of the rig behind them; after a failed run the tiger or the truck is missing. A `Snapshot` of it falls onto the screen (`photo_landed`).
+- **`RunEnd`** (from `TripEnding`, under it; after a delivery once the buyer has looked at the tiger, 10 seconds at most): `begin(place, ending)` on every machine shows `ResultsScreen`, the buyer's receipt: what he paid for each thing comes line by line (`line_came(last)`), then the sum, then the rank stamped across it; and a `GroupPhoto` on the buyer's lot: the crew stand to both sides of the cage as they are (out cold, a ghost; whoever was left behind is missing). The host parks what is left of the rig behind them; after a failed run the tiger or the truck is missing. A `Snapshot` of it falls onto the screen (`photo_landed`).
 - **The credits** name every CC BY track in `audio/CREDITS.md`; a test compares them.
 - **To look at them:** `res://menu/menu_film.tscn`, `res://menu/end_film.tscn` (options at the top of the scripts). **Two copies:** `tools/net_smoke.sh menu`.
 
@@ -572,7 +572,7 @@ Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --onl
 1. **One kit.** Every screen is built from the kit's parts. No screen makes its own buttons, lists, sliders or panels.
 2. **One theme.** Colours, fonts, sizes and spacing come from the theme, by name (`theme_type_variation`).
 3. **Every input.** Every screen works fully with mouse, keyboard and controller, and shows the hints for the one in use.
-4. **Quiet in play.** The HUD shows only what the player needs right now, as plain lettering without boxes.
+4. **Almost nothing in play.** No gas, heat, strength or distance is drawn: the truck and the bodies show those. The HUD shows a verb for what he looks at, what the buttons do with what he holds, a message now and then, the cash when it changes, who is talking.
 5. **Readable** at 1280×720, over the darkest and the brightest place there is.
 
 **The look: the glove box.** Everything on the screen is something the crew had in the truck.
@@ -590,16 +590,19 @@ It is kept in `ui/theme/`: `glove_box.tres` (`UiStyle`: colours, lettering, shap
 | `UiMenu`, `UiButton` | A list of choices: `items` is {id: text}, `chosen(id)`; one button |
 | `UiSlider`, `UiToggle`, `UiChoice`, `UiKeyRow` | Rows of a settings list: `text`, `value`, `changed(value)` |
 | `UiSwatches` | Such a row for a colour: all of them seen at once, the `taken` ones crossed out |
-| `UiTextField`, `UiPanel`, `UiTabs` | A line to type in; what content sits in; pages of a long list |
+| `UiTextField`, `UiPanel`, `UiTabs` | A line to type in; the sheet content sits on (`crooked`); pages of a long list |
 | `UiHints`, `UiKey`, `UiKeyList` | What the buttons do, drawn for the device in use |
-| `UiNotice`, `UiFade`, `UiLively`, `UiText` | Short messages, showing for a moment, how parts move, how values are written |
+| `UiNotice`, `UiFade`, `UiLively`, `UiText` | A message on a strip of tape, showing for a moment, how parts move (`slap`, `askew`, `stamp`, `arrive`), how values are written |
+| `UiWorldSign` | A sign standing in the world: a name on planks, choices on cardboard, `lit`, `rect_of(line, camera)` for the unseen buttons a screen lays over them |
+| `UiRoute` | The run drawn on the back of the map, for the loading cover |
 
-Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`, `QuietText`, `SmallText`, `KeyText`, `GoodText`, `WarningText`, `BadText`; panels `Shade`, `Cover`, `ScreenPanel`, `HudPanel`, `Row`, `RowLit`, `KeyCap`, `Dot`; spacing `TightColumn`, `WideColumn`, `WideLine`, `ScreenEdge`.
+Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`, `QuietText`, `SmallText`, `KeyText`, `GoodText`, `WarningText`, `BadText`, and those that are the same wherever they stand: `TapeText`, `StampText`, `CashText`, `NameText`, `LogoText`; panels `Shade`, `Cover`, `ScreenPanel` (the map sheet), `Card` (cardboard), `Receipt`, `Photo`, `Tape`, `HudPanel` (nothing), `Row`, `RowLit`, `KeyCap`, `Dot`; buttons `BigButton`, `Tab`, `Unseen`; spacing `TightColumn`, `WideColumn`, `WideLine`, `ScreenEdge`.
 
 - `UiScreen.any_open()` says when the player's movement and looking should wait.
 - **Screens there are:** start, outfit, pause, settings, credits, join, invite, results.
 - **Adding a screen:** a scene in `ui/screens/` that inherits `ui/kit/ui_screen.tscn`, with a script that extends `UiScreen`; kit parts under `Content`; always a way back for the mouse. `tools/test.sh --only=ui` opens it, walks it with the keys and tries every control; its longest words get a line in `ui/test_fit.gd`.
-- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `say`, `set_member`, `remove_member`, `set_talking`. See it all in `hud_sample.tscn`. `LoadingCover` hides the game while a place loads.
+- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `say`, `set_member`, `remove_member`, `set_talking`. Of `show_trip` only the cash is shown, for a few seconds when it has changed; a member is listed only while he talks or something is wrong with him. See it all in `hud_sample.tscn` (`--ground=sand|sky|night`). `LoadingCover` hides the game while a place loads.
+- **Sounds** are played by id through `Audio`: `ui_move`, `ui_select`, `ui_tick`, `ui_back`, `ui_open`, `ui_close`.
 - What a button does is one verb, a line each (`UiKeyLine.make("Drop", &"throw")`), always under each other.
 
 ## Tests and tools
