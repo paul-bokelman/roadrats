@@ -169,14 +169,17 @@ const ROAD_CLEAR := 5.5                   ## metres from the road's centre line 
 const TRACK_CLEAR := 2.2
 
 
-## Points over a solid shape as it stands in the world: its top and its bottom, a metre and a half apart at most.
+## Points over a solid shape as it stands in the world: its top and its bottom, a metre and a half apart (a butte's: up
+## to four metres, or a mesa alone would be sixteen thousand points).
 func _corners(shape: Shape3D, place: Transform3D) -> PackedVector3Array:
 	var points := PackedVector3Array()
 	var box := shape as BoxShape3D
 	var cylinder := shape as CylinderShape3D
 	if box != null:
-		var across := maxi(ceili(box.size.x * place.basis.x.length() / 1.5), 1)
-		var along := maxi(ceili(box.size.z * place.basis.z.length() / 1.5), 1)
+		var wide := box.size.x * place.basis.x.length()
+		var deep := box.size.z * place.basis.z.length()
+		var across := maxi(ceili(wide / clampf(wide / 24.0, 1.5, 4.0)), 1)
+		var along := maxi(ceili(deep / clampf(deep / 24.0, 1.5, 4.0)), 1)
 		for x in across + 1:
 			for z in along + 1:
 				for y: float in [-0.5, 0.5]:
