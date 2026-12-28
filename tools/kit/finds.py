@@ -225,15 +225,9 @@ def round_here(m, r, h, at=(0, 0, 0)):
 
 # --- Crooked on purpose ----------------------------------------------------------------------------
 
-def tone(m, color, spread=0.08):
-    """The colour, a little lighter or darker: plank by plank, panel by panel."""
-    k = 1.0 + m.rnd.uniform(-spread, spread)
-    return tuple(min(1.0, c * k) for c in color)
-
-
 def post(m, thick, h, at, color, lean=(0, 0), mat="wood", taper=0.8, turn=0.0):
     """A fat post that tapers and leans: lean is degrees towards (+x, +z)."""
-    m.box((thick, h, thick), at, tone(m, color), mat, (lean[1], turn, -lean[0]), bevel=thick * 0.14, taper=taper, wob=thick * 0.08)
+    m.box((thick, h, thick), at, m.tone(color), mat, (lean[1], turn, -lean[0]), bevel=thick * 0.14, taper=taper, wob=thick * 0.08)
 
 
 def boards(m, w, h, at, color, count, rot=(0, 0, 0), thick=0.05, ragged=0.12, lean=2.0, upright=True, gap=0.015, missing=()):
@@ -246,9 +240,9 @@ def boards(m, w, h, at, color, count, rot=(0, 0, 0), thick=0.05, ragged=0.12, le
                 continue
             crooked = m.rnd.uniform(-lean, lean)
             if upright:
-                m.box((each - gap, h + m.rnd.uniform(-ragged, ragged), thick), (-w / 2 + each * (k + 0.5), 0, 0), tone(m, color), "wood", (0, 0, crooked), bevel=0.014)
+                m.box((each - gap, h + m.rnd.uniform(-ragged, ragged), thick), (-w / 2 + each * (k + 0.5), 0, 0), m.tone(color), "wood", (0, 0, crooked), bevel=0.014)
             else:
-                m.box((w + m.rnd.uniform(-ragged, ragged), each - gap, thick), (m.rnd.uniform(-ragged, ragged) / 2, each * k, 0), tone(m, color), "wood", (0, 0, crooked * 0.5), bevel=0.014)
+                m.box((w + m.rnd.uniform(-ragged, ragged), each - gap, thick), (m.rnd.uniform(-ragged, ragged) / 2, each * k, 0), m.tone(color), "wood", (0, 0, crooked * 0.5), bevel=0.014)
 
 
 def tin_sheet(m, w, h, at, color, rot=(0, 0, 0), wave=0.28, deep=0.04, mat="paint"):
@@ -260,13 +254,13 @@ def tin_sheet(m, w, h, at, color, rot=(0, 0, 0), wave=0.28, deep=0.04, mat="pain
     faces = [(i, i + 1, i + 1 + k, i + k) for i in range(n)] + [(i + 1 + 2 * k, i + 2 * k, i + 3 * k, i + 1 + 3 * k) for i in range(n)]
     faces += [(i + k, i + 1 + k, i + 1 + 3 * k, i + 3 * k) for i in range(n)] + [(i + 1, i, i + 2 * k, i + 1 + 2 * k) for i in range(n)]
     faces += [(0, k, 3 * k, 2 * k), (n + k, n, n + 2 * k, n + 3 * k)]
-    m._part(verts, faces, at, tone(m, color), mat, rot, 0.0, sharp=math.radians(80))
+    m._part(verts, faces, at, m.tone(color), mat, rot, 0.0, sharp=math.radians(80))
 
 
 def patch(m, w, h, at, color, rot=(0, 0, 0), mat="paint"):
     """A panel nailed on crooked, facing +z, its middle on `at`."""
     with m.moved(at, (rot[0], rot[1], rot[2] + m.rnd.uniform(-9, 9))):
-        m.box((w, h, 0.03), (0, -h / 2, 0), tone(m, color), mat, bevel=0.01, wob=min(w, h) * 0.06)
+        m.box((w, h, 0.03), (0, -h / 2, 0), m.tone(color), mat, bevel=0.01, wob=min(w, h) * 0.06)
 
 
 def ball(m, r, at, color, mat="toy", sides=12, rings=6, squash=1.0, rot=(0, 0, 0)):
@@ -300,15 +294,15 @@ def crate(m, size, at, color=WOOD_PALE, rot=(0, 0, 0)):
     """A wooden box with slats; stands on `at`."""
     w, h, d = size
     with m.moved(at, rot):
-        m.box((w, h, d), (0, 0, 0), tone(m, color), "wood", bevel=0.02, wob=0.012)
+        m.box((w, h, d), (0, 0, 0), m.tone(color), "wood", bevel=0.02, wob=0.012)
         for y in (0.06, h - 0.14):
-            m.box((w + 0.04, 0.08, d + 0.04), (0, y, 0), tone(m, WOOD), "wood", bevel=0.012)
+            m.box((w + 0.04, 0.08, d + 0.04), (0, y, 0), m.tone(WOOD), "wood", bevel=0.012)
 
 
 def drum(m, at, color, rot=(0, 0, 0), r=0.30, h=0.88):
     """An oil drum standing on `at`."""
     m.lathe([(r * 0.96, 0), (r, 0.02), (r, h * 0.31), (r * 1.05, h * 0.33), (r, h * 0.35), (r, h * 0.65), (r * 1.05, h * 0.67), (r, h * 0.69), (r, h - 0.03), (r * 1.04, h), (r * 0.93, h), (r * 0.92, h - 0.06), (0.01, h - 0.06)],
-            at, tone(m, color), "paint", rot, sides=14)
+            at, m.tone(color), "paint", rot, sides=14)
 
 
 # --- What every find shares ------------------------------------------------------------------------

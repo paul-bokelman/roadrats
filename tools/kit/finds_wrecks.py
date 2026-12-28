@@ -53,14 +53,14 @@ def _sedan(m, body, roof):
     m.box((1.02, 0.07, 1.56), (-2.02, 1.16, 0), PLUM, "toy", bevel=0.02)
     with m.moved((-1.46, 1.22, 0), (0, 0, -78)):
         m.box((1.16, 0.09, 1.70), (-0.60, 0, 0), body, "paint", bevel=0.04)
-        m.box((0.9, 0.03, 1.4), (-0.60, -0.02, 0), tone(m, RUST, 0.05), "paint", bevel=0.01)
+        m.box((0.9, 0.03, 1.4), (-0.60, -0.02, 0), m.tone(RUST, 0.05), "paint", bevel=0.01)
     # (the driver's door, open)
     m.box((1.0, 0.56, 0.04), (0.50, 0.60, 1.0), PLUM, "toy", bevel=0.01)
     with m.moved((1.06, 0.56, 1.03), (0, 62, 0)):
         m.box((1.04, 0.66, 0.10), (-0.53, 0, 0), body, "paint", bevel=0.04)
         m.tube([(-1.0, 0.64, 0), (-0.94, 1.18, -0.02), (-0.3, 1.24, -0.02), (-0.04, 0.64, 0)], 0.04, body, "paint", sides=6)
     patch(m, 0.7, 0.42, (-0.9, 0.96, 1.01), RUST)
-    patch(m, 0.5, 0.3, (1.7, 0.92, 1.0), tone(m, CREAM), (0, 0, 10))
+    patch(m, 0.5, 0.3, (1.7, 0.92, 1.0), m.tone(CREAM), (0, 0, 10))
     patch(m, 0.8, 0.4, (-0.3, 0.98, -1.01), RUST_DARK, (0, 180, 0))
 
 
@@ -93,13 +93,13 @@ def nose_dive_bits(m):
     """The ladder somebody left against its tail, and a suitcase that burst."""
     with m.moved((-3.6, 0, 0.18), (0, 0, -21.9)):
         for z in (-0.27, 0.27):
-            m.box((0.09, 5.25, 0.07), (0, 0, z), tone(m, WOOD_PALE), "wood", (m.rnd.uniform(-1, 1), 0, 0), bevel=0.015, wob=0.02)
+            m.box((0.09, 5.25, 0.07), (0, 0, z), m.tone(WOOD_PALE), "wood", (m.rnd.uniform(-1, 1), 0, 0), bevel=0.015, wob=0.02)
         for k in range(11):
             if k != 6:
-                m.box((0.05, 0.06, 0.62), (0, 0.35 + k * 0.46, 0), tone(m, WOOD), "wood", (m.rnd.uniform(-5, 5), 0, 0), bevel=0.012)
+                m.box((0.05, 0.06, 0.62), (0, 0.35 + k * 0.46, 0), m.tone(WOOD), "wood", (m.rnd.uniform(-5, 5), 0, 0), bevel=0.012)
     with m.moved((2.75, 0, 2.62), (0, 25, 0)):
         m.box((0.86, 0.22, 0.58), (0, 0, 0), RED, "paint", bevel=0.05)
-        m.box((0.74, 0.05, 0.46), (0, 0.19, 0), tone(m, CREAM), "cloth", bevel=0.02)
+        m.box((0.74, 0.05, 0.46), (0, 0.19, 0), m.tone(CREAM), "cloth", bevel=0.02)
         m.box((0.86, 0.60, 0.16), (0, 0.16, -0.40), RED, "paint", (-24, 0, 0), bevel=0.05)
         m.box((0.2, 0.05, 0.05), (0, 0.06, 0.31), CREAM, "paint", bevel=0.01)
     for x, z, turn, color, size in ((1.5, 3.3, 30, MINT, (0.62, 0.50)), (2.0, 4.1, -50, YELLOW, (0.5, 0.34)), (3.7, 3.4, 80, NAVY, (0.36, 0.72)), (0.9, 2.5, 10, CREAM, (0.44, 0.30))):
@@ -138,7 +138,7 @@ def _pickup(m, body, second):
             post(m, 0.10, 0.9, (x, 0.70, z * 0.99), WOOD_DARK, lean=(m.rnd.uniform(-3, 3), 0), taper=0.9)
     boards(m, 1.8, 0.62, (-0.66, 0.74, 0), WOOD_PALE, 3, rot=(0, 90, 0), ragged=0.06, upright=False, thick=0.07)
     with m.moved((-2.92, 0.70, 0.9), (0, 0, 0)):
-        m.box((0.08, 0.56, 1.8), (-0.04, 0, -0.9), tone(m, WOOD), "wood", (0, -38, 12), bevel=0.02)
+        m.box((0.08, 0.56, 1.8), (-0.04, 0, -0.9), m.tone(WOOD), "wood", (0, -38, 12), bevel=0.02)
     patch(m, 0.6, 0.36, (0.2, 1.0, 0.93), RUST)
     patch(m, 0.5, 0.3, (1.6, 1.0, -0.76), RUST_DARK, (0, 180, 0))
 
@@ -156,7 +156,7 @@ def spilled_load(m, site):
     m.solid((2.6, 1.4, 1.8), (0.55, 0.0, -1.45), (0, 20, 0))        # (the cab, upside down: level, so no corner is under the sand)
     with m.moved((3.2, -0.1, -2.5), (0, 0, -12)):
         m.box((0.30, 6.6, 0.30), (0, 0, 0), WOOD_DARK, "wood", bevel=0.05, taper=0.72, wob=0.03, bend=(0.10, 0.06))
-        m.box((2.3, 0.16, 0.16), (0, 5.7, 0.14), tone(m, WOOD), "wood", (0, 0, 9), bevel=0.03)
+        m.box((2.3, 0.16, 0.16), (0, 5.7, 0.14), m.tone(WOOD), "wood", (0, 0, 9), bevel=0.03)
         for x in (-0.95, 0.9):
             m.cyl(0.07, 0.16, (x, 5.86 + x * 0.16, 0.14), MINT, "paint", sides=8)
         solid_here(m, (0.3, 6.4, 0.3), (0, 0.1, 0))
@@ -182,17 +182,17 @@ def spilled_melons(m):
         r = m.rnd.uniform(0.20, 0.30)
         if k % 5 == 3:      # (burst: a half shell, its red inside up, and a slice thrown off)
             with m.moved((x, 0, z), (m.rnd.uniform(-20, 20), m.rnd.uniform(0, 180), m.rnd.uniform(-20, 20))):
-                m.lathe([(0.02, 0), (r * 0.7, r * 0.25), (r, r * 0.8), (r * 0.96, r * 0.86), (0.02, r * 0.86)], (0, 0, 0), tone(m, GREEN, 0.1), "toy", sides=9)
+                m.lathe([(0.02, 0), (r * 0.7, r * 0.25), (r, r * 0.8), (r * 0.96, r * 0.86), (0.02, r * 0.86)], (0, 0, 0), m.tone(GREEN, 0.1), "toy", sides=9)
                 m.cyl(r * 0.86, 0.02, (0, r * 0.85, 0), FLESH, "toy", sides=9, bevel=0.0)
             m.box((r * 1.3, 0.05, r * 0.7), (x + 0.5, 0, z + 0.3), FLESH, "toy", (0, m.rnd.uniform(0, 180), 0), bevel=0.02)
         else:
-            ball(m, r, (x, -0.02, z), tone(m, GREEN_PALE if k % 4 == 0 else GREEN, 0.1), "toy", sides=9, rings=5, squash=0.9)
+            ball(m, r, (x, -0.02, z), m.tone(GREEN_PALE if k % 4 == 0 else GREEN, 0.1), "toy", sides=9, rings=5, squash=0.9)
     crate(m, (0.8, 0.5, 0.6), (-2.6, 0, 2.3), rot=(0, 15, 0))
     crate(m, (0.8, 0.42, 0.6), (1.3, 0, 3.0), rot=(0, -30, 0))
     with m.moved((0.3, 0, 4.3), (0, 70, 0)):   # (one on its side, its slats sprung)
         crate(m, (0.8, 0.6, 0.5), (0, 0, 0), rot=(0, 0, 0))
-        m.box((0.9, 0.04, 0.12), (0.2, 0, 0.5), tone(m, WOOD_PALE), "wood", (0, 25, 0), bevel=0.01)
-        m.box((0.8, 0.04, 0.12), (-0.3, 0, 0.8), tone(m, WOOD), "wood", (0, -40, 0), bevel=0.01)
+        m.box((0.9, 0.04, 0.12), (0.2, 0, 0.5), m.tone(WOOD_PALE), "wood", (0, 25, 0), bevel=0.01)
+        m.box((0.8, 0.04, 0.12), (-0.3, 0, 0.8), m.tone(WOOD), "wood", (0, -40, 0), bevel=0.01)
     m.solid((0.8, 0.5, 0.6), (-2.6, 0, 2.3), (0, 15, 0))
     m.solid((0.8, 0.42, 0.6), (1.3, 0, 3.0), (0, -30, 0))
     m.solid((0.8, 0.6, 0.5), (0.3, 0, 4.3), (0, 70, 0))
@@ -228,9 +228,9 @@ def tail_end(m, site):
     with m.moved((5.6, -0.12, 2.6), (0, -8, -17.5)):
         m.box((5.6, 0.24, 1.7), (-2.8, 0, 0), CREAM, "paint", bevel=0.09, wob=0.03)
         m.box((0.9, 0.26, 1.72), (-0.45, -0.005, 0), RED, "paint", bevel=0.09)
-        m.box((1.5, 0.06, 0.5), (-3.2, 0.2, -0.58), tone(m, TIN), "paint", (0, 0, 0), bevel=0.02)
+        m.box((1.5, 0.06, 0.5), (-3.2, 0.2, -0.58), m.tone(TIN), "paint", (0, 0, 0), bevel=0.02)
         for k in range(5):
-            m.box((0.5, 0.05, 0.9), (-5.3 + m.rnd.uniform(-0.1, 0.1), 0.10 + k * 0.03, -0.6 + k * 0.3), tone(m, TIN), "paint", (m.rnd.uniform(-14, 14), m.rnd.uniform(-25, 25), m.rnd.uniform(-20, 30)), bevel=0.01)
+            m.box((0.5, 0.05, 0.9), (-5.3 + m.rnd.uniform(-0.1, 0.1), 0.10 + k * 0.03, -0.6 + k * 0.3), m.tone(TIN), "paint", (m.rnd.uniform(-14, 14), m.rnd.uniform(-25, 25), m.rnd.uniform(-20, 30)), bevel=0.01)
         patch(m, 0.8, 0.5, (-1.9, 0.25, 0.2), TIN, (-90, 30, 0))
         solid_here(m, (5.6, 0.24, 1.7), (-2.8, 0, 0))
         site.spot("two_hands", (-5.0, 0.26, 0.1), 40, high=True)

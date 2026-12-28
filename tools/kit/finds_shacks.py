@@ -13,7 +13,7 @@ def dome(m, r, h, at, color, mat="rock", sides=12, rings=5):
 def pole(m, a, b, r, color, mat="wood"):
     """A round pole from a to b, a little bent."""
     mid = tuple((p + q) / 2 + m.rnd.uniform(-0.06, 0.06) for p, q in zip(a, b))
-    m.tube([a, mid, b], r, tone(m, color), mat, sides=6)
+    m.tube([a, mid, b], r, m.tone(color), mat, sides=6)
 
 
 # --- The miner's shack -----------------------------------------------------------------------------
@@ -38,7 +38,7 @@ def miners_shack(m, site):
         for x in (-w / 2, w / 2):
             post(m, 0.20, 2.62, (x, 0, d / 2), WOOD_DARK, lean=(0, 1))
             post(m, 0.20, 2.2, (x, 0, -d / 2), WOOD_DARK, lean=(0, -1))
-            m.box((0.13, 0.15, d + 0.5), (x, 2.33, 0), tone(m, WOOD_DARK), "wood", (-8, 0, 0), bevel=0.02)
+            m.box((0.13, 0.15, d + 0.5), (x, 2.33, 0), m.tone(WOOD_DARK), "wood", (-8, 0, 0), bevel=0.02)
         post(m, 0.14, 2.1, (-1.55, 0, d / 2 + 0.02), WOOD_DARK, taper=1.0)
         post(m, 0.14, 2.1, (-0.05, 0, d / 2 + 0.02), WOOD_DARK, taper=1.0)
         patch(m, 0.8, 0.6, (1.2, 1.7, d / 2 + 0.04), RED)
@@ -53,8 +53,8 @@ def miners_shack(m, site):
             m.lathe([(0.26, 1.72), (0.10, 1.92), (0.02, 1.95)], (0, 0, 0), RUST_DARK, "paint", sides=8)
         # (the porch: its beam is down at the right end, and the tin with it)
         post(m, 0.18, 2.4, (-2.0, 0, d / 2 + 1.9), WOOD, lean=(-2, 3))
-        m.box((4.9, 0.15, 0.15), (0.1, 1.17, d / 2 + 1.9), tone(m, WOOD_DARK), "wood", (0, 0, -27.6), bevel=0.02)
-        m.box((2.4, 0.16, 0.16), (1.5, 0.02, d / 2 + 2.3), tone(m, WOOD), "wood", (0, 24, 3), bevel=0.02)
+        m.box((4.9, 0.15, 0.15), (0.1, 1.17, d / 2 + 1.9), m.tone(WOOD_DARK), "wood", (0, 0, -27.6), bevel=0.02)
+        m.box((2.4, 0.16, 0.16), (1.5, 0.02, d / 2 + 2.3), m.tone(WOOD), "wood", (0, 24, 3), bevel=0.02)
         for x, slope, long, color in ((-1.45, 103, 2.0, TEAL), (0.0, 122, 2.3, TEAL), (1.45, 136, 2.75, RUST)):
             tin_sheet(m, 1.5, long, (x, 2.5, d / 2 + 0.06), color, rot=(slope, 0, m.rnd.uniform(-3, 3)))
         # (inside: a cot, a shelf, a crate for a table)
@@ -79,7 +79,7 @@ def miners_shack(m, site):
         m.worn = True
         post(m, 0.22, 1.95, (-0.78, 0, 0.05), WOOD_DARK, lean=(3, 0), taper=0.9)
         post(m, 0.22, 1.85, (0.78, 0, 0.05), WOOD, lean=(-4, 0), taper=0.9)
-        m.box((2.1, 0.24, 0.26), (0, 1.84, 0.05), tone(m, WOOD_DARK), "wood", (0, 0, 4), bevel=0.03, wob=0.02)
+        m.box((2.1, 0.24, 0.26), (0, 1.84, 0.05), m.tone(WOOD_DARK), "wood", (0, 0, 4), bevel=0.03, wob=0.02)
         boards(m, 1.4, 1.9, (-0.72, 0, -0.65), WOOD, 5, rot=(0, -90, 0))
         boards(m, 1.4, 1.9, (0.72, 0, -0.65), WOOD, 5, rot=(0, 90, 0))
         boards(m, 1.7, 1.5, (0, 1.9, 0.1), WOOD_PALE, 6, rot=(-86, 0, 0))
@@ -123,7 +123,7 @@ def miners_cart(m):
     for k in range(9):
         z = -0.6 + k * 0.7
         x = 3.3 if z < 1.0 else 3.3 - (z - 1.0) ** 2 * 0.045
-        m.box((1.25 + m.rnd.uniform(-0.1, 0.15), 0.07, 0.2), (x + m.rnd.uniform(-0.06, 0.06), 0, z), tone(m, WOOD_DARK), "wood", (0, m.rnd.uniform(-9, 9) - (z - 1.0) * 3, 0), bevel=0.015)
+        m.box((1.25 + m.rnd.uniform(-0.1, 0.15), 0.07, 0.2), (x + m.rnd.uniform(-0.06, 0.06), 0, z), m.tone(WOOD_DARK), "wood", (0, m.rnd.uniform(-9, 9) - (z - 1.0) * 3, 0), bevel=0.015)
     with m.moved((3.0, 0.02, 2.6), (0, 12, 9)):
         m.box((0.8, 0.14, 1.3), (0, 0.24, 0), CAGE, "paint", bevel=0.03)
         for sx in (-0.42, 0.42):
@@ -132,7 +132,7 @@ def miners_cart(m):
         m.box((0.82, 0.62, 1.2), (0, 0.38, 0), ORANGE, "paint", bevel=0.05, taper=1.3, wob=0.03)
         m.box((1.12, 0.07, 1.62), (0, 0.96, 0), RUST, "paint", bevel=0.02, wob=0.03)
         for sx, sz, r in ((-0.2, -0.4, 0.3), (0.22, -0.1, 0.34), (-0.15, 0.3, 0.36), (0.25, 0.5, 0.26), (0.0, 0.05, 0.3)):
-            ball(m, r, (sx, 0.72 + m.rnd.uniform(0, 0.08), sz), tone(m, ROCK_RED if sx < 0 else ROCK, 0.12), "rock", sides=7, rings=4, squash=0.7)
+            ball(m, r, (sx, 0.72 + m.rnd.uniform(0, 0.08), sz), m.tone(ROCK_RED if sx < 0 else ROCK, 0.12), "rock", sides=7, rings=4, squash=0.7)
     ball(m, 0.3, (3.9, -0.05, 3.3), ROCK_RED, "rock", sides=7, rings=4, squash=0.7)
     ball(m, 0.2, (3.6, -0.03, 3.9), ROCK, "rock", sides=7, rings=4, squash=0.7)
     drum(m, (-4.3, 0, 1.3), YELLOW)
@@ -167,14 +167,14 @@ def leaky_tank(m, site):
     pole(m, (2.6, 0.5, TZ - 2.6), (-2.0, 2.9, TZ - 2.0), 0.07, WOOD)
     pole(m, (2.0, 2.9, TZ + 2.0), (0.4, 0.9, TZ + 2.5), 0.07, WOOD)
     for z in (-1.9, 1.9):
-        m.box((5.3, 0.22, 0.24), (0, deck - 0.3, TZ + z), tone(m, WOOD_DARK), "wood", (0, 0, m.rnd.uniform(-1.5, 1.5)), bevel=0.03)
+        m.box((5.3, 0.22, 0.24), (0, deck - 0.3, TZ + z), m.tone(WOOD_DARK), "wood", (0, 0, m.rnd.uniform(-1.5, 1.5)), bevel=0.03)
     boards(m, 5.0, 5.0, (0, deck - 0.03, TZ + 2.5), WOOD_PALE, 12, rot=(-90, 0, 0), ragged=0.18, lean=0.7, thick=0.06)
     # (the tank: staves, hoops, a lid that no longer fits)
     with m.moved((0, deck, TZ)):
         n = 19
         for k in range(n):
             with m.moved((0, 0, 0), (0, k * 360 / n, 0)):
-                m.box((0.68, 2.65 + m.rnd.uniform(-0.12, 0.1), 0.1), (0, 0, 1.88), tone(m, WOOD, 0.12), "wood", (-3, 0, m.rnd.uniform(-1.2, 1.2)), bevel=0.02, taper=0.93)
+                m.box((0.68, 2.65 + m.rnd.uniform(-0.12, 0.1), 0.1), (0, 0, 1.88), m.tone(WOOD, 0.12), "wood", (-3, 0, m.rnd.uniform(-1.2, 1.2)), bevel=0.02, taper=0.93)
         m.lathe([(1.82, 0.02), (1.70, 2.5)], (0, 0, 0), WOOD_DARK, "wood", sides=18)
         for y, color in ((0.3, CAGE), (1.3, RUST_DARK), (2.25, CAGE)):
             r = 1.95 - y * 0.052
@@ -192,10 +192,10 @@ def leaky_tank(m, site):
     # (the walkway's rail, where it is still there)
     for x, z in ((-2.4, -2.4), (2.4, -2.4), (-2.4, 2.4), (2.4, 2.4), (-2.4, 0), (2.4, 0.2), (0, -2.4)):
         post(m, 0.12, 0.95, (x, deck, TZ + z), WOOD, lean=(m.rnd.uniform(-4, 4), m.rnd.uniform(-4, 4)), taper=0.9)
-    m.box((4.9, 0.08, 0.1), (0, deck + 0.85, TZ - 2.4), tone(m, WOOD_PALE), "wood", (0, 0, 1.5), bevel=0.015)
-    m.box((0.1, 0.08, 4.9), (-2.4, deck + 0.85, TZ), tone(m, WOOD_PALE), "wood", (-1.5, 0, 0), bevel=0.015)
-    m.box((0.1, 0.08, 2.5), (2.4, deck + 0.85, TZ - 1.1), tone(m, WOOD_PALE), "wood", (2, 0, 0), bevel=0.015)
-    m.box((0.1, 0.08, 2.3), (2.45, deck + 0.4, TZ + 1.2), tone(m, WOOD_PALE), "wood", (-38, 0, 0), bevel=0.015)
+    m.box((4.9, 0.08, 0.1), (0, deck + 0.85, TZ - 2.4), m.tone(WOOD_PALE), "wood", (0, 0, 1.5), bevel=0.015)
+    m.box((0.1, 0.08, 4.9), (-2.4, deck + 0.85, TZ), m.tone(WOOD_PALE), "wood", (-1.5, 0, 0), bevel=0.015)
+    m.box((0.1, 0.08, 2.5), (2.4, deck + 0.85, TZ - 1.1), m.tone(WOOD_PALE), "wood", (2, 0, 0), bevel=0.015)
+    m.box((0.1, 0.08, 2.3), (2.45, deck + 0.4, TZ + 1.2), m.tone(WOOD_PALE), "wood", (-38, 0, 0), bevel=0.015)
     # (the ladder, a rung short)
     lx, foot, head = -1.3, TZ + 3.55, TZ + 2.45
     for side in (-0.3, 0.3):
@@ -203,14 +203,14 @@ def leaky_tank(m, site):
     for k in range(1, 10):
         if k != 6:
             t = k / 10.5
-            m.box((0.66, 0.06, 0.07), (lx + m.rnd.uniform(-0.02, 0.02), t * (deck + 0.75), foot + (head - 0.2 - foot) * t), tone(m, WOOD), "wood", (0, 0, m.rnd.uniform(-5, 5)), bevel=0.015)
+            m.box((0.66, 0.06, 0.07), (lx + m.rnd.uniform(-0.02, 0.02), t * (deck + 0.75), foot + (head - 0.2 - foot) * t), m.tone(WOOD), "wood", (0, 0, m.rnd.uniform(-5, 5)), bevel=0.015)
     site.rail((0.72, deck + 0.15, 0.1), (lx, 0, TZ + 2.72))
     # (below: a trough, a pump, a crate in the shade)
     with m.moved((-2.9, 0, TZ + 4.3), (0, 8, 0)):
         for z, lean in ((-0.36, -7), (0.36, 7)):
             boards(m, 2.4, 0.5, (0, 0.1, z), WOOD, 3, rot=(lean, 0, 0), upright=False, ragged=0.1, thick=0.06)
         for x in (-1.15, 1.15):
-            m.box((0.07, 0.56, 0.84), (x, 0.06, 0), tone(m, WOOD_DARK), "wood", bevel=0.015, taper=1.15)
+            m.box((0.07, 0.56, 0.84), (x, 0.06, 0), m.tone(WOOD_DARK), "wood", bevel=0.015, taper=1.15)
         m.box((2.3, 0.3, 0.6), (0, 0.08, 0), WATER, "toy", bevel=0.0, wob=0.0)
         m.cyl(0.11, 1.15, (-1.7, 0, 0), RED, "paint", sides=10, top=0.09)
         m.lathe([(0.15, 1.15), (0.16, 1.3), (0.05, 1.38)], (-1.7, 0, 0), RED, "paint", sides=10)
@@ -295,7 +295,7 @@ def flamingo_trailer(m, site):
         crate(m, (1.1, 0.24, 0.6), (-0.5, 0, d + 0.4), WOOD, rot=(0, -5, 0))
         # (what it stands on, and what towed it)
         for x, z, h in ((-2.1, -0.9, 0.44), (-2.1, 0.9, 0.42), (2.1, -0.9, 0.43), (2.15, 0.85, 0.44)):
-            m.box((0.5, h, 0.42), (x, 0, z), tone(m, CONCRETE), "paint", (0, m.rnd.uniform(-14, 14), 0), bevel=0.03)
+            m.box((0.5, h, 0.42), (x, 0, z), m.tone(CONCRETE), "paint", (0, m.rnd.uniform(-14, 14), 0), bevel=0.03)
         m.cyl(0.07, 2.7, (0.7, 0.3, 0), RUST_DARK, "paint", sides=6, lie="z")
         for z in (-1.3, 1.3):
             m.cyl(0.18, 0.12, (0.7, 0.3, z), RUST, "paint", sides=8, lie="z", bevel=0.02)
@@ -408,7 +408,7 @@ def wind_pump(m, site):
                 up = levels[i + 1]
                 pole(m, leg(*(a if (i + k) % 2 else b), y), leg(*(b if (i + k) % 2 else a), up), 0.03, RUST, "paint")
     for y in (0.9, 1.3, 1.7, 2.4, 2.8):      # (rungs up the front, to the platform)
-        m.box((2 * (foot + (head - foot) * y / tall) + 0.1, 0.06, 0.07), (0, y, leg(1, 1, y)[2]), tone(m, WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-4, 4)), bevel=0.015)
+        m.box((2 * (foot + (head - foot) * y / tall) + 0.1, 0.06, 0.07), (0, y, leg(1, 1, y)[2]), m.tone(WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-4, 4)), bevel=0.015)
     site.rail((1.2, 3.45, 0.1), (0, 0, 1.2), (-9, 0, 0))
     boards(m, 2.1, 2.0, (0, 3.3, 1.0), WOOD_PALE, 7, rot=(-90, 0, 0), ragged=0.15, lean=1.0, thick=0.06)
     m.solid((2.0, 0.1, 2.0), (0, 3.23, 0))
@@ -423,9 +423,9 @@ def wind_pump(m, site):
                 if k in (3, 4, 9, 12):
                     continue
                 with m.moved((0, 0, 0.02), (0, 0, k * 360 / 14 + m.rnd.uniform(-4, 4))):
-                    m.box((0.26, 1.2 + m.rnd.uniform(-0.1, 0.1), 0.03), (0, 0.42, 0), tone(m, RED if k == 6 else TIN, 0.1), "paint", (0, 20, 0), bevel=0.008, taper=1.9)
+                    m.box((0.26, 1.2 + m.rnd.uniform(-0.1, 0.1), 0.03), (0, 0.42, 0), m.tone(RED if k == 6 else TIN, 0.1), "paint", (0, 20, 0), bevel=0.008, taper=1.9)
             with m.moved((0, 0, 0.02), (0, 0, 12 * 360 / 14 + 30)):     # (one hangs by a bolt)
-                m.box((0.26, 1.2, 0.03), (0, 0.5, 0.06), tone(m, TIN), "paint", (20, 20, 0), bevel=0.008, taper=1.9)
+                m.box((0.26, 1.2, 0.03), (0, 0.5, 0.06), m.tone(TIN), "paint", (20, 20, 0), bevel=0.008, taper=1.9)
         m.tube([(0, 0.3, -0.4), (0.05, 0.4, -1.6), (0.25, 0.3, -2.5)], 0.045, CAGE, "paint", sides=5)
         m.extrude([(0, -0.25), (1.25, -0.7), (1.4, 0.65), (0, 0.25)], 0.035, (0.2, 0.35, -1.9), RED, "paint", (0, 90, 14), bevel=0.012, twist=30)
         patch(m, 0.45, 0.4, (0.34, 0.5, -2.6), WHITE, rot=(0, 78, 14))
@@ -446,11 +446,11 @@ def wind_pump(m, site):
             m.planks((d, h, 0.05), (-w / 2, 0, 0), WOOD, rot=(0, -90, 0))
             m.planks((d, h, 0.05), (w / 2, 0, 0), WOOD, rot=(0, 90, 0))
             for y in (0.7, 1.35):
-                m.box((w - 0.1, 0.05, d - 0.15), (0, y, -0.03), tone(m, WOOD_PALE), "wood", bevel=0.012)
+                m.box((w - 0.1, 0.05, d - 0.15), (0, y, -0.03), m.tone(WOOD_PALE), "wood", bevel=0.012)
             tin_sheet(m, w + 0.5, d + 0.6, (0, h + 0.08, d / 2 + 0.3), RED, rot=(-97, 0, 3))
             with m.moved((w / 2, 0.04, d / 2), (0, 115, 3)):
                 m.planks((w - 0.06, h - 0.25, 0.045), (-w / 2, 0, 0), YELLOW, count=4, uneven=0.02)
-                m.box((w - 0.1, 0.12, 0.03), (-w / 2, 1.3, 0.04), tone(m, WOOD_DARK), "wood", (0, 0, 24), bevel=0.01)
+                m.box((w - 0.1, 0.12, 0.03), (-w / 2, 1.3, 0.04), m.tone(WOOD_DARK), "wood", (0, 0, 24), bevel=0.01)
         m.box((0.03, 1.2, 0.03), (0.2, 0, -0.2), WOOD_PALE, "wood", (-5, 0, 8), bevel=0.008)     # (a broom)
         m.box((0.3, 0.14, 0.06), (0.2, 0, -0.2), STRAW, "wood", (-5, 0, 8), bevel=0.02)
     m.solid((w, h, 0.08), (sx + 0.08, 0, sz - d / 2))

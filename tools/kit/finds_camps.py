@@ -15,15 +15,15 @@ BOARD_RED = (0.82, 0.30, 0.24)
 # --- Tools of this file ------------------------------------------------------------------------------
 
 def cloth(m, outline, depth, at, color, rot=(0, 0, 0), bevel=0.012):
-    m.extrude(outline, depth, at, tone(m, color, 0.05), "cloth", rot, bevel)
+    m.extrude(outline, depth, at, m.tone(color, 0.05), "cloth", rot, bevel)
 
 
 def sack(m, r, at, color=CANVAS, squash=0.75, rot=(0, 0, 0)):
-    ball(m, r, at, tone(m, color), "cloth", sides=10, rings=5, squash=squash, rot=rot)
+    ball(m, r, at, m.tone(color), "cloth", sides=10, rings=5, squash=squash, rot=rot)
 
 
 def stone(m, r, at, color=ROCK, squash=0.7):
-    ball(m, r, at, tone(m, color, 0.1), "rock", sides=7, rings=4, squash=squash, rot=(m.rnd.uniform(-12, 12), m.rnd.uniform(0, 180), m.rnd.uniform(-12, 12)))
+    ball(m, r, at, m.tone(color, 0.1), "rock", sides=7, rings=4, squash=squash, rot=(m.rnd.uniform(-12, 12), m.rnd.uniform(0, 180), m.rnd.uniform(-12, 12)))
 
 
 def ridge_tent(m, deep, half, high, color, patches):
@@ -38,7 +38,7 @@ def ridge_tent(m, deep, half, high, color, patches):
         cloth(m, flap, 0.04, (0, 0, deep / 2 - 0.02), color, (0, side * 9, 0), bevel=0.0)
     post(m, 0.13, high + 0.3, (0.03, 0, deep / 2 + 0.06), WOOD, lean=(2, 3), taper=0.7)
     post(m, 0.13, high + 0.22, (-0.02, 0, -deep / 2 - 0.06), WOOD_DARK, lean=(-3, -3), taper=0.7)
-    m.cyl(0.06, deep + 0.6, (0, high - 0.03, 0), tone(m, WOOD), "wood", (2, 0, 0), sides=6, lie="z")
+    m.cyl(0.06, deep + 0.6, (0, high - 0.03, 0), m.tone(WOOD), "wood", (2, 0, 0), sides=6, lie="z")
     for side in (-1, 1):
         for z in (deep / 2 + 0.05, -deep / 2 - 0.05):
             peg = (side * (half + 0.7), 0.0, z * 1.2)
@@ -59,7 +59,7 @@ def ridge_tent(m, deep, half, high, color, patches):
 def _mule(m, site):
     """What is left of his mule, head to +x, still standing under everything he owned."""
     for x, z, lean in ((0.62, 0.2, -3), (0.60, -0.2, 2), (-0.66, 0.2, 3), (-0.70, -0.2, -4)):
-        m.cyl(0.06, 0.09, (x, 0, z), tone(m, BONE), "toy", sides=7, top=0.045)
+        m.cyl(0.06, 0.09, (x, 0, z), m.tone(BONE), "toy", sides=7, top=0.045)
         m.cyl(0.045, 0.52, (x, 0.08, z), BONE, "toy", (0, 0, lean), sides=6)
         ball(m, 0.075, (x - math.sin(math.radians(lean)) * 0.5, 0.54, z), BONE, sides=6, rings=4)
         m.cyl(0.055, 0.56, (x - math.sin(math.radians(lean)) * 0.5, 0.60, z), BONE, "toy", (0, 0, -lean * 2), sides=6, top=0.05)
@@ -74,7 +74,7 @@ def _mule(m, site):
     m.box((0.22, 0.30, 0.44), (0.62, 0.92, 0), BONE, "toy", bevel=0.05, taper=0.7)
     with m.moved((1.10, 1.74, 0), (0, 0, -112)):                                              # (the long head, hung low)
         m.box((0.34, 0.70, 0.30), (0, 0, 0), BONE, "toy", bevel=0.07, taper=0.5)
-        m.box((0.14, 0.54, 0.20), (-0.21, 0.10, 0), tone(m, BONE), "toy", (0, 0, 8), bevel=0.03, taper=0.6)
+        m.box((0.14, 0.54, 0.20), (-0.21, 0.10, 0), m.tone(BONE), "toy", (0, 0, 8), bevel=0.03, taper=0.6)
         for side in (-1, 1):
             ball(m, 0.065, (0.04, 0.12, side * 0.13), PLUM, sides=6, rings=4)
     with m.moved((1.02, 1.93, 0), (0, 0, -14)):                                               # (his hat, on the mule)
@@ -87,21 +87,21 @@ def _mule(m, site):
         rope(m, [(-0.2, 0.76, side * 0.70), (-0.2, 1.22, side * 0.50), (-0.2, 1.30, 0)], 0.018)
     with m.moved((-0.05, 1.26, 0), (0, 4, 4)):
         m.box((1.0, 0.50, 0.78), (0, 0, 0), TEAL, "paint", bevel=0.05, wob=0.02)             # (a trunk)
-        m.box((1.04, 0.07, 0.82), (0, 0.36, 0), tone(m, TEAL, 0.12), "paint", bevel=0.02)
+        m.box((1.04, 0.07, 0.82), (0, 0.36, 0), m.tone(TEAL, 0.12), "paint", bevel=0.02)
         m.box((0.10, 0.12, 0.03), (0, 0.26, 0.40), YELLOW, "paint", bevel=0.01)
         with m.moved((0, 0.50, 0), (0, -8, -6)):
-            m.cyl(0.21, 1.05, (0.12, 0.21, 0.16), tone(m, MINT), "cloth", sides=10, lie="x", bevel=0.05)     # (bedrolls)
-            m.cyl(0.19, 0.95, (0.06, 0.19, -0.22), tone(m, CANVAS), "cloth", sides=10, lie="x", bevel=0.05)
+            m.cyl(0.21, 1.05, (0.12, 0.21, 0.16), m.tone(MINT), "cloth", sides=10, lie="x", bevel=0.05)     # (bedrolls)
+            m.cyl(0.19, 0.95, (0.06, 0.19, -0.22), m.tone(CANVAS), "cloth", sides=10, lie="x", bevel=0.05)
             sack(m, 0.26, (-0.42, 0.0, 0.0), CARD)
             with m.moved((0.04, 0.40, 0), (0, 14, 7)):
                 crate(m, (0.74, 0.44, 0.60), (0, 0, 0), WOOD)
                 m.lathe([(0.02, 0.0), (0.16, 0.02), (0.24, 0.07), (0.25, 0.08), (0.17, 0.035), (0.02, 0.02)], (-0.40, 0.14, 0.1), SOOT, "paint", (0, 0, 84), sides=10)   # (a pan, hung on)
                 with m.moved((-0.02, 0.44, 0), (0, -20, -7)):
                     sack(m, 0.33, (0.05, 0, 0), CANVAS, 0.8)
-                    m.cyl(0.15, 0.36, (-0.30, 0, 0.12), tone(m, ORANGE), "paint", sides=10, bevel=0.03)                 # (a keg)
+                    m.cyl(0.15, 0.36, (-0.30, 0, 0.12), m.tone(ORANGE), "paint", sides=10, bevel=0.03)                 # (a keg)
                     with m.moved((0.05, 0.50, 0), (0, 10, 5)):
                         m.box((0.52, 0.27, 0.36), (0, 0, 0), YELLOW, "paint", bevel=0.04)     # (the strongbox, on top of it all)
-                        m.box((0.56, 0.06, 0.40), (0, 0.24, 0), tone(m, YELLOW, 0.1), "paint", bevel=0.02)
+                        m.box((0.56, 0.06, 0.40), (0, 0.24, 0), m.tone(YELLOW, 0.1), "paint", bevel=0.02)
                         site.spot("small", (0, 0.31, 0), 30, high=True)
         m.cyl(0.028, 2.5, (0.40, 0.1, -0.30), WOOD_DARK, "wood", (0, 0, -9), sides=6)       # (a shovel, stuck through the ropes)
         m.box((0.26, 0.34, 0.04), (0.78, 2.50, -0.30), SOOT, "paint", (0, 0, -9), bevel=0.012, taper=0.8)
@@ -119,7 +119,7 @@ def prospector(m, site):
     with m.moved((-2.9, 0, -1.2), (0, 16, 0)):
         patches = [(1, 0.9, 0.55, 0.7, 0.6, CANVAS), (1, -0.8, 0.3, 0.6, 0.7, TEAL), (-1, 0.2, 0.5, 0.8, 0.56, MINT), (1, 1.2, 0.2, 0.46, 0.4, YELLOW), (-1, -1.0, 0.3, 0.56, 0.5, CANVAS)]
         ridge_tent(m, 4.2, 1.9, 2.4, TENT_RED, patches)
-        m.cyl(0.2, 1.9, (-0.8, 0.2, -0.6), tone(m, MINT), "cloth", sides=10, lie="z", bevel=0.05)        # (his bed)
+        m.cyl(0.2, 1.9, (-0.8, 0.2, -0.6), m.tone(MINT), "cloth", sides=10, lie="z", bevel=0.05)        # (his bed)
         sack(m, 0.24, (-0.8, 0.0, -1.6), CREAM, 0.55)
         site.spot("small", (0.55, 0.0, -0.9), 20)
         site.spot("two_hands", (0.6, 0.0, 0.6), -40)
@@ -143,12 +143,12 @@ def prospector_fire(m):
             a = k * math.tau / 9
             stone(m, m.rnd.uniform(0.15, 0.21), (fire[0] + math.cos(a) * 0.62, -0.03, fire[2] + math.sin(a) * 0.62))
         for k in range(3):
-            m.cyl(0.05, 0.7, (fire[0], 0.07, fire[2]), tone(m, SOOT, 0.15), "wood", (0, k * 62 + 10, 0), sides=6, lie="x")
+            m.cyl(0.05, 0.7, (fire[0], 0.07, fire[2]), m.tone(SOOT, 0.15), "wood", (0, k * 62 + 10, 0), sides=6, lie="x")
         top = (fire[0] + 0.04, 1.62, fire[2])
         for k in range(3):
             a = k * math.tau / 3 + 0.4
             foot = (fire[0] + math.cos(a) * 0.85, 0, fire[2] + math.sin(a) * 0.85)
-            m.tube([foot, (top[0] - math.cos(a) * 0.08, top[1], top[2] - math.sin(a) * 0.08)], 0.035, tone(m, WOOD), "wood", sides=5)
+            m.tube([foot, (top[0] - math.cos(a) * 0.08, top[1], top[2] - math.sin(a) * 0.08)], 0.035, m.tone(WOOD), "wood", sides=5)
         m.tube([(top[0], top[1] - 0.12, top[2]), (top[0], 0.84, top[2])], 0.012, SOOT, "paint", sides=4)
         m.lathe([(0.10, 0.0), (0.22, 0.06), (0.25, 0.22), (0.21, 0.36), (0.23, 0.38), (0.19, 0.38), (0.19, 0.32)], (top[0], 0.46, top[2]), SOOT, "paint", sides=10)
         m.tube([(top[0] - 0.21, 0.82, top[2]), (top[0], 0.98, top[2]), (top[0] + 0.21, 0.82, top[2])], 0.012, SOOT, "paint", sides=4)
@@ -172,7 +172,7 @@ def prospector_fire(m):
 def door(m, at, color, rot=(0, 0, 0), w=0.92, h=2.05):
     """Somebody's front door, standing on `at` and facing +z: a wall now."""
     with m.moved(at, (rot[0], rot[1], rot[2] + m.rnd.uniform(-2.5, 2.5))):
-        m.box((w, h, 0.08), (0, 0, 0), tone(m, color), "paint", bevel=0.02, wob=0.02)
+        m.box((w, h, 0.08), (0, 0, 0), m.tone(color), "paint", bevel=0.02, wob=0.02)
         dark = tuple(c * 0.86 for c in color)
         m.box((w * 0.66, h * 0.36, 0.03), (0, h * 0.10, 0.04), dark, "paint", bevel=0.012)
         m.box((w * 0.66, h * 0.36, 0.03), (0, h * 0.55, 0.04), dark, "paint", bevel=0.012)
@@ -183,18 +183,18 @@ def _billboard(m):
     """Seven metres of a grinning sun that sold something once."""
     for x, lean in ((-2.7, (1.5, 1.0)), (2.7, (-1.0, 1.5))):
         post(m, 0.38, 7.0, (x, 0, -2.25), WOOD_DARK, lean, taper=0.8)
-        m.tube([(x, 4.6, -2.4), (x * 1.06, 0.0, -4.4)], 0.09, tone(m, WOOD), "wood", sides=5)
+        m.tube([(x, 4.6, -2.4), (x * 1.06, 0.0, -4.4)], 0.09, m.tone(WOOD), "wood", sides=5)
     with m.moved((0, 2.85, -1.95), (4, 0, -2.2)):
         boards(m, 3.7, 3.4, (-1.8, 0, 0), BOARD_RED, 6, upright=False, thick=0.07, ragged=0.16, lean=1.2)
         boards(m, 3.5, 3.4, (1.85, 0, 0), BOARD_RED, 6, upright=False, thick=0.07, ragged=0.2, lean=1.6, missing=(5,))
-        m.box((3.3, 0.5, 0.07), (2.5, 2.25, 0.12), tone(m, BOARD_RED, 0.12), "wood", (0, 0, -38), bevel=0.014)      # (one hangs by a nail)
+        m.box((3.3, 0.5, 0.07), (2.5, 2.25, 0.12), m.tone(BOARD_RED, 0.12), "wood", (0, 0, -38), bevel=0.014)      # (one hangs by a nail)
         for y in (0.3, 3.0):
-            m.box((7.0, 0.2, 0.14), (0, y, -0.12), tone(m, WOOD), "wood", bevel=0.03)
+            m.box((7.0, 0.2, 0.14), (0, y, -0.12), m.tone(WOOD), "wood", bevel=0.03)
         cx, cy = -0.3, 1.62
         m.cyl(1.08, 0.06, (cx, cy, 0.07), YELLOW, "paint", sides=20, lie="z", bevel=0.0)
         for k in range(11):
             with m.moved((cx, cy, 0.05), (0, 0, k * 360 / 11 + 8)):
-                m.box((0.34, 0.5 + (k % 2) * 0.16, 0.05), (0, 1.2, 0), tone(m, YELLOW, 0.05), "paint", bevel=0.012, taper=0.25)
+                m.box((0.34, 0.5 + (k % 2) * 0.16, 0.05), (0, 1.2, 0), m.tone(YELLOW, 0.05), "paint", bevel=0.012, taper=0.25)
         for x in (-0.4, 0.4):
             m.cyl(0.14, 0.04, (cx + x, cy + 0.3, 0.11), PLUM, "paint", sides=10, lie="z", bevel=0.0)
         grin = [(cx + math.cos(a) * 0.66, cy + math.sin(a) * 0.66 + 0.06, 0.12) for a in (math.radians(d) for d in range(205, 340, 15))]
@@ -213,20 +213,20 @@ def hermit(m, site):
     # The catwalk, his bed on it, and the ladder up.
     boards(m, 6.7, 1.15, (0, 2.74, -0.85), WOOD_PALE, 15, rot=(-90, 0, 0), thick=0.07, ragged=0.1, lean=1.5)
     for x in (-2.6, 0.0, 2.6):
-        m.box((0.12, 0.14, 1.3), (x, 2.60, -1.45), tone(m, WOOD), "wood", bevel=0.02)
+        m.box((0.12, 0.14, 1.3), (x, 2.60, -1.45), m.tone(WOOD), "wood", bevel=0.02)
         m.tube([(x, 2.62, -0.95), (x, 1.9, -2.05)], 0.05, WOOD_DARK, "wood", sides=5)
     m.solid((6.7, 0.14, 1.15), (0, 2.63, -1.42))
-    m.box((1.95, 0.18, 0.82), (-1.5, 2.80, -1.42), tone(m, CREAM), "cloth", (0, 3, 0), bevel=0.06)
-    m.box((1.15, 0.10, 0.90), (-1.15, 2.95, -1.40), tone(m, MINT), "cloth", (0, -4, 2), bevel=0.04, wob=0.03)
+    m.box((1.95, 0.18, 0.82), (-1.5, 2.80, -1.42), m.tone(CREAM), "cloth", (0, 3, 0), bevel=0.06)
+    m.box((1.15, 0.10, 0.90), (-1.15, 2.95, -1.40), m.tone(MINT), "cloth", (0, -4, 2), bevel=0.04, wob=0.03)
     sack(m, 0.22, (-2.2, 2.96, -1.42), WHITE, 0.5)
     m.box((0.42, 0.26, 0.30), (0.55, 2.80, -1.45), TEAL, "paint", (0, 12, 0), bevel=0.03)                    # (his tin box)
     site.spot("small", (0.55, 3.07, -1.45), 12, high=True)
     site.spot("two_hands", (1.55, 2.82, -1.4), -20, high=True)
     for x in (2.42, 2.98):
-        m.tube([(x, 0, -0.58), (x + 0.02, 3.5, -0.90)], 0.045, tone(m, WOOD), "wood", sides=5)
+        m.tube([(x, 0, -0.58), (x + 0.02, 3.5, -0.90)], 0.045, m.tone(WOOD), "wood", sides=5)
     for k in range(8):
         y = 0.35 + k * 0.4
-        m.cyl(0.032, 0.62, (2.71, y, -0.60 - y * 0.09), tone(m, WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-4, 4)), sides=5, lie="x")
+        m.cyl(0.032, 0.62, (2.71, y, -0.60 - y * 0.09), m.tone(WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-4, 4)), sides=5, lie="x")
     site.rail((0.7, 2.86, 0.08), (2.7, 0, -0.42))
     # The lean-to: doors and tin under it.
     for k, color in enumerate((TEAL, CREAM, MINT)):
@@ -238,10 +238,10 @@ def hermit(m, site):
     post(m, 0.16, 2.2, (-3.4, 0, 1.36), WOOD, (-2, 3))
     post(m, 0.16, 2.25, (-1.35, 0, 1.36), WOOD_DARK, (3, 2))
     post(m, 0.16, 2.2, (0.7, 0, 1.36), WOOD, (4, -2))
-    m.box((4.4, 0.12, 0.14), (-1.35, 2.06, 1.36), tone(m, WOOD), "wood", (0, 0, 1.5), bevel=0.02)
+    m.box((4.4, 0.12, 0.14), (-1.35, 2.06, 1.36), m.tone(WOOD), "wood", (0, 0, 1.5), bevel=0.02)
     tin_sheet(m, 2.25, 2.6, (-2.4, 2.10, 1.62), MINT, (-76, 0, 1.5))
     tin_sheet(m, 2.25, 2.7, (-0.25, 2.12, 1.66), TIN, (-75, 0, -2))
-    m.box((1.3, 0.06, 0.34), (-3.18, 1.15, -0.4), tone(m, WOOD_PALE), "wood", (0, 90, 0), bevel=0.012)       # (a shelf)
+    m.box((1.3, 0.06, 0.34), (-3.18, 1.15, -0.4), m.tone(WOOD_PALE), "wood", (0, 90, 0), bevel=0.012)       # (a shelf)
     crate(m, (0.6, 0.45, 0.5), (-2.7, 0, -1.3), WOOD_PALE, (0, 10, 0))
     site.spot("small", (-3.18, 1.22, -0.4), 90)
     site.spot("small", (-2.7, 0.47, -1.3), 10)
@@ -268,18 +268,18 @@ def hermit_things(m):
         for x in (-0.38, 0.38):
             for z in (-0.3, 0.3):
                 m.cyl(0.05, 0.12, (x, 0, z), WOOD_DARK, "wood", sides=6)
-        m.box((1.05, 0.40, 0.92), (0, 0.10, 0), tone(m, MINT), "cloth", bevel=0.10, wob=0.02)
-        m.box((1.05, 0.85, 0.30), (0, 0.42, -0.38), tone(m, MINT), "cloth", (-9, 0, 0), bevel=0.11, taper=0.9)
+        m.box((1.05, 0.40, 0.92), (0, 0.10, 0), m.tone(MINT), "cloth", bevel=0.10, wob=0.02)
+        m.box((1.05, 0.85, 0.30), (0, 0.42, -0.38), m.tone(MINT), "cloth", (-9, 0, 0), bevel=0.11, taper=0.9)
         for x in (-0.46, 0.46):
-            m.box((0.28, 0.34, 0.86), (x, 0.42, 0.03), tone(m, MINT), "cloth", bevel=0.11)
-        m.box((0.56, 0.14, 0.60), (0, 0.48, 0.08), tone(m, YELLOW), "cloth", (0, 6, 0), bevel=0.06)
+            m.box((0.28, 0.34, 0.86), (x, 0.42, 0.03), m.tone(MINT), "cloth", bevel=0.11)
+        m.box((0.56, 0.14, 0.60), (0, 0.48, 0.08), m.tone(YELLOW), "cloth", (0, 6, 0), bevel=0.06)
         for at, r in (((0.46, 0.70, 0.30), 0.13), ((0.50, 0.62, 0.42), 0.10), ((-0.2, 1.22, -0.42), 0.12), ((-0.34, 1.16, -0.36), 0.09)):
             ball(m, r, at, WHITE, "cloth", sides=7, rings=4)
         solid_here(m, (1.05, 0.5, 0.92), (0, 0.25, 0), middle=True)
         solid_here(m, (1.05, 0.8, 0.3), (0, 0.85, -0.4), middle=True)
     with m.moved((1.9, 0, 4.4), (0, 125, 0)):                                                 # (the television it faces)
         crate(m, (0.7, 0.45, 0.5), (0, 0, 0), WOOD_PALE, (0, 6, 0))
-        m.box((0.78, 0.58, 0.46), (0, 0.45, 0), tone(m, WOOD), "wood", (0, -5, 0), bevel=0.06)
+        m.box((0.78, 0.58, 0.46), (0, 0.45, 0), m.tone(WOOD), "wood", (0, -5, 0), bevel=0.06)
         m.box((0.46, 0.38, 0.04), (-0.10, 0.55, 0.22), (0.30, 0.38, 0.40), "eye", (0, -5, 0), bevel=0.012)
         for y in (0.62, 0.78):
             m.cyl(0.04, 0.04, (0.27, y, 0.21), CREAM, "paint", sides=8, lie="z")
@@ -297,7 +297,7 @@ def hermit_things(m):
     with m.moved((2.9, 1.86, 1.62), (0, 7, -2)):                                              # (long johns)
         m.box((0.56, 0.36, 0.03), (0, -0.36, 0), RED, "cloth", bevel=0.012)
         for x in (-0.16, 0.16):
-            m.box((0.22, 0.72, 0.03), (x, -1.06, 0), tone(m, RED), "cloth", (0, 0, x * 20), bevel=0.012, taper=1.2)
+            m.box((0.22, 0.72, 0.03), (x, -1.06, 0), m.tone(RED), "cloth", (0, 0, x * 20), bevel=0.012, taper=1.2)
     with m.moved((4.05, 1.92, 1.77), (0, 8, 4)):                                              # (a towel and a sock)
         m.box((0.5, 0.8, 0.03), (0, -0.8, 0), TEAL, "cloth", bevel=0.012, wob=0.03)
     m.box((0.14, 0.34, 0.03), (4.62, 1.72, 1.85), YELLOW, "cloth", (0, 8, -6), bevel=0.012)
@@ -327,10 +327,10 @@ def _listening_tower(m, site):
         a = math.radians(90 + k * 120 + 60)
         foot = (math.cos(a) * 1.55, 0, math.sin(a) * 1.55)
         feet.append(foot)
-        m.tube([foot, (math.cos(a) * 0.12, 3.45, math.sin(a) * 0.12)], 0.11, tone(m, WOOD), "wood", sides=5)
+        m.tube([foot, (math.cos(a) * 0.12, 3.45, math.sin(a) * 0.12)], 0.11, m.tone(WOOD), "wood", sides=5)
     for k in range(3):
         a, b = feet[k], feet[(k + 1) % 3]
-        m.tube([(a[0] * 0.62, 1.3, a[2] * 0.62), (b[0] * 0.62, 1.42, b[2] * 0.62)], 0.07, tone(m, WOOD_PALE), "wood", sides=5)
+        m.tube([(a[0] * 0.62, 1.3, a[2] * 0.62), (b[0] * 0.62, 1.42, b[2] * 0.62)], 0.07, m.tone(WOOD_PALE), "wood", sides=5)
     patch(m, 0.7, 0.6, (0.55, 2.1, 0.5), RED, (0, 50, 0))
     patch(m, 0.6, 0.7, (0.05, 1.5, 0.2), TIN, (0, 0, 0))
     turn = (52, 48, 0)
@@ -340,7 +340,7 @@ def _listening_tower(m, site):
         for k, color in enumerate((RED, YELLOW, MINT, RUST, TEAL)):
             a = k * 1.26 + 0.9
             with m.moved((math.cos(a) * 0.80, 0.27, math.sin(a) * 0.80), (0, 90 - math.degrees(a), 0)):
-                m.box((0.52, 0.03, 0.44), (0, 0, 0), tone(m, color), "paint", (-31, m.rnd.uniform(-12, 12), 0), bevel=0.01, wob=0.03)
+                m.box((0.52, 0.03, 0.44), (0, 0, 0), m.tone(color), "paint", (-31, m.rnd.uniform(-12, 12), 0), bevel=0.01, wob=0.03)
         m.cyl(0.05, 1.5, (0, 0.08, 0), TIN, "paint", (-6, 0, 5), sides=5)                     # (the aerial)
         with m.moved((0, 0.08, 0), (-6, 0, 5)):
             for k, w in enumerate((1.5, 1.2, 0.9)):
@@ -359,17 +359,17 @@ def _listening_tower(m, site):
     # The look-out and the ladder up to it.
     boards(m, 1.4, 1.25, (-1.1, 3.0, 1.3), WOOD_PALE, 6, rot=(-90, 0, 0), thick=0.07, ragged=0.1, lean=2.5)
     for z in (0.2, 1.15):
-        m.box((1.5, 0.12, 0.12), (-1.05, 2.86, z), tone(m, WOOD), "wood", (0, 0, 2), bevel=0.02)
+        m.box((1.5, 0.12, 0.12), (-1.05, 2.86, z), m.tone(WOOD), "wood", (0, 0, 2), bevel=0.02)
         m.tube([(-1.7, 2.9, z), (-0.2, 1.75, z * 0.3)], 0.06, WOOD_DARK, "wood", sides=5)
     crate(m, (0.5, 0.36, 0.4), (-0.75, 3.07, 0.45), TEAL, (0, 20, 0))
     solid_here(m, (1.4, 0.12, 1.25), (-1.1, 2.99, 0.68), middle=True)
     site.spot("small", (-0.7, 3.07, 1.05), 20, high=True)
     site.spot("small", (-1.35, 3.07, 0.8), -30, high=True)
     for x in (-0.34, 0.34):
-        m.tube([(x - 1.2, 0, 1.92), (x - 1.2, 3.75, 1.42)], 0.06, tone(m, WOOD), "wood", sides=5)
+        m.tube([(x - 1.2, 0, 1.92), (x - 1.2, 3.75, 1.42)], 0.06, m.tone(WOOD), "wood", sides=5)
     for k in range(9):
         y = 0.35 + k * 0.4
-        m.cyl(0.04, 0.76, (-1.2, y, 1.92 - y * 0.133), tone(m, WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-5, 5)), sides=5, lie="x")
+        m.cyl(0.04, 0.76, (-1.2, y, 1.92 - y * 0.133), m.tone(WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-5, 5)), sides=5, lie="x")
     site.rail((0.76, 3.1, 0.08), (-1.2, 0, 2.05))
 
 
@@ -379,7 +379,7 @@ def _visitor(m):
     head = [(math.cos(a) * 0.42 * (1.0 + 0.22 * math.sin(a)), 1.72 + math.sin(a) * 0.36) for a in (k * math.tau / 14 for k in range(14))]
     m.extrude(head, 0.05, (0, 0, 0), MINT, "paint", bevel=0.012)
     m.box((0.16, 0.26, 0.05), (0, 1.22, 0), MINT, "paint", bevel=0.012)
-    m.box((0.46, 0.66, 0.05), (0, 0.62, 0), tone(m, MINT), "paint", bevel=0.012, taper=0.7)
+    m.box((0.46, 0.66, 0.05), (0, 0.62, 0), m.tone(MINT), "paint", bevel=0.012, taper=0.7)
     for x in (-0.13, 0.13):
         m.box((0.13, 0.68, 0.05), (x, 0, 0), MINT, "paint", (0, 0, x * 30), bevel=0.012)
         m.cyl(0.1, 0.03, (x * 1.45, 1.74, 0.04), PLUM, "paint", (0, 0, x * 160), sides=8, lie="z", bevel=0.0)
@@ -437,8 +437,8 @@ def lawn_chair(m, color):
         m.tube([(x, 0.61, 0.06), (x, 0.42, 0.14)], 0.016, TIN, "paint", sides=4)
     for k in range(4):
         tint = color if k % 2 else CREAM
-        m.box((0.145, 0.03, 0.50), (-0.218 + k * 0.145, 0.39, 0.10), tone(m, tint, 0.04), "cloth", (4, 0, 0), bevel=0.0)
-        m.box((0.145, 0.62, 0.03), (-0.218 + k * 0.145, 0.42, -0.14), tone(m, tint, 0.04), "cloth", (-26, 0, 0), bevel=0.0)
+        m.box((0.145, 0.03, 0.50), (-0.218 + k * 0.145, 0.39, 0.10), m.tone(tint, 0.04), "cloth", (4, 0, 0), bevel=0.0)
+        m.box((0.145, 0.62, 0.03), (-0.218 + k * 0.145, 0.42, -0.14), m.tone(tint, 0.04), "cloth", (-26, 0, 0), bevel=0.0)
 
 
 @bits()
@@ -472,12 +472,12 @@ def sky_watchers_things(m):
 def wagon_wheel(m, at, r, rot=(0, 0, 0), color=RED, missing=()):
     """A wooden wheel standing on `at` and facing +z; missing: the spokes that have gone."""
     with m.moved((at[0], at[1] + r, at[2]), rot):
-        m.tube([(math.cos(k * math.tau / 12) * r, math.sin(k * math.tau / 12) * r, 0) for k in range(13)], 0.07, tone(m, color), "wood", sides=5)
-        m.cyl(0.15, 0.34, (0, 0, 0), tone(m, WOOD_DARK), "wood", sides=8, lie="z", bevel=0.03)
+        m.tube([(math.cos(k * math.tau / 12) * r, math.sin(k * math.tau / 12) * r, 0) for k in range(13)], 0.07, m.tone(color), "wood", sides=5)
+        m.cyl(0.15, 0.34, (0, 0, 0), m.tone(WOOD_DARK), "wood", sides=8, lie="z", bevel=0.03)
         for k in range(8):
             if k not in missing:
                 a = k * math.tau / 8 + 0.2
-                m.tube([(math.cos(a) * 0.1, math.sin(a) * 0.1, 0), (math.cos(a) * r, math.sin(a) * r, 0)], 0.04, tone(m, color), "wood", sides=4)
+                m.tube([(math.cos(a) * 0.1, math.sin(a) * 0.1, 0), (math.cos(a) * r, math.sin(a) * r, 0)], 0.04, m.tone(color), "wood", sides=4)
 
 
 def hood(m, x0, x1, half, high, color, a0=0.0, a1=180.0, steps=7, sag=0.05):
@@ -492,16 +492,16 @@ def hood(m, x0, x1, half, high, color, a0=0.0, a1=180.0, steps=7, sag=0.05):
     for row in (0, 1):
         faces += [(row * n + j, row * n + j + 1, (row + 1) * n + j + 1, (row + 1) * n + j) for j in range(steps)]
         faces += [((row + 4) * n + j, (row + 4) * n + j + 1, (row + 3) * n + j + 1, (row + 3) * n + j) for j in range(steps)]
-    m._part(verts, faces, (0, 0, 0), tone(m, color, 0.05), "cloth", (0, 0, 0), 0.0)
+    m._part(verts, faces, (0, 0, 0), m.tone(color, 0.05), "cloth", (0, 0, 0), 0.0)
 
 
 def _chuck_wagon(m, site):
     """The cook's wagon, its front to +x, down on one corner."""
     body = TEAL
-    m.box((3.5, 0.12, 1.34), (0, 0.88, 0), tone(m, WOOD), "wood", bevel=0.02)
+    m.box((3.5, 0.12, 1.34), (0, 0.88, 0), m.tone(WOOD), "wood", bevel=0.02)
     for side in (-1, 1):
         boards(m, 3.5, 0.66, (0, 0.98, side * 0.66), body, 3, upright=False, thick=0.07, ragged=0.08, lean=1.0)
-        m.box((3.3, 0.14, 0.14), (0, 0.72, side * 0.5), tone(m, WOOD_DARK), "wood", bevel=0.02)
+        m.box((3.3, 0.14, 0.14), (0, 0.72, side * 0.5), m.tone(WOOD_DARK), "wood", bevel=0.02)
     boards(m, 1.3, 0.66, (1.72, 0.98, 0), body, 3, rot=(0, 90, 0), upright=False, thick=0.07, ragged=0.04, lean=1.0)
     for x, r in ((-1.15, 0.78), (1.2, 0.62)):                                                   # (axles and wheels: one has gone)
         m.cyl(0.07, 1.9, (x, r, 0), WOOD_DARK, "wood", sides=6, lie="z")
@@ -510,23 +510,23 @@ def _chuck_wagon(m, site):
             wagon_wheel(m, (x, 0, 0.9), r)
     for k in range(5):                                                                           # (the hoops and what is left of the hood)
         x = -1.6 + k * 0.8
-        m.tube([(x + (k - 2) * 0.03, 1.6 + 2.0 * math.sin(a), 0.70 * math.cos(a)) for a in (j * math.pi / 8 for j in range(9))], 0.04, tone(m, WOOD_PALE), "wood", sides=4)
+        m.tube([(x + (k - 2) * 0.03, 1.6 + 2.0 * math.sin(a), 0.70 * math.cos(a)) for a in (j * math.pi / 8 for j in range(9))], 0.04, m.tone(WOOD_PALE), "wood", sides=4)
     with m.moved((0, 1.6, 0)):
         hood(m, -1.6, -0.8, 0.72, 2.02, WHITE)
         hood(m, -0.8, 0.0, 0.72, 2.02, WHITE, 0, 115)
         hood(m, 0.8, 1.6, 0.72, 2.02, WHITE, 40, 180)
         hood(m, 0.0, 0.8, 0.72, 2.02, WHITE, 125, 180, steps=3)
         patch(m, 0.6, 0.55, (-1.2, 1.0, 0.66), RED, (-20, 0, 0), mat="cloth")
-    m.box((0.5, 0.08, 1.2), (1.5, 1.72, 0), tone(m, WOOD_PALE), "wood", bevel=0.02)             # (the seat)
+    m.box((0.5, 0.08, 1.2), (1.5, 1.72, 0), m.tone(WOOD_PALE), "wood", bevel=0.02)             # (the seat)
     m.tube([(1.75, 0.6, 0.0), (3.6, 0.2, 0.3)], 0.07, WOOD, "wood", sides=5)                 # (the pole)
     with m.moved((-1.98, 0.94, 0)):                                                              # (the chuck box at the back)
-        m.box((0.55, 1.25, 1.34), (0, 0, 0), tone(m, WOOD_PALE), "wood", bevel=0.03)
+        m.box((0.55, 1.25, 1.34), (0, 0, 0), m.tone(WOOD_PALE), "wood", bevel=0.03)
         for row in range(3):
             for col in range(3):
                 color = (YELLOW, RED, CREAM, MINT)[(row * 3 + col) % 4]
-                m.box((0.05, 0.3, 0.36), (-0.29, 0.12 + row * 0.38, -0.42 + col * 0.42), tone(m, color), "paint", bevel=0.015)
+                m.box((0.05, 0.3, 0.36), (-0.29, 0.12 + row * 0.38, -0.42 + col * 0.42), m.tone(color), "paint", bevel=0.015)
                 ball(m, 0.03, (-0.33, 0.24 + row * 0.38, -0.42 + col * 0.42), PLUM, "paint", sides=5, rings=3)
-        m.box((0.95, 0.07, 1.3), (-0.75, 0.0, 0), tone(m, WOOD), "wood", (0, 0, 2), bevel=0.02)   # (its table, let down)
+        m.box((0.95, 0.07, 1.3), (-0.75, 0.0, 0), m.tone(WOOD), "wood", (0, 0, 2), bevel=0.02)   # (its table, let down)
         post(m, 0.09, 0.98, (-1.1, -0.96, 0.3), WOOD_DARK, (3, 2))
         m.lathe([(0.10, 0.0), (0.13, 0.03), (0.11, 0.22), (0.06, 0.26), (0.07, 0.28)], (-0.8, 0.08, -0.3), NAVY, "paint", sides=8)      # (a coffee pot)
         site.spot("small", (-0.75, 0.09, 0.25), 90)
@@ -534,7 +534,7 @@ def _chuck_wagon(m, site):
         site.lamp((-0.95, 0.09, -0.05))
         solid_here(m, (0.55, 1.25, 1.34), (0, 0.62, 0), middle=True)
         solid_here(m, (0.95, 0.08, 1.3), (-0.75, 0.03, 0), middle=True)
-    m.lathe([(0.26, 0.0), (0.33, 0.2), (0.34, 0.4), (0.31, 0.62), (0.25, 0.74), (0.02, 0.74)], (0.3, 0.9, 0.98), tone(m, WOOD), "wood", sides=10)      # (the water barrel)
+    m.lathe([(0.26, 0.0), (0.33, 0.2), (0.34, 0.4), (0.31, 0.62), (0.25, 0.74), (0.02, 0.74)], (0.3, 0.9, 0.98), m.tone(WOOD), "wood", sides=10)      # (the water barrel)
     for y in (1.05, 1.5):
         m.tube([(0.3 + math.cos(k * math.tau / 10) * 0.335, y, 0.98 + math.sin(k * math.tau / 10) * 0.335) for k in range(11)], 0.02, TIN, "paint", sides=4)
     m.box((0.8, 0.07, 0.5), (0.3, 0.83, 0.95), WOOD_DARK, "wood", bevel=0.02)
@@ -576,25 +576,25 @@ def cowboy_camp_things(m):
         a = k * math.tau / 8
         stone(m, m.rnd.uniform(0.2, 0.27), (fire[0] + math.cos(a) * 0.72, -0.04, fire[2] + math.sin(a) * 0.72))
     for k in range(3):
-        m.cyl(0.06, 0.8, (fire[0], 0.08, fire[2]), tone(m, SOOT, 0.15), "wood", (0, k * 62 + 10, 0), sides=6, lie="x")
+        m.cyl(0.06, 0.8, (fire[0], 0.08, fire[2]), m.tone(SOOT, 0.15), "wood", (0, k * 62 + 10, 0), sides=6, lie="x")
     m.lathe([(0.13, 0.0), (0.17, 0.04), (0.14, 0.30), (0.08, 0.35), (0.09, 0.37)], (fire[0] + 0.1, 0.14, fire[2]), NAVY, "paint", (0, 0, 6), sides=8)
     m.tube([(fire[0] + 0.24, 0.3, fire[2]), (fire[0] + 0.38, 0.36, fire[2]), (fire[0] + 0.42, 0.44, fire[2])], 0.025, NAVY, "paint", sides=4)
     m.solid_round(0.85, 0.3, fire)
     with m.moved((1.4, 0, 3.4), (0, 40, 0)):                                                    # (his bedroll, and his hat)
-        m.cyl(0.24, 1.3, (0, 0.24, 0), tone(m, RED), "cloth", sides=10, lie="x", bevel=0.06)
-        m.box((1.6, 0.06, 0.8), (0.9, 0, 0), tone(m, MINT), "cloth", (0, 4, 0), bevel=0.02, wob=0.03)
+        m.cyl(0.24, 1.3, (0, 0.24, 0), m.tone(RED), "cloth", sides=10, lie="x", bevel=0.06)
+        m.box((1.6, 0.06, 0.8), (0.9, 0, 0), m.tone(MINT), "cloth", (0, 4, 0), bevel=0.02, wob=0.03)
         m.lathe([(0.36, 0.0), (0.38, 0.03), (0.17, 0.06), (0.16, 0.22), (0.10, 0.26), (0.01, 0.26)], (1.0, 0.06, 0.1), CARD, "cloth", (0, 0, 5), sides=10)
         solid_here(m, (1.3, 0.3, 0.5), (0, 0.15, 0), middle=True)
     with m.moved((-3.9, 0, 1.6), (0, 72, 0)), scaled(m, 1.25):                                  # (the rail, a saddle on it)
         post(m, 0.2, 1.3, (-1.3, 0, 0), WOOD_DARK, (3, 2))
         post(m, 0.2, 1.25, (1.3, 0, 0), WOOD, (-4, -2))
-        m.cyl(0.08, 3.1, (0, 1.12, 0), tone(m, WOOD_PALE), "wood", (0, 0, 2), sides=6, lie="x")
+        m.cyl(0.08, 3.1, (0, 1.12, 0), m.tone(WOOD_PALE), "wood", (0, 0, 2), sides=6, lie="x")
         with m.moved((0.3, 1.18, 0), (0, 0, 2)):
-            m.box((0.7, 0.14, 0.9), (0, 0, 0), tone(m, WOOD_DARK), "cloth", bevel=0.06, taper=0.8)
+            m.box((0.7, 0.14, 0.9), (0, 0, 0), m.tone(WOOD_DARK), "cloth", bevel=0.06, taper=0.8)
             m.box((0.16, 0.26, 0.4), (0.3, 0.1, 0), WOOD_DARK, "cloth", bevel=0.06, taper=0.7)
             m.box((0.14, 0.22, 0.2), (-0.3, 0.1, 0), WOOD_DARK, "cloth", bevel=0.05, taper=0.6)
             for z in (-0.46, 0.46):
-                m.box((0.44, 0.5, 0.05), (0, -0.44, z), tone(m, WOOD), "cloth", bevel=0.02, taper=1.2)
+                m.box((0.44, 0.5, 0.05), (0, -0.44, z), m.tone(WOOD), "cloth", bevel=0.02, taper=1.2)
                 m.tube([(0, -0.42, z * 1.08), (0, -0.78, z * 1.1)], 0.02, CARD, "cloth", sides=4)
                 m.box((0.2, 0.06, 0.12), (0, -0.84, z * 1.12), TIN, "paint", bevel=0.015)
             m.box((0.9, 0.05, 1.1), (0, -0.03, 0), RED, "cloth", bevel=0.015, wob=0.03)
