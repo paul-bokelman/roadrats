@@ -495,24 +495,26 @@ Parts of the run's place, not places of their own, so nothing loads between them
 
 ## The look (`look/`)
 What things should look like is in [ART.md](ART.md); this is how it works.
-- **The air:** put one `look/desert_air.tscn` in a place: sun, sky, haze, tone mapping. `DesertAir.evening` goes from 0 (midday) to 1 (golden hour) and may change while playing. The two ends are `midday.tres` and `golden.tres` (`AirMood`). Never add another sun or `WorldEnvironment`.
-- **Fill light** comes from the sky's shader: what it gives off (blue above, warm sand below) is not what is seen. It is redrawn only when `evening` changes.
-- **Things** use `toy`, `cloth`, `rubber`, `paint`, `steel`, `chrome`, `wood`, `plaster`, `eye`, `glass`, `glow`, `wire` in `look/materials/`: one shader (`soft.gdshader`; `ghost.gdshader` is the same see-through, since `GeometryInstance3D.transparency` does nothing in the Basic renderer), colour from the vertices. `toy` also takes a colour per instance: `mesh.set_instance_shader_parameter(&"tint", Palette.PLAYERS[slot])`. `wood` needs UVs in metres, u along the grain; nothing else needs any.
+- **The air:** put one `look/desert_air.tscn` in a place: sun, sky, haze, dust, tone mapping. `DesertAir.day` is the run's clock (`Run.day()`): 0 midday, 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night, and may change while playing. The five moods are `midday.tres`, `golden.tres`, `sunset.tres`, `dusk.tres`, `night.tres` (`AirMood`); the air blends from each to the next (`DesertAir.mood_at(time)`). `evening` (0 midday, 1 golden hour) is the old name and still works. Never add another sun or `WorldEnvironment`.
+- **One light.** The sun's light turns and sinks with the day but never comes from lower than 9 degrees; at dusk it is out, and from then the same light is the moon's, from the other side. The sky draws the sun where it really is (also under the horizon), the moon and the stars by itself.
+- **Fill light** comes from the sky's shader: what it gives off (sky colour above, warm sand below) is not what is seen. It is redrawn only when `day` moves by a 400th.
+- **Dust in the light** (`dust.gdshader`): 420 specks that stay where they are in the world and are folded into a box round the camera by the shader: no script runs for them.
+- **Things** use `toy`, `cloth`, `rubber`, `paint`, `steel`, `chrome`, `wood`, `plaster`, `marble`, `eye`, `glass`, `glow`, `wire` in `look/materials/`: one shader (`soft.gdshaderinc`, as `soft.gdshader` and, see-through, `ghost.gdshader`, since `GeometryInstance3D.transparency` does nothing in the Basic renderer), colour from the vertices. **It paints every model by hand**, from the model's own space (no UVs): brush strokes, patches, a gradient towards the top (by the height above the model's origin), dry-brushed and chipped edges where vertex alpha is 0, and a highlight that is a flat patch of lighter paint. One fetch of `textures/paint.png` from three sides pays for all of it; it fades out by 55 m. How much of each is the material's numbers (`brush`, `gradient`, `mottle`, `wear`, `chips`, `fade`). What bends (`toy`, `cloth`) has no strokes: they would swim. `toy` also takes a colour per instance: `mesh.set_instance_shader_parameter(&"tint", Palette.PLAYERS[slot])`. `wood` needs UVs in metres, u along the grain; nothing else needs any.
 - **Models from `art/`:** import with `import_script/path="res://look/dress.gd"`. A Blender material named `paint_door` gets `paint` with its own colour and picture.
-- **The lab:** `tools/shot.sh /abs/out.png res://look/lab.tscn --from=.. --at=..`, with `--golden`, `--evening=0.5`, `--graphics=0`; `--day` and `--drive` for films; `--costs` for the graphics card's time.
+- **The lab:** `tools/shot.sh /abs/out.png res://look/lab.tscn --from=.. --at=..`, with `--time=0.8` (`DesertAir.day`), `--graphics=0`; `--day` and `--drive` for films; `--costs` for the graphics card's time; `-- --tour=/abs/folder [--views=..] [--times=..]` (through `tools/godot.sh`) for every view at every time of day in one run. Beside its road stand the worked examples of the crooked style (`tools/look/wonk_examples.py`).
 
 **Land materials.** Vertex colours are plain sRGB (`Palette.SAND` as it is), normals smooth, sizes in metres. All are painted in world space: pieces join without a seam, and they are never for things that move.
 
 | Material | Vertex colour | Alpha | UV |
 |---|---|---|---|
 | `sand` | The ground's colour there: `SAND`, `SAND_PALE`, `SAND_RED`, blended freely | 1 plain, 0 gritty | none |
-| `rock` | `ROCK`, `ROCK_RED`, `ROCK_PALE` | 1 plain, 0 a paler worn edge | none. Layers lie level, flat tops get dust by themselves |
+| `rock` | The rock's colour: a stretch's rock and strata colours (`Palette`, ART.md) | 1 plain, 0 a paler worn edge | none. Strata in four flat tones lie level, flat tops get a ragged cap of dust by themselves |
 | `asphalt` | **What the sand beside it has**, alpha too | as `sand` | x: metres from the centre line (minus = left); y: metres along, running on from piece to piece |
 | `dirt` | the same | the same | the same; the road's ruts bend x (see `RoadShape`) |
 
 A road is one ribbon, 6 m to each side of its centre: 3.5 m of tarmac (`half_width`), a crumbling edge, then a shoulder that has turned into the sand by 5.3 m. So its outer edge is the terrain, if colour, height and normal agree there. `dirt` is hard for 2.6 m.
 `dirt` is clearly darker than the sand (`top`), so the way is seen from the driver's seat at midday and at golden hour.
-`rock` loses its brush marks between 60 and 260 m: far off they show as a regular weave.
+`rock` loses its brush strokes and dabs between 60 and 260 m (far off they would show as a regular weave); its strata and cap stay. `sand` and the roads lose theirs between 25 and 90 m.
 
 **What it costs** (graphics card, the lab at 1920x1080, before the real models stood in it, Apple M5; a basic laptop is several times slower and starts on Low):
 
@@ -550,7 +552,7 @@ Low drops contact shade (SSAO), bloom, all but one piece of shadow, shadows past
 ## Models and the kit
 Every model is a file made by a script, never drawn by game code. (The exceptions, each with its reason: `BUILDS_MESHES` in `tests/test_boundaries.gd`.)
 - **Source:** `tools/kit/<group>.py`, one `@piece("group")` function per model, built with `look.py` (shapes, bevels) and `palette.py` (colours); `m.solid(...)` adds collision. Blender writes the `.glb` and its piece `kit/<group>/<name>.tscn`, which is overwritten on every build: change the script. A piece that does something is declared with `scene=None` and its scene made by hand.
-- **Look:** colour is in the vertices (alpha 1 plain, 0 on bevels, where edges wear); the materials are `look/materials/`, by name. What to make: [ART.md](ART.md).
+- **Look:** colour is in the vertices (alpha 1 plain, 0 on bevels, where edges wear); the materials are `look/materials/`, by name. **Nothing is straight:** any part takes `wonk=1.0` or `lean`, `taper`, `bend`, `twist`, `sag`; a whole piece leans as one inside `with m.crooked(size, ...)`; `m.planks`, `m.patch`, `m.dented`, `m.tone`, `m.stray`, `m.uneven` (the top of `look.py` lists them; all seeded by the model's name, so a build is the same every time). What to make: [ART.md](ART.md).
 - **Sizes:** metres, origin at the bottom centre, +Z is the front.
 - **Budget:** `kit/kit_budget.tres`, held by the tests: triangles per group, at most 4 materials and 12 simple collision shapes, no shadows on small things, nothing per frame.
 
