@@ -5,8 +5,15 @@ extends Node3D
 
 const NEAR: PackedScene = preload("res://events/look/cow.glb")
 const FAR: PackedScene = preload("res://events/look/cow_far.glb")
-const NEAR_COATS: Array[Texture2D] = [null, preload("res://events/look/cow_cream.png"), preload("res://events/look/cow_plum.png")]
-const FAR_COATS: Array[Texture2D] = [null, preload("res://events/look/cow_cream_far.png"), preload("res://events/look/cow_plum_far.png")]
+const NEAR_COATS: Array[Texture2D] = [null, preload("res://events/look/cow_cream.png"), preload("res://events/look/cow_plum.png"), preload("res://events/look/cow_sand.png"),
+		preload("res://events/look/cow_belt.png")]
+const FAR_COATS: Array[Texture2D] = [null, preload("res://events/look/cow_cream_far.png"), preload("res://events/look/cow_plum_far.png"), preload("res://events/look/cow_sand_far.png"),
+		preload("res://events/look/cow_belt_far.png")]
+const WEARS: Array[int] = [0, 1, 3, 2, 4, 0, 1, 2]    ## the coat of each, by its number in the herd: rust, cream, sand, plum, belted, ...
+## What each galloping skeleton does with its horns: the left one turned up so many degrees and so long, then the right one.
+## (As it is made: the left sweeps up, the right is broken and hangs.) Its number in the herd picks its skeleton, so no two
+## neighbours wear them alike.
+const HORNS: Array[Vector4] = [Vector4(0, 1, 0, 1), Vector4(-62, 0.85, 78, 1.3), Vector4(-28, 1.15, 12, 0.42), Vector4(24, 0.7, 62, 1.0), Vector4(-80, 0.5, 40, 1.2)]
 const BEATS := 5                            ## skeletons that gallop
 const FULL_TO := 30.0                       ## metres
 const SEEN := 420.0
@@ -25,6 +32,7 @@ func setup(herd: Herd) -> void:
 	_herd = herd
 	for i in BEATS:
 		_drivers.append(_driver(&"gallop", float(i) / BEATS))
+		_horns(_drivers[i], HORNS[i % HORNS.size()])
 	_drivers.append(_driver(&"gallop", 0.3))
 	_drivers.append(_driver(&"toss", 0.0))
 	var calf := _drivers[BEATS]
@@ -48,7 +56,7 @@ func setup(herd: Herd) -> void:
 				mesh.visibility_range_begin = FULL_TO
 				mesh.visibility_range_end = SEEN
 			body.add_child(mesh)
-			var coat := (NEAR_COATS if one == near else FAR_COATS)[cow.coat]
+			var coat := (NEAR_COATS if one == near else FAR_COATS)[WEARS[_bodies.size() % WEARS.size()]]
 			for surface in mesh.mesh.get_surface_count():
 				mesh.set_surface_override_material(surface, _coat(one.mesh.surface_get_material(surface) as ShaderMaterial, coat))
 		_bodies.append(body)
@@ -101,6 +109,19 @@ func _driver(plays: StringName, from: float) -> Skeleton3D:
 	for mesh: Node in skeleton.get_children():
 		mesh.queue_free()
 	return skeleton
+
+
+## No pose touches the horns, so they stay as they are put here: turned about the way it faces, and scaled.
+func _horns(skeleton: Skeleton3D, how: Vector4) -> void:
+	for side in 2:
+		var bone := skeleton.find_bone("horn.L" if side == 0 else "horn.R")
+		if bone < 0:
+			continue
+		var up := deg_to_rad(how.x if side == 0 else -how.z)         # (it faces +Z: its left horn points to +X)
+		var stands := skeleton.get_bone_global_rest(bone).basis.orthonormalized()
+		var turned := skeleton.get_bone_rest(bone).basis.orthonormalized() * (stands.inverse() * Basis(Vector3.BACK, up) * stands)
+		skeleton.set_bone_pose_rotation(bone, turned.get_rotation_quaternion())
+		skeleton.set_bone_pose_scale(bone, Vector3.ONE * (how.y if side == 0 else how.w))
 
 
 func _bigger(skeleton: Skeleton3D, bone: String, by: float) -> void:

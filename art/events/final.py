@@ -11,8 +11,8 @@ def gone(*rs):
 if what == 'cow':
     world('golden', S, road=False); H = Herd(); c = H.add((0, 0, 0), 0, 'rust', 'stand'); shot('cow_hero', (3.0, -4.2, 1.6), (.02, -.42, .90), 40); shot('cow_face', (.95, -4.0, 1.7), (.04, -1.1, 1.28), 50); gone(c)
     for p in cow.POSES: c = H.add((0, 0, 0), 0, 'rust', p); shot('pose_' + p, (4.6, -2.9, 1.6), (0, -.15, .92), 48, (W // 2, int(W * .32))); gone(c)
-    for i, k in enumerate(('rust', 'cream', 'plum')): H.add((-2.6 + i * 2.6, .5 - (i == 1) * .5, 0), 8 - i * 8, k, ('stand', 'alarm', 'stand')[i])
-    H.add((-1.35, -1.5, 0), -20, 'cream', 'stand', calf=True); shot('cow_coats', (.4, -8.6, 2.1), (0, 0, .95), 38, (W, int(W * .5)))
+    for i, k in enumerate(cow.COATS): H.add((-5.2 + i * 2.6, .5 - (i % 2) * .5, 0), 14 - i * 7, k, ('stand', 'alarm', 'stand', 'stand', 'alarm')[i])
+    H.add((-1.35, -1.6, 0), -20, 'cream', 'stand', calf=True); shot('cow_coats', (.4, -13.5, 2.3), (0, 0, .95), 38, (W, int(W * .42)))
 if what == 'herd':
     world('golden', S); H = Herd(); stampede(H, near=(0, 14)); rig(16.5); guy('blue', (-.80, 15.2, 1.56), 40, 'sit', 'cowboy'); guy('green', (.1, 15.0, 2.55), 6, 'arms', 'bucket')
     shot('herd', (9.5, 28, 5.4), (.7, 3, .8), 34); shot('herd_driver', (.42, 14.98, 1.96), (.15, 0, 1.25), 17); shot('herd_bed', (-1.6, 10.4, 1.9), (1.6, 0, .9), 26)

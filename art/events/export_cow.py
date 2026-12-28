@@ -17,10 +17,11 @@ for far in (False, True):
     v = verts_of(o); print('SIZE', o.name, 'bones', len(rig.data.bones), 'x', v[:, 0].min().round(2), v[:, 0].max().round(2), 'forward', (-v[:, 1]).min().round(2), (-v[:, 1]).max().round(2), 'up', v[:, 2].max().round(2))
 import struct
 def strip(path):
-    """Keeps only what the poses use, so the game can scale bones itself (calves, short horns): turns for every bone, a place for the root."""
+    """Keeps only what the poses use, so the game can scale bones itself (calves, short horns): turns for every bone but the horns, a place for the root."""
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n])
     for a in g['animations']:
-        a['channels'] = [c for c in a['channels'] if c['target']['path'] == 'rotation' or (c['target']['path'] == 'translation' and g['nodes'][c['target']['node']]['name'] == 'root')]
+        name = lambda c: g['nodes'][c['target']['node']]['name']          # (no pose touches the horns: the game turns them, skeleton by skeleton)
+        a['channels'] = [c for c in a['channels'] if (c['target']['path'] == 'rotation' and not name(c).startswith('horn')) or (c['target']['path'] == 'translation' and name(c) == 'root')]
         used = sorted({c['sampler'] for c in a['channels']}); a['samplers'] = [a['samplers'][i] for i in used]
         for c in a['channels']: c['sampler'] = used.index(c['sampler'])
     j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); rest = b[20 + n:]; open(path, 'wb').write(b[:8] + struct.pack('<I', 20 + len(j) + len(rest)) + struct.pack('<I', len(j)) + b[16:20] + j + rest)

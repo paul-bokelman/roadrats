@@ -1,8 +1,8 @@
 """Many copies of the cow, each in its own coat and moment. Only for pictures; the game does the same with the .glb files."""
 from scene import *; import cow
-COAT = ('rust', 'cream', 'rust', 'plum', 'rust', 'cream', 'rust', 'plum')
+COAT = ('rust', 'cream', 'sand', 'plum', 'belt', 'rust', 'cream', 'plum')       # (the game: StampedeLook.WEARS)
 class Herd:
-    def __init__(s): s.src = {far: cow.build(far, tuple(cow.COATS)) for far in (False, True)}; s.mats = {}; [s.hide(r, o) for r, o, _ in s.src.values()]
+    def __init__(s, coats=None): s.src = {far: cow.build(far, coats or tuple(cow.COATS)) for far in (False, True)}; s.mats = {}; [s.hide(r, o) for r, o, _ in s.src.values()]
     def hide(s, r, o): r.hide_render = o.hide_render = True
     def add(s, at, yaw, coat, pose, t=0., far=False, scale=1., calf=False):
         """yaw 0 runs towards -y, 90 towards +x."""

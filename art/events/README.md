@@ -1,6 +1,6 @@
 # The three road events
 
-Made in Blender by script. The sculpting tools come from `art/tiger/lib.py`, the part builder and colours from `tools/kit`, the desert, people and truck in the pictures from `art/truck`: imported, not copied.
+Made in Blender by script. The sculpting tools are `lib.py`, the part builder and colours from `tools/kit`, the desert, people and truck in the pictures from `art/truck`: imported, not copied.
 
 | File | What |
 |---|---|
@@ -15,14 +15,16 @@ Made in Blender by script. The sculpting tools come from `art/tiger/lib.py`, the
 All numbers are in the game's axes: metres, Y up, the cow faces +Z.
 
 ## Cow: `out/cow.glb` (7,035 triangles), `out/cow_far.glb` (1,171)
-1.5 at the shoulder, 1.72 to the head, 3.0 long with the tail, horns 1.86 across. Origin: on the ground under the middle. From about 25 m away draw the far one instead: same skeleton, same animations.
+Perfectly imperfect: a head too big for it (`HK` in `cow.py`), a barrel of a body on thick legs, a heavy brow, a muzzle that sits off to its left, a back that sways, a right ear that has given up. Its left horn sweeps up; the right one broke long ago and hangs. 1.5 at the shoulder, 1.94 to the tip of the horn, 3.1 long with the tail, 2.0 across the horns. Origin: on the ground under the middle. From about 25 m away draw the far one instead: same skeleton, same animations.
 
-- **Two surfaces:** `toy` (skin, horns, hair) and `eye` (eyes and the wet nose). Both use one picture. Change the coat by changing that picture: `tex/cow_rust.png`, `cow_cream.png`, `cow_plum.png` (1024), and the same with `_far` (256) for the far one; the two sets do not fit each other's mesh.
-- **29 bones:** `root spine hips chest neck head jaw`, `tail1..4`, and `.L .R` of `uparm fore hoof`, `thigh shin foot`, `ear`, `lid`, `horn`. The withers, hips and belly are painted and sculpted, not boned.
-- **Animations:** `gallop` loops in 0.667 s. It is in place: at speed 1 it wants about 8 m/s over the ground (measured on the hooves: the front ones 9, the hind ones 4 to 6, so they slide a little). `stand graze alarm toss gallop_stretch gallop_gather` are single poses to blend to. They hold turns, and the root's place; no scales.
-- **Eyes:** turning `lid.L` / `lid.R` opens and shuts them. Wide open is what makes it alarmed.
-- **Herd:** give each one its own start in the gallop, a size of 0.94 to 1.08 and one coat of eight in the order rust, cream, rust, plum. Horns: scale `horn.L/.R` 0.7 to 1.1.
-- **Calf:** no model of its own. Whole animal x 0.56, `head` x 1.34, `horn` x 0.16, `hoof` x 1.15. Don't let it graze: the big head goes into the ground.
+- **Two surfaces:** `toy` (skin, horns, hair) and `eye` (eyes and the wet nose). Both use one picture. Change the coat by changing that picture: `tex/cow_rust.png` (the one in the `.glb`), `cow_cream.png`, `cow_plum.png`, `cow_sand.png`, `cow_belt.png` (1024), and the same with `_far` (256) for the far one; the two sets do not fit each other's mesh.
+- **The coats** are painted, not textured: one main colour and one second colour in a few big shapes, bleached along the back and deeper below in steps that follow broad brush strokes, the road's dust dabbed on the legs. Nothing is the same on both sides: rust has a blaze that runs off to one side, odd socks and white dabs on its right flank; cream has rust patches and one over its left eye and ear; plum a cream patch over its right eye and three socks of three heights; sand a plum patch over its left eye and on its shoulder; the belted one a cream band that slants, and a star.
+- **29 bones:** `root spine hips chest neck head jaw`, `tail1..4`, and `.L .R` of `uparm fore hoof`, `thigh shin foot`, `ear`, `lid`, `horn`. The hump, hips and belly are painted and sculpted, not boned.
+- **Animations:** `gallop` loops in 0.667 s. It is in place: at speed 1 it wants about 8 m/s over the ground. `stand graze alarm toss gallop_stretch gallop_gather` are single poses to blend to. They hold turns, and the root's place; no scales, **and nothing for the horns**: the game turns and scales `horn.L` / `horn.R` itself, one way for each skeleton it runs (`StampedeLook.HORNS`), so a herd on five skeletons has five pairs of horns.
+- **Eyes:** turning `lid.L` / `lid.R` opens and shuts them. Wide open is what makes it alarmed; under the brow it looks put upon.
+- **Herd:** give each one its own start in the gallop, a size of 0.94 to 1.08 and one coat of eight in the order rust, cream, sand, plum, belted, rust, cream, plum.
+- **Calf:** no model of its own. Whole animal x 0.56, `head` x 1.34, `horn` x 0.16, `hoof` x 1.15: nearly all head. Don't let it graze: the head goes into the ground.
+- **Look at it:** `./look.sh look_cow.py views rust` (or `coats`, `poses`, `gallop`, `calf`): `renders/sheet.jpg`.
 
 ## Dust devil: `out/dust_devil.glb` (2,912 triangles, 11 parts), pictures in `tex/dust_*.png`
 13 high, 1.6 wide at the waist, 9.4 at the top, the skirt 11 across. Every part's origin is on the axis at its own foot (rings carry a small offset). UVs: u goes round, v goes up; the pictures repeat both ways.
