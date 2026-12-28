@@ -257,7 +257,7 @@ def bridge_groan():                                # a ship's timbers, larger
 def rattle_wheel():                                # a wheel working loose: once a turn the hub knocks, the lugs answer, one nut ticks. Then air
     hub = [mix(knock(pitch(x, .7), 420, .012, -16, .2), (thump(92 + 5 * i, 58, .12), 0, -3)) for i, x in enumerate(ev("R16_35", 1) + ev("R26_14", 1, 3))]
     lug = [knock(pitch(x, 1.05), 520, .015, -12, .12) for x in ev("R26_14", 3, 12, 1)]; turns = np.arange(20) * 8 / 20
-    return laid(8, hub, turns, 31, -3, .04, .008) + laid(8, lug, turns + .12, 32, -6, .04, .012) * .6 + laid(8, TICK(2, 5, 11, 15), turns + .21, 33, -6, .1, .01) * db(-15)
+    return laid(8, hub, turns, 31, -3, .04, .008) + laid(8, lug, turns + .12, 32, -6, .04, .012) * .6 + laid(8, TICK(2, 5, 11, 15), turns + .21, 33, -6, .1, .01) * db(-8)
 @sound("parts", -30, loop=True, kind=(6, 30, 100, 2500))
 def rattle_door():                                 # banging in its latch: tinny double knocks, and the window buzzes in its frame after each
     k = [knock(pitch(x, .85), 1100, .02, -8, .16) for x in ev("R15_07", 2, 6, 9, 11)]; r = rng(34); at = np.cumsum(r.uniform(.3, .9, 22)); at = at[at < 9.5]
