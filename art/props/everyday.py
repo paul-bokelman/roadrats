@@ -15,17 +15,17 @@ def crate():
     a, b, h = .56, .44, .385; P = []; r = random.Random(7)
     for i in range(3):
         z = .068+i*.127
-        for s in (-1, 1): P.append(board((r.uniform(-.012, .012), s*(b/2), z), (a+.012+r.uniform(-.02, .075), .032, .114+r.uniform(-.012, .006)), {(1, 1): 'wood_new', (0, -1): 'wood_red', (2, 1): 'wood_grey', (0, 1): 'wood_old'}.get((i, s), 'wood'), (0, R(6.5 if (i, s) == (2, -1) else 0 if (i, s) == (1, -1) else r.uniform(-2.2, 2.2)), 0), jit(r.random(), .10), seg=2, wob=.002 if (i, s) == (1, -1) else .006)); P.append(board((s*(a/2), r.uniform(-.01, .01), z), (.032, b-.03+r.uniform(-.01, .02), .114+r.uniform(-.012, .006)), {(2, 1): 'wood_old', (1, -1): 'wood_blue', (0, 1): 'wood_grey'}.get((i, s), 'wood'), (R(r.uniform(-2.5, 2.5)), 0, 0), jit(r.random(), .10), seg=2, wob=.006))
+        for s in (-1, 1): P.append(board((r.uniform(-.012, .012), s*(b/2), z), (a+.012+r.uniform(-.02, .075), .032, .114+r.uniform(-.012, .006)), {(1, 1): 'wood_new', (0, -1): 'wood_red', (2, 1): 'wood_grey', (0, 1): 'wood_old'}.get((i, s), 'wood'), (0, R(6.5 if (i, s) == (2, -1) else 0 if (i, s) == (1, -1) else r.uniform(-2.2, 2.2)), 0), jit(r.random(), .10), seg=1, wob=.002 if (i, s) == (1, -1) else .006)); P.append(board((s*(a/2), r.uniform(-.01, .01), z), (.032, b-.03+r.uniform(-.01, .02), .114+r.uniform(-.012, .006)), {(2, 1): 'wood_old', (1, -1): 'wood_blue', (0, 1): 'wood_grey'}.get((i, s), 'wood'), (R(r.uniform(-2.5, 2.5)), 0, 0), jit(r.random(), .10), seg=1, wob=.006))
     for x in (-1, 1):
         for y in (-1, 1):
-            P.append(board((x*(a/2-.032), y*(b/2+.025), h/2+.003), (.072+r.uniform(-.008, .02), .026, h), 'wood_dark', (0, R(r.uniform(-3.5, 3.5)), 0), t=r.uniform(.9, 1.2), bevel=.009, seg=2, wob=.005)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.038), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0), .016) for i in range(3)]
+            P.append(board((x*(a/2-.032), y*(b/2+.025), h/2+.003), (.072+r.uniform(-.008, .02), .026, h), 'wood_dark', (0, R(r.uniform(-3.5, 3.5)), 0), t=r.uniform(.9, 1.2), bevel=.009, seg=1, wob=.005)); P += [nail((x*(a/2-.032)+r.uniform(-.012, .012), y*(b/2+.038), .068+i*.127+r.uniform(-.02, .02)), (0, y, 0), .016) for i in range(3)]
     P.append(board((0, 0, .022), (a-.02, b-.02, .024), 'wood_old', t=.7, bevel=0, seg=1))
     for s in (-1, 1): P.append(tube(smooth_path([(s*(a/2+.012), -.075, .285), (s*(a/2+.040), -.060, .245), (s*(a/2+.046), 0, .232), (s*(a/2+.040), .060, .245), (s*(a/2+.012), .075, .285)], 2), .0175, 'cloth_hemp', 6)); P += [box((s*(a/2+.020), y, .29), (.026, .040, .040), 'cloth_hemp_dark', .010) for y in (-.075, .075)]
     F = flat((0, -b/2-.0185, .195), (1, 0, 0), (0, 0, 1)); P += scrawl('SOCKS', F, (-.155, -.043), .088, .052, .017, .0155, 'toy_red_d', seed=4, wob=.05)
     t = bvh(P); P += [chip(t, (.13, -b/2-.02, .075), (0, 1, 0), .011, .017, 3, 'wood_dark', (1, 0, 0), .001, .15), chip(t, (-a/2-.02, .06, .20), (1, 0, 0), .010, .016, 5, 'wood_dark', (0, 1, 0), .001, .15)]
     o = part('crate', P); L = []
-    for i in range(4): L.append(board((r.uniform(-.02, .02), -.174+i*.116, .014), (a+.03+(-.05, .07, .0, .04)[i], .108+r.uniform(-.008, .004), .030), ('wood', 'wood_new', 'wood_grey', 'wood_old')[i], (0, 0, R((1.5, -1.2, 4.5, -.8)[i])), jit(r.random(), .09), seg=2, wob=.006))
-    for x in (-.17, .17): L.append(board((x, 0, .040), (.066, b-.03+(.03 if x > 0 else -.02), .026), 'wood_dark', (0, 0, R(3.5 if x > 0 else -2)), t=1.05, bevel=.009, seg=2)); L += [nail((x+r.uniform(-.012, .012), -.174+i*.116, .053), (0, 0, 1), .016) for i in range(4)]
+    for i in range(4): L.append(board((r.uniform(-.02, .02), -.174+i*.116, .014), (a+.03+(-.05, .07, .0, .04)[i], .108+r.uniform(-.008, .004), .030), ('wood', 'wood_new', 'wood_grey', 'wood_old')[i], (0, 0, R((1.5, -1.2, 4.5, -.8)[i])), jit(r.random(), .09), seg=1, wob=.006))
+    for x in (-.17, .17): L.append(board((x, 0, .040), (.066, b-.03+(.03 if x > 0 else -.02), .026), 'wood_dark', (0, 0, R(3.5 if x > 0 else -2)), t=1.05, bevel=.009, seg=1)); L += [nail((x+r.uniform(-.012, .012), -.174+i*.116, .053), (0, 0, 1), .016) for i in range(4)]
     part('lid', move(L, Matrix.Translation((0, 0, h+.003))), (0, 0, h+.003), o); grip('grip_two_a', (a/2+.046, 0, .232), (0, 1, 0), o); grip('grip_two_b', (-a/2-.046, 0, .232), (0, 1, 0), o); return o
 
 @prop

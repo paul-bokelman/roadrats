@@ -56,11 +56,11 @@ def egg_crate():
     """His egg crate: open, four eggs on straw, each a part of its own."""
     P = []; a, b, h = .58, .46, .40; r = random.Random(4)
     for x in (-1, 1):
-        for y in (-1, 1): hh = h+r.uniform(-.02, .085); P.append(box((x*(a/2-.03), y*(b/2-.03), hh/2), (.058, .058, hh), 'wood_dark' if (x, y) == (1, -1) else 'wood_old', .012, (R(r.uniform(-3, 3)), R(r.uniform(-4, 4)), 0), r.uniform(.9, 1.1), 2))
+        for y in (-1, 1): hh = h+r.uniform(-.02, .085); P.append(box((x*(a/2-.03), y*(b/2-.03), hh/2), (.058, .058, hh), 'wood_dark' if (x, y) == (1, -1) else 'wood_old', .012, (R(r.uniform(-3, 3)), R(r.uniform(-4, 4)), 0), r.uniform(.9, 1.1), 1))
     for i in range(3):
         z = .07+i*.13
-        for y in (-1, 1): P.append(crooked((0, y*(b/2), z), (a+.03, .030, .105 if (i, y) == (1, -1) else .105+r.uniform(-.014, .004)), {(0, -1): 'wood_grey', (2, 1): 'wood_blue', (0, 1): 'wood_old'}.get((i, y), 'wood'), i*7+y, 0 if (i, y) == (1, -1) else 2.4, 0 if (i, y) == (1, -1) else .045, .09, .010))
-        for x in (-1, 1): P.append(crooked((x*(a/2), 0, z), (.030, b+.03, .105+r.uniform(-.014, .004)), {(2, -1): 'wood_old', (1, 1): 'wood_grey'}.get((i, x), 'wood'), i*5+x+40, 5.5 if (i, x) == (2, 1) else 2.2, .04, .09, .010))
+        for y in (-1, 1): P.append(crooked((0, y*(b/2), z), (a+.03, .030, .105 if (i, y) == (1, -1) else .105+r.uniform(-.014, .004)), {(0, -1): 'wood_grey', (2, 1): 'wood_blue', (0, 1): 'wood_old'}.get((i, y), 'wood'), i*7+y, 0 if (i, y) == (1, -1) else 2.4, 0 if (i, y) == (1, -1) else .045, .09, .010, 1))
+        for x in (-1, 1): P.append(crooked((x*(a/2), 0, z), (.030, b+.03, .105+r.uniform(-.014, .004)), {(2, -1): 'wood_old', (1, 1): 'wood_grey'}.get((i, x), 'wood'), i*5+x+40, 5.5 if (i, x) == (2, 1) else 2.2, .04, .09, .010, 1))
     P.append(box((0, 0, .03), (a-.03, b-.03, .03), 'wood_old', 0)); P += straw((0, 0, .27), .19, 26, r, .2); P.append(box((0, 0, .25), (a-.07, b-.07, .02), 'cloth_hay', 0)); P.append(words('EGGS', .13, 'toy_red', (0, -b/2-.0215, .20), (1, 0, 0), (0, 0, 1), None, .004, seed=2))
     o = part('egg_crate', dusty(P))
     for i, (x, y) in enumerate(((-.12, .02), (.05, -.07), (.14, .08), (-.02, .10))): e = part(f'egg_{i+1}', dusty([egg_shape()])); e.matrix_world = Matrix.Translation((x, y, .305)) @ kit.frame_to((.4, .2, 1)); bpy.context.view_layer.update(); e.parent = o; e.matrix_parent_inverse = o.matrix_world.inverted()

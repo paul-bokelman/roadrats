@@ -25,7 +25,7 @@ for o in bpy.data.objects:
 c = (lo+hi)/2; size = max(hi.x-lo.x, (hi.z-lo.z)*1.9, .2)
 bpy.ops.mesh.primitive_plane_add(size=60, location=(c.x, 0, lo.z)); g = bpy.context.object; gm = bpy.data.materials.new('g'); gm.use_nodes = True; gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.50, .30, .17, 1); gm.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; g.data.materials.append(gm)
 cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 60
-d = Vector((.35, -1, .5)).normalized(); cam.location = c+d*size*2.35; cam.rotation_euler = (c-cam.location).to_track_quat('-Z', 'Y').to_euler()
+d = Vector((.22, -1, .42)).normalized(); cam.location = c+d*size*1.8; cam.rotation_euler = (c-cam.location).to_track_quat('-Z', 'Y').to_euler()
 sun = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); sc.collection.objects.link(sun); sun.data.energy = 3.0 if gold else 3.2; sun.data.color = (1, .62, .32) if gold else (1, .96, .88); sun.rotation_euler = (math.radians(74 if gold else 48), 0, math.radians(-60 if gold else -35)); sun.data.angle = .05
 w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .5, .8, 1) if gold else (.62, .74, .95, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .9; sc.world = w
 sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE'
