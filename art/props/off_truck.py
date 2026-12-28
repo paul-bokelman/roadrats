@@ -40,7 +40,7 @@ def hay_bale():
         m = mesh(vs, [(2*k, 2*k+1, 2*k+3, 2*k+2) for k in range(3)], ('cloth_hay_pale', 'cloth_hay_dark', 'cloth_hay_pale', 'cloth_hay')[i % 4], None, (.97, .96, .97, .88)[i % 4], fix=False)
         if m.data.polygons[1].normal.dot(d) > 0: m.data.flip_normals()
         P.append(m)
-    for x in (-.24, .24): P.append(tube(smooth_path([(x, -.236, .02), (x, -.238, .40), (x, 0, .402), (x, .238, .40), (x, .236, .02)], 2), .011, 'cloth_rust', 5))
+    for x, k in ((-.24, .03), (.24, -.04)): P.append(tube(smooth_path([(x+k, -.236, .02), (x+k*.5, -.238, .40), (x, 0, .402), (x-k*.6, .238, .40), (x-k, .236, .02)], 2), .017, 'toy_red', 5)); P.append(box((x+.01, -.06, .415), (.05, .045, .03), 'toy_red', .012, (.3, .2, .5), .9))
     for i in range(30):                                                                 # a few ends that have sprung out: flat, and hugging it
         s = r.choice((-1, 1)); f = r.random()
         o_, d, e = ((s*.8, r.uniform(-.2, .2), r.uniform(.05, .37)), (-s, 0, 0), (s*.55, r.uniform(-1, 1), r.uniform(-.5, .5))) if f < .45 else ((r.uniform(-.44, .44), s*.5, r.uniform(.05, .37)), (0, -s, 0), (r.choice((-1, 1)), s*.30, r.uniform(-.4, .4))) if f < .75 else ((r.uniform(-.44, .44), r.uniform(-.2, .2), .7), (0, 0, -1), (r.choice((-1, 1)), r.uniform(-.5, .5), .30))
@@ -56,12 +56,12 @@ def egg_crate():
     """His egg crate: open, four eggs on straw, each a part of its own."""
     P = []; a, b, h = .58, .46, .40; r = random.Random(4)
     for x in (-1, 1):
-        for y in (-1, 1): P.append(box((x*(a/2-.03), y*(b/2-.03), h/2), (.05, .05, h), 'wood_old', .008))
+        for y in (-1, 1): hh = h+r.uniform(-.02, .085); P.append(box((x*(a/2-.03), y*(b/2-.03), hh/2), (.058, .058, hh), 'wood_dark' if (x, y) == (1, -1) else 'wood_old', .012, (R(r.uniform(-3, 3)), R(r.uniform(-4, 4)), 0), r.uniform(.9, 1.1), 2))
     for i in range(3):
         z = .07+i*.13
-        for y in (-1, 1): P.append(board((0, y*(b/2), z), (a, .026, .105), 'wood', t=.9+.05*i, seg=1, bevel=.009, wob=.004))
-        for x in (-1, 1): P.append(board((x*(a/2), 0, z), (.026, b+.02, .105), 'wood', t=.95, seg=1, bevel=.009, wob=.004))
-    P.append(box((0, 0, .03), (a-.03, b-.03, .03), 'wood_old', 0)); P += straw((0, 0, .27), .19, 26, r, .2); P.append(box((0, 0, .25), (a-.07, b-.07, .02), 'cloth_hay', 0)); P.append(words('EGGS', .13, 'toy_red', (0, -b/2-.013, .20), (1, 0, 0), (0, 0, 1), None, .003, seed=2))
+        for y in (-1, 1): P.append(crooked((0, y*(b/2), z), (a+.03, .030, .105 if (i, y) == (1, -1) else .105+r.uniform(-.014, .004)), {(0, -1): 'wood_grey', (2, 1): 'wood_blue', (0, 1): 'wood_old'}.get((i, y), 'wood'), i*7+y, 0 if (i, y) == (1, -1) else 2.4, 0 if (i, y) == (1, -1) else .045, .09, .010))
+        for x in (-1, 1): P.append(crooked((x*(a/2), 0, z), (.030, b+.03, .105+r.uniform(-.014, .004)), {(2, -1): 'wood_old', (1, 1): 'wood_grey'}.get((i, x), 'wood'), i*5+x+40, 5.5 if (i, x) == (2, 1) else 2.2, .04, .09, .010))
+    P.append(box((0, 0, .03), (a-.03, b-.03, .03), 'wood_old', 0)); P += straw((0, 0, .27), .19, 26, r, .2); P.append(box((0, 0, .25), (a-.07, b-.07, .02), 'cloth_hay', 0)); P.append(words('EGGS', .13, 'toy_red', (0, -b/2-.0215, .20), (1, 0, 0), (0, 0, 1), None, .004, seed=2))
     o = part('egg_crate', dusty(P))
     for i, (x, y) in enumerate(((-.12, .02), (.05, -.07), (.14, .08), (-.02, .10))): e = part(f'egg_{i+1}', dusty([egg_shape()])); e.matrix_world = Matrix.Translation((x, y, .305)) @ kit.frame_to((.4, .2, 1)); bpy.context.view_layer.update(); e.parent = o; e.matrix_parent_inverse = o.matrix_world.inverted()
     grip('grip_two_a', (a/2+.013, 0, .20), parent=o); grip('grip_two_b', (-a/2-.013, 0, .20), parent=o); return o
@@ -86,14 +86,14 @@ def egg_broken():
 @prop
 def cooler():
     """His cooler, hollow now: the lid turns on its back edge, `inside` is ice and four beers."""
-    body = box((0, 0, .17), (.62, .40, .34), 'toy_red', .05, seg=3, taper=(1.04, 1.05)); band = box((0, 0, .305), (.650, .424, .035), 'toy_cream', .012)
+    body = box((0, 0, .17), (.62, .40, .34), 'toy_red', .06, seg=3, taper=(1.04, 1.05)); band = box((0, 0, .305), (.650, .424, .035), 'toy_cream', .012)
     for o in (body, band): cut(o, box((0, 0, .235), (.545, .325, .37), 'toy_cream', .035, seg=2))
     P = [body, band]
-    for s in (1, -1): P.append(tube(smooth_path([(s*.325, -.10, .27), (s*.375, -.09, .22), (s*.375, .09, .22), (s*.325, .10, .27)], 2), .016, 'toy_cream', 6))
-    P.append(lathe([(.026, 0), (.026, .03), (0, .034)], 10, (.20, -.205, .07), (0, -1, 0), 'toy_cream')); t = bvh([body])
+    for s in (1, -1): P.append(tube(smooth_path([(s*.325, -.10, .27), (s*.380, -.09, .215+.012*s), (s*.380, .09, .225-.012*s), (s*.325, .10, .27)], 2), .0235, 'toy_cream', 6))
+    P.append(lathe([(.036, 0), (.038, .03), (.024, .042), (0, .044)], 10, (.20, -.205, .075), (.1, -1, 0), 'toy_cream')); dent(body, (-.30, -.20, .12), .16, (.030, .030, 0)); shade(body, .82, 1.08); t = bvh([body])
     P += [chip(t, p, (0, 1, 0), w, h, i, 'toy_meat_l', (1, 0, q), .0010, .45) for i, (p, w, h, q) in enumerate((((-.23, -.25, .055), .045, .012, .2), ((.05, -.25, .11), .030, .006, -.35), ((-.10, -.25, .23), .020, .005, .1)))]
-    c = part('cooler', dusty(P)); L = [box((0, 0, .375), (.68, .455, .09), 'toy_cream', .034, seg=3), box((0, 0, .328), (.52, .30, .02), 'toy_cream', .006, tint=.94), box((0, -.232, .33), (.09, .02, .07), 'chrome', .008)]
-    t = bvh(L[:1]); L += [chip(t, p, (0, 0, -1), w, h, i, 'toy_cream_d', (1, q, 0), .001, .45) for i, (p, w, h, q) in enumerate((((-.2, .12, .43), .045, .010, .4), ((.18, -.14, .43), .055, .012, .1)))]
+    c = part('cooler', dusty(P)); L = [box((0, 0, .380), (.70, .47, .10), 'toy_cream', .040, seg=3, taper=(.96, .95)), box((0, 0, .328), (.52, .30, .02), 'toy_cream', .006, tint=.94), box((0, -.240, .33), (.11, .026, .08), 'chrome', .010)]; dent(L[0], (.22, .10, .44), .16, (0, 0, -.022)); shade(L[0], .90, 1.06)
+    t = bvh(L[:1]); L += patch(t, (.17, .06, .6), (0, 0, -1), .095, .030, 6, 'cloth_tape', (1, .5, 0), None, .002)+patch(t, (.15, .10, .6), (0, 0, -1), .080, .028, 8, 'cloth_tape_edge', (1, -.4, 0), None, .003); L = move([x for x in L if x], Matrix.Rotation(R(-3.5), 4, 'Z')); L += [chip(t, p, (0, 0, -1), w, h, i, 'toy_cream_d', (1, q, 0), .001, .45) for i, (p, w, h, q) in enumerate((((-.2, .12, .43), .045, .010, .4), ((.18, -.14, .43), .055, .012, .1)))]
     part('lid', dusty(L), (0, .206, .335), c); r = random.Random(3); I = [box((0, 0, .19), (.550, .330, .09), 'toy_ice', .012, tint=.9)]
     for i in range(24): s = r.uniform(.052, .074); I.append(box((r.uniform(-.22, .22), r.uniform(-.115, .115), .235+r.uniform(-.006, .012)), (s, s*.95, s*.8), 'toy_ice' if i % 3 else 'toy_ice_d', .010, [r.uniform(0, 3) for _ in range(3)], r.uniform(.94, 1.08)))
     for x, y, rx, ry in ((-.16, .02, 1.05, .25), (-.03, -.05, 1.15, -.5), (.09, .05, -1.0, .35), (.17, -.04, 1.1, -.25)): I += move(bottle(True, low=True), Matrix.Translation((x, y, .245)) @ Matrix.Rotation(ry, 4, 'Z') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Translation((0, 0, -.11)))
