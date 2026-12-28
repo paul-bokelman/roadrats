@@ -28,6 +28,10 @@ func _ready() -> void:
 	shape.position.y = -FLOOR - slab.size.y * 0.5
 	floor.add_child(shape)
 	add_child(floor)
+	var rails := get_node_or_null(^"Rails")     # (ladders and edges to climb by: bodies on Layers.PEOPLE_ONLY, as a find's)
+	if rails != null:
+		for rail: Node in rails.get_children():
+			rail.add_to_group(HandRail.GROUP)
 
 
 ## The mark with this role: the first, if there are more. null if the stop has none.
