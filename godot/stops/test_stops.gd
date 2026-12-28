@@ -50,7 +50,8 @@ func test_stops_are_solid_for_the_world() -> void:
 		var bodies := stop.find_children("*", "StaticBody3D", true, false)
 		check(not bodies.is_empty(), "%s is not solid" % def.id)
 		for body: StaticBody3D in bodies:
-			eq(body.collision_layer, Layers.WORLD, "%s: layer of %s" % [def.id, body.name])
+			var rail := body.get_parent().name == &"Rails"           # (a ladder to climb by: it stops people only, as a find's)
+			eq(body.collision_layer, Layers.PEOPLE_ONLY if rail else Layers.WORLD, "%s: layer of %s" % [def.id, body.name])
 		stop.free()
 
 
