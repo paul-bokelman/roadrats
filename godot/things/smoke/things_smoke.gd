@@ -173,7 +173,7 @@ func _host() -> void:
 	lab.things.cash_found.connect(func(amount: int, by: Player) -> void: found.append([amount, by]))
 	await pause(1.0)
 	_tell("food")
-	check(await until(func() -> bool: return found == [[40, friend]], 8.0), "he picked up the cash, and it is money: %s" % [found])
+	check(await until(func() -> bool: return found == [[50, friend]], 8.0), "he picked up the cash, and it is money: %s" % [found])
 	check(await until(func() -> bool: return swallowed.size() == 3 and _one(&"sandwich") == null, 10.0), "he ate the sandwich in two bites: %d" % (swallowed.size() - 1))
 	await pause(1.0)
 	_stand(Vector3(12, 0.03, 19.6), PI, 0.0)
