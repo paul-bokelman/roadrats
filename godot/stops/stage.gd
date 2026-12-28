@@ -1,6 +1,6 @@
 extends Node3D
 ## A stop beside a road under the game's air, to judge it in. Places are in the stop's own metres (+z to the road).
-##   tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=0,1.6,12 --look=0,2,0 [--evening=1] [--crew] [--fov=55]
+##   tools/shot.sh /abs/out.png res://stops/stage.tscn --stop=diner --eye=0,1.6,12 --look=0,2,0 [--evening=1] [--day=0.9] [--crew] [--fov=55]
 ##   tools/film.sh /abs/out.mp4 res://stops/stage.tscn --stop=diner --walk="30,2,16,0,3,0;4,1.6,4,1,1.5,-6" --seconds=8
 ## --desert=7 puts it at its place on the real road of that seed. A walk is a list of eye and look, six numbers each. --crew puts the four there, the keeper, and the rig with its cargo.
 
@@ -18,7 +18,11 @@ func _ready() -> void:
 	var args: Dictionary[String, String] = {}
 	for arg: String in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
-	($Air as DesertAir).evening = args.get("evening", "0").to_float()
+	var air := $Air as DesertAir
+	if "day" in air:                        # (0 midday, 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night)
+		air.set(&"day", args.get("day", str(args.get("evening", "0").to_float() * 0.6)).to_float())
+	else:
+		air.set(&"evening", args.get("evening", "0").to_float())
 	var def := Content.find(&"stop", StringName(args.get("stop", "gas_station"))) as StopDef
 	var stop := def.scene.instantiate() as Stop
 	_place.add_child(stop)
