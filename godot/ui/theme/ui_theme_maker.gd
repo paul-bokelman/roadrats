@@ -181,11 +181,12 @@ static func _button() -> void:
 static func _tab() -> void:
 	_theme.set_type_variation(&"Tab", &"Button")
 	_theme.set_font_size(&"font_size", &"Tab", _look.button_size - 6)
-	var on := _box(PaintBox.Kind.SCRAP, _look.paper_lit)
-	on.edge = _look.ink
+	var on := _box(PaintBox.Kind.RINGED, _look.grease)               # ringed in grease pencil, as a place on the map
 	for state: StringName in [&"normal", &"hover", &"disabled"]:
 		_theme.set_stylebox(state, &"Tab", _nothing(_look.padding))
 	_theme.set_color(&"font_color", &"Tab", _look.pencil)
+	for state: StringName in [&"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		_theme.set_color(state, &"Tab", _look.ink)
 	_theme.set_color(&"font_hover_color", &"Tab", _look.ink)
 	for state: StringName in [&"pressed", &"hover_pressed", &"focus"]:
 		_theme.set_stylebox(state, &"Tab", on)

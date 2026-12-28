@@ -28,6 +28,10 @@ func _ready() -> void:
 	var moment := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	_room("hud_title", "sky").add_child(moment)
 	moment.show_title("Dead Horse Valley", "one statue for the buyer, by sundown")
+	moment.set_aim(UiCrosshair.Aim.HAND)
+	var holds := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	_room("hud_grip", "sand").add_child(holds)
+	holds.set_aim(UiCrosshair.Aim.GRIP)
 	var cover := (load("res://ui/hud/loading_cover.tscn") as PackedScene).instantiate() as LoadingCover
 	_room("loading", "grey").add_child(cover)
 	cover.cover("The desert is being laid out")

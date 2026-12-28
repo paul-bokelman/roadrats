@@ -11,6 +11,8 @@ extends CanvasLayer
 @onready var _trip: HudTrip = %Trip
 @onready var _title: HudTitle = %Title
 
+var _aim := UiCrosshair.Aim.DOT
+
 
 func _ready() -> void:
 	UiDevice.watch(get_tree())            # (a controller is noticed before the first key is drawn)
@@ -19,6 +21,7 @@ func _ready() -> void:
 ## What the buttons do to what he looks at: "E Open", a line each.
 func show_prompt(lines: Array[UiKeyLine]) -> void:
 	_prompt.show_lines(lines)
+	_show_aim()
 
 
 ## What they do with what he holds ("Drop", "Throw"), in the corner above its name. None: nothing.
@@ -33,6 +36,19 @@ func name_thing(thing: Node3D, what := "", worth := 0) -> void:
 
 func hide_prompt() -> void:
 	_prompt.hide()
+	_show_aim()
+
+
+## What his hands could do with what is in front of him, said by the crosshair's shape instead of in words: HAND, a rail or
+## a friend is in reach; GRIP, he holds on. DOT: nothing of the kind, and then it is a ring whenever there is a prompt.
+func set_aim(how: UiCrosshair.Aim) -> void:
+	_aim = how
+	_show_aim()
+
+
+func _show_aim() -> void:
+	var ring := UiCrosshair.Aim.RING if _prompt.visible else UiCrosshair.Aim.DOT
+	_crosshair.aim = _aim if _aim != UiCrosshair.Aim.DOT else ring
 
 
 ## How far he has wound up for a throw or a punch, 0..1. 0: only the crosshair shows.

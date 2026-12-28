@@ -12,6 +12,7 @@ var _group := ButtonGroup.new()
 
 
 func set_pages(titles: PackedStringArray) -> void:
+	theme_type_variation = &"WideLine"
 	for i in titles.size():
 		var tab := BUTTON.instantiate() as UiButton
 		tab.text = titles[i]
@@ -19,9 +20,9 @@ func set_pages(titles: PackedStringArray) -> void:
 		tab.button_group = _group
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.theme_type_variation = &"Tab"
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.pressed.connect(turn_to.bind(i))
 		add_child(tab)
+		tab.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING       # (as wide as its word: the ring goes round the word)
 	UiDevice.watch_pages()
 	turn_to(0)
 

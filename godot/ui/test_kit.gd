@@ -179,6 +179,21 @@ func test_the_cash_shows_only_when_it_changes_and_no_meter_ever() -> void:
 	hud.queue_free()
 
 
+func test_the_crosshair_says_it_by_its_shape() -> void:
+	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	add_child(hud)
+	var crosshair := hud.get_node(^"%Crosshair") as UiCrosshair
+	eq(crosshair.aim, UiCrosshair.Aim.DOT, "a dot when there is nothing")
+	hud.show_prompt([UiKeyLine.make("Open", &"ui_accept")])
+	eq(crosshair.aim, UiCrosshair.Aim.RING, "a ring when there is something to use")
+	hud.set_aim(UiCrosshair.Aim.HAND)
+	eq(crosshair.aim, UiCrosshair.Aim.HAND, "a hand when the game says a rail is in reach, whatever the prompt")
+	hud.hide_prompt()
+	hud.set_aim(UiCrosshair.Aim.DOT)
+	eq(crosshair.aim, UiCrosshair.Aim.DOT, "and a dot again")
+	hud.queue_free()
+
+
 func test_the_big_moment_is_lettered_and_goes_by_itself() -> void:
 	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	add_child(hud)

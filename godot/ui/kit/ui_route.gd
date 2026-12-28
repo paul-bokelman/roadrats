@@ -1,13 +1,23 @@
 class_name UiRoute
 extends Control
 ## The run as somebody drew it on the back of the map: a dotted road through the valley to a cross, the sun over it, and
-## the truck on its way with the statue pointing ahead. Only a drawing: it is looked at while a place loads.
+## the truck bouncing along it with the statue pointing ahead, two of the crew hopping on its bed and one who fell off
+## running after it. Only a drawing, and it moves only while it is looked at: a place is loading.
 
 const STEPS := 44
-const PEN := 4.0                        ## pixels wide
-const TRUCK := 44.0                     ## pixels: half its length
+const PEN := 4.5                        ## pixels wide
+const TRUCK := 78.0                     ## pixels: half its length
+const DRIVES := 0.045                   ## of the road, a second
+const FROM := 0.27                      ## where it sets out, and how far it gets before it starts again
+const TO := 0.9
+const HOPS := 8.0                       ## radians a second
+const HOP := 0.3                        ## how high they hop, in truck halves
+const BEHIND := 0.215                   ## of the road: where the one who fell off runs
+const GUY := 0.17                       ## his radius
 
-@export_range(0.0, 1.0) var along := 0.3:      ## how far the truck has got
+var _since := 0.0
+
+@export_range(0.0, 1.0) var along := 0.45:      ## how far the truck has got
 	set(share):
 		along = share
 		queue_redraw()
@@ -18,10 +28,20 @@ func _init() -> void:
 	resized.connect(queue_redraw)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_READY:
+		set_process(is_visible_in_tree())
+
+
+func _process(delta: float) -> void:
+	_since += delta
+	along = FROM + fposmod(along - FROM + delta * DRIVES, TO - FROM)
+
+
 func _draw() -> void:
 	var look := UiLook.STYLE
 	var pencil := Color(look.pencil, 0.55)
-	for butte: Vector2 in [Vector2(0.2, 0.5), Vector2(0.47, 0.44), Vector2(0.74, 0.36)]:
+	for butte: Vector2 in [Vector2(0.2, 0.5), Vector2(0.47, 0.44), Vector2(0.74, 0.43)]:
 		_butte(butte * size, size.y * 0.085 * (1.0 + butte.x), pencil)
 	var sun := size * Vector2(0.86, 0.17)
 	draw_arc(sun, size.y * 0.045, 0.0, TAU, 24, pencil, PEN * 0.75, true)
@@ -35,7 +55,11 @@ func _draw() -> void:
 	var cross := _at(1.0) + Vector2(22.0, -4.0)
 	for arm: Vector2 in [Vector2(15, 17), Vector2(16, -15)]:
 		draw_line(cross - arm, cross + arm, look.grease, PEN * 1.6, true)
-	_truck(_at(along), (_at(along + 0.02) - _at(along - 0.02)).angle(), look)
+	var late := _at(along - BEHIND)
+	for puff in 3:                          # (the dust he runs in)
+		draw_arc(late + Vector2(-TRUCK * (0.5 + puff * 0.28), -4.0 - puff * 3.0), 5.0 - puff, PI * 0.9, TAU * 1.05, 8, pencil, PEN * 0.6, true)
+	_guy(late + Vector2(0.0, -TRUCK * (GUY + 0.16 + HOP * 1.3 * absf(sin(_since * HOPS * 1.3)))), look.accent, look, true)
+	_truck(_at(along) + Vector2(0.0, -3.0 * absf(sin(_since * HOPS * 0.5))), (_at(along + 0.02) - _at(along - 0.02)).angle() + sin(_since * HOPS) * 0.025, look)
 
 
 ## The road, from its start (0) to the buyer (1).
@@ -49,9 +73,23 @@ func _butte(foot: Vector2, high: float, pen: Color) -> void:
 	draw_line(foot + Vector2(-high * 0.5, -high * 0.62), foot + Vector2(high * 0.45, -high * 0.66), pen, PEN * 0.5, true)
 
 
+## One of the crew, as a child would draw him: round, two legs, two arms that go up when he is in the air.
+func _guy(at: Vector2, colour: Color, look: UiStyle, in_the_air: bool) -> void:
+	var round_ := TRUCK * GUY
+	for side: float in [-1.0, 1.0]:
+		draw_line(at + Vector2(side * round_ * 0.45, round_ * 0.8), at + Vector2(side * round_ * 0.6, round_ * 1.55), look.ink, PEN * 0.75, true)
+		var hand := Vector2(side * round_ * 1.7, -round_ * 1.1) if in_the_air else Vector2(side * round_ * 1.6, round_ * 0.5)
+		draw_line(at + Vector2(side * round_ * 0.8, 0.0), at + hand, look.ink, PEN * 0.75, true)
+	draw_circle(at, round_, colour, true, -1.0, true)
+	draw_arc(at, round_, 0.0, TAU, 16, look.ink, PEN * 0.75, true)
+	draw_arc(at + Vector2(round_ * 0.25, round_ * 0.1), round_ * 0.4, 0.2, PI - 0.2, 6, look.ink, PEN * 0.6, true)      # he is laughing
+	for eye: float in [-0.1, 0.55]:
+		draw_circle(at + Vector2(round_ * eye, -round_ * 0.3), round_ * 0.13, look.ink, true, -1.0, true)
+
+
 ## Seen from its side, driving to the right: a cab, a bed, a trailer, and on it the statue, pointing.
 func _truck(at: Vector2, lean: float, look: UiStyle) -> void:
-	draw_set_transform(at + Vector2(0.0, -TRUCK * 0.5), lean)
+	draw_set_transform(at + Vector2(0.0, -TRUCK * 0.41), lean)
 	var ink := look.ink
 	var body := PackedVector2Array([Vector2(-0.2, 0.1), Vector2(-0.2, -0.3), Vector2(0.5, -0.3), Vector2(0.5, -0.75), Vector2(0.9, -0.72),
 			Vector2(1.02, -0.3), Vector2(1.3, -0.24), Vector2(1.3, 0.1), Vector2(-0.2, 0.1)])
@@ -63,6 +101,9 @@ func _truck(at: Vector2, lean: float, look: UiStyle) -> void:
 	for wheel: float in [-1.05, 0.05, 1.0]:
 		draw_circle(Vector2(wheel, 0.2) * TRUCK, TRUCK * 0.2, look.paper_lit, true, -1.0, true)
 		draw_arc(Vector2(wheel, 0.2) * TRUCK, TRUCK * 0.2, 0.0, TAU, 16, ink, PEN, true)
+	for rider in 2:
+		var hop := absf(sin(_since * HOPS + rider * 1.9)) * HOP
+		_guy(Vector2(0.0 + rider * 0.34, -0.3 - GUY - 0.1 - hop) * TRUCK, look.paper_lit if rider else look.accent, look, hop > HOP * 0.5)
 	var feet := Vector2(-1.05, -0.08) * TRUCK
 	var chest := feet + Vector2(0.0, -0.62) * TRUCK
 	draw_line(feet + Vector2(-0.14, 0.0) * TRUCK, chest, look.grease, PEN, true)

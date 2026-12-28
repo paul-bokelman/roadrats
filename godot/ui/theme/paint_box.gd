@@ -2,10 +2,10 @@
 class_name PaintBox
 extends StyleBox
 ## Something out of the glove box behind a control: a sheet of folded map paper, a strip of masking tape, a scrap cut out
-## by hand, a till receipt, a swipe of highlighter, a line ruled in pencil. No two on a screen are quite alike, and each
+## by hand, a till receipt, a swipe of highlighter, a line ruled in pencil, a ring drawn round a word as round a place on a map. No two on a screen are quite alike, and each
 ## stays as it is. Nothing here is square.
 
-enum Kind { SHEET, TAPE, SCRAP, RECEIPT, SWIPE, RULE }
+enum Kind { SHEET, TAPE, SCRAP, RECEIPT, SWIPE, RULE, RINGED }
 
 @export var kind := Kind.SCRAP
 @export var fill := Color.WHITE
@@ -24,6 +24,10 @@ const FOLDS_FROM := 220.0                  ## a sheet smaller than this was neve
 const TOOTH := 9.0                         ## of a receipt's torn ends
 const TAPE_SIZE := Vector2(74.0, 24.0)     ## the strips over a sheet's corners
 const TAPE_LEAN := 0.62                    ## radians
+const RING_STEPS := 48
+const RING_TURNS := 1.09                   ## a ring goes this many times round
+const RING_SQUARE := 0.72                  ## less than 1: it keeps clear of the word's corners
+const RING_PEN := 3.2
 
 
 static func make(look: UiStyle, how: Kind, colour: Color, sides: float, ends: float) -> PaintBox:
@@ -48,6 +52,9 @@ func _draw(item: RID, rect: Rect2) -> void:
 	dice.seed = item.get_id() * 7919
 	if kind == Kind.RULE:
 		_rule(item, rect, dice)
+		return
+	if kind == Kind.RINGED:
+		_ringed(item, rect, dice)
 		return
 	if rect.size.y < SMALL or rect.size.x < SMALL:
 		RenderingServer.canvas_item_add_rect(item, rect, fill)
@@ -141,6 +148,20 @@ func _rule(item: RID, rect: Rect2, dice: RandomNumberGenerator) -> void:
 	for i in steps + 1:
 		points.append(Vector2(rect.position.x + rect.size.x * i / steps, rect.end.y - 1.0 + sin(phase + i * 1.3) * 0.9))
 	RenderingServer.canvas_item_add_polyline(item, points, PackedColorArray([fill]), 1.5, true)
+
+
+## Round a word, once and a little further, never the same twice: the ends pass each other.
+func _ringed(item: RID, rect: Rect2, dice: RandomNumberGenerator) -> void:
+	var points := PackedVector2Array()
+	var half := rect.size * 0.5 + Vector2(wonk, wonk * 0.5)
+	var from := dice.randf_range(-2.7, -2.1)
+	var lean := dice.randf_range(-0.05, 0.05)
+	for i in RING_STEPS + 1:
+		var along := float(i) / RING_STEPS
+		var angle := from + along * TAU * RING_TURNS
+		var way := Vector2(signf(cos(angle)) * pow(absf(cos(angle)), RING_SQUARE), signf(sin(angle)) * pow(absf(sin(angle)), RING_SQUARE))
+		points.append(rect.get_center() + (way * half * (0.95 + along * 0.1)).rotated(lean))
+	RenderingServer.canvas_item_add_polyline(item, points, PackedColorArray([fill]), RING_PEN, true)
 
 
 ## "This one": drawn quickly, in grease pencil.
