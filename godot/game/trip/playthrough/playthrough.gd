@@ -315,7 +315,9 @@ func _fetch() -> void:
 		_place.load_cargo()
 	await get_tree().create_timer(FETCHES, false, true).timeout
 	var ropes := Lashing.of(_place.cargo)
-	while _run.statue.aboard and ropes.count() < _run._tuning.ropes and ropes.tie(_me):
+	for rope in _run._tuning.ropes:                      # (so many at most: a rope that says yes and doesn't hold is not tried for ever)
+		if not _run.statue.aboard or ropes.count() >= _run._tuning.ropes or not ropes.tie(_me):
+			break
 		_count("ropes tied")
 	_note("the statue is %s, ropes %d" % ["aboard again" if _run.statue.aboard else "still off", _run.statue.roped])
 	_busy = false
@@ -348,7 +350,15 @@ func _tie() -> void:
 	await _stand()
 	await get_tree().create_timer(TIES, false, true).timeout
 	var ropes := Lashing.of(_place.cargo)
-	while _run.statue.aboard and ropes.count() < _run._tuning.ropes and ropes.tie(_me):
+	if _run.statue.aboard and not ropes.holds() and not ropes.can_tie():     # (it lies on the deck: it is stood up first)
+		_count("statue stood up")
+		if not _place.cargo.heave(_me):
+			_count("statue put back by the script")
+			_place.load_cargo()
+		await get_tree().create_timer(FETCHES, false, true).timeout
+	for rope in _run._tuning.ropes:                      # (so many at most: a rope that says yes and doesn't hold is not tried for ever)
+		if not _run.statue.aboard or ropes.count() >= _run._tuning.ropes or not ropes.tie(_me):
+			break
 		_count("ropes tied")
 	_busy = false
 
