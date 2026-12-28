@@ -91,11 +91,16 @@ def head(Q, chips=True):
     return d
 ARM = (A(-.325, -.02, 1.235), A(-.544, -.343, 1.548), A(-.731, -.662, 1.820))      # ahead and up: seen from the front it must not be one finger held up
 def arm_point(P):
-    s, e, w = ARM; to = unit(w-e)
-    d = smin(cone(s, e, .105, .085)(P), cone(e, w, .085, .075)(P), .04)
-    d = smin(d, block(w+to*.055, (.088, .082, .098), .05, rot(12, -40, 8))(P), .03)
-    d = smin(d, cone(w+to*.08+A(.02, -.01, .03), w+to*.27+A(.025, -.01, .035), .036, .028)(P), .015)      # the finger
-    return smin(d, cone(w+to*.04+A(.07, .0, -.02), w+to*.10+A(.105, -.03, .0), .034, .03)(P), .015)          # the thumb
+    s, e, w = ARM; to = unit(w-e); up = unit(A(0, 0, 1)-to*to[2]); out = np.cross(to, up); M = np.stack([out, to, up], 1)      # the hand's own axes: outwards, along the arm, the back of the hand
+    d = smin(cone(s, e, .105, .088)(P), cone(e, w, .088, .074)(P), .04)
+    d = smin(d, block(w+to*.06, (.082, .078, .062), .034, M)(P), .03)                                         # the fist, flat on its back
+    for k, (x, r) in enumerate(((.048, .031), (.004, .033), (-.040, .030))):                                   # three fingers curled under, a knuckle each
+        d = smin(d, ell(w+to*.118+out*x-up*.022, (r, .036, .040), M)(P), .009)
+        d = smin(d, ell(w+to*.128+out*x+up*.034, (r*.72, .022, .020), M)(P), .008)
+    a, b, c = w+to*.10-out*.050+up*.030, w+to*.215-out*.054+up*.046, w+to*.325-out*.056+up*.050                # the finger: two joints, a knuckle
+    d = smin(d, smin(cone(a, b, .034, .029)(P), cone(b, c, .029, .023)(P), .008), .014)
+    d = smin(d, ell(a+up*.012, (.030, .026, .022), M)(P), .010)
+    return smin(d, smin(cone(w+to*.035-out*.078-up*.004, w+to*.105-out*.094-up*.020, .033, .029)(P), cone(w+to*.105-out*.094-up*.020, w+to*.150-out*.060-up*.040, .029, .025)(P), .01), .014)      # the thumb, laid over them
 ARM_POINT_CUT = (ARM[0]+unit(ARM[1]-ARM[0])*.135, unit(ARM[1]-ARM[0]))
 def arm_hip(P):
     s, e, w = A(.325, .0, 1.235), A(.70, .09, 1.02), A(.475, -.10, .85)
@@ -125,8 +130,8 @@ def body_whole(P):
 PARTS = {   # name: (shape, box, triangles, where it broke: a point and the way out of the body, the same before it broke)
     'Body': (body, ((-.6, -.55, -.02), (.6, .55, 1.5)), 2600, None, body_whole),
     'Head': (lambda P: smax(head(straight(P)), -broke(HEAD_CUT)(straight(P))+GAP), ((-.45, -.75, 1.2), (.45, .55, 2.12)), 2000, HEAD_CUT, lambda P: head(straight(P), False)),
-    'ArmPoint': (lambda P: smax(arm_point(P), -broke(ARM_POINT_CUT)(P)+GAP), ((-1.05, -1.2, 1.15), (-.2, .15, 2.4)), 540, ARM_POINT_CUT, arm_point),
-    'ArmHip': (lambda P: smax(arm_hip(P), -broke(ARM_HIP_CUT)(P)+GAP), ((.25, -.3, .7), (.85, .25, 1.4)), 500, ARM_HIP_CUT, arm_hip),
+    'ArmPoint': (lambda P: smax(arm_point(P), -broke(ARM_POINT_CUT)(P)+GAP), ((-1.05, -1.2, 1.15), (-.2, .15, 2.4)), 1000, ARM_POINT_CUT, arm_point),
+    'ArmHip': (lambda P: smax(arm_hip(P), -broke(ARM_HIP_CUT)(P)+GAP), ((.25, -.3, .7), (.85, .25, 1.4)), 760, ARM_HIP_CUT, arm_hip),
 }
 
 # ---------- meshing ----------
@@ -140,9 +145,9 @@ def mesh_from(f, lo, hi, vox):
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 def active(o):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
-def carve(name, f, lo, hi, target, flats=9.):
+def carve(name, f, lo, hi, target, flats=9., vox=None):
     "Meshed, cut down to a few triangles, and what is nearly flat made one flat: the marks of a chisel."
-    p, q = mesh_from(f, lo, hi, VOX); me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in p], [], [tuple(map(int, x)) for x in q]); me.update()
+    p, q = mesh_from(f, lo, hi, vox or VOX); me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in p], [], [tuple(map(int, x)) for x in q]); me.update()
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); active(o)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, target*1.25/max(1, tris(o))); bpy.ops.object.modifier_apply(modifier='d')
@@ -159,7 +164,32 @@ def vein(p):
     g = (v.x*-1.4+v.z*.5+v.y*1.1)*1.6+1.3*noise.noise(v*2.3+Vector((7, 3, 1))); s = abs(g-math.floor(g)-.5)*2; b = max(0, 1-s/.3)**2
     return min(1, (a*.75+b*.4)*(.55+.45*noise.noise(v*.9+Vector((2, 9, 4)))))
 SHADE = (.40, .34, .47)
-def marble(o, whole=None, gilt=None, deep=None):
+LILAC, LILAC_DEEP = (.76, .75, .84), (.60, .58, .74)                # the look's MARBLE_SHADE, and what lies deepest
+DBG = []
+TREE = None                                                          # all of him as carved: what stands in the light of what
+def _ways(n):
+    out = []
+    for i in range(n): z = 1-2*(i+.5)/n; r = math.sqrt(1-z*z); a = i*2.399963; out.append(Vector((r*math.cos(a), r*math.sin(a), z)))
+    return out
+WAYS = _ways(56); SKY = [Vector((0, 0, 1))]+[Vector((.42*math.cos(a), .42*math.sin(a), .907)) for a in (0, 1.57, 3.14, 4.71)]
+def shade_of(V, N):
+    """0 in the open and facing up, 1 underneath and in folds: under the arm, the belly, the chin and the peak, between the legs.
+    The sun in the game makes no form on white, so it is painted: rays from each place, to what is near and to the midday sky."""
+    out = np.zeros(len(V))
+    for i in range(len(V)):
+        n = Vector(N[i]); o = Vector(V[i])+n*.006; got = 0.; of = 0.
+        for w in WAYS:
+            c = w.dot(n)
+            if c < .15: continue
+            of += c; hit = TREE.ray_cast(o, w, .45)
+            if hit[0] is not None: got += c*(1-hit[3]/.45)
+        ao = got/max(of, 1e-6); under = sum(1-h[3]/.5 for h in (TREE.ray_cast(o, w, .5) for w in SKY) if h[0] is not None)/len(SKY)
+        down = min(1, max(0, (-n.z-.1)/.7)); side = .04*min(1, max(0, 1-n.z/.5))
+        out[i] = min(1, side+.7*down+1.25*max(0, ao-.1)+.35*under*(1 if n.z > -.2 else 0))
+        if 'stats' in ARGS: DBG.append((ao, under, down, n.z))
+    if 'stats' in ARGS: d = np.array(DBG); print('SHADE', np.round(np.percentile(out, (10, 30, 50, 70, 90)), 2), 'ao', np.round(np.percentile(d[:, 0], (10, 50, 90)), 2), 'under', np.round(np.percentile(d[:, 1], (10, 50, 90)), 2), 'down', np.round(np.percentile(d[:, 2], (10, 50, 90)), 2), 'nz', np.round(np.percentile(d[:, 3], (10, 50, 90)), 2)); DBG.clear()
+    return out
+def marble(o, whole=None, gilt=None, deep=None, soft=None):
     """Cream with soft lilac veins, each flat a shade of its own; dark raw stone where it broke, paler where it is chipped.
     In the corners, as the game reads it; alpha 0 on the sharp ridges, where the game dry-brushes an edge."""
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
@@ -171,18 +201,25 @@ def marble(o, whole=None, gilt=None, deep=None):
             t = e.calc_face_angle(0)
             for v in e.verts: ridge[v.index] = max(ridge[v.index], t)
     bm.free()
+    VN = np.array([tuple(v.normal) for v in me.vertices]); FN = np.array([tuple(p.normal) for p in me.polygons])
+    dark_v = shade_of(np.array([tuple(v.co) for v in me.vertices]), VN); dark_f = shade_of(C, FN)
     for p in me.polygons:
-        c = p.center; n = p.normal; k = r.uniform(.975, 1.02)*(.96+.04*max(0, n.z))*(.95+.05*min(1, max(0, (c.z+.3)/1.2)))
+        c = p.center; n = p.normal; k = r.uniform(.985, 1.012)
         chipped = chip[p.index] < .012 and inside[p.index] < -.004; raw = not chipped and inside[p.index] < -.013
         gold = gilt is not None and gilt(c); kr = r.uniform(.8, 1.12)
         for li in p.loop_indices:
             vi = me.loops[li].vertex_index; v = me.vertices[vi].co; t = vein(v)
             if raw: col = mixc(RAW, (.30, .28, .36), min(1, 1.6*noise.noise(Vector(v)*11)**2))
             elif chipped: col = mixc(CHIPPED, RAW, .12*r.random())
-            else: col = mixc(mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)), SHADE, .75 if deep is not None and deep(v) else 0)
+            else:
+                sh = .6*dark_v[vi]+.4*dark_f[p.index]; lit = mixc(mixc(CREAM, LILAC, min(1, sh/.7)), LILAC_DEEP, max(0, sh-.7)/.3)
+                col = mixc(mixc(mixc(lit, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)*(1-.5*sh)), SHADE, .75 if deep is not None and deep(v) else 0)
             worn = 0 if raw or gold else min(1, max(0, (math.degrees(ridge[vi])-38)/22))*(1 if p.area < .006 else .35)
             a.data[li].color = (*[min(1, x*(kr if raw else k)) for x in col], 1-worn)
-    me.color_attributes.active_color = a; me.materials.append(mat('marble')); return o
+    me.color_attributes.active_color = a; me.materials.append(mat('marble'))
+    if soft:                                                         # an arm is round: only what is a real edge stays one
+        me.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(soft))
+    return o
 def flat_colour(o, col, kind, wob=.04):
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
     for p in me.polygons:
@@ -267,10 +304,15 @@ def stain(o):
     return out
 def statue():
     made = {}
+    global TREE; from mathutils.bvhtree import BVHTree; carved = {}; vs, fs = [], []
     for name, (f, (lo, hi), n, cut, whole) in PARTS.items():
-        o = carve(name, f, lo, hi, n if not ROUGH else n//2)
+        arm = name.startswith('Arm'); o = carved[name] = carve(name, f, lo, hi, n if not ROUGH else n//2, 6. if arm else 9., .008 if arm and not ROUGH else None)
+        k = len(vs); vs += [v.co.copy() for v in o.data.vertices]; fs += [tuple(k+x for x in p.vertices) for p in o.data.polygons]
+    TREE = BVHTree.FromPolygons(vs, fs)
+    for name, (f, (lo, hi), n, cut, whole) in PARTS.items():
+        arm = name.startswith('Arm'); o = carved[name]
         gilt = (lambda c: c.z > 1.775+lean(c.z)*0 and (c.x**2+((c.y-lean(c.z))/.92)**2)**.5 > .268 and c.z < 1.98 and c.y-lean(c.z) > -.2) if name == 'Head' else None
-        marble(o, whole, gilt, in_mouth if name == 'Head' else None); made[name] = (o, leaned(cut) if name == 'Head' else cut)
+        marble(o, whole, gilt, in_mouth if name == 'Head' else None, 34 if arm else None); made[name] = (o, leaned(cut) if name == 'Head' else cut)
     body = join([made['Body'][0]]+plaque(), 'Body'); out = [body]
     made['Head'] = (join([made['Head'][0]]+eyes(made['Head'][0])+stain(made['Head'][0]), 'Head'), made['Head'][1])
     for name in ('ArmPoint', 'ArmHip', 'Head'): o, cut = made[name]; out.append(pivot(o, cut[0]))
