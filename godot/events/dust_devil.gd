@@ -127,10 +127,11 @@ func _wander(delta: float) -> void:
 
 
 ## Host tells all: it is there, and goes that way.
-func is_at(place: Vector2, heading: Vector2, along: Vector2) -> void:
+func is_at(place: Vector2, heading: Vector2, along: Vector2, goes: Vector2, then: float) -> void:
 	if Net.is_host() or not is_running():
 		return
-	_at = place if _at.distance_to(place) > JUMPS else _at.lerp(place, 0.5)
+	place += goes * clampf(seconds - then, -0.5, 0.5)      # (the word was on its way a while: where it is by now, by this machine's own count of its seconds)
+	_at = place if _at.distance_to(place) > JUMPS else _at.lerp(place, 0.8)
 	_heading = heading
 	_along = along
 
@@ -183,7 +184,7 @@ func _host_step(delta: float) -> void:
 	_told_wait -= delta
 	if _told_wait <= 0.0:
 		_told_wait = TOLD_EVERY
-		Net.tell_all(self, &"is_at", [_at, _heading, _along])
+		Net.tell_all(self, &"is_at", [_at, _heading, _along, _goes, seconds])
 	_shake_wait -= delta
 	if _shake_wait <= 0.0:
 		for ride: Ride in [trailer, truck]:
