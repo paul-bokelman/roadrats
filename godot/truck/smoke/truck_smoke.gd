@@ -203,6 +203,7 @@ func _client() -> void:
 	wants.use = true
 	check(await until(func() -> bool: return me.seat == null), "out")
 	check(await until(func() -> bool: return _part == ""), "done")
+	_seen["parts_off"] = _off()
 	_save()
 	check(await until(func() -> bool: return "ended" in _events, 30.0), "the host has compared")
 
@@ -316,7 +317,14 @@ func _say(what: String) -> void:
 	print("[measured] %s: %s" % [_role, what])
 
 
+## What has come off the rig, as this machine has it.
+func _off() -> Array:
+	return (track.truck.parts.off() + track.trailer.parts.off()).map(func(id: StringName) -> String: return String(id))
+
+
 func _compare(theirs: Dictionary) -> void:
+	_say("off the rig after the crash: %s here, %s on the client" % [_off(), theirs["parts_off"]])
+	check(_off() == theirs["parts_off"], "both have the same parts off")
 	for part: String in ["walk", "fold"]:
 		var walk := _errors(theirs[part], _seen[part])
 		if part == "walk":

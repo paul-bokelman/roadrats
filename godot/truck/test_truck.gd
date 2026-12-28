@@ -166,6 +166,12 @@ func test_the_model_has_every_part_that_moves() -> void:
 	for part: Node3D in [look.steering_wheel, look.speed_needle, look.handbrake, look.hitch_pin] + look.wheels + look.dangles:
 		check(part != null, "a part is missing")
 	eq(look.wheels.size(), 4, "wheels")
+	for part: Node3D in [look.gas_needle, look.lamp, look.lamp_at, look.dash_lamp_at] + look.hangs:
+		check(part != null, "a part is missing: the gas needle, the lamp")
+	eq(truck.parts.parts.size(), 9, "what can come off")
+	for part: RidePart in truck.parts.parts:
+		check(part.is_drawn(), "the model has no %s" % [part.shows])
+	check(not truck.find_children("Rail_*", "RideRail", false, false).is_empty(), "the model's rails can be held")
 	var trailer_look := (load("res://truck/look/trailer.tscn") as PackedScene).instantiate() as TrailerLook
 	for part: Node3D in [trailer_look.safety_chain, trailer_look.nose_leg] + trailer_look.wheels:
 		check(part != null, "a part of the trailer is missing")

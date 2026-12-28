@@ -13,6 +13,10 @@ extends Node3D
 ##   --view=horn     the driver through his window, and he sounds it
 ##   --view=cargo    bales and crates on the bed, from above, as the truck brakes and swerves
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
+##   --view=crash    into a wall at --speed=18, from beside: what comes off
+##   --view=three    the front left wheel comes off at speed, from ahead      --view=refit   a wheel is dragged back to its hub
+##   --view=rough    over the rough strip at --speed=12 from --along=20, from beside; --view=roughbed: from the bed, with a load
+##   --view=bog      into the soft sand at the end of the rough strip
 ## `--truck=box`, `--alone`: see TestTrack.
 ## --along=<metres along the track>.
 
@@ -25,6 +29,8 @@ var _steps: Array = []
 var _step := 0
 var _friend: Player
 var _controls := TruckControls.new()
+var _speed := 12.0
+var _spot := Vector3.INF            ## what a camera that stands still looks at
 
 @onready var track: TestTrack = $Track
 
@@ -45,6 +51,9 @@ func _ready() -> void:
 	_camera.fov = 60.0
 	if _view == "friend":
 		_replay()
+		return
+	if _view in ["crash", "three", "refit", "rough", "roughbed", "bog"]:
+		_parts_views(me)
 		return
 	if _view == "fold":
 		from = 100.0
@@ -90,6 +99,62 @@ func _ready() -> void:
 		_camera.make_current()
 
 
+## The views of what comes off the truck and of rough ground.
+func _parts_views(me: Player) -> void:
+	var things := Things.new()
+	things.name = "Things"
+	track.add_child(things)
+	track.box.put_at(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, -80)))
+	track.truck.script_controls = _controls
+	_speed = _option("speed", "12").to_float()
+	me.look.find_children("*", "VisualInstance3D", true, false).map(func(part: VisualInstance3D) -> void: part.layers = 1)
+	_camera.make_current()
+	match _view:
+		"crash":
+			track.place(40.0, _option("speed", "18").to_float())
+			var wall := StaticBody3D.new()
+			wall.collision_layer = Layers.WORLD
+			var shape := CollisionShape3D.new()
+			shape.shape = BoxShape3D.new()
+			(shape.shape as BoxShape3D).size = Vector3(9.0, 3.0, 1.2)
+			var seen := MeshInstance3D.new()
+			seen.mesh = BoxMesh.new()
+			(seen.mesh as BoxMesh).size = Vector3(9.0, 3.0, 1.2)
+			wall.add_child(shape)
+			wall.add_child(seen)
+			add_child(wall)
+			wall.global_transform = track.truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 34.0))
+			_spot = wall.global_position + Vector3(0.0, -0.4, -4.0)
+			track.ride(me, 0.4, -1.6)
+		"three":
+			track.place(60.0, 13.0)
+			me.put_at(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, -60)))
+		"refit":
+			track.place(40.0)
+			_controls.handbrake = true
+			track.truck.parts.lose.call_deferred(&"wheel_rl")
+			if Hands.of(me) == null:
+				Hands.give(me)
+			me.put_at(Transform3D(Basis.IDENTITY, track.truck.global_transform * Vector3(4.6, 0.05, -2.0)))
+			me.yaw = track.truck.global_rotation.y + PI * 0.5
+		_:
+			track.place_rough(_option("along", "20").to_float() if _view != "bog" else 236.0, _speed)
+			if _view == "roughbed":
+				_load_up_on(things)
+				track.ride(me, 0.25, -0.6, 0.0)
+				_camera.current = false
+			else:
+				track.ride(me, 0.5, -2.2)
+				_load_up_on(things)
+
+
+func _load_up_on(things: Things) -> void:
+	var kinds: Array[StringName] = [&"hay_bale", &"crate", &"cooler", &"gas_can"]
+	for i in kinds.size():
+		var at := Vector3(-0.55 + (i % 2) * 1.1, track.truck.deck_height + 0.03, -3.0 + floorf(i / 2.0) * 0.8)
+		things.put_out(kinds[i], Transform3D(Basis.IDENTITY, at), Vector3.ZERO, track.truck)
+
+
 func _load_up() -> void:
 	var things := Things.new()
 	things.name = "Things"
@@ -127,6 +192,31 @@ func _physics_process(delta: float) -> void:
 		_friend.net_apply([one[3], one[4], moves.limit_length(6.0), Quaternion(Vector3.UP, one[11] as float), Player.Flag.DOWN if one[12] else 0, 0.0])
 		return
 	match _view:
+		"crash":
+			_controls.go = 1.0 if _time < 1.4 else 0.0
+		"three":
+			_controls.go = 1.0
+			_controls.steer = clampf(track.truck.global_position.x * 0.1 + track.truck.global_basis.z.x * 1.5, -1.0, 1.0)
+			if _time > 1.5 and _step == 0:
+				_step = 1
+				track.truck.parts.lose(&"wheel_fl", track.truck.velocity + track.truck.global_basis.x * 3.0 + Vector3.UP * 2.0)
+		"refit":
+			var me := track.players.me()
+			var wheels := Thing.all.filter(func(thing: Thing) -> bool: return thing.kind == &"part_wheel")
+			if _time > 1.0 and _step == 0 and not wheels.is_empty():
+				_step = 1                    # (it lies a few steps from its hub)
+				(wheels[0] as Thing).put_at(Transform3D(Basis(Vector3.BACK, PI * 0.5), track.truck.global_transform * Vector3(3.2, 0.3, -2.0)))
+			if _time > 2.0 and _time < 3.0 and not wheels.is_empty():
+				var to := (wheels[0] as Thing).middle() - me.eyes()
+				me.yaw = atan2(-to.x, -to.z)
+				me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+			_wants.reach_held = _time > 2.6 and not wheels.is_empty()
+			_wants.move = Vector2(0.0, -1.0) if _time > 3.4 and not wheels.is_empty() else Vector2.ZERO
+		"rough", "roughbed", "bog":
+			track.along_rough(_controls, _speed)
+			if _view == "roughbed":
+				track.players.me().yaw = sin(_time * 0.5) * 0.2
+				track.players.me().pitch = -0.2
 		"cross":
 			_cross_over()
 		"bed":
@@ -215,6 +305,21 @@ func _process(_delta: float) -> void:
 	var from := Vector3(5.5, 2.6, -5.5)
 	var at := Vector3(0.0, 1.3, -1.2)
 	match _view:
+		"crash":
+			_camera.look_at_from_position(_spot + Vector3(7.5, 2.4, -7.0), _spot + Vector3(0.0, 0.8, 0.0))
+			return
+		"three":
+			from = Vector3(4.6, 1.5, 7.5)
+			at = Vector3(0.6, 0.7, 2.0)
+		"refit":
+			from = Vector3(5.5, 2.3, -6.5)
+			at = Vector3(1.4, 0.6, -2.0)
+		"rough", "bog":
+			heading = Basis.IDENTITY
+			_level = lerpf(_level if _level != INF else frame.origin.y, frame.origin.y, 0.02)
+			frame.origin.y = _level
+			from = Vector3(7.0, 2.0, -4.5)
+			at = Vector3(0.0, 1.2, 0.0)
 		"friend":
 			from = Vector3(3.4, 2.7, -5.6)
 		"bumps":

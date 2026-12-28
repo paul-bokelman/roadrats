@@ -12,6 +12,7 @@ const TRUCKS: Dictionary[String, String] = {"flat": "res://truck/truck.tscn", "b
 var truck: Truck
 var trailer: Trailer                 ## null: none
 var driver: ScriptedDriver
+var rough: TrackRough               ## null until somebody wants it (lay_rough)
 
 @onready var road: TrackRoad = $Road
 @onready var players: Players = $Players
@@ -50,6 +51,34 @@ func place(along: float, speed := 0.0) -> void:
 	if trailer != null:
 		trailer.put_behind(truck)
 		trailer.set_off(truck.velocity)
+
+
+## Rough ground beside the track (TrackRough), with soft sand near its end.
+func lay_rough() -> TrackRough:
+	if rough == null:
+		rough = TrackRough.new()
+		rough.name = "Rough"
+		rough.position = Vector3(60.0, 0.0, 100.0)
+		add_child(rough)
+		RideWheels.softness = rough.softness
+	return rough
+
+
+## The rig on the rough ground, so far along it, at this speed.
+func place_rough(along: float, speed := 0.0) -> void:
+	lay_rough()
+	truck.put_at(rough.spot(along))
+	truck.set_off(Vector3.BACK * speed)
+	if trailer != null:
+		trailer.put_behind(truck)
+		trailer.set_off(truck.velocity)
+
+
+## What keeps the truck on the rough strip at about this speed, for a script: call it every step.
+func along_rough(controls: TruckControls, speed: float) -> void:
+	var off := truck.global_position.x - rough.global_position.x
+	controls.steer = clampf(off * 0.12 + truck.global_basis.z.x * 1.6, -1.0, 1.0)
+	controls.go = clampf((speed - truck.forward_speed()) * 0.6, -0.6, 1.0)
 
 
 ## Seen from its middle, on its planks.

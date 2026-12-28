@@ -17,6 +17,24 @@ func setup(truck: Truck) -> void:
 		seat.door.used.connect(func(by: Node) -> void: _on_used(seat, by as Player))
 	Net.player_ready.connect(_tell_newcomer)
 	Net.player_left.connect(_on_player_left)
+	set_physics_process(false)
+	truck.parts.lost.connect(func(_id: StringName) -> void: _mind_the_doors())
+	truck.parts.fitted.connect(func(_id: StringName) -> void: _mind_the_doors())
+
+
+## Only the host, and only while a door is gone, looks whether a bend takes somebody out of the cab.
+func _mind_the_doors() -> void:
+	set_physics_process(Net.is_host() and _seats.any(func(seat: Seat) -> bool: return not _truck.parts.is_on(seat.beside)))
+
+
+func _physics_process(delta: float) -> void:
+	for i in _seats.size():
+		var seat := _seats[i]
+		var out := _truck.felt.x * signf(seat.position.x) > _truck.tuning.falls_out_from
+		seat.slides = seat.slides + delta if out and is_instance_valid(seat.sitter) and not _truck.parts.is_on(seat.beside) else 0.0
+		if seat.slides > _truck.tuning.falls_out_after:
+			seat.slides = 0.0
+			Net.tell_all(self, &"get_out", [i])
 
 
 func driver() -> Player:

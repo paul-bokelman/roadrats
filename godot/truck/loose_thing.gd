@@ -86,6 +86,9 @@ func _physics_process(delta: float) -> void:
 func _shake() -> void:
 	if ride == null:
 		return
+	if ride.tossed_step == Engine.get_physics_frames():
+		solid.sleeping = false
+		solid.linear_velocity.y += ride.tossed_speed * tuning.tossed
 	var push := Vector3(ride.felt.x, clampf(ride.felt.y, -tuning.lifts_most, tuning.lifts_most), ride.felt.z)
 	var sideways := Vector2(push.x, push.z).length()
 	if solid.sleeping and sideways < tuning.wakes_at:

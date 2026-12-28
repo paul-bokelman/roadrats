@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://truck/look/truck.glb" id="model"]
+[ext_resource type="Script" path="res://truck/part_look.gd" id="look"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(2.3, 0.1, 0.54)
+
+[node name="PartTailgate" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("look")
+model = ExtResource("model")
+part = &"tailgate"
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.05, 0)
+shape = SubResource("s1")

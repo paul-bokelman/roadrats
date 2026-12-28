@@ -43,6 +43,7 @@ func setup(of: Ride, for_riders_of: Ride) -> void:
 		add_child(copy)
 		if part is RideDoor:
 			(part as RideDoor).copies.append(copy)
+		ride.copies.append([part, copy])
 		_parts.append(copy)
 		_boxes.append(part.shape.get_debug_mesh().get_aabb())
 		var box := part.transform * _boxes[-1]

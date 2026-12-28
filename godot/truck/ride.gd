@@ -10,11 +10,13 @@ extends RigidBody3D
 ## What anybody may ask, on every machine: velocity, turning, felt, velocity_at(), forward_speed(), shown_transform(), is_tipped().
 
 signal crashed(speed: float)         ## it ran into something, or fell: metres a second lost at once. On every machine
+signal tossed(speed: float)          ## on every machine: a bump or a landing kicked its deck up under whoever holds nothing: metres a second upwards
 
 const CRASH_MOST := 40.0             ## metres a second that the host believes
 const AROUND := 0.6                  ## metres round it, and over it, that open_air() looks at
 const JUMPS := 0.1                   ## metres in one step beside the way it went: nothing drives like that, it was a gap in the news
 const CRASH_LATE := 1.0              ## seconds that he may still tell of one after he has let go of the wheel
+const TOUCHED := 0.3                 ## seconds that it is known where something last touched it
 
 static var all: Array[Ride] = []
 
@@ -33,6 +35,8 @@ var numbers: RideNumbers
 var wheels: RideWheels
 var deck := Deck.new()
 var doors: Array[RideDoor] = []
+var parts: RideParts                 ## what can come off it
+var copies: Array[Array] = []        ## [a shape of it, that shape on a still copy]: Deck fills it in
 var synced: Synced
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -49,6 +53,11 @@ var _owned_until := 0.0
 var _crashed_at := -INF              ## host
 var _righting := Righting.new()
 var _blows: Blows
+var _touched := Vector3.ZERO         ## where something last touched it, seen from it, and when (seconds)
+var _touched_at := -INF
+var tossed_step := -1                ## the physics step it last tossed in, and how fast
+var tossed_speed := 0.0
+var _rode := Vector3.ZERO            ## how fast the middle of its deck went, one step ago
 var _air := AABB()                   ## open_air(), and the step it was looked at in
 var _air_at := -1
 var _air_shape := BoxShape3D.new()
@@ -102,6 +111,20 @@ func _ready() -> void:
 	_righting.setup(self)
 	add_child(push)
 	push.setup(self)
+	parts = get_node_or_null(^"Parts") as RideParts
+	if parts == null:
+		parts = RideParts.new()
+		parts.name = "Parts"
+		add_child(parts)
+	parts.setup(self)
+	var drawn := look.find_children("rail_*", "Node3D", true, false)
+	for child: Node in get_children():
+		if child is RideRail and not drawn.is_empty():
+			child.queue_free()              # (the model has rails of its own)
+	for rail: Node3D in drawn:
+		RideRail.around(rail, self)
+	contact_monitor = true
+	max_contacts_reported = 4
 	_was_mine = synced.is_mine()
 	freeze = not _was_mine
 	_owner = synced.owned_by()
@@ -178,6 +201,23 @@ func open_air(delta: float) -> AABB:
 	return _air
 
 
+## The copies of one of its shapes, on the still decks.
+func copies_of(shape: CollisionShape3D) -> Array[CollisionShape3D]:
+	var out: Array[CollisionShape3D] = []
+	for pair: Array in copies:
+		if pair[0] == shape and is_instance_valid(pair[1]):
+			out.append(pair[1])
+	return out
+
+
+## Host: a blow from outside (a steer, a whirlwind, a pump going up) of so many metres a second, there in the world. It
+## counts like a crash at that place.
+func knock(speed: float, at: Vector3) -> void:
+	_crashed_at = _seconds()
+	parts.blow(speed, global_transform.affine_inverse() * at)
+	Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])
+
+
 func is_tipped() -> bool:
 	return global_basis.y.y < cos(deg_to_rad(numbers.thrown_off_degrees))
 
@@ -195,6 +235,7 @@ func _physics_process(delta: float) -> void:
 		_lead(delta)
 	else:
 		_follow(delta)
+	_toss()
 	before = now
 	now = global_transform
 
@@ -203,22 +244,50 @@ func _lead(delta: float) -> void:
 	var was := velocity
 	turning = angular_velocity
 	velocity = linear_velocity + turning.cross(global_position - global_transform * center_of_mass)
-	_feel((velocity - was) / delta, delta)
+	var rides := velocity_at(global_transform * Vector3(0.0, deck_height, deck.outline.position.z * 0.5))
+	_feel((velocity - was) / delta, (rides - _rode) / delta, delta)
+	_rode = rides
 	_roll(delta)
+	for jolt: Vector2i in wheels.jolts:
+		Net.ask_host(parts, &"ask_jolted", [jolt.x, jolt.y * 0.001])
 	_righting.step(delta)
+	_touch()
 	var lost := _blows.step(delta, velocity)
 	if lost > 0.0:
-		Net.ask_host(self, &"ask_crashed", [lost])
+		Net.ask_host(self, &"ask_crashed", [lost, _struck(was - velocity)])
 
 
-func ask_crashed(speed: float) -> void:
+## Where the world touches its body now (its wheels are no body).
+func _touch() -> void:
+	if get_contact_count() == 0:
+		return
+	var state := PhysicsServer3D.body_get_direct_state(get_rid())
+	for i in state.get_contact_count():
+		if state.get_contact_collider_object(i) is not Ride:
+			_touched = global_transform.affine_inverse() * state.get_contact_collider_position(i)
+			_touched_at = _seconds()
+			return
+
+
+## Where a blow that took this much speed off it struck it, seen from it: where it was touched, or else the side that it went
+## towards (a fall: underneath, at the end that came down harder).
+func _struck(lost: Vector3) -> Vector3:
+	if _seconds() - _touched_at < TOUCHED:
+		return _touched
+	var way := (global_basis.inverse() * lost).normalized()
+	var box := deck.outline
+	return box.get_center() + way * box.size * 0.5
+
+
+func ask_crashed(speed: float, at: Vector3) -> void:
 	var time := _seconds()
 	var had_it := Net.asking == _owner_was and time - _owned_until < CRASH_LATE
-	if not (Net.asking == synced.owned_by() or had_it) or not is_finite(speed):
+	if not (Net.asking == synced.owned_by() or had_it) or not is_finite(speed) or not at.is_finite():
 		return
 	if time - _crashed_at < numbers.crash_wait:        # (it changed hands meanwhile: both felt the same blow)
 		return
 	_crashed_at = time
+	parts.blow(clampf(speed, 0.0, CRASH_MOST), at.clamp(deck.outline.position, deck.outline.end))
 	Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])
 
 
@@ -240,11 +309,22 @@ func _roll(_delta: float) -> void:
 	pass
 
 
-## What a level deck doesn't show: that it speeds up or slows down, and that it stands on a slope.
-func _feel(speeding: Vector3, delta: float) -> void:
+## What a level deck doesn't show: that it speeds up or slows down, and that it stands on a slope. Up and down it is what
+## the back of the deck does, where people ride: a bump kicks it up harder than the middle.
+func _feel(speeding: Vector3, deck_speeding: Vector3, delta: float) -> void:
 	var down := Vector3.DOWN * _gravity
+	speeding.y = deck_speeding.y
 	var feels := global_basis.inverse() * (down - speeding.limit_length(numbers.felt_most * 2.0)) - down
 	felt = felt.lerp(feels.limit_length(numbers.felt_most), 1.0 - exp(-delta / numbers.felt_seconds))
+
+
+## felt is true on every machine, so each sees for itself when the deck throws: it came up under them harder than
+## tosses_from, and what holds on to nothing goes on upwards.
+func _toss() -> void:
+	if -felt.y > numbers.tosses_from and Engine.get_physics_frames() - tossed_step > numbers.tosses_wait * Engine.physics_ticks_per_second:
+		tossed_step = Engine.get_physics_frames()
+		tossed_speed = minf(-felt.y * numbers.tosses, numbers.tosses_most)
+		tossed.emit(tossed_speed)
 
 
 func _follow(delta: float) -> void:
@@ -274,7 +354,7 @@ func _change_hands() -> void:
 	_was_mine = synced.is_mine()
 	var hit := _blows.cut_short()
 	if hit > 0.0 and not _was_mine:
-		Net.ask_host(self, &"ask_crashed", [hit])
+		Net.ask_host(self, &"ask_crashed", [hit, _struck(global_basis.z)])
 	_news = []
 	_slip.stop()
 	_really = global_transform

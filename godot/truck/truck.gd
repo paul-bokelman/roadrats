@@ -7,6 +7,7 @@ extends Ride
 signal engine_turned(on: bool)       ## these three on every machine, when it really changes
 signal horn(on: bool)
 signal handbrake_pulled(on: bool)
+signal coughed()                     ## on every machine: the engine stumbles, the tank is nearly dry
 
 const GROUP := &"the_truck"
 const HORN := 1                      ## bits of what is sent
@@ -22,6 +23,11 @@ var handbrake_on := false           ## left pulled: nobody drives it, and it sto
 var script_controls: TruckControls  ## tests and demos: these drive it instead of whoever sits in it
 var trailer: Trailer = null         ## what is hitched to it (Trailer sets it)
 var drive: TruckDrive
+var coughs := false                 ## the tank is nearly dry: the engine stumbles (set_coughs)
+var stumbles := false               ## right now it gives nothing
+var lit := false                    ## its one headlight that works (lights)
+
+var _cough := 0.0                   ## seconds until it stumbles, or picks up again
 
 
 var _controls := TruckControls.new()
@@ -43,7 +49,11 @@ func _ready() -> void:
 	wheels = drive
 	super()
 	seats.setup(self)
-	Net.player_ready.connect(func(id: int) -> void: Net.tell(id, self, &"turn_engine", [engine_on]))
+	set_process_internal(false)
+	Net.player_ready.connect(func(id: int) -> void:
+		Net.tell(id, self, &"turn_engine", [engine_on])
+		if Net.is_host() and coughs:
+			Net.tell(id, self, &"turn_coughs", [true]))
 
 
 ## Another machine moves it from now on. Said on every machine.
@@ -65,8 +75,45 @@ func turn_engine(on: bool) -> void:
 		engine_turned.emit(on)
 
 
+## Every machine: the headlight on or off.
+func lights(on: bool) -> void:
+	lit = on
+	(look as TruckLook).light(on)
+
+
+## Host: the tank is nearly dry, or filled again.
+func set_coughs(on: bool) -> void:
+	if on != coughs:
+		Net.tell_all(self, &"turn_coughs", [on])
+
+
+func turn_coughs(on: bool) -> void:
+	coughs = on
+	stumbles = false
+	_cough = tuning.cough_every.x
+	set_process_internal(on)
+
+
+## How loud the engine is: more with no hood over it.
+func engine_loud() -> float:
+	return 1.0 if parts.is_on(&"hood") else tuning.bare_engine
+
+
+## Each machine stumbles for itself: what is heard is its own, what jerks is the driver's.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_INTERNAL_PROCESS or not coughs or not engine_on:
+		return
+	_cough -= get_process_delta_time()
+	if _cough > 0.0:
+		return
+	stumbles = not stumbles
+	_cough = tuning.cough_lasts if stumbles else randf_range(tuning.cough_every.x, tuning.cough_every.y)
+	if stumbles:
+		coughed.emit()
+
+
 func pushed_as() -> Array[Ride]:
-	if engine_on:
+	if engine_on and drive.bogged < tuning.bogged_from:
 		return []
 	if trailer == null:
 		return [self]

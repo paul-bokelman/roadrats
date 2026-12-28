@@ -49,11 +49,11 @@ func step(delta: float, controls: TruckControls) -> void:
 	var stopping := _stop(controls, speed)
 	braking = maxf(0.0, stopping - _tuning.engine_brake)
 	is_parked = controls.handbrake and absf(speed) < _tuning.hold_speed
-	var engine := _pull(controls.go, speed) if _truck.engine_on else 0.0
+	var engine := _pull(controls.go, speed) if _truck.engine_on and not _truck.stumbles else 0.0
 	works = absf(engine) / _tuning.pull
-	var by_hand := _by_hand(controls, speed)
+	var by_hand := _by_hand(controls, speed) if not _truck.engine_on else 0.0
 	if by_hand != 0.0:
-		roll(delta, by_hand * _tows(), 0.0, false)
+		roll(delta, by_hand * _tows(), 0.0, false, true)
 	else:
 		roll(delta, engine * _tows(), stopping, controls.handbrake)
 

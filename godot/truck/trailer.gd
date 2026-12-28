@@ -182,7 +182,7 @@ func _roll(delta: float) -> void:
 	elif velocity.length() < tuning.hold_speed:
 		stopping = tuning.parked_brake
 	var by_hand := push.gives(forward_speed())
-	wheels.roll(delta, by_hand, stopping if by_hand == 0.0 else 0.0, false)
+	wheels.roll(delta, by_hand, stopping if by_hand == 0.0 else 0.0, false, by_hand != 0.0)
 
 
 ## The other machines hear of both by separate states: whatever they say, the hitch holds.

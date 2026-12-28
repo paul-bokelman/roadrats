@@ -7,6 +7,9 @@ const HEADROOM := 0.3               ## metres above its highest that a wheel's r
 const MOST_LOAD := 6.0              ## a spring never pushes harder than so many times what it carries standing
 const WOUND_UP := 0.3               ## metres that a wheel out of use is lifted
 const STANDING := 0.5               ## metres a second: slower than this it can change direction
+const GROUND := &"wheel_ground"     ## a loose thing in this group is ground to a wheel: a plank
+
+static var softness := Callable()   ## how soft the ground is at a place in the world, 0 firm to 1 axle-deep. None: firm everywhere
 
 class Wheel:
 	var at := Vector3.ZERO           ## its middle, at rest, seen from the ride
@@ -22,20 +25,28 @@ class Wheel:
 	var normal := Vector3.UP
 	var friction := 1.0
 	var stands_at := Vector3.INF     ## the spot a braked wheel holds on to; INF: none
+	var gone := false                ## it has come off: that corner stands on its hub and ploughs
+	var wobble := 0.0                ## radians it sits crooked: it is loose
+	var soft := 0.0                  ## how soft the ground under it is, 0 to 1
+	var rests := 0.0                 ## seconds until it can be jolted again
 
 var wheels: Array[Wheel] = []
 var steer := 0.0                    ## where the steering wheel is: 1 all the way to the right
 
 var _ride: Ride
 var _numbers: RideNumbers
+var jolts: Array[Vector2i] = []      ## in this step: [wheel, thousandths over what a jolt begins at]
+var bogged := 0.0                   ## how soft the ground is under all of them, 0 to 1
+
 var _ray := PhysicsRayQueryParameters3D.new()
+var _steps := 0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 func _init(ride: Ride) -> void:
 	_ride = ride
 	_numbers = ride.numbers
-	_ray.collision_mask = Layers.WORLD
+	_ray.collision_mask = Layers.WORLD | Layers.THINGS
 	for middle: Vector3 in ride.wheel_middles:
 		var wheel := Wheel.new()
 		wheel.at = middle
@@ -54,37 +65,81 @@ func feel(delta: float) -> void:
 	var frame := _ride.global_transform
 	var space := _ride.get_world_3d().direct_space_state
 	var above := _numbers.bump + HEADROOM
+	_steps += 1
+	var looks := softness.is_valid() and _steps % _numbers.soft_every == 0
+	bogged = 0.0
 	for wheel: Wheel in wheels:
 		if wheel.is_up:
 			wheel.on_ground = false
 			wheel.height = move_toward(wheel.height, WOUND_UP, delta)
 			continue
+		var radius := wheel.radius * (_numbers.hub if wheel.gone else 1.0) - wheel.soft * _numbers.soft_sinks
 		_ray.from = frame * (wheel.at + Vector3.UP * above)
-		_ray.to = frame * (wheel.at + Vector3.DOWN * (wheel.radius + _numbers.droop))
-		var hit := space.intersect_ray(_ray)
+		_ray.to = frame * (wheel.at + Vector3.DOWN * (radius + _numbers.droop))
+		var hit := _ground(space)
 		wheel.on_ground = not hit.is_empty()
 		if wheel.on_ground:
 			wheel.ground = hit["position"]
 			wheel.normal = hit["normal"]
-			wheel.height = above + wheel.radius - _ray.from.distance_to(wheel.ground)
+			wheel.height = above + radius - _ray.from.distance_to(wheel.ground)
 			var body := hit["collider"] as StaticBody3D
 			var feels := body.physics_material_override if body != null else null
 			wheel.friction = feels.friction if feels != null else 1.0
+			if looks:
+				wheel.soft = clampf(softness.call(wheel.ground), 0.0, 1.0) if body != null else 0.0
+			bogged += wheel.soft * wheel.share
 		else:
 			wheel.height = move_toward(wheel.height, -_numbers.droop, 2.0 * delta)
 		wheel.spin = fposmod(wheel.spin + _ride.forward_speed() / wheel.radius * delta, TAU)
 
 
 
+## What a wheel stands on: the world, or a loose thing that is ground to it (a plank). Whatever else lies there it rolls through.
+func _ground(space: PhysicsDirectSpaceState3D) -> Dictionary:
+	var hit := space.intersect_ray(_ray)
+	if hit.is_empty() or hit["collider"] is StaticBody3D or (hit["collider"] as Node).is_in_group(GROUND):
+		return hit
+	_ray.collision_mask = Layers.WORLD
+	hit = space.intersect_ray(_ray)
+	_ray.collision_mask = Layers.WORLD | Layers.THINGS
+	return hit
+
+
 ## stopping: what the brakes do at most. handbrake: held by the wheels that don't steer. Both in metres per second per second.
-func roll(delta: float, pushing: float, stopping: float, handbrake: bool) -> void:
-	for wheel: Wheel in wheels:
+## by_hand: people push it, and nothing else does.
+func roll(delta: float, pushing: float, stopping: float, handbrake: bool, by_hand := false) -> void:
+	jolts.clear()
+	var helped := 0.0 if by_hand else pow(_numbers.soft_pushed, absi(_ride.push.strength))      # (by hand it always goes)
+	for i in wheels.size():
+		var wheel := wheels[i]
+		wheel.rests -= delta
 		if not wheel.on_ground:
 			wheel.stands_at = Vector3.INF
 			continue
 		var load := _spring(wheel)
-		if not wheel.casters:
-			_tyre(delta, wheel, load, pushing, stopping, handbrake)
+		var times := load / (_ride.mass * wheel.share * _gravity)
+		if times > _numbers.jolt_from and wheel.rests <= 0.0:
+			wheel.rests = _numbers.jolt_wait
+			jolts.append(Vector2i(i, int((times - _numbers.jolt_from) * 1000.0)))
+		if wheel.gone:
+			_plough(delta, wheel, load)
+		elif not wheel.casters:
+			var sunk := wheel.soft * helped
+			_tyre(delta, wheel, load, pushing * (1.0 - sunk * _numbers.soft_slips), stopping + sunk * _numbers.soft_drag, handbrake)
+
+
+## A corner with no wheel stands on its hub: that ploughs the ground, the faster the more, and holds little sideways.
+func _plough(delta: float, wheel: Wheel, load: float) -> void:
+	var moves := _ride.velocity_at(wheel.ground).slide(wheel.normal)
+	var speed := moves.length()
+	if speed < 0.01:
+		return
+	var weighs := _ride.mass * wheel.share
+	var drag := minf(_numbers.hub_drag + _numbers.hub_drag_faster * speed, speed / delta * _numbers.grip_answer)
+	var side := wheel.normal.cross(_ride.global_basis.z).normalized()
+	var most := _numbers.grip * _numbers.hub_grip * wheel.friction * load
+	var across := clampf(-moves.dot(side) / delta * _numbers.grip_answer * weighs, -most, most)
+	_ride.apply_force(-moves / speed * drag * weighs + side * across, wheel.ground - _ride.global_position)
 
 
 ## Pushes it up, and returns how hard.

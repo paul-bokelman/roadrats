@@ -16,7 +16,7 @@ func show_parts(ride: Ride, delta: float) -> void:
 		var wheel := ride.wheels.wheels[i]
 		var middle := wheel.at + Vector3.UP * wheel.height
 		wheels[i].position = Vector3(middle.x, lerpf(wheels[i].position.y, middle.y, 1.0 - exp(-40.0 * delta)), middle.z)
-		wheels[i].basis = Basis(Vector3.UP, -ride.wheels.angle() if wheel.front else 0.0) * Basis(Vector3.RIGHT, wheel.spin)
+		wheels[i].basis = Basis(Vector3.UP, -ride.wheels.angle() if wheel.front else 0.0) * Basis(Vector3.RIGHT, wheel.spin) * Basis(Vector3.BACK, wheel.wobble)
 	_open.resize(doors.size())
 	for i in doors.size():
 		var to := 1.0 if ride.doors[i].is_open else 0.0

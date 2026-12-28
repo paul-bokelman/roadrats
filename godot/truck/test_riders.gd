@@ -66,19 +66,20 @@ func test_he_climbs_onto_the_deck_and_off() -> void:
 	check(not me.down, "on his feet")
 
 
-func test_he_climbs_over_the_wall_by_its_step() -> void:
+func test_he_gets_on_by_the_treads_at_an_opening() -> void:
 	box_away()
-	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(2.2, 0.05, -0.94)))
+	me.put_at(Transform3D(Basis.IDENTITY, truck.global_transform * Vector3(2.6, 0.05, -0.9)))
 	me.yaw = PI * 0.5
 	wants.move = Vector2(0, -1)
-	await seconds(0.6)
-	wants.jump = true
-	await seconds(0.7)
-	near(on_deck().y, 0.58, "on the step", 0.05)
-	wants.jump = true
-	check(await until(func() -> bool: return me.on_floor and on_deck().y > 0.9 and on_deck().y < 1.3, 3.0), "over it")
+	for i in 360:
+		wants.jump = i % 40 == 20
+		await steps(1)
+		if me.ride == truck and me.on_floor and on_deck().y > 1.0 and on_deck().x < 1.0:
+			break
+	wants.move = Vector2.ZERO
+	await seconds(0.3)
 	near(on_deck().y, truck.deck_height, "on the planks", 0.02)
-	check(on_deck().x < 1.05, "inside the wall: %.2f" % on_deck().x)
+	check(on_deck().x < 1.05 and absf(on_deck().z + 0.9) < 0.5, "inside, through the opening: %s" % on_deck())
 
 
 func test_he_climbs_on_while_it_rolls() -> void:
@@ -232,8 +233,8 @@ func test_hard_braking_makes_him_stumble() -> void:
 		truck.script_controls = does
 		does.go = 1.0
 		if holds:
-			track.ride(me, 0.75, -1.0, -PI * 0.5)
-			me.pitch = -0.4              # (at the wall: something to hold on to)
+			track.ride(me, 0.75, -2.0, -PI * 0.5)
+			me.pitch = -1.1              # (at the low wall: something to hold on to)
 			await seconds(0.3)
 		else:
 			track.ride(me, 0.0, -2.9)

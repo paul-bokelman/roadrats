@@ -11,7 +11,15 @@ extends RideNumbers
 @export var handbrake := 6.0
 @export var engine_brake := 0.9             ## with no foot on anything
 
-@export_group("Pushed by hand, with the engine off")
+@export_group("Nearly out of gas")
+@export var cough_every := Vector2(0.7, 2.4)    ## seconds between two stumbles, least and most
+@export var cough_lasts := 0.28                 ## seconds the engine gives nothing
+
+@export_group("Without its parts")
+@export var bare_engine := 1.6              ## how loud the engine is with no hood over it: 1 is as ever
+@export var falls_out_from := 6.0           ## sideways (metres per second per second) that takes whoever sits by a missing door
+@export var falls_out_after := 0.35         ## seconds of it
+@export var bogged_from := 0.25             ## this deep in soft ground (0 to 1) people can push it with the engine on
 
 @export_group("Steering")
 @export var steer_degrees := 34.0           ## of the front wheels, most, when slow

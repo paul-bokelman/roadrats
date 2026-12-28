@@ -9,4 +9,7 @@ extends Marker3D
 @export var leans := 0.0             ## metres his eyes are ahead of his place: he leans to the windscreen, or he would see more of the cab than of the road
 @export var way_out := Vector3.ZERO  ## where he stands when he gets out, seen from the truck
 
+@export var beside := &""            ## the part that keeps him in: with that door gone a hard bend throws him out
+
 var sitter: Player = null
+var slides := 0.0                    ## seconds he has been sliding out
