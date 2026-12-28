@@ -1,7 +1,7 @@
 extends TestSuite
 ## Every stop is whole, on its ground, inside its budget, and marked with what the others need.
 
-const MOST_TRIANGLES := 55000        ## in one stop, all of it
+const MOST_TRIANGLES := 80000        ## in one stop, all of it (55,000 before the places were rebuilt crooked and full)
 const MOST_SURFACES := 90           ## pieces times materials: the draw calls if everything is in sight, shadows apart
 const REACH := 1.7                   ## metres: a person's arm from where he stands
 
@@ -151,6 +151,36 @@ func test_the_way_is_laid_for_the_real_rig() -> void:
 	near(eye - deck.position.z + (deck.shape as BoxShape3D).size.z * 0.5, RigWay.TRAILER_TO, "the trailer's back", 0.1)
 	truck.free()
 	trailer.free()
+
+
+## At nightfall the buyer's plane rolls out, takes off and is gone.
+func test_the_buyers_plane_leaves() -> void:
+	var stop := (Content.find(&"stop", &"buyer") as StopDef).scene.instantiate() as Stop
+	add_child(stop)
+	await steps(2)
+	var plane := stop.get_node(^"Plane") as Node3D
+	var stood := plane.position
+	var heard: Array[String] = []
+	stop.plane_leaving.connect(func(_which: Node3D) -> void: heard.append("leaving"))
+	stop.plane_left.connect(func() -> void: heard.append("left"))
+	check(not stop.plane_is_gone(), "it stands there")
+	stop.plane_leaves()
+	stop.plane_leaves()
+	check(stop.plane_is_gone(), "it is going")
+	await seconds(2.0)
+	check(plane.visible and plane.position.distance_to(stood) > 1.5 and absf(plane.position.y - stood.y) < 0.1, "it rolls: %s" % plane.position)
+	var highest: Array[float] = [0.0]
+	check(await until(func() -> bool:
+		highest[0] = maxf(highest[0], plane.position.y)
+		return not plane.visible, 30.0), "it is out of sight")
+	check(highest[0] > 60.0 and plane.position.x < -200.0, "up and away along the road: %.0f m high, at %s" % [highest[0], plane.position])
+	eq(heard, ["leaving", "left"], "everybody heard it go, once")
+	stop.free()
+	var other := (Content.find(&"stop", &"diner") as StopDef).scene.instantiate() as Stop
+	add_child(other)
+	other.plane_leaves()
+	check(other.plane_is_gone(), "where there is no plane nothing happens")
+	other.free()
 
 
 const FRONT := 3.6                   ## metres from the stop's middle towards the road: from here on nothing solid
