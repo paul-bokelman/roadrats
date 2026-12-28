@@ -98,6 +98,13 @@ func put_rig(along: float) -> void:
 		trailer.put_behind(truck)
 
 
+## Host: every rope off the cargo. While one holds it, it stays where the rope has it, wherever it is put. For tests and films.
+func untie_cargo() -> void:
+	var ropes := Lashing.of(cargo)
+	for rope in (ropes.room() if ropes != null else 0):
+		ropes.undo(rope)
+
+
 ## Host: the cargo stands in its place on the trailer again. For tests and films.
 func load_cargo() -> void:
 	cargo.put_on(trailer, cargo.place_on(trailer))

@@ -120,6 +120,7 @@ func _host() -> void:
 	check(_person(1).is_alive(), "back at the next stop")
 	await _both("back")
 	check(friend.global_position.distance_to(place.stops[2].global_position) < 20.0, "in it")
+	place.untie_cargo()
 	place.cargo.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
 	check(await until(func() -> bool: return not run.statue.aboard, 5.0), "the cargo is off")
 	await until(func() -> bool: return place.cargo.is_resting(), 10.0)       # (it topples and rolls before it lies)

@@ -63,7 +63,8 @@ static func failed(run: Run, how: Loss, tuning: RunTuning) -> RunEnding:
 	ending.loss = how
 	ending._add("Lost", LOST[how][0] as String)
 	ending._add("How", LOST[how][1] as String)
-	ending._add("Where", run.route.describe(run.truck.metres, tuning.event_near))
+	var where := run.statue.at if how == Loss.STATUE_LOST and not run.statue.aboard else run.truck.metres      # (where it went, not where the truck stood)
+	ending._add("Where", run.route.describe(where, tuning.event_near))
 	ending._add("After", clock(ending.seconds))
 	return ending
 

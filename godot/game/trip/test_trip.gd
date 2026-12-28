@@ -209,6 +209,7 @@ func test_the_cargo_falls_off_and_is_heaved_back_on() -> void:
 	await seconds(1.0)
 	var crate := place.cargo
 	check(crate.ride == place.trailer and run.statue.aboard, "on the trailer")
+	place.untie_cargo()
 	crate.put_at(Transform3D(Basis.IDENTITY, place.trailer.global_transform * Vector3(2.6, 0.6, 0.0)))
 	check(await until(func() -> bool: return not run.statue.aboard, 3.0), "it lies on the road, and the rules know")
 	eq(run.statue.roped, 0, "no rope holds it there")
@@ -293,6 +294,7 @@ func test_a_friend_isnt_called_what_was_looked_at_before() -> void:
 func test_cargo_left_on_the_road_is_fetched_and_the_run_goes_on() -> void:
 	place.put_rig(400.0)
 	await seconds(0.5)
+	place.untie_cargo()
 	place.cargo.put_at(place.way.spot(380.0).translated(Vector3(0.0, 0.5, 0.0)))
 	check(await until(func() -> bool: return not run.statue.aboard, 3.0), "off")
 	await rig_to(run.route.stops.size() - 1)

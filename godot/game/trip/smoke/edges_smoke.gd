@@ -100,6 +100,7 @@ func _leaves_with_a_beer() -> void:
 	await pause(1.0)
 	check(is_instance_valid(beer) and beer.held_by == null and beer.visible and beer.is_free(), "it lies where he stood")
 	check(beer.global_position.distance_to(place.truck.global_position) < 25.0, "within reach: %s" % beer.global_position)
+	place.untie_cargo()
 	place.cargo.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
 	check(await until(func() -> bool: return not place.run.statue.aboard, 5.0), "the cargo lies on the ground")
 	await _back(2)

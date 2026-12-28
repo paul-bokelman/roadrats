@@ -195,6 +195,7 @@ func _visit(number: int) -> void:
 	_place.truck.seats.empty(_me)
 	await get_tree().create_timer(away / 4.0, false, true).timeout          # (the walk there)
 	_me.put_at(Transform3D(Basis.IDENTITY, find.global_position + find.global_basis.z * 6.5 + Vector3.UP * 0.3))
+	_me.yaw = find.global_rotation.y                 # (he looks at it)
 	await get_tree().create_timer(3.0, false, true).timeout
 	var lies: Array[StringName] = []
 	for thing: Thing in Thing.all.duplicate():
@@ -224,14 +225,19 @@ func _over_the_side() -> void:
 	var bridge := _place.way.road.slot(&"ravine").place.origin
 	var beside := bridge
 	var nearest := INF
-	for drop: Node in get_tree().get_nodes_in_group(Drop.GROUP):      # (the part of the ravine's drop next to the bridge but not under it)
+	for drop: Node in get_tree().get_nodes_in_group(Drop.GROUP):      # (the nearest part of a drop that is open to the sky)
 		for part: Node in drop.get_children():
-			var at := (part as CollisionShape3D).global_position
+			var shape := part as CollisionShape3D
+			if shape == null:
+				continue
+			var at := shape.global_position
+			var top := at.y + (shape.shape as BoxShape3D).size.y * 0.5
 			var away := Vector2(at.x - bridge.x, at.z - bridge.z).length()
-			if part is CollisionShape3D and away > 12.0 and away < nearest:
+			if top > _place.desert.height(at.x, at.z) + 1.5 and away < nearest:
 				nearest = away
-				beside = Vector3(at.x, bridge.y + 2.0, at.z)
-	_note("the statue goes over the side of the ravine, %.0f m from the bridge" % nearest)
+				beside = Vector3(at.x, top + 2.0, at.z)
+	_note("the statue goes over the side, %.0f m from the bridge: put at %s, the ground there is at %.1f, the bridge at %.1f" % [nearest, beside, _place.desert.height(beside.x, beside.z), bridge.y])
+	_place.untie_cargo()
 	_place.desert.prepare_solid(beside)
 	_place.cargo.put_at(Transform3D(Basis.IDENTITY, beside))
 	await get_tree().create_timer(20.0, false, true).timeout
