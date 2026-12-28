@@ -60,8 +60,8 @@ func setup(of: Thing) -> void:
 	_ray.exclude = [get_rid()]
 	_room.collision_mask = Layers.WORLD | Layers.TRUCK
 	_room.exclude = [get_rid()]
-	set_physics_process(false)
 	thing.add_child(self)
+	set_physics_process(false)
 
 
 ## Every machine: it lies still there, and is ground.

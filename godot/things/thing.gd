@@ -304,10 +304,10 @@ func _on_sleeping_changed() -> void:
 
 ## Still, in the world: it is ground now (ThingGround), and its own body is out of the way.
 func _lay() -> void:
+	ground.lay(place())
 	solid.freeze = true
 	solid.collision_layer = 0
 	solid.collision_mask = 0
-	ground.lay(place())
 
 
 ## Whatever moves it makes a loose thing of it again first.
