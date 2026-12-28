@@ -2,6 +2,8 @@ class_name TruckLook
 extends RideLook
 ## The truck's look: a RideLook with what moves in its cab. Whatever isn't set, that model hasn't got.
 
+const HOOTER_SQUEEZED := 0.72               ## of its size, while the horn sounds
+const STUMBLE_SHAKES := 0.8                 ## of the most it rattles
 const WHEEL_TURNS := 2.6                    ## radians of the steering wheel, all the way to one side
 const NEEDLE_TURNS := 240.0                 ## degrees of the speed needle, at the truck's top speed
 const HANDBRAKE_PULLED := -35.0
@@ -23,6 +25,7 @@ const DANGLES_CALM := 1.6
 @export var lamp_at: Node3D                 ## and the part of the model it shines from
 @export var dash_lamp: OmniLight3D          ## on with it: the gas dial can be read at night
 @export var dash_lamp_at: Node3D
+@export var hooter: Node3D                  ## its rubber bulb is squeezed while the horn sounds
 
 var gas := 1.0                              ## what the needle shows, 0 to 1
 var gas_from := Callable()                  ## whoever knows how full the tank is: asked as it is drawn
@@ -64,6 +67,8 @@ func show_parts(ride: Ride, delta: float) -> void:
 		handbrake.rotation_degrees.x = move_toward(handbrake.rotation_degrees.x, HANDBRAKE_PULLED if truck.handbrake_is_pulled else 0.0, 200.0 * delta)
 	if hitch_pin != null:
 		hitch_pin.position.y = move_toward(hitch_pin.position.y, _pin_at + (0.0 if truck.trailer != null else PIN_LIFTS), delta)
+	if hooter != null:
+		hooter.scale = hooter.scale.move_toward(Vector3.ONE * (HOOTER_SQUEEZED if truck.horn_is_on else 1.0), 6.0 * delta)
 	if not dangles.is_empty() or not hangs.is_empty():
 		_dangle(ride.felt, minf(delta, 0.05))
 
@@ -77,3 +82,10 @@ func _dangle(felt: Vector3, delta: float) -> void:
 		one.rotation = Vector3(_hangs.x * way, one.rotation.y, _hangs.y * way)
 	for one: Node3D in hangs:
 		one.rotation = Vector3(_hangs.x * 1.6, one.rotation.y, _hangs.y * 1.6)
+
+
+## A stumble of the engine shakes all of it too.
+func rattled(ride: Ride, delta: float) -> Transform3D:
+	if (ride as Truck).stumbles:
+		_rattle = maxf(_rattle, STUMBLE_SHAKES)
+	return super(ride, delta)

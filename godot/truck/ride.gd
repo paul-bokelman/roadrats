@@ -372,7 +372,7 @@ func _change_hands() -> void:
 
 
 func _process(delta: float) -> void:
-	look.global_transform = shown_transform()
+	look.global_transform = shown_transform() * look.rattled(self, delta)
 	look.show_parts(self, delta)
 
 

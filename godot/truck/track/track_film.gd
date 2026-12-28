@@ -15,6 +15,7 @@ extends Node3D
 ##   --view=friend   a friend as another copy of the game saw him: --seen=<folder kept by KEEP=... tools/net_smoke.sh truck>
 ##   --view=crash    into a wall at --speed=18, from beside: what comes off
 ##   --view=roughseat  the rough ground from the driver's seat (--along=, --speed= as for rough)
+##   --view=cough    nearly dry: the engine stumbles, from the driver's seat
 ##   --view=three    the front left wheel comes off at speed, from ahead      --view=refit   a wheel is dragged back to its hub
 ##   --view=rough    over the rough strip at --speed=12 from --along=20, from beside; --view=roughbed: from the bed, with a load
 ##   --view=bog      into the soft sand at the end of the rough strip
@@ -53,7 +54,7 @@ func _ready() -> void:
 	if _view == "friend":
 		_replay()
 		return
-	if _view in ["crash", "three", "refit", "rough", "roughbed", "roughseat", "bog"]:
+	if _view in ["crash", "three", "refit", "rough", "roughbed", "roughseat", "bog", "cough"]:
 		_parts_views(me)
 		return
 	if _view == "fold":
@@ -130,6 +131,13 @@ func _parts_views(me: Player) -> void:
 		"three":
 			track.place(60.0, 13.0)
 			me.put_at(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, -60)))
+		"cough":
+			track.place(30.0, 12.0)
+			track.drive(30.0)
+			track.truck.seats.sit.call_deferred(0, me)
+			(track.truck.look as TruckLook).gas = 0.04
+			track.truck.set_coughs.call_deferred(true)
+			_camera.current = false
 		"refit":
 			track.place(40.0)
 			_controls.handbrake = true

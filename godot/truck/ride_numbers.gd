@@ -22,6 +22,12 @@ extends Resource
 @export var stands_answer := 0.1            ## its grip_answer meanwhile, at least
 @export var stands_most := 0.1              ## metres: pushed further than this, it slides and stands somewhere else
 
+@export_group("Rattle")
+@export var rattles_from := 0.7             ## its wheels go up and down this fast (metres a second, on average): all of it begins to rattle
+@export var rattles_full := 3.2             ## and this fast it rattles as much as it can
+@export var rattle_lifts := 0.009           ## metres up and down, at most: only what is drawn
+@export var rattle_turns := 0.4             ## degrees
+
 @export_group("Riders")
 @export var felt_seconds := 0.1             ## evens out what is felt on the deck
 @export var felt_most := 30.0
@@ -43,8 +49,8 @@ extends Resource
 @export var part_flies := 0.3               ## of the blow: how fast it flies away from it
 @export var part_fits_within := 0.9         ## metres from its place that a part somebody drags or carries goes back on
 @export var part_wobbles := 0.07            ## radians that one about to go shakes
-@export var jolt_from := 2.6                ## a spring that pushes so many times what it carries standing is a jolt
-@export var jolt_loosens := 0.08            ## of a part's hold, for each time over that
+@export var jolt_from := 2.2                ## a spring that pushes so many times what it carries standing is a jolt
+@export var jolt_loosens := 0.05            ## of a part's hold, for each time over that
 @export var jolt_wait := 0.35               ## seconds until the same wheel is jolted again
 
 @export_group("A wheel that is gone")

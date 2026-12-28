@@ -95,6 +95,14 @@ func fit(id: StringName) -> void:
 		Net.tell_all(self, &"set_on", [parts.find(part), true])
 
 
+## Host: every part that is on sits tight again.
+func tighten() -> void:
+	for i in parts.size():
+		if parts[i].is_on and _truly[i] > 0.0:
+			_truly[i] = 0.0
+			Net.tell_all(self, &"shake", [i, 0.0])
+
+
 ## A blow of so many metres a second there (seen from the Ride): what is near comes off or is loosened.
 func blow(speed: float, at: Vector3) -> void:
 	for i in parts.size():

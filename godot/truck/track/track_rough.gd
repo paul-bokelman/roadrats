@@ -1,7 +1,8 @@
 class_name TrackRough
 extends StaticBody3D
 ## Rough ground beside the test track, to try the truck on: a straight strip of 300 m that begins at this node and goes
-## along its +Z. In this order: washboard, ruts, a field of rocks, a washout, a jump. The same every time. `soft` (metres
+## along its +Z. In this order: washboard, ruts, a field of rocks, a washout, a jump. The same every time. Washboard, ruts and
+## washout have the shapes and sizes of the real road's at their worst (world/road.gd): change them when those change. `soft` (metres
 ## along it) is where its sand is soft: TestTrack hands softness() to the wheels.
 
 const LONG := 300.0
@@ -15,6 +16,7 @@ const ROCKS := Vector2(150, 210)
 const WASHOUT := Vector2(225, 231)
 const JUMP := Vector2(250, 258)
 const SOFT := Vector2(264, 284)
+const GAP := 1.8                     ## how wide its washout is: the road's are 1.2 to 2.5
 
 @export var paint: Material
 
@@ -73,16 +75,20 @@ func softness(at: Vector3) -> float:
 
 static func height(x: float, z: float) -> float:
 	var up := UP * smoothstep(0.0, 15.0, z) * (1.0 - smoothstep(LONG - 15.0, LONG, z))
-	if z > WASHBOARD.x and z < WASHBOARD.y:
-		up += 0.045 * sin(TAU * z / 1.2) * _in(WASHBOARD, z, 3.0)
-	if z > RUTS.x and z < RUTS.y:
-		var middle := 0.5 * sin(z * 0.15)
-		var rut := exp(-pow((x - middle - 1.0) / 0.32, 2.0)) + exp(-pow((x - middle + 1.0) / 0.32, 2.0))
-		up += (0.05 * sin(z * 1.7 + x * 2.0) - 0.2 * rut) * _in(RUTS, z, 4.0)
+	if z > WASHBOARD.x and z < WASHBOARD.y:           # (the road's own, at its worst: world/road.gd)
+		up += 0.075 * sin(TAU * (z - WASHBOARD.x) / 1.9 + 0.5 * sin(x * 0.9)) * _in(WASHBOARD, z, 6.0)
+	if z > RUTS.x and z < RUTS.y:                     # (the road's own, at their worst: two grooves that wander, holes in them)
+		var u := z - RUTS.x
+		var wander := 0.35 * sin(u * TAU / 23.0)
+		for rut: float in [-1.0, 1.0]:
+			var off := (x - rut - wander) / 0.45
+			var along := fposmod(u + rut * 2.0, 9.0 + 2.5 * rut)
+			var hole := smoothstep(0.0, 0.5, along) * (1.0 - smoothstep(1.3, 1.6, along))
+			up -= (0.2 + 0.15 * hole) * exp(-off * off) * _in(RUTS, z, 6.0)
 	if z > ROCKS.x and z < ROCKS.y:
 		up += _rocks(x, z) * _in(ROCKS, z, 3.0)
 	if z > WASHOUT.x and z < WASHOUT.y:
-		up -= 0.5 * 0.5 * (1.0 - cos((z - WASHOUT.x) / (WASHOUT.y - WASHOUT.x) * TAU))
+		up -= 0.75 * (1.0 - smoothstep(GAP * 0.5 - 0.3, GAP * 0.5 + 0.2, absf(z - (WASHOUT.x + WASHOUT.y) * 0.5)))     # (the road's own ditch)
 	if z > JUMP.x and z < JUMP.y:
 		up += 0.7 * pow((z - JUMP.x) / (JUMP.y - JUMP.x), 1.5)
 	return up

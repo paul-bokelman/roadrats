@@ -175,6 +175,7 @@ func test_rough_ground_at_a_sensible_speed() -> void:
 		for called: String in parts:
 			for id: StringName in truck.parts.off():
 				truck.parts.fit(id)
+			truck.parts.tighten()
 			track.place_rough(parts[called].x - 12.0, speed)
 			var tossed: Array[float] = []
 			var toss := func(up: float) -> void: tossed.append(snappedf(up, 0.1))
