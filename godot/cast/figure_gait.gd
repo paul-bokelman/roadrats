@@ -9,6 +9,7 @@ const RIGHT := 1
 const LET_IN := PI * 0.72           ## walking further round than this is walking backwards
 const HIDE_LEAN := 0.2              ## his own eyes would see his chest come up
 const GROUND := Layers.WORLD | Layers.TRUCK | Layers.DECK
+const HOLDS_LOW := 0.85             ## of how wide and low he stands at most: so he stands while he holds on to a rail
 const BRACES := 0.03                ## radians he leans against what pushes him, for each metre a second per second
 const BRACES_MOST := 0.26
 const SITS_LOOSE := 0.8
@@ -303,6 +304,8 @@ func _brace(back: Basis, delta: float) -> void:
 	_braced.follow(clampf(-push.x * BRACES, -BRACES_MOST, BRACES_MOST), 70.0, 10.0, delta)
 	_braced_ahead.follow(clampf(push.z * BRACES, -BRACES_MOST, BRACES_MOST), 70.0, 10.0, delta)
 	var much := clampf((Vector2(push.x, push.z).length() + absf(push.y) * 0.5) * 0.3, 0.0, 1.0)
+	if _figure.holds_on and seat < 0.0:
+		much = maxf(much, HOLDS_LOW)
 	_wide = lerpf(_wide, much, 1.0 - exp(-(9.0 if much > _wide else 1.2) * delta))
 	var side := _figure.arms.leans_to() if seat >= 0.0 else 0.0
 	_over = lerpf(_over, side * OVER_TO_WHEEL, 1.0 - exp(-9.0 * delta))

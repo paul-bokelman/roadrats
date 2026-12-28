@@ -40,6 +40,7 @@ var drinks := 0.0                   ## 0 to 1: his head goes back and his mouth 
 var twist := 0.0                    ## radians his trunk is turned to his left, as in a swing
 var ducks := 0.0                    ## metres his head is further ahead as he sits: there is a wall behind it. His own eyes stay where they are
 var tired := 0.0                    ## 0 to 1: he pants, hunched, his head hangs, his arms and hands shake
+var holds_on := false               ## his hand is on a rail where he stands: he stands wide and low, ready for what comes
 var pushed := Vector3.ZERO          ## what he stands on pushes him about like this (Ride.felt): he braces himself against it
 
 var bones: FigureBones

@@ -138,6 +138,7 @@ func _reach_out(held: bool) -> void:
 	if big:
 		_grabbing = true
 	if is_instance_valid(_hands.rail):
+		_hands.reaching = false             # (he has what he reached for: his other hand comes down)
 		if (_hands.rail is Ride and _hands.rail != _player.ride) or _player.eyes().distance_to(_hands.rail.global_transform * _hands.rail_at) > _tuning.rail_reach + 0.6:
 			_hands.rail = null
 		return

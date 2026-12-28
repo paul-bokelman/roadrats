@@ -60,6 +60,7 @@ func _ready() -> void:
 	_seen_by(_friend)
 	Hands.give(_me)
 	Hands.give(_friend)
+	_seen_by(_friend)
 	if _do == "rough":
 		var patch := RoughPatch.new()
 		patch.position = _track.truck.global_position + Vector3(0, 300.0, 0)
@@ -72,6 +73,8 @@ func _seen_by(who: Player) -> void:
 	who.local.view.make_current()
 	for each: Player in [_me, _friend] as Array[Player]:
 		(each.look as PlayerFigure).figure.set_own(each == who)
+		if Hands.of(each) != null:          # (the other one's hands are where his friends see them)
+			Hands.of(each).motion.from_outside = each != who
 
 
 ## True once, when the film gets there.
@@ -177,12 +180,14 @@ func _physics_process(delta: float) -> void:
 			if _at(0.0):
 				_seen_by(_friend if "--eyes=friend" in OS.get_cmdline_user_args() else _me)
 				_track.ride(_me, 0.7, -2.0, -PI * 0.5)
-				_track.ride(_friend, -0.3, -0.4, PI * 0.5)
+				_track.ride(_friend, -0.3, -0.4 if "--eyes=friend" not in OS.get_cmdline_user_args() else -3.3, PI * 0.5)
 			_wants.reach_held = true
 			if _time < 1.0:
 				_me.pitch = -0.62
 			else:                               # (his hand stays on the rail; he looks round at his friend)
 				var to := _me.frame().affine_inverse() * (_friend.place().origin + Vector3.UP * 0.6) - _me.frame().affine_inverse() * _me.eyes()
+				if "--eyes=friend" in OS.get_cmdline_user_args():       # (he looks ahead, and the friend sees his side)
+					to = Vector3(-1.0, -0.2, 1.6)
 				_me.yaw = lerp_angle(_me.yaw, atan2(-to.x, -to.z), 0.05)
 				_me.pitch = lerpf(_me.pitch, atan2(to.y, Vector2(to.x, to.z).length()), 0.05)
 			_watch()

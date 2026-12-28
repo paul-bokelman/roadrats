@@ -26,6 +26,7 @@ const DAMP := 16.0
 const SWAY_MOST := 0.05             ## metres what he holds stays behind his view
 const SHAKE := 0.006
 const LEDGE_APART := 0.2            ## metres from the middle to each hand, on an edge he pulls himself over
+const RAIL_CHANGES := 0.14          ## metres a rail is to one side of him before the hand of that side takes it
 const TIRED_SHAKE := 0.015          ## metres his hands shake with nothing left in him
 const SLIPS_FROM := 0.4             ## how spent he is (Player.tired) when his fingers begin to slip
 const SLIP_EVERY := Vector2(2.2, 0.8)     ## seconds from one slip to the next: at first, at the end
@@ -46,6 +47,7 @@ var _turn_was := Vector2.ZERO
 var _speed_was := Vector3.ZERO
 var _doing: Array[StringName] = [&"", &""]
 var _doing_for: Array[float] = [0.0, 0.0]
+var _rail_side := Hands.RIGHT       ## the hand he has on the rail
 var _slip_part := 0.0               ## 0 to 1 over one slip of his fingers
 var _was: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]     ## in view
 var _now: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
@@ -93,6 +95,7 @@ func step(delta: float) -> void:
 	if body == null:
 		return
 	body.drinks = maxf(_hands.holds[0].sips(), _hands.holds[1].sips())
+	body.holds_on = is_instance_valid(_hands.rail) and _hands.player.on_floor
 	for side in 2:
 		_place(body, side, view, shown, delta)
 
@@ -134,7 +137,7 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		closed = 0.75
 		if _hands.haul.friend.floating:
 			thick = HandsHaul.ANKLE
-	if doing == &"" and is_instance_valid(_hands.rail) and side == _free_hand():
+	if doing == &"" and is_instance_valid(_hands.rail) and side == _rail_hand():
 		var frame := HandRail.shown(_hands.rail)
 		palm = HoldPose.Palm.new(frame * _hands.rail_at + (view.basis.z * 0.1 - frame.basis.y * 0.07) * slips, view.basis * Vector3(-0.2 * out, -0.1 + 0.9 * slips, -1.0), frame.basis.y)
 		doing = &"rail"
@@ -169,6 +172,19 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 
 func _free_hand() -> int:
 	return Hands.RIGHT if _hands.holds[Hands.RIGHT].thing == null else Hands.LEFT
+
+
+## The hand that is on the rail: with both free, the one on its side, so he can turn round and look at his friends while he
+## holds on. It changes over only when the rail is well past his middle.
+func _rail_hand() -> int:
+	if _hands.holds[Hands.RIGHT].thing != null or _hands.holds[Hands.LEFT].thing != null:
+		return _free_hand()
+	var player := _hands.player
+	var off := player.frame().affine_inverse() * (_hands.rail.global_transform * _hands.rail_at) - player.in_frame().origin
+	var aside := (Basis(Vector3.UP, -player.yaw) * off).x          # (to his right)
+	if absf(aside) > RAIL_CHANGES:
+		_rail_side = Hands.RIGHT if aside > 0.0 else Hands.LEFT
+	return _rail_side
 
 
 ## A hand with nothing in it: [what it does, its pose, how far it is shut]. Empty: it hangs.
