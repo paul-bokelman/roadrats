@@ -96,7 +96,8 @@ func feel(delta: float) -> void:
 			bogged += wheel.soft * wheel.share
 		else:
 			wheel.height = move_toward(wheel.height, -_numbers.droop, 2.0 * delta)
-		wheel.spin = fposmod(wheel.spin + _ride.forward_speed() / wheel.radius * delta, TAU)
+		var slips := wheel.soft * _ride.works() * _numbers.soft_spins if wheel.on_ground and not wheel.casters else 0.0     # (sunk in, a driven wheel spins)
+		wheel.spin = fposmod(wheel.spin + (_ride.forward_speed() + slips) / wheel.radius * delta, TAU)
 
 
 

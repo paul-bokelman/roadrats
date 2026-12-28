@@ -220,6 +220,11 @@ func knock(speed: float, at: Vector3) -> void:
 	Net.tell_all(self, &"crash", [clampf(speed, 0.0, CRASH_MOST)])
 
 
+## How hard an engine turns its wheels, 0 to 1, on every machine. None: 0.
+func works() -> float:
+	return 0.0
+
+
 func is_tipped() -> bool:
 	return global_basis.y.y < cos(deg_to_rad(numbers.thrown_off_degrees))
 

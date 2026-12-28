@@ -154,3 +154,7 @@ func _who_drives() -> TruckControls:
 	seats.fill_in(_controls)
 	_controls.handbrake = _controls.handbrake or handbrake_on
 	return _controls
+
+
+func works() -> float:
+	return load if engine_on and not stumbles else 0.0
