@@ -166,7 +166,6 @@ Each hour has a bed of its own; they cross over a tenth of the day or more, and 
 | **awning_flap, windpump, camp_fire** | What goes on at a place and carries to the road (`PlaceSounds`, from 170 m; heard to 150 m, falling gently: quiet close by, 14 dB over the land at 80 m with the engine off): the stall's awning and parasol, the buyer's windsock, tents, canvas, washing, a parachute, bed sheets; the pit stop's tank tower and the wind pump; the prospector's fire (small: 100 m) | loop, loop, loop |
 | **shack_door**, sign_squeak | What a place says in a gust, one thing every 4 to 10 s (heard to 200-250 m): a door at the shacks, the trailer and the bus; every stop's sign | 4, 3 |
 | tin_creak, spanner_chime | Tin roofs, fences, canopies, wrecks and towers working in the wind, at stops and finds (`StopSounds.SPEAKS`, `FindSounds`); the scrapyard besides, anywhere in it, every 8 to 25 s; no music there | 3, 5 |
-| awning_flap, windpump, camp_fire, shack_door | What a place is heard by from 80 m (made, not yet played by the game): canvas that fills and snaps two to four times a gust; a wheel's squeak every 2.3 s and the rod's clank after it; embers and a knot's pop; a screen door let go by the wind, its spring's whine and the bang | loop, loop, loop, 4 |
 | pump_run, pump_ding, nozzle | Filling up; full; hung up | loop, 1, 3 |
 | coins, money, till | Paid; earned; a sale closed | 2, 3, 1 |
 | wrench | Repairs | 4 |
@@ -212,4 +211,7 @@ A pill's accent is a small hero sound: one steel gesture on A and E that does wh
 - Only CC0, public domain, or CC-BY with credit. Never from a game, film or video.
 
 ## Not judged
+- **The warnings, measured from 10 m beside the truck rolling at 8 m/s** (how far each stands over its own band in the two seconds before; films: `sound_film.tscn --moment=warn_rope|warn_wheel|warn_cough|warn_breath`): the rope's creak 12 dB (5 when tight, 17 nearly off); a wheel's knock 8 dB when quite loose, 6 at 0.6, only 3 at 0.2: its first wobble is not heard from there; the cough 14 dB; a ragged breath and the gasp 15 dB, a hard breath 4.5 dB: at 10 m not there, at 2 m 18 dB.
+- **Places from the road:** a stop is heard from 80 m with the engine off (14 dB over the land), not from 40 m with it idling (2 dB); flies carry about 40 m.
+- **Voices:** rough ground at full speed lies 10 dB under a voice in the voices' band only while somebody near talks (the beds give way 6 dB, the world 4); single wheel hits and knocks stay louder than that on purpose.
 - **Nobody has listened to any of this with ears.** Every sound and the mix are judged by measurements and pictures of sound. Whether the engine has charm, the crack makes anybody wince, the breath reads as tired and not as comic: only a person can say.
