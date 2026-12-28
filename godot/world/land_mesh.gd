@@ -6,6 +6,7 @@ const CELLS := 32                         ## a square of ground is this many cel
 const FAR_CELLS := 16                     ## and the biggest, far off, this many
 
 const STEEP := 1.0                       ## metres up per metre: steeper ground than this is bare rock
+const FACE_UP := 0.42                     ## a cliff's face never looks up more than this (look's rock lays dust on what does)
 
 static var _skirt := _make_skirt(CELLS)
 static var _far_skirt := _make_skirt(FAR_CELLS)
@@ -76,11 +77,40 @@ static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Ar
 	sand.append_array(_skirt if cells == CELLS else _far_skirt)
 	if rock.is_empty():
 		return [_surface(vertices, normals, colours, PackedVector2Array(), sand), null]
+	# the rock has corners of its own: a face is lit as a face from its foot to its lip and wears no dust, and what lies
+	# flat beside it is lit as flat. With corners shared the dust's edge ran in teeth across every triangle.
+	var rock_vertices := PackedVector3Array()
+	var rock_normals := PackedVector3Array()
 	var rock_colours := PackedColorArray()
-	rock_colours.resize(vertices.size())
-	for at in side * side:
-		rock_colours[at] = land.rock_colour(from.x + vertices[at].x, vertices[at].y, from.y + vertices[at].z)
-	return [_surface(vertices, normals, colours, PackedVector2Array(), sand), _surface(vertices, normals, rock_colours, PackedVector2Array(), rock)]
+	var rock_indices := PackedInt32Array()
+	var known := PackedColorArray()
+	known.resize(side * side)
+	known.fill(Color(0.0, 0.0, 0.0, 0.0))
+	for first in range(0, rock.size(), 3):
+		var a := vertices[rock[first]]
+		var b := vertices[rock[first + 1]]
+		var c := vertices[rock[first + 2]]
+		var is_face := maxf(a.y, maxf(b.y, c.y)) - minf(a.y, minf(b.y, c.y)) > steep
+		var flat := (b - a).cross(c - a).normalized()
+		if flat.y < 0.0:
+			flat = -flat
+		for k in 3:
+			var at := rock[first + k]
+			var normal := normals[at]
+			if is_face:
+				if normal.y > FACE_UP:
+					var out := Vector2(normal.x, normal.z)
+					out = out.normalized() if out.length() > 0.08 else Vector2(flat.x, flat.z).normalized()
+					normal = Vector3(out.x * sqrt(1.0 - FACE_UP * FACE_UP), FACE_UP, out.y * sqrt(1.0 - FACE_UP * FACE_UP))
+			elif on_cliff[at] == 1:
+				normal = flat
+			if known[at].a == 0.0:
+				known[at] = land.rock_colour(from.x + vertices[at].x, vertices[at].y, from.y + vertices[at].z)
+			rock_indices.append(rock_vertices.size())
+			rock_vertices.append(vertices[at])
+			rock_normals.append(normal)
+			rock_colours.append(known[at])
+	return [_surface(vertices, normals, colours, PackedVector2Array(), sand), _surface(rock_vertices, rock_normals, rock_colours, PackedVector2Array(), rock_indices)]
 
 
 ## The ground's heights for a HeightMapShape3D: the same corners as the finest square.
