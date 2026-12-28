@@ -140,6 +140,19 @@ func test_finds_are_put_out_where_they_are_asked_for() -> void:
 	eq(finds.get_child_count(), 5, "the finds of the run before are gone")
 
 
+func test_finds_lie_on_the_places_of_the_road() -> void:
+	var road := Road.make(3)
+	var finds := Finds.new()
+	add_child(finds)
+	finds.setup(road, 3)
+	var slots := road.finds()
+	print("finds: the road of seed 3 has %d places for them" % slots.size())
+	eq(finds.all().size(), slots.size(), "a find on each of the road's places")
+	for i: int in finds.all().size():
+		check(finds.all()[i].global_transform.is_equal_approx(slots[i].place), "%s is not on its place" % finds.all()[i].name)
+		check(slots[i].kind in Find.KINDS, "place %d asks for the kind '%s'" % [i, slots[i].kind])
+
+
 func _ids(defs: Array[FindDef]) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for def: FindDef in defs:

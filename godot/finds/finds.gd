@@ -2,11 +2,21 @@ class_name Finds
 extends Node3D
 ## Every find of a run, put out on the road's places for them: one of these in the place, on every machine. The seed alone
 ## says which find lies where and whose lamp is on, so nothing is sent.
-##   finds.put_out(places, kinds, seed)      finds.all()
+##   finds.setup(road, seed)      finds.all()
 
 const LIT := 2                     ## at most this many have a lamp left on
 
 var _all: Array[Find] = []
+
+
+## A find on each of the road's places for them, by its kind and the run's seed.
+func setup(road: Road, seed_to_use: int) -> void:
+	var places: Array[Transform3D] = []
+	var kinds: Array[StringName] = []
+	for slot: RoadSlot in road.finds():
+		places.append(slot.place)
+		kinds.append(slot.kind)
+	put_out(places, kinds, seed_to_use)
 
 
 ## A find on each place (the middle of its flat ground, +Z towards its track), of the kind asked for there.
