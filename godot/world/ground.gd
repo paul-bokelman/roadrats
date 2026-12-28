@@ -10,7 +10,7 @@ const MOVED := 20.0                       ## the camera moves this far before an
 
 var land: Land
 var _shown: Dictionary[Vector3, MeshInstance3D] = {}     ## by (corner x, size, corner z)
-var _made: Dictionary[Vector3, Array] = {}                ## surfaces: only the main thread may make meshes of them
+var _made: Dictionary[Vector3, Array] = {}                ## surfaces (sand, rock): only the main thread may make meshes of them
 var _wanted: Array[Vector3] = []
 var _job := -1
 var _looked_from := Vector3.INF
@@ -87,7 +87,7 @@ func _swap() -> void:
 			_shown.erase(gone)
 			continue
 		var node := MeshInstance3D.new()
-		node.mesh = LandMesh.mesh_of(_made[square], WorldMaterials.GROUND)
+		node.mesh = LandMesh.mesh_of(_made[square][0], WorldMaterials.GROUND, _made[square][1], WorldMaterials.ROCK)
 		node.position = Vector3(square.x, 0.0, square.z)
 		if square.y > 256.0:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

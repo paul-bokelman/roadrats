@@ -5,7 +5,8 @@ extends Node3D
 ##   --speed=20  --up=2.2  --aside=0  --turn=0 (degrees to the left)  --down=4 (degrees)  --over=80 (from above, looking ahead)
 ##   --evening=0.6 (0 midday, 1 golden hour)
 ##   --tour=/abs/folder  a picture of every stretch instead, from the seat and from above, then it quits (tools/shot.sh)
-##   --stats  prints what is loaded and drawn
+##   --stats  prints what is loaded and drawn; --bare  the land alone, nothing standing on it
+##   --at=100,400,900  with --tour: pictures at these metres instead of every stretch; --high=25 how high the one from above is
 ## With the real truck: world_drive.tscn.
 
 const KINDS: Array[String] = ["flats", "canyon", "climb", "hills", "ravine", "slot"]
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_speed = _number("speed", 20.0)
 	_camera.far = Desert.SIGHT
 	($Air as DesertAir).evening = _number("evening", 0.0)
+	_desert.bare = _args.has("bare")
 	var began := Time.get_ticks_msec()
 	_desert.build(int(_number("seed", 1.0)))
 	if _args.has("stats"):
@@ -57,10 +59,18 @@ func _begin() -> void:
 ## (Out of the seat: a low and a high look at each stretch, named by its number and kind.)
 func _tour(folder: String) -> void:
 	var number := 0
-	for stretch: RoadStretch in _desert.road.stretches:
+	var stretches := _desert.road.stretches
+	if _args.has("at"):
+		stretches = []
+		for metres: String in _args["at"].split(","):
+			stretches.append(RoadStretch.make(_desert.road.kind_at(float(metres)), 0.0))
+			stretches[-1].from = float(metres)
+	for stretch: RoadStretch in stretches:
 		for look: Array in [["a", 0.3, 0.0], ["b", 0.68, 0.0], ["c", 0.35, 70.0]]:
+			if _args.has("at") and look[0] == "b":
+				continue
 			_metres = stretch.from + stretch.length * float(look[1])
-			_args["over"] = str(look[2])
+			_args["over"] = str(look[2] if look[2] == 0.0 or not _args.has("high") else _number("high", 70.0))
 			_place()
 			_desert.prepare(_camera.global_position)
 			for i in 4:

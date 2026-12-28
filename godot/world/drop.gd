@@ -39,6 +39,40 @@ static func along(gash: Gash, land: Land) -> Drop:
 	return out
 
 
+## Where the valley's side is a drop: boxes all along it, from a little way out, well under its edge. Never where another
+## part of the road passes below.
+static func along_rims(road: Road) -> Drop:
+	const WIDE := 56.0
+	const LONG := 26.0
+	var out := Drop.new()
+	var tall := Road.T.valley_drop - UNDER + 14.0
+	for side: float in [-1.0, 1.0]:
+		var rims := road.rim_right if side > 0.0 else road.rim_left
+		var rooms := road.room_right if side > 0.0 else road.room_left
+		for i in range(0, road.points.size() - 4, 4):
+			if rims[i] >= 0.0 or rims[i + 4] >= 0.0:
+				continue
+			var on := road.at((i + 2) * Road.STEP)
+			var away := Vector3(on.basis.x.x, 0.0, on.basis.x.z).normalized() * side
+			var middle := on.origin + away * (maxf(rooms[i + 2], 9.0) + 9.0 + WIDE * 0.5)
+			var top := on.origin.y - UNDER
+			var is_free := true
+			for k in range(0, road.points.size(), 5):
+				var other := road.points[k]
+				if absi(k - i) > 30 and other.y < top + 4.0 and Vector2(other.x - middle.x, other.z - middle.z).length() < WIDE * 0.5 + 16.0:
+					is_free = false
+					break
+			if not is_free:
+				continue
+			var box := BoxShape3D.new()
+			box.size = Vector3(WIDE, tall, LONG)
+			var solid := CollisionShape3D.new()
+			solid.shape = box
+			solid.transform = Transform3D(Basis.looking_at(-Vector3(on.basis.z.x, 0.0, on.basis.z.z)), Vector3(middle.x, top - tall * 0.5, middle.z))
+			out.add_child(solid)
+	return out
+
+
 ## The cliffs between the legs of the climb: a band half way down, all along them. Whoever is on the lower road is under it.
 static func between_legs(falls: Array[SceneryPlan.Fall]) -> Drop:
 	var out := Drop.new()

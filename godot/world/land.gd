@@ -7,13 +7,19 @@ const NEAR := 128.0                       ## the road shapes the land this far o
 const SUNK := 0.32                        ## the ground passes this far under the road, which is a surface of its own
 
 var road: Road
+var valley: Valley
 var _guide: LandGuide
 var _wide := FastNoiseLite.new()
 var _dunes := FastNoiseLite.new()
 var _tint := FastNoiseLite.new()
-var _benches := FastNoiseLite.new()
 var _near: Dictionary[Vector2i, PackedInt32Array] = {}     ## the road's samples near a square of land, for asking one place at a time
-var _calm := PackedVector3Array()         ## places without benches: x, z, how far round
+var _pads: Array[RoadSlot] = []           ## flat ground: the stops and the finds
+var _tracks: Array[Rect2] = []            ## the room each of the road's tracks takes
+var _plain := PackedByteArray()           ## by the road's samples: 1 where nothing may stand on the valley's floor
+var _clear := PackedVector3Array()        ## the same round places: x, z, how far round
+var _sand_mood := PackedColorArray()      ## the colour of the sand and of the rock, on the valley's map of squares
+var _rock_mood := PackedColorArray()
+var _floor_mood := PackedColorArray()     ## what lies on the valley's floor there: r dunes, g rock shelves, b dry washes
 
 
 ## A square of ground: (count + 2) numbers a side, one row more than its corners all round.
@@ -23,12 +29,17 @@ class Patch:
 	var from: Vector2                     ## the first number's place
 	var heights := PackedFloat32Array()
 	var away := PackedFloat32Array()      ## from the road's centre line (NEAR when farther)
+	var out := PackedFloat32Array()       ## outside the valley's floor (below zero: on it)
+	var track := PackedFloat32Array()     ## 1 on a side track
+	var dune := PackedFloat32Array()      ## 1 in a field of dunes
+	var wash := PackedFloat32Array()      ## 1 in the bed of a dry wash
 
 
 func _init(new_road: Road) -> void:
 	road = new_road
 	_guide = LandGuide.new(road)
-	for noise: FastNoiseLite in [_wide, _dunes, _tint, _benches]:
+	valley = Valley.new(road)
+	for noise: FastNoiseLite in [_wide, _dunes, _tint]:
 		noise.seed = road.seed_
 		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		noise.fractal_type = FastNoiseLite.FRACTAL_NONE
@@ -37,17 +48,22 @@ func _init(new_road: Road) -> void:
 	_dunes.seed += 1
 	_tint.frequency = 1.0 / 340.0
 	_tint.seed += 2
-	_benches.frequency = 1.0 / 460.0
-	_benches.seed += 3
+	_pads.append_array(road.stops)
+	_pads.append_array(road.finds())
+	for track: PackedVector2Array in road.tracks:
+		var room := Rect2(track[0], Vector2.ZERO)
+		for point: Vector2 in track:
+			room = room.expand(point)
+		_tracks.append(room.grow(TRACK + 1.0))
+	_plain.resize(road.points.size())
+	for i in road.points.size():
+		_plain[i] = 1 if road.kinds[i] == RoadStretch.Kind.SLOT or road.kinds[i] == RoadStretch.Kind.CLIMB else 0
 	for event: RoadSlot in road.events:
-		_calm.append(Vector3(event.place.origin.x, event.place.origin.z, 210.0))
-	for stop: RoadSlot in road.stops:
-		_calm.append(Vector3(stop.place.origin.x, stop.place.origin.z, 60.0))
-	for stretch: RoadStretch in road.stretches:
-		if stretch.kind == RoadStretch.Kind.CLIMB:
-			for share: float in [0.3, 0.6, 0.9]:
-				var there := road.at(stretch.from + stretch.length * share).origin
-				_calm.append(Vector3(there.x, there.z, 230.0))
+		for i in range(roundi(event.from / Road.STEP) - 20, mini(roundi(event.to / Road.STEP) + 20, road.points.size())):
+			_plain[i] = 1
+	for find: RoadSlot in road.finds():
+		_clear.append(Vector3(find.place.origin.x, find.place.origin.z, road.distance(find.place.origin) + 28.0))
+	_paint_moods()
 
 
 ## The height of the ground at one place (under the road: of the ground beneath it). Not from several threads at once.
@@ -63,6 +79,10 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 	out.from = from
 	out.heights.resize(side * side)
 	out.away.resize(side * side)
+	out.out.resize(side * side)
+	out.track.resize(side * side)
+	out.dune.resize(side * side)
+	out.wash.resize(side * side)
 	var area := Rect2(from, Vector2.ONE * cell * (side - 1))
 	var points := road.points
 	var headings := road.headings
@@ -83,21 +103,25 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 	var sinks_out := 4.65 if cell <= 4.0 else 5.2 + cell * 2.8
 	var sink := SUNK + cell * 0.05
 	var cuts := road.gashes.filter(func(gash: Gash) -> bool: return gash.bounds.intersects(area.grow(1.0)))
-	var pads := road.stops.filter(func(stop: RoadSlot) -> bool:
-		return area.grow(60.0).has_point(Vector2(stop.place.origin.x, stop.place.origin.z)))
-	var calm := PackedVector3Array()
-	for one: Vector3 in _calm:
-		if area.grow(one.z + 130.0).has_point(Vector2(one.x, one.y)):
-			calm.append(one)
+	var pads := _pads.filter(func(pad: RoadSlot) -> bool:
+		return area.grow(60.0).has_point(Vector2(pad.place.origin.x, pad.place.origin.z)))
+	var tracks: Array[PackedVector2Array] = []
+	for k in _tracks.size():
+		if _tracks[k].intersects(area):
+			tracks.append(road.tracks[k])
 	for row in side:
 		var z := from.y + row * cell
 		for column in side:
 			var x := from.x + column * cell
-			var height_here := _guide.height(x, z)
+			var sides := valley.read(x, z)
 			var wide := _wide.get_noise_2d(x, z)
 			var dunes := _dunes.get_noise_2d(x, z)
 			var away := NEAR
-			var land := height_here + wide * 26.0 + dunes * 4.5
+			var on_floor := 1.0 - smoothstep(-30.0, 20.0, sides.x)
+			var land := _guide.height(x, z) + wide * 10.0 + dunes * lerpf(1.5, 4.5, on_floor)
+			var bump := 0.0
+			# (far from the road the edge of the low land wanders, or it would show the squares it is kept in)
+			var low := valley.low(x + 14.0 * _dunes.get_noise_2d(x * 2.2 + 700.0, z * 2.2), z + 14.0 * _dunes.get_noise_2d(x * 2.2, z * 2.2 + 700.0))
 			if count > 0:
 				var least := INF
 				var best := 0
@@ -129,31 +153,77 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 					var dx := x - points[i].x
 					var dz := z - points[i].z
 					var along := clampf(-dx * sin(heading) - dz * cos(heading), -1.0, 1.0)
-					var right := dx * cos(heading) - dz * sin(heading)
 					away = minf(sqrt(maxf(dx * dx + dz * dz - along * along, 0.0)), NEAR)
 					var shaped := smoothstep(16.0, NEAR, away)
 					# the land: the road's own height beside it, then ever more its own
 					land = lerpf(sum / weights + dunes * 1.6 * smoothstep(9.0, 45.0, away), land, shaped)
-					var wall := road.walls_right[i] if right > 0.0 else road.walls_left[i]
-					if wall > 0.1:
-						var foot := wall_foot(x, z)
-						var step := smoothstep(foot + 2.5, foot + 7.5, away) * 0.55 + smoothstep(foot + 11.0, foot + 16.5, away) * 0.45
-						land += wall * step * (0.86 + 0.5 * _dunes.get_noise_2d(x * 1.6 + 500.0, z * 1.6)) * (1.0 - (shaped if road.kinds[i] == RoadStretch.Kind.CANYON else smoothstep(70.0, NEAR, away)))
-			land += _bench(x, z) * smoothstep(T.bench_from, T.bench_from + 34.0, away) * _calmness(calm, x, z)
+					var right := dx * cos(heading) - dz * sin(heading)
+					if away < 17.0:
+						bump = road.swell(i * Road.STEP + along, right)
+					# (by the road it is known exactly which side is the drop)
+					var this_side := road.rim_right[i] if right > 0.0 else road.rim_left[i]
+					low = lerpf(1.0 if this_side < 0.0 else 0.0, low, smoothstep(50.0, 110.0, away))
+			# the valley's side: never nearer to the road than a truck's length (the foot of a cliff 9 m from the middle, the lip
+			# of a drop 9.5 m). A mesa wall, or a drop to low land
+			var edge := minf(sides.x + _crooked(x, z, away), away - 9.0)
+			var butte := -100.0
+			if edge < -44.0 and away > 46.0 and sides.z >= 0.0 and _plain[int(sides.z)] == 0:
+				# a butte stands alone on the valley's floor, here and there
+				butte = (_wide.get_noise_2d(x * 5.0 + 900.0, z * 5.0) - 0.36) * 330.0 - 4.0
+				if butte > -20.0:
+					var room := smoothstep(-44.0, -64.0, edge) * smoothstep(46.0, 70.0, away)
+					for place: Vector3 in _clear:
+						room *= smoothstep(place.z, place.z + 20.0, Vector2(x - place.x, z - place.y).length())
+					land += sides.y * 0.62 * _wall(butte, x, z, 1.0) * room
+			if edge > -52.0:
+				low *= 1.0 - smoothstep(190.0, Valley.PAST_DROP - 4.0, sides.x)
+				var up := lerpf(sides.y, Valley.TOP, smoothstep(60.0, Valley.PAST_WALL - 2.0, sides.x)) * _wall(minf(edge, away - 11.0), x, z, smoothstep(8.0, 14.0, away))
+				# (the noise that makes a wall crooked can also lay it back into a ramp somebody could scramble up: the cap rock
+				# behind it is not crooked, and too steep everywhere. It stands nearer than half the rock between two passes of
+				# the road, where the field has no saddle to walk up)
+				up += T.valley_cap * smoothstep(30.0, 36.0, sides.x)
+				# sand lies in drifts against the foot of the rock
+				up += 3.2 * smoothstep(-52.0, -8.0, edge) * (1.0 - smoothstep(-8.0, 0.0, edge)) * (0.55 + 0.45 * _dunes.get_noise_2d(x * 2.6, z * 2.6 + 400.0)) * smoothstep(12.0, 40.0, away)
+				land += lerpf(up, -T.valley_drop * smoothstep(0.5, 7.0, edge), low)
+			# what lies on the valley's floor, away from the road and from its sides: dunes, shelves of rock, dry washes
+			var open := smoothstep(-12.0, -36.0, edge) * smoothstep(14.0, 34.0, away) * (1.0 - smoothstep(-30.0, -8.0, butte))
+			var dune := 0.0
+			var wash := 0.0
+			if open > 0.0:
+				for place: Vector3 in _clear:
+					open *= smoothstep(place.z, place.z + 20.0, Vector2(x - place.x, z - place.y).length())
+				var lies := _mood(_floor_mood, x, z)
+				dune = _dune_field(x, z) * lies.r * open
+				if dune > 0.0:
+					var ridge := 1.0 - absf(_dunes.get_noise_2d(x * 6.0 + 50.0 * dunes, z * 6.0 + 50.0 * wide))
+					land += 3.4 * ridge * ridge * dune
+				if lies.g > 0.02:
+					var level := _wide.get_noise_2d(x * 7.0 + 500.0, z * 7.0) * 5.0
+					land += 2.3 * (floorf(level) + smoothstep(0.44, 0.56, level - floorf(level)) - level * 0.5) * lies.g * open
+				if lies.b > 0.02:
+					wash = (1.0 - smoothstep(0.0, 0.075, absf(_tint.get_noise_2d(x * 3.0 - 200.0, z * 3.0)))) * lies.b * open
+					land -= 1.3 * wash
 			for gash: Gash in cuts:
 				var outside := gash.outside(Vector2(x, z)) + 1.0 * _dunes.get_noise_2d(x * 5.0, z * 5.0) * smoothstep(8.0, 20.0, away)
 				if outside < 1.0:
 					var deep := (1.0 - smoothstep(-9.0, 1.0, outside)) * 0.88 + (1.0 - smoothstep(-15.0, -7.0, outside)) * 0.12
 					land -= gash.depth * deep
 			land -= Road.OVER_LAND * (1.0 - smoothstep(9.0, 18.0, away))
-			for stop: RoadSlot in pads:
-				var flat := _on_pad(stop, x, z)
+			for pad: RoadSlot in pads:
+				var flat := _on_pad(pad, x, z)
 				if flat > 0.0:
-					land = lerpf(land, stop.place.origin.y, flat)
+					land = lerpf(land, pad.place.origin.y, flat)
+			land += bump
 			if away < sinks_out:
 				land -= sink * (1.0 - smoothstep(sinks_to, sinks_out, away))
-			out.heights[row * side + column] = land
-			out.away[row * side + column] = away
+			var at := row * side + column
+			out.heights[at] = land
+			out.away[at] = away
+			out.out[at] = maxf(edge, butte)
+			out.dune[at] = dune
+			out.wash[at] = wash
+			for track: PackedVector2Array in tracks:
+				out.track[at] = maxf(out.track[at], _on_track(track, Vector2(x, z)))
 	return out
 
 
@@ -164,37 +234,58 @@ func _near_one(at: Vector2) -> PackedInt32Array:
 	return _near[cell]
 
 
-## The open land rises in a step here and there: a long curved cliff that grows out of the sand and sinks back into it.
-func _bench(x: float, z: float) -> float:
-	return smoothstep(0.10, 0.145, _benches.get_noise_2d(x, z)) * _bench_height(x, z)
+const TRACK := 2.4                        ## half the width of a side track's mark in the ground
+
+## How far the valley's side strays from its line: buttresses and bays, and a promontory here and there. (Never a deep bay:
+## it would cut through the rock between two parts of the road.)
+func _crooked(x: float, z: float, away: float) -> float:
+	return 9.0 * _dunes.get_noise_2d(x * 3.0, z * 3.0) + 3.0 * _dunes.get_noise_2d(x * 12.0 + 90.0, z * 12.0) \
+			+ 56.0 * maxf(_tint.get_noise_2d(x * 1.5 + 50.0, z * 1.5) - 0.12, 0.0) * smoothstep(30.0, 90.0, away)
 
 
-func _bench_height(x: float, z: float) -> float:
-	return T.bench_height * smoothstep(-0.05, 0.45, _tint.get_noise_2d(x * 0.8 + 700.0, z * 0.8)) * 1.35
+## A mesa's side, from 0 at its foot to 1 on top: scree, a cliff, a bench, another cliff, the cap.
+func _wall(edge: float, x: float, z: float, scree: float) -> float:
+	var shelf := 13.0 + 7.0 * _tint.get_noise_2d(x * 1.3 + 300.0, z * 1.3)
+	return 0.07 * smoothstep(-16.0, -2.0, edge) * scree + 0.41 * smoothstep(-2.0, 3.5, edge) + 0.04 * smoothstep(3.5, shelf, edge) \
+			+ 0.40 * smoothstep(shelf, shelf + 5.0, edge) + 0.08 * smoothstep(shelf + 5.0, shelf + 30.0, edge)
 
 
-## 0 where the land has to stay plain, 1 well away from there.
-static func _calmness(places: PackedVector3Array, x: float, z: float) -> float:
-	var out := 1.0
-	for one: Vector3 in places:
-		out *= smoothstep(one.z, one.z + 120.0, sqrt((x - one.x) * (x - one.x) + (z - one.y) * (z - one.y)))
-	return out
+## Where dunes lie on the flats: 1 in the middle of a field of them.
+func _dune_field(x: float, z: float) -> float:
+	return smoothstep(0.02, 0.26, _tint.get_noise_2d(x * 2.4 + 33.0, z * 2.4))
 
 
-## A quick first look: could the edge of a bench be within nine metres?
-func is_near_edge(x: float, z: float) -> bool:
-	return absf(_benches.get_noise_2d(x, z) - 0.118) < 0.075
+## How soft the ground is off the road: 0 firm, more in the dunes. away: from the road's centre line.
+func soft(x: float, z: float, away: float) -> float:
+	if away < 14.0 or valley.read(x, z).x > -12.0:
+		return 0.0
+	return 0.6 * _dune_field(x, z) * _mood(_floor_mood, x, z).r * smoothstep(14.0, 34.0, away)
 
 
-## Whether the edge of a bench runs near a place, and which way is down: a direction as long as the step is high.
-func bench_edge(x: float, z: float) -> Vector2:
-	var noise := _benches.get_noise_2d(x, z)
-	if absf(noise - 0.118) > 0.03:
-		return Vector2.ZERO
-	var slope := Vector2(_benches.get_noise_2d(x + 4.0, z) - noise, _benches.get_noise_2d(x, z + 4.0) - noise) / 4.0
-	if slope.length() < 0.0012 or absf(noise - 0.118) / slope.length() > 2.2:      # (too gentle to be a cliff; not on the edge)
-		return Vector2.ZERO
-	return -slope.normalized() * _bench_height(x, z) * _calmness(_calm, x, z)
+## 1 on a track, 0 beside it.
+static func _on_track(track: PackedVector2Array, at: Vector2) -> float:
+	var least := INF
+	for i in track.size() - 1:
+		var along := track[i + 1] - track[i]
+		var share := clampf((at - track[i]).dot(along) / along.length_squared(), 0.0, 1.0)
+		least = minf(least, at.distance_squared_to(track[i] + along * share))
+	return 1.0 - smoothstep(TRACK * 0.4, TRACK, sqrt(least))
+
+
+func is_on_track(x: float, z: float) -> bool:
+	for k in _tracks.size():
+		if _tracks[k].has_point(Vector2(x, z)) and _on_track(road.tracks[k], Vector2(x, z)) > 0.3:
+			return true
+	return false
+
+
+## (There are no benches in a valley: kept for the scenery, which asks.)
+func is_near_edge(_x: float, _z: float) -> bool:
+	return false
+
+
+func bench_edge(_x: float, _z: float) -> Vector2:
+	return Vector2.ZERO
 
 
 ## How far from the centre line the foot of a rock wall is there.
@@ -212,15 +303,82 @@ func _on_pad(stop: RoadSlot, x: float, z: float) -> float:
 
 
 ## The colour of the ground. flatness: the normal's y. Alpha: 1 sand, 0 gravel.
-func colour(x: float, z: float, flatness: float, away: float) -> Color:
+func colour(x: float, z: float, flatness: float, away: float, out_there := -100.0, track := 0.0, dune := 0.0, wash := 0.0) -> Color:
 	var tint := _tint.get_noise_2d(x, z)
-	var out := Palette.SAND.lerp(Palette.SAND_RED, smoothstep(0.0, 0.55, tint) * 0.75).lerp(Palette.SAND_PALE, smoothstep(0.05, 0.6, -tint) * 0.6)
+	var mood := _mood(_sand_mood, x, z)
+	var out := mood.lerp(Palette.SAND_RED, smoothstep(0.0, 0.55, tint) * 0.6).lerp(Palette.SAND_PALE, smoothstep(0.05, 0.6, -tint) * 0.6)
+	# broad bands of redder and paler ground, drifts of pale sand out from the foot of the rock, scree right under it, and
+	# the top of a mesa red and bare
+	var rock := _mood(_rock_mood, x, z)
+	out = out.lerp(rock, 0.45 * smoothstep(0.1, 0.34, _wide.get_noise_2d(x * 5.0 + 210.0, z * 5.0 - 80.0)))
+	out = out.lerp(Palette.SAND_PALE, 0.5 * smoothstep(-54.0, -30.0, out_there) * (1.0 - smoothstep(-26.0, -12.0, out_there)))
+	out = out.lerp(rock, 0.6 * smoothstep(-16.0, -3.0, out_there) * (1.0 - smoothstep(4.0, 30.0, out_there)))
+	out = out.lerp(Palette.SAND_RED, 0.5 * smoothstep(8.0, 40.0, out_there))
+	# darker, stonier ground in patches; pale dunes; the bleached bed of a wash
+	out = out.lerp(Palette.DIRT, 0.6 * smoothstep(0.1, 0.36, _dunes.get_noise_2d(x * 1.7 + 77.0, z * 1.7)) * (1.0 - dune))
+	out = out.lerp(Palette.SAND_PALE, 0.75 * dune)
+	out = out.lerp(Color(0.95, 0.86, 0.72), 0.8 * wash)
+	out = out.lerp(Palette.SAND_PALE.lerp(Palette.DIRT, 0.3), 0.8 * track)
 	var steep := 1.0 - smoothstep(0.70, 0.88, flatness)
-	out = out.lerp(Palette.ROCK, steep)
+	out = out.lerp(rock, steep)
 	var gravel := smoothstep(0.1, 0.5, _tint.get_noise_2d(x * 4.0 + 90.0, z * 4.0)) * 0.6 + 0.25 * (1.0 - smoothstep(6.0, 16.0, away))
-	out.a = 1.0 - clampf(gravel, 0.0, 1.0)
+	out.a = 1.0 - clampf(maxf(gravel, steep), 0.0, 1.0)
+	return out
+
+
+## The colour of bare rock there: for the faces too steep for sand to lie on. Broad bands, level, a little crooked.
+func rock_colour(x: float, y: float, z: float) -> Color:
+	var mood := _mood(_rock_mood, x, z)
+	var level := y / 15.0 + 0.6 * _tint.get_noise_2d(x * 2.0, z * 2.0 + 200.0)
+	var band := level - floorf(level)
+	var out := mood.lerp(Palette.ROCK_RED, 0.75 * smoothstep(0.0, 0.12, band) * (1.0 - smoothstep(0.38, 0.5, band)))
+	out = out.lerp(Palette.ROCK_PALE, 0.7 * smoothstep(0.62, 0.7, band) * (1.0 - smoothstep(0.82, 0.9, band)))
+	out.a = 1.0
+	return out
+
+
+func _mood(moods: PackedColorArray, x: float, z: float) -> Color:
+	var on := valley.on_map(x, z)
+	var i := int(on.x)
+	var j := int(on.y)
+	var at := i + j * valley.squares().x
+	var wide := valley.squares().x
+	return moods[at].lerp(moods[at + 1], on.x - i).lerp(moods[at + wide].lerp(moods[at + wide + 1], on.x - i), on.y - j)
+
+
+## Every stretch has its own colours; they run into each other over a hundred metres or so.
+func _paint_moods() -> void:
+	const SAND: Array[Color] = [Color(0.92, 0.75, 0.53), Color(0.82, 0.52, 0.37), Color(0.88, 0.67, 0.46), Color(0.87, 0.62, 0.42),
+			Color(0.81, 0.56, 0.44), Color(0.88, 0.68, 0.50)]
+	# what lies on the floor by each kind of stretch: dunes, shelves, washes
+	const FLOOR: Array[Color] = [Color(1.0, 0.0, 0.4), Color(0.0, 0.0, 0.0), Color(0.0, 0.5, 0.0), Color(0.25, 1.0, 1.0),
+			Color(0.0, 0.7, 0.6), Color(0.0, 0.0, 0.5)]
+	const ROCK: Array[Color] = [Color(0.88, 0.63, 0.46), Color(0.70, 0.37, 0.29), Color(0.84, 0.58, 0.43), Color(0.80, 0.49, 0.36),
+			Color(0.73, 0.42, 0.34), Color(0.80, 0.49, 0.36)]
+	var size := valley.squares()
+	_sand_mood.resize(size.x * size.y)
+	_rock_mood.resize(size.x * size.y)
+	_floor_mood.resize(size.x * size.y)
+	for y in size.y:
+		for x in size.x:
+			var which := valley.which(x, y)
+			_sand_mood[x + y * size.x] = SAND[road.kinds[which]] if which >= 0 else Palette.SAND
+			_rock_mood[x + y * size.x] = ROCK[road.kinds[which]] if which >= 0 else Palette.ROCK
+			_floor_mood[x + y * size.x] = FLOOR[road.kinds[which]] if which >= 0 and _plain[which] == 0 else Color(0.0, 0.0, 0.0)
+	for pass_ in 3:
+		_sand_mood = _evened(_sand_mood, size)
+		_rock_mood = _evened(_rock_mood, size)
+		_floor_mood = _evened(_floor_mood, size)
+
+
+static func _evened(from: PackedColorArray, size: Vector2i) -> PackedColorArray:
+	var out := from.duplicate()
+	for y in range(1, size.y - 1):
+		for x in range(1, size.x - 1):
+			var at := y * size.x + x
+			out[at] = from[at] * 0.2 + (from[at - 1] + from[at + 1] + from[at - size.x] + from[at + size.x]) * 0.2
 	return out
 
 
 func is_on_pad(x: float, z: float) -> bool:
-	return road.stops.any(func(stop: RoadSlot) -> bool: return _on_pad(stop, x, z) > 0.4)
+	return _pads.any(func(pad: RoadSlot) -> bool: return _on_pad(pad, x, z) > 0.4)

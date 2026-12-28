@@ -37,7 +37,7 @@ func _physics_process(_delta: float) -> void:
 		print("  slow: %.1f ms at %.0f m, frame %d, %s" % [step, _driver.along, Engine.get_physics_frames(), _desert.loaded()])
 	_last_step = step
 	_worst_step = maxf(_worst_step, step)
-	if not (_driver.is_there() or _driver.tipped or _driver.strayed > 14.0 or Engine.get_physics_frames() > 120 * 60 * 20):
+	if not (_driver.is_there() or _driver.tipped or _driver.stuck or _driver.strayed > 14.0 or Engine.get_physics_frames() > 120 * 60 * 20):
 		return
 	var seconds := 0.0
 	var each := PackedStringArray()
@@ -51,6 +51,12 @@ func _physics_process(_delta: float) -> void:
 		var out := _driver.out_there[kind]
 		var fold: Vector2 = _driver.folded.get(kind, Vector2.ZERO)
 		print("  %-7s trailer's wheels %.2f m from the centre line at %.0f m; folds %.1f degrees at %.0f m" % [KINDS[kind], out.x, out.y, fold.x, fold.y])
+	if _driver.stuck or _driver.tipped:
+		var trouble := _desert.road.trouble_at(_driver.along)
+		print("  %s at %.0f m (%s, %s)" % ["stuck" if _driver.stuck else "tipped over", _driver.along, KINDS[_desert.road.kind_at(_driver.along)],
+				trouble.kind if trouble != null else &"good road"])
+	print("  troubles: ", _desert.road.troubles().map(func(one: RoadTrouble) -> String: return "%s %d" % [one.kind, one.from]))
+	print("  hardest knocks: ", _driver.hardest)
 	print("  touched: ", _driver.touched)
 	get_tree().quit()
 

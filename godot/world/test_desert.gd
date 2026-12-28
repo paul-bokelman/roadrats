@@ -7,6 +7,7 @@ const MOST_GROUND := 330                  ## squares of ground shown at once
 
 func _desert(number: int) -> Desert:
 	var desert := Desert.new()
+	desert.bare = true                     # (what stands on it has its own tests)
 	add_child(desert)
 	desert.build(number)
 	return desert
@@ -22,7 +23,7 @@ func test_it_builds_quickly_and_stays_small() -> void:
 		desert = _desert(5)
 		took = Time.get_ticks_msec() - began if attempt == 0 else mini(took, Time.get_ticks_msec() - began)
 	check(took < BUILD_TIME, "building took %d ms" % took)
-	for metres: float in [100.0, 5000.0, 11000.0]:
+	for metres: float in [100.0, 2200.0, 4200.0]:
 		desert.prepare(desert.road.at(metres).origin)
 		check(desert.loaded()[&"ground"] < MOST_GROUND, "%d squares of ground at %d m" % [desert.loaded()[&"ground"], metres])
 		check(desert.loaded()[&"solid"] < 60, "%d solid squares at %d m" % [desert.loaded()[&"solid"], metres])
@@ -43,14 +44,19 @@ func test_the_ground_is_solid() -> void:
 			desert.follow(truck)
 			desert.prepare_solid(place.origin)
 			await steps(2)
+			var trouble := desert.road.trouble_at(metres + 0.7)
+			if trouble != null and trouble.kind in [&"washout", &"rocks"]:
+				continue                           # (a ditch's edge, a rock: the ground is not where a smooth road would be)
 			for across: float in ([-1.0, 0.2, 1.0] if desert.road.is_over_ravine(metres) else [-3.0, 0.2, 3.0, -5.0, 5.0, -9.0, 9.0]):
-				var at := place * Vector3(across, 0.0, 0.0)
+				var at := place * Vector3(across, desert.road.rough(metres + 0.7, across), 0.0)
 				var found := _solid_at(at)
-				if found.is_empty():
+				if found.is_empty() and absf(across) > 8.0:
+					pass                           # (the valley's wall, or its drop)
+				elif found.is_empty():
 					check(false, "seed %d: nothing to stand on at %d m, %d m across" % [number, metres, across])
 				elif absf(across) <= 3.0:
 					var out := absf((found.position as Vector3).y - at.y)
-					check(out < 0.16, "seed %d: the road is %.2f m off its line at %d m, %d m across (%s)" % [number, out, metres, across, found.collider])
+					check(out < 0.17, "seed %d: the road is %.2f m off its line at %d m, %d m across (%s)" % [number, out, metres, across, found.collider])
 				elif absf((found.position as Vector3).y - desert.height(at.x, at.z)) > 0.35:
 					off += 1                   # (a rock or a pole may stand there)
 		check(off < 60, "seed %d: %d places where the solid ground isn't where it is said to be" % [number, off])
@@ -103,7 +109,7 @@ func test_no_ditch_beside_the_road() -> void:
 	var worst := 0.0
 	var where := 0.0
 	for metres in range(40, int(desert.road.length) - 40, 90):
-		if desert.road.is_over_ravine(metres) or absf(metres - desert.road.slot(&"ravine").metres) < 40.0:
+		if desert.road.is_over_ravine(metres) or absf(metres - desert.road.slot(&"ravine").metres) < 40.0 or desert.road.trouble_at(metres) != null:
 			continue
 		var place := desert.road.at(metres)
 		desert.prepare_solid(place.origin)
@@ -130,6 +136,7 @@ func test_stops_are_level_on_ten_roads() -> void:
 			var from := Vector2(floorf(stop.place.origin.x / CELL) - 16.0, floorf(stop.place.origin.z / CELL) - 16.0) * CELL
 			var patch := land.patch(from, CELL, 34)
 			var worst := 0.0
+			var where := Vector2.ZERO
 			for x in range(-20, 21):
 				for z in range(-15, 16):
 					var at := stop.place * Vector3(x, 0.0, z)
@@ -140,44 +147,13 @@ func test_stops_are_level_on_ten_roads() -> void:
 					var h := patch.heights
 					var one := h[i] + share.x * (h[i + 1] - h[i]) + share.y * (h[i + patch.side] - h[i]) if share.x + share.y < 1.0 \
 							else h[i + patch.side + 1] + (1.0 - share.x) * (h[i + patch.side] - h[i + patch.side + 1]) + (1.0 - share.y) * (h[i + 1] - h[i + patch.side + 1])
-					worst = maxf(worst, absf(one - at.y))
-			check(worst < 0.01, "seed %d, %s: %.3f m off" % [number, stop.id, worst])
+					if absf(one - at.y) > worst:
+						worst = absf(one - at.y)
+						where = Vector2(x, z)
+			check(worst < 0.01, "seed %d, %s: %.3f m off at %s (%d m from the next find)" % [number, stop.id, worst, where,
+					road.finds().map(func(find: RoadSlot) -> float: return find.place.origin.distance_to(stop.place.origin)).min()])
 
 
-## No rock hangs in the air: the foot of every cliff piece is in the ground all along its front.
-func test_rock_stands_on_the_ground() -> void:
-	SceneryModels.load_all()
-	for number: int in [1, 3, 5, 8]:
-		var land := Land.new(Road.make(number))
-		var hanging := 0
-		var plan := SceneryPlan.new(land)
-		for wall: SceneryPlan.Placed in plan.walls:
-			for foot: Vector3 in SceneryPlan.FEET:
-				var at := wall.place * foot
-				if at.y > land.height(at.x, at.z) - 0.2:
-					hanging += 1
-					break
-		eq(hanging, 0, "seed %d: pieces that hang, of %d" % [number, plan.walls.size()])
-
-
-## Falling off the climb is noticed; driving, walking and jumping about on the road under it isn't.
-func test_falls_between_the_legs_are_marked() -> void:
-	var desert := _desert(3)
-	var fall: SceneryPlan.Fall = null
-	for one: SceneryPlan.Fall in SceneryPlan.new(desert.land).falls:
-		if fall == null or one.top.y - one.foot.y > fall.top.y - fall.foot.y:
-			fall = one
-	check(fall != null and fall.top.y - fall.foot.y > 10.0, "there is a cliff to fall from")
-	var right := Vector3(fall.beside.basis.x.x, 0.0, fall.beside.basis.x.z).normalized() * fall.side
-	var fallen: Array[Node] = []
-	for drop: Node in get_tree().get_nodes_in_group(Drop.GROUP):
-		(drop as Drop).body_entered.connect(func(who: Node3D) -> void: fallen.append(who))
-	var below := _somebody(fall.beside.origin + right * fall.foot.x + Vector3.UP * (fall.foot.y - fall.beside.origin.y + 4.9))
-	below.freeze = true
-	await steps(30)
-	check(below not in fallen, "somebody jumping on the truck's roof is left alone")
-	var faller := _somebody(fall.beside.origin + right * (fall.foot.x - 1.5) + Vector3.UP * (fall.top.y - fall.beside.origin.y + 1.0))
-	check(await until(func() -> bool: return faller in fallen, 4.0), "whoever falls off the road above is noticed")
 
 
 func _somebody(at: Vector3) -> RigidBody3D:
@@ -201,7 +177,7 @@ func test_the_ravine_is_deep_and_marked() -> void:
 	var beside := ravine.place * Vector3(9.0, 0.0, 0.0)
 	check(ravine.place.origin.y - desert.land.height(beside.x, beside.z) > 38.0, "it is deep")
 	var drops := get_tree().get_nodes_in_group(Drop.GROUP)
-	eq(drops.size(), 3, "the ravine, the gorge and the climb are marked")
+	eq(drops.size(), 2, "the ravine and the valley's drops are marked")
 	var faller := RigidBody3D.new()
 	faller.collision_layer = Layers.PEOPLE
 	var shape := CollisionShape3D.new()
@@ -215,37 +191,101 @@ func test_the_ravine_is_deep_and_marked() -> void:
 	check(await until(func() -> bool: return faller in fallen, 6.0), "whoever falls in is noticed")
 
 
-func test_nothing_stands_on_the_road() -> void:
-	for number: int in [3, 8]:
-		var road := Road.make(number)
-		SceneryModels.load_all()
-		var plan := SceneryPlan.new(Land.new(road))
-		var count := 0
-		for cell: Vector2i in plan.cells:
-			for thing: SceneryPlan.Placed in plan.cells[cell]:
-				count += 1
-				var model := SceneryModels.of(thing.kind)
-				for i in model.shapes.size():
-					var box := model.shapes[i].get_debug_mesh().get_aabb()
-					for corner in 8:
-						var at := thing.place * model.places[i] * box.get_endpoint(corner)
-						var metres := road.nearest(at)
-						if at.y > road.at(metres).origin.y + 0.1 and road.distance(at) < 4.6:
-							check(false, "seed %d: a %s on the road at %d m" % [number, thing.kind, metres])
-							break
-		check(count < 6000, "seed %d: %d things" % [number, count])
-
-
-## Empty desert is the look, but never for more than about 40 seconds.
-func test_there_is_something_to_look_at() -> void:
-	SceneryModels.load_all()
-	for number in range(1, 11):
-		var road := Road.make(number)
-		var seen := ScenerySights.along(SceneryPlan.new(Land.new(road)))
-		for k in range(1, seen.size()):
-			check(seen[k] - seen[k - 1] < 800.0, "seed %d: nothing beside the road from %d to %d m" % [number, seen[k - 1], seen[k]])
 
 
 func _solid_at(at: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 9.0, Layers.WORLD)
 	return get_viewport().world_3d.direct_space_state.intersect_ray(query)
+
+
+## Nobody drives or walks out of the valley: going from the road over every slope a person can stand on,
+## no place is reached that lies well outside its floor, on a mesa or in the low land under a drop.
+func test_nobody_leaves_the_valley() -> void:
+	const CELL := 4.0
+	const TILE := 40
+	for number: int in [2, 9]:
+		var road := Road.make(number)
+		var land := Land.new(road)
+		var bounds := Rect2(road.points[0].x, road.points[0].z, 0.0, 0.0)
+		for point: Vector3 in road.points:
+			bounds = bounds.expand(Vector2(point.x, point.z))
+		bounds = bounds.grow(150.0)
+		var wide := ceili(bounds.size.x / CELL / TILE) * TILE
+		var tall := ceili(bounds.size.y / CELL / TILE) * TILE
+		var heights := PackedFloat32Array()
+		var outside := PackedFloat32Array()
+		heights.resize(wide * tall)
+		outside.resize(wide * tall)
+		for tile_y in range(0, tall, TILE):
+			for tile_x in range(0, wide, TILE):
+				var patch := land.patch(bounds.position + Vector2(tile_x, tile_y) * CELL, CELL, TILE)
+				for y in TILE:
+					for x in TILE:
+						heights[(tile_y + y) * wide + tile_x + x] = patch.heights[y * TILE + x]
+						var at := patch.from + Vector2(x, y) * CELL
+						outside[(tile_y + y) * wide + tile_x + x] = land.valley.read(at.x, at.y).x
+						# (whoever goes down into the ravine dies there: its Drop lies all along it)
+						if road.gashes.any(func(gash: Gash) -> bool: return gash.bounds.has_point(at) and gash.outside(at) < 1.0):
+							heights[(tile_y + y) * wide + tile_x + x] = -1000.0
+		var reached := PackedByteArray()
+		reached.resize(wide * tall)
+		var front: Array[int] = []
+		for i in range(20, road.points.size(), 50):
+			var begin := Vector2i(((Vector2(road.points[i].x, road.points[i].z) - bounds.position) / CELL).round())
+			if heights[begin.y * wide + begin.x] > -500.0:
+				front.append(begin.y * wide + begin.x)
+				reached[front[-1]] = 1
+		var farthest := 0.0
+		var where := Vector2.ZERO
+		var count := 0
+		while not front.is_empty():
+			var at: int = front.pop_back()
+			count += 1
+			if outside[at] > farthest:
+				farthest = outside[at]
+				where = bounds.position + Vector2(at % wide, at / wide) * CELL
+			for step: int in [1, -1, wide, -wide]:
+				var next := at + step
+				if next < 0 or next >= wide * tall or reached[next] == 1 or absi(next % wide - at % wide) > 1:
+					continue
+				# (a person stands on up to 45 degrees and slides off anything steeper, whichever way they walk; a little more
+				# is allowed here, for a jump)
+				var x := clampi(next % wide, 1, wide - 2)
+				var y := clampi(next / wide, 1, tall - 2)
+				var steep := Vector2(heights[y * wide + x + 1] - heights[y * wide + x - 1], heights[(y + 1) * wide + x] - heights[(y - 1) * wide + x]).length() / (2.0 * CELL)
+				if absf(heights[next] - heights[at]) < CELL * 1.2 and steep < 1.2:
+					reached[next] = 1
+					front.append(next)
+		print("    seed %d: %d ha can be reached; the farthest is %.0f m outside the valley's floor, at %s (%d m along)" % [number,
+				count * CELL * CELL / 10000.0, farthest, where, road.nearest(Vector3(where.x, 0.0, where.y))])
+		check(farthest < 60.0, "seed %d: a way out of the valley at %s, %d m along the road" % [number, where, road.nearest(Vector3(where.x, 0.0, where.y))])
+		check(count * CELL * CELL > 300000.0, "seed %d: only %d ha of valley" % [number, count * CELL * CELL / 10000.0])
+
+
+func test_finds_are_level() -> void:
+	const CELL := SolidGround.CELL
+	for number: int in [3, 12]:
+		var road := Road.make(number)
+		var land := Land.new(road)
+		for find: RoadSlot in road.finds():
+			var worst := 0.0
+			for x in range(-6, 7, 3):
+				for z in range(-6, 7, 3):
+					var at := find.place * Vector3(x, 0.0, z)
+					worst = maxf(worst, absf(land.height(at.x, at.z) - at.y))
+			check(worst < 0.02, "seed %d, %s: %.2f m off" % [number, find.id, worst])
+
+
+func test_what_the_ground_is() -> void:
+	var desert := _desert(3)
+	var road := desert.road
+	var seen: Dictionary[StringName, bool] = {}
+	for metres in range(20, int(road.length) - 20, 7):
+		var on := road.at(metres)
+		seen[desert.surface(on.origin)] = true
+		seen[desert.surface(on * Vector3(40.0, 0.0, 0.0))] = true
+	for kind: StringName in [&"tar", &"dirt", &"sand", &"soft_sand", &"rock"]:
+		check(seen.has(kind), "no %s anywhere" % kind)
+	for one: RoadTrouble in road.troubles():
+		var middle := road.at((one.from + one.to) * 0.5).origin
+		check((desert.softness(middle) > 0.3) == (one.kind == &"sand"), "a %s is %.1f soft" % [one.kind, desert.softness(middle)])

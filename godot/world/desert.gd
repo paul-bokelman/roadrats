@@ -17,6 +17,7 @@ var _ground := Ground.new()
 var _solid := SolidGround.new()
 var _scenery := Scenery.new()
 var _since := 0.0
+var bare := false                         ## the land alone, with nothing standing on it: for looking at it
 
 
 ## Lays the road and the land. eye: where the camera will be first (the start, if nothing is said). Under a second or two:
@@ -37,13 +38,15 @@ func build(seed_to_use: int, eye := Vector3.INF) -> void:
 	_solid.land = land
 	_solid.reach = T.solid_reach
 	add_child(_solid)
-	_scenery.name = "Scenery"
-	_scenery.plan = SceneryPlan.new(land)
-	add_child(_scenery)
-	_scenery.build_giants()
 	for gash: Gash in road.gashes:
 		add_child(Drop.along(gash, land))
-	add_child(Drop.between_legs(_scenery.plan.falls))
+	add_child(Drop.along_rims(road))
+	if not bare:
+		_scenery.name = "Scenery"
+		_scenery.plan = SceneryPlan.new(land)
+		add_child(_scenery)
+		_scenery.build_giants()
+		add_child(Drop.between_legs(_scenery.plan.falls))
 	add_child(RavineDeck.new(road))
 	prepare(eye if eye.is_finite() else road.slot(&"start").place.origin)
 
@@ -51,7 +54,8 @@ func build(seed_to_use: int, eye := Vector3.INF) -> void:
 ## Waits until all that is seen and solid round a place is there: before putting somebody down far from everyone.
 func prepare(place: Vector3) -> void:
 	_ground.look_from(place, true)
-	_scenery.look_from(place, true)
+	if not bare:
+		_scenery.look_from(place, true)
 	prepare_solid(place)
 
 
@@ -60,7 +64,8 @@ func prepare_solid(place: Vector3) -> void:
 	var places := _places()
 	places.append(place)
 	_solid.surround(places)
-	_scenery.surround(places, T.solid_reach)
+	if not bare:
+		_scenery.surround(places, T.solid_reach)
 
 
 ## Keeps the land solid round something that moves. It is let go when it leaves the scene.
@@ -85,15 +90,36 @@ func height(x: float, z: float) -> float:
 	return land.height(x, z)
 
 
+## What a wheel or a foot is on there: &"tar", &"dirt", &"sand", &"soft_sand" or &"rock".
+func surface(position: Vector3) -> StringName:
+	var metres := road.nearest(position)
+	var across := (road.at(metres).affine_inverse() * position).x
+	if maxf(road.soft(metres, across), land.soft(position.x, position.z, absf(across))) > 0.35:
+		return &"soft_sand"
+	if absf(across) < Road.HALF_WIDTH + 0.4 and not road.is_over_ravine(metres):
+		return &"tar" if road.paved[clampi(roundi(metres / Road.STEP), 0, road.paved.size() - 1)] == 1 else &"dirt"
+	if land.is_on_track(position.x, position.z):
+		return &"dirt"
+	return &"rock" if land.valley.read(position.x, position.z).x > -3.0 else &"sand"
+
+
+## How deep a wheel sinks in there: 0 firm to 1 axle-deep.
+func softness(position: Vector3) -> float:
+	var metres := road.nearest(position)
+	var across := (road.at(metres).affine_inverse() * position).x
+	return maxf(road.soft(metres, across), land.soft(position.x, position.z, absf(across)))
+
+
 ## What is loaded, for tests and measuring.
 func loaded() -> Dictionary[StringName, int]:
-	return {&"ground": _ground.squares(), &"solid": _solid.squares(), &"scenery": _scenery.squares()}
+	return {&"ground": _ground.squares(), &"solid": _solid.squares(), &"scenery": 0 if bare else _scenery.squares()}
 
 
 func _process(delta: float) -> void:
 	if land == null:
 		return
-	_scenery.show_next()
+	if not bare:
+		_scenery.show_next()
 	_since += delta
 	if _since < OFTEN:
 		return
@@ -101,10 +127,12 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		_ground.look_from(camera.global_position)
-		_scenery.look_from(camera.global_position)
+		if not bare:
+			_scenery.look_from(camera.global_position)
 	if not _followed.is_empty():
 		_solid.surround(_places())
-		_scenery.surround(_places(), T.solid_reach)
+		if not bare:
+			_scenery.surround(_places(), T.solid_reach)
 
 
 func _places() -> PackedVector3Array:

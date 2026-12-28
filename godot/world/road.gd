@@ -7,13 +7,17 @@ const STEP := 2.0                         ## metres between two samples
 const OVER_LAND := 0.09                   ## its middle lies this far over the ground beside it
 const HALF_WIDTH := 3.5
 const CELL := 64.0
+const T: WorldTuning = preload("res://world/world_tuning.tres")
 
 var seed_: int
 var tries := 1                            ## how many layouts were thrown away, and this one
 var stretches: Array[RoadStretch] = []
-var stops: Array[RoadSlot] = []           ## start, stop_1 to stop_4, buyer
+var stops: Array[RoadSlot] = []           ## start, stop_1 to stop_3 (and stop_4 while something asks for it), buyer
 var events: Array[RoadSlot] = []          ## stampede, dust_devil, ravine: in the order they come
 var gashes: Array[Gash] = []
+var tracks: Array[PackedVector2Array] = []               ## side tracks and shortcuts, on the map: they show in the ground
+var _finds: Array[RoadSlot] = []
+var _troubles: Array[RoadTrouble] = []
 
 ## The samples.
 var points := PackedVector3Array()
@@ -22,6 +26,11 @@ var kinds := PackedByteArray()
 var paved := PackedByteArray()
 var walls_left := PackedFloat32Array()    ## how high the rock stands beside it
 var walls_right := PackedFloat32Array()
+## The valley round it: how far from the centre line its side begins, and how high that side is (below zero: a drop).
+var room_left := PackedFloat32Array()
+var room_right := PackedFloat32Array()
+var rim_left := PackedFloat32Array()
+var rim_right := PackedFloat32Array()
 
 var length: float:
 	get: return (points.size() - 1) * STEP
@@ -97,6 +106,92 @@ func next_stop(metres: float) -> RoadSlot:
 		if one.metres > metres:
 			return one
 	return stops[-1]
+
+
+## Places to find beside the road, in the order they come: `place` is the middle of 14 x 14 m of flat ground, +Z towards
+## the road; `kind` is &"wreck", &"shack" or &"camp". A track leads to each.
+func finds() -> Array[RoadSlot]:
+	return _finds
+
+
+## What the ground does to the truck, in the order it comes.
+func troubles() -> Array[RoadTrouble]:
+	return _troubles
+
+
+func trouble_at(metres: float) -> RoadTrouble:
+	for one: RoadTrouble in _troubles:
+		if metres < one.from:
+			return null
+		if metres <= one.to:
+			return one
+	return null
+
+
+## How much higher (or lower) the road's own surface is at a place on it than a smooth road would be. across: minus = left.
+func rough(metres: float, across: float) -> float:
+	var t := trouble_at(metres)
+	if t == null:
+		return 0.0
+	var u := metres - t.from
+	var ends := smoothstep(0.0, 6.0, minf(u, t.to - metres))
+	var edge := 1.0 - smoothstep(4.0, 5.2, absf(across))
+	match t.kind:
+		&"washboard":
+			return T.trouble_washboard * (0.6 + 0.4 * t.hard) * sin(u * TAU / 1.9 + 0.5 * sin(across * 0.9 + t.phase)) * ends * edge
+		&"ruts":
+			var deep := T.trouble_ruts * (0.5 + 0.5 * t.hard) * ends * edge
+			var wander := 0.7 * sin(u * TAU / 23.0 + t.phase)
+			var out := 0.0
+			for rut: float in [-1.0, 1.0]:
+				var off := (across - rut - wander) / 0.4
+				out -= deep * exp(-off * off)
+			var hole := sin(u * TAU / 7.3 + t.phase) * sin(across * 1.9 + u * 0.31)
+			return out - 0.7 * deep * maxf(hole - 0.55, 0.0) / 0.45
+		&"rocks":
+			return 0.035 * sin(u * 3.1 + across * 2.3) * sin(u * 1.7 - across * 3.7 + t.phase) * ends * edge
+		&"loose_climb":
+			var gully := maxf(sin(across * 2.4 + 1.3 * sin(u * 0.21 + t.phase)) - 0.6, 0.0) / 0.4
+			return (0.03 * sin(u * 3.1 + across * 2.3) * sin(u * 1.7 - across * 3.7) - 0.09 * t.hard * gully) * ends * edge
+		&"sand":
+			return _dune(t, u, across)
+		&"washout":
+			var d := absf(metres - t.at - 0.12 * across)
+			return -T.trouble_ditch * (0.7 + 0.3 * t.hard) * (1.0 - smoothstep(t.gap * 0.5 - 0.3, t.gap * 0.5 + 0.2, d)) * _ditch_reach(t, across)
+	return 0.0
+
+
+## The same for the ground beside the road, which is coarser: only what is broad.
+func swell(metres: float, across: float) -> float:
+	var t := trouble_at(metres)
+	if t == null:
+		return 0.0
+	if t.kind == &"sand":
+		return _dune(t, metres - t.from, across)
+	if t.kind == &"washout":
+		var half := maxf(t.gap, 3.0) * 0.5 + 1.0
+		var d := absf(metres - t.at - 0.12 * across)
+		return -1.2 * T.trouble_ditch * (1.0 - smoothstep(half - 1.0, half + 1.2, d)) * _ditch_reach(t, across)
+	return 0.0
+
+
+## How deep a wheel sinks in there: 0 firm to 1 axle-deep.
+func soft(metres: float, across: float) -> float:
+	var t := trouble_at(metres)
+	if t == null or t.kind != &"sand":
+		return 0.0
+	var share := sin(PI * (metres - t.from) / (t.to - t.from))
+	return (0.45 + 0.55 * t.hard) * share * share * (1.0 - smoothstep(9.0, 16.0, absf(across)))
+
+
+func _dune(t: RoadTrouble, u: float, across: float) -> float:
+	var share := sin(PI * u / (t.to - t.from))
+	return T.trouble_dune * (0.6 + 0.4 * t.hard) * share * share * (0.75 + 0.25 * sin(u * TAU / 9.0 + across * 0.25 + t.phase)) \
+			* (1.0 - smoothstep(9.0, 16.0, absf(across)))
+
+
+static func _ditch_reach(t: RoadTrouble, across: float) -> float:
+	return smoothstep(t.across.x - 1.5, t.across.x, across) * (1.0 - smoothstep(t.across.y, t.across.y + 1.5, across))
 
 
 ## The road has a hole here, for the bridge.

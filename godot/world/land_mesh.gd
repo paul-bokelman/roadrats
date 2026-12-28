@@ -5,10 +5,13 @@ class_name LandMesh
 const CELLS := 32                         ## a square of ground is this many cells each way
 const FAR_CELLS := 16                     ## and the biggest, far off, this many
 
-static var _indices := _make_indices(CELLS)
-static var _far_indices := _make_indices(FAR_CELLS)
+const STEEP := 1.0                       ## metres up per metre: steeper ground than this is bare rock
+
+static var _skirt := _make_skirt(CELLS)
+static var _far_skirt := _make_skirt(FAR_CELLS)
 
 
+## Two surfaces: the ground, and (or null) the faces of it too steep for sand, which are bare rock.
 static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Array:
 	var cell := size / cells
 	var patch := land.patch(from - Vector2.ONE * cell, cell, cells + 3)
@@ -28,7 +31,7 @@ static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Ar
 			var at := row * side + column
 			vertices[at] = Vector3(column * cell, heights[i], row * cell)
 			normals[at] = normal
-			colours[at] = land.colour(patch.from.x + (column + 1) * cell, patch.from.y + (row + 1) * cell, normal.y, patch.away[i])
+			colours[at] = land.colour(patch.from.x + (column + 1) * cell, patch.from.y + (row + 1) * cell, normal.y, patch.away[i], patch.out[i], patch.track[i], patch.dune[i], patch.wash[i])
 	var skirt := side * side
 	for edge in 4:
 		for k in side:
@@ -37,7 +40,47 @@ static func ground(land: Land, from: Vector2, size: float, cells := CELLS) -> Ar
 			normals[skirt] = normals[top]
 			colours[skirt] = colours[top]
 			skirt += 1
-	return _surface(vertices, normals, colours, PackedVector2Array(), _indices if cells == CELLS else _far_indices)
+	# which faces are cliff: any that rise more than they are wide, and those that touch one (the rock's own dust on its
+	# flat parts meets the sand better than a saw's edge half way up it)
+	var sand := PackedInt32Array()
+	var rock := PackedInt32Array()
+	var steep := STEEP * cell
+	var on_cliff := PackedByteArray()
+	on_cliff.resize(side * side)
+	for row in cells:
+		for column in cells:
+			var a := row * side + column
+			var h00 := vertices[a].y
+			var h10 := vertices[a + 1].y
+			var h01 := vertices[a + side].y
+			var h11 := vertices[a + side + 1].y
+			if maxf(h00, maxf(h10, h01)) - minf(h00, minf(h10, h01)) > steep:
+				on_cliff[a] = 1
+				on_cliff[a + 1] = 1
+				on_cliff[a + side] = 1
+			if maxf(h11, maxf(h10, h01)) - minf(h11, minf(h10, h01)) > steep:
+				on_cliff[a + 1] = 1
+				on_cliff[a + side + 1] = 1
+				on_cliff[a + side] = 1
+	for row in cells:
+		for column in cells:
+			var a := row * side + column
+			if on_cliff[a] + on_cliff[a + 1] + on_cliff[a + side] > 0:
+				rock.append_array([a, a + 1, a + side])
+			else:
+				sand.append_array([a, a + 1, a + side])
+			if on_cliff[a + 1] + on_cliff[a + side + 1] + on_cliff[a + side] > 0:
+				rock.append_array([a + 1, a + side + 1, a + side])
+			else:
+				sand.append_array([a + 1, a + side + 1, a + side])
+	sand.append_array(_skirt if cells == CELLS else _far_skirt)
+	if rock.is_empty():
+		return [_surface(vertices, normals, colours, PackedVector2Array(), sand), null]
+	var rock_colours := PackedColorArray()
+	rock_colours.resize(vertices.size())
+	for at in side * side:
+		rock_colours[at] = land.rock_colour(from.x + vertices[at].x, vertices[at].y, from.y + vertices[at].z)
+	return [_surface(vertices, normals, colours, PackedVector2Array(), sand), _surface(vertices, normals, rock_colours, PackedVector2Array(), rock)]
 
 
 ## The ground's heights for a HeightMapShape3D: the same corners as the finest square.
@@ -51,8 +94,9 @@ static func solid_heights(patch: Land.Patch, scale: float) -> PackedFloat32Array
 	return out
 
 
-## The road from one sample to another, in the space of its first sample.
-static func ribbon(land: Land, first: int, last: int) -> Array:
+## The road from one sample to another, in the space of its first sample. fine: rows this many to a sample, where the
+## road is rough.
+static func ribbon(land: Land, first: int, last: int, fine := 1) -> Array:
 	var road := land.road
 	var origin := road.points[first]
 	var vertices := PackedVector3Array()
@@ -63,31 +107,54 @@ static func ribbon(land: Land, first: int, last: int) -> Array:
 	var is_paved := road.paved[first] == 1
 	var shape := RoadShape.paved if is_paved else RoadShape.dirt
 	var width := shape.out.size()
-	for i in range(first, last + 1):
-		var point := road.points[i]
-		var heading := road.headings[i]
+	var rows := (last - first) * fine + 1
+	var most := road.points.size() - 1
+	for row in rows:
+		var i := first + row / fine
+		var share := float(row % fine) / fine
+		var next := mini(i + 1, most)
+		var point := road.points[i].lerp(road.points[next], share)
+		var heading := lerp_angle(road.headings[i], road.headings[next], share)
+		var metres := (i + share) * Road.STEP
 		var right := Vector3(cos(heading), 0.0, -sin(heading))
-		var up := (right.cross(road.points[mini(i + 1, road.points.size() - 1)] - road.points[maxi(i - 1, 0)])).normalized()
+		var up := (right.cross(road.points[mini(i + 1, most)] - road.points[maxi(i - 1, 0)])).normalized()
 		# (a ribbon ends on the first sample of the next one, which may be the other kind)
-		var rutted := 0.0 if is_paved or road.paved[i] == 1 else RoadShape.rutted(road, i)
+		var rutted := 0.0 if is_paved or road.paved[i] == 1 else lerpf(RoadShape.rutted(road, i), RoadShape.rutted(road, next), share)
 		for k in width:
 			var out := shape.out[k]
-			var place := point + right * out + Vector3.UP * shape.height(k, rutted)
+			var rough := road.rough(metres, out) if fine > 1 else 0.0
+			var place := point + right * out + Vector3.UP * (shape.height(k, rutted) + rough)
 			vertices.append(place - origin)
 			normals.append((up - right * shape.slope[k] * rutted).normalized())
-			colours.append(land.colour(place.x, place.z, 1.0, absf(out)))
-			uvs.append(Vector2(lerpf(out, shape.known_as[k], rutted), i * Road.STEP))
-		if i < last:
-			var at := (i - first) * width
+			# (what is low lies in shadow and holds the dust: bad road is seen before it is felt)
+			var colour := land.colour(place.x, place.z, 1.0, absf(out))
+			var shade := clampf(-rough * 5.0, -0.22, 0.6) if absf(out) < 5.3 else 0.0
+			colours.append(Color(colour.r * (1.0 - shade), colour.g * (1.0 - shade * 1.1), colour.b * (1.0 - shade * 1.2), colour.a))
+			# (under sand the road is not to be seen)
+			var buried := road.soft(metres, out) if fine > 1 else 0.0
+			uvs.append(Vector2(lerpf(lerpf(out, shape.known_as[k], rutted), 7.0 * signf(out + 0.001), smoothstep(0.1, 0.45, buried)), metres))
+		if row < rows - 1:
+			var at := row * width
 			for k in width - 1:
 				indices.append_array([at + k, at + width + k, at + k + 1, at + k + 1, at + width + k, at + width + k + 1])
+	if fine > 1:
+		# rough road is lit by its own bumps
+		for row in range(1, rows - 1):
+			for k in range(2, width - 2):
+				var at := row * width + k
+				normals[at] = (vertices[at + width] - vertices[at - width]).cross(vertices[at + 1] - vertices[at - 1]).normalized()
+				if normals[at].y < 0.0:
+					normals[at] = -normals[at]
 	return _surface(vertices, normals, colours, uvs, indices)
 
 
-static func mesh_of(surface: Array, material: Material) -> ArrayMesh:
+static func mesh_of(surface: Array, material: Material, second: Variant = null, second_material: Material = null) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 	mesh.surface_set_material(0, material)
+	if second != null:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, second as Array)
+		mesh.surface_set_material(1, second_material)
 	return mesh
 
 
@@ -113,13 +180,9 @@ static func _surface(vertices: PackedVector3Array, normals: PackedVector3Array, 
 	return out
 
 
-static func _make_indices(cells: int) -> PackedInt32Array:
+static func _make_skirt(cells: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var side := cells + 1
-	for row in cells:
-		for column in cells:
-			var a := row * side + column
-			out.append_array([a, a + 1, a + side, a + 1, a + side + 1, a + side])
 	var skirt := side * side
 	for edge in 4:
 		for k in cells:

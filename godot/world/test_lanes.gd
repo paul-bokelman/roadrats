@@ -7,7 +7,7 @@ const LANE := 2.0                         ## metres to each side of the way that
 func test_stops_lie_on_the_right() -> void:
 	for number in range(1, 11):
 		var road := Road.make(number)
-		check(road.stops.size() == 6, "seed %d has %d stops" % [number, road.stops.size()])
+		check(road.stops.size() == 2 + Road.T.stops, "seed %d has %d stops" % [number, road.stops.size()])
 		for stop: RoadSlot in road.stops:
 			var there := road.at(stop.metres).affine_inverse() * stop.place.origin      # (X: to the right of whoever drives)
 			check(there.x > 15.0 and absf(there.z) < 2.0, "seed %d, %s lies at %s from the road" % [number, stop.id, there])

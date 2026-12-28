@@ -15,6 +15,8 @@ var strayed := 0.0                        ## the farthest it came from the centr
 var strayed_at := 0.0
 var lightest := 1.0                       ## how much of its weight was left on its wheels at the lightest moment
 var tipped := false
+var stuck := false                        ## it stood for ten seconds with its foot down
+var hardest: Dictionary[StringName, float] = {}                ## by the kind of trouble: the hardest knock it took there (metres a second lost)
 var times: Dictionary[RoadStretch.Kind, float] = {}
 var out_there: Dictionary[RoadStretch.Kind, Vector2] = {}      ## how far from the centre line a wheel of the trailer went, and where
 var folded: Dictionary[RoadStretch.Kind, Vector2] = {}         ## the sharpest angle between the two (degrees), and where
@@ -27,6 +29,8 @@ var _road: Road
 var _ravine: RoadSlot
 var _controls := TruckControls.new()
 var _fell := 0.0
+var _stood := 0.0
+var _beside := 0.0
 
 
 func setup(truck: Truck, trailer: Trailer, road: Road, from: float) -> void:
@@ -39,6 +43,7 @@ func setup(truck: Truck, trailer: Trailer, road: Road, from: float) -> void:
 	var place := road.at(from)
 	truck.put_at(Transform3D(Basis.looking_at(place.basis.z, Vector3.UP), place.origin + Vector3.UP * 0.1))   # (its nose is +Z)
 	truck.script_controls = _controls
+	truck.crashed.connect(knocked)
 	if trailer != null:
 		trailer.put_behind(truck)
 	for one: RigidBody3D in [truck, trailer]:
@@ -53,9 +58,11 @@ func _physics_process(delta: float) -> void:
 	along = _road.nearest(_truck.global_position)
 	var on := _road.at(along).origin - _truck.global_position
 	var out := Vector2(on.x, on.z).length()
-	if out > strayed:
-		strayed = out
+	if out - absf(_beside) > strayed:
+		strayed = out - absf(_beside)
 		strayed_at = along
+	_stood = _stood + delta if absf(speed) < 0.4 and _controls.go > 0.3 else 0.0
+	stuck = stuck or _stood > 10.0
 	tipped = tipped or _truck.is_tipped()
 	if _trailer != null:
 		_watch_trailer()
@@ -64,8 +71,14 @@ func _physics_process(delta: float) -> void:
 	_fell = falls
 	var kind := _road.kind_at(along)
 	times[kind] = times.get(kind, 0.0) + delta
-	var aim := _road.at(along + clampf(speed * 0.55, 6.0, 15.0))
+	var ahead := along + clampf(speed * 0.55, 6.0, 15.0)
+	var aim := _road.at(ahead)
 	var beside := wanders * sin(along * TAU / 95.0) * smoothstep(20.0, 60.0, absf(along - _ravine.metres)) if wanders != 0.0 else 0.0
+	# round what lies on the road, or what is missing from it
+	for trouble: RoadTrouble in _road.troubles():
+		if not trouble.way.is_empty() and ahead > trouble.from - 30.0 and ahead < trouble.to + 30.0:
+			beside = trouble.way_at(ahead)
+	_beside = beside
 	var to := _truck.global_transform.affine_inverse() * (aim.origin + aim.basis.x * beside)
 	_controls.steer = clampf(atan2(2.0 * _axles * -to.x, Vector2(to.x, to.z).length_squared()) / _truck.drive.most_angle(speed), -1.0, 1.0)
 	if along > _road.length - 60.0:
@@ -91,6 +104,13 @@ func _watch_trailer() -> void:
 		folded[kind] = Vector2(fold, along)
 
 
+## A knock taken on bad road is written down by its kind (the truck says how hard: Ride.crashed).
+func knocked(speed_lost: float) -> void:
+	var trouble := _road.trouble_at(along)
+	if trouble != null:
+		hardest[trouble.kind] = maxf(hardest.get(trouble.kind, 0.0), speed_lost)
+
+
 func _on_touched(what: Node, who: Node) -> void:
 	var name_of := "%s: %s/%s" % [who.name, what.get_parent().name, what.name]
 	if not touched.has(name_of):
@@ -111,6 +131,9 @@ func _may_go() -> float:
 		var room := 2.0 * BRAKES * 0.85 * metres
 		if bend > 0.001:
 			most = minf(most, sqrt(sideways / bend + room))
+		var trouble := _road.trouble_at(along + metres)
+		if trouble != null:
+			most = minf(most, sqrt(trouble.speed() * trouble.speed() + room))
 		if absf(along + metres - _ravine.metres) < _ravine.size.y * 0.5:
 			most = minf(most, sqrt(OVER_IT * OVER_IT + maxf(room - 2.0 * BRAKES * 0.85 * 20.0, 0.0)))      # (braked before the gate)
 		metres += 8.0

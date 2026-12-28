@@ -6,7 +6,7 @@ extends RefCounted
 const T: WorldTuning = preload("res://world/world_tuning.tres")
 const Kind := RoadStretch.Kind
 const MOST_TRIES := 60
-const LOOK_AHEAD := 320.0                 ## how far along the sweep it steers for
+const LOOK_AHEAD := 150.0                 ## how far along the sweep it steers for
 
 var _dice := RandomNumberGenerator.new()
 var _road: Road
@@ -17,6 +17,8 @@ var _heading := 0.0
 var _bend := 0.0                          ## 1 / radius, to the left
 var _slope := 0.0
 var _climb_side := 1.0                    ## the ledge's drop is on this side: 1 left, -1 right
+var _extras := RandomNumberGenerator.new()               ## for what is added to a road that fits: the valley, troubles, finds
+var _pitches: Array[Vector2] = []         ## steep loose climbs: from, to
 
 
 func build(new_seed: int) -> Road:
@@ -30,6 +32,9 @@ func build(new_seed: int) -> Road:
 		if attempt == MOST_TRIES - 1:
 			push_error("no road fits for seed %d" % new_seed)
 	_road.close()
+	_extras.seed = hash([new_seed, "valley"])
+	RoadValley.shape(_road, _extras)
+	RoadExtras.add(_road, _extras, _pitches)
 	return _road
 
 
@@ -42,6 +47,7 @@ func _lay(plan: Array[RoadStretch]) -> void:
 	_heading = _towards(_sweep[mini(16, _sweep.size() - 1)])
 	_bend = 0.0
 	_slope = 0.0
+	_pitches = []
 	for stretch: RoadStretch in plan:
 		stretch.from = _road.points.size() * Road.STEP
 		if stretch.kind == Kind.CLIMB:
@@ -56,37 +62,54 @@ func _lay(plan: Array[RoadStretch]) -> void:
 func _lay_plain(stretch: RoadStretch) -> void:
 	var count := roundi(stretch.length / Road.STEP)
 	var phase := _dice.randf() * TAU
-	var hill := 220.0 + _dice.randf() * 60.0
+	var hill := 170.0 + _dice.randf() * 50.0
 	var washes := _washes(stretch)
-	var down := clampf(-_place.y / 1100.0, -0.036, 0.036) if stretch.kind != Kind.FLATS else clampf(-_place.y / 2600.0, -0.018, 0.018)
+	var pitch := stretch.length * _dice.randf_range(0.5, 0.62) if stretch.kind == Kind.HILLS else -1000.0
+	var down := clampf(-_place.y / 700.0, -0.04, 0.04) if stretch.kind != Kind.FLATS else clampf(-_place.y / 1500.0, -0.02, 0.02)
 	for i in count:
 		var along := i * Road.STEP
-		var ends := smoothstep(0.0, 120.0, minf(along, stretch.length - along))
+		var ends := smoothstep(0.0, 70.0, minf(along, stretch.length - along))
 		var sway := 0.0
 		var tightest := T.bend_quiet
 		var slope := 0.0
 		match stretch.kind:
+			Kind.SLOT:
+				tightest = T.bend_stop
+				slope = down * 0.5 * smoothstep(50.0, 78.0, absf(along - stretch.length * 0.5))      # (level past the stop's ground)
+			Kind.RAVINE:
+				var calm := smoothstep(50.0, 110.0, absf(along - stretch.length * 0.5))
+				tightest = lerpf(T.bend_quiet, T.bend_hills, calm)
+				sway = 0.5 * sin(phase + along * TAU / 260.0) * calm
+				slope = down * calm
 			Kind.FLATS:
 				tightest = T.bend_flats
-				sway = 0.42 * sin(phase + along * TAU / 980.0) * ends
-				slope = down + 0.016 * sin(phase * 2.0 + along * TAU / 420.0) * ends
-				if stretch.event != &"" and absf(along - stretch.length * 0.5) < 220.0:
-					tightest = T.bend_quiet * 1.6
-					sway = 0.0
+				sway = 0.55 * sin(phase + along * TAU / 330.0) * ends
+				slope = down + 0.02 * sin(phase * 2.0 + along * TAU / 240.0) * ends
+				if stretch.event != &"" and absf(along - stretch.length * 0.5) < 150.0:
+					tightest = T.bend_quiet
+					sway *= 0.25
 					slope *= 0.3
 			Kind.HILLS:
 				tightest = T.bend_hills
-				sway = 0.50 * sin(phase + along * TAU / 520.0) * ends
+				sway = 0.62 * sin(phase + along * TAU / 290.0) * ends
 				slope = down + T.hill_height * TAU / hill * cos(along * TAU / hill) * ends * _calm_near(washes, along)
 				slope += _wash_slope(washes, along)
+				if along >= pitch and along < pitch + T.pitch_length:
+					slope = T.pitch_slope
+					sway *= 0.3
+					if along - Road.STEP < pitch:
+						_pitches.append(Vector2(stretch.from + along - 8.0, stretch.from + along + T.pitch_length + 8.0))
 			Kind.CANYON:
 				tightest = T.bend_canyon
-				sway = 0.85 * sin(phase + along * TAU / (370.0 + 60.0 * sin(phase))) * ends
-				slope = down + 0.018 * sin(phase + along * TAU / 260.0) * ends
+				sway = 0.9 * sin(phase + along * TAU / (250.0 + 40.0 * sin(phase))) * ends
+				slope = down + 0.03 * sin(phase + along * TAU / 190.0) * ends
 		var wall := 0.0
 		if stretch.kind == Kind.CANYON:
-			wall = T.canyon_height * smoothstep(20.0, 130.0, minf(along, stretch.length - along))
-		_steer(sway, tightest)
+			wall = T.canyon_height * smoothstep(20.0, 110.0, minf(along, stretch.length - along))
+		if stretch.kind == Kind.SLOT and absf(along - stretch.length * 0.5) < 54.0:
+			_turn_to(0.0, 1.0 / (T.bend_stop * 14.0))       # (straight past a stop: its lanes join the road here)
+		else:
+			_steer(sway, tightest)
 		_step(slope, stretch, wall, wall)
 
 
@@ -97,23 +120,22 @@ func _lay_climb(stretch: RoadStretch) -> void:
 	var hairpin := deg_to_rad(_dice.randf_range(168.0, 173.0))
 	var leg := T.climb_leg * _dice.randf_range(0.92, 1.08)
 	var start := _road.points.size()
-	_run(40.0, 0.0, 0.0, stretch)
+	_run(30.0, 0.0, 0.0, stretch)
 	_run(PI / 2.0 * 42.0, side / 42.0, 0.03, stretch)
 	_run(leg * 0.45, 0.0, T.climb_slope, stretch)
-	for i in 4:
+	for i in 2:
 		side = -side
 		_run(hairpin * T.bend_hairpin, side / T.bend_hairpin, T.hairpin_slope, stretch)
-		_run(leg * (1.0 if i < 3 else 0.45), 0.0, T.climb_slope, stretch)
+		_run(leg * (1.0 if i < 1 else 0.45), 0.0, T.climb_slope, stretch)
 	_run(PI / 2.0 * 34.0, -side / 34.0, 0.05, stretch)
-	_run(50.0, 0.0, T.ledge_slope, stretch)
-	var ledge := 380.0
+	_run(40.0, 0.0, T.ledge_slope, stretch)
+	var ledge := 300.0
 	var phase := _dice.randf() * TAU
 	for i in roundi(ledge / Road.STEP):
 		var along := i * Road.STEP
-		var wall := T.ledge_height * smoothstep(0.0, 70.0, minf(along, ledge - along))
-		_steer(0.30 * sin(phase + along * TAU / 330.0), T.bend_ledge)
-		_step(T.ledge_slope, stretch, wall if _climb_side < 0.0 else 0.0, wall if _climb_side > 0.0 else 0.0)
-	_gorge(_road.points.size() - roundi((ledge - 30.0) / Road.STEP), _road.points.size() - roundi(20.0 / Road.STEP))
+		var wall := T.ledge_height * smoothstep(0.0, 60.0, minf(along, ledge - along))
+		_steer(0.45 * sin(phase + along * TAU / 210.0), T.bend_ledge)
+		_step(T.ledge_slope * smoothstep(0.0, 60.0, ledge - along), stretch, wall if _climb_side < 0.0 else 0.0, wall if _climb_side > 0.0 else 0.0)
 	stretch.length = (_road.points.size() - start) * Road.STEP
 
 
@@ -164,7 +186,7 @@ func _washes(stretch: RoadStretch) -> PackedFloat32Array:
 	return out
 
 
-const WASH := 84.0                        ## metres of road from lip to lip
+const WASH := 64.0                        ## metres of road from lip to lip
 
 func _wash_slope(washes: PackedFloat32Array, along: float) -> float:
 	for wash: float in washes:
@@ -232,17 +254,6 @@ func _ravine(metres: float) -> void:
 	_road.gashes.append(gash)
 
 
-func _gorge(first: int, last: int) -> void:
-	var gash := Gash.new()
-	gash.depth = T.gorge_depth
-	for i in range(first, last, 4):
-		var left := Vector2(-cos(_road.headings[i]), sin(_road.headings[i])) * _climb_side
-		var half := T.gorge_half * smoothstep(0.0, 60.0, minf(i - first, last - i) * Road.STEP)
-		gash.add(Vector2(_road.points[i].x, _road.points[i].z) + left * (T.gorge_half + 9.0 + (T.gorge_half - half) * 0.4), half)
-	gash.close()
-	_road.gashes.append(gash)
-
-
 # --- Is it any good ---
 
 func _fits() -> bool:
@@ -262,7 +273,17 @@ func _fits() -> bool:
 				return false
 			if apart > 120.0 and gap < (26.0 * 26.0 if kin else 60.0 * 60.0):
 				return false
-	return _cuts_miss_the_road() and _road.stops.all(_is_on_open_ground)
+	return _winds() and _cuts_miss_the_road() and _road.stops.all(_is_on_open_ground)
+
+
+## No straight longer than about 250 m.
+func _winds() -> bool:
+	var since := 0
+	for i in range(8, _road.points.size()):
+		since = since + 1 if absf(wrapf(_road.headings[i] - _road.headings[i - 8], -PI, PI)) < 0.012 else 0
+		if since * Road.STEP > 270.0:
+			return false
+	return true
 
 
 ## The road never crosses a cut, but for the bridge.
