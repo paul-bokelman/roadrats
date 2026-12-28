@@ -9,17 +9,17 @@ from mathutils import Vector
 import functools
 
 import look
-from palette import (CREAM, MINT, ORANGE, PLUM, RED, ROCK, ROCK_PALE, ROCK_RED, SAND, SAND_RED, STEEL, STRAW, TEAL, WOOD,
+from palette import (BRUSH, CACTUS, CREAM, MINT, SAGE, ORANGE, PLUM, RED, ROCK, ROCK_PALE, ROCK_RED, SAND, SAND_RED, STEEL, STRAW, TEAL, WOOD,
                      WOOD_DARK, WOOD_PALE, YELLOW)
 
 ROCKS = [ROCK, (0.76, 0.44, 0.33), (0.84, 0.55, 0.41), ROCK_RED]
 ROCK_DARK = (0.50, 0.27, 0.25)         # deep shade in rock: a hole, a hollow
 TALUS = (0.82, 0.57, 0.42)             # fallen rock, half sand
-CACTUS = (0.40, 0.58, 0.30)             # (olive, as the references have it: the palette's own is for painted things)
-CACTUS_DARK = (0.33, 0.49, 0.30)
-CACTUS_PALE = (0.56, 0.65, 0.36)
+CACTUS_DARK = (0.30, 0.48, 0.27)
+CACTUS_PALE = (0.56, 0.66, 0.32)
 JOSHUA = (0.47, 0.53, 0.30)
-SAGE = (0.62, 0.63, 0.38)
+TWIG = (0.42, 0.33, 0.24)
+BRUSH_GREEN = tuple(0.62 * a + 0.38 * b for a, b in zip(BRUSH, CACTUS))       # (brush beside straw-yellow grass: greener than the palette's)
 RUST = (0.62, 0.36, 0.26)
 RUST_PALE = (0.74, 0.47, 0.32)
 BONE = (0.93, 0.87, 0.74)
@@ -161,8 +161,10 @@ def lump(m, w, h, d, at=(0, 0, 0), color=ROCK, mat="rock", sides=8, rows=4, roug
     m._part(verts, faces, at, color, mat, rot, 0.0, sharp=math.radians(smooth))
 
 
-def sweep(m, path, radii, color, mat="rock", sides=7, flat=1.0, rough=0.0, smooth=65.0):
-    """A bent limb through the points, as thick as `radii` at each: a trunk, an arch, a tail. flat: squashed across."""
+def sweep(m, path, radii, color, mat="rock", sides=7, flat=1.0, rough=0.0, smooth=65.0, ribs=0):
+    """A bent limb through the points, as thick as `radii` at each: a trunk, an arch, a tail. flat: squashed across.
+    ribs: so many ridges run along it (a cactus)."""
+    sides = ribs * 2 if ribs else sides
     points = [Vector(p) for p in path]
     verts, faces = [], []
     side = None
@@ -176,13 +178,32 @@ def sweep(m, path, radii, color, mat="rock", sides=7, flat=1.0, rough=0.0, smoot
         up = way.cross(side)
         fat = radii[i] / max(0.5, way.dot(after))
         for k in range(sides):
-            r = fat * (1 + m.rnd.uniform(-rough, rough))
+            r = fat * (1 + m.rnd.uniform(-rough, rough)) * (RIB if ribs and k % 2 else 1.0)
             verts.append(tuple(p + (side * math.cos(k * TAU / sides) * flat + up * math.sin(k * TAU / sides)) * r))
     for j in range(len(points) - 1):
         a, b = j * sides, (j + 1) * sides
         faces += [(a + k, a + (k + 1) % sides, b + (k + 1) % sides, b + k) for k in range(sides)]
     faces += [tuple(reversed(range(sides))), tuple(range(len(verts) - sides, len(verts)))]
     m._part(verts, faces, (0, 0, 0), color, mat, (0, 0, 0), 0.0, sharp=math.radians(smooth))
+
+
+RIB = 0.78                              # (how deep the furrow between two ribs is, of the radius)
+
+
+def ribbed(m, profile, at, color, rot=(0, 0, 0), ribs=7, mat="cloth", closed=True):
+    """A round stem with ribs running up it, from [(radius, height), ...]: a cactus. The ridges stay crisp, the furrows soft."""
+    sides = ribs * 2
+    verts, faces = [], []
+    for r, y in profile:
+        for k in range(sides):
+            out = r * (RIB if k % 2 else 1.0)
+            verts.append((math.cos(k * TAU / sides) * out, y, math.sin(k * TAU / sides) * out))
+    for j in range(len(profile) - 1):
+        a, b = j * sides, (j + 1) * sides
+        faces += [(a + k, b + k, b + (k + 1) % sides, a + (k + 1) % sides) for k in range(sides)]
+    if closed:
+        faces += [tuple(range(sides)), tuple(reversed(range(len(verts) - sides, len(verts))))]
+    m._part(verts, faces, at, color, mat, rot, 0.0, sharp=math.radians(60))
 
 
 def _strata(m, i):
@@ -482,16 +503,17 @@ def balanced_a(m):
 # --- Plants -----------------------------------------------------------------------------------------------------------
 
 def _limb(m, r, h, at, color, rot=(0, 0, 0)):
-    """An upright round stem with a domed top."""
-    m.lathe([(r * 0.84, 0), (r * 1.04, h * 0.3), (r, h - r * 0.9), (r * 0.86, h - r * 0.42), (r * 0.5, h - r * 0.1), (r * 0.12, h)], at, color, "cloth",
-            rot, sides=9)
+    """An upright ribbed stem: thin at the foot, fattest a third of the way up, tapering to a paler domed top."""
+    with m.moved(at, rot):
+        ribbed(m, [(r * 0.74, 0), (r * 1.1, h * 0.3), (r * 1.0, h * 0.62), (r * 0.9, h - r * 0.9)], (0, 0, 0), color)
+        ribbed(m, [(r * 0.9, h - r * 0.9), (r * 0.8, h - r * 0.42), (r * 0.5, h - r * 0.1), (r * 0.14, h)], (0, 0, 0), _tint(CACTUS_PALE, 1.04))
 
 
 def _arm(m, r, out, y, up, turn, color, lean=0.0):
     """An arm of a saguaro: out from the trunk at `turn` degrees round it, then up."""
     with m.moved((0, 0, 0), (0, turn, 0)):
-        sweep(m, [(0, y, 0), (out * 0.6, y - 0.03 * out, 0), (out * 0.94, y + 0.14 * out, 0), (out + lean * 0.3, y + 0.45 * out, 0)], [r, r, r * 1.04, r],
-              color, "cloth", sides=8)
+        sweep(m, [(0, y, 0), (out * 0.5, y - 0.04 * out, 0), (out * 0.82, y + 0.03 * out, 0), (out * 0.98 + lean * 0.1, y + 0.2 * out, 0),
+                  (out + lean * 0.3, y + 0.46 * out, 0)], [r * 0.9, r, r * 1.06, r * 1.06, r], color, "cloth", ribs=6)
         _limb(m, r, up, (out + lean * 0.3, y + 0.42 * out, 0), color, (0, 0, -lean * 14))
 
 
@@ -500,6 +522,8 @@ def saguaro_a(m):
     _limb(m, 0.36, 5.2, (0, -0.1, 0), CACTUS, (2, 0, -3))
     _arm(m, 0.24, 1.1, 2.0, 2.0, 0, CACTUS)
     _arm(m, 0.21, 0.95, 2.8, 1.2, 170, CACTUS_DARK, 0.5)
+    for x, z, size in ((0.1, 0.05, 0.3), (-0.12, 0.12, 0.22), (0.02, -0.16, 0.2)):          # (it is in flower)
+        lump(m, size, size * 0.8, size, (x + 0.27, 5.02 - abs(x), z), CREAM, "cloth", sides=7, rows=3, smooth=80, foot=0.15)
     m.solid_round(0.34, 5.0)
 
 
@@ -517,7 +541,7 @@ def saguaro_c(m):
     _arm(m, 0.27, 1.25, 2.2, 2.6, 10, CACTUS)
     _arm(m, 0.25, 1.1, 3.0, 2.2, 150, CACTUS_DARK, -0.4)
     _arm(m, 0.22, 0.9, 3.9, 1.3, 260, CACTUS)
-    sweep(m, [(0, 4.4, 0), (0, 4.5, 0.8), (0, 4.0, 1.25), (0, 3.3, 1.3)], [0.2, 0.2, 0.19, 0.15], CACTUS_DARK, "cloth", sides=7)
+    sweep(m, [(0, 4.4, 0), (0, 4.5, 0.8), (0, 4.0, 1.25), (0, 3.3, 1.3)], [0.2, 0.2, 0.19, 0.15], CACTUS_DARK, "cloth", ribs=6)
     m.solid_round(0.4, 6.4)
 
 
@@ -596,7 +620,7 @@ def _pads(m, pads, fruit):
         lump(m, size, size * 1.15, size * 0.3, (x, y, z), CACTUS if k % 2 else CACTUS_PALE, "cloth", sides=8, rows=3, rough=0.07, rot=(0, turn, lean),
              smooth=50, foot=0.1)
     for x, y, z in fruit:
-        lump(m, 0.14, 0.2, 0.14, (x, y, z), RED, "cloth", sides=5, rows=2, smooth=50, foot=0.1)
+        lump(m, 0.24, 0.26, 0.24, (x, y - 0.04, z), RED, "cloth", sides=7, rows=3, rough=0.05, smooth=80, foot=0.12)
     m.solid_round(0.3, 0.7)
 
 
@@ -616,38 +640,48 @@ def prickly_b(m):
 @piece("desert", shadow=False)
 def barrel_cactus(m):
     for x, z, s in ((0, 0, 1.0), (0.52, 0.22, 0.62), (-0.2, 0.5, 0.45)):
-        m.lathe([(0.24 * s, 0), (0.36 * s, 0.22 * s), (0.36 * s, 0.56 * s), (0.22 * s, 0.76 * s), (0.08 * s, 0.8 * s)], (x, -0.04, z), CACTUS_DARK, "cloth",
-                (m.rnd.uniform(-8, 8), 0, m.rnd.uniform(-8, 8)), sides=9)
-        m.lathe([(0.1 * s, 0), (0.12 * s, 0.05 * s), (0.03 * s, 0.1 * s)], (x, 0.74 * s, z), YELLOW, "cloth", sides=6)
+        ribbed(m, [(0.24 * s, 0), (0.38 * s, 0.22 * s), (0.38 * s, 0.56 * s), (0.24 * s, 0.76 * s), (0.08 * s, 0.82 * s)], (x, -0.04, z), CACTUS_DARK,
+               (m.rnd.uniform(-8, 8), 0, m.rnd.uniform(-8, 8)), ribs=8)
+        lump(m, 0.26 * s, 0.16 * s, 0.26 * s, (x, 0.74 * s, z), YELLOW, "cloth", sides=7, rows=3, smooth=80, foot=0.2)
     m.solid_round(0.36, 0.7)
 
 
 def _sage(m, count, reach, tall, colors):
-    """Sagebrush: soft round balls of leaf, one against the next, the tallest in the middle."""
+    """Brush: soft round balls of leaf, one against the next, the tallest in the middle, and bare twigs standing out of
+    them (so that nobody takes it for a stone)."""
     for k in range(count):
         a = k * 2.4
         out = reach * 0.5 * math.sqrt(k / count)
         size = tall * (1.0 - 0.45 * k / count) * m.rnd.uniform(0.85, 1.1)
-        lump(m, size * 1.15, size, size * 1.05, (math.cos(a) * out, -size * 0.12, math.sin(a) * out), colors[k % len(colors)], "cloth", sides=7, rows=3,
-             rough=0.14, smooth=70, foot=0.22)
+        lump(m, size * 1.15, size, size * 1.05, (math.cos(a) * out, -size * 0.12, math.sin(a) * out), colors[k % len(colors)], "cloth", sides=8, rows=3,
+             rough=0.16, smooth=80, foot=0.2)
+    for k in range(count + 1):
+        a = k * 2.1 + 0.5
+        out = reach * m.rnd.uniform(0.08, 0.3)
+        h = tall * m.rnd.uniform(1.15, 1.55)
+        x, z = math.cos(a) * out, math.sin(a) * out
+        sweep(m, [(x, tall * 0.3, z), (x * 1.5, h * 0.72, z * 1.5), (x * 2.1 + m.rnd.uniform(-0.1, 0.1), h, z * 2.1)], [0.05, 0.04, 0.014], TWIG, "cloth",
+              sides=3)
 
 
 @piece("desert", shadow=False)
 def sage_a(m):
-    _sage(m, 5, 1.5, 0.95, (SAGE, (0.66, 0.66, 0.42), (0.52, 0.57, 0.36)))
+    """Grey-green sagebrush."""
+    _sage(m, 5, 1.5, 0.95, (SAGE, _tint(SAGE, 1.1), _tint(SAGE, 0.88)))
     m.solid_round(0.1, 0.3)
 
 
 @piece("desert", shadow=False)
 def sage_b(m):
-    _sage(m, 3, 0.95, 0.6, ((0.62, 0.64, 0.42), SAGE))
+    """A small yellow-green one."""
+    _sage(m, 3, 0.95, 0.6, (BRUSH_GREEN, _tint(BRUSH_GREEN, 0.9)))
     m.solid_round(0.1, 0.25)
 
 
 @piece("desert", shadow=False)
 def sage_c(m):
-    """A wide low one gone to straw at one side."""
-    _sage(m, 7, 2.3, 0.8, (SAGE, (0.66, 0.66, 0.42), (0.70, 0.40, 0.30), (0.52, 0.57, 0.36)))
+    """A wide low one, dry at one side."""
+    _sage(m, 7, 2.3, 0.8, (BRUSH_GREEN, _tint(BRUSH_GREEN, 1.1), _tint(SAGE, 0.9), _tint(BRUSH_GREEN, 0.88)))
     m.solid_round(0.1, 0.3)
 
 
