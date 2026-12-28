@@ -35,7 +35,9 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export_group("Inside")
 @export var holds := &""                  ## what is in it: gas, water, beer, notes
 @export var amount := 0.0                 ## litres, or whatever it counts
-@export var pours := 0.0                  ## a second, poured or drunk
+@export var pours := 0.0                  ## a second, poured
+@export var gulp := 0.0                   ## of `amount`, that one bite or gulp takes. 0: all of it in one go
+@export var food := 0.0                   ## strength (0 to 1) that one bite or gulp gives back
 @export var spills := 0.0                 ## a second, while it lies open on its side
 @export var gives := &""                  ## this kind of thing comes out of it, one at a time: `amount` of them
 @export var fills: Array[StringName] = [] ## parts of its model that show how full it is, nearly empty first (ThingParts)

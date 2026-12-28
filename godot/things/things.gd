@@ -5,7 +5,8 @@ extends Node
 ##   Things.here(self).take_away(thing)
 ## Late joiners are told what came and went.
 
-signal used_up(thing: Thing, by: Player)     ## host: somebody drank, ate or swallowed it. The rules say what that does
+signal used_up(thing: Thing, by: Player)     ## host: somebody took a bite or a gulp of it, or swallowed it (thing.def.food). The rules say what that does
+signal cash_found(amount: int, by: Player)   ## host: somebody picked up money. It is gone right after
 signal broke(thing: Thing, by: Player)       ## host: by: who threw it, or null. It is gone right after
 
 const SCENE := preload("res://things/thing.tscn")
@@ -63,6 +64,18 @@ func take_out(box: Thing, faster := Vector3.ZERO) -> Thing:
 	var room := HoldPose.box(box.solid)
 	var mouth := Vector3(room.get_center().x, room.end.y + 0.02, room.get_center().z)
 	return put_out(box.def.gives, box.in_frame().translated_local(mouth).orthonormalized(), box.solid.linear_velocity + faster, box.ride)
+
+
+## Host: he takes one bite or gulp of what he holds. With the last, a bottle stays in his hand, empty; food is gone.
+func consume(thing: Thing, by: Player) -> void:
+	if thing.is_queued_for_deletion():
+		return
+	var inside := thing.contents
+	if inside != null:
+		inside.take(thing.def.gulp if thing.def.gulp > 0.0 else inside.left)
+	used_up.emit(thing, by)
+	if thing.def.work != ThingDef.Work.DRINK and (inside == null or inside.is_empty()):
+		take_away(thing)
 
 
 ## Host: in pieces, where it is and as fast as it goes.
