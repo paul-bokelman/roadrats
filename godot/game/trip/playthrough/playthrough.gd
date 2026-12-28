@@ -13,6 +13,7 @@ const POURS_AT := 15.0                ## litres: then the spare can goes in
 const LOW := 30.0                     ## and at a stop already then, before it buys the next
 const STUCK := 8.0                    ## seconds at a standstill on the road: then the script lifts the rig past it, and counts it
 const PAST := 25.0                    ## metres
+const MENDS := 12.0                   ## seconds to carry a part back and fit it
 const TIES := 8.0                     ## seconds standing to tie a rope that came off
 const GIVES_UP := 8                   ## times the statue is fetched before the script gives up
 const FETCHES := 30.0                 ## seconds a crew takes to turn round for the statue and rope it again
@@ -32,7 +33,7 @@ var _began := 0
 var _load_sum := 0.0
 var _load_time := 0.0
 var _clock := Time.get_ticks_usec()
-var _can := false                    ## a full one is on the truck
+var _can := true                     ## a full one is on the truck: the spare rides along from the start
 var _gas_used: Array[float] = []
 var _gas_before := 100.0
 var _trace: FileAccess = null
@@ -146,6 +147,8 @@ func _care() -> void:
 		_fetch()
 	elif statue.aboard and ropes != null and ropes.count() < _run._tuning.ropes:
 		_tie()
+	elif not _run.truck.parts_off.is_empty():
+		_mend()
 	_stood = _stood + get_physics_process_delta_time() if _place.truck.velocity.length() < 0.5 and _run.truck.engine_runs() else 0.0
 	if _stood > STUCK:
 		_stood = 0.0
@@ -172,6 +175,20 @@ func _fetch() -> void:
 	_busy = false
 
 
+## Parts lie on the road: stop, and put each back by hand.
+func _mend() -> void:
+	_busy = true
+	while _place.truck.velocity.length() > 0.3:
+		await get_tree().physics_frame
+	for id: StringName in _run.truck.parts_off.duplicate():
+		await get_tree().create_timer(MENDS, false, true).timeout
+		for ride: Ride in [_place.truck, _place.trailer]:
+			if ride.parts.find(id) != null:
+				ride.parts.fit(id)
+		_count("parts fitted")
+	_busy = false
+
+
 ## A rope is off: stop, tie it, go on.
 func _tie() -> void:
 	_busy = true
@@ -188,7 +205,7 @@ func _pour(below: float) -> void:
 	if _can and _run.truck.gas < below and _run.pour_can():
 		_can = false
 		_count("fills")
-		_gas_before += 50.0
+		_gas_before += _run._tuning.can_litres
 
 
 func _shop(stop: int) -> void:

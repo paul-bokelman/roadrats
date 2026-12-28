@@ -1,13 +1,12 @@
 class_name TripShops
 extends Node
 ## Buying and stealing at the stops: look at a thing, use it, and the crew's cash pays; with a hand out as well, nobody pays.
-## What he gets is a Thing in his hand, and gone from the shelf for everybody; a plate of food is eaten on the spot. A jug stands
+## What he gets is a Thing in his hand, and gone from the shelf for everybody; food is a sandwich to eat by hand. A jug stands
 ## at every water barrel and is filled there. Whoever was robbed sells nothing any more (Keepers says what else he does).
 ## What somebody drinks or swallows goes to the rules from here.
 
 ## What the goods are once somebody has them in his hand.
-const KINDS: Dictionary[StringName, StringName] = {&"can": &"gas_can", &"beer": &"beer", &"pills": &"pills"}
-const FOOD := &"food"
+const KINDS: Dictionary[StringName, StringName] = {&"can": &"gas_can", &"beer": &"beer", &"pills": &"pills", &"food": &"sandwich"}
 const JUG := &"water_jug"
 const JUG_BESIDE := 0.75             ## metres from the barrel's middle, towards the road
 
@@ -95,7 +94,6 @@ func _draw_water(by: Player) -> void:
 
 func _sell(by: Player, stop: int, goods: GoodsSpot) -> void:
 	var run := _place.run
-	var who := str(by.slot)
 	if run.is_angry(stop) and not by.steals:
 		_place.hud.tell(by, "He won't sell you anything now.")
 		(_place.get_node(^"Keepers") as Keepers).refused(stop, by)
@@ -109,11 +107,8 @@ func _sell(by: Player, stop: int, goods: GoodsSpot) -> void:
 		return
 	_taken.append(_shelves.find(goods))
 	Net.tell_all(self, &"clear", [_taken])
-	if goods.item == FOOD:
-		run.eat(who)
-	else:
-		var at := goods.global_transform.orthonormalized()
-		Hands.of(by).perform(&"pick_up", _place.things.put_out(KINDS[goods.item], at))
+	var at := goods.global_transform.orthonormalized()
+	Hands.of(by).perform(&"pick_up", _place.things.put_out(KINDS[goods.item], at))
 
 
 func _has_room(by: Player) -> bool:
@@ -128,6 +123,10 @@ func _on_used_up(thing: Thing, by: Player) -> void:
 	match thing.kind:
 		&"beer": _place.run.drink_beer(str(by.slot))
 		&"pills": _place.run.swallow_pill(str(by.slot))
+		_:
+			match thing.def.holds:               # (his strength is his own: Hands gives it back)
+				&"food": _place.run.eat(str(by.slot))
+				&"water": _place.run.drink_water(str(by.slot))
 
 
 func _why_not(stop: int, goods: GoodsSpot, steals: bool) -> String:

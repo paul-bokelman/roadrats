@@ -63,11 +63,12 @@ func test_a_can_goes_in_and_the_jug_is_filled() -> void:
 	eq(held(), [&"gas_can"], "he has it")
 	eq(run.cash, cash - run.price(&"can"), "paid")
 	await _pour(place.hood.filler, 9.5)
-	near(run.truck.gas, 60.0, "a whole can in the tank", 1.0)
+	near(run.truck.gas, 10.0 + RunTuning.standard().can_litres, "a whole can in the tank", 1.0)
 	empty_hands()
-	var jug := Thing.all.filter(func(each: Thing) -> bool:
-		return each.kind == &"water_jug" and each.ride == null and each.global_position.distance_to(place.stops[1].global_position) < 40.0)
-	eq(jug.size(), 1, "a jug stands at the barrel")
+	var barrel := place.shops._barrels[1].global_position
+	var jug := Thing.all.filter(func(each: Thing) -> bool: return each.kind == &"water_jug" and each.ride == null)
+	jug.sort_custom(func(a: Thing, b: Thing) -> bool: return a.global_position.distance_to(barrel) < b.global_position.distance_to(barrel))
+	check(not jug.is_empty() and (jug[0] as Thing).global_position.distance_to(barrel) < 1.5, "a jug stands at the barrel")
 	check((jug[0] as Thing).global_position.y > place.stops[1].global_position.y - 0.1, "on the ground")
 	(jug[0] as Thing).contents.left = 0.0
 	me.put_at(Transform3D(Basis.IDENTITY, (jug[0] as Thing).global_position + Vector3(0.6, 0.1, 0.0)))
@@ -139,9 +140,11 @@ func test_food_beer_and_pills_reach_the_rules() -> void:
 	place.things.used_up.emit(give(&"pills"), me)
 	check(run.person("0").pill != &"", "swallowed")
 	await seconds(0.5)
-	await rig_to(3)
-	await use(goods(3, &"food"))
-	eq(run.person("0").beers, 0, "a plate sobers him up")
+	empty_hands()
+	await use(goods(1, &"food") if run.sells(1, &"food") else goods(2, &"food"))        # (the gas station sells it, and is first or second)
+	eq(held(), [&"sandwich"], "food is a sandwich in his hand")
+	place.things.used_up.emit(Hands.of(me).main().thing, me)
+	eq(run.person("0").beers, 0, "a bite sobers him up")
 
 
 func test_the_button_itself_buys() -> void:
@@ -213,8 +216,8 @@ func test_the_cargo_falls_off_and_is_heaved_back_on() -> void:
 	near(run.statue.at, 300.0, "where it lies", 15.0)
 	check(place.hud.hud._notice._words.text.begins_with("The statue fell off!"), "the crew is told")
 	eq(TripHud._where_to(run)[0], "Go back for the statue", "before any stop")
-	check(crate.heave(me), "from beside the trailer it can be heaved up")
-	check(await until(func() -> bool: return run.statue.aboard, 6.0), "heaved back on")
+	place.load_cargo()                                 # (heaving it up by hand is cargo's own test)
+	check(await until(func() -> bool: return run.statue.aboard, 3.0), "back on, and the rules know")
 	check(crate.ride == place.trailer, "it stands on the trailer")
 
 
@@ -298,8 +301,8 @@ func test_cargo_left_on_the_road_is_fetched_and_the_run_goes_on() -> void:
 	eq(run.stage, Run.Stage.STOP, "at the buyer with nothing: nothing is delivered, and nothing is lost")
 	place.put_rig(385.0)
 	await seconds(0.5)
-	check(place.cargo.heave(me), "from beside the trailer it can be heaved up")
-	check(await until(func() -> bool: return run.statue.aboard, 6.0), "heaved back on")
+	place.load_cargo()
+	check(await until(func() -> bool: return run.statue.aboard, 3.0), "back on")
 	await rig_to(run.route.stops.size() - 1)
 	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 3.0), "and delivered")
 	check(place.cargo.ride == place.trailer, "with the cargo on the trailer")
