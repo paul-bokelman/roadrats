@@ -10,7 +10,7 @@ SOOT = (0.30, 0.26, 0.30)
 FOIL = (0.80, 0.82, 0.86)
 TENT_RED = (0.80, 0.34, 0.25)
 BOARD_RED = (0.82, 0.30, 0.24)
-HOOD = (0.90, 0.84, 0.70)          # a wagon's canvas after some summers
+HOOD = SAND_PALE                   # a wagon's canvas after some summers (near white blows out at midday)
 
 
 # --- Tools of this file ------------------------------------------------------------------------------
@@ -664,7 +664,7 @@ def cowboy_camp_things(m):
 
 # --- The picture show -----------------------------------------------------------------------------
 
-SHEETS = (WHITE, CREAM, (0.84, 0.90, 0.93), HOOD, (0.96, 0.84, 0.84), WHITE)
+SHEETS = (CREAM, SAND_PALE, CANVAS, CREAM, HOOD, CANVAS)
 
 
 def car_seat(m, color):

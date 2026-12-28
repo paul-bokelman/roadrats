@@ -48,7 +48,7 @@ func _on_the_flat(args: Dictionary[String, String]) -> void:
 		var find := (defs[i] as FindDef).scene.instantiate() as Find
 		_place.add_child(find)
 		find.position.x = (i - (defs.size() - 1) * 0.5) * APART
-		find.lit = args.has("lit")
+		find.lit = args.has("lit") or ($Air as DesertAir).day >= 0.8
 		if defs.size() == 1:                              # (its board, as it stands at the road: here beside the track)
 			var board := (defs[i] as FindDef).sign.instantiate() as Node3D
 			_place.add_child(board)
@@ -66,6 +66,7 @@ func _to_the_desert(seed_to_use: int, place: int, args: Dictionary[String, Strin
 	for i: int in finds.all().size():
 		var slot := road.finds()[i]
 		print("find %d: %s (%s) at %d m along the road, %d m off it%s" % [i, finds.all()[i].id, slot.kind, slot.metres, road.distance(slot.place.origin), ", lit" if finds.all()[i].lit else ""])
+	finds.lights(($Air as DesertAir).day >= 0.8)
 	_place.global_transform = road.finds()[place].place
 	if args.has("road"):            # (from the driver's seat, so many metres before the find's board)
 		var board := finds.signs()[place].global_position

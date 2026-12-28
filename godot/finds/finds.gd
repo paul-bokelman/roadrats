@@ -2,15 +2,16 @@ class_name Finds
 extends Node3D
 ## Every find of a run, put out on the road's places for them: one of these in the place, on every machine. The seed alone
 ## says which find lies where and whose lamp is on, so nothing is sent.
-##   finds.setup(road, seed)      finds.all()
+##   finds.setup(road, seed)      finds.all()      finds.lights(dark)
 
-const LIT := 2                     ## at most this many have a lamp left on
-const SIGN_OUT := 8.2              ## metres from the middle of the road to a find's board: the rig passes inside it
+const LIT := 2                     ## at most this many have a lamp left on all day
+const SIGN_OUT := 1.7              ## metres beyond the verge to a find's board: the rig passes inside it
 const SIGN_BEFORE := 7.0           ## metres before the track leaves the road
 const SIGN_SUNK := 0.25            ## the land beside the road may lie a little lower than the road
 
 var _all: Array[Find] = []
 var _signs: Array[Node3D] = []
+var _left_on: Array[int] = []
 
 
 ## A find on each of the road's places for them, by its kind and the run's seed.
@@ -22,7 +23,7 @@ func setup(road: Road, seed_to_use: int) -> void:
 		kinds.append(slot.kind)
 	put_out(places, kinds, seed_to_use)
 	for i: int in _all.size():
-		_stand_sign(Content.find(&"find", _all[i].id) as FindDef, _at_the_road(road, places[i].origin))
+		_stand_sign(Content.find(&"find", _all[i].id) as FindDef, _at_the_road(road.finds()[i]))
 
 
 ## A find on each place (the middle of its flat ground, +Z towards its track), of the kind asked for there.
@@ -39,8 +40,15 @@ func put_out(places: Array[Transform3D], kinds: Array[StringName], seed_to_use: 
 		add_child(find)
 		find.global_transform = places[i]
 		_all.append(find)
-	for i: int in lit(defs.size(), seed_to_use):
-		_all[i].lit = true
+	_left_on = lit(defs.size(), seed_to_use)
+	lights(false)
+
+
+## From dusk every find shows its lamp, so each is seen from the road (the run's day says when); by day only those whose
+## lamp was left on.
+func lights(dark: bool) -> void:
+	for i: int in _all.size():
+		_all[i].lit = dark or i in _left_on
 
 
 func all() -> Array[Find]:
@@ -60,17 +68,13 @@ func _stand_sign(def: FindDef, at: Transform3D) -> void:
 	_signs.append(board)
 
 
-## Where the board of a find stands: beside the road on the find's side, a little before its track leaves (the track that
-## ends at the find), its +X away from the road, so its arrow points down the track from either way.
-static func _at_the_road(road: Road, find: Vector3) -> Transform3D:
-	var leaves := road.nearest(find)
-	for track: PackedVector2Array in road.tracks:
-		if track[-1].distance_to(Vector2(find.x, find.z)) < 2.0:
-			leaves = road.nearest(Vector3(track[0].x, find.y, track[0].y))
-	var here := road.at(maxf(leaves - SIGN_BEFORE, 0.0))
-	var right := Vector3(here.basis.x.x, 0.0, here.basis.x.z).normalized()
-	var out := right * (1.0 if (find - here.origin).dot(right) > 0.0 else -1.0)
-	return Transform3D(Basis(out, Vector3.UP, out.cross(Vector3.UP)), here.origin + out * SIGN_OUT + Vector3.DOWN * SIGN_SUNK)
+## Where the board of a find stands: on the verge where its track leaves the road (`RoadSlot.junction`), a little before
+## it, its +X away from the road, so its arrow points down the track from either way.
+static func _at_the_road(slot: RoadSlot) -> Transform3D:
+	var right := Vector3(slot.junction.basis.x.x, 0.0, slot.junction.basis.x.z).normalized()
+	var back := Vector3(slot.junction.basis.z.x, 0.0, slot.junction.basis.z.z).normalized()
+	var out := right * slot.side
+	return Transform3D(Basis(out, Vector3.UP, out.cross(Vector3.UP)), slot.junction.origin + back * SIGN_BEFORE + out * SIGN_OUT + Vector3.DOWN * SIGN_SUNK)
 
 
 ## Which find lies on each place: of its kind while there are any, and never the same one twice while there are others.
