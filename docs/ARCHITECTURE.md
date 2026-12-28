@@ -135,7 +135,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 - Numbers: `rules/run_tuning.tres`. The day lasts `day_seconds` (1080) from setting off to nightfall. Gas: `gas_per_metre` for every metre under power and `gas_per_second` times the pedal squared, so a tank lasts about 3 km driven gently and 2 km with the foot down, and nothing while it rolls; `coughs_below` 8% of a tank; a can is 40 litres. The buyer: `pay_body`, `pay_piece` each, `pay_daylight` for a whole day left; `cash` 60 at the start.
 
 ## The road and the desert (`world/`)
-One seed makes one road, about 11.4 km, and the land round it, the same on every machine: only the seed is sent. `Desert` is the node, `Road` the route (data only, no scene needed).
+One seed makes one road, about 4.5 km, and the valley it runs through, the same on every machine: only the seed is sent. `Desert` is the node, `Road` the route (data only, no scene needed).
 
 | To know or do | Use |
 |---|---|
@@ -144,21 +144,32 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 | The road at a distance from the start (-Z ahead) | `road.at(metres)`, `road.length` |
 | How far along something is, and how far off the road | `road.nearest(position)`, `road.distance(position)` |
 | What kind of road it is | `road.kind_at(metres)`, `road.stretch_at(metres)` (`RoadStretch`: kind, `paved`, `event`, `slot`) |
-| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_4"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 1 cm over 40 x 30 m), +Z towards the road. Always on the right, so the rig comes in at its +X end and leaves forwards |
+| Where a stop goes | `road.slot(&"start")`, `&"stop_1"` to `&"stop_3"`, `&"buyer"`: `place` is the middle of 48 x 34 m of flat ground, exactly at its height (within 1 cm over 40 x 30 m), +Z towards the road. Always on the right, so the rig comes in at its +X end and leaves forwards |
 | Where an event happens | `road.slot(&"stampede")`, `&"dust_devil"`, `&"ravine"`: `from`, `to`, `place` (-Z ahead) |
 | The next stop | `road.next_stop(metres)` |
+| Where the road is bad | `road.troubles()`, `road.trouble_at(metres)`: `RoadTrouble` with `kind` (`washboard`, `ruts`, `rocks`, `loose_climb`, `sand`, `washout`), `from`, `to`, `hard` (0 to 1, more towards the buyer), `speed()` (what it can be taken at), a washout's `gap` and `at`, `way_at(metres)` (how far off the middle the way round runs) |
+| Things to find off the road | `road.finds()`: 5 to 7 `RoadSlot`s with `kind` (`wreck`, `shack`, `camp`), `metres`, `place` in the middle of 14 x 14 m of flat ground 20 to 120 m off, +Z towards the road; `junction` is where its track leaves the road (on the verge 6.5 m from the centre line on its `side`, -Z ahead: a sign stands here), `junction_metres` how far along; `road.tracks` are the wheel tracks themselves |
+| How wide the valley is at a place | `road.room_left[i]`, `room_right[i]` (metres of floor from the centre line, per 2 m sample), `rim_left[i]`, `rim_right[i]` (the wall's height; below 0 the side is a drop) |
+| How far outside the valley's floor a place is | `land.valley.read(x, z)`: `x` metres past the foot of the side (negative on the floor), `y` the wall's height there, `w` 1 where the side is a drop |
 | Height of the ground or road | `desert.height(x, z)` |
+| What the wheels or feet are on | `desert.surface(position)` (`&"tar"`, `&"dirt"`, `&"sand"`, `&"soft_sand"`, `&"rock"`), `desert.softness(position)` (0 firm to 1 axle-deep) |
 | Keep the ground solid round something that moves | `desert.follow(node)`: every player and the truck |
 | Put somebody down far from everyone | `desert.prepare_solid(place)` first (solid within 12 m at once), then `follow`; `prepare(place)` if the camera goes too |
-| Has it fallen to its death: into the ravine or the gorge, or off the climb onto the leg below | `Drop`, an `Area3D` in group `drops` |
+| Has it fallen to its death: into the ravine, or off the edge of the valley | `Drop`, an `Area3D` in group `drops` |
+| The world without what stands in it (tests, pictures of the land alone) | `desert.bare = true` before `build` |
 
-- **The order** of stretches differs by seed: flats, canyon, climb (switchbacks, then a ledge over a gorge), hills, ravine, with quiet road past stops and through events. Stops and events never share a stretch.
+- **A valley, not a plain.** `RoadValley` gives every 2 m of road its room to each side and what ends it: a mesa wall 42 to 78 m high, or a drop of 75 m to low land (the ledge of the climb, and one side of the dirt hills). `Valley` turns that into a field over the map (16 m cells: metres outside the floor, the wall's height, how much of a drop), and `Land` raises the walls from it: scree, a cliff, a bench, a second cliff, the cap; crooked, with promontories, and buttes alone on the floor. Between two passes of the road at least 80 m of rock stays. Nothing can be driven or walked out: `test_nobody_leaves_the_valley` floods the ground from the road over every slope a person can climb.
+- **The order** of stretches differs by seed: two of flats (120 to 240 m of room), two of hills (one of them dirt, with a drop on one side), a canyon (17 m of room), the climb (two hairpins, then a ledge with the wall on one side and the drop on the other), the ravine, with quiet road past stops and through events. Stops and events never share a stretch. Nothing is straight for more than 270 m.
+- **Bad road is in the ground itself**, where a wheel finds it: `road.rough(metres, across)` is the fine shape (washboard waves, ruts, the ditch of a washout), laid into the ribbon every 0.5 m; `road.swell()` the broad one, which the land beside takes too (a dune over the road, a washout's gully); `road.soft()` how deep sand is. Rocks are bodies of their own. One about every 250 to 400 m, never at a stop; an event's stretch gets washboard at most. Sizes are made for the truck's springs: washboard (waves 1.9 m long, 5.6 to 7.5 cm) and the holes in ruts jolt a wheel above `trouble.speed()` and not below it. The solid ribbon has its grip by what it is: tar 1.0, dirt 0.85, sand 0.75, a loose climb 0.5 (`PhysicsMaterial.friction`).
+- **The floor** rises and falls: dune fields, shelves of rock 2 m high, dry washes, drifts of sand against the walls; where each lies changes by stretch. Sand and rock take their colours from look's five stretches (`Land._paint_moods`, `docs/ART.md`). Faces of the ground that rise more than they are wide, and those that touch them, are a second surface in look's `rock` material, which draws the strata and lays dust on what is flat; the sand at a cliff's foot has that dust's colour, so no saw's edge shows.
+- **Nobody scrambles out:** the noise that makes a wall crooked can lay it back into a ramp, so 30 m behind where the foot would be without it stands a cap of 18 m that is steep everywhere (`valley_cap`).
 - **The ravine's deck** (`RavineDeck`, group `ravine_decks`) is a plain one for looking at the world alone: in a run `RoadEvents` takes it away and puts the bridge there. The gap in the road is exactly 32 m (`ravine_gap`), from rim to rim 30.8 m.
-- **Off the climb:** its `Drop` is a band in the air before each cliff, 6 m over the lower road, so whoever drives, walks or jumps about down there never touches it.
+- **Off the edge:** `Drop.along_rims` puts a band under every drop side, 16 m under the road, left out where another part of the road passes below.
 - **The dirt road's shape** (`RoadShape`): two ruts 6 cm deep, a pale strip between them, berms 10 cm high. The `dirt` material is untouched: the ribbon hands it a UV.x that says how driven a place is (0 in a rut, sand on the strip) instead of its metres from the middle.
-- **Truck and trailer:** the road is 3.5 m to each side and drivable to 5.3 m; no ditch beside it. A careless driver's trailer stays within 3 m of the middle. The stops' lanes (`RigWay`) are held free and level by `test_lanes.gd`. Near a stop nothing solid of the desert stands within 34 m to either side, from behind the pad to 17 m beyond the middle of the road, so the rig can turn round either way.
+- **Truck and trailer:** the road is 3.5 m to each side and drivable to 5.3 m; no ditch beside it; the foot of a cliff is never nearer than 9 m to its middle, the lip of a drop 9.5 m. The stops' lanes (`RigWay`) are held free and level by `test_lanes.gd`.
 - **Loading:** the ground is squares that get coarser with distance, seen to the horizon; it follows the camera. What is solid follows whatever is `follow`ed, 96 m round each. Everything is made in threads and shown when ready. The camera's `far` must be `Desert.SIGHT`.
-- **Budget** (tests hold the first two): built in 6 s at most (1.1 to 1.6 s on an M5), 330 squares of ground at most; about 230 draw calls and 1 million triangles in the canyon, the densest place.
+- **Budget** (tests hold the first two): built in 6 s at most, 330 squares of ground at most.
+- **Look at it from above:** `tools/godot.sh --headless --path godot --script res://world/world_map.gd -- --seed=1,3,7 --out=/abs/map` draws a map of each (`--list` only says what is where, `--flood` tints what can be reached on foot, `--probe=1300` the land across the road there).
 
 ### What stands in the land (`world/scenery*.gd`, `kit/desert/`)
 `SceneryPlan` decides from the road's own dice what stands where; `Scenery` shows it and makes it solid. Nothing here goes over the network. Its numbers are in `scenery_tuning.tres`.
