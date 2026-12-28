@@ -1185,27 +1185,6 @@ def mark_tower(m):
 
 
 @piece("desert")
-def mark_dino(m):
-    """A roadside giant: a plaster long-neck somebody built to sell petrol, patched and sun-bleached, still smiling."""
-    green, pale = (0.47, 0.66, 0.47), (0.86, 0.84, 0.62)
-    sweep(m, [(0, 0.6, -15), (0.6, 2.2, -10.5), (0.2, 6.2, -5.5), (0, 8.4, -0.5), (0, 9.4, 3.5), (0, 13.5, 6.6), (0.3, 18.0, 8.2), (0.5, 20.4, 9.6), (0.5, 20.0, 12.2)],
-          [0.4, 1.3, 3.0, 4.0, 3.2, 1.9, 1.5, 1.8, 1.0], green, "plaster", sides=9, smooth=70)
-    sweep(m, [(0, 5.0, -5.0), (0, 5.4, -0.5), (0, 7.0, 3.6), (0, 12.0, 6.9)], [2.2, 3.2, 2.4, 1.2], pale, "plaster", sides=7, smooth=70)
-    for x, z, lean in ((-2.6, -3.4, 5), (2.6, -3.0, -4), (-2.4, 2.4, -6), (2.5, 2.9, 4)):
-        m.lathe([(1.5, 0), (1.25, 0.6), (1.1, 3.4), (1.5, 6.2)], (x, -0.3, z), green if x < 0 else _tint(green, 0.93), "plaster", (lean, 0, lean * 0.6), sides=8)
-        m.solid_round(1.2, 5.5, (x, 0, z))
-    for x in (-1, 1):
-        lump(m, 0.7, 0.7, 0.4, (0.5 + x * 1.35, 20.6, 10.4), CREAM, "plaster", sides=6, rows=3, rot=(0, x * 70, 0), smooth=70, foot=0.1)
-        lump(m, 0.3, 0.3, 0.3, (0.5 + x * 1.55, 20.8, 10.5), PLUM, "plaster", sides=5, rows=2, smooth=70, foot=0.1)
-    m.tube([(-0.5, 19.5, 12.0), (0.5, 19.2, 12.9), (1.5, 19.5, 12.0)], 0.12, PLUM, "plaster", sides=4)
-    for k, (y, z, s) in enumerate(((10.9, -2.5, 1.5), (11.6, 0.0, 1.9), (11.6, 2.4, 1.6), (9.4, -5.2, 1.2), (6.4, -8.4, 0.9))):
-        m.box((0.3, s, s), (0, y - 0.2, z), ORANGE if k % 2 else YELLOW, "plaster", rot=(45, 0, 0), bevel=0.08)
-    m.box((2.2, 1.8, 0.2), (3.2, 6.0, -1.5), pale, "plaster", rot=(0, 80, 6), bevel=0.05)          # (a patch)
-    m.solid((6, 6, 12), (0, 5.2, -1))
-    m.solid((3, 10, 4), (0, 11, 7.5))
-
-
-@piece("desert")
 def mark_tail(m):
     """The tail of an airliner, standing out of the sand where it came down long ago."""
     with m.moved((0, -2.0, 0), (-16, 20, 7)):
@@ -1249,28 +1228,6 @@ def mark_crane(m):
     m.solid((2.0, 6.0, 2.0), (-5.0, 0, 20), (0, 0, 0))
 
 
-def _buried_car(m, color, second, lean, deep):
-    """A car standing on its nose in the sand, its tail in the air."""
-    with m.moved((0, -deep, 0), (lean, 0, m.rnd.uniform(-5, 5))):
-        m.box((1.9, 5.0, 1.0), (0, 0, 0), color, "paint", bevel=0.25, taper=0.92)
-        m.box((1.6, 2.1, 0.7), (0, 1.9, 0.75), PLUM, "paint", bevel=0.2, taper=0.84)
-        m.box((1.5, 1.7, 0.12), (0, 2.1, 1.46), second, "paint", bevel=0.04)
-        for x in (-1, 1):
-            m.box((0.16, 1.1, 0.5), (x * 0.86, 4.2, -0.5), second, "paint", rot=(-14, 0, 0), bevel=0.06, taper=0.4)
-            m.cyl(0.42, 0.3, (x * 0.92, 3.9, 0.1), PLUM, "rubber", sides=9, lie="x")
-        m.box((1.96, 0.2, 0.2), (0, 4.9, 0.3), STEEL, "steel", bevel=0.05)
-
-
-@piece("desert")
-def mark_cars(m):
-    """Seven cars planted nose down in a row by somebody with a tractor and an idea."""
-    paints = [(RED, CREAM), (TEAL, CREAM), (YELLOW, PLUM), (MINT, CREAM), (ORANGE, CREAM), (CREAM, RED), (NAVY_FADED, CREAM)]
-    for k, (color, second) in enumerate(paints):
-        with m.moved((-13.5 + k * 4.5, 0, m.rnd.uniform(-0.4, 0.4)), (0, m.rnd.uniform(-8, 8), 0)):
-            _buried_car(m, color, second, 24 + m.rnd.uniform(-7, 7), 1.5 + m.rnd.uniform(-0.3, 0.5))
-        m.solid((1.9, 3.4, 2.6), (-13.5 + k * 4.5, 0, 0.8))
-
-
 @piece("desert")
 def mark_screen(m):
     """A drive-in's screen, still standing in front of nobody; some of its panels have blown away."""
@@ -1312,25 +1269,6 @@ def mark_ribs(m):
         lump(m, 1.3, 1.3, 0.9, (x * 1.45, 1.4, 18.6), PLUM, "plaster", sides=6, rows=3, rot=(0, x * 60, 0), smooth=45, foot=0.1)
         sweep(m, [(x * 1.6, 2.2, 15.8), (x * 3.6, 3.4, 15.4), (x * 4.8, 5.6, 16.2)], [0.5, 0.4, 0.12], BONE, "plaster", sides=5)
     m.solid((4.0, 3.0, 6.5), (0, 0, 17.5))
-
-
-@piece("desert")
-def mark_boat(m):
-    """A fishing boat, high and dry on a dune, a long way from any water."""
-    c = Crag(m, 10, 0.1, 0.2)
-    c.band(c.ring(40, 30, wob=0.06), -1.0, c.ring(20, 12), 3.6, SAND, 0.6, "sand")
-    hull = [(-2.6, -8.5), (2.6, -8.5), (3.3, -2.0), (2.6, 5.5), (0, 10.5), (-2.6, 5.5), (-3.3, -2.0)]
-    with m.moved((0, 2.4, 0), (4, 30, 15)):
-        m.extrude([(x * 0.62, z * 0.9) for x, z in hull], 1.8, (0, 0, 0), RUST, "paint", bevel=0.4, along="y")
-        m.extrude(hull, 2.0, (0, 1.5, 0), TEAL, "paint", bevel=0.3, along="y")
-        m.extrude([(x * 1.03, z * 1.01) for x, z in hull], 0.5, (0, 3.3, 0), CREAM, "paint", bevel=0.12, along="y")
-        m.box((3.4, 3.0, 4.2), (0, 3.7, -3.6), CREAM, "paint", bevel=0.2, taper=0.9)
-        m.box((3.5, 0.9, 1.6), (0, 5.2, -1.8), PLUM, "paint", bevel=0.1)
-        m.box((3.9, 0.3, 4.8), (0, 6.7, -3.6), RED, "paint", rot=(0, 0, 3), bevel=0.1)
-        m.box((0.3, 9.5, 0.3), (0, 3.6, 1.6), WOOD_DARK, "wood", rot=(0, 0, 3), bevel=0.05)
-        m.box((0.2, 6.0, 0.2), (0, 9.0, 1.7), WOOD, "wood", rot=(62, 0, 0), bevel=0.04)
-    m.solid((22, 3.4, 13))
-    m.solid((8, 6, 16), (-1.2, 2.4, 0), (0, 30, 0))
 
 
 @piece("desert")
