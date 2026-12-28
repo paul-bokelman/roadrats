@@ -561,7 +561,7 @@ def _joshua(m, trunk, limbs):
         b = Vector(end)
         mid = a.lerp(b, 0.55) + Vector((0, -0.25, 0))
         sweep(m, [tuple(a), tuple(mid), tuple(b)], [r * 1.15, r, r * 0.9], WOOD_DARK if k % 2 else WOOD, "cloth", sides=6, rough=0.1)
-        lump(m, 1.15, 1.0, 1.15, (b.x, b.y - 0.3, b.z), JOSHUA if k % 2 else CACTUS_PALE, "cloth", sides=7, rows=3, rough=0.2, smooth=30, foot=0.12)
+        lump(m, 1.15, 1.0, 1.15, (b.x, b.y - 0.3, b.z), JOSHUA if k % 2 else CACTUS_PALE, "cloth", sides=8, rows=3, rough=0.16, smooth=80, foot=0.12)
         for s in range(4):
             turn = s * 90 + k * 37
             m.lathe([(0.11, 0), (0.02, 0.62)], (b.x, b.y + 0.15, b.z), JOSHUA, "cloth", (58, turn, 0), sides=4)
@@ -601,7 +601,7 @@ def _yucca(m, blades, reach, stalk):
                 (lean, turn, 0), sides=4)
     if stalk:
         sweep(m, [(0, 0.1, 0), (0.05, stalk * 0.6, 0), (0.16, stalk, 0.04)], [0.045, 0.04, 0.035], STRAW, "cloth", sides=5)
-        lump(m, 0.42, 0.9, 0.42, (0.16, stalk - 0.2, 0.04), CREAM, "cloth", sides=6, rows=3, rough=0.14, smooth=30, foot=0.1)
+        lump(m, 0.42, 0.9, 0.42, (0.16, stalk - 0.2, 0.04), CREAM, "cloth", sides=7, rows=3, rough=0.1, smooth=80, foot=0.1)
     m.solid_round(0.2, 0.6)
 
 
