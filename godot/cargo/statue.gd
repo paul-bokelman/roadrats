@@ -24,6 +24,7 @@ var _lifts := false                   ## it is on its way up
 var _pull := 0.0                      ## 1: where it lay, 0: in its place
 var _pulled_from := Transform3D.IDENTITY
 var _heaved_by: Player = null          ## host: who began it
+var _heaved_from := Vector3.ZERO      ## host: where it lay, in the world: who stands there still helps as it goes up
 var _helping: Array[Player] = []      ## host: who heaves now
 var _heave_looks := 0
 var _went := Vector3.ZERO             ## its speed one step ago
@@ -151,6 +152,7 @@ func heave(by: Player = null) -> bool:
 		return false
 	var onto := _heave_onto()
 	_heaved_by = by
+	_heaved_from = place().origin
 	_helping = _helpers(by)
 	for hands: Hands in holders.duplicate():
 		Net.tell_all(hands, &"has_heavy", [null])
@@ -168,7 +170,8 @@ func heave(by: Player = null) -> bool:
 func _helpers(by: Player) -> Array[Player]:
 	var out: Array[Player] = []
 	for one: Player in Player.everyone:
-		if one == by or not one.down and not one.spent and one.seat == null and one.place().origin.distance_to(place().origin) < numbers.helpers_within:
+		var feet := one.place().origin
+		if one == by or not one.down and not one.spent and one.seat == null and minf(feet.distance_to(place().origin), feet.distance_to(_heaved_from)) < numbers.helpers_within:
 			out.append(one)
 	return out
 

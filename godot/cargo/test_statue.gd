@@ -155,3 +155,77 @@ func test_a_ledge_of_two_metres_takes_a_piece_and_a_step_only_cracks_it() -> voi
 	check(statue.pieces_off.size() >= 1 and statue.pieces_off.size() <= 2, "a ledge: a piece or two")
 	check(statue.heave(me), "and it can be heaved back up from there")
 	check(await until(func() -> bool: return statue.ride == trailer and statue.stands() and not statue.is_heaved(), 8.0), "onto the trailer")
+
+
+func _lies_beside() -> void:
+	statue.put_at((trailer.global_transform * Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(2.4, 0.45, -0.6))).orthonormalized())
+
+
+## Seconds until it stands on the trailer again, and what it cost me.
+func _heave_with(friends: Array[Player], near: int) -> Vector2:
+	_lies_beside()
+	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(2.6, 0.05, -2.0)))
+	for i in friends.size():
+		friends[i].put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * (Vector3(3.3, 0.05, 0.6 - i) if i < near else Vector3(30.0 + i, 0.05, 0.0))))
+	me.refresh(1.0)
+	await seconds(1.0)
+	var had := me.strength
+	check(statue.heave(me), "they heave")
+	var took := 0
+	while took < 1200 and not (statue.ride == trailer and statue.stands() and not statue.is_heaved()):
+		await steps(1)
+		took += 1
+	return Vector2(took / 120.0, had - me.strength)
+
+
+func test_friends_heave_it_up_faster_and_each_pays_less() -> void:
+	var friends: Array[Player] = [friend(Vector3(30, 0, 0), 1), friend(Vector3(31, 0, 0), 2)]
+	var alone := await _heave_with(friends, 0)
+	var two := await _heave_with(friends, 1)
+	var three := await _heave_with(friends, 2)
+	print("    heaved up: alone %.1f s for %.2f of his strength; two %.1f s for %.2f each; three %.1f s for %.2f each" % [alone.x, alone.y, two.x, two.y, three.x, three.y])
+	near(alone.x, 6.0, "alone: six seconds", 0.3)
+	near(two.x, 2.5, "two: two and a half", 0.3)
+	check(three.x < two.x - 0.3, "three: quicker still")
+	check(two.y < alone.y * 0.5 and three.y < two.y, "and each pays far less")
+
+
+func test_two_carry_it_much_faster_than_one_drags_it() -> void:
+	var other := friend(trailer.global_transform * Vector3(4.0, 0.05, -1.1), 1)
+	Hands.give(other)
+	var his := other.local.input.script_intent
+	statue.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(4.0, 0.05, 0.0)))
+	me.put_at(Transform3D(Basis.IDENTITY, trailer.global_transform * Vector3(4.0, 0.05, 1.1)))
+	me.yaw = trailer.global_rotation.y
+	other.yaw = trailer.global_rotation.y + PI
+	await seconds(1.0)
+	Net.tell_all(Hands.of(me), &"has_heavy", [statue])
+	Net.tell_all(Hands.of(other), &"has_heavy", [statue])
+	wants.reach_held = true
+	his.reach_held = true
+	await seconds(1.0)
+	check(Hands.of(me).heavy.is_lifted() and statue.global_position.y > trailer.global_position.y + 0.2, "it hangs between them: %.2f" % statue.global_position.y)
+	var was := statue.global_position
+	var had := me.strength
+	wants.move = Vector2(0, 1)
+	his.move = Vector2(0, -1)
+	await seconds(4.0)
+	var went := statue.global_position.distance_to(was)
+	print("    two carry it %.2f m in 4 s for %.2f of his strength each; both hold it: %s; whole: %s" % [went, had - me.strength, statue.holders.size() == 2, statue.is_whole()])
+	check(went > 4.0, "far faster than one drags it (about 2 m): %.2f m" % went)
+	check(statue.holders.size() == 2 and statue.is_whole(), "and it stays in their hands, whole")
+	wants.move = Vector2.ZERO
+	his.move = Vector2.ZERO
+	wants.reach_held = false
+	his.reach_held = false
+	Net.tell_all(Hands.of(other), &"has_heavy", [null])     # (a friend played here has nobody to ask for him)
+	await seconds(2.0)
+	check(statue.holders.is_empty() and statue.is_whole(), "set down, nothing breaks: a blow of %.1f, held by %d, off %s" % [statue.last_blow, statue.holders.size(), statue.pieces_off])
+
+
+func test_it_lies_on_the_trucks_bed() -> void:
+	statue.put_on(truck, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, truck.deck_height + 0.5, 0.6)))
+	statue.stir()
+	await seconds(3.0)
+	check(statue.ride == truck and not statue.stands() and statue.is_resting(), "it lies there and sleeps: on %s, at %s" % [statue.ride, statue.in_frame().origin])
+	check(statue.is_whole() and cargo.aboard, "whole, and aboard")
