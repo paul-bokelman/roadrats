@@ -10,18 +10,10 @@ height = 12.7
 radius = 0.24
 height = 12.1
 
-[sub_resource type="CylinderShape3D" id="solid3"]
-radius = 0.26
-height = 12
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(5.9, 4, 0.4)
 
-[sub_resource type="CylinderShape3D" id="solid4"]
-radius = 0.26
-height = 12
-
-[sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(6.4, 4.2, 0.4)
-
-[sub_resource type="BoxShape3D" id="solid6"]
+[sub_resource type="BoxShape3D" id="solid4"]
 size = Vector3(4.7, 3, 0.36)
 
 [node name="SignGas" type="StaticBody3D"]
@@ -37,17 +29,9 @@ position = Vector3(2.5, 6.05, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(-2.5, 6, 0)
+position = Vector3(-0.15, 10.3, 0)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(2.5, 6, 0)
-shape = SubResource("solid4")
-
-[node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(0.2, 10.4, 0)
-shape = SubResource("solid5")
-
-[node name="Solid6" type="CollisionShape3D" parent="."]
 position = Vector3(0, 6.7, 0)
-shape = SubResource("solid6")
+shape = SubResource("solid4")

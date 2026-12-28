@@ -36,7 +36,7 @@ def tank_tower(m):
     for sx in (-1, 1):
         for sz in (-1, 1):
             lean = (-sx * 5.0 + m.rnd.uniform(-1.2, 1.2), -sz * 5.0 + m.rnd.uniform(-1.2, 1.2))
-            post(m, (sx * foot, 0, sz * foot), deck + 0.05, 0.16, m.rnd.choice((WOOD_DARK, WOOD)), "wood", lean, square=True, top=0.8)
+            post(m, (sx * foot, 0, sz * foot), deck + 0.05, 0.16, m.rnd.choice((WOOD_DARK, WOOD)), "wood", lean, square=True, solid=False, top=0.8)
             m.box((0.6, 0.12, 0.6), (sx * foot, 0, sz * foot), CONCRETE, "plaster", (0, m.rnd.uniform(0, 40), 0), bevel=0.03)
     m.rounds = 1
     for turn in (0, 90, 180, 270):       # (braces: none of them the same)
@@ -49,6 +49,9 @@ def tank_tower(m):
                 m.box((0.07, long, 0.14), (-way * wide / 2, low, foot - (low + high) / 2 * (foot - head) / deck + 0.04), m.rnd.choice((WOOD, WOOD_PALE, WOOD_DARK)), "wood",
                       (-4.5, 0, -way * math.degrees(math.atan2(wide, high - low)) + m.rnd.uniform(-3, 3)), bevel=0.012)
             m.box((head * 2 + 0.5, 0.14, 0.12), (0, 3.1 + m.rnd.uniform(-0.1, 0.1), foot - 3.1 * (foot - head) / deck + 0.02), WOOD_DARK, "wood", (0, 0, m.rnd.uniform(-3, 3)), bevel=0.02)
+    for k in range(7):      # (bulbs along the deck: the tower is what is seen of the place at night)
+        ball(m, 0.11, (-1.8 + k * 0.6, deck - 0.1 + m.rnd.uniform(-0.03, 0.03), 2.02), WARM, "glow", 8, 5)
+        ball(m, 0.11, (-2.02, deck - 0.1 + m.rnd.uniform(-0.03, 0.03), -1.8 + k * 0.6), WARM, "glow", 8, 5)
     for k in range(9):      # (the deck)
         m.box((0.42, 0.09, 3.9 + m.rnd.uniform(-0.3, 0.35)), (-1.74 + k * 0.435, deck, m.rnd.uniform(-0.1, 0.1)), m.rnd.choice((WOOD, WOOD_PALE)), "wood", bevel=0.015)
     m.rounds = 2
@@ -94,10 +97,10 @@ def tank_tower(m):
             m.solid((0.34, deck, 0.34), (sx * (foot + head) / 2, 0, sz * (foot + head) / 2), (sz * 5, 0, -sx * 5))
     m.solid((4.0, 0.15, 4.0), (0.5, deck, -0.22))
     m.solid_round(2.0, tall, (0.62, low, -0.28))
-    m.solid((4.6, 2.2, 0.2), (-3.4, deck - 2.9, 2.12))
 
 
 @piece("stops")
+@made_of(steel="paint")
 def picnic_shelter(m):
     """A pitched roof on four posts over a slab: it has been leaning this way for years, and a board is gone."""
     w, d = 5.4, 4.2
@@ -118,8 +121,10 @@ def picnic_shelter(m):
                 continue        # (the one that blew away)
             m.box((3.15 + m.rnd.uniform(-0.1, 0.3), 0.14, d / 4 + 0.12), (x * 1.45, 3.14, -d * 0.40 + k * (d / 4 + 0.07)), tones[(k * 2 + (x > 0) * 3) % 6], "paint",
                   (0, m.rnd.uniform(-2, 2), -x * slope + m.rnd.uniform(-1.5, 1.5)), bevel=0.04)
-        m.solid((3.1, 0.12, d + 0.3), (x * 1.45, 3.12, 0), (0, 0, -x * slope))
+        m.solid((2.8, 0.12, d), (x * 1.38 - 0.12, 2.84, 0.1), (0, 0, -x * slope))
     m.box((0.3, 0.14, d + 0.55), (0, 3.68, 0), CREAM, "paint", (0, 3, 0), bevel=0.05)
+    m.box((0.16, 0.07, 1.5), (0, 2.58, 0.2), WARM, "glow", (0, 8, 0), bevel=0.02)       # (a strip lamp under the cross beam)
+    m.box((0.12, 0.12, d - 0.6), (0, 2.62, 0), CREAM, "wood", bevel=0.02)
     patch(m, 0.9, 0.7, (-1.5, 3.3, 0.9), (0.62, 0.66, 0.62), (-90, 0, slope), mat="paint")
     bend(m, lean=(-4.0, 2.5), sag=0.3, twist=4)
     m.solid((w, FLOOR, d))

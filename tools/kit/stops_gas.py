@@ -100,6 +100,8 @@ def gas_canopy(m):
         patch(m, 1.6, 1.1, (3.2, -0.012, -2.0), RUST, (90, 20, 0))
         patch(m, 1.1, 0.9, (-3.6, -0.012, 2.4), (0.62, 0.66, 0.62), (90, -15, 0))
         _false_front(m, -1.3, 0.42, d / 2 - 0.3)
+        for k in range(10):     # (bulbs under the front edge: at dusk they draw the roof)
+            ball(m, 0.11, (-5.4 + k * 1.2, -0.06 + m.rnd.uniform(-0.03, 0.03), d / 2 + 0.02), WARM, "glow", 8, 5)
     m.rounds = 2
     for x, lean in ((-3.9, (1.5, 0.6)), (3.9, (-1.0, -0.8))):
         post(m, (x, 0, 0), y + 0.06, 0.17, YELLOW, "paint", lean, solid=False, top=0.75)
@@ -114,7 +116,7 @@ def gas_canopy(m):
 
 
 @piece("stops")
-@made_of(steel="toy", eye="toy")
+@made_of(steel="toy")
 def giant_can(m):
     """A fibreglass gas can as big as a car, fallen over on the canopy, one fat drop hanging from its spout. 0 is the edge it
     fell over, on the roof: it lies to +x from there, its face with the X to +z."""
@@ -132,7 +134,7 @@ def giant_can(m):
             m.tube([(-0.38, 3.0, 0), (-0.36, 3.3, 0), (-0.15, 3.58, 0.02), (0.22, 3.72, 0.04)], 0.15, GOLD, "toy", sides=10)
             patch(m, 0.8, 0.6, (-1.5, 2.25, 0.615), (0.93, 0.50, 0.40), (0, 0, 12), mat="toy")
         # (the drop, straight down from the spout's mouth whatever the can does)
-        m.lathe([(0.02, -0.80), (0.19, -0.76), (0.27, -0.60), (0.25, -0.44), (0.14, -0.22), (0.06, -0.08), (0.03, 0.0)], (3.75, -0.12, 0.04), (0.99, 0.80, 0.25), "eye", sides=14)
+        m.lathe([(0.02, -0.80), (0.19, -0.76), (0.27, -0.60), (0.25, -0.44), (0.14, -0.22), (0.06, -0.08), (0.03, 0.0)], (3.75, -0.12, 0.04), (0.92, 0.66, 0.16), "glow", sides=14)      # (lit from inside: at night it is what you steer for)
         m.solid((2.95, 2.3, 1.2), (1.5, 0.05, 0))
 
 
@@ -270,9 +272,7 @@ def sign_gas(m):
                 words(m, "NO IDEA", 0.42, (0, 0.33, 0.17), RED, thick=0.025, wide=3.0, crooked=6)
     for k in range(8):      # (bulbs along the beam, both faces)
         for z in (-0.19, 0.19):
-            ball(m, 0.11, (-2.6 + k * 0.75, 11.56 + (k - 3.5) * 0.029, z), WARM, "glow", 8, 5)
+            ball(m, 0.16, (-2.6 + k * 0.75, 11.56 + (k - 3.5) * 0.029, z * 1.2), WARM, "glow", 8, 5)
     bend(m, lean=(-2.2, 0.0), twist=5, swell=0.05)
-    for x in (-2.5, 2.5):
-        m.solid_round(0.26, 12.0, (x, 0, 0))
-    m.solid((6.4, 4.2, 0.4), (0.2, 8.3, 0))
+    m.solid((5.9, 4.0, 0.4), (-0.15, 8.3, 0))
     m.solid((4.7, 3.0, 0.36), (0, 5.2, 0))

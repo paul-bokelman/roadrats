@@ -2,92 +2,53 @@
 
 [ext_resource type="PackedScene" path="res://kit/models/stops/tank_tower.glb" id="model"]
 
-[sub_resource type="CylinderShape3D" id="solid1"]
-radius = 0.192
-height = 7.62
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(0.408, 7.56, 0.408)
 
-[sub_resource type="CylinderShape3D" id="solid2"]
-radius = 0.192
-height = 7.62
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(0.408, 7.56, 0.408)
 
-[sub_resource type="CylinderShape3D" id="solid3"]
-radius = 0.192
-height = 7.62
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(0.408, 7.56, 0.408)
 
-[sub_resource type="CylinderShape3D" id="solid4"]
-radius = 0.192
-height = 7.62
+[sub_resource type="BoxShape3D" id="solid4"]
+size = Vector3(0.408, 7.56, 0.408)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(0.408, 7.56, 0.408)
-
-[sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(0.408, 7.56, 0.408)
-
-[sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(0.408, 7.56, 0.408)
-
-[sub_resource type="BoxShape3D" id="solid8"]
-size = Vector3(0.408, 7.56, 0.408)
-
-[sub_resource type="BoxShape3D" id="solid9"]
 size = Vector3(4.8, 0.18, 4.8)
 
-[sub_resource type="CylinderShape3D" id="solid10"]
+[sub_resource type="CylinderShape3D" id="solid6"]
 radius = 2.4
 height = 3.6
-
-[sub_resource type="BoxShape3D" id="solid11"]
-size = Vector3(5.52, 2.64, 0.24)
 
 [node name="TankTower" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(-2.28, 3.81, -2.28)
+position = Vector3(-1.95, 3.78, -1.95)
+rotation = Vector3(-0.0872665, 0, 0.0872665)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(-2.28, 3.81, 2.28)
+position = Vector3(-1.95, 3.78, 1.95)
+rotation = Vector3(0.0872665, 0, 0.0872665)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(2.28, 3.81, -2.28)
+position = Vector3(1.95, 3.78, -1.95)
+rotation = Vector3(-0.0872665, 0, -0.0872665)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(2.28, 3.81, 2.28)
+position = Vector3(1.95, 3.78, 1.95)
+rotation = Vector3(0.0872665, 0, -0.0872665)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(-1.95, 3.78, -1.95)
-rotation = Vector3(-0.0872665, 0, 0.0872665)
+position = Vector3(0.6, 7.65, -0.264)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
-position = Vector3(-1.95, 3.78, 1.95)
-rotation = Vector3(0.0872665, 0, 0.0872665)
-shape = SubResource("solid6")
-
-[node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(1.95, 3.78, -1.95)
-rotation = Vector3(-0.0872665, 0, -0.0872665)
-shape = SubResource("solid7")
-
-[node name="Solid8" type="CollisionShape3D" parent="."]
-position = Vector3(1.95, 3.78, 1.95)
-rotation = Vector3(0.0872665, 0, -0.0872665)
-shape = SubResource("solid8")
-
-[node name="Solid9" type="CollisionShape3D" parent="."]
-position = Vector3(0.6, 7.65, -0.264)
-shape = SubResource("solid9")
-
-[node name="Solid10" type="CollisionShape3D" parent="."]
 position = Vector3(0.744, 9.468, -0.336)
-shape = SubResource("solid10")
-
-[node name="Solid11" type="CollisionShape3D" parent="."]
-position = Vector3(-4.08, 5.4, 2.544)
-shape = SubResource("solid11")
+shape = SubResource("solid6")
