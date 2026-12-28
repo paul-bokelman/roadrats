@@ -331,7 +331,7 @@ def sign_scrap(m):
             words(m, "MOSTLY", 0.78, (0, 0.50, 0.33), WARM, thick=0.07, wide=4.2, crooked=3, mat="glow")       # (lit; FIXED never was)
             words(m, "FIXED", 0.95, (0, -0.47, 0.33), PLUM, thick=0.07, wide=4.2, crooked=4)
             for k in range(8):
-                ball(m, 0.19, (-2.1 + k * 0.6, 1.3, 0.2), WARM, "glow", 8, 5)
+                ball(m, 0.23, (-2.1 + k * 0.6, 1.32, 0.2), WARM, "glow", 8, 5)
         face()
         with m.moved((0, 0, 0), (0, 180, 0)):
             face()
@@ -358,7 +358,7 @@ def pole_car(m):
         with m.moved((0.35, 0.16, 0), (0, 11, -13)):
             with m.dented((1.9, 0.75, 0.55), 0.9, 0.28, (-1, -0.1, -0.5)):
                 _car(m, MINT, (0.88, 0.82, 0.70), solid=False)
-    m.solid((4.4, 1.6, 1.8), (0, 0.05, 0))
+    m.solid((3.3, 1.4, 1.5), (0.3, 0.15, 0))
 
 
 # --- In the workshop -----------------------------------------------------------------------------

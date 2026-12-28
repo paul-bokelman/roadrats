@@ -27,9 +27,9 @@ def sign_stall(m):
                 with m.moved((-0.3, y, 0), (0, side, -turn if side else turn)):
                     m.planks((w, h, 0.07), (0, 0, 0.2), CREAM, run="x", count=3 if h > 0.8 else 2, uneven=0.035)
                     words(m, text, h * 0.74, (0, h * 0.5, 0.24), ink, thick=0.03, wide=w * 0.84, crooked=5, mat="glow" if text == "TOTALLY" else "paint")
-                    if text == "TOTALLY":
+                    if text != "COLD BEER":
                         for k in range(7):
-                            ball(m, 0.12, (-1.9 + k * 0.63, h + 0.11, 0.2), WARM, "glow", 8, 5)
+                            ball(m, 0.2, (-1.9 + k * 0.63, h + 0.13 if text == "TOTALLY" else -0.1, 0.22), WARM, "glow", 8, 5)
         m.rounds = 2
         with m.moved((0.2, 6.5, 0), (0, 0, -5)):      # (the rocket)
             m.cyl(0.8, 3.4, (0, 0, 0), RED, sides=18, bevel=0.05)
@@ -41,6 +41,9 @@ def sign_stall(m):
                 m.box((0.08, 1.3, 0.8), (math.sin(a) * 1.08, -0.3, math.cos(a) * 1.08), TEAL, "paint", (0, math.degrees(a), 0), bevel=0.02, taper=0.5)
             for y in (0.9, 2.9):       # (what holds it to its stick)
                 m.cyl(0.84, 0.1, (0, y, 0), WOOD_PALE, "wood", sides=18, bevel=0.01)
+                for k in range(8):       # (and a ring of lamps on each band, so it is found at night)
+                    a = k * math.tau / 8 + y
+                    ball(m, 0.2, (math.sin(a) * 0.9, y + 0.05, math.cos(a) * 0.9), WARM, "glow", 8, 5)
             m.tube([(-0.3, 0.0, 0), (-1.1, -0.15, 0), (-2.0, -0.1, 0.05), (-2.7, -0.5, 0.05), (-2.95, -1.0, 0.0)], 0.05, CREAM, "wood", sides=6)
             ball(m, 0.3, (-2.97, -1.16, 0.0), ORANGE, "glow", 10, 6)
     m.solid_round(0.2, 7.4, (1.15, 0, 0))
