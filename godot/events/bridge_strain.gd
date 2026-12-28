@@ -5,7 +5,7 @@ extends RefCounted
 
 const T: EventsTuning = preload("res://events/events_tuning.tres")
 const STRIDE := 0.85                        ## metres: somebody running treads on every third plank
-const WEAK: Array[String] = ["plank_cracked", "plank_half_l", "plank_half_r"]
+const WEAK: Array[String] = ["plank_cracked", "plank_half_l", "plank_half_r", "plank_tin"]
 
 var bears := PackedFloat32Array()           ## by row; 0: there is no plank in it
 

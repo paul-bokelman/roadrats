@@ -153,28 +153,51 @@ func test_the_devil_lifts_people_and_drops_them() -> void:
 		fell = fell or stage.me.down
 	check(highest > 3.5 and highest < 9.0, "he was %.1f m up" % highest)
 	check(fell, "and it hurt")
-	check(await until(func() -> bool: return devil.is_over, 30.0), "it goes")
-	check(_is_idle(devil) and devil.get_child_count() == 0, "and nothing is left of it")
 
 
-func test_the_devil_takes_what_is_loose_and_twists_the_trailer() -> void:
-	await _stage(&"dust_devil", 30.0)
+func test_the_devil_comes_for_a_rig_that_stands_and_costs_it_little() -> void:
+	await _stage(&"dust_devil", 185.0)
 	var devil := stage.events.devil
 	stage.truck.handbrake_on = true
-	var loose: Array[Thing] = []
 	for i in 4:
-		loose.append(stage.things.put_out(&"beer", Transform3D(Basis.IDENTITY, Vector3(-0.6 + i * 0.4, stage.truck.deck_height + 0.1, -1.0)), Vector3.ZERO, stage.truck))
-	var holding := stage.person()
-	stage.ride(holding, 0.9, 0.4, stage.trailer)
-	var taken := [0]
-	devil.caught.connect(func(body: Node3D) -> void: taken[0] += 1 if body is Thing else 0)
+		stage.things.put_out(&"beer", Transform3D(Basis.IDENTITY, Vector3(-0.6 + i * 0.4, stage.truck.deck_height + 0.1, -1.0)), Vector3.ZERO, stage.truck)
+	var seen := [0, 0.0, 0]              # (things taken, the hardest knock, knocks)
+	devil.caught.connect(func(body: Node3D) -> void: seen[0] += 1 if body is Thing else 0)
+	devil.knocked.connect(func(_ride: Ride, speed: float, _at: Vector3) -> void:
+		seen[1] = maxf(seen[1], speed)
+		seen[2] += 1)
+	var from := stage.trailer.global_position
+	var over := 0.0
 	var leans := 0.0
-	while not devil.is_over and devil.seconds < 40.0:
+	while not devil.is_over and devil.seconds < 50.0:
 		await steps(6)
+		over += 0.05 if devil.wind(stage.trailer.global_position) > 0.4 else 0.0
 		leans = maxf(leans, rad_to_deg(stage.trailer.global_basis.y.angle_to(Vector3.UP)))
-	check(taken[0] > 0, "it took %d things" % taken[0])
-	check(leans > 1.5, "the trailer leans %.1f degrees" % leans)
+	check(over > 3.0, "it found the rig 185 m away, and was over it for %.1f s" % over)
+	check(seen[0] > 0, "it took %d things that lay loose" % seen[0])
+	check(seen[2] > 3 and seen[1] < 2.5, "it knocked at the rig %d times, never harder than %.1f m/s" % [seen[2], seen[1]])
+	check(leans > 1.5 and leans < 25.0, "the trailer leans %.1f degrees" % leans)
+	check(stage.trailer.global_position.distance_to(from) < 2.0, "and is shoved %.1f m" % stage.trailer.global_position.distance_to(from))
 	check(not stage.truck.is_tipped() and not stage.trailer.is_tipped(), "a rig that stands still is not thrown over")
+	check(devil.is_over and _is_idle(devil) and devil.get_child_count() == 0, "and nothing is left of it")
+
+
+func test_a_rig_that_drives_on_through_the_devil_is_knocked_hard() -> void:
+	await _stage(&"dust_devil", 185.0)
+	var devil := stage.events.devil
+	var hard := [0, 0.0]
+	devil.knocked.connect(func(_ride: Ride, speed: float, _at: Vector3) -> void:
+		hard[0] += 1 if speed > 3.5 else 0
+		hard[1] = maxf(hard[1], speed))
+	stage.go(12.0)
+	stage.truck.set_off(stage.truck.global_basis.z * 12.0)
+	stage.trailer.set_off(stage.truck.velocity)
+	var folds := 0.0
+	while not devil.is_over and devil.seconds < 50.0:
+		await steps(6)
+		folds = maxf(folds, rad_to_deg(stage.truck.global_basis.z.angle_to(stage.trailer.global_basis.z)))
+	check(hard[0] >= 5, "%d blows of over 3.5 m/s, the hardest %.1f" % hard)
+	check(folds > 12.0, "the trailer is twisted %.0f degrees out of line" % folds)
 
 
 # --- The bridge -----------------------------------------------------------------------------------------------------------------------

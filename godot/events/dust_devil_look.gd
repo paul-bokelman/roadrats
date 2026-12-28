@@ -15,7 +15,8 @@ const ROUND := 7                            ## things that fly round
 const AHEAD := 3                            ## tumbleweeds on the ground
 const WEED_RADIUS := 0.46
 const TOP := 17.0
-const INSIDE := 4.2                         ## metres from its middle: the haze begins
+const SIZE := 1.9                           ## how much larger than it was drawn: 25 m tall, its skirt 21 across
+const INSIDE := 7.5                         ## metres from its middle: the haze begins
 
 static var _scene: PackedScene                 ## kept: let go of, all of it would be made ready again when the dust devil comes
 var _devil: DustDevil
@@ -64,7 +65,8 @@ func setup(devil: DustDevil) -> void:
 		var weed := WEED.instantiate() as Node3D
 		add_child(weed)
 		_rolling.append(weed)
-	_dust = DustPuff.trail(self, 44, Vector3(4.0, 0.4, 4.0), 1.1)
+	_dust = DustPuff.trail(self, 56, Vector3(6.5, 0.5, 6.5), 1.5)
+	_parts.scale = Vector3.ONE * SIZE
 	show_it()
 
 
@@ -93,7 +95,7 @@ func show_it() -> void:
 	_parts.position = _devil.centre
 	var goes := (_devil.centre - _was) / maxf(get_process_delta_time(), 0.001)
 	_was = _devil.centre
-	_lean = _lean.lerp(Vector2(-goes.x, -goes.z).limit_length(9.0) * 0.28, 0.04)
+	_lean = _lean.lerp(Vector2(-goes.x, -goes.z).limit_length(12.0) * 0.28, 0.04)
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter(&"clock", clock)
 		material.set_shader_parameter(&"width", lerpf(0.2, 1.0, grown))
@@ -108,23 +110,23 @@ func show_it() -> void:
 
 func _show_what_flies(clock: float) -> void:
 	for i in _flying.size():
-		var high := 1.6 + 6.0 * fposmod(i * 0.618, 1.0) + 0.7 * sin(clock * 1.3 + i * 2.0)
-		var turns := lerpf(0.40, 0.24, high / 8.0)
+		var high := 1.8 + 9.0 * fposmod(i * 0.618, 1.0) + 0.7 * sin(clock * 1.3 + i * 2.0)
+		var turns := lerpf(0.40, 0.24, high / 11.0)
 		var angle := TAU * (clock * turns + i / float(_flying.size()))
-		var out := lerpf(2.4, 4.0, high / 8.0)
+		var out := lerpf(3.4, 6.2, high / 11.0)
 		var one := _flying[i]
 		one.position = _devil.centre + Vector3(sin(angle) * out, high * _devil.strength, cos(angle) * out)
 		one.rotation = Vector3(clock * (2.0 + i * 0.4), clock * 3.0, i * 1.0)
 		one.visible = _devil.strength > 0.25
 	for i in _rolling.size():
-		var before := _devil.where(minf(clock + 2.0 + i * 0.9, _devil.T.devil_seconds))
+		var before := _devil.where(clock + 1.2 + i * 0.5)
 		var hops := absf(sin(clock * (2.6 + i * 0.5) + i)) * 0.9
-		before += Vector3(sin(i * 2.4 + clock * 0.4), 0.0, cos(i * 3.1 + clock * 0.3)) * 5.0
+		before += Vector3(sin(i * 2.4 + clock * 0.4), 0.0, cos(i * 3.1 + clock * 0.3)) * 7.0
 		var weed := _rolling[i]
 		var moved := before - weed.position
 		weed.position = Vector3(before.x, _devil.desert.height(before.x, before.z) + WEED_RADIUS + hops, before.z)
 		moved.y = 0.0
-		if moved.length() < 3.0 and moved.length() > 0.0001:
+		if moved.length() < 4.0 and moved.length() > 0.0001:
 			weed.basis = Basis(Vector3.UP.cross(moved).normalized(), moved.length() / WEED_RADIUS) * weed.basis.orthonormalized()
 		weed.visible = _devil.strength > 0.1
 

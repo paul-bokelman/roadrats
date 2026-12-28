@@ -2,6 +2,8 @@ class_name BridgeDeck
 extends Node3D
 ## What is solid of the bridge: a box for every row of planks, in one body for each bay so that it can sway, the low logs
 ## along its edges, and the hand ropes, which only stop people and can be held (HandRail). The gates stand still.
+## Each row lies as its plank does in the plan (lay): a little over or under the curve, and tilted. That is all its roughness:
+## a wheel is really thrown by it, and what that does to riders and ropes is the ride's business.
 
 const BAYS := 24
 const PER_BAY := BridgePlan.ROWS / BAYS
@@ -48,6 +50,29 @@ func _init() -> void:
 		for side: float in [-1.0, 1.0]:
 			_box(gates, Vector3(0.4, 5.0, 0.4), Transform3D(Basis.IDENTITY, Vector3(side * POST_X, 2.4, end * 16.75)))
 			_box(gates, Vector3(1.0, 1.0, 1.0), Transform3D(Basis.IDENTITY, Vector3(side * 2.75, 0.3, end * 22.5)))
+
+
+## The rows lie as their planks are drawn: as high under the middle of the road, with the plank's own tilt, never turned, and
+## as long as ever, so that they still touch and a wheel's one ray always finds one.
+func lay(plan: BridgePlan) -> void:
+	var rows := plan.rows()
+	for row in rows.size():
+		if rows[row].is_empty():
+			continue
+		var plank := plan.place(rows[row][0])
+		var up := plank.basis.y.normalized()
+		if up.y < 0.5:
+			continue
+		var z := BridgePlan.row_z(row)
+		var top := plank.origin.y + (BridgePlan.THICK + up.x * plank.origin.x - up.z * (z - plank.origin.z)) / up.y
+		var side := Vector3(up.y, -up.x, 0.0).normalized()
+		_rows[row].transform = Transform3D(Basis(side, up, side.cross(up)), Vector3(0.0, top - SINKS, z) - up * DEEP * 0.5)
+
+
+## How far the top of a row lies over the curve, under the middle of the road: for whoever wants to know how rough it is.
+func lift(row: int) -> float:
+	var at := _rows[row].transform
+	return (at.origin + at.basis.y * DEEP * 0.5).y - (BridgePlan.height(BridgePlan.row_z(row)) + BridgePlan.THICK - SINKS)
 
 
 ## It leans over by so many radians in its middle, and less towards its ends.

@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, specular_disabled;
 // One part of the dust devil. It turns, bends in the wind and slides here, so the parts' nodes never move against each other.
-// Colour = picture; alpha = the picture's x the vertices'.
+// Colour = picture; alpha = the picture's x the vertices'. It takes the day's light from every side alike (dust has no shaded side), so it is
+// gold at golden hour and a dark shape against the sky at dusk, and glows only a little.
 
 uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float foot = 0.0;             // height of the part's own foot
@@ -15,6 +16,7 @@ uniform float width = 1.0;
 uniform float up_to = 20.0;           // it is seen below this height
 uniform float above = -10.0;          // and over this one
 uniform float strength = 1.0;
+uniform float glows = 0.14;           // of its colour, whatever the light
 uniform vec2 lean = vec2(0.0);        // its top trails behind, in metres
 
 varying float high;
@@ -42,7 +44,11 @@ void fragment() {
 		alpha *= smoothstep(0.05, 0.75, abs(dot(normalize(NORMAL), VIEW)));
 	}
 	ALBEDO = seen.rgb;
-	EMISSION = seen.rgb * 0.4;
+	EMISSION = seen.rgb * glows;
 	ROUGHNESS = 1.0;
 	ALPHA = alpha;
+}
+
+void light() {
+	DIFFUSE_LIGHT += (0.62 + 0.38 * dot(NORMAL, LIGHT)) * ATTENUATION * LIGHT_COLOR / PI;
 }

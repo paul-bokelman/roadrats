@@ -1,26 +1,31 @@
 class_name DustDevil
 extends RoadEvent
-## A whirl of dust that wanders over the road for half a minute, always a little towards whoever comes. It shoves and twists
-## the trailer, takes what lies loose on the rig and flings it about, lifts whoever holds on to nothing and drops him, and
-## inside it nobody sees farther than a few metres. Stop and hold on, or drive through fast.
-## Where it is follows from the seed and the clock. Whoever has the rig pushes it, the host moves the things, and whoever is
-## lifted moves himself.
+## A whirl of dust that comes for the rig: across the desert at a run, then swooping over the load, round and over it again,
+## as long as it lasts. It shoves and twists the trailer and knocks at it (Ride.knock: ropes, parts and riders are the ride's
+## own business), takes what lies loose and flings it about, lifts whoever holds on to nothing and drops him, and inside it
+## nobody sees farther than a few metres. It goes along with a rig that drives on, up to a speed that no rough road allows;
+## a blow is as hard as the wind and the rig's own speed together. So: stop, and hold on.
+## Every machine steers it at the trailer as it sees it, and the host says where it is every two seconds. Whoever has the rig
+## pushes it, the host moves the things, and whoever is lifted moves himself.
 
 signal caught(body: Node3D)                 ## on every machine: it lifts a player; on the host also a thing
-signal trailer_hit(speed: float)            ## host: metres a second that it shakes the trailer
+signal trailer_hit(speed: float)            ## host: a gust knocked at the trailer (RoadEvents still passes it on; `knocked` says it for both rides)
 
-const COMES_IN := 7.0                       ## seconds until it is on the road
-const LEAVES := 8.0                         ## seconds that it takes to go
-const GROWS := 3.0
-const DIES := 4.0
-const FROM := 48.0                          ## metres beside the road
-const STARTS_AT := 25.0                     ## metres past its middle on the road
-const DRIFTS := -100.0                      ## metres along the road while it lasts
+const GROWS := 3.0                          ## seconds
+const DIES := 5.0                           ## and it is after nothing any more
+const FROM := 12.0                          ## metres beside the road that it begins: before the windscreen
+const STARTS_AT := 40.0                     ## metres past its middle on the road
+const NEARS := 0.2                          ## a second: how much of the way to the rig it covers, from far off
+const WEAVES := 0.4                         ## radians beside the straight way
+const TOLD_EVERY := 2.0                     ## seconds: the host says where it is
+const JUMPS := 25.0                         ## metres: farther off than told, it is put there
 const TURNS := 0.38                         ## a second: what it carries
-const WIND_HIGH := 1.7                      ## metres over the ground that it pushes a ride at
+const WIND_HIGH := 1.1                      ## metres over the ground that it pushes a ride at
 const THINGS_EVERY := 0.2                   ## seconds
-const SHAKES_EVERY := 1.1
-const SHAKES := 2.2                         ## metres a second
+const SHAKES_EVERY := 0.9
+const SHAKES_FROM := 0.35                   ## of its wind
+const THICK := 0.7                          ## of its wind: the truck is knocked too
+const HIT_HIGH := 1.0                       ## metres over the ground
 const AGAIN := 6.0                          ## seconds until it takes the same one again
 const HOLDS_PULL := 9.0                     ## metres per second per second
 const TUGS := 5.0                           ## the same, on somebody who isn't lifted
@@ -38,6 +43,11 @@ var strength := 0.0                         ## 0 to 1
 var _side := 1.0
 var _beat := 0.0
 var _ground := 0.0
+var _at := Vector2.ZERO                     ## its foot on the map
+var _heading := Vector2.UP                  ## which way it swoops
+var _along := Vector2.ZERO                  ## the rig's speed that it has taken up
+var _goes := Vector2.ZERO                   ## metres a second, all in all
+var _told_wait := 0.0
 var _flights: Array[Flight] = []
 var _spared: Dictionary[int, float] = {}    ## seconds, by what it is
 var _look_wait := 0.0
@@ -50,8 +60,15 @@ var _look: DustDevilLook
 func _start(with_seed: int) -> void:
 	_side = 1.0 if with_seed % 2 == 0 else -1.0
 	_beat = fposmod(with_seed * 0.37, TAU)
-	centre = where(seconds)
-	_ground = desert.height(centre.x, centre.z)
+	var road := desert.road.at(metres + STARTS_AT)
+	var from := road.origin + road.basis.x * _side * FROM
+	_at = Vector2(from.x, from.z)
+	_along = Vector2.ZERO
+	_heading = (_prey_at() - _at).normalized()
+	_goes = _heading * T.devil_races
+	_at += _goes * minf(seconds, 8.0)            # (somebody who joins late: about there, until the host says where)
+	_ground = desert.height(_at.x, _at.y)
+	centre = Vector3(_at.x, _ground, _at.y)
 	if DisplayServer.get_name() != "headless":
 		_look = DustDevilLook.create()
 		add_child(_look)
@@ -73,14 +90,50 @@ func _lasts() -> float:
 	return T.devil_seconds
 
 
-## Where its foot is then, on the map (its height is the road's).
+## Where its foot will be then, going on as it goes now (its height is the ground's now).
 func where(after: float) -> Vector3:
-	var beside := 6.0 * sin((after - COMES_IN) * 0.62) * smoothstep(COMES_IN, COMES_IN + 3.0, after)
-	beside += _side * FROM * (1.0 - smoothstep(0.0, COMES_IN + 1.0, after))
-	beside -= _side * FROM * smoothstep(T.devil_seconds - LEAVES, T.devil_seconds, after)
-	var along := STARTS_AT + DRIFTS * after / T.devil_seconds + 7.0 * sin(after * 0.5 + _beat)
-	var road := desert.road.at(metres + along)
-	return road.origin + road.basis.x * beside
+	var then := _at + _goes * (after - seconds)
+	return Vector3(then.x, centre.y, then.y)
+
+
+## What it is after: the rig, between the cab and the load, so that the driver is in it too.
+func _prey() -> Ride:
+	return truck if truck != null else trailer
+
+
+func _prey_at() -> Vector2:
+	var prey := _prey()
+	if prey == null:
+		return _at
+	var at := prey.global_position
+	if prey == truck and trailer != null and trailer.truck == truck:
+		at = at.lerp(trailer.global_position, 0.35)
+	return Vector2(at.x, at.z)
+
+
+## It swoops at the rig, turning only so fast, so it overshoots and comes round again; what the rig itself drives it goes
+## along with, up to a speed.
+func _wander(delta: float) -> void:
+	var prey := _prey()
+	var to := _prey_at() - _at
+	var far := to.length()
+	var hunts := seconds < T.devil_seconds - DIES and prey != null
+	var its := Vector2(prey.velocity.x, prey.velocity.z).limit_length(T.devil_keeps_up) if hunts else Vector2.ZERO
+	_along = _along.lerp(its, 1.0 - exp(-delta * 0.9))
+	if hunts and far > 0.5:
+		var wanted := to.rotated(WEAVES * sin(seconds * 0.7 + _beat) * smoothstep(4.0, 16.0, far))
+		_heading = _heading.rotated(clampf(_heading.angle_to(wanted), -T.devil_turns * delta, T.devil_turns * delta))
+	_goes = _along + _heading * clampf(far * NEARS, T.devil_swoops, T.devil_races)
+	_at += _goes * delta
+
+
+## Host tells all: it is there, and goes that way.
+func is_at(place: Vector2, heading: Vector2, along: Vector2) -> void:
+	if Net.is_host() or not is_running():
+		return
+	_at = place if _at.distance_to(place) > JUMPS else _at.lerp(place, 0.5)
+	_heading = heading
+	_along = along
 
 
 ## How hard it blows there: 0 to 1.
@@ -88,14 +141,14 @@ func wind(at: Vector3) -> float:
 	var out := Vector2(at.x - centre.x, at.z - centre.z).length()
 	if at.y > centre.y + 13.0:
 		return 0.0
-	return strength * (1.0 - smoothstep(3.5, T.devil_reach, out)) * lerpf(0.5, 1.0, smoothstep(0.0, 1.5, out))
+	return strength * (1.0 - smoothstep(T.devil_reach * 0.35, T.devil_reach, out)) * lerpf(0.5, 1.0, smoothstep(0.0, 1.5, out))
 
 
 func _step(delta: float) -> void:
 	strength = smoothstep(0.0, GROWS, seconds) * (1.0 - smoothstep(T.devil_seconds - DIES, T.devil_seconds, seconds))
-	centre = where(seconds)
-	_ground = lerpf(_ground, desert.height(centre.x, centre.z), 1.0 - exp(-delta * 6.0))
-	centre.y = _ground
+	_wander(delta)
+	_ground = lerpf(_ground, desert.height(_at.x, _at.y), 1.0 - exp(-delta * 6.0))
+	centre = Vector3(_at.x, _ground, _at.y)
 	for ride: Ride in _my_rides():
 		_push(ride)
 	if Net.is_host():
@@ -128,12 +181,16 @@ func _host_step(delta: float) -> void:
 		_spared[id] -= delta
 		if _spared[id] <= 0.0:
 			_spared.erase(id)
+	_told_wait -= delta
+	if _told_wait <= 0.0:
+		_told_wait = TOLD_EVERY
+		Net.tell_all(self, &"is_at", [_at, _heading, _along])
 	_shake_wait -= delta
-	if trailer != null and _shake_wait <= 0.0:
-		var blows := wind(trailer.global_position)
-		if blows > 0.4:
-			_shake_wait = SHAKES_EVERY
-			trailer_hit.emit(SHAKES * blows)
+	if _shake_wait <= 0.0:
+		for ride: Ride in [trailer, truck]:
+			if ride != null and wind(ride.global_position) > (SHAKES_FROM if ride == trailer else THICK):
+				_shake_wait = SHAKES_EVERY * clampf(10.0 / maxf(ride.velocity.length(), 0.1), 0.4, 1.0)       # (the faster it goes through, the more gusts it meets)
+				_shake(ride)
 	for player: Player in Player.everyone:
 		if _is_loose(player):
 			_spared[player.get_instance_id()] = AGAIN
@@ -144,6 +201,18 @@ func _host_step(delta: float) -> void:
 		_take_things()
 	for i in range(_flights.size() - 1, -1, -1):
 		_fly(_flights[i], delta)
+
+
+## A gust knocks at it, on the side the wind comes from: as hard as the wind and the ride's own speed through it together.
+func _shake(ride: Ride) -> void:
+	var middle := ride.global_transform * ride.center_of_mass
+	var blows := wind(middle)
+	var side := ride.global_basis.x * signf(ride.global_basis.x.dot(_around(middle)) + 0.001)
+	var at := Vector3(middle.x, ride.global_position.y + HIT_HIGH, middle.z) - side * 1.2
+	var speed := blows * (T.devil_shakes + T.devil_meets * Vector2(ride.velocity.x, ride.velocity.z).length())
+	_knock(ride, speed, at)
+	if ride == trailer:
+		trailer_hit.emit(speed)
 
 
 func _is_loose(player: Player) -> bool:
@@ -181,7 +250,7 @@ func _carry(delta: float) -> void:
 	var share := _carried_for / T.devil_carries
 	var at := _carried.global_position
 	var out := Vector2(at.x - centre.x, at.z - centre.z).length()
-	var wants := _around(at) * 6.5 + (at - centre).slide(Vector3.UP).normalized() * (2.1 - out) * 3.0
+	var wants := _around(at) * 6.5 + (at - centre).slide(Vector3.UP).normalized() * (3.2 - out) * 3.0
 	wants.y = (centre.y + T.devil_height * smoothstep(0.0, 0.8, share) + 0.3 - at.y) * 3.0
 	_carried.pull((wants - _carried.true_velocity()).limit_length(HOLDS_PULL * 6.0 * delta))
 
@@ -202,8 +271,8 @@ func _take_things() -> void:
 		var flight := Flight.new()
 		flight.thing = thing
 		flight.left = randf_range(1.6, 4.0)
-		flight.high = randf_range(2.8, 6.5)
-		flight.out = randf_range(2.4, 3.8)
+		flight.high = randf_range(3.0, 8.0)
+		flight.out = randf_range(3.2, 5.6)
 		flight.angle = atan2(at.x, at.z)
 		thing.change_to(null)
 		_flights.append(flight)

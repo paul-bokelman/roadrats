@@ -42,6 +42,7 @@ func setup(desert: Desert, truck: Truck, trailer: Trailer) -> void:
 	var from := desert.road.at(slot.from).origin
 	var to := desert.road.at(slot.to).origin
 	global_transform = Transform3D(Basis.looking_at(from - to), (from + to) * 0.5)
+	_deck.lay(PLAN)
 	add_child(_deck)
 	add_child(_look)
 	var by := global_transform * BridgeLook.SIGN_AT

@@ -23,13 +23,19 @@ extends Resource
 @export var tramples := 95.0                ## a blow (Hits): over a punch
 
 @export_group("Dust devil")
-@export var devil_seconds := 32.0
-@export var devil_reach := 7.0              ## metres from its middle that it pulls
-@export var devil_catches := 2.8            ## metres: somebody who holds on to nothing goes up
+@export var devil_seconds := 38.0
+@export var devil_races := 20.0             ## metres a second, across the desert towards the rig
+@export var devil_swoops := 8.0             ## and over it, against the rig's own speed
+@export var devil_keeps_up := 9.0           ## metres a second of the rig's speed that it goes along with: a rig faster than this and its swoop together gets away
+@export var devil_turns := 0.8              ## radians a second: it overshoots and comes round again
+@export var devil_reach := 13.0             ## metres from its middle that it pulls
+@export var devil_catches := 4.5            ## metres: somebody who holds on to nothing goes up
 @export var devil_carries := 2.3            ## seconds
 @export var devil_height := 5.8             ## metres up, then it drops him
-@export var devil_shoves := 5200.0          ## newtons on the trailer, at the strongest place
-@export var devil_twists := 7500.0          ## newton metres
+@export var devil_shoves := 9000.0          ## newtons on the trailer, at the strongest place
+@export var devil_twists := 14000.0         ## newton metres
+@export var devil_shakes := 1.6             ## metres a second: a gust's knock on a ride that stands (Ride.knock)
+@export var devil_meets := 0.35             ## and so much of the ride's own speed on top
 @export var devil_takes := 7                ## things at once
 @export var devil_lifts := 30.0             ## kilos: nothing heavier
 
