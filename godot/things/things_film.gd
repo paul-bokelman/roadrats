@@ -9,6 +9,7 @@ extends Node3D
 ##   --view=all      one of everything in his hands, a moment each (--kind=beer: only that)
 ##   --view=plank    he lays two planks over the ditch and the truck crawls across    --view=snap   it rushes them: one snaps
 ##   --view=eat      he eats a sandwich (--kind=beans) bite by bite, then drinks from the jug
+##   --view=shelf    he throws a rock into a shelf of bottles and jars
 ## --eyes=me: through his own eyes (else from beside; brake is always from beside).
 
 var _view := _option("view", "carry")
@@ -65,6 +66,7 @@ func _ready() -> void:
 		"plank": await _plank()
 		"snap": await _snap()
 		"eat": await _eat()
+		"shelf": await _shelf()
 
 
 func _stand(player: Player, at: Vector3, yaw: float) -> void:
@@ -136,6 +138,40 @@ func _throw() -> void:
 	_wants.use = true
 	await _wait(0.4)
 	_look.y = -0.02
+	await _wait(0.6)
+	await _press("punch", 1.3)
+
+
+## Goods on a shelf are things: what a rock does to them.
+func _shelf() -> void:
+	var shelf := (load("res://kit/stops/shelf.tscn") as PackedScene).instantiate() as Node3D
+	shelf.position = me.global_position + Vector3(0.0, -0.03, -3.6)
+	lab.add_child(shelf)
+	for board: float in [0.67, 1.17, 1.61]:
+		for i in 9:
+			var kind := &"fun_pills" if i in [2, 6] and board < 1.5 else &"beer"
+			lab.things.put_out(kind, Transform3D(Basis(Vector3.UP, i * 1.3), shelf.position + Vector3((i - 4) * 0.17, board + 0.01, 0.02 * (i % 3 - 1))))
+	_put(&"rock", 0.9)
+	_from = Vector3(4.0, 1.7, -0.7)
+	_at = Vector3(0.0, 0.9, -2.2)
+	_follows = false
+	_look.y = -1.0
+	await _wait(1.2)
+	_wants.use = true
+	await _wait(0.4)
+	_wants.use = false
+	_look.y = 0.10
+	await _wait(0.6)
+	await _press("punch", 1.3)
+	await _wait(1.6)
+	_put(&"rock", 0.9)
+	_look.y = -1.0
+	await _wait(0.7)
+	_wants.use = true
+	await _wait(0.4)
+	_wants.use = false
+	_look.y = 0.22
+	_look.x = 0.06
 	await _wait(0.6)
 	await _press("punch", 1.3)
 
