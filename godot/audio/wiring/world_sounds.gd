@@ -16,7 +16,7 @@ var _road: Road
 var _truck: Truck
 var _air: DesertAir
 var _quiet := Callable()                   ## () -> bool: no birds now
-var _clock := Callable()                   ## () -> float: the day by the rules, for an air that has none of its own
+var _clock := Callable()                   ## () -> float: the day by the rules, for a place without air
 var _winds: Dictionary[StringName, SoundLoop] = {}
 var _hours: Dictionary[StringName, SoundLoop] = {}
 var _ride: SoundLoop
@@ -95,8 +95,7 @@ func look(delta: float) -> void:
 
 ## The clock speaks twice: at golden hour and at dusk, once each, as the day passes them (never for whoever arrives later).
 func _hear_the_hour() -> void:
-	var now: Variant = _air.get(&"day") if _air != null else null
-	day = now as float if now != null else _clock.call() as float if _clock.is_valid() else 0.0
+	day = _air.day if _air != null else _clock.call() as float if _clock.is_valid() else 0.0
 	if _day_was >= 0.0 and day - _day_was < 0.05:
 		if _day_was < T.golden_at and day >= T.golden_at:
 			Audio.hero(&"hero_golden")

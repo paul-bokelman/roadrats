@@ -74,7 +74,7 @@ func _grips(player: Player, hands: Hands) -> void:
 	var at := player.eyes() + Vector3.DOWN * 0.4
 	if holds:
 		Audio.play(&"grip_wood" if hands.rail is Ride else &"grip_iron", at, T.own_strain if player.is_mine else 1.0)
-	elif player.get(&"spent") == true:
+	elif player.spent:
 		Audio.play(&"grip_slip", at)
 
 

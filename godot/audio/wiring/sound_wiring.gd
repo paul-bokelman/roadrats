@@ -26,7 +26,6 @@ const TROUBLES: Dictionary[StringName, StringName] = {      ## RoadTrouble.kind 
 const BOGGED := 0.35                       ## RideWheels.bogged from which the tyres dig, whatever the ground is called
 
 var _place: TripPlace
-var _troubles: Array = []                  ## Road.troubles(), once the road has them
 
 
 static func create(place: TripPlace) -> SoundWiring:
@@ -45,9 +44,7 @@ func _ready() -> void:
 	road.setup(_place.truck, _place.trailer, _under)
 	parts.setup([_place.truck, _place.trailer])
 	cargo.setup(_place)
-	if way.road.has_method(&"troubles"):
-		_troubles = way.road.call(&"troubles")
-	people.setup(_place.run, _place.player_of, surface if _place.desert.has_method(&"surface") else Callable())
+	people.setup(_place.run, _place.player_of, _place.desert.surface)
 	hands.setup(_place.truck)
 	world.setup(way.road, _place.truck, _place.get_node_or_null("Air") as DesertAir, _is_no_time_for_birds, _place.run.day)
 	for i in _place.stops.size():
@@ -75,11 +72,6 @@ func _on_joined(what: Node) -> void:
 		(what as Keepers).mumbled.connect(people.keeper_speaks)
 
 
-## What the ground is at a place: Desert.surface.
-func surface(at: Vector3) -> StringName:
-	return _place.desert.call(&"surface", at)
-
-
 ## What the truck's wheels roll on: the bridge's planks; where they sink, soft sand; a trouble of the road that has a voice
 ## of its own (washboard, rocks); else what the ground is.
 func _under() -> StringName:
@@ -90,15 +82,10 @@ func _under() -> StringName:
 		return &"tyres_planks"
 	if _place.truck.wheels.bogged > BOGGED:
 		return &"tyres_soft"
-	var near := way.distance(on) < Road.HALF_WIDTH + 1.5
-	for trouble: Object in _troubles:
-		if near and metres >= (trouble.get(&"from") as float) and metres <= (trouble.get(&"to") as float) and TROUBLES.has(trouble.get(&"kind")):
-			return TROUBLES[trouble.get(&"kind")]
-	if _place.desert.has_method(&"surface"):
-		return TYRES.get(surface(on), &"tyres_dirt")
-	if way.distance(on) > Road.HALF_WIDTH + 0.5:
-		return &"tyres_sand" if way.kind_at(metres) != RoadStretch.Kind.SLOT else &"tyres_dirt"
-	return &"tyres_road" if way.paved[clampi(roundi(metres / Road.STEP), 0, way.paved.size() - 1)] == 1 else &"tyres_dirt"
+	var trouble := way.trouble_at(metres)
+	if trouble != null and TROUBLES.has(trouble.kind) and way.distance(on) < Road.HALF_WIDTH + 1.5:
+		return TROUBLES[trouble.kind]
+	return TYRES.get(_place.desert.surface(on), &"tyres_dirt")
 
 
 func _is_no_time_for_birds() -> bool:

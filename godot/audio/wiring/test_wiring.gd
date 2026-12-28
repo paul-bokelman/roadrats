@@ -33,7 +33,7 @@ func test_steps_sound_like_what_is_underfoot() -> void:
 	await seconds(0.3)
 	CleanSlate.silence()
 	Audio.play(&"step_ground", me.global_position, 0.7)
-	eq(Audio._world.playing(&"step_ground"), 1, "ground")
+	eq(Audio._world.playing(PeopleSounds.STEPS.get(place.desert.surface(me.global_position), &"step_ground")), 1, "the ground, by what it is")
 	me.put_on(place.trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, place.trailer.deck_height, -1.6)))
 	await steps(2)
 	Audio.play(&"step_ground", me.global_position, 0.7)
@@ -163,15 +163,11 @@ func test_a_loose_part_rattles_until_it_goes() -> void:
 		if parts.parts[i].wheels.is_empty():
 			hood = i
 	var part := parts.parts[hood]
-	place.truck.velocity = Vector3(0.0, 0.0, 9.0)
 	parts.shake(hood, 0.3)
-	sounds.parts.look(0.25)
-	await seconds(0.3)
-	var quiet := sounds.parts.loose[part].level
-	parts.shake(hood, 0.9)
-	sounds.parts.look(0.25)
-	await seconds(0.3)
-	check(sounds.parts.loose[part].level > quiet * 1.5 and quiet > 0.0, "the looser the louder: %.2f, then %.2f" % [quiet, sounds.parts.loose[part].level])
+	check(sounds.parts.loose.has(part), "loose, it has a rattle of its own")
+	check(PartsSounds.level_of(0.9, 9.0, 0.0) > PartsSounds.level_of(0.3, 9.0, 0.0) * 1.5, "the looser the louder")
+	check(PartsSounds.level_of(0.9, 9.0, 3.0) > PartsSounds.level_of(0.9, 9.0, 0.0), "and louder still over a bump")
+	eq(PartsSounds.level_of(0.9, 0.0, 0.0), 0.0, "standing still it is silent")
 	CleanSlate.silence()
 	parts.set_on(hood, false)
 	check(sounds.parts.loose.is_empty(), "off, it rattles no more")
@@ -201,15 +197,14 @@ func test_the_statue_knocks_and_its_ropes_talk() -> void:
 
 func test_breath_tells_how_spent_he_is() -> void:
 	_wire()
-	if me.get(&"strength") == null:
-		return                               # (people have no strength yet)
 	await seconds(0.3)
-	me.set(&"strength", 1.0)
+	me.strength = 1.0
+	sounds.people._strength[me.authority] = 1.0
 	CleanSlate.silence()
 	for i in 20:
 		sounds.people._breathes(me, 0.25)
 	eq(Audio._world.playing(), 0, "fresh, he is not heard")
-	me.set(&"strength", 0.15)
+	me.strength = 0.15
 	sounds.people._strength[me.authority] = 0.15
 	for i in 20:
 		sounds.people._breathes(me, 0.25)

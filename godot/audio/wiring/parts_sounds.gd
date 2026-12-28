@@ -137,7 +137,11 @@ func look(_delta: float) -> void:
 
 ## As loose as it is, as rough as the going is: standing with the engine off it is still.
 func _shake(part: RidePart, ride: Ride, seconds: float) -> void:
-	var going := clampf(ride.velocity.length() / T.rattles_full, 0.0, 1.0) + ride.felt.length() * T.rattles_felt
-	var level := pow(part.loose, T.rattles_curve) * minf(going, 1.3) * T.rattle
 	loose[part].pitch = lerpf(T.rattle_pitch.x, T.rattle_pitch.y, part.loose)
-	loose[part].to(level, seconds)
+	loose[part].to(level_of(part.loose, ride.velocity.length(), ride.felt.length()), seconds)
+
+
+## How loud a part rattles: how loose it is (0 to 1), how fast its Ride goes, how hard the deck is pushed about (Ride.felt).
+static func level_of(looseness: float, speed: float, felt: float) -> float:
+	var going := clampf(speed / T.rattles_full, 0.0, 1.0) + felt * T.rattles_felt
+	return pow(looseness, T.rattles_curve) * minf(going, 1.3) * T.rattle

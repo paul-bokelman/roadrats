@@ -1,14 +1,14 @@
 class_name CargoSounds
 extends SoundPart
 ## The statue and its ropes: marble knocking in the slack, scraping over the planks, cracking, a piece snapping off, the whole
-## of it going over; rope that creaks the more the looser it is, slips, and lets go. It finds every Lashing and every load
-## that says `cracked` and `broke` by itself, whenever they join the place.
+## of it going over; rope that creaks the more the looser it is, slips, and lets go. It finds every Lashing and every Statue
+## by itself, whenever they join the place. (A piece snapping off is Things' break_up of stone: `marble_break`.)
 
 const STONE := &"stone"
 
 var lashings: Array[Lashing] = []
 
-var _loads: Dictionary[Node3D, Array] = {}         ## a roped load -> [its scrape (SoundLoop), where it was on its mount or in the world, whether it rode]
+var _loads: Dictionary[Node3D, Array] = {}         ## a load -> [its scrape (SoundLoop), where it was on its ride or in the world, whether it rode, whether it stood]
 var _loose: Dictionary[Lashing, PackedFloat32Array] = {}    ## how loose each rope was when last heard of
 var _ropes: Dictionary[Lashing, int] = {}
 var _creak_in := 3.0
@@ -28,10 +28,10 @@ func _search(under: Node) -> void:
 func _on_joined(what: Node) -> void:
 	if what is Lashing and what not in lashings:
 		_follow.call_deferred(what as Lashing)
-	elif what.has_signal(&"cracked") and what.has_signal(&"broke") and what is Node3D:
-		var statue := what as Node3D
-		what.connect(&"cracked", func(strength: float) -> void: Audio.play(&"marble_crack", statue.global_position + Vector3.UP, lerpf(0.5, 1.0, clampf(strength, 0.0, 1.0))))
-		what.connect(&"broke", func(_piece: Variant) -> void: Audio.play(&"marble_break", statue.global_position + Vector3.UP))
+	elif what is Statue:
+		var statue := what as Statue
+		statue.cracked.connect(func(strength: float) -> void: Audio.play(&"marble_crack", statue.middle(), lerpf(0.5, 1.0, clampf(strength, 0.0, 1.0))))
+		_carries.call_deferred(statue)
 
 
 func _follow(lashing: Lashing) -> void:
@@ -45,15 +45,19 @@ func _follow(lashing: Lashing) -> void:
 	lashing.let_go.connect(func(_rope: int, _by: Node) -> void: Audio.play(&"rope_off", _at(lashing)))
 	lashing.changed.connect(_on_changed.bind(lashing))
 	lashing.tree_exiting.connect(_forget.bind(lashing))
-	if not _loads.has(lashing.load):
-		_loads[lashing.load] = [Audio.loop(&"marble_scrape", lashing.load), Vector3.INF, lashing.mount != null]
+	_carries(lashing.load)
+
+
+## A load that is heard to slide and to go over.
+func _carries(load: LooseThing) -> void:
+	if is_instance_valid(load) and not _loads.has(load):
+		_loads[load] = [Audio.loop(&"marble_scrape", load), Vector3.INF, load.ride != null, true]
 
 
 func _forget(lashing: Lashing) -> void:
 	lashings.erase(lashing)
 	_ropes.erase(lashing)
 	_loose.erase(lashing)
-	_loads.erase(lashing.load)
 
 
 func _at(lashing: Lashing) -> Vector3:
@@ -94,6 +98,10 @@ func _on_changed(lashing: Lashing) -> void:
 	if ropes > _ropes[lashing]:
 		Audio.play(&"rope_tie", _at(lashing))
 	_ropes[lashing] = ropes
+	var loose := _loose[lashing]
+	for rope in loose.size():                  # (a rope that came or went is as loose as it says, not as the last one there was)
+		loose[rope] = maxf(lashing.looseness(rope), 0.0)
+	_loose[lashing] = loose
 
 
 func look(delta: float) -> void:
@@ -132,10 +140,12 @@ func _moves(load: LooseThing, delta: float) -> void:
 	var here := load.ride.global_transform.affine_inverse() * load.global_position if rides else load.global_position
 	var was := state[1] as Vector3
 	var fast := here.distance_to(was) / delta if was.is_finite() and rides == state[2] else 0.0
-	if state[2] and not rides and _is_stone(load):
+	var stands := not load is Statue or (load as Statue).stands()
+	if _is_stone(load) and (state[2] and not rides or state[3] and not stands):
 		Audio.play(&"marble_fall", load.global_position)
 	state[1] = here
 	state[2] = rides
+	state[3] = stands
 	var carried := load is Thing and ((load as Thing).held_by != null or (load as Thing).holders.size() > 1)
 	var slides := fast > T.scrapes_from and fast < 30.0 and not carried and (rides or load.solid.linear_velocity.y > -1.5)
 	scrape.pitch = 0.8 + 0.4 * clampf(fast / T.scrapes_full, 0.0, 1.0)

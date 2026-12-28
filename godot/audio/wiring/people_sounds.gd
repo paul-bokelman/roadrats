@@ -79,19 +79,17 @@ func _mind_voices() -> void:
 ## How spent somebody is, is heard: with strength to spare he only breathes after work; then harder and quicker; ragged when
 ## nearly spent. The rate is the meter. Strength that jumps back (food, water) is a long breath out.
 func _breathes(player: Player, delta: float) -> void:
-	var has: Variant = player.get(&"strength")
-	if has == null or player.down:
+	if player.down:
 		return
 	var who := player.authority
-	var strength := has as float
+	var strength := player.strength
 	if not _strength.has(who):
 		_strength[who] = strength
 		_breath_in[who] = randf() * T.breath_every.y
-		if player.has_signal(&"spent_changed"):
-			player.connect(&"spent_changed", func(on: bool) -> void:
-				if on:
-					Audio.play(&"breath_gasp", player.eyes(), T.own_breath if player.is_mine else 1.0)
-					_breath_in[who] = T.breath_every.x)
+		player.spent_changed.connect(func(on: bool) -> void:
+			if on:
+				Audio.play(&"breath_gasp", player.eyes(), T.own_breath if player.is_mine else 1.0)
+				_breath_in[who] = T.breath_every.x)
 	var before := _strength[who]
 	_strength[who] = strength
 	if strength > before + T.relief_from:

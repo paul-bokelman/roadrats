@@ -483,7 +483,7 @@ knocks = Dictionary[StringName, PackedStringArray]({
 &"straw": PackedStringArray("hay_drop", "hay_drop", ""),
 &"plastic": PackedStringArray("soft_hit", "wood_soft", "pill_scatter"),
 &"egg": PackedStringArray("soft_hit", "soft_hit", "egg_break"),
-&"stone": PackedStringArray("stone_soft", "stone_hard", ""),
+&"stone": PackedStringArray("stone_soft", "stone_hard", "marble_break"),
 &"rubber": PackedStringArray("wheel_bounce", "wheel_bounce", ""),
 &"paper": PackedStringArray("", "", "")
 })

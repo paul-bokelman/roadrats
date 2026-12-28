@@ -1,8 +1,8 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
 ##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|rough|stop [--seed=1] [--music]
-##   --moment=rough: from the truck's bed over the first rough ground: parts work loose and rattle, the hood goes, the statue
-##     knocks in its ropes, cracks, a rope lets go, and the crew runs out of breath.
+##   --moment=rough: from the truck's bed over the first washboard (--on=rocks|ruts|sand: that instead): parts work loose
+##     and rattle, the hood goes, the statue knocks in its ropes, cracks, a rope lets go, a wheel goes, and he runs out of breath.
 ##   --day=0.95: the hour (0 midday, 0.6 golden hour, 0.9 dusk, 1 night), for the land's air.
 ##   --at=stampede|dust_devil|ravine|climb|canyon|hills: drive begins a little before that, not on the flats (--before=metres).
 ##   --from=bed: heard from the truck's bed, not from the driver's seat.
@@ -81,9 +81,9 @@ func _process(_delta: float) -> void:
 
 ## The hour, for the air that has one and for the ears.
 func _set_day(day: float) -> void:
-	var air := _place.get_node_or_null("Air")
-	if air != null and air.get(&"day") != null:
-		air.set(&"day", day)
+	var air := _place.get_node_or_null("Air") as DesertAir
+	if air != null:
+		air.day = day
 	(_place.get_node("Sounds") as SoundWiring).world._clock = func() -> float: return day
 
 
@@ -92,11 +92,10 @@ func _set_day(day: float) -> void:
 func _rough() -> void:
 	var road := _place.way.road
 	var from := _first(RoadStretch.Kind.HILLS)
-	if road.has_method(&"troubles"):
-		for trouble: Object in road.call(&"troubles"):
-			if trouble.get(&"kind") in [&"washboard", &"rocks", &"ruts"]:
-				from = trouble.get(&"from")
-				break
+	for trouble: RoadTrouble in road.troubles():
+		if trouble.kind == StringName(_args.get("on", "washboard")):
+			from = trouble.from
+			break
 	_drive(from - (_args.get("before", "40") as String).to_float(), false)
 	_stand_in_the_bed()
 	var sounds := _place.get_node("Sounds") as SoundWiring
@@ -110,26 +109,22 @@ func _rough() -> void:
 		if parts.parts[i].name in [&"door_l", &"hood", &"wheel_rl", &"tailgate"]:
 			parts.shake(i, 0.9)
 	for lashing: Lashing in sounds.cargo.lashings:
-		lashing.worked.emit(0, 0.5)
-		lashing.knocked.emit(0.4)
+		lashing.jolt(0.5)
+		lashing.knock(0.4)
 	await _seconds(1.5)
 	for lashing: Lashing in sounds.cargo.lashings:
-		lashing.knocked.emit(0.8)
+		lashing.knock(0.8)
 	await _seconds(2.5)
 	parts.lose(&"hood", _place.truck.velocity + Vector3(1.5, 3.0, 0.0))
 	await _seconds(2.0)
 	for lashing: Lashing in sounds.cargo.lashings:
-		lashing.knocked.emit(1.0)
-		if lashing.load.has_signal(&"cracked"):
-			lashing.load.emit_signal(&"cracked", 0.8)
-		else:
-			Audio.play(&"marble_crack", lashing.load.global_position)
-		lashing.let_go.emit(0, null)
+		lashing.knock(1.0)
+		if lashing.load is Statue:
+			(lashing.load as Statue).crack(0.8)
+		lashing.undo(0)
 	await _seconds(2.5)
 	parts.lose(&"wheel_rl", _place.truck.velocity + Vector3(-2.0, 1.0, 0.0))
-	var me := _place.players.me()
-	if me.get(&"strength") != null:
-		me.set(&"strength", 0.2)
+	_place.players.me().strength = 0.2
 
 
 func _where() -> float:
