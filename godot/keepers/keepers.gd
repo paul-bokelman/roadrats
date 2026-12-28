@@ -1,7 +1,12 @@
 class_name Keepers
 extends Node3D
-## The keepers of a run: one at every stop with a KEEPER mark, the buyer among them. The host tells them who paid, who stole
-## and that the cargo is delivered; everybody else only sees them.
+## The keepers of a run: one at every stop with a KEEPER mark, the buyer among them. The host tells them who paid and that
+## the cargo is delivered, and they see for themselves who steals, hits them and breaks their things; everybody else only
+## sees them.
+##   keepers.anger(stop, by)            host: he is angry at this one from now on, and sells nothing any more
+##   keepers.sells(stop)                host: false once he has been angered
+##   keepers.saw(stop, who)             host: does he see this one right now
+##   keepers.buyer_looks_at(place)      host: the buyer walks there, looks it over, nods (buyer_content) and steps aside
 
 signal buyer_content                ## on every machine: he has looked at the cargo, about 8 s after the delivery
 signal mumbled(keeper: Keeper, angry: bool)      ## on every machine: he says something (keeper.kind, keeper.mouth())
@@ -12,6 +17,9 @@ var of_stop: Dictionary[int, Keeper] = {}
 
 var _place: TripPlace
 var _cash := 0
+var _stolen: Array[int] = []        ## by stop: what the rules had counted when he last looked
+var _cross: Dictionary[int, bool] = {}           ## stops whose keeper sells nothing any more
+var _buyer_went := false
 
 
 static func create(place: TripPlace) -> Keepers:
@@ -35,10 +43,15 @@ func _ready() -> void:
 		if Net.is_host():
 			keeper.wake(_place, stop)
 	if Net.is_host():
-		_place.run.keeper_angered.connect(_on_angered)
+		_stolen = _place.run.stolen.duplicate()
+		_place.run.changed.connect(_on_changed)
 		_place.run.stage_changed.connect(_on_stage)
 		_cash = _place.run.cash
 		_place.run.cash_changed.connect(_on_cash)
+		_place.things.broke.connect(_on_broke)
+		for stop: int in of_stop:
+			if _place.stops[stop].has_signal(&"pump_blew"):
+				_place.stops[stop].connect(&"pump_blew", _on_pump_blew.bind(stop))
 
 
 ## The shared cash is less, and somebody stands before a keeper: he was paid.
@@ -68,18 +81,83 @@ func refused(stop: int, by: Player) -> void:
 		of_stop[stop].mind.refuses(by)
 
 
-## While the rules say it, the thief is still using what he takes.
-func _on_angered(stop: int) -> void:
-	for player: Player in Player.everyone:
-		if player.steals and of_stop.has(stop):
-			of_stop[stop].mind.anger_at(player)
+## Host: the keeper there is angry at this one (null: at nobody he could go after): he shouts, comes with the broom, and
+## sells nothing for the rest of the run. The one way a keeper gets angry, whatever the reason.
+func anger(stop: int, by: Player = null) -> void:
+	if not of_stop.has(stop):
+		return
+	_cross[stop] = true
+	if _place.run.has_method(&"anger"):
+		_place.run.call(&"anger", stop)
+	of_stop[stop].mind.notice(by)
+
+
+## Host: does he still sell?
+func sells(stop: int) -> bool:
+	return not _cross.has(stop)
+
+
+## Host: is this one before the keeper's eyes right now (he looks that way, near enough, and no wall between)?
+func saw(stop: int, who: Player) -> bool:
+	return of_stop.has(stop) and of_stop[stop].mind.sees(who)
+
+
+## Host: the buyer walks to this place in the world, looks over what stands there, nods and goes to stand by the photo.
+func buyer_looks_at(place: Vector3) -> void:
+	var last := _place.stops.size() - 1
+	if _buyer_went or not of_stop.has(last):
+		return
+	_buyer_went = true
+	var photo := _place.stops[last].spots(StopSpot.PHOTO)
+	var beside := photo[-1].global_transform.translated_local(Vector3.LEFT * Keeper.TUNING.aside)
+	of_stop[last].mind.receive(place, beside)
+
+
+## The rules have counted something taken without paying; while they say so, the thief is still using what he takes.
+## Seen, the keeper is angry at once. Unseen, he only minds if he later sees it in the thief's hands.
+func _on_changed() -> void:
+	var stolen := _place.run.stolen
+	for stop: int in mini(stolen.size(), _stolen.size()):
+		if stolen[stop] <= _stolen[stop]:
+			continue
+		_stolen[stop] = stolen[stop]
+		for player: Player in Player.everyone:
+			if player.steals and of_stop.has(stop):
+				if saw(stop, player):
+					anger(stop, player)
+				else:
+					of_stop[stop].mind.suspect.call_deferred(player)       # (once he has it in his hands)
+				break
+
+
+## Something broke: if it was his, or taken from him, and somebody did it, he minds, seen or not: he heard it.
+func _on_broke(thing: Thing, by: Player) -> void:
+	if by == null:
+		return
+	for stop: int in of_stop:
+		var mind := of_stop[stop].mind
+		if mind.owns(thing) and mind.map.holds(thing.global_position) and mind.nearest(Keeper.TUNING.wakes) != null:
+			anger(stop, by)
 			return
 
 
+## His pump is gone: at whoever drove into it, or whoever is nearest, for as long as they stay.
+func _on_pump_blew(_at: Variant, stop: int) -> void:
+	var mind := of_stop[stop].mind
+	mind.furious = true
+	mind.fury = Keeper.TUNING.fury_most
+	var driver := _place.truck.seats.driver() if _place.truck != null else null
+	anger(stop, driver if driver != null else mind.nearest(Keeper.TUNING.wakes))
+
+
 func _on_stage(stage: Run.Stage) -> void:
-	var last := _place.stops.size() - 1
-	if stage != Run.Stage.DELIVERED or not of_stop.has(last):
-		return
-	var photo := _place.stops[last].spots(StopSpot.PHOTO)
-	var beside := photo[-1].global_transform.translated_local(Vector3.LEFT * Keeper.TUNING.aside)
-	of_stop[last].mind.receive(_place.cargo, beside)
+	if stage == Run.Stage.DELIVERED:
+		buyer_looks_at(_cargo_at())
+
+
+## Where the cargo stands, whatever it is this week.
+func _cargo_at() -> Vector3:
+	var cargo: Variant = _place.get(&"cargo")
+	if cargo is Node and (cargo as Node).get(&"statue") is Node3D:
+		cargo = (cargo as Node).get(&"statue")
+	return (cargo as Node3D).global_position if cargo is Node3D else _place.trailer.global_position

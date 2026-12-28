@@ -18,8 +18,10 @@ extends Resource
 @export var waves_from := 5.0                ## whoever pays from further off (at the pump) is waved at: a finger is not seen
 @export var talks_every := Vector2(7.0, 15.0)
 @export var talks_for := 1.4
-@export var glances_every := Vector2(2.5, 6.0)
-@export var glances_by := 0.7               ## radians
+@export var watches_for := Vector2(3.5, 5.5)     ## seconds he looks at whoever is there (or straight ahead)
+@export var works_for := Vector2(3.0, 4.5)       ## and then has turned away to his work
+@export var looks_away := 2.1               ## radians he turns for it, to one side and then the other
+@export var looks_down := -0.3              ## and where his head is then
 @export var turns := 5.0                    ## how fast he turns, a second
 @export var wipes_every := Vector2(4.0, 9.0)
 @export var wipes_for := 2.6
@@ -27,7 +29,17 @@ extends Resource
 @export var stands_up: Dictionary[StringName, float] = {&"gas_station": 0.48, &"diner": 0.48, &"stall": 0.48}    ## on a crate on its end, to see over it
 @export var sweepers: Array[StringName] = [&"scrapyard"]        ## who has no counter sweeps
 
+@export_group("What he sees")
+@export var eyes := 1.35                    ## metres over his feet
+@export var sees_far := 16.0
+@export var sees_wide := 62.0               ## degrees to either side of where he faces
+
 @export_group("Angry")
+@export var shouts_for := 1.0               ## seconds he points and shouts before he comes
+@export var shouts_leans := 0.22            ## radians forward, while he does
+@export var punch_minds := 1.4              ## a blow by hand from here on is a fist (a shove is 1.3, all he has 2)
+@export var punched_flies := 4.0            ## metres a second it sends him
+@export var carries_off := 8.0              ## metres from where a thing of his lay: seen with it further off, he minds
 @export var angry_for := 20.0
 @export var walk_speed := 2.4
 @export var chase_speed := 4.5              ## somebody who runs gets away, somebody who walks doesn't
@@ -52,9 +64,11 @@ extends Resource
 @export var tumble_drag := 7.0
 @export var truck_hits_from := 3.0
 @export var mass := 60.0
+@export var falls_most := 6.0               ## metres under his post: he is put back there
 
 @export_group("The buyer")
 @export var peers_from := 1.5               ## metres from the cargo's middle
+@export var peers_at := 1.2                 ## how high up it he looks
 @export var peers_for := 4.5
 @export var leans := 0.3                    ## radians
 @export var aside := 1.45                   ## metres beside the last one in the photo

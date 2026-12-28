@@ -1,6 +1,7 @@
 extends SmokeTest
-## Two copies of the game at the stall and at the buyer's over a bad line: tools/net_smoke.sh keepers. The host robs the
-## keeper before the client comes, who has to find him angry; then the client robs him, too, and is chased and floored; a rock
+## Two copies of the game at the stall and at the buyer's over a bad line: tools/net_smoke.sh keepers. The host angers the
+## keeper before the client comes, who has to find him angry; then the client robs him (seen at once, or once he turns round
+## and sees it in his hands), and is chased and floored; a rock
 ## floors the keeper; the truck leaves; the cargo is delivered.
 
 const OUTSIDE := Vector3(-24.0, 0.3, 4.0)      ## of the stall's lot
@@ -64,9 +65,7 @@ func _host() -> void:
 	place.truck.handbrake_on = true
 	_stand(Vector3(0.0, 0.2, 3.0))
 	await pause(1.0)
-	me.steals = true
-	check(place.run.steal(_stall, _goods().item), "robbed before he comes")
-	me.steals = false
+	(place.get_node(^"Keepers") as Keepers).anger(_stall, me)          # (as if he had seen me take something)
 	_stand(OUTSIDE)
 	check(await until(func() -> bool: return _shakes() and _from_middle() > 16.0), "he shakes his broom at the edge")
 	check(await until(func() -> bool:
@@ -108,10 +107,6 @@ func _host() -> void:
 	check(await until(func() -> bool: return _seen.has("peers"), 30.0), "both saw the buyer look at the cargo")
 	_tell("over")
 	await pause(1.0)
-
-
-func _goods() -> GoodsSpot:
-	return place.shops._goods[_offer()]
 
 
 func _offer() -> Interactable:

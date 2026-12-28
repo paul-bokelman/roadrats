@@ -4,11 +4,15 @@ extends Node3D
 ##   --do=buy     he buys at the gas station, and the keeper nods                       (--seconds=11)
 ##   --do=gas     he fills up at the pump, and the keeper nods behind his window         (--seconds=11)
 ##   --do=block   he has stolen at the stall; two friends get in the keeper's way       (--seconds=14)
-##   --do=steal   he takes a beer at the diner and runs                                 (--seconds=17)
+##   --do=steal   he takes a beer at the diner before the keeper's eyes, and runs       (--seconds=17)
+##   --do=sneak   he takes one at the stall behind the keeper's back, and is seen with it (--seconds=12)
+##   --do=punch   he floors the stall's keeper with his fist, who gets up with the broom (--seconds=9)
+##   --do=bottle  he throws a bottle at him                                             (--seconds=8)
 ##   --do=buyer   the rig is parked, and the buyer looks at the cargo                   (--seconds=16)
 ##   --beside     from outside, a few metres off the keeper
 
-const STOPS: Dictionary[String, StringName] = {"buy": &"gas_station", "gas": &"gas_station", "block": &"stall", "steal": &"diner", "buyer": &"buyer"}
+const STOPS: Dictionary[String, StringName] = {"buy": &"gas_station", "gas": &"gas_station", "block": &"stall", "steal": &"diner", "buyer": &"buyer",
+	"sneak": &"stall", "punch": &"stall", "bottle": &"stall"}
 
 var place: TripPlace
 var keepers: Keepers
@@ -37,9 +41,10 @@ func _ready() -> void:
 	me = place.players.me()
 	me.local.input.script_intent = wants
 	keepers = place.get_node_or_null(^"Keepers") as Keepers
-	for i in place.stops.size():
-		if place.run.route.stops[i].kind == STOPS[what]:
-			_number = i
+	for kind: StringName in [&"gas_station", &"diner", &"stall", &"scrapyard", STOPS[what]] as Array[StringName]:      # (a run has three of the four: the last one found wins)
+		for i in place.stops.size():
+			if place.run.route.stops[i].kind == kind:
+				_number = i
 	_stop = place.stops[_number]
 	keeper = keepers.of_stop[_number]
 	place.desert.prepare(_stop.global_position)
@@ -55,6 +60,9 @@ func _ready() -> void:
 		"block": await _block()
 		"steal": await _steal()
 		"buyer": await _buyer()
+		"sneak": await _sneak()
+		"punch": await _punch()
+		"bottle": await _bottle()
 
 
 func _process(delta: float) -> void:
@@ -143,6 +151,59 @@ func _steal() -> void:
 		await _walk(to)
 	wants.run = false
 	await _face(9.0)
+
+
+## He waits until the keeper has turned to his work, takes a beer, and stands there with it until the keeper turns back.
+func _sneak() -> void:
+	_before(2.3, 0.5)
+	await _face(0.6)
+	for i in 120 * 6:
+		if not keeper.mind.sees(me) and keeper.mind._glance_in > 2.0:
+			break
+		await _face(0.01)
+	await _use(&"beer", true)
+	await _face(0.4)
+	for i in 120 * 6:
+		if keeper.doing == Keeper.Doing.SHOUTS:
+			break
+		await _face(0.01)
+	await _face(0.9)
+	await _run_off()
+
+
+func _punch() -> void:
+	_before(1.5)
+	await _face(1.0)
+	wants.punch_held = true
+	await _face(1.1)
+	wants.punch_held = false
+	await _face(2.0)
+	await _run_off()
+
+
+func _bottle() -> void:
+	_before(3.4)
+	Hands.of(me).perform(&"pick_up", place.things.put_out(&"beer", Transform3D(Basis.IDENTITY, me.eyes() + me.facing() * 0.4)))
+	await _face(1.0)
+	wants.throw_held = true
+	await _face(0.9)
+	wants.throw_held = false
+	await _face(1.6)
+	await _run_off()
+
+
+## Backwards a little, then away along the road side of the lot, looking back at him.
+func _run_off() -> void:
+	wants.run = true
+	await _walk(_stop.global_transform.affine_inverse() * me.global_position + Vector3(-5.0, 0.0, 5.0))
+	wants.run = false
+	await _face(6.0)
+
+
+## So many metres before his post, a little to his left.
+func _before(metres: float, aside := 0.0) -> void:
+	me.put_at(Transform3D(Basis.IDENTITY, keeper.post * Vector3(aside, 0.1, -metres)))
+	_look(keeper.mouth(), 1.0)
 
 
 func _buyer() -> void:

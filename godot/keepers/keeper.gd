@@ -5,7 +5,7 @@ extends CharacterBody3D
 signal content                      ## the buyer, on every machine: he has looked at the cargo, and nods
 signal mumbled(angry: bool)         ## he says something, on every machine: his mouth moves for KeeperTuning.talks_for
 
-enum Doing { STANDS, WALKS, CHASES, SHAKES, LIES, PEERS }
+enum Doing { STANDS, WALKS, CHASES, SHAKES, LIES, PEERS, SHOUTS }
 enum Sign { NODS, REFUSES, POINTS, SWINGS, WAVES }
 
 const TUNING: KeeperTuning = preload("res://keepers/keeper_tuning.tres")

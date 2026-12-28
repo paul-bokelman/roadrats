@@ -67,7 +67,8 @@ func step(at: Vector3, delta: float) -> void:
 	elif _sign == Keeper.Sign.REFUSES:
 		yaw += sin(_since * 15.0) * 0.4
 	var calm := _keeper.doing == Keeper.Doing.STANDS
-	figure.lean = Vector2(sin(_time * 0.7) * 0.05 if calm else 0.0, _tuning.leans if _keeper.doing == Keeper.Doing.PEERS else 0.0)
+	var forward := _tuning.leans if _keeper.doing == Keeper.Doing.PEERS else (_tuning.shouts_leans if _keeper.doing == Keeper.Doing.SHOUTS else 0.0)
+	figure.lean = Vector2(sin(_time * 0.7) * 0.05 if calm else 0.0, forward)
 	figure.pose(at + Vector3.UP * _lift(at), yaw, _keeper.velocity, delta)
 	_move_hands(delta, calm)
 
@@ -139,7 +140,8 @@ func _point() -> void:
 	var shoulder := body * Vector3(0.22, 0.86, 0.0)
 	var way := (_at - shoulder).normalized()
 	var part := smoothstep(0.0, 0.2, _since) * (1.0 - smoothstep(1.1, 1.3, _since))
-	figure.reach(Figure.Hand.RIGHT, Transform3D(Basis.looking_at(way, Vector3.UP), shoulder + way * lerpf(0.2, 0.5, part)))
+	var jabs := sin(_since * 19.0) * 0.07 if _keeper.doing == Keeper.Doing.SHOUTS else 0.0          # (YOU!)
+	figure.reach(Figure.Hand.RIGHT, Transform3D(Basis.looking_at(way, Vector3.UP), shoulder + way * (lerpf(0.2, 0.5, part) + jabs)))
 	figure.shape_hand(Figure.Hand.RIGHT, HandPoses.Pose.POINT)
 	_busy = true
 
@@ -159,7 +161,7 @@ func _wave() -> void:
 ## The counter before him, now and then.
 func _wipe(delta: float) -> bool:
 	_wipes -= delta
-	if _wipes > 0.0 or _talks > 0.0:
+	if _wipes > 0.0 or _talks > 0.0 or absf(angle_difference(_keeper.yaw, _home.basis.get_euler().y)) > 0.6:      # (turned away from it)
 		return false
 	if _wipes < -_tuning.wipes_for:
 		_wipes = randf_range(_tuning.wipes_every.x, _tuning.wipes_every.y)
