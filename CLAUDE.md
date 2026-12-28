@@ -1,6 +1,6 @@
 # Road Rats: notes for Claude
 
-First-person co-op game for 1 to 4 players online, in Godot (PC/Steam): an old open-back truck, a desert, a caged tiger to deliver. The name is a working title; the characters are generic people.
+First-person co-op game for 1 to 4 players online, in Godot (PC/Steam): an old truck that falls apart on a rough desert road, and a marble statue to deliver before dark. The name is a working title; the characters are generic people.
 
 ## Read first: `docs/`
 - `CHARTER.md`: what the game is. It wins over everything else.
