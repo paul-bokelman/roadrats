@@ -15,10 +15,10 @@ const TO := 0.9
 const HOPS := 8.0                       ## radians a second
 const HOP := 0.3                        ## how high they hop, in truck halves
 const BEHIND := 0.215                   ## of the road: where the one who fell off runs
-const NAMES := 16                       ## pixels: the size the stops' names are written at
+const NAMES := 18                       ## pixels: the size the stops' names are written at
 const RING := 7.0                       ## pixels: a stop on the map
 const ROAD_POINTS := 60                 ## of the road, that a name keeps off
-const DROPS: Array[float] = [27.0, -14.0, 59.0, -46.0, 91.0]      ## pixels from a stop to its name's line: under it, over it, further
+const DROPS: Array[float] = [29.0, -14.0, 63.0, -48.0, 97.0]      ## pixels from a stop to its name's line: under it, over it, further
 const GUY := 0.2                       ## his radius
 
 @export var story := true               ## the truck and its crew, on their way
