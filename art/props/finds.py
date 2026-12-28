@@ -8,7 +8,7 @@ COLOURS.update({
     'paint_bean': '#d2452f', 'paint_bean_d': '#a83228', 'toy_sauce': '#e0702c', 'toy_bean': '#f2a252', 'toy_bread': '#f6dfb0', 'toy_toast': '#d99a55', 'toy_leaf': '#8fc93e', 'toy_ham': '#f28d94', 'toy_cheese': '#ffc233', 'toy_tomato': '#e23b2e', 'toy_olive': '#7d9a35',
     'toy_melon': '#58ad42', 'toy_melon_in': '#ef4a55', 'toy_rind': '#e9f0b4', 'toy_melon_wet': '#f58f8a', 'toy_seed': '#3a2a36',
     'cloth_boot': '#a8643a', 'cloth_boot_d': '#7a4530', 'cloth_boot_in': '#e9c58d', 'rubber_sole': '#4a3a44', 'cloth_lace': '#f1e2bd',
-    'chrome_cap': '#cfcbd8', 'steel_cap_d': '#5a4f60', 'paint_cap': '#c8483b',
+    'chrome_cap': '#c2bed0', 'steel_cap_d': '#5a4f60', 'paint_cap': '#c8483b',
     'toy_flamingo': '#f76c9c', 'toy_flamingo_d': '#e04a80', 'toy_flamingo_l': '#ffa4c0', 'toy_beak': '#ffc233', 'steel_wire': '#6c6470',
     'paint_gold': '#f2b632', 'paint_gold_d': '#c98a22', 'paint_gold_l': '#ffd866', 'wood_base': '#6d4638', 'cloth_plate': '#f1e2bd',
     'paint_radio': '#d5483a', 'paint_radio_d': '#a83630', 'toy_radio_face': '#f3e4c2', 'toy_radio_dial': '#f2b632', 'steel_grille': '#5d5262', 'toy_crack': '#3b2b3c',
@@ -72,7 +72,7 @@ def sandwich():
     for v in ch.data.vertices: v.co.z -= (max(0, abs(v.co.x)-.098)+max(0, abs(v.co.y)-.078))*.9
     P = [b0, frill((.012, -.006, .039), .128, .104, 'toy_leaf', .009, 2), frill((-.012, .004, .049), .120, .095, 'toy_ham', .005, 5, .007), ch]
     for i, (x, y, a) in enumerate(((.072, -.066, 8), (-.058, -.074, -6), (.0, .07, 4))): P += turn([lathe([(0, 0), (.046, 0), (.050, .006), (.046, .013), (0, .013)], 12, (0, 0, 0), (0, 0, 1), 'toy_tomato', None, 1.-.05*i)], Matrix.Translation((x, y, .061)) @ Matrix.Rotation(R(a), 4, 'X'))
-    b1 = box((.010, -.006, .094), (.220, .172, .040), 'toy_bread', .018, (R(6), R(-5), R(-8)), seg=2, wob=.008); kit.move_near(b1, (.02, 0, .15), .15, (0, 0, .016)); tint(b1, crust); P.append(b1); t = bvh([b1])
+    b1 = box((.016, -.012, .096), (.220, .172, .040), 'toy_bread', .018, (R(8), R(-7), R(-13)), seg=2, wob=.009); kit.move_near(b1, (.02, 0, .15), .15, (0, 0, .016)); tint(b1, crust); P.append(b1); t = bvh([b1])
     P += [chip(t, (x, y, .3), (0, 0, -1), a, b, i, 'toy_toast', (1, .3, 0), .0012, .35) for i, (x, y, a, b) in enumerate(((.03, .01, .060, .040), (-.06, -.04, .022, .016)))]
     P += [tube([(.030, .012, .085), (.052, -.002, .185)], .0038, 'wood_new', 5), ball((.050, -.001, .168), .019, 'toy_olive', 8, 5, (1, 1, 1.25)), ball((.0535, -.003, .191), .008, 'toy_tomato', 6, 4)]
     o = part('sandwich', P, sharp=48); rest(o); grip('grip_r', (0, 0, .058), parent=o); grip('grip_l', (0, 0, .058), parent=o); return o
@@ -156,7 +156,7 @@ def boot():
 @prop
 def hubcap():
     """Off somebody's car, dented, one edge bent up. 0.38 across; lies with its good side up. It rolls, and flies. One hand."""
-    r = .19; pr = [(0, .050, 1), (.026, .049, 1), (.038, .042, 2), (.046, .030, 0), (.064, .036, 0), (.074, .028, 0), (.095, .031, 0), (.150, .023, 0), (.180, .013, 0), (r, .004, 0), (r*.985, 0, 2), (.150, .010, 2), (.06, .016, 2), (0, .018, 2)]
+    r = .19; pr = [(0, .050, 1), (.026, .049, 1), (.038, .042, 2), (.046, .030, 0), (.064, .036, 0), (.074, .028, 0), (.095, .033, 0), (.150, .025, 0), (.170, .017, 0), (.182, .022, 0), (r, .016, 0), (r*1.01, .006, 0), (r*.985, 0, 2), (.150, .008, 2), (.06, .016, 2), (0, .018, 2)]
     c = lathe([q[:2] for q in pr], 20, (0, 0, 0), (0, 0, 1), ['chrome_cap', 'paint_cap', 'steel_cap_d'], [q[2] for q in pr[:-1]])
     kit.move_near(c, (.12, .06, .03), .085, (0, 0, -.017)); kit.move_near(c, (-.05, -.13, .03), .06, (0, 0, -.010))
     for v in c.data.vertices: v.co.z += max(0, -v.co.x-.10)**1.5*1.9; v.co.x *= 1.04

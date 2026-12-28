@@ -7,6 +7,7 @@ Everything people carry, throw, eat or fall over, built in Blender by script. `o
 | `jar.py` | The jar of fun pills, its eight pills, the heaps inside it |
 | `off_truck.py` | The truck's own loose things, taken over from `art/truck/things.py`: `hay_bale`, `egg_crate` (his `crate`), `cooler`, `gas_can`, `rope_coil`; `spare_wheel` is the truck's own front wheel. Added: straw, lids, cap, spout, eggs and ice apart, grips. Also `egg`, `egg_broken` |
 | `everyday.py` | All the rest, one function each |
+| `finds.py` | What is new with "Keep it together": the crew's food (`bean_can`, `sandwich`, `melon`, `melon_splat`), `plank_half`, and junk that is only funny (`boot`, `hubcap`, `flamingo`, `trophy`, `radio`). Its tools and colours are its own |
 | `base.py` | Colours, handwriting, labels, joining, export. Uses the tools in `art/truck/kit.py` and `lib.py` (sculpted shapes). **The wonk** is here: `crooked` (a board sawn by eye), `stack` (a body of rings with a belly and a lean), `dent`, `daub`, `patch` (sewn or riveted), `on_skin` (a rib on a surface), `jit` (a tint of its own), and `wonk`, which pushes a finished prop out of true with all its parts and grips (the table `WONK` says how far each one goes) |
 | `build.py` | `blender -b --factory-startup -P build.py -- [start of a name...]` writes `out/<prop>.glb` |
 | `peek.py` | `... -P peek.py -- <out.png> <name,name> [width] [gap] [--turn=25] [--gold]`: a quick row of finished props with only their shapes and corner colours, to judge the silhouette in seconds |
@@ -64,6 +65,16 @@ Sizes are x, y, z. Triangles are with all parts.
 | `cash_roll` | 0.19 x 0.14 x 0.14: big enough to see on the ground | 1,600 | | one | 0.2 | paper | cylinder along x, radius 0.063, length 0.19 |
 | `cash_note` | 0.20 x 0.02 x 0.09 | 540 | printed on both sides | one | 0.001 | paper | box |
 | `lantern` | 0.24 x 0.35 x 0.17; leans, a big head | 1,700 | `glass`; `flame`: hide it when out; `handle` swings about X | one (the handle) | 1.5 | metal | cylinder, radius 0.085, height 0.28 |
+| `bean_can` (BEANS) | 0.14 x 0.23 x 0.14, lid peeled back | 1,000 | | one | 0.5 | metal | cylinder, radius 0.062, height 0.15 |
+| `sandwich` | 0.28 x 0.20 x 0.26 with its pick | 900 | | one | 0.4 | | box 0.22 x 0.11 x 0.17 |
+| `melon` | 0.41 x 0.30 x 0.30 | 700 | | two (its ends) | 5 | | capsule along x, radius 0.145, length 0.37 |
+| `melon_splat` | 0.70 x 0.16 x 0.58: three pieces, bits, a wet place | 860 | | | | | none (remains) |
+| `plank_half` | 1.45 x 0.07 x 0.46, splintered at +x; a bent nail stands 0.06 out of it | 280 | | two | 4 | wood | box 1.36 x 0.07 x 0.45 at x -0.05 |
+| `boot` | 0.21 x 0.35 x 0.43, toe forward, tongue out | 1,600 | | one (the leg) | 1.2 | cloth | box 0.15 x 0.10 x 0.34, box 0.15 x 0.24 x 0.16 behind |
+| `hubcap` | 0.40 x 0.07 x 0.38, lies good side up, one edge bent | 650 | | one (the rim) | 1.0 | metal | cylinder, radius 0.19, height 0.06 |
+| `flamingo` | 0.96 x 0.21 x 0.66, lying on its side: wire leg at -x, head at +x, beak forward | 1,500 | | one (the leg: a club) | 0.9 | plastic | three boxes: body, neck and head, leg |
+| `trophy` (LAST) | 0.33 x 0.42 x 0.18 | 1,300 | | one (the stem) | 1.5 | metal | box 0.15 x 0.056 x 0.12, cylinder radius 0.08, height 0.32 |
+| `radio` | 0.38 x 0.49 x 0.14 with its aerial | 1,100 | | one (the handle: it hangs) | 1.8 | plastic | box 0.30 x 0.185 x 0.10 |
 
 The brand (Old Dust), the notes and the handwriting are our own; the letters are drawn stroke by stroke, no font.
 
