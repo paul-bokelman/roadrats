@@ -156,6 +156,26 @@ One seed makes one road, about 11.4 km, and the land round it, the same on every
 - **Loading:** the ground is squares that get coarser with distance, seen to the horizon; it follows the camera. What is solid follows whatever is `follow`ed, 96 m round each. Everything is made in threads and shown when ready. The camera's `far` must be `Desert.SIGHT`.
 - **Budget** (tests hold the first two): built in 6 s at most (1.1 to 1.6 s on an M5), 330 squares of ground at most; about 230 draw calls and 1 million triangles in the canyon, the densest place.
 
+### What stands in the land (`world/scenery*.gd`, `kit/desert/`)
+`SceneryPlan` decides from the road's own dice what stands where; `Scenery` shows it and makes it solid. Nothing here goes over the network. Its numbers are in `scenery_tuning.tres`.
+
+| What | Where | How it is drawn |
+|---|---|---|
+| **Landmarks** (`mark_*`, 17 kinds, 7 or 8 a run, never one twice) | One about every 560 m, where the road looks before a bend (`ScenerySights.ahead`, `seen_for`): ahead of the driver for a while, then sliding past; facing whoever comes; plants and fallen rock round its foot. `plan.marks`, in the order the road meets them | Always, each kind one multimesh; always solid |
+| Buttes and mesas | Small ones before the valley's wall where it is wide; big ones beyond its sides, for the horizon | The same |
+| The road's edge | Clumps of mixed plants every 5 m on each side, thick in some stretches and thin in others, a thinner row behind, single plants strewn to 34 m. What grows changes every 620 m (`Flora`: saguaro, joshua, ocotillo, bare stone) | Woven into one mesh a square of 128 m and a tier: rock to 1,500 m, tall things to 520 m, small things to 180 m without shadows |
+| Bends | One strong shape straight ahead of the road before each bend (rock, a tall cactus, a dead tree, a billboard); a warning before a sharp one | |
+| The open middle | Now and then one thing worth walking to (hoodoos, a spire, an arch, a grove, a windmill), nothing round it | |
+| The valley's sides | Fallen rock at the foot of a wall; a fence along the edge of a drop | |
+| Stops, finds, troubles | A stop: plants and tall things all round its ground, a billboard up the road. A find: plants round it, a tall thing over it, a cairn where its track leaves the road. A trouble: a warning sign that has already met what it warns of (`SIGNS`) | |
+
+- **Room:** `_is_free` keeps everything off the road (solid things 7.4 m from its middle, soft ones 5.4), the stops' ground and turning room, the finds' ground, the side tracks, the cuts, and where the herd crosses; `_stand` is the one way to put a thing down (turned, sized, tinted and leaning its own way).
+- **Solid:** rock, poles, cacti, signs. Soft (`SceneryModels.NOT_SOLID`): sage, grass, yucca, prickly pear, ocotillo, bones, fences.
+- **Small soft things have no height in the plan** (asking the land for 10,000 of them took seconds): `Scenery` finds the ground under each when it weaves their square, in a thread.
+- **A piece the kit doesn't have** gets a stone as a stand-in and one warning: it can never stop the world from being built. Add pieces first, switch the plan to them, remove old ones last.
+- **Cost** (seed 1, 500 to 900 m, 1280x720): the whole world 208 to 219 draw calls and 630 to 730 thousand triangles; about 11,000 things a run; the plan is made in about 1.1 s beside other runs.
+- **Look at it:** `tools/shot.sh /abs/out.png res://kit/desert_show.tscn --only=mark_,sign_` (pieces beside a truck-sized box and a person-high post); the world with `world_view.tscn`.
+
 ## Road events (`events/`)
 `RoadEvents.new()`, `setup(desert, truck, trailer)`: one in the place, on every machine. The host begins each event when the truck comes near its slot; it happens once.
 
