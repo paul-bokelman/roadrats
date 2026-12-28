@@ -1,6 +1,7 @@
 extends Node
 ## Plays a whole run by itself, on the real road and by the real rules: the scripted driver at the wheel, stops where the crew
-## shops and gas is used as a sensible crew would. It writes down how it went and quits.
+## shops and gas is used as a sensible crew would. It writes down how it went (the bad ground it met, what came off, the
+## statue, the gas, the day, the buyer's money) and quits.
 ##   tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=3
 ##   --top=25   how fast it drives where it can        --floor   the pedal down wherever nothing is in the way
 ##   --until=2000   only so many metres                --tuning=res://...   other numbers than the rules' own
@@ -30,6 +31,7 @@ var _can := false                    ## a full one is on the truck
 var _gas_used: Array[float] = []
 var _gas_before := 100.0
 var _trace: FileAccess = null
+var _trouble: RoadTrouble = null       ## the bad ground it is on
 
 
 func _ready() -> void:
@@ -87,6 +89,12 @@ func _physics_process(delta: float) -> void:
 	if metres > _args.get("until", "1e9").to_float() or _run.now > 3600.0 or _driver.tipped:
 		_finish("tipped over" if _driver.tipped else "stopped")
 		return
+	var trouble := _place.way.road.trouble_at(_place.way.road.nearest(_place.truck.global_position))
+	if trouble != _trouble:
+		_trouble = trouble
+		if trouble != null:
+			_count(String(trouble.kind))
+			_note("on %s for %.0f m, hard %.1f" % [trouble.kind, trouble.to - trouble.from, trouble.hard])
 	_drive(metres)
 	if _trace != null and Engine.get_physics_frames() % 12 == 0:
 		_trace.store_line("%.2f,%.1f,%.2f,%.3f,%.3f,%d" % [_run.now, metres, _place.truck.forward_speed(), _driver._controls.go, _place.truck.load, int(_busy)])
@@ -159,7 +167,9 @@ func _finish(how: String) -> void:
 	print("[run] seed %d %s at %.0f m of %.0f; %s on the road; %s; load %.2f on average; day %.2f; gas %s; strayed %.1f m" % [
 			_place.the_seed, how, _run.truck.metres, _run.route.buyer().metres, RunEnding.clock(_run.road_seconds()), _counts,
 			_load_sum / maxf(_load_time, 0.01), _run.day(), _gas_used.map(func(litres: float) -> int: return roundi(litres)), _driver.strayed])
-	print("[run] stops at %s" % [_run.route.stops.map(func(stop: RunRoute.Place) -> int: return roundi(stop.metres))])
+	print("[run] stops: %s" % ", ".join(_run.route.stops.map(func(stop: RunRoute.Place) -> String: return "%s %d" % [stop.kind, roundi(stop.metres)])))
+	print("[run] the hardest knock by ground (m/s lost): %s; parts off %s; statue: ropes %d, pieces off %s; finds with loot %d of %d" % [
+			_driver.hardest, _run.truck.parts_off, _run.statue.roped, _run.statue.pieces_off, _place.loot.laid.size(), _place.finds.all().size()])
 	print("[run] ms from one step to the next: %s; pictures ms: %s; it took %d s" % [_spread(_steps), _spread(_pictures), (Time.get_ticks_msec() - _began) / 1000])
 	get_tree().quit()
 

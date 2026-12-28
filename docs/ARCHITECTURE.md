@@ -78,25 +78,27 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 - Opening his game to friends (`Net.host()`) keeps whoever is somewhere already where he is; friends are brought to him.
 
 ## A run, joined up (`game/trip/`)
-`TripPlace` is one run as a place: every machine builds the desert, the stops, the rig, its cargo and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
+`TripPlace` is one run as a place: every machine builds the desert, the three stops, the finds (`place.finds`), the rig, the statue on it (`place.cargo`) and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
 
 | Script | Does |
 |---|---|
-| `TripWay` | The road's slots as the rules' route; `metres(position)`. The rules count from the start stop, the road from its own beginning |
+| `TripWay` | The road's slots as the rules' route; `metres(position)`. The rules count from the start stop, the road from its own beginning. **Three stops a run, by the seed:** two of scrapyard, diner and stall, and the gas station first or second (`chosen(seed)`); `slots`, `def_of(slot)`, `stop_of(def id)` |
 | `TripLink` | The host's `Run` and its copies. Ten times a second `advance()` from the real truck, sent on when it changed. At the buyer it counts once the truck stands |
 | `TripJoins` | Where other systems join a run: called once at the end, on every machine. Their owners add their lines there, and nowhere else in `game/` |
-| `TripStart` | What the truck carries when it sets off, put at the marks of its look |
-| `TripEngine` | With an empty tank the engine stops |
+| `TripStart` | What rides along when it sets off, at the marks of the truck's look: the spare can, two planks, a water jug, food, the cooler, the spare wheel, the fun pills. A mark or a thing that isn't there is left out |
+| `TripEngine` | With an empty tank the engine stops; near empty the truck coughs (`truck.set_coughs`); a part off or on (`ride.parts`) goes to the rules |
+| `TripDay` | The sun is the clock: `air.day = run.day()` on every machine as the run changes, the truck's light from `lights_from`, a word at golden hour and towards dusk; at `night_fell` the buyer's plane leaves (`Stop.plane_leaves`) |
+| `TripLoot` | The host lays a find's loot on its `FindSpot`s when the truck or somebody first comes within `loot_within` (the ground is solid only round them), by the seed, from `Things.LOOT`; `lay(number)`; found cash goes to the wad (`Things.cash_found` -> `run.found_cash`) |
 | `TripHood` | The filler as a `Socket`: part of a can poured is part of a can to the rules |
 | `TripUses` | `offer(under, thing, does)`: something to use, checked by the host; with a hand out it means the other thing (steal) |
 | `TripShops` | Goods, prices, theft and what is gone from the shelves; what is bought is a `Thing` in his hand. Food is eaten at once; beer and pills count when they are used up. A jug beside each water barrel |
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
-| `TripCargo` | The cargo and the rules: off the rig, back on, what the crew is told. (A bridge: a plain heavy crate, `truck/heavy_box.tscn`, heaved back on by use from near the trailer, until `cargo/` brings `Cargo` and `Statue`) |
+| `TripCargo` | The statue in a run: `rig` is cargo's `Cargo` (set up with the run, the statue and the trailer, roped as the rules say), which tells the rules of ropes, falling off, being heaved back, pieces and the ravine; here only what the crew is told |
 | `TripEnding` | The end: hands over to `RunEnd` (`menu/`); another go |
 | `TripHud`, `TripPrompt`, `TripHeld` | Tells the HUD all of it; what he looks at, in words; what the buttons do with what he holds or at his seat, for a moment |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
-- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops and pours as a crew would and prints litres, the day, time and dollars.
+- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops, pours and ties ropes as a crew would, and prints the bad ground it met (`road.troubles()`), the hardest knock on each, parts and pieces off, litres, the day, time and the buyer's dollars.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`; `FRIENDS=3` before it makes them four (one grabs the wheel, one is left behind).
 - **The edges of a shared run:** `tools/net_smoke.sh edges` (three copies): Invite from the pause menu in the middle of a drive, friends leaving at the wheel, with a beer, knocked out and as a ghost and coming back, the cargo loose or on the ground meanwhile, everybody dead, two failed endings, driving again.
 - **Who comes in late** stands far behind until his own machine has heard where he belongs: `TripPeople` gives him `arrives_seconds` before he counts as left behind.
