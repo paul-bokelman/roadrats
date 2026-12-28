@@ -2,11 +2,14 @@ class_name TruckSounds
 extends SoundPart
 ## The truck: an old engine with a voice (it strains under load, bangs out of the exhaust when the foot comes off after a
 ## hard pull, stumbles when the tank is nearly dry), its brakes and handbrake, what the load does on its bed, and a crash.
+## The engine is in front of the driver; what comes out of the pipe (the same firing, and the burble with the foot off) is
+## under whoever rides the bed.
 
 var revs := EngineRevs.new(T)
 
 var _truck: Truck
 var _engine: SoundBlend
+var _exhaust: SoundBlend                   ## the same loops in step with it, at the pipe's end, near only
 var _coast: SoundLoop
 var _speed := 0.0
 var _slows := 0.0                          ## metres per second per second
@@ -25,7 +28,6 @@ var _front := Vector3(0.0, 1.0, 1.9)
 var _pipe := Vector3(0.7, 0.4, -3.4)       ## where the exhaust ends
 var _pulled := 0.0                         ## seconds it has pulled hard
 var _bang_in := 0.0                        ## seconds until it may backfire again
-var _cough_in := 0.0
 var _dips := 0.0                           ## seconds the engine still stumbles
 
 
@@ -35,9 +37,23 @@ func setup(truck: Truck) -> void:
 	place.name = "EngineSound"
 	place.position = _front
 	truck.add_child(place)
-	_engine = Audio.blend({&"engine_idle": 33.0, &"engine_low": 70.0, &"engine_mid": 105.0, &"engine_high": 140.0}, place)
-	_coast = Audio.loop(&"engine_coast", place, 0.0, &"Bed")
+	var fires: Dictionary[StringName, float] = {&"engine_idle": 33.0, &"engine_low": 70.0, &"engine_mid": 105.0, &"engine_high": 140.0}
+	_engine = Audio.blend(fires, place)
+	var end := truck.find_child("exhaust", true, false) as Node3D
+	if end != null:
+		_pipe = truck.global_transform.affine_inverse() * end.global_position
+	var pipe := Node3D.new()
+	pipe.name = "PipeSound"
+	pipe.position = _pipe
+	truck.add_child(pipe)
+	_exhaust = Audio.blend(fires, pipe)
+	for i in _exhaust.loops.size():
+		_exhaust.loops[i].twin = _engine.loops[i]
+		_engine.loops[i].twin = _exhaust.loops[i]
+		_exhaust.loops[i].near(T.pipe_near)
+	_coast = Audio.loop(&"engine_coast", pipe, 0.0, &"Bed")
 	_horn = Audio.loop(&"horn", place)
+	truck.coughed.connect(coughs)
 	truck.crashed.connect(_on_crashed)
 	truck.engine_turned.connect(_turned)
 	truck.horn.connect(_on_horn)
@@ -62,7 +78,7 @@ func _process(delta: float) -> void:
 	if revs.changed and on:
 		var grinds := revs.up and _truck.load > 0.7 and randf() < T.grinds
 		Audio.play(&"gear_grind" if grinds else &"gear_shift", at_engine())
-	var level := lerpf(T.outside, 1.0, Audio.room.cab) if on else 0.0
+	var level := lerpf(T.outside, 1.0, Audio.room.cab) * _truck.engine_loud() if on else 0.0     # (louder with no hood over it)
 	_dips -= delta
 	if _dips > 0.0:
 		level *= T.cough_dip
@@ -70,7 +86,8 @@ func _process(delta: float) -> void:
 	var idles := clampf(inverse_lerp(T.gears[0] * 2.6, T.idle_hz, revs.hz), 0.0, 1.0)
 	_time += delta
 	var hz := revs.hz * (1.0 + T.hunts * _hunt.get_noise_1d(_time * 40.0))
-	_engine.to(hz, level * lerpf(pulling, 1.0, idles), 0.06 if on else 0.35)
+	_engine.to(hz, level * lerpf(pulling, 1.0, idles) * T.front, 0.06 if on else 0.35)
+	_exhaust.to(hz, level * lerpf(pulling, 1.0, idles) * T.pipe, 0.06 if on else 0.35)
 	_coast.pitch = hz / 85.0
 	_coast.to(level * sqrt(1.0 - revs.pull) * smoothstep(T.coast_from.x, T.coast_from.y, revs.hz), 0.06)
 	_ran = _ran + delta if on and absf(speed) > 1.0 else _ran
@@ -125,8 +142,10 @@ func _tick(gone: float) -> void:
 	after(wait, _tick.bind(gone + wait))
 
 
-## Running dry, or nearly: it misses, and catches again.
+## Running dry, or nearly: it misses, and catches again (Truck.coughed, on every machine).
 func coughs() -> void:
+	if not _runs():
+		return
 	Audio.play(&"engine_cough", at_engine())
 	_dips = T.cough_seconds
 
@@ -153,10 +172,6 @@ func look(delta: float) -> void:
 	_mind_the_key(delta)
 	if _runs():
 		_mind_the_pipe(delta)
-		_cough_in -= delta
-		if _truck.coughs and _cough_in < 0.0:
-			_cough_in = any(T.coughs_every)
-			coughs()
 	var fast := absf(_speed)
 	var brakes := _slows > T.squeals_from and fast < T.squeals_below and fast > 0.8
 	if brakes and not _squealed:

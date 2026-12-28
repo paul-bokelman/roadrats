@@ -1,7 +1,8 @@
 class_name RoadSounds
 extends SoundPart
 ## What the ground does to truck and trailer: tyres by what is under them, every wheel that takes a hit, coming down after
-## air, the frame twisting, the hitch, a skid, the bridge.
+## air, the frame twisting, the hitch, a skid, the bridge. What rolls is heard on each side from that side's wheels, as two
+## sounds that are not one: whoever rides hears the road to his left and to his right.
 
 const TYRES: Array[StringName] = [&"tyres_road", &"tyres_dirt", &"tyres_sand", &"tyres_soft", &"tyres_rock", &"tyres_washboard", &"tyres_planks"]
 const LOOSE: Array[StringName] = [&"tyres_dirt", &"tyres_sand", &"tyres_soft", &"tyres_rock", &"tyres_washboard"]   ## a skid throws stones there
@@ -11,9 +12,11 @@ var thumps := 0                            ## wheels that took a hit so far (for
 var _truck: Truck
 var _trailer: Trailer
 var _under := Callable()                   ## () -> what is under the wheels: one of TYRES, or &""
-var _tyres: Dictionary[StringName, SoundLoop] = {}
+var _tyres: Dictionary[StringName, Array] = {}     ## what is under the wheels -> that loop at each side (two SoundLoops)
 var _skid: SoundLoop
-var _rattle: SoundLoop
+var _rattles: Array[SoundLoop] = []                ## the trailer's, at each side
+var _hit_at := -INF                                ## seconds, when a wheel last took a hit or a Ride landed
+var _now := 0.0
 var _bump_in := 2.0
 var _creak_in := 5.0
 var _speed := 0.0
@@ -45,17 +48,42 @@ func setup(truck: Truck, trailer: Trailer, under: Callable) -> void:
 	_truck = truck
 	_trailer = trailer
 	_under = under
+	var sides := _beside(truck)
 	for id: StringName in TYRES:
-		_tyres[id] = Audio.loop(id, truck, 0.0, &"Bed")
+		_tyres[id] = [Audio.loop(id, sides[0], 0.0, &"Bed"), Audio.loop(id, sides[1], 0.0, &"Bed")]
+		for tyres: SoundLoop in _tyres[id]:
+			tyres.spread(T.spread)
 	_skid = Audio.loop(&"tyres_skid", truck)
 	_springs.append(Springs.new(truck))
+	truck.tossed.connect(_tossed.bind(truck))
 	if trailer != null:
 		_springs.append(Springs.new(trailer))
+		trailer.tossed.connect(_tossed.bind(trailer))
 		trailer.coupled.connect(func(on: bool) -> void: Audio.play(&"hitch_on" if on else &"hitch_off", _hitch()))
 		trailer.swung.connect(_swings)
-		_rattle = Audio.loop(&"trailer_rattle", trailer, 0.0, &"Bed")
+		for side: Node3D in _beside(trailer):
+			_rattles.append(Audio.loop(&"trailer_rattle", side, 0.0, &"Bed"))
+			_rattles[-1].spread(T.spread)
 		trailer.crashed.connect(func(speed: float) -> void:
 			Audio.play(&"truck_crash" if speed >= T.crash_from else &"metal_hard", trailer.global_position, clampf(speed / 12.0, 0.4, 1.0)))
+
+
+## A place on a Ride at the middle of the wheels of each side: +x first.
+static func _beside(ride: Ride) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for side: float in [1.0, -1.0] as Array[float]:
+		var middle := Vector3.ZERO
+		var many := 0
+		for at: Vector3 in ride.wheel_middles:
+			if at.x * side > 0.0:
+				middle += at
+				many += 1
+		var place := Node3D.new()
+		place.name = "Side%d" % out.size()
+		place.position = middle / maxf(many, 1.0) if many > 0 else Vector3(side, 0.5, 0.0)
+		ride.add_child(place)
+		out.append(place)
+	return out
 
 
 func _hitch() -> Vector3:
@@ -104,6 +132,7 @@ func _feel(springs: Springs, delta: float) -> void:
 func _thump(ride: Ride, wheel: int, hard: float) -> void:
 	thumps += 1
 	_quiet_for = 0.0
+	_hit_at = _now
 	var at := ride.global_transform * ride.wheel_middles[wheel]
 	Audio.play(&"susp_thump", at, lerpf(T.thump.x, T.thump.y, hard))
 	if hard > 0.35:
@@ -118,6 +147,7 @@ func _lands(springs: Springs) -> void:
 	for i in springs.rests.size():
 		springs.rests[i] = T.thump_wait
 	springs.rest = T.thump_wait
+	_hit_at = _now
 	Audio.play(&"susp_land", springs.ride.global_position, hard)
 	if springs.ride == _truck:
 		Audio.play(&"load_slide", _truck.global_transform * Vector3(0.0, _truck.deck_height, -1.5), hard)
@@ -125,9 +155,21 @@ func _lands(springs: Springs) -> void:
 		Audio.play(&"chain_swing", springs.ride.global_position + Vector3.UP, hard)
 
 
+## The deck came up under whoever rides it (Ride.tossed): what lies loose on it jumps, and if no wheel was heard to take
+## the blow (a crest at speed), the springs are.
+func _tossed(speed: float, ride: Ride) -> void:
+	var hard := clampf(speed / T.toss_full, 0.3, 1.0)
+	var deck := ride.global_transform * Vector3(0.0, ride.deck_height, -1.0 if ride == _truck else 0.0)
+	if _now - _hit_at > T.thump_wait:
+		_hit_at = _now
+		Audio.play(&"susp_land", ride.global_position, hard * T.toss_lands)
+	Audio.play(&"load_slide" if ride == _truck else &"chain_swing", deck, hard)
+
+
 func look(delta: float) -> void:
 	if _truck == null:
 		return
+	_now += delta
 	var speed := _truck.forward_speed()
 	var fast := absf(speed)
 	_roll(delta, fast)
@@ -138,19 +180,26 @@ func look(delta: float) -> void:
 
 
 func _roll(delta: float, fast: float) -> void:
-	var rolls := false
-	for wheel: RideWheels.Wheel in _truck.wheels.wheels:
-		rolls = rolls or wheel.on_ground
+	var rolls: Array[bool] = [false, false]
+	var wheels := _truck.wheels.wheels
+	for i in wheels.size():
+		if wheels[i].on_ground:
+			rolls[0 if _truck.wheel_middles[i].x > 0.0 else 1] = true
 	_under_now = _under.call() as StringName
 	_gone += fast * delta
-	var level := _by_speed(fast) * T.tyres * (1.0 + T.uneven * _ground.get_noise_1d(_gone)) * lerpf(T.outside, 1.0, Audio.room.cab)
-	for id: StringName in _tyres:
-		_tyres[id].pitch = 0.6 + 0.4 * fast / T.made_at
-		_tyres[id].to(minf(level, 1.6) if id == _under_now and rolls else 0.0, LOOKS_EVERY * (1.0 if level > 0.0 else 2.0))
+	var level := _by_speed(fast) * T.tyres * T.each_side * lerpf(T.outside, 1.0, Audio.room.cab)
+	for side in 2:
+		# (each side has its own road under it: the two wander apart, and that is what is heard as wide)
+		var here := minf(level * (1.0 + T.uneven * _ground.get_noise_1d(_gone + side * 977.0)), 1.6 * T.each_side)
+		for id: StringName in _tyres:
+			var tyres := _tyres[id][side] as SoundLoop
+			tyres.pitch = 0.6 + 0.4 * fast / T.made_at
+			tyres.to(here if id == _under_now and rolls[side] else 0.0, LOOKS_EVERY * (1.0 if level > 0.0 else 2.0))
 	if _trailer != null:
 		var behind := absf(_trailer.forward_speed())
-		_rattle.pitch = 0.7 + 0.3 * behind / T.made_at
-		_rattle.to(minf(_by_speed(behind) * T.trailer_rattle, 1.4), LOOKS_EVERY)
+		for rattle: SoundLoop in _rattles:
+			rattle.pitch = 0.7 + 0.3 * behind / T.made_at
+			rattle.to(minf(_by_speed(behind) * T.trailer_rattle, 1.4) * T.each_side, LOOKS_EVERY)
 
 
 ## Pulling off and braking take up the slack in the hitch.

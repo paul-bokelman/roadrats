@@ -57,7 +57,9 @@ func _on_rattles(id: StringName, amount: float, ride: Ride) -> void:
 	if amount <= 0.0:
 		_tight(part)
 	elif not loose.has(part):
-		loose[part] = Audio.loop(RATTLES.get(family(id), &"rattle_door"), part)
+		# (on the Bed: it goes on and on, it is the truck's own, and it makes way for a voice)
+		loose[part] = Audio.loop(RATTLES.get(family(id), &"rattle_door"), part, 0.0, &"Bed")
+		loose[part].spread(T.spread)
 		_shake(part, ride, 0.0)
 
 
@@ -92,7 +94,8 @@ func _on_fitted(id: StringName, ride: Ride) -> void:
 
 func _drag(part: RidePart) -> void:
 	if not part.wheels.is_empty() and not _drags.has(part):
-		_drags[part] = Audio.loop(&"axle_drag", part)
+		_drags[part] = Audio.loop(&"axle_drag", part, 0.0, &"Bed")
+		_drags[part].spread(T.spread)
 
 
 ## The wheel that has just come off, as a Thing: it is heard rolling until it lies still.

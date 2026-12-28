@@ -37,6 +37,7 @@ extends Resource
 @export var rolls_from := 0.0
 @export var tyres := 0.0
 @export var each_side := 0.0               ## of that, from the wheels of each side (two sounds that are not one)
+@export var spread := 0.0                  ## what rolls and rattles is put so many times further to its side than a single sound is
 @export var uneven := 0.0                  ## how much the road changes the tyres' level as it goes by
 @export var trailer_rattle := 0.0
 @export var ride_wind := 0.0

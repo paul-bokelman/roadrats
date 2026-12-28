@@ -15,6 +15,7 @@ extends Resource
 @export var wobble: Dictionary[StringName, float] = {}     ## each play is up to this much higher or lower (0.05 = 5%)
 @export var world_lift := 0.0               ## a sound in the middle of the world is shared by two speakers: this gives back what it loses
 @export var near_share := 0.0               ## of heard_to: up to there it is as loud as recorded; from there it falls
+@export var panning := 0.0                  ## how far to one side a thing beside the ears is put (AudioStreamPlayer3D.panning_strength; the project halves it)
 
 @export_group("What hits what")
 ## For Audio.knock(): what a thing is made of (ThingDef.Stuff, in small letters) -> soft, hard, broken. &"": nothing.

@@ -35,6 +35,7 @@ made_at = 15.0
 rolls_from = 0.4
 tyres = 1.0
 each_side = 0.6
+spread = 1.7
 uneven = 0.7
 trailer_rattle = 0.56
 ride_wind = 0.6
@@ -137,8 +138,8 @@ pump_seconds = 2.5
 pump_burns = 25.0
 pump_smoulders = 0.35
 place_far = 170.0
-place = 0.6
-place_near = 40.0
+place = 0.4
+place_near = 80.0
 place_nears = Dictionary[StringName, float]({
 &"flies": 3.0,
 &"camp_fire": 6.0,

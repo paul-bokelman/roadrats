@@ -204,6 +204,7 @@ func _flat_player(bus: StringName) -> AudioStreamPlayer:
 func _world_player(bus: StringName) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
 	player.bus = bus
+	player.panning_strength = TUNING.panning
 	return player
 
 
