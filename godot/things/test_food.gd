@@ -63,11 +63,11 @@ func test_a_thrown_rock_breaks_the_bottle_and_knocks_the_crate() -> void:
 	var top := crate.global_position.y + HoldPose.box(crate.solid).end.y
 	var bottle := put(&"beer", Vector3(5, top + 0.02, 10))
 	await seconds(1.0)
-	var broke: Array[StringName] = []
-	lab.things.broke.connect(func(thing: Thing, _by: Player) -> void: broke.append(thing.kind))
-	put(&"rock", Vector3(5, top + 0.1, 12.5), Vector3(0, 1.2, -13))
+	var broke: Array = []
+	lab.things.broke.connect(func(thing: Thing, by: Player) -> void: broke.append([thing.kind, by]))
+	put(&"rock", Vector3(5, top + 0.1, 12.5), Vector3(0, 1.2, -13)).thrown_by = me
 	await seconds(0.8)
-	check(&"beer" in broke and not is_instance_valid(bottle), "the bottle on it breaks: %s" % [broke])
+	check([&"beer", me] in broke and not is_instance_valid(bottle), "the bottle on it breaks, and it was me: %s" % [broke])
 	var was := crate.global_position
 	put(&"rock", Vector3(5, 0.3, 12.5), Vector3(0, 1.0, -13))
 	await seconds(1.0)

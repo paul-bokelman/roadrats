@@ -25,6 +25,7 @@ extends Resource
 @export var quiet := 0.12                   ## seconds between two sounds
 @export var sheds_from := 3.0               ## from here something flies off it
 @export var bursts := 1.6                   ## metres a second its pieces fly apart
+@export var blamed_within := 0.4            ## metres: a thrown thing this near to one that breaks broke it
 
 @export_group("Inside")
 @export var lies_from := 0.45               ## its up points up less than this: it lies on its side

@@ -7,7 +7,7 @@ extends Node
 
 signal used_up(thing: Thing, by: Player)     ## host: somebody took a bite or a gulp of it, or swallowed it (thing.def.food). The rules say what that does
 signal cash_found(amount: int, by: Player)   ## host: somebody picked up money. It is gone right after
-signal broke(thing: Thing, by: Player)       ## host: by: who threw it, or null. It is gone right after
+signal broke(thing: Thing, by: Player)       ## host: by: who threw it, or threw what broke it, or null. It is gone right after
 
 const SCENE := preload("res://things/thing.tscn")
 const LOOT: LootTable = preload("res://things/loot.tres")      ## what lies at a find
@@ -91,7 +91,7 @@ func pocket(thing: Thing, by: Player) -> void:
 func break_up(thing: Thing) -> void:
 	if thing.is_queued_for_deletion() or not thing.def.breaks_at > 0.0:
 		return
-	broke.emit(thing, thing.thrown_by)
+	broke.emit(thing, _culprit(thing))
 	Net.tell_all(self, &"burst", [thing.middle(), int(thing.def.stuff), thing])
 	var many := thing.def.breaks_into.size()
 	for i in many:
@@ -101,6 +101,17 @@ func break_up(thing: Thing) -> void:
 	while thing.contents != null and take_out(thing, Vector3(randf_range(-1, 1), randf_range(0.2, 1), randf_range(-1, 1)) * Thing.TUNING.bursts) != null:
 		pass
 	take_away(thing)
+
+
+## Who threw it, or threw what hit it: a rock that breaks a bottle is its thrower's doing. Null: nobody.
+func _culprit(thing: Thing) -> Player:
+	if thing.thrown_by != null:
+		return thing.thrown_by
+	var at := thing.middle()
+	for other: Thing in Thing.all:
+		if other != thing and other.thrown_by != null and other.ride == thing.ride and other.distance_to(at) < Thing.TUNING.blamed_within:
+			return other.thrown_by
+	return null
 
 
 # --- On every machine ---------------------------------------------------------------------------------------------------------
