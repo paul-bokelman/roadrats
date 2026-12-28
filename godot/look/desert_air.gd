@@ -3,6 +3,7 @@ extends Node3D
 ## The sun, the sky, the haze and the picture's treatment, for every place: put one desert_air.tscn in it.
 ## `day` runs from midday (0) through golden hour (0.6), sunset (0.8) and dusk (0.9) to a starry night (1): the run's clock
 ## (`Run.day()`). It may change while playing: nothing is redrawn in between two steps.
+## For pictures: `-- --air-day=0.9` holds any scene's air at that time, whatever its own script asks for.
 
 const MIDDAY: AirMood = preload("res://look/midday.tres")
 const GOLDEN: AirMood = preload("res://look/golden.tres")
@@ -22,6 +23,8 @@ const MOON_TURN := -150.0
 
 @export_range(0.0, 1.0) var day := 0.0:
 	set(value):
+		if _held >= 0.0:
+			value = _held
 		var stepped := roundf(clampf(value, 0.0, 1.0) * STEPS) / STEPS
 		if stepped == day and is_node_ready():
 			return
@@ -36,12 +39,18 @@ var evening: float:
 	set(value):
 		day = clampf(value, 0.0, 1.0) * GOLDEN_AT
 
+var _held := -1.0                         ## `--air-day=0.9` on the command line: that time, whatever the scene asks for
+
 @onready var sun := $Sun as DirectionalLight3D
 @onready var environment: Environment = ($World as WorldEnvironment).environment
 @onready var _dust := $Dust as GPUParticles3D
 
 
 func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--air-day="):
+			_held = arg.get_slice("=", 1).to_float()
+			day = _held
 	_show_mood()
 	_fit_graphics(&"graphics")
 	Settings.changed.connect(_fit_graphics)

@@ -107,4 +107,5 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 - One picture: `tools/shot.sh /abs/out.png res://look/lab.tscn --time=0.8 --from=x,y,z --at=x,y,z` (`--graphics=0` for Low).
 - The truck's headlight comes on in the lab after dusk (`lamp` is the view along its beam): night is judged with it on.
 - Every view at every time of day in one run: `tools/godot.sh --path godot --audio-driver Dummy --resolution 1280x720 res://look/lab.tscn -- --tour=/abs/folder [--views=road,truck] [--times=midday,night]`.
+- Any other scene at any time of day: add `--air-day=0.9` after the `--` (it holds that scene's air there, whatever its own script asks for). Look at your work at dusk and at night, not only at noon.
 - A film of the whole day: `tools/film.sh /abs/out.mp4 res://look/lab.tscn --day --seconds=7`.
