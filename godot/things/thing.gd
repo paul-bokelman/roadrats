@@ -27,12 +27,12 @@ var contents: ThingContents = null    ## null: there is nothing in it
 var lid: ThingLid = null
 var parts: ThingParts                 ## of its model, that come and go
 var ground: ThingGround = null        ## it `lays`: lying still in the world it is ground. Null: it never is
+var hits: ThingHits                   ## whom it hits, and what a hit does to it
 
 var _speed := Vector3.ZERO            ## one step ago, seen from what it rides on
 var _unheard := 0.0
 var _calm := 0.0
 var _creeps := 0.0                    ## seconds it has hardly moved
-var _spared: Dictionary[int, float] = {}       ## seconds, by player
 var _layer := 0
 var _mask := 0
 var _left: Hands = null               ## whose hands it has just left
@@ -53,7 +53,9 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	def = Content.find(&"thing", kind) as ThingDef
 	assert(def != null, "no thing is called '%s'" % kind)
-	_build()
+	ThingBuild.make(self)
+	_glint(true)
+	hits = ThingHits.new(self)
 	super()
 	_layer = solid.collision_layer
 	_mask = solid.collision_mask
@@ -61,50 +63,6 @@ func _ready() -> void:
 	if def.is_small():
 		for player: Player in Player.everyone:
 			let_through(player)
-
-
-## The piece is taken apart: its shapes are the body's, its models the look's.
-func _build() -> void:
-	var piece := def.piece.instantiate()
-	for part: Node in piece.get_children():
-		var shape := part as CollisionShape3D
-		part.owner = null
-		piece.remove_child(part)
-		(solid if shape != null else look).add_child(part)
-	piece.free()
-	if not def.looks.is_empty():
-		look.add_child(def.looks[posmod(String(name).hash(), def.looks.size())].instantiate())
-	_glint(true)
-	parts = ThingParts.new(self)
-	if def.empty_look != null:
-		parts.add_empty(self)
-	var size := HoldPose.box(solid).size
-	for model: GeometryInstance3D in look.find_children("*", "GeometryInstance3D", true, false):
-		if def.is_small():
-			model.visibility_range_end = SMALL_SIGHT
-		if size[size.max_axis_index()] < NO_SHADOW:
-			model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	solid.mass = def.mass
-	solid.angular_damp = TUNING.turns_least if def.rolls else TUNING.turns_most
-	var feel := PhysicsMaterial.new()
-	feel.friction = def.friction
-	feel.bounce = def.bounce
-	solid.physics_material_override = feel
-	if def.amount > 0.0:
-		contents = ThingContents.new(self)
-	if def.opens != 0.0:
-		lid = ThingLid.new()
-		lid.name = "Lid"
-		add_child(lid)
-		lid.setup(self)
-	if lid != null or def.gives != &"" or def.is_small():
-		var use := ThingUse.new()
-		use.name = "Use"
-		use.setup(self)
-		solid.add_child(use)
-	if def.lays:
-		ground = ThingGround.new()
-		ground.setup(self)
 
 
 # --- For everybody ------------------------------------------------------------------------------------------------------
@@ -212,7 +170,7 @@ func in_hand_at(on: Ride, at: Transform3D) -> void:
 ## Host: out of his hands it goes, this fast (seen from what he rides on).
 func fly(velocity: Vector3, turning: Vector3, by: Player) -> void:
 	thrown_by = by
-	_spared.clear()
+	hits.forget()
 	stir()
 	if ground != null and is_instance_valid(_left) and by == null and turning == Vector3.ZERO and ride == null:
 		var laid: Variant = ground.before(_left.player)        # (put down: it is laid before him)
@@ -373,7 +331,7 @@ func _physics_process(delta: float) -> void:
 		_blow(delta)
 	if contents != null:
 		contents.step(delta)
-	_mind_the_people(delta)
+	hits.people(delta, _speed)
 	_speed = solid.linear_velocity
 	if thrown_by != null:
 		Socket.catch(self)
@@ -422,63 +380,15 @@ func _blow(delta: float) -> void:
 
 # --- Hitting things ----------------------------------------------------------------------------------------------------------------
 
-## On every machine: its speed changes at once when it hits something.
+## On every machine: its speed changes at once when it hits something (ThingHits says what comes of it).
 func _sound(delta: float) -> void:
 	_heard -= delta
 	_unheard -= delta
 	var velocity := (_now.origin - _before.origin) / maxf(delta, 0.001)
 	var jolt := (velocity - _was).length()
 	_was = velocity
-	if jolt < TUNING.heard_from or _unheard > 0.0:
-		return
-	if is_mine and thrown_by == null:            # (what a thrown thing sends flying is its thrower's doing, too)
-		thrown_by = Things.here(self).culprit(self)
-	if is_mine and def.breaks_at > 0.0 and jolt > def.breaks_at:
-		Things.here(self).break_up(self)
-	if _heard > 0.0:
-		return
-	_heard = TUNING.quiet
-	var much := clampf(jolt / TUNING.loud, 0.1, 1.0)
-	Audio.knock(def.made_of(), global_position, much)
-	rattle()
-	impact.emit(much, def.stuff)
-	if jolt > TUNING.sheds_from:
-		ThingBurst.at(self, middle(), def.stuff, much)
-
-
-## Somebody is in its way, on whatever he rides: two who ride on different things don't touch each other's bodies, and
-## people go through what is small. So it looks for itself.
-func _mind_the_people(delta: float) -> void:
-	for id: int in _spared.keys():
-		_spared[id] -= delta
-		if _spared[id] <= 0.0:
-			_spared.erase(id)
-	if _speed.length_squared() < TUNING.hits_from * TUNING.hits_from:
-		return
-	var goes := frame().basis * _speed
-	var world := goes + (ride.velocity_at(place().origin) if ride != null else Vector3.ZERO)
-	for player: Player in Player.everyone:
-		if player == thrown_by or player.seat != null or _spared.has(player.authority):
-			continue
-		var feet := player.place().origin
-		var here := middle()
-		if feet.distance_squared_to(here) > 9.0:
-			continue
-		var tall := player.body_height()
-		var on_him := Vector3(feet.x, clampf(here.y, feet.y + 0.1, feet.y + tall - 0.1), feet.z)
-		var ahead := (world - player.true_velocity()) * delta
-		if minf(distance_to(on_him), distance_to(on_him - ahead)) > player.tuning.radius + TUNING.skin:
-			continue
-		var way := (on_him - here).normalized()
-		var closing := minf((goes if player.ride == ride else world).dot(way), (world - player.true_velocity()).dot(way))
-		if closing < TUNING.hits_from:
-			continue
-		_spared[player.authority] = TUNING.spares
-		Hits.strike(player, (way + goes.normalized()).normalized() * closing * maxf(def.mass, def.hits_like), thrown_by)
-		var own := frame().basis.inverse() * way
-		solid.linear_velocity = _speed - own * _speed.dot(own) * (1.0 + TUNING.back)
-		if def.breaks_at > 0.0 and closing > def.breaks_at:
-			Things.here(self).break_up(self)
+	if jolt >= TUNING.heard_from and _unheard <= 0.0 and hits.jolted(jolt, _heard <= 0.0):
+		_heard = TUNING.quiet
 
 
 # --- The network ---------------------------------------------------------------------------------------------------------------------
