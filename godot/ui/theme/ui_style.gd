@@ -34,7 +34,7 @@ extends Resource
 @export_range(16, 48, 1) var button_size := 34
 @export_range(14, 32, 1) var body_size := 23
 @export_range(12, 26, 1) var small_size := 19
-@export_range(0, 14, 1) var text_edge := 5     ## dark round words that stand on the world itself
+@export_range(0, 14, 1) var text_edge := 6     ## dark round words that stand on the world itself
 @export var capitals := true                   ## titles and buttons
 
 @export_group("Shape")

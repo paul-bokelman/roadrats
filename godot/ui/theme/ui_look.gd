@@ -8,6 +8,7 @@ const STYLE: UiStyle = preload("res://ui/theme/glove_box.tres")
 
 # Text sizes the style doesn't name
 const LOGO := 150                       ## the name of the game, on the start menu
+const PRESSED := 2                       ## pixels the dark under words on the world hangs below them
 const LOGO_EDGE := 14                   ## dark round it
 const LOGO_DROP := 7                    ## its shadow, down and to the side
 const BIG_BUTTON := 58                  ## the one thing to press: Play
