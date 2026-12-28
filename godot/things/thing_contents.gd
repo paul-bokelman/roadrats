@@ -34,7 +34,7 @@ func take(much: float) -> float:
 	return out
 
 
-## Nothing keeps in what is in it: no lid, or it is open. A lid that doesn't turn is off once anything has been taken.
+## Nothing keeps in what is in it: no lid or cap, or it is open. A cap is off once anything has been poured or drunk.
 func is_open() -> bool:
 	if _thing.lid != null:
 		return _thing.lid.is_open
@@ -52,7 +52,7 @@ func step(delta: float) -> void:
 				_due = 0.0
 				Things.here(_thing).take_out(_thing, _thing.frame().basis.inverse() * _thing.global_basis.y * 0.4)
 		return
-	show_running(_thing.def.spills > 0.0 and lies and not is_empty())
+	show_running(_thing.def.spills > 0.0 and lies and not is_empty() and is_open())      # (with its cap on it keeps it, however it lies)
 	if running:
 		take(_thing.def.spills * delta)
 		_thing.solid.sleeping = false

@@ -47,13 +47,17 @@ func test_a_tyre_rolls_a_crate_does_not() -> void:
 	check(crate.global_position.z > 17.0, "the crate slides: %.1f m" % (20.0 - crate.global_position.z))
 
 
-func test_a_can_on_its_side_spills() -> void:
-	var can := put(&"gas_can", Vector3(5, 0.1, 10))
-	var other := put(&"gas_can", Vector3(7, 0.3, 10))
-	other.put_at(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(7, 0.2, 10)))
+func test_a_can_on_its_side_keeps_what_is_in_it_until_its_cap_is_off() -> void:
+	var can := put(&"gas_can", Vector3(7, 0.3, 10))
+	can.put_at(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(7, 0.2, 10)))
 	await seconds(2.0)
-	near(can.contents.left, 20.0, "upright")
-	check(other.contents.left < 19.6, "on its side: %.2f" % other.contents.left)
+	near(can.contents.left, 20.0, "full, with its cap on, it keeps it")
+	check(not can.contents.running, "and nothing runs")
+	check(await until(can.is_resting, 3.0), "so it sleeps")
+	can.contents.take(1.0)                # (poured from: its cap is off)
+	can.stir()
+	await seconds(2.0)
+	check(can.contents.running and can.contents.left < 18.6, "poured from and on its side, it runs out: %.2f" % can.contents.left)
 
 
 func test_the_cooler_keeps_what_is_in_it() -> void:
