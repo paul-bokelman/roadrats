@@ -1,27 +1,31 @@
 class_name Palette
 ## The game's colours. Models made by script take the same ones from tools/kit/palette.py (a test holds the two together).
-## Nothing is black or grey: darks are plum, shadows lean violet.
+## Nothing is black or grey: darks are plum, shade is brick, then plum, then blue.
 
-## The land, sunlit: vertex colours of `sand` and `rock`. Four stretches of the valley, each with its own sand and rock
+## The land, sunlit: vertex colours of `sand` and `rock`. Five stretches of the valley, each with its own sand and rock
 ## (which go together: STRETCHES in tools/kit/palette.py and docs/ART.md); what grows is dusty, never lush.
-const SAND := Color(0.88, 0.68, 0.50)
-const SAND_PALE := Color(0.93, 0.79, 0.62)
-const SAND_RED := Color(0.83, 0.56, 0.41)
+const SAND := Color(0.90, 0.69, 0.46)
+const SAND_PALE := Color(0.95, 0.80, 0.58)
+const SAND_RED := Color(0.87, 0.57, 0.38)
 const SAND_WHITE := Color(0.96, 0.88, 0.74)
-const SAND_OCHRE := Color(0.91, 0.72, 0.42)
-const SAND_ROSE := Color(0.89, 0.63, 0.54)
-const DIRT := Color(0.72, 0.53, 0.40)
-const ROCK := Color(0.80, 0.49, 0.36)
-const ROCK_RED := Color(0.71, 0.38, 0.30)
-const ROCK_PALE := Color(0.93, 0.72, 0.54)
+const SAND_OCHRE := Color(0.95, 0.75, 0.42)
+const SAND_ROSE := Color(0.92, 0.66, 0.50)
+const DIRT := Color(0.75, 0.56, 0.43)
+const ROCK := Color(0.80, 0.48, 0.29)
+const ROCK_RED := Color(0.72, 0.36, 0.25)
+const ROCK_PALE := Color(0.93, 0.70, 0.50)
 const ROCK_CREAM := Color(0.95, 0.83, 0.66)
-const ROCK_CRIMSON := Color(0.62, 0.27, 0.25)
-const ROCK_RUST := Color(0.78, 0.42, 0.24)
+const ROCK_CRIMSON := Color(0.52, 0.24, 0.17)
+const ROCK_RUST := Color(0.76, 0.38, 0.17)
 const ROCK_OCHRE := Color(0.87, 0.62, 0.32)
-const ROCK_MAUVE := Color(0.66, 0.44, 0.52)
-const ROCK_VIOLET := Color(0.47, 0.34, 0.50)
+const ROCK_MAUVE := Color(0.66, 0.52, 0.52)
+const ROCK_BONE := Color(0.76, 0.66, 0.55)   # a pale band among the dark ones
+const ROCK_VIOLET := Color(0.45, 0.35, 0.42)
 const SAGE := Color(0.52, 0.62, 0.42)
-const CACTUS := Color(0.30, 0.55, 0.36)
+const CACTUS := Color(0.36, 0.57, 0.28)
+const OLIVE := Color(0.52, 0.48, 0.32)   # old cactus, dry brush
+const BRUSH := Color(0.66, 0.62, 0.28)   # yellow-green bushes
+const WATER := Color(0.30, 0.56, 0.48)   # the thin line at the bottom of a drop
 const STRAW := Color(0.90, 0.74, 0.38)
 const BONE := Color(0.93, 0.87, 0.74)
 

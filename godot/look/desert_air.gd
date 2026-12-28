@@ -83,6 +83,7 @@ func _show_mood() -> void:
 	environment.fog_depth_end = mood.haze_end
 	environment.fog_depth_curve = mood.haze_curve
 	environment.fog_density = mood.haze_most
+	environment.fog_sun_scatter = mood.haze_sun
 	environment.tonemap_exposure = mood.exposure
 	_dust.visible = mood.dust > 0.02
 	var specks := _dust.material_override as ShaderMaterial

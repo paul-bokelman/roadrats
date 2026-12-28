@@ -30,6 +30,7 @@ extends Resource
 @export var haze_end := 2600.0
 @export var haze_curve := 0.6             ## below 1: it comes on quickly, then slowly
 @export var haze_most := 0.9
+@export var haze_sun := 0.0               ## how much the haze lights up toward the sun
 @export_group("Picture")
 @export var exposure := 1.0
 @export var dust := 0.0                   ## specks of dust drifting in the light, round whoever looks

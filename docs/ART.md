@@ -67,34 +67,37 @@ A model carries **shape and plain colour only**. The paint is laid on by the one
 ## 4. Colour
 From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 - **A thing:** one main colour, one second, one small accent. Things people use are the strongest colours on screen.
-- **The land is calm and changes along the valley.** Four stretches, each a sand, a rock and a darker rock for its strata (`STRETCHES`):
+- **The land is calm and changes along the valley.** The rock stays in one family the whole way, orange to rust to wine; what changes is the second colour. Five stretches, each a sand, a rock and a darker rock for its strata (`STRETCHES`); at most three band colours in one stretch:
 
 | Stretch | Sand | Rock | Strata | Palest |
 |---|---|---|---|---|
-| Flats (the start) | `SAND_WHITE`, `SAND_PALE` | `ROCK_PALE` | `ROCK` | `ROCK_CREAM` |
-| Red canyon | `SAND_RED`, `SAND` | `ROCK_RED` | `ROCK_CRIMSON` | `ROCK` |
-| Painted hills | `SAND_OCHRE`, `SAND_PALE` | `ROCK_OCHRE` | `ROCK_VIOLET` | `ROCK_CREAM` |
-| Rose mesas (the buyer) | `SAND_ROSE`, `SAND` | `ROCK_MAUVE` | `ROCK_VIOLET` | `ROCK_PALE` |
+| Flats (the start) | `SAND_PALE`, `SAND_RED` | `ROCK_PALE` | `ROCK` | `ROCK_CREAM` |
+| Wash and dunes | `SAND_OCHRE`, `SAND_WHITE` | `ROCK` | `ROCK_RUST` | `ROCK_PALE` |
+| Striped hills (the one lilac stretch) | `SAND_PALE`, `SAND` | `ROCK_BONE` | `ROCK_VIOLET`, one band of `ROCK_RUST` | `ROCK_MAUVE` |
+| Canyon, ravine, the climb | `SAND_RED`, `SAND` | `ROCK_RUST` | `ROCK_CRIMSON` | `ROCK` |
+| High mesa (the buyer) | `SAND_WHITE`, `SAND_ROSE` | `ROCK_PALE` | `ROCK_RED` | `ROCK_CREAM` |
 
+- **What grows is dusty:** `CACTUS`, `OLIVE`, `SAGE`, `BRUSH`, `STRAW`. Water is one thin line of `WATER` at the bottom of a drop.
 - **What sings against it:** the cool colours: `TEAL`, `TURQUOISE`, `MINT`, `AQUA`; then `RED`, `YELLOW`, `PINK` as accents. Whitewash is `WHITE`, tin is `TIN`, rust is `RUST`.
 - **The statue is `MARBLE`**, the palest thing in the valley, with `MARBLE_SHADE` in its folds: it must read from the far end of the truck at night.
 - Blue, red, green and yellow all over belong to the players.
-- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet; shade is violet by day and blue at night.
+- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet. Shade is brick at midday, plum at golden hour, wine at sunset, lilac at dusk and blue at night: never grey, never bright pink.
 
 ## 5. Light: the day
 `DesertAir.day` runs with the run's clock. The moods are `look/*.tres`; the air blends from each to the next.
 
 | `day` | Mood | Sun | Shade | Sky and air |
 |---|---|---|---|---|
-| 0 | **Midday** | High, white | Short, violet | Soft blue, white clouds, pale lilac distance |
-| 0.6 | **Golden hour** | Low, amber | Long, blue-violet | Pale gold at the horizon, dust in the light |
-| 0.8 | **Sunset** | On the horizon, huge, red-orange | Very long | On fire: orange below, rose, then violet-blue above; burning clouds |
-| 0.9 | **Dusk** | Gone; an afterglow where it set | None: even blue light | Deep blue, the first stars, the moon |
-| 1 | **Night** | The moon: a little cold light from the other side | Soft, blue | Stars, a crescent, dark blue haze. A lamp or the truck's headlight is what you see by |
+| 0 | **Midday** | High, white | Short, brick | Soft blue, white clouds, cream haze |
+| 0.6 | **Golden hour** | Low, amber | Long, plum | Pale gold at the horizon, dust in the light, the haze glows toward the sun |
+| 0.8 | **Sunset** | On the horizon, huge, red-orange | Very long, wine | On fire: gold below, orange, deep red above; burning clouds. No pink, no violet |
+| 0.9 | **Dusk** | Gone; a peach afterglow where it set | None: even lilac light | Deep blue above, lilac, one muted rose band on the horizon; the first stars, the moon |
+| 1 | **Night** | The moon: a little cold light from the other side | Soft, blue | Stars, a crescent, an ember on the horizon, dark blue haze. A lamp or the truck's headlight is what you see by |
 
-- Shade is filled with sky colour from above and warm sand from below: never black, at any hour.
-- Far things go pale and take the sky's colour: a mesa on the horizon needs only its outline.
-- A place adds no light of its own by day; at dusk and at night its lamps and signs are what draws you to it.
+- **The haze is thick and warm** (decided 27 December 2026 while the owner was away, from the references; before that the air was "clean"). It is what gives the valley its depth: a wall 100 m off has lost a fifth of its colour, at 300 m nearly half, past a kilometre only its outline is left. Cream by day, gold at sunset, lilac at dusk, blue at night. So: a far thing needs only a strong outline, and near things must be stronger in colour than you think.
+- **Pink:** one muted rose band on the horizon at dusk, and nowhere else in the sky (decided the same day; before that "never pink"). Sunset is gold, orange and red.
+- Shade is filled from above and by warm sand from below: never black, at any hour.
+- A place adds no light of its own by day; at dusk and at night its lamps and signs are what draws you to it. The minutes when the sky still has colour and the lamps are already on are the best of the day: do not spend them at noon.
 
 ## 6. Judge it in the lab
 `godot/look/lab.tscn`: a stretch of road with the game's own truck, crew, gas station and rocks. Never judge a model alone on a grey background.
