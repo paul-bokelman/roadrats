@@ -56,45 +56,46 @@ def shirt(Q):
     return smax(smax(smax(skin(Q)-.016, np.abs(Q[:, 2]-.98)-.25, .012), -neck, .012), -holes, .012)
 def grin(Q):
     "a wide, shut-eyed sort of grin: flat on top, the corners up"
-    top = Q[:, 2]-(1.455+1.0*Q[:, 0]**2); return smax(ell((0, -.30, 1.46), (.275, .2, .17))(Q), top, .02)
+    top = Q[:, 2]-(1.485+1.25*Q[:, 0]**2); return smax(ell((0, -.30, 1.50), (.285, .2, .185))(Q), top, .02)
+TONGUE = ell((0.012, -.215, 1.345), (.125, .1, .04))
+EYES = [(sg*.165+.008, 1.635+sg*.006) for sg in (1, -1)]
 def head(Q):
     d = skin(Q)
     lip = smax(np.abs(grin(Q))-.02, np.abs(d)-.016, .012); d = smin(d, lip, .03)
     d = smax(d, -grin(Q), .015)
-    d = smin(d, smax(ell((0.01, -.2, 1.335), (.15, .12, .05))(Q), grin(Q)+.004, .01), .01)        # tongue
+    d = smin(d, smax(TONGUE(Q), grin(Q)+.004, .01), .01)
     for sg in (1, -1):                                              # eyes: hollows, flat on top
-        x = sg*.165+.008; z = 1.60+sg*.006; y = -.92*math.sqrt(max(R_AT(z)**2-x*x, 0))
-        d = smax(d, -smax(ell((x, y, z), (.036, .03, .042))(Q), Q[:, 2]-(z+.012), .006), .008)
-        d = smin(d, ell((x*1.02, y-.012, z+.062), (.07, .028, .017), rot(sg*8, 0, sg*-14))(Q), .02)   # a brow, raised
-    cap = smax(skin(Q)-.032, side((0, 0, 1.725), (.0, -.10, -1))(Q), .012)
+        x, z = EYES[0 if sg > 0 else 1]; y = -.92*math.sqrt(max(R_AT(z)**2-x*x, 0))
+        d = smin(d, ell((x*1.02, y-.012, z+.066+(.012 if sg > 0 else 0)), (.075, .03, .018), rot(sg*8, 0, sg*-16))(Q), .02)   # a brow, one raised
+    cap = smax(skin(Q)-.032, side((0, 0, 1.755), (.03, -.10, -1))(Q), .012)
     cap = smin(cap, ell((0, .01, 2.012), (.04, .04, .022))(Q), .01)
-    peak = smax(ell((0.01, -.33, 1.735), (.235, .24, .024), rot(0, -9, 3))(Q), -(skin(Q)-.01), .0)
+    peak = smax(ell((0.01, -.305, 1.775), (.225, .185, .024), rot(0, -17, 4))(Q), -(skin(Q)-.01), .0)
     d = smin(d, smin(cap, peak, .02), .012)
     for sg in (1, -1):                                              # the laurel: leaves from the back round to his temples
         for i in range(7):
-            a = math.radians(172-i*21.5)*sg; z = 1.80+.012*i+(.022 if i % 2 else -.012); r = .288-.02*max(0, z-1.82)/.1
+            a = math.radians(172-i*21.5)*sg; z = 1.815+.012*i+(.026 if i % 2 else -.014); r = .296-.02*max(0, z-1.82)/.1
             c = A(r*math.sin(a), r*math.cos(a)*.92, z); out = A(math.sin(a), math.cos(a), 0); along = A(-math.cos(a)*sg, math.sin(a)*sg, 0)
             long = unit(along*.8+A(0, 0, .62 if i % 2 else .25)); third = np.cross(out, long); M = np.stack([long, unit(out-long*(out @ long)), third], 1)
-            d = smin(d, ell(c+out*.012, (.085, .02, .038), M)(Q), .006)
+            d = smin(d, ell(c+out*.014, (.108, .024, .05), M)(Q), .006)
     return d
 ARM = (A(-.325, -.02, 1.235), A(-.425, -.33, 1.615), A(-.457, -.615, 1.974))
 def arm_point(P):
     s, e, w = ARM; to = unit(w-e)
     d = smin(cone(s, e, .105, .085)(P), cone(e, w, .085, .075)(P), .04)
-    d = smin(d, ell(w+to*.05, (.092, .092, .1))(P), .03)
+    d = smin(d, block(w+to*.055, (.088, .082, .098), .05, rot(12, -40, 8))(P), .03)
     d = smin(d, cone(w+to*.08+A(.02, -.01, .03), w+to*.27+A(.025, -.01, .035), .036, .028)(P), .015)      # the finger
     return smin(d, cone(w+to*.04+A(.07, .0, -.02), w+to*.10+A(.105, -.03, .0), .034, .03)(P), .015)          # the thumb
 ARM_POINT_CUT = (ARM[0]+unit(ARM[1]-ARM[0])*.135, unit(ARM[1]-ARM[0]))
 def arm_hip(P):
     s, e, w = A(.325, .0, 1.235), A(.70, .09, 1.02), A(.475, -.10, .85)
     d = smin(cone(s, e, .105, .09)(P), cone(e, w, .09, .078)(P), .035)
-    return smin(d, ell(w+A(-.02, -.01, -.01), (.1, .105, .095))(P), .03)
+    return smin(d, block(w+A(-.02, -.015, -.012), (.085, .1, .092), .036, rot(-14, 6, 20))(P), .03)
 ARM_HIP_CUT = (A(.425, .024, 1.178), unit(A(.70, .09, 1.02)-A(.325, .0, 1.235)))
 def plinth(P):
     low = block((0, 0, .075), (.42, .37, .075), .022, rot(2.5, 0, 1.2))(P); up = block((.01, 0, .245), (.375, .33, .118), .03, rot(-2, 1.3, -1.5))(P)
     d = smin(low, up, .02)
     d = smax(d, side((.33, -.27, .25), (1, -1.1, .9))(P), .01)             # the chipped corner
-    return smax(d, -ell((-.40, .2, .15), (.07, .1, .06))(P), .01)
+    return smax(d, side((-.37, .30, .09), (-1, 1.2, .7))(P), .008)
 def legs(P):
     d = None
     for sg, f in ((1, -.02), (-1, .02)):
@@ -134,23 +135,24 @@ def carve(name, f, lo, hi, target, flats=9.):
     o.data.polygons.foreach_set('use_smooth', [False]*len(o.data.polygons)); o.data.validate(); return o
 
 # ---------- marble ----------
-CREAM, VIOLET, RAW, GILT, BRASS, DARK = (.925, .885, .815), (.60, .53, .73), (.80, .76, .72), (.80, .62, .30), (.78, .60, .28), (.33, .26, .25)
+CREAM, VIOLET, RAW, GILT, BRASS, DARK = (.925, .885, .815), (.56, .48, .72), (.60, .55, .57), (.80, .62, .30), (.78, .60, .28), (.33, .26, .25)
 def mixc(a, b, t): return tuple(a[i]*(1-t)+b[i]*t for i in range(3))
 def vein(p):
     v = Vector(p); g = (v.x*.9+v.z*1.5+v.y*.6)*2.1+1.5*noise.noise(v*1.6); s = abs(g-math.floor(g)-.5)*2; a = max(0, 1-s/.42)**2
     g = (v.x*-1.4+v.z*.5+v.y*1.1)*1.6+1.3*noise.noise(v*2.3+Vector((7, 3, 1))); s = abs(g-math.floor(g)-.5)*2; b = max(0, 1-s/.3)**2
     return min(1, (a*.75+b*.4)*(.55+.45*noise.noise(v*.9+Vector((2, 9, 4)))))
-def marble(o, cut=None, gilt=None):
+SHADE = (.40, .34, .47)
+def marble(o, cuts=(), gilt=None, deep=None):
     "Cream with soft violet veins, each flat a shade of its own, raw stone where it broke. In the corners, as the game reads it."
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name); zs = [v.co.z for v in me.vertices]
     for p in me.polygons:
         c = p.center; n = p.normal; k = r.uniform(.955, 1.03)*(.93+.07*max(0, n.z))*(.9+.1*min(1, max(0, (c.z+.3)/1.2)))
-        raw = cut is not None and abs((np.array(c)-cut[0]) @ cut[1]) < .012 and abs(np.array(n) @ cut[1]) > .8
+        raw = any(abs((np.array(c)-q[0]) @ q[1]) < .012 and abs(np.array(n) @ q[1]) > .8 and np.linalg.norm(np.array(c)-q[0]) < .5 for q in cuts)
         gold = gilt is not None and gilt(c)
         for li in p.loop_indices:
             v = me.vertices[me.loops[li].vertex_index].co; t = vein(v)
-            col = mixc(RAW, (.7, .66, .68), .5*noise.noise(Vector(v)*9)**2+.1) if raw else mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .62))
-            a.data[li].color = (*[min(1, x*k*(.94 if raw else 1)) for x in col], 1)
+            col = mixc(RAW, (.40, .36, .42), min(1, 1.6*noise.noise(Vector(v)*11)**2)) if raw else mixc(mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)), SHADE, .75 if deep is not None and deep(v) else 0)
+            a.data[li].color = (*[min(1, x*(r.uniform(.86, 1.04) if raw else k)) for x in col], 1)
     me.color_attributes.active_color = a; me.materials.append(mat('plaster')); return o
 def flat_colour(o, col, kind, wob=.04):
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
@@ -189,14 +191,31 @@ def plaque():
         out.append(flat_colour(d, (.55, .42, .22), 'chrome', 0))
     return out
 
+def leaned(cut): p = cut[0].copy(); p[1] += lean(p[2]); return (p, cut[1])
+CUTS = [leaned(HEAD_CUT), ARM_POINT_CUT, ARM_HIP_CUT]
+def in_mouth(c):
+    Q = straight(np.array([tuple(c)])); return grin(Q)[0] < .01 and skin(Q)[0] < -.02 and TONGUE(Q)[0] > .008 and Q[0, 1] < 0
+def eyes(o):
+    "Laid on what was carved: dark, flat on top. Nothing impresses him."
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]); out = []
+    for i, (x, z) in enumerate(EYES):
+        y = -.92*math.sqrt(max(R_AT(z)**2-x*x, 0))+lean(z); n = Vector((x, y/.85, .12)).normalized(); c = Vector((x, y, z)); t1 = Vector((0, 0, 1)).cross(n).normalized(); t2 = n.cross(t1)
+        shape = [(0, -.004)]+[(.05*math.cos(a), .043*math.sin(a)) for a in [math.radians(180+180*k/8) for k in range(9)]]; shape[1] = (-.05, .013); shape[-1] = (.05, .013); vs = []
+        for a, b in shape:
+            hit, hn, _, _ = tree.ray_cast(c+n*.3+t1*a+t2*b, -n); vs.append((hit+hn*.005) if hit else c+t1*a+t2*b+n*.01)
+        d = pydata('eye', vs, [(0, k, k+1) for k in range(1, len(shape)-1)])
+        if sum((p.normal.dot(n) for p in d.data.polygons)) < 0: d.data.flip_normals()
+        out.append(flat_colour(d, (.34, .29, .40), 'plaster', 0))
+    return out
 def statue():
     made = {}
     for name, (f, (lo, hi), n, cut) in PARTS.items():
         o = carve(name, f, lo, hi, n if not ROUGH else n//2)
         gilt = (lambda c: c.z > 1.775+lean(c.z)*0 and (c.x**2+((c.y-lean(c.z))/.92)**2)**.5 > .268 and c.z < 1.98 and c.y-lean(c.z) > -.2) if name == 'Head' else None
-        if cut is not None and name == 'Head': p = cut[0].copy(); p[1] += lean(p[2]); cut = (p, cut[1])
-        marble(o, cut, gilt); made[name] = (o, cut)
+        marble(o, CUTS if cut is None else [leaned(cut)], gilt, in_mouth if name == 'Head' else None); made[name] = (o, leaned(cut) if name == 'Head' else cut)
     body = join([made['Body'][0]]+plaque(), 'Body'); out = [body]
+    made['Head'] = (join([made['Head'][0]]+eyes(made['Head'][0]), 'Head'), made['Head'][1])
     for name in ('ArmPoint', 'ArmHip', 'Head'): o, cut = made[name]; out.append(pivot(o, cut[0]))
     return out
 
@@ -259,8 +278,8 @@ loose = {'statue_arm_point': lying(parts[1], 'statue_arm_point'), 'statue_arm_hi
 for n, o in loose.items(): export(n, [o])
 span, knot = rope_span(), rope_knot(); export('rope_span', [span]); export('rope_knot', [knot])
 if 'look' in ARGS:
-    for i, o in enumerate(loose.values()): o.location = ((i-1)*1.0, 0, 0)
+    for i, o in enumerate(loose.values()): o.location = ((i-1)*1.25, 0, 0)
     span.location = (-.6, -.6, .03); knot.location = (.3, -.9, .04)
     look({'statue': (parts, [('front', (0, -6.2, 1.5), (0, 0, 1.12)), ('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.12)), ('side', (-6.2, 0, 1.5), (0, 0, 1.12)), ('back', (2.2, 5.8, 1.7), (0, 0, 1.12)), ('face', (-.9, -2.6, 1.9), (0, -.05, 1.62)), ('far', (-14, -24, 2.4), (0, 0, 1.3))]),
           'broken': ([parts[0]], [('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.0))]),
-          'pieces': (list(loose.values())+[span, knot], [('lying', (.3, -3.6, 2.2), (0, -.1, .15))])})
+          'pieces': (list(loose.values())+[span, knot], [('lying', (.6, -11, 7), (0, -.3, .2)), ('behind', (-.6, 11, 6), (0, -.3, .2))])})
