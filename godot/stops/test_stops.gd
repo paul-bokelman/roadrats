@@ -181,7 +181,7 @@ func test_the_buyers_plane_leaves() -> void:
 	check(await until(func() -> bool:
 		highest[0] = maxf(highest[0], plane.position.y)
 		return not plane.visible, 30.0), "it is out of sight")
-	check(highest[0] > 60.0 and plane.position.x < -200.0, "up and away along the road: %.0f m high, at %s" % [highest[0], plane.position])
+	check(highest[0] > 60.0 and plane.position.x > 200.0, "up and away back along the road: %.0f m high, at %s" % [highest[0], plane.position])
 	eq(heard, ["leaving", "left"], "everybody heard it go, once")
 	stop.free()
 	var other := (Content.find(&"stop", &"diner") as StopDef).scene.instantiate() as Stop
@@ -226,3 +226,25 @@ func _free(stop: Stop, at: Vector3) -> bool:
 	query.collision_mask = Layers.WORLD
 	query.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * (0.25 + 0.75))
 	return stop.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## On three real roads the plane climbs out over ground and rock, never through them. (What stands on the land, the buttes
+## and arches, is not asked: only the land itself and the valley's walls.)
+func test_the_planes_way_out_clears_the_land() -> void:
+	var def := Content.find(&"stop", &"buyer") as StopDef
+	var stop := def.scene.instantiate() as Stop
+	var plane := stop.get_node(^"Plane") as Node3D
+	var way := PlaneLeaves.way_from(plane.position, plane.basis.z.normalized())
+	var lifts := way.get_closest_offset(way.get_point_position(2))
+	for seed_of: int in [1, 2, 3]:
+		var land := Land.new(Road.make(seed_of))
+		var place := land.road.slot(&"buyer").place
+		var least := INF
+		var along := lifts + 40.0             # (before that it is only just off the ground, over the stop's own flat)
+		while along < way.get_baked_length():
+			var at := place * way.sample_baked(along)
+			least = minf(least, at.y - land.height(at.x, at.z))
+			along += 4.0
+		print("    seed %d: the plane's least room over the land, from 40 m out, is %.0f m" % [seed_of, least])
+		check(least > 8.0, "seed %d: the plane flies into the land (%.1f m)" % [seed_of, least])
+	stop.free()

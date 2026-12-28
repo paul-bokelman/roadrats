@@ -1,8 +1,9 @@
 class_name PlaneLeaves
 extends Node3D
-## The buyer's plane going: it turns out of where it stands, rolls to the strip in front of the stop, runs along it towards
-## -x and climbs away until it is too small to see. It moves the stop's node "Plane" (the kit piece, nose to +z). The host
-## starts it (Stop.plane_leaves), every machine flies it, a late joiner finds it gone. It runs only while the plane moves.
+## The buyer's plane going: it turns out of where it stands, rolls to the strip in front of the stop, runs along it back up
+## the valley (+x, over the road the crew came down: StopsTuning.plane_heads) and climbs away until it is too small to see.
+## It moves the stop's node "Plane" (the kit piece, nose to +z). The host starts it (Stop.plane_leaves), every machine flies
+## it, a late joiner finds it gone. It runs only while the plane moves.
 
 const TUNING: StopsTuning = preload("res://stops/stops_tuning.tres")
 const TURNS := 5.0                   ## metres: how wide it swings out of its place and on to the strip
@@ -40,22 +41,28 @@ func go() -> void:
 	going = true
 	for solid: Node in _plane.find_children("*", "CollisionShape3D", true, false):
 		(solid as CollisionShape3D).set_deferred(&"disabled", true)
-	var from := _plane.position
-	var nose := _plane.basis.z.normalized()
-	var on := Vector3(from.x - 8.0, from.y, TUNING.plane_strip)
-	var off := on + Vector3.LEFT * TUNING.plane_run
-	var far := TUNING.plane_gone
-	_way.clear_points()
-	_way.add_point(from, Vector3.ZERO, nose * TURNS)
-	_way.add_point(on, Vector3.RIGHT * TURNS, Vector3.LEFT * TURNS)
-	_strip_from = _way.get_baked_length()
-	_way.add_point(off, Vector3.RIGHT * 4.0, Vector3.LEFT * 8.0)
-	_lifts_at = _way.get_baked_length()
-	_way.add_point(off + Vector3(-far, far * TUNING.plane_climbs, -far * 0.12), Vector3(far * 0.5, -far * TUNING.plane_climbs * 0.45, 0.0), Vector3.ZERO)
+	_way = way_from(_plane.position, _plane.basis.z.normalized())
+	_strip_from = _way.get_closest_offset(_way.get_point_position(1))
+	_lifts_at = _way.get_closest_offset(_way.get_point_position(2))
 	_along = 0.0
 	_speed = 0.0
 	set_process(true)
 	_stop.plane_leaving.emit(_plane)
+
+
+## The whole way out, in the stop's own metres: from where it stands with its nose that way, on to the strip, along it, up
+## and away over the road's side of the valley. Its points: where it stands, on the strip, wheels off, gone.
+static func way_from(from: Vector3, nose: Vector3, heads := TUNING.plane_heads, climbs := TUNING.plane_climbs, drifts := TUNING.plane_drifts) -> Curve3D:
+	var way := Curve3D.new()
+	var along := Vector3.RIGHT * heads
+	var on := Vector3(from.x - 2.0 - 8.0 * heads, from.y, TUNING.plane_strip)
+	var off := on + along * TUNING.plane_run
+	var far := TUNING.plane_gone
+	way.add_point(from, Vector3.ZERO, nose * TURNS)
+	way.add_point(on, -along * TURNS, along * TURNS)
+	way.add_point(off, -along * 4.0, along * 8.0)
+	way.add_point(off + along * far + Vector3(0.0, far * climbs, far * drifts), -along * far * 0.5 + Vector3.DOWN * far * climbs * 0.45, Vector3.ZERO)
+	return way
 
 
 ## What a late joiner is told, and how it ends: it isn't there any more.

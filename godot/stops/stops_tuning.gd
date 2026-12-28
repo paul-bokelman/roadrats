@@ -14,10 +14,12 @@ extends Resource
 @export var burns := 20.0                   ## how long the fire lasts
 
 @export_group("The buyer's plane leaves")
-@export var plane_strip := 9.0              ## in front of the stop's middle: the line it takes off along, towards -x
+@export var plane_strip := 9.0              ## in front of the stop's middle: the line it takes off along
+@export var plane_heads := 1.0              ## 1: it takes off towards +x, back up the valley over the road the crew came down (clear on every road tried). -1: onward, where the valley's end wall stands
 @export var plane_taxi := 5.0               ## as fast as it rolls there
 @export var plane_run := 16.0               ## metres along the strip before its wheels leave the ground
 @export var plane_pulls := 9.0              ## metres a second more, every second, once it is on the strip
 @export var plane_fastest := 42.0
 @export var plane_climbs := 0.45            ## metres up for each metre on
+@export var plane_drifts := 0.15            ## metres towards the road (+) or away from it for each metre on
 @export var plane_gone := 300.0             ## metres away: too small to see, it is hidden
