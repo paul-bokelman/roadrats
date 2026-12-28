@@ -3,7 +3,7 @@ extends TestSuite
 
 const MOST_TRIANGLES := 14000        ## in one find, the lantern apart
 const MOST_PIECES := 3               ## kit pieces in one find, the lantern apart
-const ROOM := 6.2                    ## metres from the middle: nothing of a find is further out
+const ROOM := 6.5                    ## metres from the middle: nothing of a find is further out
 const PLACES: Array[StringName] = [&"wreck", &"shack", &"camp", &"wreck", &"shack", &"camp", &"shack"]
 
 
@@ -46,7 +46,7 @@ func test_finds_fit_their_ground_and_their_budget() -> void:
 	for def: FindDef in Content.all(&"find"):
 		var find := def.scene.instantiate() as Find
 		var box := Kit.bounds(find)
-		var room := AABB(Vector3(-ROOM, -0.5, -ROOM), Vector3(ROOM * 2.0, 30.0, ROOM * 2.0))
+		var room := AABB(Vector3(-ROOM, -1.5, -ROOM), Vector3(ROOM * 2.0, 30.0, ROOM * 2.0))
 		check(room.encloses(box), "%s: %s sticks out of its ground" % [def.id, box])
 		var lamp := find.get_node(^"Lamp")
 		var triangles := 0

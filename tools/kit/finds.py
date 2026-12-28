@@ -3,7 +3,7 @@ finds_wrecks.py, finds_shacks.py and finds_camps.py.
 
     @find("wreck", "Nose Dive")
     def nose_dive(m, site):
-        m.box(...)                                  # the model, as any kit piece: +z is towards the track, 12 x 12 m at most
+        m.box(...)                                  # the model, as any kit piece: +z is towards the track, 13 x 13 m at most
         site.spot("small", (0.4, 0.9, 1.2))         # loot may lie here
         site.also("nose_dive_bits")                 # another piece of the kit that stands here too
 

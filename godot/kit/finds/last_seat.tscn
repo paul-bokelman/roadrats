@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/finds/last_seat.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(0.74, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(0.72, 0.6, 0.2)
+
+[node name="LastSeat" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 150.0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, -0.42)
+shape = SubResource("solid2")

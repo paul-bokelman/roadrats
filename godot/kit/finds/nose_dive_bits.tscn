@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/finds/nose_dive_bits.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(0.86, 0.22, 0.58)
+
+[node name="NoseDiveBits" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 150.0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(2.75, 0.11, 2.62)
+rotation = Vector3(0, 0.436332, 0)
+shape = SubResource("solid1")

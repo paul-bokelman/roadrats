@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FindDef" format=3]
+
+[ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://finds/places/wind_pump.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"wind_pump"
+title = "Out Of Wind"
+kind = &"shack"
+scene = ExtResource("2")

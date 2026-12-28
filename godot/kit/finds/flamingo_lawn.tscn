@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/finds/flamingo_lawn.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(0.7, 0.52, 0.45)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(0.66, 0.36, 1)
+
+[node name="FlamingoLawn" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+cast_shadow = 0
+visibility_range_end = 150.0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(1.9, 0.3, -0.4)
+rotation = Vector3(0, 0.349066, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0.9, 0.22, 0.2)
+rotation = Vector3(0, 0.436332, 0)
+shape = SubResource("solid2")

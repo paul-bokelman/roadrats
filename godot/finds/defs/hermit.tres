@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FindDef" format=3]
+
+[ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://finds/places/hermit.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hermit"
+title = "Sunny Side"
+kind = &"camp"
+scene = ExtResource("2")

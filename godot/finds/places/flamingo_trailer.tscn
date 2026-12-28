@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://finds/find.gd" id="find"]
+[ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
+[ext_resource type="PackedScene" path="res://kit/finds/flamingo_trailer.tscn" id="flamingo_trailer"]
+[ext_resource type="PackedScene" path="res://kit/finds/flamingo_lawn.tscn" id="flamingo_lawn"]
+[ext_resource type="PackedScene" path="res://kit/finds/find_lantern.tscn" id="find_lantern"]
+
+[node name="FlamingoTrailer" type="Node3D"]
+script = ExtResource("find")
+kind = &"shack"
+
+[node name="Model" parent="." instance=ExtResource("flamingo_trailer")]
+
+[node name="FlamingoLawn1" parent="." instance=ExtResource("flamingo_lawn")]
+position = Vector3(0, 0, 0)
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Spot1" type="Marker3D" parent="Spots"]
+position = Vector3(-1.7, 1.51, -3.5)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Spot2" type="Marker3D" parent="Spots"]
+position = Vector3(1.65, 1.12, -2.25)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Spot3" type="Marker3D" parent="Spots"]
+position = Vector3(0.2, 0.56, -2.9)
+rotation = Vector3(0, 0.5236, 0)
+script = ExtResource("spot")
+suits = &"two_hands"
+
+[node name="Spot4" type="Marker3D" parent="Spots"]
+position = Vector3(1.9, 0.57, -0.4)
+rotation = Vector3(0, 0.34907, 0)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Spot5" type="Marker3D" parent="Spots"]
+position = Vector3(-2, 0, -0.05)
+rotation = Vector3(0, 1.3963, 0)
+script = ExtResource("spot")
+suits = &"heavy"
+
+[node name="Spot6" type="Marker3D" parent="Spots"]
+position = Vector3(-1.1, 2.93, -2.4)
+script = ExtResource("spot")
+suits = &"small"
+high = true
+
+[node name="Spot7" type="Marker3D" parent="Spots"]
+position = Vector3(-4, 0, -1.6)
+rotation = Vector3(0, 0.69813, 0)
+script = ExtResource("spot")
+suits = &"two_hands"
+
+[node name="Spot8" type="Marker3D" parent="Spots"]
+position = Vector3(3.2, 0.05, 1.7)
+rotation = Vector3(0, 0.17453, 0)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="Lamp" type="Node3D" parent="."]
+position = Vector3(-2.4, 1.44, 0.89)
+visible = false
+
+[node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp"]
+position = Vector3(0, 0.2, 0)
+light_color = Color(1, 0.78, 0.46, 1)
+light_energy = 2.5
+omni_range = 9.0
+omni_attenuation = 1.4

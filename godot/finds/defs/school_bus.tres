@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FindDef" format=3]
+
+[ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://finds/places/school_bus.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"school_bus"
+title = "Class Dismissed"
+kind = &"wreck"
+scene = ExtResource("2")

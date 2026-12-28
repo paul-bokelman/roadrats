@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://finds/find.gd" id="find"]
+[ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
+[ext_resource type="PackedScene" path="res://kit/finds/miners_shack.tscn" id="miners_shack"]
+[ext_resource type="PackedScene" path="res://kit/finds/miners_cart.tscn" id="miners_cart"]
+[ext_resource type="PackedScene" path="res://kit/finds/find_lantern.tscn" id="find_lantern"]
+
+[node name="MinersShack" type="Node3D"]
+script = ExtResource("find")
+kind = &"shack"
+
+[node name="Model" parent="." instance=ExtResource("miners_shack")]
+
+[node name="MinersCart1" parent="." instance=ExtResource("miners_cart")]
+position = Vector3(0, 0, 0)
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Spot1" type="Marker3D" parent="Spots"]
+position = Vector3(-0.475, 1.549, -2.908)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Spot2" type="Marker3D" parent="Spots"]
+position = Vector3(-3.098, 0.732, -2.481)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Spot3" type="Marker3D" parent="Spots"]
+position = Vector3(-0.17, 0.854, -0.59)
+rotation = Vector3(0, 0.34907, 0)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Spot4" type="Marker3D" parent="Spots"]
+position = Vector3(-1.878, 0.122, -1.444)
+rotation = Vector3(0, 0.69813, 0)
+script = ExtResource("spot")
+suits = &"two_hands"
+
+[node name="Spot5" type="Marker3D" parent="Spots"]
+position = Vector3(-0.414, 0, 1.972)
+rotation = Vector3(0, 1.2217, 0)
+script = ExtResource("spot")
+suits = &"heavy"
+
+[node name="Spot6" type="Marker3D" parent="Spots"]
+position = Vector3(-2.488, 2.989, -1.566)
+script = ExtResource("spot")
+suits = &"small"
+high = true
+
+[node name="Spot7" type="Marker3D" parent="Spots"]
+position = Vector3(3, 1, 2.6)
+rotation = Vector3(0, 0.20944, 0)
+script = ExtResource("spot")
+suits = &"two_hands"
+
+[node name="Spot8" type="Marker3D" parent="Spots"]
+position = Vector3(3.2, 0, -0.45)
+script = ExtResource("spot")
+suits = &"small"
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="Lamp" type="Node3D" parent="."]
+position = Vector3(-4.3, 0.88, 1.3)
+visible = false
+
+[node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp"]
+position = Vector3(0, 0.2, 0)
+light_color = Color(1, 0.78, 0.46, 1)
+light_energy = 2.5
+omni_range = 9.0
+omni_attenuation = 1.4
