@@ -1,0 +1,266 @@
+"""The marble statue, its three loose pieces and the rope that ties it down: out/*.glb.
+blender -b --factory-startup -P statue.py -- [look] [rough]      look: also renders/*.png; rough: coarse and quick
+Axes while building: x = his left, y = backwards, z = up, so the .glb faces +Z. Metres. Nothing here needs another folder."""
+import bpy, bmesh, numpy as np, openvdb as vdb, math, os, sys, random
+from mathutils import Vector, Matrix, noise
+D = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+ROUGH = 'rough' in ARGS; VOX = .02 if ROUGH else .011
+A = lambda *v: np.array(v, float)
+unit = lambda v: np.asarray(v, float)/np.linalg.norm(v)
+
+# ---------- shapes: distance for points P (N, 3), negative inside ----------
+def ell(c, r, rot=None):
+    c, r = np.asarray(c, float), np.asarray(r, float)
+    def f(P):
+        q = P-c
+        if rot is not None: q = q @ rot
+        k0 = np.sqrt(((q/r)**2).sum(1)); k1 = np.sqrt(((q/(r*r))**2).sum(1))
+        return np.where(k1 < 1e-9, -r.min(), k0*(k0-1)/np.maximum(k1, 1e-9))
+    return f
+def cone(a, b, ra, rb):
+    a, b = np.asarray(a, float), np.asarray(b, float); d = b-a; L2 = d @ d
+    def f(P):
+        q = P-a; t = np.clip(q @ d/L2, 0, 1); return np.sqrt(((q-t[:, None]*d)**2).sum(1))-(ra+(rb-ra)*t)
+    return f
+def block(c, h, r=.02, rot=None):
+    c, h = np.asarray(c, float), np.asarray(h, float)
+    def f(P):
+        q = P-c
+        if rot is not None: q = q @ rot
+        q = np.abs(q)-(h-r); return np.sqrt((np.maximum(q, 0)**2).sum(1))+np.minimum(q.max(1), 0)-r
+    return f
+def side(p, n):
+    "positive on the side n points to"
+    p, n = np.asarray(p, float), unit(n); return lambda P: (P-p) @ n
+def smin(a, b, k):
+    if k <= 0: return np.minimum(a, b)
+    h = np.maximum(k-np.abs(a-b), 0)/k; return np.minimum(a, b)-h*h*k*.25
+def smax(a, b, k=0): return -smin(-a, -b, k)
+def rot(z=0, x=0, y=0):
+    m = Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(x), 3, 'X') @ Matrix.Rotation(math.radians(y), 3, 'Y'); return np.array(m)
+
+# ---------- him ----------
+LEAN, FROM = .20, 1.10                  # chin up: his top is so far back, from this height on
+HEAD_CUT = (A(0, 0, 1.275), unit((.07, .04, 1)))     # in the space before he leans
+GAP = .003
+def lean(z): t = np.clip((z-FROM)/.9, 0, 1); return LEAN*t*t
+def straight(P): Q = P.copy(); Q[:, 1] -= lean(P[:, 2]); return Q
+def wide(P): Q = P.copy(); Q[:, 1] /= .92; return Q
+R_AT = lambda z: .40-(z-.90)*(.145/.82)                    # the trunk's radius
+trunk = lambda Q: cone((0, 0, .90), (0, 0, 1.72), .40, .255)(wide(Q))
+belly = lambda Q: ell((0, .01, .93), (.44, .40, .39))(Q)
+skin = lambda Q: smin(trunk(Q), belly(Q), .12)
+def shirt(Q):
+    neck = np.minimum(ell((0, -.42, 1.27), (.21, .42, .22))(Q), ell((0, .42, 1.27), (.2, .42, .2))(Q))
+    holes = np.minimum(ell((-.36, 0, 1.22), (.12, .16, .17))(Q), ell((.36, 0, 1.22), (.12, .16, .17))(Q))
+    return smax(smax(smax(skin(Q)-.016, np.abs(Q[:, 2]-.98)-.25, .012), -neck, .012), -holes, .012)
+def grin(Q):
+    "a wide, shut-eyed sort of grin: flat on top, the corners up"
+    top = Q[:, 2]-(1.455+1.0*Q[:, 0]**2); return smax(ell((0, -.30, 1.46), (.275, .2, .17))(Q), top, .02)
+def head(Q):
+    d = skin(Q)
+    lip = smax(np.abs(grin(Q))-.02, np.abs(d)-.016, .012); d = smin(d, lip, .03)
+    d = smax(d, -grin(Q), .015)
+    d = smin(d, smax(ell((0.01, -.2, 1.335), (.15, .12, .05))(Q), grin(Q)+.004, .01), .01)        # tongue
+    for sg in (1, -1):                                              # eyes: hollows, flat on top
+        x = sg*.165+.008; z = 1.60+sg*.006; y = -.92*math.sqrt(max(R_AT(z)**2-x*x, 0))
+        d = smax(d, -smax(ell((x, y, z), (.036, .03, .042))(Q), Q[:, 2]-(z+.012), .006), .008)
+        d = smin(d, ell((x*1.02, y-.012, z+.062), (.07, .028, .017), rot(sg*8, 0, sg*-14))(Q), .02)   # a brow, raised
+    cap = smax(skin(Q)-.032, side((0, 0, 1.725), (.0, -.10, -1))(Q), .012)
+    cap = smin(cap, ell((0, .01, 2.012), (.04, .04, .022))(Q), .01)
+    peak = smax(ell((0.01, -.33, 1.735), (.235, .24, .024), rot(0, -9, 3))(Q), -(skin(Q)-.01), .0)
+    d = smin(d, smin(cap, peak, .02), .012)
+    for sg in (1, -1):                                              # the laurel: leaves from the back round to his temples
+        for i in range(7):
+            a = math.radians(172-i*21.5)*sg; z = 1.80+.012*i+(.022 if i % 2 else -.012); r = .288-.02*max(0, z-1.82)/.1
+            c = A(r*math.sin(a), r*math.cos(a)*.92, z); out = A(math.sin(a), math.cos(a), 0); along = A(-math.cos(a)*sg, math.sin(a)*sg, 0)
+            long = unit(along*.8+A(0, 0, .62 if i % 2 else .25)); third = np.cross(out, long); M = np.stack([long, unit(out-long*(out @ long)), third], 1)
+            d = smin(d, ell(c+out*.012, (.085, .02, .038), M)(Q), .006)
+    return d
+ARM = (A(-.325, -.02, 1.235), A(-.425, -.33, 1.615), A(-.457, -.615, 1.974))
+def arm_point(P):
+    s, e, w = ARM; to = unit(w-e)
+    d = smin(cone(s, e, .105, .085)(P), cone(e, w, .085, .075)(P), .04)
+    d = smin(d, ell(w+to*.05, (.092, .092, .1))(P), .03)
+    d = smin(d, cone(w+to*.08+A(.02, -.01, .03), w+to*.27+A(.025, -.01, .035), .036, .028)(P), .015)      # the finger
+    return smin(d, cone(w+to*.04+A(.07, .0, -.02), w+to*.10+A(.105, -.03, .0), .034, .03)(P), .015)          # the thumb
+ARM_POINT_CUT = (ARM[0]+unit(ARM[1]-ARM[0])*.135, unit(ARM[1]-ARM[0]))
+def arm_hip(P):
+    s, e, w = A(.325, .0, 1.235), A(.70, .09, 1.02), A(.475, -.10, .85)
+    d = smin(cone(s, e, .105, .09)(P), cone(e, w, .09, .078)(P), .035)
+    return smin(d, ell(w+A(-.02, -.01, -.01), (.1, .105, .095))(P), .03)
+ARM_HIP_CUT = (A(.425, .024, 1.178), unit(A(.70, .09, 1.02)-A(.325, .0, 1.235)))
+def plinth(P):
+    low = block((0, 0, .075), (.42, .37, .075), .022, rot(2.5, 0, 1.2))(P); up = block((.01, 0, .245), (.375, .33, .118), .03, rot(-2, 1.3, -1.5))(P)
+    d = smin(low, up, .02)
+    d = smax(d, side((.33, -.27, .25), (1, -1.1, .9))(P), .01)             # the chipped corner
+    return smax(d, -ell((-.40, .2, .15), (.07, .1, .06))(P), .01)
+def legs(P):
+    d = None
+    for sg, f in ((1, -.02), (-1, .02)):
+        l = smin(cone((sg*.17, f, .74), (sg*.185, f, .46), .1, .085)(P), ell((sg*.195, f-.07, .40), (.105, .17, .07))(P), .04); d = l if d is None else np.minimum(d, l)
+    return d
+def body(P):
+    Q = straight(P); below = -side(*HEAD_CUT)(Q)
+    d = smin(smax(smin(skin(Q), shirt(Q), .006), -below+GAP), smin(legs(P), plinth(P), .03), .05)
+    d = np.minimum(d, smax(arm_point(P), side(*ARM_POINT_CUT)(P)+GAP))
+    return np.minimum(d, smax(arm_hip(P), side(*ARM_HIP_CUT)(P)+GAP))
+PARTS = {   # name: (shape, box, triangles, where it broke: a point and the way out of the body)
+    'Body': (body, ((-.6, -.55, -.02), (.6, .55, 1.5)), 2500, None),
+    'Head': (lambda P: smax(head(straight(P)), -side(*HEAD_CUT)(straight(P))+GAP), ((-.45, -.75, 1.2), (.45, .55, 2.12)), 2000, HEAD_CUT),
+    'ArmPoint': (lambda P: smax(arm_point(P), -side(*ARM_POINT_CUT)(P)+GAP), ((-.7, -1.0, 1.15), (-.2, .15, 2.4)), 520, ARM_POINT_CUT),
+    'ArmHip': (lambda P: smax(arm_hip(P), -side(*ARM_HIP_CUT)(P)+GAP), ((.25, -.3, .7), (.85, .25, 1.4)), 480, ARM_HIP_CUT),
+}
+
+# ---------- meshing ----------
+def mesh_from(f, lo, hi, vox):
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float); n = np.ceil((hi-lo)/vox).astype(int)+1
+    xs = [lo[i]+np.arange(n[i])*vox for i in range(3)]; arr = np.empty(n, np.float32); Y, Z = np.meshgrid(xs[1], xs[2], indexing='ij')
+    for s in range(0, n[0], 24):
+        x = xs[0][s:s+24]; m = len(x); P = np.stack([np.repeat(x, Y.size), np.tile(Y.ravel(), m), np.tile(Z.ravel(), m)], 1); arr[s:s+m] = f(P).reshape(m, n[1], n[2])
+    g = vdb.FloatGrid(); g.copyFromArray(arr); g.transform = vdb.createLinearTransform(voxelSize=vox)
+    p, t, q = g.convertToPolygons(isovalue=0.0, adaptivity=0.0); return np.asarray(p, float)+lo, np.asarray(q)
+def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
+def active(o):
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+def carve(name, f, lo, hi, target, flats=9.):
+    "Meshed, cut down to a few triangles, and what is nearly flat made one flat: the marks of a chisel."
+    p, q = mesh_from(f, lo, hi, VOX); me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in p], [], [tuple(map(int, x)) for x in q]); me.update()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); active(o)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, target*1.25/max(1, tris(o))); bpy.ops.object.modifier_apply(modifier='d')
+    m = o.modifiers.new('p', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_limit = math.radians(flats); bpy.ops.object.modifier_apply(modifier='p')
+    m = o.modifiers.new('t', 'TRIANGULATE'); bpy.ops.object.modifier_apply(modifier='t')
+    o.data.polygons.foreach_set('use_smooth', [False]*len(o.data.polygons)); o.data.validate(); return o
+
+# ---------- marble ----------
+CREAM, VIOLET, RAW, GILT, BRASS, DARK = (.925, .885, .815), (.60, .53, .73), (.80, .76, .72), (.80, .62, .30), (.78, .60, .28), (.33, .26, .25)
+def mixc(a, b, t): return tuple(a[i]*(1-t)+b[i]*t for i in range(3))
+def vein(p):
+    v = Vector(p); g = (v.x*.9+v.z*1.5+v.y*.6)*2.1+1.5*noise.noise(v*1.6); s = abs(g-math.floor(g)-.5)*2; a = max(0, 1-s/.42)**2
+    g = (v.x*-1.4+v.z*.5+v.y*1.1)*1.6+1.3*noise.noise(v*2.3+Vector((7, 3, 1))); s = abs(g-math.floor(g)-.5)*2; b = max(0, 1-s/.3)**2
+    return min(1, (a*.75+b*.4)*(.55+.45*noise.noise(v*.9+Vector((2, 9, 4)))))
+def marble(o, cut=None, gilt=None):
+    "Cream with soft violet veins, each flat a shade of its own, raw stone where it broke. In the corners, as the game reads it."
+    me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name); zs = [v.co.z for v in me.vertices]
+    for p in me.polygons:
+        c = p.center; n = p.normal; k = r.uniform(.955, 1.03)*(.93+.07*max(0, n.z))*(.9+.1*min(1, max(0, (c.z+.3)/1.2)))
+        raw = cut is not None and abs((np.array(c)-cut[0]) @ cut[1]) < .012 and abs(np.array(n) @ cut[1]) > .8
+        gold = gilt is not None and gilt(c)
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co; t = vein(v)
+            col = mixc(RAW, (.7, .66, .68), .5*noise.noise(Vector(v)*9)**2+.1) if raw else mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .62))
+            a.data[li].color = (*[min(1, x*k*(.94 if raw else 1)) for x in col], 1)
+    me.color_attributes.active_color = a; me.materials.append(mat('plaster')); return o
+def flat_colour(o, col, kind, wob=.04):
+    me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
+    for p in me.polygons:
+        k = 1+r.uniform(-wob, wob) if not callable(col) else 1
+        for li in p.loop_indices: a.data[li].color = (*[min(1, x*k) for x in (col(p, me.vertices[me.loops[li].vertex_index].co) if callable(col) else col)], 1)
+    me.color_attributes.active_color = a; me.materials.append(mat(kind)); o.data.polygons.foreach_set('use_smooth', [False]*len(me.polygons)); return o
+def mat(n):
+    m = bpy.data.materials.get(n)
+    if not m: m = bpy.data.materials.new(n); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (1, 1, 1, 1)
+    return m
+def join(objs, name):
+    active(objs[0]); [x.select_set(True) for x in objs]
+    if len(objs) > 1: bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active; o.name = o.data.name = name; return o
+def pivot(o, at):
+    o.data.transform(Matrix.Translation(-Vector(at))); o.matrix_world = Matrix.Translation(Vector(at)); return o
+def pydata(name, vs, fs):
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in vs], [], fs); me.update(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); return o
+
+def plaque():
+    "Brass on the front of the plinth, hung a little askew, with something engraved that nobody reads."
+    r = random.Random(4); w, h, t = .2, .075, .012; M = Matrix.Translation((.005, -.335, .245)) @ Matrix.Rotation(math.radians(-3.5), 4, 'Y') @ Matrix.Rotation(math.radians(1.3), 4, 'X')
+    vs = [M @ Vector((sx*w*(1+r.uniform(-.03, .03)), sy*t, sz*h*(1+r.uniform(-.05, .05)))) for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)]
+    o = pydata('plaque', vs, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); flat_colour(o, BRASS, 'chrome'); out = [o]
+    for row, z in enumerate((.03, -.005, -.04)):                     # lines of writing: dashes
+        x = -.15+r.uniform(0, .02)
+        while x < (.13 if row < 2 else .02):
+            l = r.uniform(.025, .06); q = [M @ Vector((x+a, -t-.0015, z+b)) for a, b in ((0, -.008), (l, -.008), (l, .008), (0, .008))]; d = pydata('ink', q, [(0, 1, 2, 3)])
+            if d.data.polygons[0].normal.y > 0: d.data.flip_normals()
+            out.append(flat_colour(d, DARK, 'chrome', 0)); x += l+.018
+    for sx in (-1, 1):                                               # two screws
+        q = [M @ Vector((sx*(w-.022)+.012*math.cos(a), -t-.004, (h-.02)*sx+.012*math.sin(a))) for a in (0, 2.1, 4.2)]; d = pydata('screw', q, [(0, 1, 2)])
+        if d.data.polygons[0].normal.y > 0: d.data.flip_normals()
+        out.append(flat_colour(d, (.55, .42, .22), 'chrome', 0))
+    return out
+
+def statue():
+    made = {}
+    for name, (f, (lo, hi), n, cut) in PARTS.items():
+        o = carve(name, f, lo, hi, n if not ROUGH else n//2)
+        gilt = (lambda c: c.z > 1.775+lean(c.z)*0 and (c.x**2+((c.y-lean(c.z))/.92)**2)**.5 > .268 and c.z < 1.98 and c.y-lean(c.z) > -.2) if name == 'Head' else None
+        if cut is not None and name == 'Head': p = cut[0].copy(); p[1] += lean(p[2]); cut = (p, cut[1])
+        marble(o, cut, gilt); made[name] = (o, cut)
+    body = join([made['Body'][0]]+plaque(), 'Body'); out = [body]
+    for name in ('ArmPoint', 'ArmHip', 'Head'): o, cut = made[name]; out.append(pivot(o, cut[0]))
+    return out
+
+def lying(o, name, face_up=None):
+    "A copy of a piece as it lies on the ground: its length along x, its flattest side down, the ground under its middle."
+    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); c.name = c.data.name = name
+    P = np.array([o.matrix_world @ v.co for v in c.data.vertices]); P -= P.mean(0); w, V = np.linalg.eigh(np.cov(P.T)); X, Z = V[:, 2], V[:, 0]
+    if face_up is not None: Z = unit(np.asarray(face_up, float)-X*(np.asarray(face_up, float) @ X))
+    Y = np.cross(Z, X); M = np.stack([X, Y, Z])                      # rows: the new axes
+    if np.linalg.det(M) < 0: M[1] *= -1
+    Q = P @ M.T; Q -= A((Q[:, 0].max()+Q[:, 0].min())/2, (Q[:, 1].max()+Q[:, 1].min())/2, Q[:, 2].min())
+    c.data.vertices.foreach_set('co', Q.ravel()); c.data.update(); c.matrix_world = Matrix(); return c
+
+def rope_span():
+    "One metre of rope from the origin towards the front (+Z in the game): three strands, twisted, in two shades of hemp."
+    n, seg, r = 6, 10, .021; vs, fs = [], []
+    for i in range(seg+1):
+        for k in range(n):
+            a = 2*math.pi*k/n+i*.5; rr = r*(1.12 if k % 2 == 0 else .86); vs.append((rr*math.cos(a), -i/seg, rr*math.sin(a)))
+    for i in range(seg):
+        for k in range(n): j = (k+1) % n; fs.append((i*n+k, i*n+j, (i+1)*n+j, (i+1)*n+k))
+    fs += [tuple(range(n)), tuple(range(seg*n, seg*n+n))]; o = pydata('rope_span', vs, fs); me = o.data
+    def col(p, v): k = int(round(math.atan2(v.z, v.x)/(2*math.pi/n)-(-v.y*seg)*.5/(2*math.pi/n)*1)) ; return (.86, .75, .53) if (p.index // 1) % 2 == 0 else (.70, .56, .36)
+    flat_colour(o, col, 'cloth'); o.data.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); return o
+def rope_knot():
+    P = lambda t, R=.03: A(R*math.cos(t)*(1.2+.5*math.cos(1.5*t)), R*math.sin(t)*(1.2+.5*math.cos(1.5*t)), R*.9*math.sin(1.5*t))
+    pts = [P(4*math.pi*i/26) for i in range(27)]
+    def f(Q):
+        d = None
+        for a, b in zip(pts, pts[1:]): e = cone(a, b, .0185, .0185)(Q); d = e if d is None else np.minimum(d, e)
+        return d
+    global VOX; keep = VOX; VOX = .005; o = carve('rope_knot', f, (-.08,)*3, (.08,)*3, 150, 4.); VOX = keep
+    r = random.Random(2); flat_colour(o, lambda p, v: (.86, .75, .53) if (p.index*7 % 5) < 3 else (.72, .58, .38), 'cloth'); return o
+
+def export(name, objs):
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; os.makedirs(f'{D}/out', exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=f'{D}/out/{name}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_animations=False, export_skins=False)
+    v = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]; lo = [min(p[i] for p in v) for i in range(3)]; hi = [max(p[i] for p in v) for i in range(3)]
+    print('CARGO', name, 'size x y z (game): %.2f %.2f %.2f' % (hi[0]-lo[0], hi[2]-lo[2], hi[1]-lo[1]), 'from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)' % (lo[0], lo[2], -hi[1], hi[0], hi[2], -lo[1]), sum(tris(o) for o in objs), 'triangles;', ' '.join('%s:%d at (%.3f %.3f %.3f)' % (o.name, tris(o), o.location.x, o.location.z, -o.location.y) for o in objs))
+
+# ---------- pictures ----------
+def look(sets):
+    for m in bpy.data.materials:
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; g = nt.nodes.new('ShaderNodeGamma'); g.inputs[1].default_value = 2.2
+        nt.links.new(a.outputs[0], g.inputs[0]); nt.links.new(g.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .35 if m.name == 'chrome' else .85; b.inputs['Metallic'].default_value = .8 if m.name == 'chrome' else 0
+    sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE'; sc.render.resolution_x = 700; sc.render.resolution_y = 900; sc.view_settings.view_transform = 'Standard'
+    w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.62, .74, .9, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .55; sc.world = w
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 2.6; sun.data.color = (1, .95, .86); sun.rotation_euler = (math.radians(52), 0, math.radians(-38)); sc.collection.objects.link(sun)
+    g = pydata('ground', [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)]); gm = bpy.data.materials.new('g'); gm.use_nodes = True; gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.55, .36, .22, 1); gm.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; g.data.materials.append(gm)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 90; os.makedirs(f'{D}/renders', exist_ok=True)
+    everything = [o for objs, _ in sets.values() for o in objs]
+    for name, (objs, views) in sets.items():
+        for o in everything: o.hide_render = o not in objs
+        for view, frm, at in views:
+            cam.location = frm; cam.rotation_euler = (Vector(at)-Vector(frm)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{D}/renders/{name}_{view}.png'; bpy.ops.render.render(write_still=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+parts = statue(); export('statue', parts)
+loose = {'statue_arm_point': lying(parts[1], 'statue_arm_point'), 'statue_arm_hip': lying(parts[2], 'statue_arm_hip'), 'statue_head': lying(parts[3], 'statue_head', face_up=(0, -1, .25))}
+for n, o in loose.items(): export(n, [o])
+span, knot = rope_span(), rope_knot(); export('rope_span', [span]); export('rope_knot', [knot])
+if 'look' in ARGS:
+    for i, o in enumerate(loose.values()): o.location = ((i-1)*1.0, 0, 0)
+    span.location = (-.6, -.6, .03); knot.location = (.3, -.9, .04)
+    look({'statue': (parts, [('front', (0, -6.2, 1.5), (0, 0, 1.12)), ('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.12)), ('side', (-6.2, 0, 1.5), (0, 0, 1.12)), ('back', (2.2, 5.8, 1.7), (0, 0, 1.12)), ('face', (-.9, -2.6, 1.9), (0, -.05, 1.62)), ('far', (-14, -24, 2.4), (0, 0, 1.3))]),
+          'broken': ([parts[0]], [('three_quarter', (-3.6, -5.0, 1.9), (0, 0, 1.0))]),
+          'pieces': (list(loose.values())+[span, knot], [('lying', (.3, -3.6, 2.2), (0, -.1, .15))])})
