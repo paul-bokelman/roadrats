@@ -303,14 +303,15 @@ One friend can carry him like a thing while `can_be_carried()`: he is out, or sm
 | **Take it without paying** | reach held and use pressed: `intent.steal` (`use` is true too). Whatever is used hears it on the host: `by.steals` while `used` is emitted |
 
 ## Things (`things/`)
-Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, is synced) that is as its **`ThingDef`** says (`things/defs/<id>.tres`: mass, size, what it is made of, friction, bounce, rolling, breaking, contents, wind, food, worth, how it is held). No thing has code of its own.
+Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, is synced) that is as its **`ThingDef`** says (`things/defs/<id>.tres`: mass, size, what it is made of, friction, bounce, rolling, breaking, contents, food, money, worth, lying as ground, how it is held). No thing has code of its own.
 
 | To | Use |
 |---|---|
 | Add one | A model from `art/props` (`tools/make_props.sh`), a piece round it (`things/pieces/`: its shapes become the body), a def. Then `tools/film.sh /abs/out.mp4 res://things/things_film.tscn --view=all --eyes=me --kind=<id> --seconds=2` |
 | Have things in a place | A `Things` node there, on every machine |
 | Put one out, take one away (host) | `Things.here(self).put_out(id, at, velocity, ride)`, `.take_away(thing)`. In a scene: `things/thing.tscn` with a `kind` |
-| Hear that somebody drank, ate or swallowed one; that one broke | `Things`: `used_up(thing, by)`, `broke(thing, by)`, on the host |
+| Hear a bite or a gulp; money picked up; something broken | `Things`: `used_up(thing, by)` (once a bite: `thing.def.food` is the strength it gives), `cash_found(amount, by)`, `broke(thing, by)` (by: who threw it, or threw what broke it), on the host |
+| Lay out a find | `Things.LOOT.fill(hints, rng) -> ids` (`things/loot.tres`, a `LootTable`): a spot's hint is `small`, `two_hands` or `heavy`, `&""` means nothing lies there; never an empty find, one cash roll at most |
 | Hear every knock, for sound | `thing.impact(strength 0..1, stuff)`, on every machine |
 | Know what is left in it | `thing.contents.left`; null: nothing goes in it |
 | Have small things come out of it, one at a time (pills, beers, eggs) | The def's `gives` and `amount`; `fills` names the parts of the model that show how full it is. Using it takes one, `Hands.take_one(box)`; open and on its side it spills; broken, all of them fly |
@@ -318,13 +319,18 @@ Any loose object is a **`Thing`**: a `LooseThing` (it rides, slides, falls off, 
 | Let something fit somewhere | A **`Socket`** on whatever it belongs to: `takes` (ids) and `filled(thing, by)`; `keeps`: it stays there; `drinks` ("gas") and `poured(litres, by)`. Used by looking at it, or by throwing the thing there |
 
 - **Size:** `ONE_HAND` (people walk through it and kick it), `TWO_HANDS`, `HEAVY` (one drags it, two lift it).
+- **Food and water:** a def with `work` EAT or DRINK, an `amount`, a `gulp` (how much of it one bite takes; 0: all in one go) and a `food`. Held and worked, `Things.consume(thing, by)` takes one bite: `beans` 3, `sandwich` 2, `melon` 4 (two hands; thrown, it splats), `water_jug` 6 gulps, `beer` one go. Food is gone with the last bite; a bottle or jug stays in his hand, empty.
+- **Money:** a def with `money` (the `cash` roll, 40) is gone the moment somebody takes it, and `cash_found` says so. `worth` is only what a keeper asks.
+- **The plank** (`lays`, `ThingGround`): lying still in the world it is a static body on `Layers.WORLD` with friction 1, in the group `ThingGround.GROUP` (`firm_ground`), on every machine: wheels' rays, feet and other things stand on it; its own body is out of physics meanwhile (`thing.is_laid()`, and ask `thing.is_resting()`, not `solid.sleeping`). Put down (a tap), it is laid flat ahead of him where he faces, so from the edge of a ditch it lands on both banks; against a ledge it is a ramp. Anything that moves it (hands, a knock, a throw) makes it loose again; `Thing.of_node()` finds it either way. Over a gap, a wheel that crosses it faster than the def's `snaps_over` (6 m/s) breaks it into two `plank_half`; the look-out for that runs only while a Ride is over it. A plank that rests on a loose thing stays where it is when that is taken.
 - **Used where it lies** (`ThingUse`): a lid opens and shuts, a jar gives one; also from a seat in the cab, where he also takes whatever small thing he looks straight at. Those with a lid or a jar's he picks up with the reach button. `lid`, `cap`, `spout` and `mouth` in a model work by their names (`ThingParts`).
 - **The jar of fun pills** is `fun_pills`, a pill `pills`: which of the eight looks it has follows from its name and says nothing.
 - **Asleep in the world it has no step at all**, on any machine. Whoever moves one by hand uses `fly`, `knock` or `stir`, which wake it. On a Ride it only goes along.
-- It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground.
-- **Cost** (`things/measure.tscn`, M5): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms. A whole physics step with 40 tumbling takes 0.16 ms more than with 40 asleep, 0.12 of it scripts. (`Performance.TIME_PHYSICS_PROCESS` is the longest step of the last second, so on a busy computer it says far too much.)
+- It finds the people it hits by itself, in the world, so a rock thrown from the truck hits somebody on the ground. Things hit each other by physics: what is struck hard enough breaks by its own jolt (`breaks_at`).
+- **Junk** that is only funny (`boot`, `hubcap`, `flamingo`, `trophy`, `radio`, `skull`, `traffic_cone`) is a def like any other, light and good to throw.
+- **Cost** (`things/measure.tscn`, M5, before the rebuild): 60 asleep 0; 20 tumbling 0.03 ms of script a step; 20 at rest on the truck 0.02 ms. A whole physics step with 40 tumbling takes 0.16 ms more than with 40 asleep, 0.12 of it scripts. A laid plank costs nothing.
 - What is round would roll on at 0.12 m/s for ever: on the ground, a second slower than `creeps` is lying still.
-- **The cash roll** is a prop no run puts out: the shared money is the number on the screen.
+- **Try it:** `res://things/lab.tscn` (`-- --ditch`: a 2 m ditch, two planks and the truck before it); films: `things_film.tscn` (`--view=plank`, `snap`, `eat`, `all`).
+- **Not proven:** a plank under a wheel in soft sand (the truck must treat `firm_ground` as firm); how laying a plank feels to a person; the real washouts of the road.
 
 ## Hands (`hands/`)
 `Hands.give(player)` on every machine gives him hands; `Hands.of(player)` finds them. His own machine asks (`HandsActs` -> `ask`), the host checks and does it (`perform`), and everybody is told who holds what. States carry only how far he has wound up, a hand held out, what he works, and where he holds on.
