@@ -10,14 +10,11 @@ var _stops: Array[StopSounds] = []
 var _me := ""
 var _cash := 0
 var _gas := 0.0
-var _damage := 0.0
-var _boiled := false
 var _was_empty := false
 var _arrived := 0                          ## the last stop that had its note
 var _quiet_for := 0.0
 var _towed := true
 var _left: Array[String] = []
-var _in_cage := true
 var _dead := false
 
 
@@ -30,12 +27,9 @@ func setup(run: Run, truck: Truck, trailer: Trailer, sounds: TruckSounds, stops:
 	_me = me
 	_cash = run.cash
 	_gas = run.truck.gas
-	_damage = run.truck.damage
 	_was_empty = run.truck.is_empty()
-	_in_cage = run.tiger.in_cage
 	run.stage_changed.connect(_on_stage_changed)
 	run.ended.connect(_on_ended)
-	run.cage_changed.connect(_on_cage_changed)
 	run.person_changed.connect(_on_person_changed)
 	run.cash_changed.connect(_on_cash_changed)
 	run.truck_changed.connect(_on_truck_changed)
@@ -51,12 +45,6 @@ func _on_stage_changed(stage: Run.Stage) -> void:
 
 func _on_ended(_ending: RunEnding) -> void:
 	Audio.hero(&"hero_delivered" if _run.stage == Run.Stage.DELIVERED else &"hero_lost")
-
-
-func _on_cage_changed() -> void:
-	if _in_cage and not _run.tiger.in_cage:
-		Audio.hero(&"hero_wrong")
-	_in_cage = _run.tiger.in_cage
 
 
 func _on_person_changed(who: String) -> void:
@@ -94,17 +82,9 @@ func look(delta: float) -> void:
 
 func _on_truck_changed() -> void:
 	var truck := _run.truck
-	_sounds.steams(truck.is_steaming())
-	if truck.boiled and not _boiled:
-		_sounds.bursts()
 	if truck.is_empty() and not _was_empty:
 		_sounds.coughs()
-	if truck.damage < _damage:
-		for i in 3:
-			after(i * 0.7, func() -> void: Audio.play(&"wrench", _sounds.at_engine()))
-	_boiled = truck.boiled
 	_was_empty = truck.is_empty()
-	_damage = truck.damage
 
 
 func _mind_gas() -> void:

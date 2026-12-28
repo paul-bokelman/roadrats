@@ -46,7 +46,7 @@ func test_beer_and_pills_are_heard() -> void:
 	await seconds(0.1)                       # (until his eyes are in his head)
 	CleanSlate.silence()
 	effects.hiccuped.emit(me)
-	effects.changed_places.emit(me, place.tiger)
+	effects.changed_places.emit(me, place.truck)
 	eq(Audio._world.playing(&"hiccup"), 1, "a hiccup")
 	eq(Audio._world.playing(&"pill_places_on"), 1, "he is somewhere else")
 	effects.effect_started.emit(me, &"float")
@@ -92,42 +92,6 @@ func test_the_menu_is_a_quiet_morning_until_play() -> void:
 	await seconds(1.8)
 	check(Audio._world._last_start.has(&"truck_door_close"), "a door")
 	check(Audio._world._last_start.has(&"engine_start"), "and it starts")
-
-
-func test_the_cage_bursting_is_heard_and_the_music_told() -> void:
-	_wire()
-	Audio._hero_at = -INF
-	var told: Array[StringName] = []
-	var listen := func(id: StringName) -> void: told.append(id)
-	Audio.hero_started.connect(listen)
-	await rig_to(1)                          # (at the start the tiger waits too)
-	Audio._hero_at = -INF
-	run.tiger.hunger = 0.99
-	check(run.set_latch(false), "unbolted")
-	await seconds(3.0)
-	Audio.hero_started.disconnect(listen)
-	check(&"hero_wrong" in told, "it is out: %s" % [told])
-
-
-func test_a_loose_cage_is_heard_going() -> void:
-	_wire()
-	var part := sounds.tiger
-	place.cargo.load_on(place.trailer)
-	while place.run.tiger.straps > 0:
-		place.run.undo_strap()
-	var creeps := _scrape(part, 0.1)
-	check(_scrape(part, 0.02) == 0.0, "it stands")
-	check(creeps >= 1.0, "it creeps: %.2f" % creeps)
-	check(_scrape(part, 0.8) > creeps, "louder as it goes faster")
-	place.run.fasten_strap()
-	eq(_scrape(part, 0.1), 0.0, "on a strap it only gives")
-
-
-## How loud the scrape is meant to be when the cage goes this fast, in metres a second.
-func _scrape(part: TigerSounds, fast: float) -> float:
-	part._cage_at = place.cargo.in_frame().translated(Vector3(0.0, 0.0, fast * 0.25))
-	part._mind_sliding(0.25)
-	return part._slide._to
 
 
 func test_the_truck_is_heard_and_stops_being() -> void:

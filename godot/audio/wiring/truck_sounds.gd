@@ -7,7 +7,6 @@ var revs := EngineRevs.new(T)
 var _truck: Truck
 var _engine: SoundBlend
 var _coast: SoundLoop
-var _hiss: SoundLoop
 var _speed := 0.0
 var _slows := 0.0                          ## metres per second per second
 var _squealed := false
@@ -32,7 +31,6 @@ func setup(truck: Truck) -> void:
 	truck.add_child(place)
 	_engine = Audio.blend({&"engine_idle": 33.0, &"engine_low": 70.0, &"engine_mid": 105.0, &"engine_high": 140.0}, place)
 	_coast = Audio.loop(&"engine_coast", place, 0.0, &"Bed")
-	_hiss = Audio.loop(&"radiator_hiss", place)
 	_horn = Audio.loop(&"horn", place)
 	truck.crashed.connect(_on_crashed)
 	truck.engine_turned.connect(_turned)
@@ -40,15 +38,6 @@ func setup(truck: Truck) -> void:
 	truck.handbrake_pulled.connect(func(on: bool) -> void: Audio.play(&"handbrake_on" if on else &"handbrake_off", at_engine()))
 	for door: RideDoor in truck.doors:
 		door.swung.connect(func(open: bool) -> void: Audio.play(&"truck_door_open" if open else &"truck_door_close", door.global_position))
-
-
-## Steam from the hood.
-func steams(on: bool) -> void:
-	_hiss.to(1.0 if on else 0.0, 1.5)
-
-
-func bursts() -> void:
-	Audio.play(&"radiator_burst", at_engine())
 
 
 func at_engine() -> Vector3:

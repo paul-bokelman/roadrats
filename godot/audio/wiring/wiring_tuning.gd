@@ -43,13 +43,6 @@ extends Resource
 @export var slides_from := 0.0             ## Ride.felt that moves the load
 @export var crash_from := 0.0              ## metres a second lost: a crash, below it only a knock
 
-@export_group("Tiger")
-@export var breath := 0.0
-@export var roar_apart := 0.0              ## seconds; sooner than that it snarls
-@export var eats_every := 0.0
-@export var steps_every := 0.0             ## metres
-@export var hits_after := 0.0              ## a paw through the bars rattles them after so many seconds
-
 @export_group("People")
 @export var own_steps := 0.0
 @export var step_as_given := 0.0           ## the volume that a full step comes with
@@ -73,12 +66,6 @@ extends Resource
 @export var far: Array[StringName] = []
 @export var dusk_from := 0.0               ## DesertAir.evening
 @export var dusk := 0.0
-
-@export_group("The loose cage")
-@export var creeps_from := 0.0            ## metres a second on the deck that it scrapes from, without a strap
-@export var gives_from := 0.0             ## and with one
-@export var slides_fast := 0.0            ## metres a second at which it is loudest
-@export var slide := Vector2.ZERO         ## how loud, from the first creep to then
 
 @export_group("Menu")
 @export var starts_after := 0.0            ## seconds from the door to the starter

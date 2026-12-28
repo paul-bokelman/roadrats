@@ -7,7 +7,6 @@ extends Node
 
 var truck := TruckSounds.new()
 var road := RoadSounds.new()
-var tiger := TigerSounds.new()
 var people := PeopleSounds.new()
 var hands := HandSounds.new()
 var world := WorldSounds.new()
@@ -27,13 +26,12 @@ static func create(place: TripPlace) -> SoundWiring:
 
 
 func _ready() -> void:
-	for part: SoundPart in [truck, road, tiger, people, hands, world, run, events, menu] as Array[SoundPart]:
+	for part: SoundPart in [truck, road, people, hands, world, run, events, menu] as Array[SoundPart]:
 		part.name = (part.get_script() as Script).get_global_name()
 		add_child(part)
 	var way := _place.way
 	truck.setup(_place.truck)
 	road.setup(_place.truck, _place.trailer, _under)
-	tiger.setup(_place.tiger, _place.cargo, _place.run)
 	people.setup(_place.run, _place.player_of)
 	hands.setup(_place.truck)
 	world.setup(way.road, _place.truck, _place.get_node_or_null("Air") as DesertAir, _is_no_time_for_birds)
@@ -75,4 +73,4 @@ func _under() -> StringName:
 
 
 func _is_no_time_for_birds() -> bool:
-	return _place.run.tiger.mood() >= RunTiger.Mood.ANGRY
+	return _place.run.is_over()
