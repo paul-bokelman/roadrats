@@ -266,6 +266,8 @@ func _client() -> void:
 	wants.use = true
 	check(await until(func() -> bool: return _has(me, sandwich), 2.0), "the sandwich in my hand")
 	wants.punch_held = true
+	var smaller := func() -> bool: return is_instance_valid(sandwich) and sandwich.contents.left == 1.0 and (sandwich.look.get_child(0) as Node3D).scale.x < 0.9
+	check(await until(smaller, 4.0), "after one bite it is smaller in my hand, in this copy too")
 	check(await until(func() -> bool: return Hands.of(me).is_empty(), 6.0), "two bites and it is gone")
 	wants.punch_held = false
 	_stand(Vector3(12, 0.03, 20.8), 0.0, -0.8)

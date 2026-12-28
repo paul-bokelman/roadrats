@@ -74,6 +74,7 @@ func consume(thing: Thing, by: Player) -> void:
 	var inside := thing.contents
 	if inside != null:
 		inside.take(thing.def.gulp if thing.def.gulp > 0.0 else inside.left)
+	Net.tell_all(self, &"bite", [thing, by])
 	used_up.emit(thing, by)
 	if thing.def.work != ThingDef.Work.DRINK and (inside == null or inside.is_empty()):
 		take_away(thing)
@@ -143,6 +144,16 @@ func remove(thing: Thing) -> void:
 	thing.hide()
 	thing.look.hide()
 	thing.queue_free()
+
+
+## He took a bite or a gulp: crumbs or drops at his mouth. (How much is left of it reaches every machine with its state.)
+func bite(thing: Thing, by: Player) -> void:
+	if thing == null or by == null:
+		return
+	var drinks := thing.def.work == ThingDef.Work.DRINK
+	ThingBurst.at(self, by.eyes() + by.facing() * 0.22 + Vector3.DOWN * 0.12, ThingDef.Stuff.LIQUID if drinks else thing.def.stuff, Thing.TUNING.crumbs)
+	if drinks and thing.def.gulp > 0.0:          # (a bottle in one go and food are heard already: the sound's wiring)
+		Audio.play(&"gulp", by.eyes())
 
 
 func burst(at: Vector3, stuff: int, thing: Thing) -> void:
