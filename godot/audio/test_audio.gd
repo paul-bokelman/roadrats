@@ -39,9 +39,9 @@ func test_no_take_twice_running() -> void:
 
 func test_sounds_play_flat_and_in_the_world() -> void:
 	CleanSlate.silence()
-	Audio.play(&"ui_click")
-	eq(Audio._flat.playing(&"ui_click"), 1, "flat")
-	eq(Audio._world.playing(&"ui_click"), 0, "not in the world as well")
+	Audio.play(&"ui_select")
+	eq(Audio._flat.playing(&"ui_select"), 1, "flat")
+	eq(Audio._world.playing(&"ui_select"), 0, "not in the world as well")
 	Audio.play(&"land", Vector3(3, 1, 0), 0.5)
 	eq(Audio._world.playing(&"land"), 1, "in the world")
 	Audio.play(&"pill_strange_on", Vector3(3, 1, 0))
