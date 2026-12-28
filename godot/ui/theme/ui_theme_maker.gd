@@ -81,12 +81,10 @@ static func _lettering(in_play: bool) -> void:
 static func _stand_alone() -> void:
 	for kind: StringName in [&"Label", &"TitleText", &"HeadingText", &"CountText", &"QuietText", &"SmallText", &"GoodText", &"WarningText", &"BadText"]:
 		_edge(kind, _look.text_edge)
-	for kind: StringName in [&"TapeText", &"KeyText"]:                     # (ink on tape and on a scrap: no dark under it)
+	_theme.set_color(&"font_outline_color", &"WarningText", _look.text)      # (rust with a pale edge, like a sign's letters: dark on sand, lit at night)
+	for kind: StringName in [&"TapeText", &"KeyText"]:                     # (ink on tape and on a scrap: no dark round it)
 		_theme.set_constant(&"outline_size", kind, 0)
-		_theme.set_constant(&"shadow_outline_size", kind, 0)
-		_theme.set_color(&"font_shadow_color", kind, Color(_look.under, 0.0))
-	for size: StringName in [&"outline_size", &"shadow_outline_size"]:      # (small words keep their insides)
-		_theme.set_constant(size, &"SmallText", _look.text_edge - 2)
+	_theme.set_constant(&"outline_size", &"SmallText", _look.text_edge - 2)      # (small words keep their insides)
 
 
 static func _edge(kind: StringName, wide: int) -> void:
@@ -98,11 +96,6 @@ static func _edge(kind: StringName, wide: int) -> void:
 		for way: StringName in [&"shadow_offset_x", &"shadow_offset_y"]:
 			_theme.set_constant(way, kind, UiLook.LOGO_DROP)
 		_theme.set_constant(&"line_spacing", kind, -UiLook.LOGO / 3)
-		return
-	_theme.set_color(&"font_shadow_color", kind, _look.under)             # (the pen pressed harder underneath: weight on bright sand)
-	_theme.set_constant(&"shadow_outline_size", kind, wide)
-	_theme.set_constant(&"shadow_offset_x", kind, 0)
-	_theme.set_constant(&"shadow_offset_y", kind, UiLook.PRESSED)
 
 
 static func _panels() -> void:

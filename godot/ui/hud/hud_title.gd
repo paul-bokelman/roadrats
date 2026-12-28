@@ -7,9 +7,14 @@ const A_LETTER := 0.07                  ## seconds
 const UNDER_AFTER := 0.5
 const UNDER_TAKES := 0.4
 const STAYS := 3.0
+const CROOKED := -3.0                   ## degrees, like the sign's boards
 
 var _fade: Tween
 var _typing: Tween
+
+
+func _ready() -> void:
+	UiLively.askew(self, CROOKED)
 
 
 func show_words(words: String, under: String) -> void:

@@ -7,9 +7,9 @@ extends Resource
 @export var shade := Color("2b243699")       ## over the game, behind a screen
 @export var text := Color("fff8e6")          ## marker on glass: words with nothing behind them but the game
 @export var quiet := Color("d8cbb0")
-@export var under := Color("241a14")         ## the dark round such words, and the shadow under paper
+@export var under := Color("2b2436")         ## the dark round such words, and the shadow under paper
 @export var good := Color("a6e07c")
-@export var warning := Color("ffb347")
+@export var warning := Color("ad5c3d")         ## (the look's rust: it reads on pale sand and at night)
 @export var bad := Color("ff7a63")
 
 @export_group("Paper and pens")

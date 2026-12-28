@@ -87,19 +87,11 @@ func _end(results: ResultsScreen) -> void:
 ## The start menu's sign, alone on flat sand under a plain sun.
 func _sign(room: SubViewport) -> void:
 	room.get_child(0).queue_free()
-	var world := WorldEnvironment.new()
-	world.environment = Environment.new()
-	world.environment.background_mode = Environment.BG_COLOR
-	world.environment.background_color = UiLook.GROUNDS["sky"]
-	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = UiLook.GROUNDS["sky"]
-	world.environment.ambient_light_energy = 0.7
-	room.add_child(world)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48.0, -30.0, 0.0)
-	sun.shadow_enabled = true
-	room.add_child(sun)
-	var sand := UiWorldSign.slab(Vector2(60.0, 60.0), PaintBox.Kind.SCRAP, UiLook.GROUNDS["sand"], true, 1)
+	var air := (load("res://look/desert_air.tscn") as PackedScene).instantiate() as DesertAir      # (the game's own light, at golden hour)
+	air.day = DesertAir.GOLDEN_AT
+	room.add_child(air)
+	var sand := UiWorldSign.slab(Vector2(400.0, 400.0), PaintBox.Kind.SCRAP, UiLook.GROUNDS["sand"], true, 1)
+	sand.material_override = load("res://look/materials/sand.tres") as Material
 	sand.rotation_degrees.x = -90.0
 	room.add_child(sand)
 	var board := UiWorldSign.new()

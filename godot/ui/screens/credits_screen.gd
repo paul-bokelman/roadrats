@@ -14,6 +14,7 @@ const LICENCES := "creativecommons.org/licenses/by/4.0\ncreativecommons.org/lice
 const FONTS: Array[String] = [
 	"Caveat Brush. Copyright 2015 Google Inc. SIL Open Font License 1.1",
 	"Patrick Hand. Copyright 2010-2012 Patrick Wagesreiter. SIL Open Font License 1.1",
+	"Lilita One (the signs along the road). Copyright 2011 Juan Montoreano. SIL Open Font License 1.1",
 ]
 const FONTS_NOTE := "openfontlicense.org"
 const STEP := 90                            ## pixels a press scrolls
