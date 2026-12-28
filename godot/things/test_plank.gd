@@ -157,7 +157,7 @@ func test_laid_on_crates_it_comes_down_when_one_is_taken() -> void:
 	check(await until(upper.is_laid, 3.0) and upper.middle().y < 0.12, "and lies on the ground: %.2f" % upper.middle().y)
 
 
-func test_bogged_in_sand_a_wheel_on_a_plank_stands_firm() -> void:
+func test_bogged_in_sand_two_planks_get_the_rig_out() -> void:
 	lab.into_sand(258.0, 2.0)
 	var does := TruckControls.new()
 	truck.script_controls = does
@@ -185,15 +185,6 @@ func test_bogged_in_sand_a_wheel_on_a_plank_stands_firm() -> void:
 	check(fronts.all(func(wheel: RideWheels.Wheel) -> bool: return wheel.soft == 0.0 and wheel.on_ground), "both front wheels stand firm on them: %s" % [fronts.map(func(wheel: RideWheels.Wheel) -> float: return wheel.soft)])
 	does.go = 1.0
 	await seconds(5.0)
-	print("    [measured] plank: with a plank under each front wheel the bogged rig gains %.2f m in 5 s" % truck.global_position.distance_to(stuck))
-	does.go = 0.0
-	stuck = truck.global_position
-	for i in [2, 3]:
-		var wheel := truck.wheels.wheels[i]
-		lab.things.put_out(&"plank", Transform3D(ACROSS, wheel.ground + ahead * 1.2 + Vector3.UP * 0.25))
-	await seconds(2.5)
-	does.go = 1.0
-	await seconds(6.0)
 	var gained := (truck.global_position - stuck).dot(ahead)
-	check(gained > 3.0, "with one under every wheel of the truck it comes away: %.1f m in 6 s" % gained)
+	check(gained > 3.0, "with a plank under each front wheel it comes away: %.1f m in 5 s" % gained)
 
