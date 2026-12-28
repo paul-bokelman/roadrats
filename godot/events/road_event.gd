@@ -89,8 +89,7 @@ func _knock(ride: Ride, speed: float, at: Vector3) -> void:
 	if not Net.is_host() or ride == null:
 		return
 	knocked.emit(ride, speed, at)
-	if ride.has_method(&"knock"):
-		ride.call(&"knock", speed, at)
+	ride.knock(speed, at)
 
 
 # --- For whoever extends it ------------------------------------------------------------------------------------------------

@@ -5,10 +5,10 @@ extends MultiMeshInstance3D
 ## and every machine has its own. Only where there is a screen.
 
 const SHADER: Shader = preload("res://events/vultures.gdshader")
+const BIRD: PackedScene = preload("res://events/look/vulture.glb")      ## from below, flat, 5.2 m across: larger than life, or it is a speck at 300 m (art/events/export_vulture.py)
 const SEEN := 1400.0                        ## metres
-const SPAN := 5.2                           ## of the wings: larger than life, or it is a speck at 300 m
 
-static var _bird: ArrayMesh
+static var _bird: Mesh
 
 
 ## So many over that place, so high over it, in circles of about that radius.
@@ -39,32 +39,9 @@ static func over(place: Vector3, many: int, high: float, radius: float, with_see
 	return out
 
 
-## A bird from below: broad wings held in a shallow V, fingers at their tips, a short tail, a small head. It flies to +Z.
-static func _mesh() -> ArrayMesh:
-	if _bird != null:
-		return _bird
-	var half := SPAN * 0.5
-	var points := PackedVector3Array()
-	for side: float in [-1.0, 1.0]:
-		var root_front := Vector3(side * 0.16, 0.0, 0.34)
-		var root_back := Vector3(side * 0.16, 0.0, -0.30)
-		var elbow_front := Vector3(side * half * 0.55, 0.16, 0.42)
-		var elbow_back := Vector3(side * half * 0.55, 0.16, -0.36)
-		var tip_front := Vector3(side * half, 0.34, 0.30)
-		var tip_back := Vector3(side * half * 0.97, 0.34, -0.22)
-		for corner: Vector3 in [root_front, elbow_front, root_back, root_back, elbow_front, elbow_back, elbow_front, tip_front, elbow_back, elbow_back, tip_front, tip_back]:
-			points.append(corner)
-		for finger in 3:                         # (the spread feathers that make it a vulture)
-			var at := lerpf(0.26, -0.18, finger / 2.0)
-			for corner: Vector3 in [Vector3(side * half * 0.97, 0.34, at + 0.07), Vector3(side * half * 1.14, 0.40, at - 0.02), Vector3(side * half * 0.97, 0.34, at - 0.08)]:
-				points.append(corner)
-	for corner: Vector3 in [Vector3(-0.17, 0.0, 0.36), Vector3(0.0, 0.0, 0.66), Vector3(0.17, 0.0, 0.36),          # the head
-			Vector3(-0.17, 0.0, 0.36), Vector3(0.17, 0.0, 0.36), Vector3(0.17, 0.0, -0.32), Vector3(-0.17, 0.0, 0.36), Vector3(0.17, 0.0, -0.32), Vector3(-0.17, 0.0, -0.32),
-			Vector3(-0.17, 0.0, -0.30), Vector3(0.17, 0.0, -0.30), Vector3(0.30, 0.0, -0.74), Vector3(-0.17, 0.0, -0.30), Vector3(0.30, 0.0, -0.74), Vector3(-0.30, 0.0, -0.74)]:      # the tail
-		points.append(corner)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	_bird = ArrayMesh.new()
-	_bird.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+static func _mesh() -> Mesh:
+	if _bird == null:
+		var made := BIRD.instantiate()
+		_bird = (made.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		made.free()
 	return _bird

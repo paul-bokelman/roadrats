@@ -6,7 +6,6 @@ extends Node3D
 
 const AIR := "res://look/desert_air.tscn"
 const STATUE := "res://cargo/statue.tscn"
-const CARGO := "res://cargo/cargo.gd"
 const CRATE := "res://truck/heavy_box.tscn"
 
 var event := &"stampede"
@@ -50,10 +49,10 @@ func _ready() -> void:
 	desert.build(with_seed)
 	truck = (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
 	trailer = (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
-	var has_statue := ResourceLoader.exists(STATUE) and ResourceLoader.exists(CARGO)
+	var has_statue := ResourceLoader.exists(STATUE)
 	if has_statue:
 		var made := (load(STATUE) as PackedScene).instantiate()
-		cargo = made as LooseThing
+		cargo = made as Statue
 		if cargo == null:                    # (its script doesn't compile just now: a crate stands in)
 			made.free()
 			has_statue = false
@@ -74,11 +73,11 @@ func _ready() -> void:
 			desert.follow(thing)
 	place(before)
 	if has_statue:                           # (the statue, roped to the trailer as a run begins: Cargo, with nobody keeping count)
-		var keeps := (load(CARGO) as GDScript).new() as Node
+		var keeps := Cargo.new()
 		keeps.name = "Cargo"
 		add_child(keeps)
-		keeps.call(&"setup", null, cargo, trailer)
-		keeps.call(&"place_roped")
+		keeps.setup(null, cargo as Statue, trailer)
+		keeps.place_roped()
 	else:
 		cargo.put_on(trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.02, 0.0)))
 	if me != null:
@@ -106,23 +105,22 @@ func place(metres_before: float) -> void:
 func parts_off() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for ride: Ride in [truck, trailer]:
-		var parts: Variant = ride.get(&"parts")
-		if parts != null and (parts as Object).has_method(&"off"):
-			out.append_array((parts as Object).call(&"off"))
+		if ride.parts != null:
+			out.append_array(ride.parts.off())
 	return out
 
 
 ## What holds the load: "2 ropes (0.0, 0.4)", "loose on the trailer", "off".
 func load_state() -> String:
-	var lashing := cargo.get_node_or_null(^"Lashing")
+	var lashing := Lashing.of(cargo)
 	if cargo.ride == null:
 		return "off the rig"
-	if lashing == null or lashing.call(&"count") == 0:
+	if lashing == null or lashing.count() == 0:
 		return "loose on the %s" % ("trailer" if cargo.ride == trailer else "truck")
 	var loose: Array[String] = []
-	for rope: int in lashing.call(&"room"):
-		if lashing.call(&"looseness", rope) >= 0.0:
-			loose.append("%.1f" % lashing.call(&"looseness", rope))
+	for rope: int in lashing.room():
+		if lashing.looseness(rope) >= 0.0:
+			loose.append("%.1f" % lashing.looseness(rope))
 	return "%d ropes (%s loose)" % [loose.size(), ", ".join(loose)]
 
 
