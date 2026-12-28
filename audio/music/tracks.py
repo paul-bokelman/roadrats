@@ -70,7 +70,7 @@ TRACKS = [
     Track("diner_2", "diner", "Ranchero", "Mr Smith", *fma("mr-smith/synchromatic/ranchero/"), BY4, 0, 104, (0.02, 6.0), "jukebox"),
     # The pocket radio at the stall: a dance lesson, spoken in French: "nous commençons par l'étude du pas de base".
     Track("stall_1", "stall", "Apprenons le cha-cha-cha", "Juanitos", *fma("Juanitos/Exotica/juanitos_-_11_-_apprenons_le_cha_cha_cha/"), BY2FR, 0, 0, (0.02, 1.0), "transistor"),
-    # The rare ones: one guitar, much air. Quieter than everything else.
+    # The rare ones: one guitar, much air. Quieter than everything else. rare_4 is kept for the sunset (radio_tuning.tres).
     Track("rare_1", "rare", "Week Two (first half)", BVW, *fma("BenWildenhaus/Instrumental_Quaalude_vol_1/02_Week_Two/"), BY3, 25.2, 83, (0.05, 5), "open_air", -24),
     Track("rare_2", "rare", "Week Two (second half)", BVW, *fma("BenWildenhaus/Instrumental_Quaalude_vol_1/02_Week_Two/"), BY3, 83.2, 137, (0.05, 5), "open_air", -24),
     Track("rare_3", "rare", "Week Twenty Three (part)", BVW, *fma("BenWildenhaus/Instrumental_Quaalude_vol_3/03_Week_Twenty_Three/"), BY3, 29, 93.5, (0.05, 6), "open_air", -24),
