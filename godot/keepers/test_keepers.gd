@@ -208,7 +208,7 @@ func test_a_rock_floors_him_and_he_gets_up_angrier() -> void:
 	var stop := await come_to(&"stall")
 	rob(stop)
 	await until(func() -> bool: return here(stop).z > 0.0, 6.0)
-	var rock := place.things.put_out(&"rock", Transform3D(Basis.IDENTITY, keeper.global_position + Vector3(0, 0.9, 1.4)), Vector3(0, 1.0, -13.0))
+	var rock := place.things.put_out(&"rock", Transform3D(Basis.IDENTITY, keeper.global_position + Vector3(0, 0.9, 1.0)), Vector3(0, 1.0, -13.0) + keeper.velocity)     # (he runs: it goes along with him)
 	check(rock != null, "a rock")
 	await until(func() -> bool: return keeper.doing == Keeper.Doing.LIES, 1.0)
 	eq(keeper.doing, Keeper.Doing.LIES, "he is floored; the rock is at %s" % (rock.middle() - keeper.global_position))

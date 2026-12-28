@@ -478,13 +478,13 @@ One `Keeper` stands at every stop with a `KEEPER` mark, the buyer among them. `K
 - **Calm** he watches whoever is near for 3.5 to 5.5 s, then turns away to his work, head down, for 3 to 4.5 s (wipes his counter, sweeps), and so on: a rhythm players can time. When the cash falls and somebody is close by, he points at what was bought (waves, if it is paid at the pump) and nods.
 - **What he sees** (`KeeperEyes`): a cone of 62 degrees either side of where he looks, 16 m long, checked with one ray when something happens (glass and wire don't block it). Nothing looks every frame.
 - **Angry** is one state, whatever made him so: a theft he saw; a thing of his lot in a thief's hands, when he sees it later, or carried more than 8 m from where it lay; a punch (a shove is only a shove); anything thrown at him; the truck running him down; one of his things broken on his lot, seen or not; the pump blown up (`stop.pump_blew`: furious for as long as they stay). **He shouts first**: leans in and points for a second, then comes with the broom, on his own lot only. A hit is a knock-down through `Hits.strike`, and he lets who is down get up and run. It ends after about 20 seconds, sooner for every hit, or when the truck is no longer at the stop. He sells nothing for the rest of the run: `refused(stop, by)` shakes his head and shouts.
-- **Stolen behind his back** nothing happens, until he sees it.
+- **Stolen behind his back** nothing happens, until he sees it: he goes on selling.
 - **Calls** (`Keepers`, on the host): `anger(stop, by)`, `sells(stop) -> bool`, `saw(stop, who) -> bool`, `buyer_looks_at(place)`.
 - **The buyer** walks to the cargo when it is delivered (`buyer_looks_at`, with where it stands), looks it over, nods (`Keepers.buyer_content`, on every machine, about 8 s after the delivery) and goes to stand beside the crew's photo.
 - `KeeperMind` thinks, on the host; `KeeperEyes` is what he sees; `KeeperMap` is the lot as squares, for the way out from behind a counter; `KeeperShow` is what is seen, on every machine.
 - **For sound:** `Keepers.mumbled(keeper, angry)`, `keeper.kind`, `keeper.mouth()`.
 - Two copies: `tools/net_smoke.sh keepers`. Films: `res://keepers/film/keepers_film.tscn`.
-- **Not right yet:** until `Run` has `anger(stop)` an angry keeper is owed a dollar in `run.stolen`, which is how he sells nothing, and a theft he did not see still stops him selling; the two-copy check fails at "here, too" (the other copy's keeper stands 0.4 m from his post).
+- **The rules know through one call:** `Keepers.anger` calls `run.anger(stop)`, and `keepers.sells(stop)` is `not run.is_angry(stop)`. A theft he never saw costs the thief nothing.
 
 ## Beer and pills (`effects/`)
 The rules say who has drunk or swallowed what, and until when (`RunPerson`); `Effects` shows it on every machine: his sight and controls on his own, his body and voice on all.

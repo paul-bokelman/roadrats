@@ -18,7 +18,6 @@ var of_stop: Dictionary[int, Keeper] = {}
 var _place: TripPlace
 var _cash := 0
 var _stolen: Array[int] = []        ## by stop: what the rules had counted when he last looked
-var _cross: Dictionary[int, bool] = {}           ## stops whose keeper sells nothing any more
 var _buyer_went := false
 
 
@@ -85,16 +84,13 @@ func refused(stop: int, by: Player) -> void:
 func anger(stop: int, by: Player = null) -> void:
 	if not of_stop.has(stop):
 		return
-	_cross[stop] = true
-	if not _place.run.is_angry(stop):            # (the rules sell nothing where something is owed: until they have a call for it, he is owed a dollar)
-		_place.run.stolen[stop] += 1
-		_stolen[stop] = _place.run.stolen[stop]
+	_place.run.anger(stop)                       # (the rules sell nothing there from now on)
 	of_stop[stop].mind.notice(by)
 
 
 ## Host: does he still sell?
 func sells(stop: int) -> bool:
-	return not _cross.has(stop)
+	return not _place.run.is_angry(stop)
 
 
 ## Host: is this one before the keeper's eyes right now (he looks that way, near enough, and no wall between)?
