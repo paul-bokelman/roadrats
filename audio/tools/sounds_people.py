@@ -22,9 +22,9 @@ def breath_easy():                                 # in and out, barely there. (
         x = pitch(x, (1., .94, 1.06, .97, .9)[i]); into = fade(hp(x[::-1], 450), .12, .1)
         out.append(mix((peak(into), 0, -7), (peak(fade(x, .1, .3)), len(into) / SR + .28 + .03 * i, 0)))
     return out
-@sound("people", -31, kind=(.4, 2, 250, 3500))
+@sound("people", -28, kind=(.4, 2, 250, 3500))
 def breath_hard(): return [fade(x, .03, .2) for x in breaths(SPENT, (1.27, 2.0), (2.25, 3.4), (4.9, 5.85), (6.05, 7.12), (7.54, 8.5), (3.55, 4.0))]         # working: open-mouthed, quicker
-@sound("people", -27, kind=(.3, 1.3, 250, 3500))
+@sound("people", -24, kind=(.3, 1.3, 250, 3500))
 def breath_ragged():                               # nearly spent: one snatched breath that shakes. Short, so that they can come fast: how fast is the meter
     out = [shake(whisper(x, .3, i), 10.5 + i, .5, i) for i, x in enumerate(breaths(PANIC, (4.6, 5.2), (6.2, 6.92), (8.0, 8.9), (9.8, 10.45), top=4000, gate=20))]
     for i, (a, b) in enumerate(((2.25, 2.85), (6.05, 6.65))):
