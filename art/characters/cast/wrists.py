@@ -38,6 +38,27 @@ def watch(skin, h, sides, strap=.009):
     T += [(3 * sides + j, 3 * sides + (j + 1) % sides, 4 * sides) for j in range(sides)]
     return np.concatenate(P), np.concatenate(N), np.concatenate(C).astype(float), np.array(T)
 
+SEAT, ELASTIC, CRACK = (232, 222, 200), (66, 100, 152), (66, 40, 54)
+def briefs(trunk, yc, sides=10, low=.283, top=.41, sag=.052):
+    """his underpants, where his shirt has ridden up at the back: only the back half of them is made, and they have slipped
+    (points, normals, colours, triangles, in his own places)"""
+    phi = np.radians(np.linspace(98, 262, sides + 1)); D = np.column_stack([np.sin(phi), -np.cos(phi), np.zeros(len(phi))]); back = np.clip(-np.cos(phi), 0, 1) ** 1.5; zt = top - sag * back
+    def at(z, lift):
+        c = np.column_stack([np.zeros(len(phi)), np.asarray(yc(z), float) * np.ones(len(phi)), z * np.ones(len(phi))]); lo = np.full(len(phi), .05); hi = np.full(len(phi), .5)
+        for _ in range(18):
+            mid = (lo + hi) / 2; inside = trunk((c + D * mid[:, None]).astype(np.float32)) < 0; lo = np.where(inside, mid, lo); hi = np.where(inside, hi, mid)
+        return c + D * (lo + lift)[:, None]
+    rings = [(np.full(len(phi), low), .0005, SEAT), (np.full(len(phi), low + .017), .007, SEAT), (zt - .026, .008, SEAT), (zt - .0255, .0088, ELASTIC), (zt, .0088, ELASTIC), (zt + .003, .0005, ELASTIC)]
+    P = [at(z, lift) for z, lift, _ in rings]; N = [D] * len(rings); C = [np.outer(1 - .25 * (i < 2) * np.ones(len(phi)), c) for i, (_, _, c) in enumerate(rings)]; T = []; n = len(phi)
+    for i in range(len(rings) - 1):
+        for j in range(n - 1): o = i * n; T += [(o + j, o + j + 1, o + n + j + 1), (o + j, o + n + j + 1, o + n + j)]
+    # and what shows above them
+    m = n // 2; a = at(zt - .004, .0035)[m]; b = at(zt + .04, .003)[m]; s = np.array((.007, 0, 0)); o = len(rings) * n
+    P.append(np.array([a - s, a + s, b + s * .25 + (.004, 0, 0), b - s * .25 + (.004, 0, 0)])); N.append(np.tile(D[m], (4, 1))); C.append(np.tile(np.array(CRACK, float), (4, 1))); T += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
+    P, N, C, T = np.concatenate(P).astype(np.float32), np.concatenate(N), np.concatenate(C).astype(float), np.array(T)
+    f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); flip = (f * N[T[:, 0]]).sum(1) < 0; T[flip] = T[flip][:, ::-1]
+    return P, N, C, T
+
 def worn(skin, hands, fine):
     "everything on both wrists, in his own places: [(points, normals, colours, triangles)], the left hand's first"
     o = []

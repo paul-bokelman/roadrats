@@ -90,4 +90,14 @@ def parts(g):
     half = lambda s: [np.asarray(guys.front(b, s * x, z)[0], float) + v(s * x * .1, -.018, 0) for x, z in ((.008, 1.078), (.07, 1.082 + s * .004), (.14, 1.058 + s * .009), (.195, 1.005 + s * .016), (.205, .955 + s * .022))]          # (one side has given up)
     o.append(('Extra_moustache', 'tash', sdf.union(*[sdf.tube(half(s), [.020, .031, .030, .021, .009], 20) for s in (1, -1)], k=.012), .0045, ('#F7F2E6', .6, .05, .1)))
     hung = {'Hat_attendant': sdf.rot('y', 8) @ sdf.rot('x', -3), 'Hat_paper': sdf.rot('y', -4) @ sdf.rot('x', 5), 'Hat_wide': sdf.rot('y', 5)}     # (no hat sits straight)
-    return [(node, n, askew(f, (0, yc(1.3), 1.30), hung[node]) if node in hung else f, r, l) for node, n, f, r, l in o]
+    hung['Hat_mask'] = sdf.rot('y', -7) @ sdf.rot('z', 5)
+    o = [(node, n, askew(f, (0, yc(1.3), 1.30), hung[node]) if node in hung else f, r, l) for node, n, f, r, l in o]
+    # nor is a collar, a belt or a bib ever straight
+    collar = {'Top_attendant': sdf.rot('z', 9) @ sdf.rot('y', -4), 'Top_loud': sdf.rot('z', -12) @ sdf.rot('y', 5)}
+    belt = {'Top_attendant': (.49, 3.5), 'Top_loud': (.49, -4), 'Top_suit': (.43, 3), 'Top_overalls': (.56, -3)}
+    def bent(node, n, f):
+        if n == 'polo_collar' and node in collar: return askew(f, (0, yc(.8), .80), collar[node])
+        if n == 'shorts_waist' and node in belt: return askew(f, (0, yc(belt[node][0]), belt[node][0] - .015), sdf.rot('y', belt[node][1]))
+        if node == 'Top_overalls' and n.startswith(('shorts_bib', 'shorts_button', 'shorts_pocket')): return askew(f, (0, yc(.6), .6), sdf.rot('y', 4.5))
+        return f
+    return [(node, n, bent(node, n, f), r, l) for node, n, f, r, l in o]

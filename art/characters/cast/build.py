@@ -5,12 +5,12 @@ player's colour. A change to paint.py alone meshes nothing again."""
 import bpy, sys, os, hashlib, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 from rig import Rig, S
-import numpy as np, sdf, glb, hand, keepers, paint, wrists
+import numpy as np, sdf, glb, guys, hand, keepers, paint, wrists, tired
 OUT = os.path.join(H, '..', '..', '..', 'godot', 'cast', 'guy.glb'); CA = os.path.join(H, '.cache'); os.makedirs(CA, exist_ok=True)
 own = open(f'{H}/keepers.py').read()
 src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', 'hand', '../concepts/guys', '../concepts/sdf'))
 # triangles for each part (of what is left once the hidden ones are gone)
-COUNT = dict(skin=5150, lap=3000, mouth=380, tongue=150, eye=90, hat=1000, hat_cap=600, hat_bill=400, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
+COUNT = dict(skin=5150, lap=3000, mouth=380, tongue=150, eye=90, hat=1000, hat_cap=600, hat_bill=400, hat_button=40, hat_badge=80, hat_band=250, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
              shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, jacket_patch=90, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160,
              tash=300, teeth=56, tooth=44, shorts_name=90, shorts_name3=170, shorts_button=60, shorts_flower=140, shorts_patch=260, shorts_patch_flowers=560, shorts_bib=300, shorts_strap=260, shorts_pocket=120, shorts_apron=560, shorts_tie=260, shorts_shirt=260,
              polo_collar_chain=420, polo_collar_coin=80, hat_frame=140, hat_window=60, hat_knob=70)
@@ -19,7 +19,7 @@ MINE = ('Top_attendant', 'Top_overalls', 'Top_apron', 'Top_loud', 'Top_suit', 'H
 SUNK = .026                         # metres his skin lies deeper under the undershirt
 COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem'), 'hat': ('hat_band',)}
 LOOSE = ('tash', 'teeth', 'tooth', 'shorts_name', 'shorts_button', 'shorts_flower', 'polo_collar_', 'eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
-HERE = {('Top_polo', 'shorts_patch'): 110, ('Top_polo', 'polo_cuffs'): 270}          # (where one part of that name gets by with fewer)
+HERE = {('Top_polo', 'shorts_chain'): 56, ('Top_polo', 'shorts_patch'): 110, ('Top_polo', 'polo_cuffs'): 240}          # (where one part of that name gets by with fewer)
 def count(n, node=''): return HERE.get((node.removesuffix('_near'), n)) or COUNT[max((c for c in COUNT if n.startswith(c)), key=len)]
 def material(n, look):
     if look is None: return 'toy'
@@ -67,6 +67,7 @@ def build(dressed=None, path=OUT):
             X, T = drop(X, T, np.max([np.min([c(X) for c in top], axis=0) for top in tops.values()], axis=0) < np.where(np.min([np.linalg.norm(X - a[0], axis=1) for a in r.A], axis=0) < .23, -9, -.0065))       # (round the shoulders it stays: a moving arm opens the shirt there)
             keep = .4 * (r.weights(n, X)[:, arms].sum(1) > .3)             # finer where he bends, in his hands and round his mouth
             for h in r.hands: keep = np.maximum(keep, .8 * S(-.02, .03, (X - h['W']) @ h['d']) * (np.linalg.norm(X - h['W'], axis=1) < .25))
+            keep = np.maximum(keep, .7 * (np.abs(paint.tan_line(r.guy, X) - .5) < .5 - 1e-3))        # (and along the edge of where the sun never got)
             keep = np.maximum(keep, np.maximum(.75 * (parts[1][2](X) < .035), .6 * (r.weights(n, X)[:, r.index['jaw']] > .02)))
         elif not n.startswith(LOOSE):
             if n != 'mouth': X, T = drop(X, T, (skin(X) < -.007) | (r.guy.flesh(X) < -.02))        # (nor what would lie in his mouth)
@@ -84,6 +85,8 @@ def build(dressed=None, path=OUT):
             sleeve = np.max([np.min([c(X) for c in tops[top]], axis=0) for top in ('Top_polo', 'Top_jacket')], axis=0) < -.004; bare = sleeve[T].all(1) & (~h | (np.min([np.linalg.norm(X[T].mean(1) - a[0], axis=1) for a in r.A], axis=0) < .23)); split = {'Body_near': ~h & ~bare, 'Bare_near': bare} if near else {'Head': h & ~bare, 'Body': ~h & ~bare, 'Bare': bare}
         for where, pick in split.items():
             u, i = np.unique(T[pick], return_inverse=True); out.setdefault(where, {}).setdefault(m, []).append(((X - N * deep)[u], N[u], C[u], W[u], i.reshape(-1, 3))); tris[where] = tris.get(where, 0) + int(pick.sum())
+            for k, Xk, Ck in [] if dressed else tired.stages(r.guy, where, n, X - N * deep, C, skin):       # as he is when he is tired: the same part, painted or moved
+                out.setdefault(f'{where}_{k}', {}).setdefault(m, []).append((Xk[u], N[u], Ck[u], W[u], i.reshape(-1, 3)))
     for body, sides, rings, along, h, sd in [] if dressed else [q + z for q in (('Body', 11, 2, 0), ('Body_near', 24, 5, 4)) for z in zip(r.hands, 'LR')]:
         for n in hand.FINGERS:
             at = hand.digit(n, 'rest'); ra = hand.LINKS[n][2]
@@ -98,6 +101,11 @@ def build(dressed=None, path=OUT):
                 out[body]['toy'].append((P, N, C, r.only(P, bone), T)); tris[body] += len(T)
     for body in [] if dressed else ('Body', 'Body_near'):           # what is round his wrists: cloth, so it keeps its own colours
         for P, N, C, T in wrists.worn(skin, r.hands, body.endswith('_near')): out[body].setdefault('cloth', []).append((P, N, C, r.weights('band', P), T)); tris[body] += len(T)
+    if not dressed:
+        for mesh, m, P, N, C, T in tired.beads(r.guy, skin): out.setdefault(mesh, {}).setdefault(m, []).append((P, N, C, r.weights('skin', P.astype(np.float32)), T))
+        trunk_and_legs = sdf.union(r.guy.flesh, sdf.union(*[guys.leg_tube(l, r.guy.lr) for l in r.guy.L]), k=.07); P, N, C, T = wrists.briefs(trunk_and_legs, r.guy.flesh.yc)
+        for mesh in [q for q in out if q.startswith('Top_undershirt')]: out[mesh]['cloth'].append((P, N, C, r.weights('skin', P), T))      # (under his shirt, which rides up at the back)
+        tris['Top_undershirt'] += len(T)
     hand.write_poses(os.path.join(os.path.dirname(OUT), 'hand_poses.tres'))
     for w in out:
         for m, ps in out[w].items():

@@ -125,7 +125,11 @@ class Guy:
         o.append(('Hat_bucket', 'hat_band', sdf.lathe(up([(.2175, 1.645), (.2105, 1.700)]), .0175, c, 1, .952, n=0), .005, ('#C2563A', .65, 0, .05)))
         for (n, f, r, l) in guys.cowboy((.03, -.01, 1.452), .72): o.append(('Hat_cowboy', 'hat' if n == 'chat' else 'hat_band', f if n == 'chat' else sdf.grow(f, .0035), r, l))
         tilt = sdf.rot('y', -7) @ sdf.rot('x', 4)
-        return [(node, n, askew(f, (0, c[1], 1.30), tilt) if node == 'Hat_bucket' else f, r, l) for node, n, f, r, l in o]
+        def flop(P):                         # (one side of the brim has given up, and the crown took a knock)
+            x, y = P[:, 0] - .03, P[:, 1] + .01; R, a = np.hypot(x, y), np.arctan2(y, x)
+            return np.column_stack([P[:, 0] + .03 * np.exp(-((P[:, 2] - 1.56) / .05) ** 2), P[:, 1], P[:, 2] + ramp(.09, .19, R) * (.04 * np.sin(a - .6) + .018 * np.sin(3 * a + 1))]).astype(np.float32)
+        worn = {'Hat_bucket': lambda f: askew(f, (0, c[1], 1.30), tilt), 'Hat_cowboy': lambda f: askew(lambda P: f(flop(P)), (.03, -.01, 1.40), sdf.rot('x', 7) @ sdf.rot('z', 20))}
+        return [(node, n, worn[node](f) if node in worn else f, r, l) for node, n, f, r, l in o]
 
     def cap(s):
         "a dad cap a size too small, crumpled, pushed back and to one side, with a patch sewn on not quite straight"
@@ -145,18 +149,22 @@ class Guy:
     def tops(s):
         b, A, L, lr, ar = s.flesh, s.A, s.L, s.lr, s.ar; arms = sdf.union(*[sdf.ball(a[0], .115) for a in A])
         neck = sdf.union(sdf.ellipsoid((.035, -.3, .862), (.225, .4, .2)), sdf.ellipsoid((0, .3, .885), (.205, .4, .17)))        # (widest over the shirt's top: it opens all the way up. Stretched, and slipping to his left)
-        hem = lambda P: .305 + .06 * np.exp(-((P[:, 0] + .1) / .19) ** 2) * ramp(.1, -.05, P[:, 1]) - .035 * P[:, 0]          # (it rides up over his gut)
+        hem = lambda P: .305 + .06 * np.exp(-((P[:, 0] + .1) / .19) ** 2) * ramp(.1, -.05, P[:, 1]) - .035 * P[:, 0] + .1 * np.exp(-((P[:, 0] - .03) / .2) ** 2) * ramp(.0, .13, P[:, 1])          # (it rides up over his gut, and further up his back)
         vest = lambda P: sdf.smax(sdf.smax(np.maximum(hem(P) - P[:, 2], P[:, 2] - .85), -neck(P), .03), -arms(P), .012)
         s.vest = vest                       # (build.py: his skin lies deeper under it)
         o = [('Top_undershirt', 'vest', sdf.shell(sdf.union(b, sdf.union(*[guys.leg_tube(l, lr) for l in L]), k=.07), vest, .016, .014), .006, ('#F7F2E6', .75, 0, .12))]
         for n, f, r, l in guys.polo(b, A, ar, .47, .80, '#F3E9D2', '#2F6E73'):
             if n == 'polo': f = sdf.inter(f, lambda P: P[:, 2] - .16 * P[:, 1] - .782, k=.006)        # (the shoulders stay under the collar)
-            if n == 'collar': f = sdf.grow(f, .006)
+            if n == 'collar': f = askew(sdf.grow(f, .006), (0, float(b.yc(.8)), .80), sdf.rot('z', -10) @ sdf.rot('y', 4))        # (done up in the dark)
             o.append(('Top_polo', 'polo' if n == 'polo' else 'polo_' + n, f, r, l))
         for n, f, r, l in guys.shorts(b, L, lr, .49, '#7A5A48', leg=.05, flare=.028, belt='#3A2A2C'):
-            if n == 'waist': f = sdf.grow(f, .007)
+            if n == 'waist': f = askew(sdf.grow(f, .007), (0, float(b.yc(.49)), .475), sdf.rot('y', -3.5))
             o.append(('Top_polo', 'shorts' if n == 'shorts' else 'shorts_' + n, f, r, l))
         o.append(('Top_polo', 'shorts_patch', guys.shell(b, lambda P: np.maximum(np.maximum(np.abs(P[:, 0] + .17 - .15 * (P[:, 2] - .36)) - .055, np.abs(P[:, 2] - .365 - .2 * (P[:, 0] + .17)) - .048), P[:, 1] - b.yc(P[:, 2])), .0275, .006), .005, ('#C9A24A', .7, 0, .05)))      # (sewn on by himself)
+        ch = []
+        for t in np.linspace(0, 1, 9):          # (from his belt round to the pocket at the back)
+            z = .462 - .105 * np.sin(np.pi * t) ** .8 - .02 * t; q = np.asarray(b.at(z, -48 - 100 * t), float); d = unit(v(q[0], q[1] - float(b.yc(z)), 0)); ch.append(q + d * (.036 + .02 * np.sin(np.pi * t)))
+        o.append(('Top_polo', 'shorts_chain', sdf.tube(ch, .0085, 0), .004, ('#C9CDD2', .3, .5, 0)))
         for n, f, r, l in guys.jacket(b, A, ar, .37, .80):
             o.append(('Top_jacket', {'jacket': 'jacket', 'string': 'tag_string', 'tag': 'tag', 'price': 'tag_price'}.get(n, 'jacket_' + n), f, r, l))
             if n == 'jacket': o.append(('Top_jacket', 'jacket_patch', sdf.inter(sdf.grow(f, .005), sdf.ellipsoid(A[1][1] + v(-.01, .035, .0), (.075, .06, .09)), k=.008), .005, ('#9A6A43', .7, 0, .05)))        # (new, and already mended at one elbow)

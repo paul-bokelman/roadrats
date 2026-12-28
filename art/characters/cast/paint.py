@@ -7,7 +7,7 @@ from shapes import ramp, round_him, FLOOR, SLANT
 
 SKIN = 230                          # his skin where nothing is painted on it: under white, so that nails and the top of his head can be lighter
 WARM, COOL, DARK, PALE = (1.0, .78, .80), (.76, .80, .90), (.72, .70, .78), (1.11, 1.11, 1.11)
-SHADE, DEEP = (.80, .69, .88), (.58, .49, .70)          # what shade is on him: darker and towards plum, whatever colour he is
+SHADE, DEEP, BURNT = (.80, .69, .88), (.58, .49, .70), (.80, .46, .48)          # what shade is on him: darker and towards plum, whatever colour he is
 
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 def blob(P, c, r):
@@ -15,6 +15,10 @@ def blob(P, c, r):
     return ramp(1, .2, np.linalg.norm((P - np.asarray(c, float)) / np.asarray(r, float), axis=1))
 def mix(C, to, t): return C + (np.asarray(to, float) - C) * np.clip(t, 0, 1)[:, None]
 def times(C, by, t): return C * (1 + (np.asarray(by, float) - 1) * np.clip(t, 0, 1)[:, None])
+
+def tan_line(g, X):
+    "1 on the strip of his back that his shirt covered until it slipped to his left"
+    was = g.vest(X + np.array((.05, 0, -.042), np.float32)); return ramp(.0, .12, X[:, 1] - g.body.yc(X[:, 2])) * ramp(.003, -.003, was) * ramp(.003, .009, g.vest(X)) * ramp(.99, .93, X[:, 2])
 
 def skin(g, X, N):
     b, fl = g.body, g.flesh; z = X[:, 2]; u = round_him(b, X); on = ramp(.05, .02, fl(X)); C = np.full((len(X), 3), float(SKIN))       # (on: his trunk, not his limbs)
@@ -29,6 +33,8 @@ def skin(g, X, N):
     C = times(C, WARM, on * np.exp(-((np.abs(u) - .43) / .07) ** 2 - ((z - 1.03) / .055) ** 2))  # cheeks
     zz = z - .07 * X[:, 0]; back = ramp(.0, .12, X[:, 1] - b.yc(z)) * on
     C = times(C, DARK, .7 * back * (np.exp(-((zz - .951) / .011) ** 2) + np.exp(-((zz - .878) / .013) ** 2)))      # between the rolls of his neck
+    strip = tan_line(g, X)
+    C = times(C, BURNT, back * ramp(.70, .78, z) * ramp(1.26, 1.04, zz) * (1 - strip))          # the back of his neck has had the sun all week
     for sg, zc, size in ((1, 1.11, .82), (-1, 1.05, .5)): C = times(C, WARM, .7 * blob(X, b.at(zc, sg * 88) + np.array((sg * .06 * size, -.01, 0)), .1 * size))       # ears
     for a in g.A:
         C = times(C, DARK, .5 * blob(X, a[0] + np.array((0, 0, -.08)), .12) * on)                # under his arms
@@ -40,6 +46,7 @@ def skin(g, X, N):
         for n in hand.FINGERS: C = times(C, WARM, .9 * near * blob(L, np.array(hand.LINKS[n][0]) + (0, .022, .004), .03))      # knuckles
         C = times(C, WARM, .45 * near * ramp(.02, -.005, L[:, 2]))                               # his hands are redder than his arms
         C = times(C, PALE, .8 * near * ramp(-.004, -.026, L[:, 1]) * ramp(.03, -.02, L[:, 2]))   # his palm is paler
+    C = mix(C, (255, 255, 255), .9 * strip)                                                     # but not where his shirt sat before it slipped: nothing darkens that
     return np.clip(C, 0, 255)
 
 def finger(n, i, P, N, a, m):
@@ -59,10 +66,14 @@ def bleached(C, N, much=.16, to=(250, 240, 220)):
     return times(mix(C, to, much * ramp(.25, .95, N[:, 2])), (.8, .78, .84), ramp(-.2, -.8, N[:, 2]))
 
 SAUCE = (((.115, -.38, .49), (.062, .3, .075)), ((.14, -.38, .40), (.032, .3, .036)))
+WIPED = [((.20, .28, .50), (.05, .3, .11)), ((.26, .22, .43), (.04, .3, .08)), ((-.22, .27, .47), (.045, .3, .10))]
 def fine(g, node, n, X):
     "0 to 1 a vertex, or None: where a part keeps more triangles than its shape needs, for what is painted there"
-    if n != 'vest': return None
-    return .9 * (np.max([blob(X, c, np.array(r) * 1.5) for c, r in SAUCE], axis=0) > 0) * (X[:, 1] < 0)
+    if n not in ('vest', 'polo'): return None
+    import tired
+    edge = np.max([ramp(.14, .26, w) * ramp(.5, .38, w) for w in (tired.reach(g, X, k) for k in (1, 2, 3))], axis=0)       # where his shirt gets wet when he is tired, and stops being
+    if n == 'polo': return .6 * edge
+    return np.maximum(.6 * edge, .9 * np.maximum((np.max([blob(X, c, np.array(r) * 1.5) for c, r in SAUCE], axis=0) > 0) * (X[:, 1] < 0), (np.max([blob(X, c, np.array(r) * 1.3) for c, r in WIPED], axis=0) > 0) * (X[:, 1] > 0)))
 
 def undershirt(g, X, N, C):
     z = X[:, 2]; front = ramp(.05, -.1, X[:, 1])
@@ -70,6 +81,7 @@ def undershirt(g, X, N, C):
     sweat = np.max([blob(X, a[0] + np.array((0, 0, -.17)), (.11, .2, .13)) for a in g.A] + [front * blob(X, (.02, -.3, .63), (.1, .3, .13)), (1 - front) * blob(X, (0, .3, .55), (.13, .3, .17))], axis=0)
     C = mix(C, (186, 176, 128), .7 * sweat)
     C = mix(C, (171, 84, 52), .85 * front * np.max([blob(X, c, r) for c, r in SAUCE], axis=0))    # yesterday's sauce
+    C = mix(C, (128, 110, 96), .7 * (1 - front) * np.max([blob(X, c, r) for c, r in WIPED], axis=0))    # and where he wipes his hands
     return mix(C, (196, 188, 164), .6 * ramp(-.03, -.005, g.vest(X)))                           # its edges: stretched and grey
 
 def cap(g, X, N, C, bill=False):
