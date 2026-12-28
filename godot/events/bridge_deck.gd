@@ -22,6 +22,8 @@ const BEAM_AT := Vector3(0.0, 3.98, 16.92)
 var _bodies: Array[AnimatableBody3D] = []
 var _ropes: Array[AnimatableBody3D] = []
 var _rows: Array[CollisionShape3D] = []
+var _logs: Array[CollisionShape3D] = []    ## two a bay
+var _open := PackedInt32Array()             ## rows that are gone, by bay
 
 
 func _init() -> void:
@@ -34,12 +36,13 @@ func _init() -> void:
 		ropes.name = "Ropes%d" % bay         # (the same path on every machine: friends see his hand on it)
 		_bodies.append(body)
 		_ropes.append(ropes)
+		_open.append(0)
 		for i in PER_BAY:
 			var z := BridgePlan.row_z(bay * PER_BAY + i)
 			_rows.append(_box(body, Vector3(WIDE, DEEP, BridgePlan.PITCH + 0.03), _on_deck(0.0, -DEEP * 0.5, z)))
 		var middle := BridgePlan.row_z(bay * PER_BAY) + BridgePlan.PITCH * (PER_BAY - 1) * 0.5
 		for side: float in [-1.0, 1.0]:
-			_box(body, Vector3(0.2, LOG_HIGH, BridgePlan.PITCH * PER_BAY), _on_deck(side * LOG_X, LOG_HIGH * 0.5, middle))
+			_logs.append(_box(body, Vector3(0.2, LOG_HIGH, BridgePlan.PITCH * PER_BAY), _on_deck(side * LOG_X, LOG_HIGH * 0.5, middle)))
 			_box(ropes, Vector3(0.06, ROPE_TO - ROPE_FROM, BridgePlan.PITCH * PER_BAY), _on_deck(side * ROPE_X, (ROPE_FROM + ROPE_TO) * 0.5, middle))
 	var gates := StaticBody3D.new()
 	gates.name = "Gates"
@@ -85,8 +88,17 @@ func lean(angle: float) -> void:
 		_ropes[bay].transform = there
 
 
+## A bay that has lost half its planks carries nothing on its logs either: a rig whose wheels are through does not slide
+## over the hole on its belly.
 func open(row: int) -> void:
+	if _rows[row].disabled:
+		return
 	_rows[row].set_deferred(&"disabled", true)
+	var bay := row / PER_BAY
+	_open[bay] += 1
+	if _open[bay] == PER_BAY / 2:
+		for side in 2:
+			_logs[bay * 2 + side].set_deferred(&"disabled", true)
 
 
 func is_open(row: int) -> bool:
