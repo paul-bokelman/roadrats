@@ -3,7 +3,7 @@ all imported, never copied. Sculpts are in Blender's axes with V(side, forward, 
 import os, sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-for p in ('art/truck', 'tools/kit', 'art/tiger'): sys.path.insert(0, f'{ROOT}/{p}')
+for p in ('art/truck', 'tools/kit'): sys.path.insert(0, f'{ROOT}/{p}')
 sys.path.insert(0, HERE)
 import bpy, lib
 lib.HERE = HERE                      # its textures land in our out/tex

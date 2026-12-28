@@ -81,6 +81,14 @@ func _my_rides() -> Array[Ride]:
 	return out
 
 
+## Host: a blow from outside on a ride, there in the world, so many metres a second. It counts like a crash at that place:
+## the part that is there comes off, the load's ropes feel it, riders are thrown (all of it the ride's own rules). The body
+## itself is pushed by whoever moves it, with apply_impulse: this is only the telling.
+func _knock(ride: Ride, speed: float, at: Vector3) -> void:
+	if Net.is_host() and ride != null and ride.has_method(&"knock"):
+		ride.call(&"knock", speed, at)
+
+
 # --- For whoever extends it ------------------------------------------------------------------------------------------------
 
 func _start(_with_seed: int) -> void:
