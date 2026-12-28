@@ -18,6 +18,7 @@ const LOW := 30.0                     ## and at a stop already then, before it b
 const DEVIL_SPEED := 9.0               ## metres a second past the dust devil
 const DEVIL_BEFORE := 160.0           ## metres before its place: there it slows down
 const BLOW := 3.0                     ## metres a second lost at once: from here a blow is written down with what was hit
+const TOUCHED := 0.5                  ## seconds: what the rig touched that short a while ago is what it hit
 const STUCK := 8.0                    ## seconds at a standstill on the road: then the script lifts the rig past it, and counts it
 const PAST := 25.0                    ## metres
 const MENDS := 12.0                   ## seconds to carry a part back and fit it
@@ -46,6 +47,8 @@ var _gas_before := 100.0
 var _trace: FileAccess = null
 var _trouble: RoadTrouble = null       ## the bad ground it is on
 var _stood := 0.0                     ## seconds at a standstill
+var _seconds := 0.0                   ## of the physics, since the start
+var _touched: Dictionary[Ride, Dictionary] = {}   ## by ride: what it touched (path, class, groups), and when
 var _just_put := 0.0                  ## seconds left in which a blow is the script's own doing: it has just set the rig down
 var _found := false                   ## a find has been visited
 var _failed := false                  ## the failure asked for has been set going
@@ -140,11 +143,10 @@ func _blow(speed: float, ride: Ride) -> void:
 	var road := _place.way.road
 	var along := road.nearest(ride.global_position)
 	var hit: Array[String] = []
-	for body: Node3D in ride.get_colliding_bodies():
-		if body is Ride:
-			continue
-		var groups := body.get_groups().filter(func(group: StringName) -> bool: return not String(group).begins_with("_"))
-		hit.append("%s %s" % [_place.get_path_to(body) if _place.is_ancestor_of(body) else body.get_path(), groups])
+	var touched: Dictionary = _touched.get(ride, {})
+	for what: String in touched:
+		if _seconds - touched[what] < TOUCHED:
+			hit.append(what)
 	var there: Array[String] = []
 	var trouble := road.trouble_at(along)
 	if trouble == null:
@@ -193,6 +195,13 @@ func _process(delta: float) -> void:
 func _care() -> void:
 	_pour(POURS_AT)
 	_just_put = maxf(_just_put - get_physics_process_delta_time(), 0.0)
+	_seconds += get_physics_process_delta_time()
+	for ride: Ride in [_place.truck, _place.trailer]:    # (what each touches, kept a moment: a blow is told a step or two later)
+		for body: Node3D in ride.get_colliding_bodies():
+			if body is not Ride:
+				var groups := body.get_groups().filter(func(group: StringName) -> bool: return not String(group).begins_with("_"))
+				var path := _place.get_path_to(body) if _place.is_ancestor_of(body) else body.get_path()
+				(_touched.get_or_add(ride, {}) as Dictionary)["%s %s %s" % [path, body.get_class(), groups]] = _seconds
 	if _busy:
 		_stood = 0.0
 		return

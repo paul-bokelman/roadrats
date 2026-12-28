@@ -55,10 +55,16 @@ func setup(place: TripPlace) -> void:
 
 ## What this is about, once, lettered across the sky, to whoever is there from the start. After that the game says it.
 func _greet() -> void:
+	if not is_inside_tree():                             # (asked for later, and the place is gone meanwhile)
+		return
 	if not _greeted and hud.visible and _place.run.stage == Run.Stage.START:
 		_greeted = true
 		hud.show_title("Deliver him before dark", "one marble statue, for the buyer")
-		get_tree().create_timer(TEACH_AFTER, false).timeout.connect(func() -> void: _teaches = true)
+		get_tree().create_timer(TEACH_AFTER, false).timeout.connect(_may_teach)
+
+
+func _may_teach() -> void:
+	_teaches = true
 
 
 ## The three things that are taught, each once, at the moment it matters (Hud.teach): getting in, here; the ropes and the
