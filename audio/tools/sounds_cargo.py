@@ -55,9 +55,9 @@ def marble_scrape():                               # it walks across the planks:
     w = raw("R18_47"); w = lp(steady(pitch(w[int(.3 * SR):int(8.6 * SR)], .7), .5), 1800); w /= np.sqrt((w ** 2).mean())
     g = raw("G43_08"); g = bp(steady(g[int(13 * SR):int(23 * SR)], .5), 120, 3200); g /= np.sqrt((g ** 2).mean())
     a = strewn(w, 9, 3, (.7, 1.6)); b = strewn(g, 9, 4, (.5, 1.2)); n = min(len(a), len(b)); y = unit_(a[:n] + b[:n] * db(-5))
-    j = lp(rng(8).standard_normal(n), 11, 2); j = np.fft.irfft(np.fft.rfft(j) * (np.fft.rfftfreq(n, 1 / SR) > 1.5), n); j /= np.abs(j).max()        # it sticks and slips (and joins up with itself)
+    j = lp(rng(8).standard_normal(n), 11, 2); j = np.fft.irfft(np.fft.rfft(j) * (np.fft.rfftfreq(n, 1 / SR) > 1.5), n); j /= np.abs(j).max()        # it sticks and slips: it grinds a hand's width, and waits (and joins up with itself)
     tock = [mix(s_, (thump(80 + 5 * i, 45, .14), 0, -3)) for i, s_ in enumerate(stone(1, 3, 7, 15, rate=.62, top=1500, sec=.12))]      # its plinth's edge over the gaps between planks
-    return bell(y * db(6 * j), 130, 4, .8) * slow(n, 5, 2, 3, 7, 11) + unit_(scatter(n / SR, tock, 1.7, 6, -9, 0, .08)[:n]) * .55
+    return bell(lp(y, 1300) * np.clip(j * 2.4 - .3, 0, 1) ** 2 * 2.5, 130, 4, .8) * slow(n, 5, 2, 3, 7, 11) + unit_(scatter(n / SR, tock, 1.7, 6, -9, 0, .08)[:n]) * .55
 def unit_(x): return x / (np.sqrt((x ** 2).mean()) + 1e-12)
 @sound("things", -26, kind=(.05, .5, 80, 2500))
 def stone_soft(): return [mix(peak(lp(short(pitch(x, .8), .16, .1), 2600)), (thump(120, 70, .08), 0, -6)) for x in ev(BRICK, 3, 12, 16, 17, tail=.06)]
@@ -69,11 +69,12 @@ def fibres(a, b, rate=1.):
     """A stretch of rope working (seconds in the recording): cleaned of the water round the boat."""
     x = clean(raw(CREAK)[int(a * SR):int(b * SR)], noise_of(CREAK, 8.5, 10.2), 14); return bp(pitch(x, rate), 140, 5200)
 def rub(k, rate=1., sec=.2): return peak(lp(short(pitch(ev("R26_10", k)[0], rate), sec, sec * .6), 5000))      # cloth, for a hand along the rope
-@sound("cargo", -28, kind=(.25, 1.1, 150, 3500))
-def rope_creak():                                  # under load it stretches, strand by strand
+@sound("cargo", -26, kind=(.25, 1.1, 500, 2500))
+def rope_creak():                                  # under load it stretches, strand by strand: a narrow creak (600 Hz to 2 kHz) that rises
     out = []
     for i, (a, b, r) in enumerate(((1.3, 1.85, .8), (1.9, 2.6, .74), (2.65, 3.45, .86), (4.05, 4.6, .7), (4.65, 5.3, .8), (5.3, 5.98, .9), (2.2, 2.75, .66))):
-        x = fibres(a, b, r); n = len(x); out.append(peak(x * env(n, (0, 0), (.04, 1), (n / SR * .6, .8), (n / SR, 0))))
+        x = fibres(a, b, r * .9); x = np.interp(np.cumsum(np.linspace(.88, 1.22, int(len(x) / 1.05))), np.arange(len(x)), x, right=0)      # it climbs as it tightens: nothing else on the truck does
+        x = bell(bp(x, 600, 2100, 3), 1100, 4, 1.2); n = len(x); out.append(peak(x * env(n, (0, 0), (.04, 1), (n / SR * .6, .8), (n / SR, 0))))
     return out
 @sound("cargo", -24, kind=(.15, .8, 150, 3500))
 def rope_slip():                                   # a hand's width through the knot at once, and the knot fetches up

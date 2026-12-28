@@ -1,13 +1,13 @@
 """Doubts every finished sound: check.py [group...]. Draws a sheet per group (level, spectrogram, numbers) into
 src/sheets/ and lists what looks wrong. Exit code 1 if anything does. Reads what the game will read: the .ogg files.
 What a sound's name promises (length, where the middle of its spectrum lies) is on its recipe (`kind=`), else in KIND, else
-its group's. Beds must be dark and without a steady tone; a single sound must not be one bare tone (docs/SOUND.md)."""
+its group's. Beds must be dark and without a steady tone; no loop but an event's may be constant in 1 to 4 kHz; a single sound must not be one bare tone (docs/SOUND.md)."""
 import glob, os, re, sys
 import numpy as np, soundfile as sf
 from scipy import signal
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from dsp import SR, HERE, loud, level, alike
+from dsp import SR, HERE, loud, level, alike, bp
 from listen import bands, centroid, tones
 from build import ALL, OUT
 SHEETS = os.path.join(HERE, "..", "src", "sheets")
@@ -25,6 +25,11 @@ def voice_share(x):
 def one_tone(x):
     """The share of a sound's energy that lies within 4% of its strongest frequency: near 1 it is a beep."""
     f, p = signal.welch(x, SR, nperseg=min(4096, len(x))); k = int(np.argmax(p)); return float(p[(f > f[k] * .96) & (f < f[k] * 1.04)].sum() / (p.sum() + 1e-20))
+MEANT = ("horn", "tyres_skid", "dust_devil", "stampede", "water_pour", "pump_fire", "pump_run", "float_hover")   # loops that are an event: they may fill 1 to 4 kHz while they last
+def constant_mid(x, lufs):
+    """Of a loop's 1 to 4 kHz, where a voice is understood: the share of the time it stays within 12 dB of its loudest, and
+    about how loud it is there (dBFS). Knocks with air between them pass; a wash does not."""
+    y = bp(x, 1000, 4000, 4); e = level(y, .05, .01); return float((e > np.percentile(e, 99) - 12).mean()), float(lufs + 10 * np.log10((y ** 2).sum() / ((x ** 2).sum() + 1e-20) + 1e-12))
 GROUP = {"pills": (.4, 4.5, 80, 1500), "truck": (.05, 2.5, 40, 3500), "trailer": (.08, 3, 60, 4500), "road": (.1, 5, 50, 4500), "people": (.05, 3, 50, 2500), "things": (.04, 1.6, 60, 5000),
          "hands": (.03, .9, 60, 2500), "world": (.5, 40, 30, 3000), "stops": (.03, 2, 60, 6000), "hero": (.3, 9, 40, 5500), "ui": (.02, .5, 60, 4500), "parts": (.08, 4, 50, 4500), "cargo": (.05, 4, 50, 5000)}
 def seam(x):
@@ -55,6 +60,8 @@ if __name__ == "__main__":
                 st, sp = seam(x); lv = level(x, .4, .1)[4:-4]
                 if st > 2.5 or sp > 1.35: said.append(f"seam (step {st:.1f}, change {sp:.2f})")
                 if sec < 1.2: said.append("loop too short")
+                cm, cl = constant_mid(x, s["lufs"])
+                if cm > .6 and cl > -44 and name not in MEANT: said.append(f"constant in 1 to 4 kHz ({cm:.0%} of the time, about {cl:.0f} dBFS there)")
                 if BEDS.fullmatch(name):
                     v = voice_share(x); t = [(f, d) for f, d in tones(x) if f > 150 and d > 10]
                     if v > -5: said.append(f"a bed in the voices' band ({v:.0f} dB of it in 300 Hz to 3 kHz)")
