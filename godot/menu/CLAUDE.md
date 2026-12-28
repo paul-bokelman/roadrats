@@ -6,4 +6,5 @@ The start menu as a place: the crew sits on the parked rig while the run waits (
 - On his own screen everybody has the nearest place; where he gets up to goes by slot and is the same for all.
 - The screens are the UI kit's (`ui/screens/`); this folder only has the place, the camera and what the host decides.
 - Numbers: `menu_tuning.tres`, seen from the truck. After another truck or another place to park: look at all four places and at where the sign stands.
-- Look at it: `menu_film.gd`, `end_film.gd` (their options are at the top). Check: `tools/test.sh --only=menu`.
+- The sign is three kit models (`tools/kit/menu_sign.py`, then `tools/make_kit.sh start_sign_posts start_sign_name start_sign_card`); `UiWorldSign`'s numbers say where the nail, the board's paint and the cardboard are.
+- Look at it: `menu_film.gd` (`--day=`, `--hud`), `end_film.gd` (their options are at the top). Check: `tools/test.sh --only=menu`.
