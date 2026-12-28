@@ -19,10 +19,10 @@ const GIANTS: Dictionary[StringName, float] = {&"butte_a": 72.0, &"butte_b": 62.
 const BUTTES: Array[StringName] = [&"butte_a", &"butte_b", &"butte_c"]
 ## The landmarks, and how far each one's foot reaches. Each run stands a handful of them where the road looks.
 const MARKS: Dictionary[StringName, float] = {&"mark_arch": 39.0, &"mark_twins": 64.0, &"mark_needle": 20.0, &"mark_balanced": 17.0,
-		&"mark_skull": 23.0, &"mark_mushroom": 15.0, &"mark_choir": 27.0, &"mark_saguaro": 22.0, &"mark_tower": 9.0, &"mark_dino": 16.0,
-		&"mark_tail": 15.0, &"mark_crane": 22.0, &"mark_cars": 16.0, &"mark_screen": 13.0, &"mark_ribs": 20.0, &"mark_boat": 20.0,
+		&"mark_skull": 23.0, &"mark_mushroom": 15.0, &"mark_choir": 27.0, &"mark_saguaro": 22.0, &"mark_tower": 9.0, &"mark_rat": 14.0,
+		&"mark_tail": 15.0, &"mark_crane": 22.0, &"mark_bus": 20.0, &"mark_screen": 13.0, &"mark_ribs": 20.0, &"mark_pumpjack": 11.0,
 		&"mark_derrick": 11.0}
-const SIDE_ON: Array[StringName] = [&"mark_dino", &"mark_tail", &"mark_ribs", &"mark_crane"]     ## long ones: their side to the road
+const SIDE_ON: Array[StringName] = [&"mark_pumpjack", &"mark_tail", &"mark_ribs", &"mark_crane"]     ## long ones: their side to the road
 ## How much room the bigger pieces take (metres from their middle, at size 1). The rest: half a metre.
 const REACH: Dictionary[StringName, float] = {&"boulder_a": 1.7, &"boulder_b": 1.1, &"boulder_c": 2.5, &"boulder_d": 2.2, &"slab_a": 3.0, &"slab_b": 2.4,
 		&"talus_a": 4.6, &"talus_b": 6.8, &"stack_a": 3.6, &"stack_b": 4.6, &"stack_c": 2.8, &"spire_a": 9.6, &"spire_b": 7.0, &"spire_c": 7.8,

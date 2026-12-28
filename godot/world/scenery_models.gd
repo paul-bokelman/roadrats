@@ -16,8 +16,8 @@ const SMALL: Array[StringName] = [&"saguaro_young", &"yucca_a", &"yucca_b", &"pr
 	&"sage_c", &"grass_a", &"grass_b", &"tumbleweed", &"skull", &"ribs", &"cairn", &"tyre", &"oil_drum"]
 ## Always seen, each drawn by itself: the buttes and mesas, and the landmarks.
 const GIANTS: Array[StringName] = [&"butte_a", &"butte_b", &"butte_c", &"mesa_a", &"mesa_b", &"mesa_c", &"mark_arch", &"mark_twins",
-	&"mark_needle", &"mark_balanced", &"mark_skull", &"mark_mushroom", &"mark_choir", &"mark_saguaro", &"mark_tower", &"mark_dino", &"mark_tail",
-	&"mark_crane", &"mark_cars", &"mark_screen", &"mark_ribs", &"mark_boat", &"mark_derrick"]
+	&"mark_needle", &"mark_balanced", &"mark_skull", &"mark_mushroom", &"mark_choir", &"mark_saguaro", &"mark_tower", &"mark_rat", &"mark_tail",
+	&"mark_crane", &"mark_bus", &"mark_screen", &"mark_ribs", &"mark_pumpjack", &"mark_derrick"]
 ## What a truck and a person go through.
 const NOT_SOLID: Array[StringName] = [&"saguaro_young", &"yucca_a", &"yucca_b", &"prickly_a", &"prickly_b", &"barrel_cactus", &"sage_a",
 	&"sage_b", &"sage_c", &"grass_a", &"grass_b", &"tumbleweed", &"skull", &"ribs", &"fence_run", &"fence_broken", &"ocotillo"]
