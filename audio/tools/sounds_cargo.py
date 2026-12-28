@@ -33,11 +33,11 @@ def marble_fall():                                 # the whole of it goes over: 
         out.append(end(mix(a, (thump(56 + 3 * i, 27, .6), 0, 1), (peak(lp(w[i], 1500)), .004, -5), (b, .27 + .04 * i, -7), (thump(70, 38, .3), .27 + .04 * i, -6),
                            (peak(lp(short(rub[i], 1.1, .7), 3500)), .1, -13), (peak(lp(ev("Rattling_chains", (2, 4, 8)[i])[0], 4500)), .16, -19))))
     return out
-@sound("cargo", -14, kind=(.2, 1.2, 1200, 9000))
+@sound("cargo", -14, kind=(.2, 1.2, 800, 9000))
 def marble_crack():                                # the one bright thing: a snap, and the crack running on through the stone
     out = []
     for i in range(4):
-        y = mix(snap(i), (ticks(.34 + .05 * i, 40 + i), .02, -7), (peak(lp(stone((3, 5, 8, 2)[i], rate=.8, top=1500, sec=.12)[0], 1500)), .004, -11))
+        y = mix(snap(i), (ticks(.34 + .05 * i, 40 + i), .02, -10), (peak(lp(stone((3, 5, 8, 2)[i], rate=.8, top=1500, sec=.12)[0], 1500)), .004, -11))
         out.append(room(y, .22, -19, 5000, i))
     return out
 @sound("cargo", -13, kind=(.5, 2.4, 150, 5000))

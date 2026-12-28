@@ -7,7 +7,7 @@ def leaf(pat, k, sec, rate=1., low=500, top=8000, more=0.): x = ev(pat, k, tail=
 def nib(k, sec, rate=1., top=9000):
     """The pen coming down: the first of a scratch."""
     x = pitch(ev(PEN, k, tail=.03, gate=22)[0], rate); a = max(0, int(np.argmax(np.abs(x) > .5 * np.abs(x).max()) - .002 * SR)); x = x[a:a + int(sec * SR)]
-    return peak(bp(x * np.exp(-np.arange(len(x)) / SR * 5 / sec), 1200, top))
+    return peak(lp(hp(x * np.exp(-np.arange(len(x)) / SR * 5 / sec), 1200), top, 4))
 
 @sound("ui", -37, kind=(.03, .2, 800, 7000))
 def ui_move(): return [fade(leaf(PAGES, k, .07, 1.2 + .05 * i, 900, 7500), .012, .04) for i, k in enumerate((1, 4, 8, 15))]         # a fingertip brushing paper
@@ -29,3 +29,7 @@ def ui_tick(): return [mix((nib(k, .035, 1.2 + .08 * i, 6000), 0, 0), (tap((7, 1
 @sound("ui", -22, kind=(.15, .9, 60, 2500))
 def score_sum():                                   # the rubber stamp comes down on the results: the thud, the pad's give, and it lifts off
     pad = ev("R28_56", 5)[0]; return mix((tap(5, .72, .15, 1700), 0, 0), (thump(96, 50, .17), 0, -2), (peak(lp(short(pad, .2, .14), 900)), .004, -6), (leaf(SHEET, 10, .06, 1.3, 1500), .3, -19), (nib(2, .03, .8), .31, -20))
+@sound("ui", -27, kind=(.1, .5, 200, 4000))
+def ui_deny(): return mix((nib(1, .09, .8, 5000), 0, -3), (tap(5, .7, .08, 1400), .004, 0), (nib(3, .1, .74, 5000), .13, -4), (tap(15, .62, .1, 1200), .134, -1))      # no: the pencil's blunt end, twice
+@sound("ui", -30, kind=(.04, .3, 300, 5500))
+def score_tick(): return [mix((nib(k, .09, 1. + .05 * i, 7000), 0, 0), (tap((5, 9, 15, 20)[i], 1.15, .05, 3000), .003, -6)) for i, k in enumerate((1, 2, 3, 0))]    # a line of the results is written in: one short stroke

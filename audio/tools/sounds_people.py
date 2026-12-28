@@ -9,6 +9,12 @@ def shake(x, hz, depth, seed):
     """Arms and chest shaking: the breath trembles."""
     t = np.arange(len(x)) / SR; return x * (1 - depth * (.5 + .5 * np.sin(2 * np.pi * hz * t * (1 + .15 * np.sin(2 * np.pi * 1.3 * t + seed)) + seed)))
 
+def whisper(x, keep=.3, seed=0):
+    """The voice taken out of a breath: its shape over time and its mouth stay, its note goes (a little of it is kept)."""
+    n = 1024; w = dict(fs=SR, nperseg=n, noverlap=n * 3 // 4); X = signal.stft(np.pad(x, n), **w)[2]
+    m = ndimage.uniform_filter1d(np.abs(X), 14, axis=0); y = signal.istft(m * np.exp(2j * np.pi * rng(seed).uniform(size=X.shape)), **w)[1][n:n + len(x)]
+    y = np.pad(y, (0, len(x) - len(y))); return y / (np.sqrt((y ** 2).mean()) + 1e-12) * np.sqrt((x ** 2).mean()) * (1 - keep) + x * keep
+
 @sound("people", -37, kind=(.8, 2.8, 200, 3000))
 def breath_easy():                                 # in and out, barely there. (The recording has only the breath out: the breath in is one backwards, thinner)
     out = []
@@ -17,12 +23,12 @@ def breath_easy():                                 # in and out, barely there. (
         out.append(mix((peak(into), 0, -7), (peak(fade(x, .1, .3)), len(into) / SR + .28 + .03 * i, 0)))
     return out
 @sound("people", -31, kind=(.4, 2, 250, 3500))
-def breath_hard(): return [fade(x, .03, .2) for x in breaths(SPENT, (1.27, 2.2), (2.25, 3.4), (4.9, 5.85), (6.05, 7.12), (7.54, 8.5), (3.55, 4.0))]         # working: open-mouthed, quicker
-@sound("people", -27, kind=(.6, 2.4, 250, 3500))
-def breath_ragged():                               # nearly spent: two snatched breaths that shake, and a catch between them
-    out = [shake(x, 10.5 + i, .55, i) for i, x in enumerate(breaths(PANIC, (4.6, 6.15), (6.2, 7.9), (8.0, 9.65), (9.8, 11.05), top=4000, gate=20))]
-    for i, (a, b) in enumerate(((1.27, 2.85), (4.9, 6.67))):
-        x = pitch(breaths(SPENT, (a, b))[0], 1.1); k = int(len(x) * .52); x[k:k + int(.05 * SR)] *= .15; out.append(shake(x, 12 + i, .6, 5 + i))      # the catch
+def breath_hard(): return [fade(x, .03, .2) for x in breaths(SPENT, (1.27, 2.0), (2.25, 3.4), (4.9, 5.85), (6.05, 7.12), (7.54, 8.5), (3.55, 4.0))]         # working: open-mouthed, quicker
+@sound("people", -27, kind=(.3, 1.3, 250, 3500))
+def breath_ragged():                               # nearly spent: one snatched breath that shakes. Short, so that they can come fast: how fast is the meter
+    out = [shake(whisper(x, .3, i), 10.5 + i, .5, i) for i, x in enumerate(breaths(PANIC, (4.6, 5.2), (6.2, 6.92), (8.0, 8.9), (9.8, 10.45), top=4000, gate=20))]
+    for i, (a, b) in enumerate(((2.25, 2.85), (6.05, 6.65))):
+        x = pitch(breaths(SPENT, (a, b))[0], 1.1); k = int(len(x) * .55); x[k:k + int(.04 * SR)] *= .2; out.append(shake(x, 12 + i, .6, 5 + i))      # a catch in it
     return [fade(x, .02, .15) for x in out]
 @sound("people", -21, kind=(.15, .7, 300, 4500))
 def breath_gasp():                                 # spent: one sharp breath in as the hands open. (A breath out, backwards: it swells and is cut off)

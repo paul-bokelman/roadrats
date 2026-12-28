@@ -183,6 +183,8 @@
  ],
  "R_Foley_Props_1_R09_64_Pen_or_Tape_Scratches.wav": [
   "score_sum",
+  "score_tick",
+  "ui_deny",
   "ui_select",
   "ui_tick"
  ],
