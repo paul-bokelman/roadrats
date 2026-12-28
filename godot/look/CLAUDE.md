@@ -4,6 +4,8 @@ The light, sky, haze, materials and colours of the whole game. What it should lo
 - `soft.gdshaderinc` draws and paints every thing, `sand`/`road`/`rock` the land, `sky` the sky, `dust` the specks in the light. A new surface is a `.tres` with other numbers, not a new shader.
 - **The paint is the shader's.** Strokes, gradient, worn edges, chips and the painted highlight come from `textures/paint.png` and the material's numbers; a model brings shape and plain colour only. Whatever is added must fade out with distance and cost no more fetches: nothing may shimmer in a drive.
 - Light colours are in the five moods only (`midday`, `golden`, `sunset`, `dusk`, `night`). Change one, then look at it and at the times half way to its neighbours (`--time=0.7`).
+- A fill colour (`fill_above`) is what shade looks like on sand, and in the valley whole floors lie in shade: one with little green turns them pink. After changing one, look at the real road too (`res://world/world_view.tscn -- --tour=/abs/folder --at=300,1500 --evening=1`), not only the lab.
+- The haze is the engine's depth fog: thick on purpose (ART.md). The rock and the sand must not depend on which way a face looks for anything but light, or walls are cut into tiles.
 - The picture goes through a filmic tone mapper: 1.0 comes out as light grey. What must look white is brighter than 1 (sky, clouds, `glow`).
 - The sky holds still. A `TIME` in its shader would redraw the fill light every frame. (The dust may use it: it lights nothing.)
 - Night must stay light enough to walk by and dark enough that a lamp matters: judge it with the truck's headlight on.
