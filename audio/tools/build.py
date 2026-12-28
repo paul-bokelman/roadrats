@@ -452,15 +452,6 @@ def punch(): return body(each(ev("R15_03", 0) + ev("R15_14", 0, 1) + ev("R19_27"
 def shove(): c = ev("R26_10", 6)[0]; return [mix(peak(lp(x, 2500)), (peak(lp(short(c, .3, .15), 4500)), 0, -7), (thump(90, 55, .14), 0, -6)) for x in ev("R17_40", 3, 14, 18)]
 
 # ---------------------------------------------------------------- world
-@sound("world", -40, loop=True)
-def wind_flats(): return bed("Jim_Cook", 4, 70, 40, 2600)
-@sound("world", -37, loop=True)
-def wind_canyon(): return bed("G55_10", 4, 75, 36, 1500)
-@sound("world", -34, loop=True)
-def wind_ledge(): return bed("Whistling_wind_good", 3, 55, 34, 2400)
-@sound("world", -36, loop=True)
-def wind_ride():                                   # the air at 20 m/s round your ears
-    x = ring_noise(20, 31, -5, (40, -9), (120, -3), (350, 0), (900, -2), (2500, -9), (8000, -20)); return x * slow(len(x), 3, 3.2, 1, 3, 7, 16, 31)
 @sound("world", -28)
 def wind_gust(): e = events(raw("Gusty_desert")); x = raw("Gusty_desert"); return [fade(lp(x[int(a * SR):int((a + 5) * SR)], 2600), 1.6, 2.2) for a in (1, 8, 15)]
 @sound("world", -22, loop=True)
@@ -482,8 +473,6 @@ def thunder_far():
 def bird_hawk(): return [room(lp(x, 5000), 2.2, -7, 2500) for x in ev("R30_34", 1, 3)]
 @sound("world", -31)
 def bird_raven(): return [room(lp(x, 3800), 1.8, -7, 2200) for x in ev("Raven", 3, 6, 8)]
-@sound("world", -42, loop=True)
-def insects_dusk(): return bed("R24_14", 2, 60, 24, 7000, 1.5, 900)
 @sound("world", -40, loop=True)
 def flies(): return bed("R27_36", 2, 38, 14, 5000, 1.5, 110)
 
@@ -633,26 +622,9 @@ def pill_places_on():                              # the air is sucked in, a pop
     n = int(.42 * SR); t = np.arange(n) / n; suck = bp(hiss(.42, 71), 250, 1800) * t ** 3.5; suck[-300:] *= np.linspace(1, 0, 300); m = int(.07 * SR); u = np.arange(m) / SR; pop = np.sin(2 * np.pi * np.cumsum(210 + 520 * np.exp(-u * 70)) / SR) * np.exp(-u * 60)
     return accent((peak(suck), 0, -9), (peak(slide([(0, A2), (.40, E4)], .5, .01, bright=.3)), 0, -8), (peak(pop), .42, -2), (thump(75, 45, .16), .42, -8), (peak(slide([(0, E4 * 1.06), (.09, E4)], 1.2, .004, bright=.55)), .43, 0), (peak(slide([(0, A3)], 1.3, .004, bright=.4)), .45, -4))
 
-# ---------------------------------------------------------------- the interface: painted planks, never a beep
-@sound("ui", -38)
-def ui_hover(): return [hp(tap(k, r, .035, 4200), 250) for k, r in ((7, 1.5), (15, 1.6), (20, 1.5))]       # a fingernail on paint
-@sound("ui", -28)
-def ui_click(): return [mix(tap(k, 1.35, .08, 4500), (thump(190, 130, .04), 0, -8)) for k in (5, 9, 15)]
-@sound("ui", -29)
-def ui_back(): return [mix(tap(k, .95, .1, 2600), (thump(130, 85, .06), 0, -6)) for k in (15, 5)]
-@sound("ui", -30)
-def ui_open():                                     # a board swings in
-    c = ev("R27_16", 2)[0]; return mix((peak(lp(short(pitch(c, 1.3), .16, .1), 3000)), 0, -10), (tap(5, 1.1, .1, 3500), .09, 0))
-@sound("ui", -31)
-def ui_close(): return mix(tap(9, .85, .12, 2400), (thump(105, 70, .08), 0, -5))
-@sound("ui", -27)
-def ui_deny(): return mix(tap(5, .7, .09, 1500), (tap(15, .62, .11, 1300), .13, -1))            # shut: it knocks twice and stays
+# ---------------------------------------------------------------- the outfit and the photo (the rest of the interface: sounds_paper.py)
 @sound("ui", -27)
 def outfit_change(): return each(ev("R26_10", 3, 9, 13, 17), lambda x: lp(short(x, .3, .15), 5500))
-@sound("ui", -30)
-def score_tick(): return [mix(tap(k, 1.15, .06, 3800), (thump(160, 120, .035), 0, -9)) for k in (5, 9, 15, 11)]
-@sound("ui", -23)
-def score_sum(): return mix(tap(5, .8, .16, 3000), (thump(95, 55, .14), 0, -3))
 @sound("ui", -25)
 def photo_land():                                  # paper, and the board under it
     x = ev("R15_04", 0)[0]; return mix((peak(hp(short(x, .22, .14), 400)), 0, -3), (tap(9, .9, .1, 2800), .03, -1))
