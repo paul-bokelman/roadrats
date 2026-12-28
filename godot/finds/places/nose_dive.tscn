@@ -4,10 +4,11 @@
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/nose_dive.tscn" id="nose_dive"]
 [ext_resource type="PackedScene" path="res://kit/finds/nose_dive_bits.tscn" id="nose_dive_bits"]
+[ext_resource type="PackedScene" path="res://kit/finds/nose_dive_rock.tscn" id="nose_dive_rock"]
 [ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [sub_resource type="BoxShape3D" id="rail1"]
-size = Vector3(0.25, 5, 0.62)
+size = Vector3(0.62, 4.6, 0.25)
 
 [node name="NoseDive" type="Node3D"]
 script = ExtResource("find")
@@ -15,65 +16,68 @@ kind = &"wreck"
 
 [node name="Model" parent="." instance=ExtResource("nose_dive")]
 
-[node name="NoseDiveBits1" parent="." instance=ExtResource("nose_dive_bits")]
+[node name="NoseDiveRock1" parent="." instance=ExtResource("nose_dive_rock")]
+position = Vector3(0, 0, 0)
+
+[node name="NoseDiveBits2" parent="." instance=ExtResource("nose_dive_bits")]
 position = Vector3(0, 0, 0)
 
 [node name="Spots" type="Node3D" parent="."]
 
 [node name="Spot1" type="Marker3D" parent="Spots"]
-position = Vector3(-0.4401, 4.34, 0.3299)
+position = Vector3(-0.1, 4.4, -0.2)
 rotation = Vector3(0, 0.34907, 0)
 script = ExtResource("spot")
 suits = &"small"
 high = true
 
 [node name="Spot2" type="Marker3D" parent="Spots"]
-position = Vector3(-0.7797, 4.548, -0.4736)
+position = Vector3(-0.5, 4.4, -0.65)
 rotation = Vector3(0, -0.5236, 0)
 script = ExtResource("spot")
 suits = &"small"
 high = true
 
 [node name="Spot3" type="Marker3D" parent="Spots"]
-position = Vector3(2.75, 0.26, 2.62)
+position = Vector3(-3.6, 0.26, 2.7)
 rotation = Vector3(0, 0.43633, 0)
 script = ExtResource("spot")
 suits = &"small"
 
 [node name="Spot4" type="Marker3D" parent="Spots"]
-position = Vector3(1.5, 0, 3.3)
+position = Vector3(-2.3, 0, 3.6)
 rotation = Vector3(0, -0.69813, 0)
 script = ExtResource("spot")
 suits = &"small"
 
 [node name="Spot5" type="Marker3D" parent="Spots"]
-position = Vector3(-3.9, 0, 1.4)
-rotation = Vector3(0, 1.2217, 0)
-script = ExtResource("spot")
-suits = &"two_hands"
-
-[node name="Spot6" type="Marker3D" parent="Spots"]
-position = Vector3(-2, 0, -0.2)
-rotation = Vector3(0, 0.2618, 0)
-script = ExtResource("spot")
-suits = &"heavy"
-
-[node name="Spot7" type="Marker3D" parent="Spots"]
-position = Vector3(0.1, 0, 2.5)
+position = Vector3(-1, 0, 2.9)
 script = ExtResource("spot")
 suits = &"small"
 
+[node name="Spot6" type="Marker3D" parent="Spots"]
+position = Vector3(-4.983, 0, 1.683)
+rotation = Vector3(0, 1.4835, 0)
+script = ExtResource("spot")
+suits = &"two_hands"
+
+[node name="Spot7" type="Marker3D" parent="Spots"]
+position = Vector3(3.4, 0, -0.8)
+rotation = Vector3(0, -0.5236, 0)
+script = ExtResource("spot")
+suits = &"heavy"
+
 [node name="Spot8" type="Marker3D" parent="Spots"]
-position = Vector3(3.6, 0, 0.6)
-rotation = Vector3(0, 0.69813, 0)
+position = Vector3(3.3, 0, 1.6)
+rotation = Vector3(0, 0.95993, 0)
 script = ExtResource("spot")
 suits = &"two_hands"
 
 [node name="Rails" type="Node3D" parent="."]
 
 [node name="Rail1" type="StaticBody3D" parent="Rails"]
-position = Vector3(-2.68, 2.33, 0.18)
-rotation = Vector3(0, 0, -0.38223)
+position = Vector3(0.6, 2.26, 1.55)
+rotation = Vector3(-0.31416, 0, 0)
 collision_layer = 64
 collision_mask = 0
 
@@ -81,15 +85,16 @@ collision_mask = 0
 shape = SubResource("rail1")
 
 [node name="Lamp" type="Node3D" parent="."]
-position = Vector3(3.6, 0, 1.9)
+position = Vector3(-0.55, 2.42, 0.95)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
-position = Vector3(0, 0.2, 0)
+position = Vector3(0, 0.35, 0)
 light_color = Color(1, 0.78, 0.46, 1)
-light_energy = 2.5
-omni_range = 9.0
-omni_attenuation = 1.4
+light_energy = 4.0
+omni_range = 13.0
+omni_attenuation = 1.2

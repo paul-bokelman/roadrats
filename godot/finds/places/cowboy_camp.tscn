@@ -66,15 +66,16 @@ suits = &"two_hands"
 [node name="Rails" type="Node3D" parent="."]
 
 [node name="Lamp" type="Node3D" parent="."]
-position = Vector3(-4.895, 2.063, -2.89)
+position = Vector3(-3.082, 2.253, -1.058)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
-position = Vector3(0, 0.2, 0)
+position = Vector3(0, 0.35, 0)
 light_color = Color(1, 0.78, 0.46, 1)
-light_energy = 2.5
-omni_range = 9.0
-omni_attenuation = 1.4
+light_energy = 4.0
+omni_range = 13.0
+omni_attenuation = 1.2

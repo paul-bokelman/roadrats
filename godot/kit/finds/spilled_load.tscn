@@ -15,7 +15,10 @@ size = Vector3(2.76, 0.744, 0.144)
 size = Vector3(2.6, 1.4, 1.8)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(0.3, 6.4, 0.3)
+size = Vector3(0.36, 6.4, 0.36)
+
+[sub_resource type="BoxShape3D" id="solid6"]
+size = Vector3(0.22, 3.4, 0.22)
 
 [node name="SpilledLoad" type="StaticBody3D"]
 
@@ -46,3 +49,8 @@ shape = SubResource("solid4")
 position = Vector3(3.886, 3.128, -2.5)
 rotation = Vector3(0, 0, -0.20944)
 shape = SubResource("solid5")
+
+[node name="Solid6" type="CollisionShape3D" parent="."]
+position = Vector3(5.37, 1.654, 2.065)
+rotation = Vector3(0, -0.418879, -0.226893)
+shape = SubResource("solid6")

@@ -50,10 +50,10 @@ script = ExtResource("spot")
 suits = &"small"
 
 [node name="Spot6" type="Marker3D" parent="Spots"]
-position = Vector3(-1.959, 3.02, -0.5071)
-rotation = Vector3(0, 0.87266, 0)
+position = Vector3(-1.754, 3.05, -0.4854)
+rotation = Vector3(0, 1.3963, 0)
 script = ExtResource("spot")
-suits = &"small"
+suits = &"two_hands"
 high = true
 
 [node name="Spot7" type="Marker3D" parent="Spots"]
@@ -80,15 +80,16 @@ collision_mask = 0
 shape = SubResource("rail1")
 
 [node name="Lamp" type="Node3D" parent="."]
-position = Vector3(2.993, 1.5, -1.203)
+position = Vector3(1.146, 1.9, 0.1675)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
-position = Vector3(0, 0.2, 0)
+position = Vector3(0, 0.35, 0)
 light_color = Color(1, 0.78, 0.46, 1)
-light_energy = 2.5
-omni_range = 9.0
-omni_attenuation = 1.4
+light_energy = 4.0
+omni_range = 13.0
+omni_attenuation = 1.2

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://finds/find.gd" id="find"]
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/wind_pump.tscn" id="wind_pump"]
+[ext_resource type="PackedScene" path="res://kit/finds/wind_pump_yard.tscn" id="wind_pump_yard"]
 [ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [sub_resource type="BoxShape3D" id="rail1"]
@@ -13,6 +14,9 @@ script = ExtResource("find")
 kind = &"shack"
 
 [node name="Model" parent="." instance=ExtResource("wind_pump")]
+
+[node name="WindPumpYard1" parent="." instance=ExtResource("wind_pump_yard")]
+position = Vector3(0, 0, 0)
 
 [node name="Spots" type="Node3D" parent="."]
 
@@ -65,15 +69,16 @@ collision_mask = 0
 shape = SubResource("rail1")
 
 [node name="Lamp" type="Node3D" parent="."]
-position = Vector3(-0.75, 2.78, 1.02)
+position = Vector3(-0.75, 2.42, 1.08)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
-position = Vector3(0, 0.2, 0)
+position = Vector3(0, 0.35, 0)
 light_color = Color(1, 0.78, 0.46, 1)
-light_energy = 2.5
-omni_range = 9.0
-omni_attenuation = 1.4
+light_energy = 4.0
+omni_range = 13.0
+omni_attenuation = 1.2

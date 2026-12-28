@@ -31,13 +31,13 @@ size = Vector3(0.08, 2.2, 1)
 size = Vector3(0.08, 2.2, 1)
 
 [sub_resource type="BoxShape3D" id="solid10"]
-size = Vector3(1.3, 0.08, 1)
-
-[sub_resource type="BoxShape3D" id="solid11"]
 size = Vector3(1.2, 0.05, 0.85)
 
-[sub_resource type="BoxShape3D" id="solid12"]
+[sub_resource type="BoxShape3D" id="solid11"]
 size = Vector3(0.8, 0.59, 0.6)
+
+[sub_resource type="BoxShape3D" id="solid12"]
+size = Vector3(0.8, 1.65, 0.8)
 
 [node name="WindPump" type="StaticBody3D"]
 
@@ -65,7 +65,7 @@ rotation = Vector3(0.15708, 0, -0.15708)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(0, 3.28, 0)
+position = Vector3(0.16, 3.28, 0)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
@@ -85,14 +85,14 @@ position = Vector3(-2.27, 1.1, -0.4)
 shape = SubResource("solid9")
 
 [node name="Solid10" type="CollisionShape3D" parent="."]
-position = Vector3(-2.9, 2.24, -0.4)
+position = Vector3(-2.9, 1.375, -0.43)
 shape = SubResource("solid10")
 
 [node name="Solid11" type="CollisionShape3D" parent="."]
-position = Vector3(-2.9, 1.375, -0.43)
+position = Vector3(1, 0.295, -1.8)
+rotation = Vector3(0, 0.523599, 0)
 shape = SubResource("solid11")
 
 [node name="Solid12" type="CollisionShape3D" parent="."]
-position = Vector3(1, 0.295, -1.8)
-rotation = Vector3(0, 0.523599, 0)
+position = Vector3(-1.55, 0.825, -0.3)
 shape = SubResource("solid12")

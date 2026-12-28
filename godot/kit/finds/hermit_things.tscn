@@ -19,6 +19,13 @@ height = 0.88
 radius = 0.08
 height = 2.4
 
+[sub_resource type="BoxShape3D" id="solid6"]
+size = Vector3(2.4, 0.38, 0.5)
+
+[sub_resource type="CylinderShape3D" id="solid7"]
+radius = 0.5
+height = 0.58
+
 [node name="HermitThings" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -47,3 +54,12 @@ shape = SubResource("solid4")
 [node name="Solid5" type="CollisionShape3D" parent="."]
 position = Vector3(5.3, 1.2, 1.9)
 shape = SubResource("solid5")
+
+[node name="Solid6" type="CollisionShape3D" parent="."]
+position = Vector3(-5.1, 0.19, 3.6)
+rotation = Vector3(0, 0.610865, 0)
+shape = SubResource("solid6")
+
+[node name="Solid7" type="CollisionShape3D" parent="."]
+position = Vector3(-4.584, 0.29, 4.337)
+shape = SubResource("solid7")

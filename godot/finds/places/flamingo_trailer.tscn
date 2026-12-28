@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://finds/find_spot.gd" id="spot"]
 [ext_resource type="PackedScene" path="res://kit/finds/flamingo_trailer.tscn" id="flamingo_trailer"]
 [ext_resource type="PackedScene" path="res://kit/finds/flamingo_lawn.tscn" id="flamingo_lawn"]
+[ext_resource type="PackedScene" path="res://kit/finds/flamingo_yard.tscn" id="flamingo_yard"]
 [ext_resource type="PackedScene" path="res://kit/models/finds/find_lantern.glb" id="find_lantern"]
 
 [node name="FlamingoTrailer" type="Node3D"]
@@ -13,6 +14,9 @@ kind = &"shack"
 [node name="Model" parent="." instance=ExtResource("flamingo_trailer")]
 
 [node name="FlamingoLawn1" parent="." instance=ExtResource("flamingo_lawn")]
+position = Vector3(0, 0, 0)
+
+[node name="FlamingoYard2" parent="." instance=ExtResource("flamingo_yard")]
 position = Vector3(0, 0, 0)
 
 [node name="Spots" type="Node3D" parent="."]
@@ -67,15 +71,16 @@ suits = &"small"
 [node name="Rails" type="Node3D" parent="."]
 
 [node name="Lamp" type="Node3D" parent="."]
-position = Vector3(-2.4, 1.44, 0.89)
+position = Vector3(-2.4, 1.3, 0.89)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
-position = Vector3(0, 0.2, 0)
+position = Vector3(0, 0.35, 0)
 light_color = Color(1, 0.78, 0.46, 1)
-light_energy = 2.5
-omni_range = 9.0
-omni_attenuation = 1.4
+light_energy = 4.0
+omni_range = 13.0
+omni_attenuation = 1.2

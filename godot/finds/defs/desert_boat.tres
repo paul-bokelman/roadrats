@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FindDef" format=3]
+
+[ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://finds/places/desert_boat.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/finds/desert_boat_sign.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"desert_boat"
+title = "Low Tide"
+kind = &"wreck"
+scene = ExtResource("2")
+sign = ExtResource("3")

@@ -31,6 +31,9 @@ height = 1.3
 [sub_resource type="BoxShape3D" id="solid9"]
 size = Vector3(0.9, 0.69, 0.7)
 
+[sub_resource type="BoxShape3D" id="solid10"]
+size = Vector3(0.9, 1.65, 0.8)
+
 [node name="LeakyTank" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -77,3 +80,7 @@ shape = SubResource("solid8")
 position = Vector3(0.9, 0.345, -1.6)
 rotation = Vector3(0, 0.418879, 0)
 shape = SubResource("solid9")
+
+[node name="Solid10" type="CollisionShape3D" parent="."]
+position = Vector3(1.25, 0.825, 2.1)
+shape = SubResource("solid10")

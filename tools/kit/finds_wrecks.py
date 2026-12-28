@@ -24,10 +24,31 @@ def _skull(m, at, r=0.17, rot=(0, 0, 0)):
             m.cyl(r * 0.28, 0.05, (x * r * 0.42, r * 0.95, r * 0.88), PLUM, "toy", sides=8, lie="z")
 
 
+RUT = (0.86, 0.61, 0.41)
+
+
+def _ruts(m, way, apart=1.5, wide=0.28, color=RUT):
+    """Wheel ruts in the sand along the points [(x, z), ...]: two dark strips a truck's width apart. Nothing solid."""
+    for a, b in zip(way, way[1:]):
+        long = math.hypot(b[0] - a[0], b[1] - a[1])
+        turn = math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))
+        with m.moved(((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), (0, turn, 0)):
+            for side in (-1, 1):
+                m.box((long + 0.3, 0.03, m.uneven(wide, 0.2)), (m.stray(0.1), -0.008, side * apart / 2), m.tone(color, 0.06), "sand", bevel=0.012, wob=0.03)
+
+
+def _stones(m, where, color=ROCK, mat="rock"):
+    """Stones lying about: [(x, z, size), ...]. Low, nothing solid."""
+    for x, z, r in where:
+        m.box((r * 2.2, r * 1.1, r * 1.7), (x, -r * 0.2, z), m.tone(color, 0.1), mat, (0, m.stray(90), m.stray(8)), bevel=r * 0.3, taper=0.7, wob=r * 0.2)
+
+
 # --- Nose Dive -------------------------------------------------------------------------------------
 
-def _sedan(m, body, roof):
-    """A fat round saloon with fins, its boot open; nose to +x, the feet of its wheels on y 0, 5.3 m long."""
+def _sedan(m, body, roof, door=None, wing=None):
+    """A fat round saloon, its boot open, its luggage still roped to the roof; nose to +x, the feet of its wheels on y 0,
+    5.3 m long. door, wing: the colour of the one that came from another car."""
+    door, wing = door or body, wing or body
     m.rounds = 2
     m.box((4.6, 0.14, 1.5), (-0.1, 0.40, 0), PLUM, "toy", bevel=0.04)
     low = [(-2.70, 0.50), (-2.78, 0.95), (-2.55, 1.16), (-1.45, 1.20), (1.05, 1.20), (2.15, 1.04), (2.50, 0.78), (2.44, 0.46)]
@@ -39,11 +60,17 @@ def _sedan(m, body, roof):
         for a, b in (((-1.48, 1.16), (-1.12, 1.76)), ((-0.20, 1.16), (-0.20, 1.84)), ((1.12, 1.16), (0.68, 1.76))):
             m.tube([(a[0], a[1], z * 1.04), (b[0], b[1], z)], 0.055, body, "paint", sides=6)
     for z in (-1, 1):
-        m.extrude([(-2.86, 1.08), (-3.02, 1.66), (-2.2, 1.26), (-1.6, 1.14)], 0.18, (0, 0, z * 0.88), body, "paint", bevel=0.05)
-        m.cyl(0.10, 0.10, (-2.84, 1.26, z * 0.88), RED, "paint", sides=10, lie="x")
+        m.cyl(0.13, 0.10, (-2.80, 0.98, z * 0.72), RED, "paint", sides=10, lie="x")
         for x in (-1.62, 1.55):
-            ball(m, 0.64, (x, 0.30, z * 0.74), body, "paint", sides=12, rings=6, squash=0.72)
+            ball(m, 0.64, (x, 0.30, z * 0.74), wing if x > 0 and z > 0 else body, "paint", sides=12, rings=6, squash=0.72)
             _wheel(m, x, 0.44, z * 1.08, z, hub=roof)
+    # (the roof rack: a mattress and a case, still roped on)
+    for z in (-0.7, 0.7):
+        m.tube([(-0.9, 1.9, z), (-0.86, 2.02, z), (0.5, 2.02, z), (0.56, 1.86, z)], 0.035, CAGE, "paint", sides=5)
+    m.box((1.25, 0.26, 1.5), (-0.2, 2.0, 0), m.tone(CREAM), "cloth", (0, 3, 0), bevel=0.09, sag=0.04)
+    m.box((0.7, 0.3, 0.9), (-0.3, 2.25, 0.1), BRICK, "paint", (0, -8, 0), bevel=0.05)
+    for x in (-0.55, 0.15):
+        m.box((0.06, 0.62, 1.56), (x, 1.97, 0), RED, "cloth", bevel=0.015)
     m.box((0.18, 0.20, 2.2), (2.52, 0.42, 0), CREAM, "paint", bevel=0.06)
     m.box((0.18, 0.20, 2.2), (-2.80, 0.46, 0), CREAM, "paint", (0, 0, 6), bevel=0.06)
     m.cyl(0.05, 2.0, (-1.62, 0.44, 0), CAGE, "paint", sides=6, lie="z")
@@ -57,55 +84,69 @@ def _sedan(m, body, roof):
     # (the driver's door, open)
     m.box((1.0, 0.56, 0.04), (0.50, 0.60, 1.0), PLUM, "toy", bevel=0.01)
     with m.moved((1.06, 0.56, 1.03), (0, 62, 0)):
-        m.box((1.04, 0.66, 0.10), (-0.53, 0, 0), body, "paint", bevel=0.04)
-        m.tube([(-1.0, 0.64, 0), (-0.94, 1.18, -0.02), (-0.3, 1.24, -0.02), (-0.04, 0.64, 0)], 0.04, body, "paint", sides=6)
+        m.box((1.04, 0.66, 0.10), (-0.53, 0, 0), door, "paint", bevel=0.04)
+        m.tube([(-1.0, 0.64, 0), (-0.94, 1.18, -0.02), (-0.3, 1.24, -0.02), (-0.04, 0.64, 0)], 0.04, door, "paint", sides=6)
     patch(m, 0.7, 0.42, (-0.9, 0.96, 1.01), RUST)
     patch(m, 0.5, 0.3, (1.7, 0.92, 1.0), m.tone(CREAM), (0, 0, 10))
     patch(m, 0.8, 0.4, (-0.3, 0.98, -1.01), RUST_DARK, (0, 180, 0))
 
 
-@find("wreck", "Nose Dive")
+@find("wreck", "Free Parking")
 def nose_dive(m, site):
-    """A pink saloon that came down nose first and stayed. Somebody has been up to its boot already."""
-    with m.moved((-0.6, 1.46, 0), (0, 15, -60)), scaled(m, 1.2):
-        _sedan(m, PINK, CREAM)
+    """A fat aqua saloon that drove up a rock and stayed there, standing on its tail. Its luggage went on without it."""
+    with m.moved((-1.6, 2.75, -0.1), (0, 12, 68)), scaled(m, 1.2):
+        with m.dented((2.4, 0.8, 0.5), 0.9, deep=0.22, way=(-1, 0.2, -0.3)):
+            _sedan(m, AQUA, CREAM, door=BRICK, wing=BRICK)
         solid_here(m, (5.1, 0.72, 1.9), (-0.15, 0.46, 0))
         solid_here(m, (2.2, 0.66, 1.56), (-0.2, 1.18, 0))
-        solid_here(m, (0.5, 0.6, 0.12), (0.84, 0.6, 1.48))
-        site.spot("two_hands", (-2.05, 1.25, 0.3), 20, high=True)
-        site.spot("small", (-2.25, 1.25, -0.42), -30, high=True)
-    ball(m, 2.7, (1.6, -0.6, -0.55), SAND, "sand", sides=14, rings=6, squash=0.2)
-    ball(m, 1.1, (3.1, -0.2, 0.7), SAND, "sand", sides=10, rings=5, squash=0.24)
-    m.solid_round(1.2, 0.42, (1.6, 0, -0.55))
+    site.also("nose_dive_rock")
     site.also("nose_dive_bits")
-    site.rail((0.25, 5.0, 0.62), (-2.68, -0.17, 0.18), (0, 0, -21.9))
-    site.spot("small", (2.75, 0.26, 2.62), 25)
-    site.spot("small", (1.5, 0, 3.3), -40)
-    site.spot("two_hands", (-3.9, 0, 1.4), 70)
-    site.spot("heavy", (-2.0, 0, -0.2), 15)
-    site.spot("small", (0.1, 0, 2.5), 0)
-    site.lamp((3.6, 0, 1.9))
-    site.spot("two_hands", (3.6, 0, 0.6), 70)                    # (on the sand beside it: room for a plank or a can)
+    site.rail((0.62, 4.6, 0.25), (0.6, -0.04, 1.55), (-18, 0, 0))
+    site.spot("small", (-0.1, 4.40, -0.2), 20, high=True)            # (up on the rock, level: what flew off the roof)
+    site.spot("two_hands", (-0.5, 4.40, -0.65), -30, high=True)
+    site.spot("small", (-3.6, 0.26, 2.7), 25)
+    site.spot("small", (-2.3, 0, 3.6), -40)
+    site.spot("small", (-1.0, 0, 2.9), 0)
+    site.spot("two_hands", (-4.7, 0, 1.4), 70)
+    site.spot("heavy", (3.4, 0, -0.8), 15)
+    site.spot("two_hands", (3.3, 0, 1.6), 70)                    # (on the sand beside it: room for a plank or a can)
+    site.lamp((-0.55, 2.42, 0.95))
+
+
+@bits(shadow=True, sight=SEEN)
+def nose_dive_rock(m):
+    """The rock it drove up, the sand its tail dug into, the ruts it came by."""
+    m.rounds = 2
+    m.box((3.3, 2.5, 3.3), (0.35, -0.1, -0.2), ROCK, "rock", (0, 8, 0), bevel=0.35, taper=0.82, wob=0.14)
+    m.box((2.3, 2.1, 2.3), (0.15, 2.28, -0.45), ROCK_RED, "rock", (0, -6, 0), bevel=0.42, taper=0.8, wob=0.07, lean=(3, -2))
+    m.box((1.5, 0.5, 1.3), (0.6, 4.26, -1.0), ROCK, "rock", (0, 24, 3), bevel=0.2, taper=0.7, wob=0.08)
+    m.box((1.2, 0.8, 1.0), (2.5, -0.1, 0.9), ROCK, "rock", (0, 30, 0), bevel=0.22, taper=0.7, wob=0.1)
+    ball(m, 2.1, (-3.3, -0.5, 0.2), SAND, "sand", sides=12, rings=5, squash=0.22)
+    _ruts(m, [(-3.3, 1.0), (-2.9, 2.6), (-1.9, 4.3), (-0.2, 5.4), (1.2, 5.9)], 1.5)
+    _stones(m, [(-4.9, -1.2, 0.34), (-4.4, -2.1, 0.22), (2.9, 2.6, 0.26), (1.6, 3.4, 0.18), (-0.6, -2.6, 0.3), (3.9, -1.9, 0.24)])
+    m.solid((2.7, 2.4, 2.7), (0.35, 0, -0.2), (0, 8, 0))
+    m.solid((2.0, 2.02, 2.0), (0.15, 2.36, -0.45), (0, -6, 0))
+    m.solid((0.9, 0.6, 0.8), (2.5, 0, 0.9), (0, 30, 0))
 
 
 @bits(shadow=True)
 def nose_dive_bits(m):
-    """The ladder somebody left against its tail, and a suitcase that burst."""
-    with m.moved((-3.6, 0, 0.18), (0, 0, -21.9)):
-        for z in (-0.27, 0.27):
-            m.box((0.09, 5.25, 0.07), (0, 0, z), m.tone(WOOD_PALE), "wood", (m.rnd.uniform(-1, 1), 0, 0), bevel=0.015, wob=0.02)
-        for k in range(11):
+    """The ladder somebody left against the rock, and a suitcase that burst."""
+    with m.moved((0.6, 0, 2.28), (-18, 0, 0)):
+        for x in (-0.27, 0.27):
+            m.box((0.09, 4.75, 0.07), (x, 0, 0), m.tone(WOOD_PALE), "wood", (0, 0, m.stray(1.0)), bevel=0.015, wob=0.02)
+        for k in range(10):
             if k != 6:
-                m.box((0.05, 0.06, 0.62), (0, 0.35 + k * 0.46, 0), m.tone(WOOD), "wood", (m.rnd.uniform(-5, 5), 0, 0), bevel=0.012)
-    with m.moved((2.75, 0, 2.62), (0, 25, 0)):
+                m.box((0.62, 0.06, 0.05), (0, 0.35 + k * 0.46, 0), m.tone(WOOD), "wood", (0, 0, m.stray(5)), bevel=0.012)
+    with m.moved((-3.6, 0, 2.7), (0, 25, 0)):
         m.box((0.86, 0.22, 0.58), (0, 0, 0), RED, "paint", bevel=0.05)
         m.box((0.74, 0.05, 0.46), (0, 0.19, 0), m.tone(CREAM), "cloth", bevel=0.02)
         m.box((0.86, 0.60, 0.16), (0, 0.16, -0.40), RED, "paint", (-24, 0, 0), bevel=0.05)
         m.box((0.2, 0.05, 0.05), (0, 0.06, 0.31), CREAM, "paint", bevel=0.01)
-    for x, z, turn, color, size in ((1.5, 3.3, 30, MINT, (0.62, 0.50)), (2.0, 4.1, -50, YELLOW, (0.5, 0.34)), (3.7, 3.4, 80, NAVY, (0.36, 0.72)), (0.9, 2.5, 10, CREAM, (0.44, 0.30))):
+    for x, z, turn, color, size in ((-2.3, 3.6, 30, MINT, (0.62, 0.50)), (-4.4, 3.5, -50, YELLOW, (0.5, 0.34)), (-3.0, 4.4, 80, NAVY, (0.36, 0.72)), (-1.0, 2.9, 10, CREAM, (0.44, 0.30))):
         m.box((size[0], 0.045, size[1]), (x, 0, z), color, "cloth", (0, turn, 0), bevel=0.018, wob=0.03)
-    m.lathe([(0.20, 0), (0.22, 0.02), (0.14, 0.06), (0.03, 0.07)], (0.3, 0, 3.4), CREAM, "paint", sides=12)
-    m.solid((0.86, 0.22, 0.58), (2.75, 0, 2.62), (0, 25, 0))
+    m.lathe([(0.20, 0), (0.22, 0.02), (0.14, 0.06), (0.03, 0.07)], (-1.9, 0, 4.2), CREAM, "paint", sides=12)
+    m.solid((0.86, 0.22, 0.58), (-3.6, 0, 2.7), (0, 25, 0))
 
 
 # --- Melon Run -------------------------------------------------------------------------------------
@@ -155,11 +196,23 @@ def spilled_load(m, site):
         site.spot("small", (-1.2, 0.44, -0.3), -40, high=True)
     m.solid((2.6, 1.4, 1.8), (0.55, 0.0, -1.45), (0, 20, 0))        # (the cab, upside down: level, so no corner is under the sand)
     with m.moved((3.2, -0.1, -2.5), (0, 0, -12)):
-        m.box((0.30, 6.6, 0.30), (0, 0, 0), WOOD_DARK, "wood", bevel=0.05, taper=0.72, wob=0.03, bend=(0.10, 0.06))
-        m.box((2.3, 0.16, 0.16), (0, 5.7, 0.14), m.tone(WOOD), "wood", (0, 0, 9), bevel=0.03)
+        m.box((0.44, 6.9, 0.44), (0, 0, 0), WOOD_DARK, "wood", bevel=0.06, taper=0.66, wob=0.03, bend=(0.14, 0.08))
+        m.box((2.7, 0.22, 0.22), (0, 5.7, 0.17), m.tone(WOOD), "wood", (0, 0, 9), bevel=0.04, sag=0.08)
         for x in (-0.95, 0.9):
-            m.cyl(0.07, 0.16, (x, 5.86 + x * 0.16, 0.14), MINT, "paint", sides=8)
-        solid_here(m, (0.3, 6.4, 0.3), (0, 0.1, 0))
+            m.cyl(0.10, 0.22, (x, 5.90 + x * 0.16, 0.17), MINT, "paint", sides=8)
+        solid_here(m, (0.36, 6.4, 0.36), (0, 0.1, 0))
+    # (the sign he did not read: a bend ahead, bent)
+    with m.moved((5.0, -0.1, 1.9), (0, -24, -13)):
+        m.box((0.22, 4.3, 0.22), (0, 0, 0), WOOD, "wood", bevel=0.04, taper=0.75, bend=(-0.12, 0.05))
+        with m.moved((-0.1, 3.5, 0.14), (0, 0, 45 + 9)):
+            with m.dented((0.3, 0.3, 0), 0.7, deep=0.18, way=(0, 0, -1)):
+                m.box((1.5, 1.5, 0.06), (0, -0.75, 0), YELLOW, "paint", bevel=0.02)
+                m.box((1.26, 1.26, 0.03), (0, -0.63, 0.03), m.tone(YELLOW, 0.04), "paint", bevel=0.01)
+            with m.moved((0, 0, 0.05), (0, 0, -54)):                                 # (the bend, drawn upright)
+                m.box((0.16, 0.5, 0.03), (-0.1, -0.5, 0), PLUM, "paint", bevel=0.01)
+                m.box((0.16, 0.5, 0.03), (0.0, -0.06, 0), PLUM, "paint", (0, 0, -38), bevel=0.01)
+                m.extrude([(-0.22, 0), (0.22, 0), (0, 0.3)], 0.03, (0.3, 0.3, 0), PLUM, "paint", (0, 0, -38))
+        solid_here(m, (0.22, 3.4, 0.22), (0, 0.1, 0))
     m.tube([(3.49, 5.83, -2.36), (2.9, 3.4, -1.9), (2.3, 1.6, -1.0), (2.2, 0.5, 0.0), (2.6, 0.03, 1.0), (3.6, 0.03, 1.6)], 0.025, PLUM, "rubber", sides=5)
     m.tube([(5.30, 5.44, -2.36), (5.45, 3.2, -2.1), (5.4, 1.2, -1.6), (5.0, 0.03, -0.7)], 0.025, PLUM, "rubber", sides=5)
     site.also("spilled_melons")
@@ -168,7 +221,7 @@ def spilled_load(m, site):
     site.spot("small", (1.3, 0.42, 3.0), -30)
     site.spot("two_hands", (-0.4, 0, 2.6), 60)
     site.spot("small", (4.4, 0, -1.3), 0)
-    site.lamp((0.6, 0, 1.6))
+    site.lamp((1.35, 1.34, -0.95))                            # (on the cab's belly, where he looked for what broke)
 
 
 @bits()
@@ -193,6 +246,8 @@ def spilled_melons(m):
         crate(m, (0.8, 0.6, 0.5), (0, 0, 0), rot=(0, 0, 0))
         m.box((0.9, 0.04, 0.12), (0.2, 0, 0.5), m.tone(WOOD_PALE), "wood", (0, 25, 0), bevel=0.01)
         m.box((0.8, 0.04, 0.12), (-0.3, 0, 0.8), m.tone(WOOD), "wood", (0, -40, 0), bevel=0.01)
+    _ruts(m, [(5.6, 6.2), (4.6, 4.0), (3.2, 2.0), (1.6, 0.4)], 1.5)             # (how he came: off the track, sideways)
+    _stones(m, [(4.4, -3.3, 0.3), (5.2, -2.4, 0.2), (-4.6, -2.2, 0.32), (-5.2, 0.6, 0.2), (2.4, 5.2, 0.24)])
     m.solid((0.8, 0.5, 0.6), (-2.6, 0, 2.3), (0, 15, 0))
     m.solid((0.8, 0.42, 0.6), (1.3, 0, 3.0), (0, -30, 0))
     m.solid((0.8, 0.6, 0.5), (0.3, 0, 4.3), (0, 70, 0))
@@ -234,6 +289,7 @@ def tail_end(m, site):
         patch(m, 0.8, 0.5, (-1.9, 0.25, 0.2), TIN, (-90, 30, 0))
         solid_here(m, (5.6, 0.24, 1.7), (-2.8, 0, 0))
         site.spot("two_hands", (-5.0, 0.26, 0.1), 40, high=True)
+        site.lamp((-5.25, 0.25, 0.55))                            # (on the wing's high end, over the rock)
     site.also("chute_cactus", (3.6, 0, -2.6), (0, -25, 0))
     site.also("last_seat", (-3.9, 0, 2.4), (0, 35, 0))
     site.spot("small", (-3.68, 0.83, 2.61), 35)
@@ -241,7 +297,10 @@ def tail_end(m, site):
     site.spot("two_hands", (3.2, 0, -0.6), -20)
     site.spot("heavy", (2.4, 0, 3.9), 10)
     site.spot("small", (-2.9, 0, 3.6), 80)
-    site.lamp((-1.6, 0, 3.3))
+    _ruts(m, [(-0.6, -2.6), (1.6, -3.8), (3.6, -4.6), (4.9, -4.9)], 1.9, wide=0.6)    # (the furrow it ploughed coming down)
+    _stones(m, [(2.2, -2.6, 0.3), (4.6, -3.9, 0.22), (-4.6, -0.8, 0.34), (-5.2, 0.3, 0.2), (4.9, 4.6, 0.26), (-1.9, 5.0, 0.2)])
+    for x, z in ((1.2, -3.3), (3.3, -4.4), (5.0, 0.6)):                               # (what came off on the way)
+        m.box((m.uneven(0.8, 0.3), 0.05, m.uneven(0.5, 0.3)), (x, 0, z), m.tone(TIN), "paint", (m.stray(8), m.stray(90), m.stray(10)), bevel=0.015)
     site.spot("two_hands", (-3.6, 0, 1.2), 60)                    # (on the sand beside it: room for a plank or a can)
 
 
@@ -351,8 +410,8 @@ def school_bus(m, site):
                 m.box((0.08, 1.85, 1.0), (0, 0, 0.5), m.tone(YELLOW, 0.06), "paint", bevel=0.03)
                 m.box((0.09, 0.6, 0.6), (0, 0.95, 0.5), PLUM, "paint", bevel=0.01)
             # (on the roof: a stovepipe, an aerial, a chair)
-            m.tube([(2.2, 2.85, -0.75), (2.2, 3.5, -0.75), (2.35, 3.75, -0.7), (2.4, 4.2, -0.7)], 0.085, TIN, "paint", sides=7)
-            m.lathe([(0.2, 0), (0.03, 0.14)], (2.4, 4.22, -0.7), RUST_DARK, "paint", (6, 0, -8), sides=8)
+            m.tube([(2.2, 2.85, -0.75), (2.2, 3.7, -0.75), (2.42, 4.1, -0.7), (2.36, 4.7, -0.66), (2.52, 5.3, -0.66)], 0.10, TIN, "paint", sides=7)
+            m.lathe([(0.26, 0), (0.04, 0.18)], (2.52, 5.32, -0.66), RUST_DARK, "paint", (6, 0, -8), sides=8)
             m.tube([(-2.5, 2.9, -0.8), (-2.45, 4.6, -0.78)], 0.03, CAGE, "paint", sides=5)
             for y, w in ((4.5, 0.9), (4.2, 0.7), (3.9, 0.5)):
                 m.tube([(-2.46, y, -0.78 - w / 2), (-2.46, y + 0.04, -0.78 + w / 2)], 0.02, CAGE, "paint", sides=4)
@@ -387,7 +446,20 @@ def school_bus(m, site):
         m.tube([(-3.1, 2.75, 1.15), (-3.8, 2.42, 1.4), (-4.5, 2.36, 1.65), (-5.0, 2.5, 1.86)], 0.015, CANVAS, "cloth", sides=4)
         for x, color, size in ((-3.55, CREAM, (0.5, 0.62)), (-4.15, RED, (0.42, 0.5)), (-4.65, MINT, (0.34, 0.66))):
             m.box((size[0], size[1], 0.03), (x, 2.42 - size[1] - (x + 3.1) * -0.02, 1.3 + (-3.1 - x) * 0.36), color, "cloth", (0, -20, m.stray(5)), bevel=0.01)
+        # (his flag: a mast lashed to the back corner, bunting down to the bonnet)
+        m.box((0.26, 7.0, 0.26), (-3.25, -0.1, -1.5), WOOD_DARK, "wood", bevel=0.05, lean=(-4, 3), taper=0.6, bend=(0.12, -0.06))
+        with m.moved((-3.7, 6.05, -1.18), (0, 14, 6)):
+            for k, color in enumerate((RED, CREAM, RED)):
+                m.box((1.5 - k * 0.12, 0.27, 0.03), (0.72 - k * 0.06, 0.28 * k, 0), color, "cloth", (0, 0, m.stray(2)), bevel=0.01, sag=0.05)
+        line = [(-3.62, 6.0, -1.2), (-1.6, 4.3, -0.6), (0.9, 3.25, -0.1), (3.2, 2.2, 0.3), (4.25, 1.5, 0.5)]
+        m.tube(line, 0.015, CANVAS, "cloth", sides=4)
+        for k in range(1, 12):
+            t = k / 12 * (len(line) - 1)
+            a, b = line[int(t)], line[min(int(t) + 1, len(line) - 1)]
+            at = [a[i] + (b[i] - a[i]) * (t - int(t)) for i in range(3)]
+            m.extrude([(-0.14, 0), (0.14, 0), (0, -0.34)], 0.025, (at[0], at[1], at[2]), (RED, MINT, CREAM, ORANGE)[k % 4], "cloth", (0, 12, m.stray(10)))
         solid_here(m, (0.14, 2.5, 0.14), (-5.1, 0, 1.9))
+        solid_here(m, (0.24, 6.6, 0.24), (-3.4, 0, -1.42))
         solid_here(m, (6.0, 0.16, 2.4), (0, FLOOR - 0.15, 0))
         solid_here(m, (6.0, 2.1, 0.12), (0, FLOOR, -1.15))
         solid_here(m, (4.5, 2.1, 0.12), (-0.75, FLOOR, 1.15))
@@ -401,9 +473,9 @@ def school_bus(m, site):
         site.spot("small", (0.52, FLOOR + 0.47, -0.65), 0)
         site.spot("small", (-0.6, FLOOR + 0.47, 0.72), 30)
         site.spot("small", (2.72, 1.20, 0.45), -20)
-        site.spot("two_hands", (-1.4, 3.02, 0.2), 50, high=True)
+        site.spot("two_hands", (-1.2, 3.05, 0.25), 80, high=True)
         site.spot("heavy", (-4.3, 0, -1.6), 20)
-        site.lamp((3.6, 1.5, 0.2))
+        site.lamp((1.58, 1.9, 1.3))                              # (hung under the roof's edge, by the door)
     site.also("school_bus_inside", BUS_AT, BUS_TURN)
     site.spot("two_hands", (2.5, 0, 3.6), 15)                    # (on the sand beside it: room for a plank or a can)
 
@@ -430,6 +502,8 @@ def school_bus_inside(m):
     m.box((1.5, 0.02, 0.9), (0.6, FLOOR, 0.3), NAVY, "cloth", (0, 12, 0), bevel=0.008)
     for x, z, color in ((-1.5, -1.08, RED), (-0.5, -1.08, RED), (0.5, 1.08, MINT), (-2.5, 1.08, MINT)):
         m.box((0.42, 0.86, 0.04), (x - 0.25, 1.50, z), m.tone(color), "cloth", (0, 0, m.stray(3)), bevel=0.015)
+    _ruts(m, [(4.4, 0.2), (5.0, 2.2), (5.5, 5.2)], 1.6)                               # (where it was towed in)
+    _stones(m, [(4.6, -1.3, 0.24), (-4.4, 3.4, 0.3), (-3.2, 4.4, 0.2), (1.2, 3.9, 0.22)], mat="sand")
     m.solid((1.95, 0.5, 0.82), (-1.95, FLOOR, -0.68))
     m.solid((0.5, 0.46, 0.92), (0.45, FLOOR, -0.65))
     m.solid((0.5, 0.7, 0.5), (2.2, FLOOR, -0.75))
@@ -437,23 +511,173 @@ def school_bus_inside(m):
     m.solid((0.6, 0.45, 0.5), (-0.6, FLOOR, 0.72), (0, 10, 0))
 
 
+# --- Low Tide --------------------------------------------------------------------------------------
+
+BOAT_AT, BOAT_TURN = (0.3, 0, -1.0), (0, 14, 0)
+DECK = 1.45
+HULL = [(-3.6, 1.05, 0.30, 1.80), (-2.6, 1.25, 0.12, 1.72), (-1.0, 1.38, 0.0, 1.66), (0.8, 1.32, 0.02, 1.68),
+        (2.2, 1.02, 0.18, 1.82), (3.3, 0.52, 0.50, 2.05), (4.0, 0.05, 1.00, 2.30)]      # (x, half its beam, its keel, its rail)
+
+
+def _hull(m, low, high):
+    """A fishing boat's hull, bow to +x: the bottom in one colour up to the water line, the boards above it in another."""
+    rows = []
+    for x, b, k, s in HULL:
+        water = k + (s - k) * 0.5
+        rows.append([(x, k, 0.03), (x, k + (water - k) * 0.4, b * 0.6), (x, water, b * 0.94), (x, s, b), (x, s, max(0.02, b - 0.09)), (x, DECK - 0.05, max(0.02, b * 0.95 - 0.09))])
+    for color, rings in ((low, (0, 1, 2)), (high, (2, 3, 4, 5))):
+        verts, faces = [], []
+        n = len(rings)
+        for side in (1, -1):
+            first = len(verts)
+            for row in rows:
+                verts += [(row[r][0], row[r][1], row[r][2] * side) for r in rings]
+            for i in range(len(rows) - 1):
+                for j in range(n - 1):
+                    a, b, c, d = first + i * n + j, first + (i + 1) * n + j, first + (i + 1) * n + j + 1, first + i * n + j + 1
+                    faces.append((a, b, c, d) if side > 0 else (a, d, c, b))
+        m._part(verts, faces, (0, 0, 0), color, "paint", (0, 0, 0), 0.0)
+    stern = rows[0][:4]
+    m._part([(x, y, z) for x, y, z in stern] + [(x, y, -z) for x, y, z in reversed(stern)], [tuple(range(8))], (0, 0, 0), high, "paint", (0, 0, 0), 0.0)
+    m.box((0.09, 0.42, 2.0), (-3.56, DECK - 0.05, 0), high, "paint", bevel=0.02)
+    deck = [(x, max(0.02, b * 0.95 - 0.08)) for x, b, k, s in HULL]
+    m.extrude(deck + [(x, -z) for x, z in reversed(deck)], 0.1, (0, DECK - 0.1, 0), WOOD_PALE, "wood", along="y")
+
+
+@find("wreck", "Low Tide")
+def desert_boat(m, site):
+    """A fishing boat, high and dry and a long way from any water. He is still fishing."""
+    m.rounds = 1
+    with m.moved(BOAT_AT, BOAT_TURN):
+        with m.crooked((7.6, 3.6, 2.8), lean=(0, 8), sag=0.14):
+            _hull(m, BRICK, CREAM)
+            for x, z in ((0.8, 1.27), (-1.0, 1.33)):
+                m.cyl(0.17, 0.07, (x, 1.22, z), PLUM, "paint", sides=10, lie="z")
+            patch(m, 0.7, 0.4, (-2.3, 1.05, 1.2), RUST)
+            patch(m, 0.5, 0.34, (2.0, 1.3, 1.02), AQUA, (0, 14, 0))
+            # (the wheelhouse: open at the back)
+            for z in (-0.95, 0.95):
+                m.box((1.8, 0.95, 0.08), (-0.4, DECK, z), m.tone(CREAM, 0.05), "paint", bevel=0.03)
+                for x in (-1.26, -0.4, 0.46):
+                    m.box((0.12, 1.2, 0.1), (x, DECK + 0.93, z), m.tone(CREAM, 0.05), "paint", bevel=0.02)
+                m.box((1.9, 0.14, 0.1), (-0.4, DECK + 2.0, z), CREAM, "paint", bevel=0.02)
+            m.box((0.08, 0.95, 1.9), (0.5, DECK, 0), m.tone(CREAM, 0.05), "paint", bevel=0.03)
+            for z in (-0.9, 0.0, 0.9):
+                m.box((0.1, 1.2, 0.12), (0.5, DECK + 0.93, z), CREAM, "paint", bevel=0.02)
+            m.box((2.5, 0.14, 2.3), (-0.5, DECK + 2.12, 0), AQUA, "paint", (0, 0, -3), bevel=0.05, sag=0.09)
+            m.box((0.3, 0.06, 1.7), (0.3, DECK + 0.9, 0), m.tone(WOOD), "wood", bevel=0.012)
+            m.lathe([(0.26, 0), (0.30, 0.03), (0.26, 0.06), (0.22, 0.03), (0.26, 0)], (0.05, DECK + 1.3, -0.35), PLUM, "paint", (0, 0, 62), sides=10)
+            m.cyl(0.03, 0.4, (0.25, DECK + 1.18, -0.35), PLUM, "paint", (0, 0, 62), sides=6)
+            # (the mast, what is left of the sail, a rag at the top)
+            m.box((0.22, 5.9, 0.22), (1.75, DECK - 0.1, 0), WOOD_DARK, "wood", bevel=0.04, taper=0.55, lean=(3, 0), bend=(0.1, 0.0))
+            m.box((3.0, 0.13, 0.13), (0.6, 5.25, 0.14), m.tone(WOOD), "wood", (0, 0, -11), bevel=0.03, sag=0.08)
+            for k, (x, long, color) in enumerate(((1.4, 1.1, CREAM), (0.75, 1.5, CANVAS), (0.1, 0.8, CREAM), (-0.5, 1.25, CANVAS))):
+                m.box((0.56, long, 0.03), (x, 5.3 + (x - 0.6) * 0.19 - long, 0.14), m.tone(color, 0.05), "cloth", (0, 0, m.stray(6)), bevel=0.01, taper=0.8)
+            m.box((0.9, 0.5, 0.03), (2.6, 6.55, 0), RED, "cloth", (0, 0, -8), bevel=0.01, sag=0.06)
+            rope(m, [(2.05, 7.2, 0), (3.2, 4.2, 0), (3.95, 2.3, 0)], 0.02)
+            rope(m, [(2.05, 7.2, 0), (-1.0, 4.8, 0), (-3.55, 1.85, 0)], 0.02)
+            for k in range(1, 8):
+                m.extrude([(-0.13, 0), (0.13, 0), (0, -0.3)], 0.025, (2.05 - k * 0.62, 7.2 - k * 0.6, 0), (RED, MINT, CREAM, ORANGE)[k % 4], "cloth", (0, m.stray(20), m.stray(10)))
+            # (his chair in the stern, his rod over the side)
+            with m.moved((-2.5, DECK, -0.1), (0, 15, 0)):
+                for x in (-0.3, 0.3):
+                    m.box((0.05, 1.25, 0.06), (x, 0, 0.35), WOOD, "wood", (-52, 0, 0), bevel=0.012)
+                    m.box((0.05, 0.9, 0.06), (x, 0, -0.45), WOOD, "wood", (48, 0, 0), bevel=0.012)
+                for k in range(5):
+                    m.box((0.56, 0.03, 0.2), (0, 0.12 + k * 0.125, 0.18 - k * 0.165), ORANGE if k % 2 else CREAM, "cloth", (-52, 0, 0), bevel=0.01)
+            m.tube([(-2.5, DECK + 0.5, 0.4), (-2.55, 2.75, 1.9), (-2.6, 3.2, 2.75)], 0.025, WOOD_DARK, "wood", sides=5)
+            m.tube([(-2.6, 3.2, 2.75), (-2.6, 0.03, 3.2)], 0.012, CREAM, "cloth", sides=4)
+            tyre(m, (-0.4, 0.95, 1.42), (97, 0, 0), r=0.36, wide=0.2)
+            tyre(m, (2.5, 1.2, 1.0), (97, 14, 0), r=0.36, wide=0.2)
+        solid_here(m, (6.0, DECK - 0.15, 2.0), (-0.4, 0.15, 0.15))
+        solid_here(m, (0.9, 0.8, 0.8), (3.2, 0.6, 0.15))
+        for z in (-0.95, 0.95):
+            solid_here(m, (1.8, 2.1, 0.12), (-0.4, DECK, z + 0.33))
+        solid_here(m, (0.12, 2.1, 2.0), (0.5, DECK, 0.33))
+        solid_here(m, (2.4, 0.14, 2.3), (-0.5, DECK + 2.12, 0.5))
+        solid_here(m, (0.3, 0.06, 1.7), (0.3, DECK + 0.9, 0.33))
+        round_here(m, 0.14, 2.6, (1.78, DECK, 0.38))
+        site.rail((0.62, 2.3, 0.25), (-1.6, -0.06, 1.90), (-18, 14, 0))
+        site.spot("small", (0.3, DECK + 0.98, 0.7), 0, high=True)
+        site.spot("small", (-0.5, DECK + 0.02, 0.3), 30, high=True)
+        site.spot("two_hands", (-2.6, DECK + 0.02, 0.75), 0, high=True)
+        site.spot("small", (2.6, DECK + 0.02, 0.2), -20, high=True)
+        site.spot("two_hands", (-0.5, 0, 3.6), 80)
+        site.spot("heavy", (2.9, 0, 3.2), 10)
+        site.spot("small", (-4.4, 0, 2.4), 0)
+        site.lamp((1.2, 1.71, 1.43))                               # (on the rail, the side people come from)
+    site.also("desert_boat_bits", BOAT_AT, BOAT_TURN)
+
+
+@bits(shadow=True)
+def desert_boat_bits(m):
+    """What holds it up and what he threw out: the props, the ladder, the anchor on its chain, the furrow its keel cut."""
+    m.rounds = 1
+    ball(m, 2.6, (-0.4, -0.55, 0.1), SAND, "sand", sides=12, rings=5, squash=0.18)
+    post(m, 0.17, 1.75, (0.3, -0.1, 2.15), WOOD_DARK, lean=(3, -24))
+    post(m, 0.15, 1.9, (2.9, -0.1, 1.7), WOOD, lean=(-4, -22))
+    post(m, 0.17, 1.75, (-0.6, -0.1, -1.95), WOOD_DARK, lean=(-3, 25))
+    post(m, 0.16, 1.3, (3.5, -0.1, 0.1), WOOD, lean=(6, 0))
+    with m.moved((-1.6, 0, 2.25), (-18, 0, 0)):
+        for x in (-0.27, 0.27):
+            m.box((0.08, 2.4, 0.07), (x, 0, 0), m.tone(WOOD_PALE), "wood", (0, 0, m.stray(1.5)), bevel=0.015)
+        for k in range(5):
+            m.box((0.62, 0.06, 0.05), (0, 0.3 + k * 0.44, 0), m.tone(WOOD), "wood", (0, 0, m.stray(5)), bevel=0.012)
+    # (the anchor, thrown out on its chain; it did not hold either)
+    m.tube([(3.95, 2.2, 0.3), (4.2, 1.0, 0.9), (4.3, 0.07, 1.6), (4.5, 0.05, 2.4)], 0.04, CAGE, "paint", sides=5)
+    with m.moved((4.5, 0.06, 2.4), (8, -60, 0)), scaled(m, 1.4):
+        m.box((0.09, 0.09, 0.95), (0, 0, 0.47), CAGE, "paint", bevel=0.02)
+        m.tube([(-0.42, 0.05, 0.62), (-0.3, 0.05, 0.86), (0, 0.05, 0.96), (0.3, 0.05, 0.86), (0.42, 0.05, 0.62)], 0.05, CAGE, "paint", sides=5)
+        for x in (-1, 1):
+            m.box((0.2, 0.05, 0.22), (x * 0.42, 0.02, 0.6), CAGE, "paint", (0, x * 25, 0), bevel=0.015)
+        m.box((0.07, 0.56, 0.07), (0, -0.1, 0.06), CAGE, "paint", (0, 0, 14), bevel=0.02)
+    # (what he has caught)
+    m.lathe([(0.02, 0), (0.09, 0.02), (0.09, 0.14), (0.02, 0.16)], (-2.6, 0, 3.2), TIN, "paint", (70, 20, 0), sides=7)
+    for x, turn in ((-4.5, 4), (-5.5, -9)):
+        m.box((1.5, 0.03, m.uneven(0.6, 0.15)), (x, -0.008, 0.05 + (x + 5.0) * 0.12), m.tone(RUT, 0.05), "sand", (0, turn, 0), bevel=0.012, wob=0.03)
+    _stones(m, [(4.9, -1.2, 0.3), (5.4, 0.2, 0.2), (-3.6, 3.3, 0.26), (1.2, 4.3, 0.2), (-4.9, -1.6, 0.3), (0.9, -2.9, 0.24)])
+    m.solid((0.2, 1.3, 0.2), (0.3, 0, 2.0))
+    m.solid((0.2, 1.3, 0.2), (-0.6, 0, -1.8))
+
+
 # --- The boards at the road ---------------------------------------------------------------------------
 
 @sign()
 def nose_dive_sign(m):
-    arrow_board(m, ["FREE CAR", "RUNS GREAT"], AQUA, CREAM)
+    top = arrow_board(m, ["PARKING", "GOOD VIEW"], AQUA, CREAM, second=BRICK)
+    tyre(m, (0, top - 0.12, -0.14), (90, 0, 0), r=0.55, wide=0.28, hub=CREAM)             # (a wheel that did not make it up)
 
 
 @sign()
 def spilled_load_sign(m):
-    arrow_board(m, ["MELONS", "FREE NOW"], GREEN, CREAM)
+    top = arrow_board(m, ["MELONS", "FREE NOW"], GREEN, CREAM, second=FLESH)
+    ball(m, 0.46, (0, top - 0.1, 0), GREEN, "toy", sides=10, rings=6, squash=0.9, rot=(0, 0, 12))     # (one on a spike)
+    m.extrude([(0, 0), (0.5, 0.16), (0.42, 0.42)], 0.07, (0.05, top + 0.36, 0.1), FLESH, "toy", (0, 30, 0), bevel=0.02)
 
 
 @sign()
 def tail_end_sign(m):
-    arrow_board(m, ["AIRPORT", "SORT OF"], CREAM, RED)
+    top = arrow_board(m, ["AIRPORT", "SORT OF"], CREAM, RED)
+    with m.moved((0, top + 0.02, 0), (0, 25, -32)):                                       # (a little plane, coming down)
+        m.lathe([(0.05, 0), (0.2, 0.25), (0.22, 0.8), (0.1, 1.5), (0.03, 1.6)], (0, 0, 0), CREAM, "paint", (0, 0, -90), sides=8)
+        m.box((0.36, 0.06, 1.9), (0.62, -0.03, 0), RED, "paint", bevel=0.02, taper=0.9)
+        m.box((0.24, 0.05, 0.7), (1.5, -0.02, 0), RED, "paint", bevel=0.02)
+        m.box((0.3, 0.36, 0.05), (1.48, 0.0, 0), CREAM, "paint", (0, 0, -20), bevel=0.02)
+        m.box((0.05, 0.7, 0.12), (-0.02, -0.35, 0), PLUM, "paint", (30, 0, 0), bevel=0.01)
 
 
 @sign()
 def school_bus_sign(m):
-    arrow_board(m, ["SCHOOL", "IS OUT"], YELLOW, PLUM)
+    top = arrow_board(m, ["SCHOOL", "IS OUT"], YELLOW, PLUM)
+    m.box((0.14, 0.14, 1.1), (0, top - 0.3, 0.35), WOOD, "wood", bevel=0.03)                    # (the bell, for nobody)
+    m.lathe([(0.34, 0), (0.30, 0.06), (0.2, 0.32), (0.12, 0.44), (0.03, 0.47)], (0, top - 0.82, 0.78), ORANGE, "paint", sides=10)
+    m.cyl(0.07, 0.1, (0, top - 0.9, 0.78), PLUM, "paint", sides=6)
+
+
+@sign()
+def desert_boat_sign(m):
+    top = arrow_board(m, ["SEA VIEW", "SOON"], NAVY, CREAM, second=AQUA)
+    with m.moved((0, top - 0.5, 0.2), (90, 0, 0)):                                              # (a life ring, in case)
+        m.lathe([(0.30, 0), (0.42, 0.11), (0.54, 0), (0.42, -0.11), (0.30, 0)], (0, 0, 0), ORANGE, "paint", sides=12)
+        for k in range(4):
+            m.box((0.3, 0.26, 0.12), (math.cos(k * math.tau / 4 + 0.6) * 0.42, -0.13, math.sin(k * math.tau / 4 + 0.6) * 0.42), CREAM, "paint", (0, -math.degrees(k * math.tau / 4 + 0.6), 0), bevel=0.04)

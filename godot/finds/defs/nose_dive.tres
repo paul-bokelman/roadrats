@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 id = &"nose_dive"
-title = "Nose Dive"
+title = "Free Parking"
 kind = &"wreck"
 scene = ExtResource("2")
 sign = ExtResource("3")

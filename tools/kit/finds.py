@@ -122,8 +122,8 @@ class Site:
             nodes.append(f'[node name="Rail{i}" type="StaticBody3D" parent="Rails"]\nposition = Vector3({_v(at)})' + _turned(rot) + "\ncollision_layer = 64\ncollision_mask = 0")
             nodes.append(f'[node name="Shape" type="CollisionShape3D" parent="Rails/Rail{i}"]\nshape = SubResource("rail{i}")')
         nodes.append(f'[node name="Lamp" type="Node3D" parent="."]\nposition = Vector3({_v(self.lantern)})\nvisible = false')
-        nodes.append('[node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]\ncast_shadow = 0')     # (only its model: nothing solid stands where no lamp is seen)
-        nodes.append('[node name="Light" type="OmniLight3D" parent="Lamp"]\nposition = Vector3(0, 0.2, 0)\nlight_color = Color(1, 0.78, 0.46, 1)\nlight_energy = 2.5\nomni_range = 9.0\nomni_attenuation = 1.4')
+        nodes.append('[node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]\ntransform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)\ncast_shadow = 0')     # (only its model: nothing solid stands where no lamp is seen)
+        nodes.append('[node name="Light" type="OmniLight3D" parent="Lamp"]\nposition = Vector3(0, 0.35, 0)\nlight_color = Color(1, 0.78, 0.46, 1)\nlight_energy = 4.0\nomni_range = 13.0\nomni_attenuation = 1.2')
         return "\n\n".join(["[gd_scene format=3]", "\n".join(head)] + shapes + nodes) + "\n"
 
 

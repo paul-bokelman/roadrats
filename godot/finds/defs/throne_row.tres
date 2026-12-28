@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FindDef" format=3]
+
+[ext_resource type="Script" path="res://finds/find_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://finds/places/throne_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/finds/throne_row_sign.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"throne_row"
+title = "Best Seats In The House"
+kind = &"shack"
+scene = ExtResource("2")
+sign = ExtResource("3")

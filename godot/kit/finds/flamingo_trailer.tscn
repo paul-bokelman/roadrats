@@ -30,7 +30,7 @@ size = Vector3(0.95, 0.56, 2.2)
 size = Vector3(1.96, 0.95, 0.6)
 
 [sub_resource type="BoxShape3D" id="solid10"]
-size = Vector3(1.1, 0.26, 0.6)
+size = Vector3(1.1, 0.26, 0.8)
 
 [node name="FlamingoTrailer" type="StaticBody3D"]
 
@@ -74,5 +74,5 @@ position = Vector3(-1.9, 1.025, -3.52)
 shape = SubResource("solid9")
 
 [node name="Solid10" type="CollisionShape3D" parent="."]
-position = Vector3(-1, 0.13, -0.95)
+position = Vector3(-1, 0.13, -1.05)
 shape = SubResource("solid10")

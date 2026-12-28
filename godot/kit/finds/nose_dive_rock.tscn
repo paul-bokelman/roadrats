@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/finds/nose_dive_rock.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(2.7, 2.4, 2.7)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(2, 2.02, 2)
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(0.9, 0.6, 0.8)
+
+[node name="NoseDiveRock" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+visibility_range_end = 900.0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0.35, 1.2, -0.2)
+rotation = Vector3(0, 0.139626, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0.15, 3.37, -0.45)
+rotation = Vector3(0, -0.10472, 0)
+shape = SubResource("solid2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(2.5, 0.3, 0.9)
+rotation = Vector3(0, 0.523599, 0)
+shape = SubResource("solid3")

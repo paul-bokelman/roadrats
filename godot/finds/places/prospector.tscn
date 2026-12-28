@@ -18,26 +18,26 @@ position = Vector3(0, 0, 0)
 [node name="Spots" type="Node3D" parent="."]
 
 [node name="Spot1" type="Marker3D" parent="Spots"]
-position = Vector3(-2.619, 0, -2.217)
+position = Vector3(-1.33, 0, -2.379)
 rotation = Vector3(0, 0.34907, 0)
 script = ExtResource("spot")
 suits = &"small"
 
 [node name="Spot2" type="Marker3D" parent="Spots"]
-position = Vector3(-2.158, 0, -0.7886)
-rotation = Vector3(0, -1.2217, 0)
+position = Vector3(-2.08, 0, -1.08)
+rotation = Vector3(0, -1.7453, 0)
 script = ExtResource("spot")
 suits = &"two_hands"
 
 [node name="Spot3" type="Marker3D" parent="Spots"]
-position = Vector3(2.893, 5.099, -1.82)
+position = Vector3(3.191, 3.405, -2.024)
 rotation = Vector3(0, 0.5236, 0)
 script = ExtResource("spot")
 suits = &"small"
 high = true
 
 [node name="Spot4" type="Marker3D" parent="Spots"]
-position = Vector3(2.552, 0, -0.09943)
+position = Vector3(3.352, 0, 0.1006)
 script = ExtResource("spot")
 suits = &"heavy"
 
@@ -61,15 +61,16 @@ suits = &"two_hands"
 [node name="Rails" type="Node3D" parent="."]
 
 [node name="Lamp" type="Node3D" parent="."]
-position = Vector3(-1.27, 0.66, 3.7)
+position = Vector3(-3.318, 2.1, 0.5836)
 visible = false
 
 [node name="Lantern" parent="Lamp" instance=ExtResource("find_lantern")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="Lamp"]
-position = Vector3(0, 0.2, 0)
+position = Vector3(0, 0.35, 0)
 light_color = Color(1, 0.78, 0.46, 1)
-light_energy = 2.5
-omni_range = 9.0
-omni_attenuation = 1.4
+light_energy = 4.0
+omni_range = 13.0
+omni_attenuation = 1.2

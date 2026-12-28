@@ -3,7 +3,7 @@ extends TestSuite
 
 const MOST_TRIANGLES := 14000        ## in one find, the lantern apart
 const MOST_PIECES := 3               ## kit pieces in one find, the lantern apart
-const ROOM := 6.5                    ## metres from the middle: nothing of a find is further out
+const ROOM := 7.0                    ## metres from the middle: nothing of a find is further out
 const PLANK := Vector3(3.1, 0.25, 0.5)  ## what a spot for two hands has room for, along its x
 const APART := 0.35                   ## metres between two spots, at least
 const PLACES: Array[StringName] = [&"wreck", &"shack", &"camp", &"wreck", &"shack", &"camp", &"shack"]

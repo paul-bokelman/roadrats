@@ -11,6 +11,6 @@ size = Vector3(0.86, 0.22, 0.58)
 visibility_range_end = 150.0
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(2.75, 0.11, 2.62)
+position = Vector3(-3.6, 0.11, 2.7)
 rotation = Vector3(0, 0.436332, 0)
 shape = SubResource("solid1")
