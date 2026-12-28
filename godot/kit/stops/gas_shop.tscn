@@ -6,7 +6,7 @@
 size = Vector3(8.4, 0.05, 5.4)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(8.4, 3, 0.2)
+size = Vector3(8.4, 0.4, 5.4)
 
 [sub_resource type="BoxShape3D" id="solid3"]
 size = Vector3(0.2, 3, 5.4)
@@ -15,16 +15,28 @@ size = Vector3(0.2, 3, 5.4)
 size = Vector3(0.2, 3, 5.4)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(5.2, 3, 0.2)
+size = Vector3(3.45, 3, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(1.7, 3, 0.2)
+size = Vector3(3.75, 3, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(1.5, 0.6, 0.2)
+size = Vector3(1.2, 0.7, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid8"]
-size = Vector3(8.4, 0.4, 5.4)
+size = Vector3(0.7, 2.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="solid9"]
+size = Vector3(3.8, 0.9, 0.2)
+
+[sub_resource type="BoxShape3D" id="solid10"]
+size = Vector3(0.7, 2.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="solid11"]
+size = Vector3(1.7, 2.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="solid12"]
+size = Vector3(8.4, 0.6, 0.2)
 
 [node name="GasShop" type="StaticBody3D"]
 
@@ -35,7 +47,7 @@ position = Vector3(0, 0.025, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.5, -2.6)
+position = Vector3(0, 3.2, 0)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
@@ -47,17 +59,33 @@ position = Vector3(4.1, 1.5, 0)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(-1.6, 1.5, 2.6)
+position = Vector3(-2.475, 1.5, -2.6)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
-position = Vector3(3.35, 1.5, 2.6)
+position = Vector3(2.325, 1.5, -2.6)
 shape = SubResource("solid6")
 
 [node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(1.75, 2.7, 2.6)
+position = Vector3(-0.15, 2.65, -2.6)
 shape = SubResource("solid7")
 
 [node name="Solid8" type="CollisionShape3D" parent="."]
-position = Vector3(0, 3.2, 0)
+position = Vector3(-3.85, 1.2, 2.6)
 shape = SubResource("solid8")
+
+[node name="Solid9" type="CollisionShape3D" parent="."]
+position = Vector3(-1.6, 0.45, 2.6)
+shape = SubResource("solid9")
+
+[node name="Solid10" type="CollisionShape3D" parent="."]
+position = Vector3(0.65, 1.2, 2.6)
+shape = SubResource("solid10")
+
+[node name="Solid11" type="CollisionShape3D" parent="."]
+position = Vector3(3.35, 1.2, 2.6)
+shape = SubResource("solid11")
+
+[node name="Solid12" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.7, 2.6)
+shape = SubResource("solid12")

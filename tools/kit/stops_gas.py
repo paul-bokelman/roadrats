@@ -16,15 +16,19 @@ GOLD = (0.98, 0.70, 0.16)
 
 
 @piece("stops")
-@made_of(steel="paint", cloth="paint")
+@made_of(steel="paint", cloth="paint", wood="paint")
 def gas_shop(m):
     w, d, h = 8.4, 5.4, 3.0
     door = (1.0, 2.5, 0, 2.4)
     big = (-3.5, 0.3, 0.9, 2.4)
     side = (-1.4, 1.4, 1.0, 2.3)
-    _shell(m, w, d, h, WHITE, CREAM, [door, big], ([side], []))
-    _bands(m, w, d, [(0, 0.42, YELLOW)], [door])
-    window(m, *big, (0, 0, d / 2 - 0.1), bars=2, frame=RED)
+    back = (-0.45, 0.75, 0, 2.3)        # (the back door, as its own wall sees it: in the shop's metres it is x -0.75 to 0.45)
+    _shell(m, w, d, h, WHITE, CREAM, [door, big], ([side], []), [back])
+    _bands(m, w, d, [(0, 0.42, YELLOW)], [door], back=[back])
+    wall(m, back[0] - 0.1, back[1] + 0.1, 0, back[3] + 0.1, 0.28, RED, [(back[0], back[1], -1, back[3])], (0, 0, -d / 2 + 0.1), (0, 180, 0), mat="paint", bevel=0.02)
+    with m.moved((0.52, 0, -d / 2 - 0.06), (0, 200, 0)):      # (its door stands open, off one hinge)
+        planks(m, 1.15, 2.2, (0.6, 0.05, 0), (0.80, 0.30, 0.22), 4, (0, 0, 2.5), upright=True, ragged=0.08, thick=0.05)
+    window(m, *big, (0, 0, d / 2 - 0.1), bars=2, frame=RED, glass=False)       # (its pane: gas_shop_glass)
     window(m, *side, (-w / 2 + 0.1, 0, 0), bars=1, rot=(0, -90, 0), frame=RED)
     for k, (text, ink) in enumerate((("MEAT", RED), ("BEER", RED), ("ICE", TEAL))):    # (painted on the side the traffic sees)
         words(m, text, 0.62, (w / 2 - 0.005, 2.42 - k * 0.78, 0), ink, (0, 90, 0), thick=0.02, gap=1.06, crooked=5)
@@ -46,7 +50,107 @@ def gas_shop(m):
     m.box((1.0, 0.55, 0.8), (-2.4, h + 0.5, -1.2), (0.62, 0.66, 0.62), "paint", (0, 14, 5))       # (the cooler on the roof)
     m.cyl(0.32, 0.08, (-2.4, h + 1.05, -1.2), CAGE, "paint", sides=16)
     bend(m, lean=LEAN, sag=0.16, swell=0.07, wave=0.04)
-    _solid_shell(m, w, d, h, door)
+    f = d / 2 - T / 2
+    m.solid((w, FLOOR, d))
+    m.solid((w, 0.4, d), (0, h, 0))
+    for x in (-1, 1):
+        m.solid((T, h, d), (x * (w / 2 - T / 2), 0, 0))
+    for x0, x1 in ((-w / 2, -0.75), (0.45, w / 2)):       # (the back wall, but for its door)
+        m.solid((x1 - x0, h, T), ((x0 + x1) / 2, 0, -f))
+    m.solid((1.2, h - 2.3, T), (-0.15, 2.3, -f))
+    for x0, x1, y0, y1 in ((-w / 2, big[0], 0, 2.4), (big[0], big[1], 0, big[2]), (big[1], door[0], 0, 2.4), (door[1], w / 2, 0, 2.4), (-w / 2, w / 2, 2.4, h)):
+        m.solid((x1 - x0, y1 - y0, T), ((x0 + x1) / 2, y0, f))      # (the front, but for its door and the big window)
+
+
+@piece("stops", shadow=False, see_through=True)
+def gas_shop_glass(m):
+    """The big window's pane, a piece of its own: eyes go through it, the keeper's too; people and bottles don't. The shop's place."""
+    d = 5.4
+    m.box((3.74, 1.44, 0.06), (-1.6, 0.93, d / 2 - T / 2), (0.55, 0.78, 0.82), "glass", bevel=0, wob=0)
+    m.solid((3.74, 1.44, 0.06), (-1.6, 0.93, d / 2 - T / 2))
+
+
+@piece("stops", shadow=False)
+@made_of(steel="wood")
+def ladder(m):
+    """A ladder nobody trusts, 4.3 m, against whatever stands behind it (-z): two rungs gone, one stile mended with a board.
+    Only its picture: where one stands, the stop's scene has a rail to climb by."""
+    tall = 4.3
+    with m.moved((0, 0, 0.5), (-7, 0, 2)):
+        for x, tone in ((-0.27, WOOD_PALE), (0.27, WOOD)):
+            m.box((0.09, tall + m.rnd.uniform(-0.2, 0.25), 0.07), (x, 0, 0), tone, "wood", (0, 0, m.rnd.uniform(-1.2, 1.2)), bevel=0.015)
+        for k in range(11):
+            if k not in (3, 8):
+                m.box((0.62 + m.rnd.uniform(-0.04, 0.1), 0.055, 0.06), (m.rnd.uniform(-0.02, 0.02), 0.35 + k * 0.36, 0.0), m.rnd.choice((WOOD, WOOD_PALE, WOOD_DARK)), "wood",
+                      (0, 0, m.rnd.uniform(-5, 5)), bevel=0.012)
+        patch(m, 0.17, 0.5, (0.27, 2.1, 0.045), WOOD_DARK, (0, 0, 4), mat="wood")
+    m.solid((0.6, 0.2, 0.08), (0, 0, 0.5))      # (only its foot: the way up is the scene's rail)
+
+
+@piece("stops")
+@made_of(steel="wood", paint="wood")
+def outhouse(m):
+    """One seat, a moon in the door, and a lean it has had for years. The door (+z) hangs open on one hinge."""
+    w, d, h = 1.4, 1.45, 2.35
+    planks(m, w, h, (0, 0, -d / 2), WOOD, 5, upright=True, ragged=0.14, thick=0.06)
+    for x in (-1, 1):
+        planks(m, d, h + 0.1, (x * w / 2, 0, 0), WOOD, 5, (0, 90, 0), upright=True, ragged=0.16, thick=0.06)
+    for x in (-w / 2 + 0.13, w / 2 - 0.13):
+        m.box((0.26, h, 0.06), (x, 0, d / 2), WOOD_DARK, "wood", bevel=0.012)
+    m.box((w, 0.3, 0.06), (0, h - 0.3, d / 2), WOOD_DARK, "wood", (0, 0, 2), bevel=0.012)
+    with m.moved((-w / 2 + 0.28, 0.06, d / 2 + 0.03), (0, -62, 3)):
+        planks(m, 0.86, 1.95, (0.43, 0, 0), WOOD_PALE, 4, upright=True, ragged=0.07, thick=0.05)
+        for y in (0.4, 1.5):
+            m.box((0.9, 0.1, 0.03), (0.43, y, 0.04), WOOD_DARK, "wood", (0, 0, 4), bevel=0.01)
+        moon = [(math.cos(a) * 0.16, math.sin(a) * 0.16) for a in (math.radians(70 + 220 * k / 8) for k in range(9))]
+        moon += [(0.07 + math.cos(a) * 0.13, math.sin(a) * 0.13) for a in (math.radians(255 - 150 * k / 6) for k in range(7))]
+        m.extrude(moon, 0.02, (0.43, 1.25, 0.035), PLUM, "paint")
+    m.box((w - 0.14, 0.5, 0.62), (0, 0, -d / 2 + 0.36), WOOD_PALE, "wood", bevel=0.02)
+    m.cyl(0.17, 0.02, (0, 0.5, -d / 2 + 0.38), PLUM, "paint", sides=12)
+    m.box((w + 0.5, 0.07, d + 0.7), (0, h + 0.12, 0.1), RUST, "paint", (9, 0, 3), bevel=0.02)
+    patch(m, 0.7, 0.5, (0.3, h + 0.2, 0.3), (0.62, 0.66, 0.62), (-81, 20, 0))
+    with m.moved((0.1, h - 0.02, d / 2 + 0.05), (0, 0, -7)):
+        m.box((1.1, 0.3, 0.03), (0, 0, 0), CARD, "wood", bevel=0.006)
+        words(m, "OCCUPIED", 0.17, (0, 0.15, 0.02), RED, thick=0.01, wide=0.95, crooked=5)
+    bend(m, lean=(5.0, 3.0), twist=5)
+    m.solid((w, h, 0.08), (0, 0, -d / 2))
+    for x in (-1, 1):
+        m.solid((0.08, h, d), (x * w / 2, 0, 0))
+    m.solid((w - 0.14, 0.5, 0.62), (0, 0, -d / 2 + 0.36))
+    m.solid((w + 0.4, 0.08, d + 0.6), (0, h + 0.1, 0.1), (9, 0, 3))
+
+
+@piece("stops")
+@made_of(plaster="paint", steel="paint", rubber="paint")
+def fuel_tank(m):
+    """A tank of something, lying on a cradle of timbers that were never the same length, with planks along its top to stand
+    on. It runs along x; its name is on the +z side."""
+    r, long, up = 1.05, 4.3, 1.7
+    m.rounds = 2
+    for x in (-1.45, 1.45):
+        for z, lean in ((-0.95, 5.0), (0.95, -5.0)):
+            post(m, (x + m.rnd.uniform(-0.1, 0.1), 0, z), up + 0.5 + m.rnd.uniform(-0.1, 0.5), 0.11, m.rnd.choice((WOOD, WOOD_DARK)), "wood", (m.rnd.uniform(-3, 3), lean),
+                 square=True, solid=False, top=0.85)
+        m.box((0.18, 0.18, 2.5), (x, up - 0.18, 0), WOOD_DARK, "wood", (0, m.rnd.uniform(-4, 4), m.rnd.uniform(-3, 3)), bevel=0.03)
+        m.box((0.07, 2.4, 0.13), (x + 0.12, 0.2, -0.85), WOOD_PALE, "wood", (40, 0, 0), bevel=0.012)
+    for k, tone in enumerate(((0.62, 0.66, 0.62), RUST, (0.86, 0.80, 0.70))):
+        m.cyl(r + (0.015 if k == 1 else 0), long / 3 + 0.02, (-long / 3 + k * long / 3, up + r, 0), tone, "paint", sides=16, lie="x", bevel=0.05)
+    for x in (-long / 2, long / 2):
+        m.cyl(r * 0.6, 0.12, (x, up + r, 0), (0.50, 0.52, 0.52), "paint", sides=12, lie="x", bevel=0.04)
+    words(m, "GAS", 0.62, (-0.75, up + r + 0.05, r + 0.012), PLUM, thick=0.03, crooked=5)
+    with m.moved((1.05, up + r - 0.02, r + 0.03), (0, 0, -9)):
+        m.box((1.5, 0.46, 0.03), (0, -0.23, 0), CARD, "wood", bevel=0.006)
+        words(m, "MAYBE", 0.3, (0, 0, 0.02), RED, thick=0.012, wide=1.3, crooked=6)
+    patch(m, 0.7, 0.55, (-1.4, up + r - 0.5, r * 0.97), YELLOW, (-12, 0, 10))
+    for k, z in enumerate((-0.33, 0.0, 0.33)):
+        m.box((long - 0.3 + m.rnd.uniform(-0.3, 0.4), 0.06, 0.3), (m.rnd.uniform(-0.15, 0.15), up + 2 * r - 0.03, z), m.rnd.choice((WOOD, WOOD_PALE)), "wood", (0, m.rnd.uniform(-2, 2), 0), bevel=0.012)
+    m.tube([(long / 2 - 0.3, up + 0.1, 0.5), (long / 2 - 0.25, up - 0.5, 0.7), (long / 2 - 0.4, 0.5, 0.9), (long / 2 - 0.9, 0.06, 1.1), (long / 2 - 1.5, 0.05, 0.9)], 0.04, PLUM, "rubber", sides=6)
+    bend(m, lean=(-2.5, 1.5), drop=0.22)
+    m.solid((long, 2 * r, 1.6), (0, up, 0))
+    m.solid((long, 0.1, 1.05), (0, up + 2 * r - 0.07, 0))
+    for x in (-1.45, 1.45):
+        for z in (-0.95, 0.95):
+            m.solid((0.24, up, 0.24), (x, 0, z))
 
 
 def _false_front(m, x, y, z):

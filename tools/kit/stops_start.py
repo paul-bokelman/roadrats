@@ -237,3 +237,80 @@ def viewer(m):
         m.box((0.12, 0.03, 0.05), (0, -0.14, 0.23), PLUM, "toy", bevel=0.01)
     m.solid_round(0.1, 1.15)
     m.solid((0.5, 0.45, 0.6), (0, 1.15, 0))
+
+
+@piece("stops")
+@made_of(steel="paint", plaster="paint")
+def kiosk(m):
+    """SOUVENIRS, boarded up since the view went. The hatch (+z) is nailed shut; round the back the door is gone, and
+    whatever was left is still in there."""
+    w, d, h = 3.4, 2.6, 2.45
+    m.box((w, 0.05, d), (0, 0, 0), CONCRETE, "plaster", bevel=0.01, wob=0)
+    planks(m, w, 1.0, (0, 0, d / 2), CREAM, 4, ragged=0.18, thick=0.07)
+    planks(m, w, 0.5, (0, 1.95, d / 2), CREAM, 2, ragged=0.2, thick=0.07)
+    m.box((w - 0.3, 1.0, 0.03), (0, 0.98, d / 2 - 0.05), PLUM, "paint", bevel=0)
+    for k, turn in enumerate((7, -5, 3)):
+        m.box((w - 0.2 + m.rnd.uniform(-0.3, 0.2), 0.2, 0.05), (m.rnd.uniform(-0.1, 0.1), 1.08 + k * 0.29, d / 2 + 0.05), m.rnd.choice((WOOD, WOOD_PALE, WOOD_DARK)), "wood", (0, 0, turn), bevel=0.012)
+    m.box((w + 0.3, 0.07, 0.55), (0, 0.98, d / 2 + 0.22), WOOD, "wood", (4, 0, -2), bevel=0.02)
+    for x in (-1, 1):
+        planks(m, d, h, (x * w / 2, 0, 0), CREAM, 8, (0, 90, 0), upright=True, ragged=0.14, thick=0.07)
+        planks(m, 1.0, h, (x * (w / 2 - 0.5), 0, -d / 2), CREAM, 3, upright=True, ragged=0.14, thick=0.07)
+        m.box((0.16, h + 0.1, 0.16), (x * (w / 2 - 0.02), 0, d / 2), TEAL, "paint", (0, 0, x * 1.5), bevel=0.03)
+    m.box((1.6, 0.34, 0.07), (0, h - 0.36, -d / 2), WOOD_DARK, "wood", (0, 0, -3), bevel=0.012)
+    m.box((w - 0.3, 0.06, 0.45), (0, 0.85, -0.2 + d / 2 - 0.6), WOOD_PALE, "wood", bevel=0.012)       # (the counter inside)
+    m.box((w + 0.7, 0.1, d + 0.9), (0, h + 0.12, 0.1), TEAL, "paint", (7, 0, -2), bevel=0.03)
+    patch(m, 0.9, 0.7, (-0.8, h + 0.2, 0.2), RUST, (-83, 15, 0))
+    with m.moved((0, h + 0.42, d / 2 + 0.3), (0, 0, 4)):
+        planks(m, 3.3, 0.8, (0, 0, 0), CREAM, 2, ragged=0.22, thick=0.07)
+        words(m, "SOUVENIRS", 0.5, (0, 0.4, 0.04), RED, thick=0.03, wide=3.0, crooked=4)
+        with m.moved((0.9, 0.02, 0.08), (0, 0, -13)):
+            m.box((1.5, 0.4, 0.04), (0, -0.2, 0), CARD, "wood", bevel=0.008)
+            words(m, "NONE LEFT", 0.24, (0, 0, 0.025), PLUM, thick=0.012, wide=1.35, crooked=6)
+        for k in range(6):
+            ball(m, 0.10, (-1.5 + k * 0.6, 0.88 + m.rnd.uniform(-0.04, 0.04), 0.03), WARM, "glow", 8, 5)
+    bend(m, lean=(-4.0, 2.5), sag=0.12, twist=3)
+    m.solid((w, 0.05, d))
+    m.solid((w, h, 0.1), (0, 0, d / 2))
+    for x in (-1, 1):
+        m.solid((0.1, h, d), (x * w / 2, 0, 0))
+        m.solid((1.0, h, 0.1), (x * (w / 2 - 0.5), 0, -d / 2))
+    m.solid((1.5, 0.4, 0.1), (0, h - 0.4, -d / 2))
+    m.solid((w - 0.3, 0.9, 0.45), (0, 0, d / 2 - 0.8))
+    m.solid((w + 0.6, 0.1, d + 0.8), (0, h + 0.12, 0.1), (7, 0, -2))
+
+
+@piece("stops")
+def lookout(m):
+    """A deck on four legs for a better view of the same thing. The ladder comes up its -x side; the other three have a
+    rail, and the front one a board that says what it costs."""
+    w, up = 3.0, 3.0
+    m.rounds = 2
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            post(m, (sx * 1.45, 0, sz * 1.45), up + (1.05 if sx > 0 or sz > 0 else 0.0) + m.rnd.uniform(0, 0.2), 0.11, m.rnd.choice((WOOD, WOOD_DARK)), "wood",
+                 (-sx * 3.0 + m.rnd.uniform(-1, 1), -sz * 3.0 + m.rnd.uniform(-1, 1)), square=True, solid=False, top=0.85)
+    m.rounds = 1
+    for turn in (0, 90, 180, 270):
+        with m.moved((0, 0, 0), (0, turn, 0)):
+            way = m.rnd.choice((-1, 1))
+            m.box((0.07, 3.6, 0.13), (-way * 1.3, 0.35, 1.42), m.rnd.choice((WOOD, WOOD_PALE)), "wood", (0, 0, -way * 46 + m.rnd.uniform(-3, 3)), bevel=0.012)
+            m.box((w + 0.3, 0.16, 0.12), (0, up - 0.22, 1.33), WOOD_DARK, "wood", (0, 0, m.rnd.uniform(-2, 2)), bevel=0.02)
+    for k in range(8):
+        m.box((0.37, 0.08, w + 0.2 + m.rnd.uniform(-0.25, 0.3)), (-1.33 + k * 0.38, up - 0.08, m.rnd.uniform(-0.08, 0.08)), m.rnd.choice((WOOD, WOOD_PALE)), "wood", bevel=0.015)
+    for at, rot in (((0, up + 0.95, 1.42), (0, 0, 2.5)), ((1.42, up + 0.9, 0), (0, 90, -3)), ((0, up + 1.0, -1.42), (0, 0, -2))):
+        m.box((w + 0.1, 0.09, 0.09), at, WOOD_PALE, "wood", rot, bevel=0.015)
+        m.box((w - 0.1, 0.07, 0.06), (at[0], at[1] - 0.45, at[2]), WOOD, "wood", (rot[0], rot[1], -rot[2] * 1.5), bevel=0.012)
+    with m.moved((0.2, up + 0.15, 1.5), (0, 0, -5)):
+        planks(m, 2.3, 0.72, (0, 0, 0), CREAM, 2, ragged=0.2, thick=0.06)
+        words(m, "BETTER VIEW", 0.3, (0, 0.5, 0.035), TEAL, thick=0.02, wide=2.0, crooked=4)
+        words(m, "25 CENTS", 0.2, (0, 0.16, 0.035), RED, thick=0.015, wide=1.4, crooked=5)
+    for k in range(6):
+        ball(m, 0.10, (-1.3 + k * 0.52, up + 1.08 + m.rnd.uniform(-0.03, 0.03), 1.44), WARM, "glow", 8, 5)
+    bend(m, lean=(2.5, -3.0), twist=5)
+    m.solid((w + 0.1, 0.12, w + 0.1), (0, up - 0.12, 0))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.solid((0.22, up, 0.22), (sx * 1.4, 0, sz * 1.4))
+    m.solid((w, 1.0, 0.08), (0, up, 1.45))
+    m.solid((0.08, 1.0, w), (1.45, up, 0))
+    m.solid((w, 1.0, 0.08), (0, up, -1.45))

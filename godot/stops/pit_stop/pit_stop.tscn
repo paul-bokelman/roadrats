@@ -14,6 +14,14 @@
 [ext_resource type="PackedScene" path="res://kit/stops/tank_tower.tscn" id="tank_tower"]
 [ext_resource type="PackedScene" path="res://kit/stops/view_rail.tscn" id="view_rail"]
 [ext_resource type="PackedScene" path="res://things/thing.tscn" id="thing"]
+[ext_resource type="PackedScene" path="res://kit/stops/kiosk.tscn" id="kiosk"]
+[ext_resource type="PackedScene" path="res://kit/stops/lookout.tscn" id="lookout"]
+[ext_resource type="PackedScene" path="res://kit/stops/ladder.tscn" id="ladder"]
+[ext_resource type="PackedScene" path="res://kit/stops/outhouse.tscn" id="outhouse"]
+[ext_resource type="PackedScene" path="res://kit/stops/tyre_stack.tscn" id="tyre_stack"]
+
+[sub_resource type="BoxShape3D" id="rail1"]
+size = Vector3(0.1, 3.15, 0.6)
 
 [node name="PitStop" type="Node3D"]
 script = ExtResource("stop")
@@ -218,3 +226,104 @@ role = &"crew"
 position = Vector3(1.8, 0, 5)
 script = ExtResource("spot")
 role = &"crew"
+
+[node name="Kiosk" parent="." instance=ExtResource("kiosk")]
+position = Vector3(-13, 0, -9.6)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="Lookout" parent="." instance=ExtResource("lookout")]
+position = Vector3(1.6, 0, -12.2)
+
+[node name="Ladder" parent="." instance=ExtResource("ladder")]
+position = Vector3(0.03, 0, -12.2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Viewer2" parent="." instance=ExtResource("viewer")]
+position = Vector3(2.3, 3, -12.9)
+rotation_degrees = Vector3(0, 170, 0)
+
+[node name="Outhouse" parent="." instance=ExtResource("outhouse")]
+position = Vector3(16.6, 0, -11.6)
+rotation_degrees = Vector3(0, -32, 0)
+
+[node name="TyreStack" parent="." instance=ExtResource("tyre_stack")]
+position = Vector3(-16.4, 0, -5.4)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Drum3" parent="." instance=ExtResource("drum")]
+position = Vector3(-15.6, 0, -12.3)
+
+[node name="DeckCooler" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(1.2, 3.2, -11.6)
+rotation_degrees = Vector3(0, 30, 0)
+kind = &"cooler"
+
+[node name="DeckBottle" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(2.4, 3.15, -11.4)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="KioskCrate" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-13, 0.3, -10.4)
+rotation_degrees = Vector3(0, 18, 0)
+kind = &"crate"
+
+[node name="KioskLamp" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-13.4, 1.05, -9.2)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"lantern"
+
+[node name="KioskJug" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-12.3, 0.2, -10.6)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"water_jug"
+
+[node name="WayRock" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(19.2, 0.2, 9.5)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"rock"
+
+[node name="WayRock2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(19, 0.2, 5.6)
+rotation_degrees = Vector3(0, 50, 0)
+kind = &"rock"
+
+[node name="WayTyre" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(18.6, 0.25, 7.6)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"spare_tyre"
+
+[node name="WayCone" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(18.8, 0.01, 11.6)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"traffic_cone"
+
+[node name="WayPlank" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(18.4, 0.1, 3.9)
+rotation_degrees = Vector3(0, 80, 0)
+kind = &"plank"
+
+[node name="WayRock3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-19.1, 0.2, 8.8)
+rotation_degrees = Vector3(0, 20, 0)
+kind = &"rock"
+
+[node name="WayTyre2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-18.7, 0.25, 6.4)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"spare_tyre"
+
+[node name="WayCone2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-18.9, 0.01, 11.2)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"traffic_cone"
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="Rail1" type="StaticBody3D" parent="Rails"]
+position = Vector3(-0.06, 1.575, -12.2)
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rails/Rail1"]
+shape = SubResource("rail1")

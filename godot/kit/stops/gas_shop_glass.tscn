@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/gas_shop_glass.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(3.74, 1.44, 0.06)
+
+[node name="GasShopGlass" type="StaticBody3D" groups=["see_through"]]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+cast_shadow = 0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(-1.6, 1.65, 2.6)
+shape = SubResource("solid1")

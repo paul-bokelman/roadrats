@@ -12,9 +12,6 @@ height = 11.21
 [sub_resource type="BoxShape3D" id="solid3"]
 size = Vector3(6.75, 4.86, 0.675)
 
-[sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(5.94, 2.16, 2.43)
-
 [node name="SignScrap" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -31,7 +28,3 @@ shape = SubResource("solid2")
 [node name="Solid3" type="CollisionShape3D" parent="."]
 position = Vector3(0.54, 5.94, 0)
 shape = SubResource("solid3")
-
-[node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(0, 12.29, 0)
-shape = SubResource("solid4")
