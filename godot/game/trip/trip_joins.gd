@@ -35,6 +35,9 @@ static func join(place: TripPlace) -> void:
 	Wardrobe.open(place.players)
 	# keepers (player)
 	place.add_child(Keepers.create(place))
+	# truck: its wheels feel how soft the ground is (they drag in it and bog down), its needle shows the tank
+	RideWheels.softness = place.desert.softness
+	(place.truck.look as TruckLook).gas_from = func() -> float: return place.run.truck.gas / RunTuning.standard().tank
 	# menu: the start menu, when the run begins with it
 	if App.game != null and App.game.opens_menu:
 		StartMenu.open(place, place.get_node(^"Wardrobe") as Wardrobe)
