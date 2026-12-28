@@ -39,13 +39,16 @@ def skin(g, X, N):
     return np.clip(C, 0, 255)
 
 def finger(n, i, P, N, a, m):
-    "one link (i: 0 the first), in the hand's own directions: a warm knuckle on its back, a pale underside, and a nail on the last"
+    "one link (i: 0 the first), in the hand's own directions: a warm knuckle on its back and a pale underside"
     a, m = np.asarray(a, float), np.asarray(m, float); d = (m - a) / np.linalg.norm(m - a); t = (P - a) @ d / np.linalg.norm(m - a)
-    up = np.array((-.25, 1, .2) if n == 'thumb' else (0, 1, 0), float); up = up - d * (up @ d); top = N @ (up / np.linalg.norm(up)); C = np.full((len(P), 3), float(SKIN))
+    up = np.array(NAIL_UP.get(n, (0, 1, 0)), float); up = up - d * (up @ d); top = N @ (up / np.linalg.norm(up)); C = np.full((len(P), 3), float(SKIN))
     C = times(C, WARM, .9 * ramp(.5, .05, t) * ramp(.1, .75, top)); C = times(C, PALE, .8 * ramp(-.25, -.75, top))
-    if i == 1:                      # (the nail, and a darker line round it)
-        nail = ramp(.34, .52, t) * ramp(.5, .68, top); C = times(C, (.74, .70, .76), np.minimum(ramp(.16, .34, t) * ramp(.3, .5, top), 1 - nail)); C = mix(C, (255, 250, 246), nail)
     return np.clip(C, 0, 255)
+
+NAIL_UP = dict(thumb=(-.25, 1, .2))          # which way a finger's nail faces (the others: straight up from the back of the hand)
+def nail(inside):
+    "paler than he is, with a darker line round it (inside: 0 on its edge, 1 within)"
+    return mix(np.full((len(inside), 3), SKIN * .74), (255, 252, 250), inside)
 
 def bleached(C, N, much=.16, to=(250, 240, 220)):
     "any cloth: paler where the sun gets at it, darker underneath"

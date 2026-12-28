@@ -11,7 +11,7 @@ own = open(f'{H}/keepers.py').read()
 src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', 'hand', '../concepts/guys', '../concepts/sdf'))
 # triangles for each part (of what is left once the hidden ones are gone)
 COUNT = dict(skin=5150, lap=3000, mouth=380, tongue=150, eye=90, hat=1000, hat_cap=600, hat_bill=400, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
-             shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160,
+             shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, jacket_patch=90, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160,
              tash=300, teeth=56, tooth=44, shorts_name=90, shorts_name3=170, shorts_button=60, shorts_flower=140, shorts_patch=260, shorts_patch_flowers=560, shorts_bib=300, shorts_strap=260, shorts_pocket=120, shorts_apron=560, shorts_tie=260, shorts_shirt=260,
              polo_collar_chain=420, polo_collar_coin=80, hat_frame=140, hat_window=60, hat_knob=70)
 NEAR = 15000                        # and the skin as he sees it himself
@@ -87,7 +87,12 @@ def build(dressed=None, path=OUT):
         for n in hand.FINGERS:
             at = hand.digit(n, 'rest'); ra = hand.LINKS[n][2]
             for i, bone in enumerate((f'{n}_{sd}', f'{n}_tip_{sd}')):
-                P, N, T = hand.link_mesh(at[i], at[i + 1], ra[i] * (1 - .005 * i), ra[i + 1], sides, rings, along); C = paint.finger(n, i, P, N, at[i], at[i + 1]); P = h['to'](P); N = N @ h['R']; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+                P, N, T = hand.link_mesh(at[i], at[i + 1], ra[i] * (1 - .005 * i), ra[i + 1], sides, rings, along); C = paint.finger(n, i, P, N, at[i], at[i + 1])
+                if i == 1:              # (his nail: a plate of its own, so that it reads from his own eyes)
+                    fine = body.endswith('_near'); q = hand.nail_mesh(at[1], at[2], ra[1] * .995, ra[2], paint.NAIL_UP.get(n, (0, 1, 0)), *((8, 6) if fine else (2, 2)))
+                    flip = [np.sign((np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]) * nn[t[:, 0]]).sum()) for p, nn, t in ((P, N, T), q[:3])]
+                    T = np.concatenate([T, (q[2] if flip[0] == flip[1] else q[2][:, ::-1]) + len(P)]); P = np.concatenate([P, q[0]]); N = np.concatenate([N, q[1]]); C = np.concatenate([C, paint.nail(q[3])])
+                P = h['to'](P); N = N @ h['R']; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
                 if (f * N[T[:, 0]]).sum() < 0: T = T[:, ::-1]
                 out[body]['toy'].append((P, N, C, r.only(P, bone), T)); tris[body] += len(T)
     hand.write_poses(os.path.join(os.path.dirname(OUT), 'hand_poses.tres'))

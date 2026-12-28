@@ -87,7 +87,7 @@ def parts(g):
     brim = lambda P: sdf.smax(np.abs(sag(P)) - .015, (np.sqrt((P[:, 0] / .43) ** 2 + (P[:, 1] / .44) ** 2) - 1) * .43, .02) * .85
     crown = sdf.cut(sdf.inter(lambda P: (np.sqrt((P[:, 0] / (.262 - .16 * np.maximum(P[:, 2], 0))) ** 2 + (P[:, 1] / (.262 - .10 * np.maximum(P[:, 2], 0))) ** 2) - 1) * .22, lambda P: -.01 - P[:, 2], lambda P: P[:, 2] - .305, k=.04), sdf.ellipsoid((0, 0, .335), (.042, .22, .065)), .04)
     o.append(('Hat_wide', 'hat', guys.xf(sdf.union(brim, crown, k=.03), at, M), .0065, suit)); o.append(('Hat_wide', 'hat_band', guys.xf(sdf.shell(crown, sdf.slab(.030, .085), .010, .006), at, M), .005, cloth('#5C2F4B')))
-    half = lambda s: [np.asarray(guys.front(b, s * x, z)[0], float) + v(s * x * .1, -.018, 0) for x, z in ((.008, 1.078), (.07, 1.082), (.14, 1.058), (.195, 1.005), (.205, .955))]
+    half = lambda s: [np.asarray(guys.front(b, s * x, z)[0], float) + v(s * x * .1, -.018, 0) for x, z in ((.008, 1.078), (.07, 1.082 + s * .004), (.14, 1.058 + s * .009), (.195, 1.005 + s * .016), (.205, .955 + s * .022))]          # (one side has given up)
     o.append(('Extra_moustache', 'tash', sdf.union(*[sdf.tube(half(s), [.020, .031, .030, .021, .009], 20) for s in (1, -1)], k=.012), .0045, ('#F7F2E6', .6, .05, .1)))
     hung = {'Hat_attendant': sdf.rot('y', 8) @ sdf.rot('x', -3), 'Hat_paper': sdf.rot('y', -4) @ sdf.rot('x', 5), 'Hat_wide': sdf.rot('y', 5)}     # (no hat sits straight)
     return [(node, n, askew(f, (0, yc(1.3), 1.30), hung[node]) if node in hung else f, r, l) for node, n, f, r, l in o]

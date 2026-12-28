@@ -76,6 +76,21 @@ def link_mesh(a, m, ra, rb, sides=14, rings=3, along=0):
     T += [(k * sides + j, k * sides + (j + 1) % sides, (k + 1) * sides) for j in range(sides)]
     return np.concatenate(P), np.concatenate(N), np.array(T)
 
+def nail_mesh(a, m, ra, rb, up, cols=2, rows=2, lift=.0017, wide=.74, start=.40):
+    """a nail on the back of a finger's last link: a little plate that lies on it, from `start` of its length to over its end.
+    Points, normals, triangles, and for each point 0 on the plate's edge or 1 inside it (a plate too coarse to have an inside: all 1)"""
+    a, m = np.asarray(a, float), np.asarray(m, float); L = np.linalg.norm(m - a); d = (m - a) / L
+    up = np.asarray(up, float); up = up - d * (up @ d); up /= np.linalg.norm(up); side = np.cross(d, up); s0, s1 = start * L, L + rb * .62; P, N, E, T = [], [], [], []
+    for i in range(rows + 1):
+        u = i / rows; s = s0 + (s1 - s0) * u; w = wide * (1 - .32 * (2 * u - 1) ** 4)
+        for j in range(cols + 1):
+            phi = w * (2 * j / cols - 1); rad = np.cos(phi) * up + np.sin(phi) * side; th = max(s - L, 0) / rb; n = np.cos(th) * rad + np.sin(th) * d
+            e = float(0 < i < rows and 0 < j < cols) if min(rows, cols) > 2 else 1.0
+            P.append(a + d * min(s, L) + n * (ra + (rb - ra) * min(s, L) / L + lift * (.2 + .8 * e))); N.append(n); E.append(e)
+    for i in range(rows):
+        for j in range(cols): o = i * (cols + 1) + j; T += [(o, o + 1, o + cols + 2), (o, o + cols + 2, o + cols + 1)]
+    return np.array(P), np.array(N), np.array(T), np.array(E)
+
 # ---- the poses for the game: how each link is turned against the one before, x y z w, in the right hand's directions
 def arc(a, b):
     a, b = (np.array(q, float) / np.linalg.norm(q) for q in (a, b)); q = np.append(np.cross(a, b), 1 + a @ b); return q / np.linalg.norm(q)

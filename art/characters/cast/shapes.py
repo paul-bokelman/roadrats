@@ -157,7 +157,9 @@ class Guy:
             if n == 'waist': f = sdf.grow(f, .007)
             o.append(('Top_polo', 'shorts' if n == 'shorts' else 'shorts_' + n, f, r, l))
         o.append(('Top_polo', 'shorts_patch', guys.shell(b, lambda P: np.maximum(np.maximum(np.abs(P[:, 0] + .17 - .15 * (P[:, 2] - .36)) - .055, np.abs(P[:, 2] - .365 - .2 * (P[:, 0] + .17)) - .048), P[:, 1] - b.yc(P[:, 2])), .0275, .006), .005, ('#C9A24A', .7, 0, .05)))      # (sewn on by himself)
-        for n, f, r, l in guys.jacket(b, A, ar, .37, .80): o.append(('Top_jacket', {'jacket': 'jacket', 'string': 'tag_string', 'tag': 'tag', 'price': 'tag_price'}.get(n, 'jacket_' + n), f, r, l))
+        for n, f, r, l in guys.jacket(b, A, ar, .37, .80):
+            o.append(('Top_jacket', {'jacket': 'jacket', 'string': 'tag_string', 'tag': 'tag', 'price': 'tag_price'}.get(n, 'jacket_' + n), f, r, l))
+            if n == 'jacket': o.append(('Top_jacket', 'jacket_patch', sdf.inter(sdf.grow(f, .005), sdf.ellipsoid(A[1][1] + v(-.01, .035, .0), (.075, .06, .09)), k=.008), .005, ('#9A6A43', .7, 0, .05)))        # (new, and already mended at one elbow)
         # behind the sleeves the shirt goes on, or he would be open there when an arm moves
         side = lambda P: np.min([np.linalg.norm(P - (a[0] + v(0, 0, -.11)), axis=1) - .27 for a in A], axis=0)
         for top, col, out in (('polo', '#F3E9D2', .013), ('jacket', next(l for n, _, _, l in guys.jacket(b, A, ar, .37, .80) if n == 'jacket')[0], .027)):
@@ -168,8 +170,8 @@ class Guy:
         b = s.flesh; o = []
         for top, out in OVER.items():                       # one for each top, as far out as that is thick
             for n, f, r, l in guys.bumbag(b, BAG, '#F0703A'):
-                if n == 'strap': f = guys.shell(b, lambda P: np.abs(P[:, 2] - (BAG + P[:, 1] * -.12)) - .024, .014 + out, .009)
-                else: f = lambda P, f=f, out=out: f(P + v(0, out, 0))
+                if n == 'strap': f = guys.shell(b, lambda P: np.abs(P[:, 2] - (BAG + P[:, 1] * -.12 + .09 * P[:, 0])) - .024, .014 + out, .009)        # (it hangs lower at his right)
+                else: f = askew(lambda P, f=f, out=out: f(P + v(0, out, 0)), (0, float(b.at(BAG, 0)[1]), BAG), sdf.rot('y', -5))
                 o.append(('Extra_bum_bag_on_' + top, {'strap': 'bag_strap', 'bag': 'bag'}.get(n, 'bag_' + n), f, r, l))
         rim, glass = [], []
         for sg in (1, -1):
@@ -177,4 +179,5 @@ class Guy:
             glass.append(sdf.box(p, (.088, .012, .058), .012, M)); rim.append(sdf.cut(sdf.box(p, (.100, .016, .070), .016, M), sdf.box(p, (.080, .05, .050), .02, M), .006))
             q = [p + unit(v(-n[1], n[0], 0)) * sg * .094 + v(0, 0, .035)] + [b.at(EYES + .035, sg * a) + v(sg * np.sin(np.radians(a)), -np.cos(np.radians(a)), 0) * .016 for a in (72, 100)]; rim.append(sdf.tube(q, .012, 12))
         p, _ = guys.front(b, 0, EYES + .02); rim.append(sdf.tube([p + v(-.04, -.03, 0), p + v(0, -.036, .006), p + v(.04, -.03, 0)], .011, 10))
-        return o + [('Extra_sunglasses', 'glasses', sdf.union(*rim, k=.008), .0045, ('#F2C94C', .3, .3, 0)), ('Extra_sunglasses', 'glasses_lens', sdf.union(*glass), .0045, INK)]
+        at = (0, float(b.at(EYES, 0)[1]), EYES); bent = sdf.rot('y', -4)                                  # (sat on, too)
+        return o + [('Extra_sunglasses', 'glasses', askew(sdf.union(*rim, k=.008), at, bent), .0045, ('#F2C94C', .3, .3, 0)), ('Extra_sunglasses', 'glasses_lens', askew(sdf.union(*glass), at, bent), .0045, INK)]
