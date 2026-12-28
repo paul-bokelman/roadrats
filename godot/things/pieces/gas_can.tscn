@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://things/models/gas_can.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="s1"]
-size = Vector3(0.17, 0.4, 0.36)
+size = Vector3(0.21, 0.4, 0.37)
 
 [sub_resource type="BoxShape3D" id="s2"]
 size = Vector3(0.12, 0.07, 0.17)

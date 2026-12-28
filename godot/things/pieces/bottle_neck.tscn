@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://things/models/beer_broken_neck.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
-radius = 0.034
+radius = 0.041
 height = 0.15
 
 [node name="BottleNeck" type="Node3D"]

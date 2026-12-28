@@ -101,31 +101,38 @@ def cooler():
 
 @prop
 def gas_can():
-    """His can, chipped; `cap` screws off, `spout` rides on its side."""
-    P = [box((0, 0, .20), (.17, .36, .40), 'paint_red', .032, seg=3)]; t = bvh(P)
+    """A fat red jerry can that has been dropped off every truck in the county: a belly, a lean, two dents, a cream patch riveted on,
+    three fat handles of different heights. `cap` screws off; the crooked `spout` rides on its side."""
+    body = stack([(.004, .070, .145, .05), (.030, .100, .180, .05), (.110, .112, .190, .055, .002, 0, 1), (.220, .106, .184, .055, .006, -.004, 2), (.320, .096, .174, .055, .011, -.008, 3), (.372, .082, .160, .055, .014, -.010, 4), (.398, .050, .125, .045, .015, -.011, 4)], 'paint_red')
+    shade(body, .80, 1.10); dent(body, (-.12, .07, .25), .11, (.030, 0, 0)); dent(body, (.13, -.10, .12), .09, (-.024, .004, 0)); dent(body, (.0, -.20, .33), .08, (0, .020, -.008)); daub(body, (.12, .05, .30), .13, 1.10); daub(body, (-.11, -.08, .08), .12, .86)
+    P = [body]; t = bvh(P)
     for s in (1, -1):
-        for a in (.62, -.62): P.append(box((s*.086, 0, .19), (.016, .30, .030), 'paint_red', .006, (a, 0, 0)))
-    for x in (-.045, 0, .045): P.append(tube(smooth_path([(x, -.09, .395), (x, -.075, .455), (x, .055, .455), (x, .07, .395)], 2), .0125, 'paint_red', 6))
-    P.append(tube([(0, .115, .385), (0, .150, .435)], .034, 'steel', 10)); P += [box((.090, -.135, z), (.014, .046, .020), 'steel', .004) for z in (.10, .27)]
-    P += [chip(t, p, d, w, h, i, m, n) for i, (p, d, w, h, m, n) in enumerate([((-.1, -.13, .33), (1, 0, 0), .020, .012, 'steel', (0, 1, 0)), ((-.1, .11, .045), (1, 0, 0), .032, .012, 'steel_rusty', (0, 1, .1)), ((.1, .13, .33), (-1, 0, 0), .014, .017, 'steel', (0, 1, 0)), ((.1, .05, .035), (-1, 0, 0), .042, .011, 'steel_rusty', (0, 1, 0)), ((.03, -.2, .33), (0, 1, 0), .013, .020, 'steel', (1, 0, 0)), ((-.02, -.2, .045), (0, 1, 0), .034, .012, 'steel_rusty', (1, 0, 0))])]
-    w = part('gas_can', dusty(P)); ax = Vector((0, .57, .82)).normalized()
+        for q in (1, -1): P.append(tint(on_skin(t, [(s*.3, q*(-.125+.25*k/6)+.005*s, .075+.24*k/6) for k in range(7)], (-s, 0, 0), .0125, 'paint_red', 6, .45), lambda p, n: 1.12))
+    for x, zz, rr in ((-.052, .452, .0150), (.006, .464, .0165), (.058, .448, .0145)): P.append(tube(smooth_path([(x+.012, -.10, .385), (x+.014, -.085, zz), (x+.016, .05, zz+.006), (x+.014, .068, .385)], 2), rr, 'paint_red_d', 6))
+    P.append(tube([(.014, .100, .375), (.016, .140, .425)], .040, 'steel', 10)); P += [box((.108, -.135, z), (.020, .050, .024), 'steel', .005) for z in (.10, .26)]
+    P += patch(t, (.3, .03, .20), (-1, 0, 0), .060, .048, 5, 'paint_second', (0, 1, .12), 'steel_dark', n=7)
+    P += [chip(t, p, d, w, h, i, m, n) for i, (p, d, w, h, m, n) in enumerate([((-.3, -.11, .33), (1, 0, 0), .030, .018, 'steel', (0, 1, 0)), ((-.3, .10, .05), (1, 0, 0), .045, .018, 'steel_rusty', (0, 1, .1)), ((.3, -.12, .33), (-1, 0, 0), .022, .024, 'steel', (0, 1, 0)), ((.3, .06, .045), (-1, 0, 0), .055, .016, 'steel_rusty', (0, 1, 0)), ((.03, -.4, .30), (0, 1, 0), .020, .028, 'steel', (1, 0, 0)), ((-.02, -.4, .05), (0, 1, 0), .045, .016, 'steel_rusty', (1, 0, 0))])]
+    w = part('gas_can', dusty([p for p in P if p])); ax = Vector((0, .57, .82)).normalized()
     def hang(o, M): o.matrix_world = M; bpy.context.view_layer.update(); o.parent = w; o.matrix_parent_inverse = w.matrix_world.inverted()
-    hang(part('cap', [lathe([(.042, 0), (.042, .03), (.03, .04), (0, .042)], 12, (0, 0, 0), (0, 0, 1), 'toy_mustard')]), Matrix.Translation((0, .150, .433)) @ kit.frame_to(ax))
-    hang(part('spout', [tube(smooth_path([(0, 0, .02), (0, 0, .15), (0, -.012, .20), (0, -.055, .245)], 3), [.0165]*7+[.0145, .0130, .0120], 'steel', 9), lathe([(.018, 0), (.026, .002), (.026, .026), (.018, .032)], 12, (0, 0, 0), (0, 0, 1), 'toy_mustard')]), Matrix.Translation((.114, -.135, .055)))
-    grip('mouth', (0, .150, .435), ax, w); grip('grip_r', (0, -.01, .452), (0, 1, 0), w); grip('grip_l', (0, -.01, .452), (0, 1, 0), w); return w
+    hang(part('cap', [lathe([(.052, 0), (.054, .008), (.052, .034), (.036, .046), (0, .048)], 12, (0, 0, 0), (0, 0, 1), 'toy_mustard'), box((0, 0, .05), (.085, .018, .016), 'toy_mustard', .006, (0, 0, .5))]), Matrix.Translation((.016, .142, .425)) @ kit.frame_to(ax))
+    hang(part('spout', [tube(smooth_path([(0, 0, .02), (.004, .004, .09), (-.010, -.006, .15), (.002, -.030, .205), (.006, -.085, .235)], 3), [.0200]*9+[.0185, .0170, .0160, .0175], 'steel', 9), lathe([(.022, 0), (.032, .003), (.032, .030), (.022, .036)], 12, (0, 0, 0), (0, 0, 1), 'toy_mustard')]), Matrix.Translation((.134, -.135, .050)))
+    grip('mouth', (.016, .142, .428), ax, w); grip('grip_r', (.020, -.01, .462), (0, 1, 0), w); grip('grip_l', (.020, -.01, .462), (0, 1, 0), w); return w
 
 @prop
 def rope_coil():
-    """His coil, laid down flat, its strands showing."""
+    """Rope, and nothing else, from across the yard: three fat loops of hemp thrown down one on the other, none the same, strands
+    showing, a loose end with a red whipping. 0.50 x 0.21 x 0.40."""
     def rope(p, r, closed=False):
-        o = tube(p, r, 'cloth_rope', 6, closed, twist=2*math.pi/28 if closed else .3); o.data.materials.append(MATS['cloth_rope_dark'])
+        o = tube(p, r, 'cloth_hemp', 6, closed, twist=2*math.pi/20 if closed else .45); o.data.materials.append(MATS['cloth_hemp_dark']); o.data.materials.append(MATS['cloth_hemp_pale'])
         for i, f in enumerate(o.data.polygons):
-            if len(f.vertices) == 4 and i % 6 in (0, 3): f.material_index = 1
+            if len(f.vertices) == 4: f.material_index = (1, 0, 2, 1, 0, 0)[i % 6]
         return o
-    P = []
-    for i in range(4): q = .145+.014*(i % 2); P.append(rope([(q*1.2*math.sin(t*math.pi/14), q*math.cos(t*math.pi/14)*.85, .024+.034*i+.004*math.sin(t*math.pi/7+i)) for t in range(28)], .022, True))
-    z = .148; P.append(rope(smooth_path([(-.02, -.02, z-.03), (.045, -.075, z+.004), (.13, -.115, z+.012), (.205, -.10, z-.03), (.225, -.09, z-.115)], 3), .019)); P.append(lathe([(.021, -.014), (.023, 0), (.021, .014)], 9, (.223, -.092, z-.098), (.1, .05, -1), 'cloth_rust'))
-    o = part('rope_coil', dusty(P), sharp=70); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_r', (.178, 0, .075), (0, 1, 0), o); grip('grip_l', (-.178, 0, .075), (0, 1, 0), o); return o
+    P = []; n = 20
+    for i, (q, sx, sy, dx, dy, tilt, ph) in enumerate(((.165, 1.22, .86, 0, 0, .004, 0), (.150, 1.18, .92, .022, -.012, .014, 1.3), (.158, 1.05, .90, -.030, .018, .030, 2.7))):
+        P.append(rope([(dx+q*sx*math.sin(t*2*math.pi/n), dy+q*sy*math.cos(t*2*math.pi/n), .035+.054*i+tilt*math.sin(t*2*math.pi/n+ph)+.006*math.sin(t*4*math.pi/n+i)) for t in range(n)], .034, True))
+    z = .150; P.append(rope(smooth_path([(-.11, -.10, z), (-.02, -.165, z-.01), (.10, -.185, z-.04), (.20, -.175, .060), (.265, -.11, .034), (.262, -.02, .034)], 3), .030))
+    P.append(lathe([(.032, -.022), (.036, 0), (.032, .022)], 9, (.264, -.045, .034), (0, 1, 0), 'toy_red')); P.append(lathe([(.030, 0), (.034, .012), (.022, .030), (0, .034)], 8, (.262, -.014, .034), (0, 1, 0), 'cloth_hemp_pale'))
+    o = part('rope_coil', dusty(P), sharp=70); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_r', (.19, 0, .10), (0, 1, 0), o); grip('grip_l', (-.19, 0, .10), (0, 1, 0), o); return o
 
 @prop
 def spare_wheel():
@@ -135,4 +142,7 @@ def spare_wheel():
     for i in range(10):
         for s in (-1, 1): b = box((0, 0, 0), (.10*k, h*.84, .040*k), 'rubber_lug', .006, taper=(.74, .84)); P += move([b], Matrix.Translation(Z) @ Matrix.Rotation(2*math.pi*(i+(.25 if s > 0 else -.25))/10, 4, 'Z') @ Matrix.Translation((.449*k, 0, s*h*.50)) @ Matrix.Rotation(math.pi/2, 4, 'Y') @ Matrix.Rotation(math.pi/2, 4, 'Z'))
     P += [lathe([(.285*k, h*.60), (.283*k, h*.86), (.262*k, h*.90), (.240*k, h*.70), (.205*k, h*.41), (0, h*.40)], 22, Z, up, 'paint_main'), lathe([(.28*k, -h*.55), (.16*k, -h*.2), (0, -h*.2)], 12, Z, up, 'steel_frame'), lathe([(.172*k, h*.42), (.172*k, h*.62), (.150*k, h*.80), (.090*k, h*.94), (.045*k, h), (0, h*1.03)], 16, Z, up, 'chrome')]
-    o = part('spare_wheel', [tint(fix(p), lambda p, n: (.985, .94, .88)) for p in P]); grip('grip_two_a', (.45, 0, h), parent=o); grip('grip_two_b', (-.45, 0, h), parent=o); return o
+    dent(P[-1], (.10*k, .05*k, h*2.0), .12, (0, 0, -.022)); t = bvh(P[:1])
+    for q, ww, hh, sd, m, st in ((.9, .050, .105, 3, 'rubber_patch', 'toy_cream'), (3.7, .042, .060, 9, 'rubber_patch_2', 'toy_ink'), (5.2, .036, .045, 5, 'rubber_patch', 'toy_cream')):
+        P += patch(t, (.385*math.cos(q), .385*math.sin(q), 1), (0, 0, -1), ww, hh, sd, m, (math.cos(q), math.sin(q), 0), st, .004, 8)
+    o = part('spare_wheel', [tint(fix(p), lambda p, n: (.985, .94, .88)) for p in P if p]); grip('grip_two_a', (.45, 0, h), parent=o); grip('grip_two_b', (-.45, 0, h), parent=o); return o

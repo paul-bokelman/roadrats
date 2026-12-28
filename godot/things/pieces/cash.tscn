@@ -3,14 +3,14 @@
 [ext_resource type="PackedScene" path="res://things/models/cash_roll.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
-radius = 0.042
-height = 0.126
+radius = 0.063
+height = 0.19
 
 [node name="Cash" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.042, 0)
+position = Vector3(0, 0.063, 0)
 rotation = Vector3(0, 0, 1.5708)
 shape = SubResource("s1")

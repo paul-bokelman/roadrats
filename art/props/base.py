@@ -28,6 +28,7 @@ COLOURS = {
     'plaster_red': '#b5614d', 'plaster_pale': '#dda07a', 'plaster_rock': '#cc7d5c', 'plaster_rock_l': '#e5a87e', 'plaster_rock_d': '#a9604c', 'rubber_cone': '#f0702a', 'rubber_white': '#f7ecd6', 'rubber_scuff': '#8d4738',
     'cloth_note': '#9db983', 'cloth_note_d': '#4c7556', 'cloth_note_l': '#dbe2b6', 'cloth_label': '#f5e4bd', 'glow_flame': '#ffd27a', 'paint_blue': '#3f7f96', 'paint_blue_d': '#2f6076',
 }
+COLOURS.update({'cloth_hemp': '#e39a2e', 'cloth_hemp_dark': '#b06a22', 'cloth_hemp_pale': '#f4c35c', 'toy_cap': '#f0642f', 'rubber_patch': '#d8552f', 'rubber_patch_2': '#e8c06a', 'wood_blue': '#4f8f96', 'wood_grey': '#9a8f8a'})
 ROUGH = {'glass': .1, 'eye': .22, 'toy': .45, 'cloth': .92, 'paint': .45, 'steel': .5, 'wood': .85, 'rubber': .75, 'plaster': .92, 'chrome': .34, 'glow': .5}
 
 def start():
@@ -158,7 +159,14 @@ def grip(name, at, up=(0, 0, 1), parent=None):
     return e
 
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
+# How far each finished prop is pushed out of true (wonk): nothing stands straight, most have a fat foot.
+WONK = {'crate': dict(lean=(.035, .02), taper=.07, twist=3.5), 'water_jug': dict(lean=(.05, -.03), taper=.20, fat=(1.05, 1.05, 1)), 'cash_roll': dict(fat=(1.5, 1.5, 1.5)), 'cash_note': dict(fat=(1.3, 1.3, 1.3)),
+        'cooler': dict(lean=(.03, .025), taper=.09), 'lantern': dict(lean=(.07, .04), taper=-.16, fat=(1.12, 1.12, 1)), 'traffic_cone': dict(lean=(.16, .06), fat=(1.16, 1.16, .88), twist=8), 'hay_bale': dict(taper=.07, twist=4, sag=.03, lean=(.03, 0)),
+        'egg_crate': dict(lean=(-.04, .025), taper=.08, twist=-3), 'spare_wheel': dict(fat=(1.0, .985, 1.06), lean=(.02, 0)), 'cattle_skull': dict(fat=(1.08, 1.08, 1.08), lean=(.03, .0)),
+        'beer_bottle': dict(fat=(1.22, 1.22, 1), lean=(.02, .012)), 'beer_bottle_empty': dict(fat=(1.22, 1.22, 1), lean=(.02, .012)), 'beer_broken_neck': dict(fat=(1.22, 1.22, 1)), 'beer_broken_base': dict(fat=(1.22, 1.22, 1)),
+        'rock_small': dict(fat=(1.1, 1.0, 1.05)), 'rock_big': dict(taper=.12, lean=(.05, .02))}
 def export(name, root):
+    if name in WONK: wonk(root, **WONK[name])
     objs = [root, *root.children_recursive]; bpy.context.view_layer.update()
     for m in list(bpy.data.materials):
         if not m.name.startswith('plain:'): bpy.data.materials.remove(m)
@@ -224,3 +232,23 @@ def wonk(root, lean=(0, 0), fat=(1, 1, 1), taper=0., twist=0., sag=0., skew=0.):
             for v in o.data.vertices: v.co = Ni @ f(M @ v.co)
     for o in objs: o.matrix_world = to[o]; bpy.context.view_layer.update()      # (parents come before their children in objs)
     return root
+
+def stack(prof, mats, n=4, midx=None):
+    """A chunky body built of rounded-rectangle rings, bottom to top: prof = [(z, half x, half y, corner radius, dx, dy, turn in degrees)]
+    (the last three may be left out). Each ring can be fatter, shifted or turned: a belly, a lean, a twist. Closed at both ends."""
+    vs, C = [], 4*n
+    for row in prof:
+        z, hx, hy, cr, dx, dy, tw = (*row, 0, 0, 0)[:7]; a = R(tw); c, s = math.cos(a), math.sin(a)
+        vs += [Vector((x*c-y*s+dx, x*s+y*c+dy, z)) for x, y in rrect(hx, hy, min(cr, hx*.98, hy*.98), n)]
+    fs = [(r*C+k, r*C+(k+1) % C, (r+1)*C+(k+1) % C, (r+1)*C+k) for r in range(len(prof)-1) for k in range(C)]; ix = [midx[r] if midx else 0 for r in range(len(prof)-1) for k in range(C)]
+    for r in (0, len(prof)-1):
+        m = len(vs); vs.append(sum((vs[r*C+k] for k in range(C)), Vector())/C); fs += [(r*C+k, r*C+(k+1) % C, m) for k in range(C)]; ix += [midx[min(r, len(prof)-2)] if midx else 0]*C
+    return mesh(vs, fs, mats, ix)
+
+def on_skin(tree, pts, d, r, mat, seg=6, sink=.35, flat=1.):
+    """A fat bead laid on a surface (a pressed rib, a weld, a painted band that stands up): pts are in the air before it, d the way in."""
+    d = Vector(d).normalized(); out = []
+    for p in pts:
+        h, nn, _, _ = tree.ray_cast(Vector(p)-d*.3, d)
+        if h is not None: out.append(h-d*r*(1-sink))
+    return tube(out, r, mat, seg, flat=flat) if len(out) > 1 else None

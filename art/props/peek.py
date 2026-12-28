@@ -2,10 +2,13 @@
 blender -b --factory-startup -P peek.py -- <out.png> <name,name,...> [width] [gap]   (--gold: evening light)"""
 import sys, os, math, bpy
 from mathutils import Vector
-D = os.path.dirname(os.path.abspath(__file__)); A = sys.argv[sys.argv.index('--')+1:]; gold = '--gold' in A; A = [a for a in A if not a.startswith('--')]
+D = os.path.dirname(os.path.abspath(__file__)); A = sys.argv[sys.argv.index('--')+1:]; gold = '--gold' in A; turn = [float(a[7:]) for a in A if a.startswith('--turn=')]; turn = math.radians(turn[0]) if turn else 0; A = [a for a in A if not a.startswith('--')]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; x = 0.; gap = float(A[3]) if len(A) > 3 else .12; lo, hi = Vector((1e9,)*3), Vector((-1e9,)*3)
 for n in A[1].split(','):
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{D}/out/{n}.glb'); new = [o for o in bpy.data.objects if o not in before]; bpy.context.view_layer.update()
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{D}/out/{n}.glb'); new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        if o.parent is None: o.rotation_mode = 'XYZ'; o.rotation_euler.z += turn
+    bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for o in new if o.type == 'MESH' for v in o.data.vertices]; a, b = min(p.x for p in pts), max(p.x for p in pts)
     for o in new:
         if o.parent is None: o.location.x += x-a
