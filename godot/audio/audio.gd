@@ -137,9 +137,10 @@ func answer(id: StringName, what: Callable) -> void:
 ## A sound that repeats: an engine, the wind. It is a child of `parent`, so it follows it and ends with it. Under a Node3D it
 ## comes from there; under any other node it is flat. Say how loud with to(): it begins silent unless volume says otherwise.
 ## bus: Bed for what goes on and on (it gives way to voices), World for what happens outside, Ambience for the air.
+## A sound that doesn't exist gives a loop that stays silent, so nobody has to ask.
 func loop(id: StringName, parent: Node, volume := 0.0, bus := &"World") -> SoundLoop:
 	if not _known(id):
-		return null
+		return SoundLoop.new(null)
 	var stream := _sounds.takes(id)[0] as AudioStreamOggVorbis
 	stream.loop = true
 	var reach := _of(TUNING.heard_to, id)

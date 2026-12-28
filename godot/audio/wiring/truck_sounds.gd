@@ -1,6 +1,7 @@
 class_name TruckSounds
 extends SoundPart
-## The truck: its engine, its brakes and handbrake, what the load does on its bed, and a crash.
+## The truck: an old engine with a voice (it strains under load, bangs out of the exhaust when the foot comes off after a
+## hard pull, stumbles when the tank is nearly dry), its brakes and handbrake, what the load does on its bed, and a crash.
 
 var revs := EngineRevs.new(T)
 
@@ -21,6 +22,11 @@ var _try_in := 0.0
 var _hunt := FastNoiseLite.new()
 var _time := randf() * 100.0
 var _front := Vector3(0.0, 1.0, 1.9)
+var _pipe := Vector3(0.7, 0.4, -3.4)       ## where the exhaust ends
+var _pulled := 0.0                         ## seconds it has pulled hard
+var _bang_in := 0.0                        ## seconds until it may backfire again
+var _cough_in := 0.0
+var _dips := 0.0                           ## seconds the engine still stumbles
 
 
 func setup(truck: Truck) -> void:
@@ -57,6 +63,9 @@ func _process(delta: float) -> void:
 		var grinds := revs.up and _truck.load > 0.7 and randf() < T.grinds
 		Audio.play(&"gear_grind" if grinds else &"gear_shift", at_engine())
 	var level := lerpf(T.outside, 1.0, Audio.room.cab) if on else 0.0
+	_dips -= delta
+	if _dips > 0.0:
+		level *= T.cough_dip
 	var pulling := lerpf(T.unloaded, T.strained, pow(revs.pull, 1.4))
 	var idles := clampf(inverse_lerp(T.gears[0] * 2.6, T.idle_hz, revs.hz), 0.0, 1.0)
 	_time += delta
@@ -116,15 +125,38 @@ func _tick(gone: float) -> void:
 	after(wait, _tick.bind(gone + wait))
 
 
-## Running dry.
+## Running dry, or nearly: it misses, and catches again.
 func coughs() -> void:
 	Audio.play(&"engine_cough", at_engine())
+	_dips = T.cough_seconds
+
+
+## Off the throttle after a hard pull, now and then: a bang out of the exhaust. Where it does is the same on every machine,
+## near enough: the place decides, not a die.
+func _mind_the_pipe(delta: float) -> void:
+	_bang_in -= delta
+	if revs.pull > T.backfire_pull:
+		_pulled += delta
+		return
+	if revs.pull < 0.3 and _pulled > T.backfire_after and _bang_in < 0.0 and revs.hz > T.coast_from.y:
+		_bang_in = T.backfire_apart
+		var here := _truck.global_position
+		if posmod(roundi(here.x / 12.0) + roundi(here.z / 12.0), T.backfire_one_in) == 0:
+			Audio.play(&"engine_backfire", _truck.global_transform * _pipe)
+	if revs.pull < 0.3:
+		_pulled = 0.0
 
 
 func look(delta: float) -> void:
 	if _truck == null:
 		return
 	_mind_the_key(delta)
+	if _runs():
+		_mind_the_pipe(delta)
+		_cough_in -= delta
+		if _truck.coughs and _cough_in < 0.0:
+			_cough_in = any(T.coughs_every)
+			coughs()
 	var fast := absf(_speed)
 	var brakes := _slows > T.squeals_from and fast < T.squeals_below and fast > 0.8
 	if brakes and not _squealed:

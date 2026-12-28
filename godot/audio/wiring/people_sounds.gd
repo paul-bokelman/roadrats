@@ -1,7 +1,8 @@
 class_name PeopleSounds
 extends SoundPart
-## The crew and the keepers: steps by what is underfoot, landing, being knocked over, and what beer and pills are heard to do. And whether a
-## friend talks near by: then the beds and the music make way.
+## The crew and the keepers: breath by how much strength is left (there is no bar: the breath is the meter), steps by what
+## is underfoot, landing, being knocked over or thrown off, and what beer and pills are heard to do. And whether a friend
+## talks near by: then the beds and the music make way.
 
 const PILLS: Dictionary[StringName, StringName] = {         ## RunPerson.pill -> the sounds' family
 	&"small": &"pill_small", &"float": &"pill_float", &"strange": &"pill_strange", &"legs": &"pill_legs", &"swapped": &"pill_swapped",
@@ -11,6 +12,9 @@ const KEEPERS: Dictionary[StringName, StringName] = {       ## the kind of stop 
 	&"buyer": &"keeper_buyer", &"pit_stop": &"keeper_gas",
 }
 const ONLY_HIS: Array[StringName] = [&"pill_strange", &"pill_swapped"]
+const STEPS: Dictionary[StringName, StringName] = {         ## Desert.surface -> the step on it. Others: step_ground
+	&"tar": &"step_tar", &"sand": &"step_sand", &"soft_sand": &"step_sand", &"rock": &"step_rock",
+}
 const VOICE_NEAR := 15.0
 
 var _run: Run
@@ -18,11 +22,16 @@ var _body_of := Callable()                 ## (who: String) -> Player
 var _was: Dictionary[String, Array] = {}   ## state, beers, pill
 var _seated: Array[int] = []
 var _hover: Dictionary[int, SoundLoop] = {}
+var _surface := Callable()                 ## (position: Vector3) -> StringName: what the ground is there. None: dirt
+var _breath_in: Dictionary[int, float] = {}        ## authority -> seconds until he breathes again
+var _strength: Dictionary[int, float] = {}         ## and how much he had when last looked at
+var _rode: Dictionary[int, float] = {}             ## seconds since he was on something that moved fast
 
 
-func setup(run: Run, body_of: Callable) -> void:
+func setup(run: Run, body_of: Callable, surface := Callable()) -> void:
 	_run = run
 	_body_of = body_of
+	_surface = surface
 	for each: RunPerson in run.crew:
 		_was[each.who] = [each.state, each.beers, each.pill]
 	run.person_changed.connect(_on_person_changed)
@@ -37,12 +46,14 @@ func _exit_tree() -> void:
 	Audio.room.voice_near(false)
 
 
-func look(_delta: float) -> void:
+func look(delta: float) -> void:
 	_mind_voices()
 	for player: Player in Player.everyone:
 		if (player.seat != null) != (player.authority in _seated):
 			_gets_in(player)
 		_hovers(player)
+		_breathes(player, delta)
+		_rode[player.authority] = 0.0 if player.ride != null and player.ride.velocity.length() > T.thrown_from else _rode.get(player.authority, INF) + delta
 
 
 func _gets_in(player: Player) -> void:
@@ -63,6 +74,39 @@ func _mind_voices() -> void:
 	Audio.room.voice_near(near)
 
 
+# --- Breath ------------------------------------------------------------------------------------------------------------------
+
+## How spent somebody is, is heard: with strength to spare he only breathes after work; then harder and quicker; ragged when
+## nearly spent. The rate is the meter. Strength that jumps back (food, water) is a long breath out.
+func _breathes(player: Player, delta: float) -> void:
+	var has: Variant = player.get(&"strength")
+	if has == null or player.down:
+		return
+	var who := player.authority
+	var strength := has as float
+	if not _strength.has(who):
+		_strength[who] = strength
+		_breath_in[who] = randf() * T.breath_every.y
+		if player.has_signal(&"spent_changed"):
+			player.connect(&"spent_changed", func(on: bool) -> void:
+				if on:
+					Audio.play(&"breath_gasp", player.eyes(), T.own_breath if player.is_mine else 1.0)
+					_breath_in[who] = T.breath_every.x)
+	var before := _strength[who]
+	_strength[who] = strength
+	if strength > before + T.relief_from:
+		Audio.play(&"breath_relief", player.eyes(), T.own_breath if player.is_mine else 1.0)
+		_breath_in[who] = T.breath_every.y
+		return
+	_breath_in[who] -= delta
+	if _breath_in[who] > 0.0 or strength > T.breath_rests:
+		return
+	var spent := 1.0 - clampf(strength / T.breath_rests, 0.0, 1.0)       # 0 fresh enough to 1 nothing left
+	_breath_in[who] = lerpf(T.breath_every.y, T.breath_every.x, spent) * randf_range(0.9, 1.15)
+	var id := &"breath_ragged" if strength < T.breath_ragged else &"breath_hard" if strength < T.breath_hard else &"breath_easy"
+	Audio.play(id, player.eyes(), T.own_breath if player.is_mine else 1.0)
+
+
 # --- Feet --------------------------------------------------------------------------------------------------------------------
 
 func _step(at: Variant, volume: float) -> void:
@@ -76,7 +120,11 @@ func _step(at: Variant, volume: float) -> void:
 	elif who != null and who.ride != null:
 		Audio.play(&"step_wood", feet, level)
 	else:
-		Audio.play(&"step_floor" if _is_indoors(feet) else &"step_ground", feet, level)
+		Audio.play(&"step_floor" if _is_indoors(feet) else _ground(feet), feet, level)
+
+
+func _ground(feet: Vector3) -> StringName:
+	return STEPS.get(_surface.call(feet), &"step_ground") if _surface.is_valid() else &"step_ground"
 
 
 func _land(at: Variant, volume: float) -> void:
@@ -120,10 +168,11 @@ func _on_person_changed(who: String) -> void:
 
 
 func _falls(body: Player) -> void:
-	if randf() < 0.5:
+	if randf() < 0.5 and _rode.get(body.authority, INF) >= T.thrown_within:
 		Audio.play(&"grunt_hurt", body.eyes())
+	var thrown: bool = _rode.get(body.authority, INF) < T.thrown_within       # (off the truck at speed: nothing until he lands)
 	after(T.falls_after, func() -> void:
-		Audio.play(&"fall_wood" if body.ride != null else &"fall_ground", body.global_position), body)
+		Audio.play(&"fall_wood" if body.ride != null else &"fall_tumble" if thrown else &"fall_ground", body.global_position), body)
 
 
 func keeper_speaks(keeper: Keeper, angry: bool) -> void:

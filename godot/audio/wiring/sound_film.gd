@@ -1,6 +1,9 @@
 extends Node
 ## Moments of a run to listen to, for measuring the mix in the game itself (docs/SOUND.md):
-##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|stop [--seed=1] [--music]
+##   tools/film.sh /abs/out.mp4 res://audio/wiring/sound_film.tscn --seconds=28 --moment=drive|rough|stop [--seed=1] [--music]
+##   --moment=rough: from the truck's bed over the first rough ground: parts work loose and rattle, the hood goes, the statue
+##     knocks in its ropes, cracks, a rope lets go, and the crew runs out of breath.
+##   --day=0.95: the hour (0 midday, 0.6 golden hour, 0.9 dusk, 1 night), for the land's air.
 ##   --at=stampede|dust_devil|ravine|climb|canyon|hills: drive begins a little before that, not on the flats (--before=metres).
 ##   --from=bed: heard from the truck's bed, not from the driver's seat.
 ##   --moment=delivered|lost: the end, by the rules, with its board and photo.
@@ -31,11 +34,14 @@ func _ready() -> void:
 		_record_buses(_args["buses"])
 	if _args.has("loops"):
 		_tell_loops()
+	if _args.has("day"):
+		_set_day(_args["day"].to_float())
 	await _seconds(2.0)                       # (until the cover is gone)
 	if _args.has("music"):
 		_radio_on()
 	match _args.get("moment", "drive"):
 		"drive": _drive(_where())
+		"rough": await _rough()
 		"stop": await _stop(1)
 		"leg": await _leg()
 		"delivered": await _end(true)
@@ -58,7 +64,8 @@ func _tell_loops() -> void:
 				line += " %s %.2f x%.2f" % [(sound.player.get(&"stream") as AudioStream).resource_path.get_file().get_basename(), sound.level, sound.pitch]
 		print("[begun] ", ", ".join(_begun))
 		_begun.clear()
-		print("[loops] %.1f m/s, load %.2f:%s" % [_place.truck.forward_speed(), _place.truck.load, line])
+		var sounds := _place.get_node("Sounds") as SoundWiring
+		print("[loops] %.1f m/s, load %.2f, on %s, %d wheels hit, day %.2f:%s" % [_place.truck.forward_speed(), _place.truck.load, sounds.road._under_now, sounds.road.thumps, sounds.world.day, line])
 
 
 ## Every sound as it begins: with --loops.
@@ -70,6 +77,59 @@ func _process(_delta: float) -> void:
 			if pool._last_start[id] != _known.get(id, -1.0):
 				_known[id] = pool._last_start[id]
 				_begun.append("%s %.1f" % [id, _known[id]])
+
+
+## The hour, for the air that has one and for the ears.
+func _set_day(day: float) -> void:
+	var air := _place.get_node_or_null("Air")
+	if air != null and air.get(&"day") != null:
+		air.set(&"day", day)
+	(_place.get_node("Sounds") as SoundWiring).world._clock = func() -> float: return day
+
+
+## Rough ground from the bed, and everything that works loose there. What the game does by itself is left to it; what the
+## film cannot wait for is told here as the host would tell it.
+func _rough() -> void:
+	var road := _place.way.road
+	var from := _first(RoadStretch.Kind.HILLS)
+	if road.has_method(&"troubles"):
+		for trouble: Object in road.call(&"troubles"):
+			if trouble.get(&"kind") in [&"washboard", &"rocks", &"ruts"]:
+				from = trouble.get(&"from")
+				break
+	_drive(from - (_args.get("before", "40") as String).to_float(), false)
+	_stand_in_the_bed()
+	var sounds := _place.get_node("Sounds") as SoundWiring
+	var parts := _place.truck.parts
+	await _seconds(4.0)
+	for i in parts.parts.size():               # (a door, the hood, a wheel: looser and looser)
+		if parts.parts[i].name in [&"door_l", &"hood", &"wheel_rl", &"tailgate"]:
+			parts.shake(i, 0.4)
+	await _seconds(4.0)
+	for i in parts.parts.size():
+		if parts.parts[i].name in [&"door_l", &"hood", &"wheel_rl", &"tailgate"]:
+			parts.shake(i, 0.9)
+	for lashing: Lashing in sounds.cargo.lashings:
+		lashing.worked.emit(0, 0.5)
+		lashing.knocked.emit(0.4)
+	await _seconds(1.5)
+	for lashing: Lashing in sounds.cargo.lashings:
+		lashing.knocked.emit(0.8)
+	await _seconds(2.5)
+	parts.lose(&"hood", _place.truck.velocity + Vector3(1.5, 3.0, 0.0))
+	await _seconds(2.0)
+	for lashing: Lashing in sounds.cargo.lashings:
+		lashing.knocked.emit(1.0)
+		if lashing.load.has_signal(&"cracked"):
+			lashing.load.emit_signal(&"cracked", 0.8)
+		else:
+			Audio.play(&"marble_crack", lashing.load.global_position)
+		lashing.let_go.emit(0, null)
+	await _seconds(2.5)
+	parts.lose(&"wheel_rl", _place.truck.velocity + Vector3(-2.0, 1.0, 0.0))
+	var me := _place.players.me()
+	if me.get(&"strength") != null:
+		me.set(&"strength", 0.2)
 
 
 func _where() -> float:

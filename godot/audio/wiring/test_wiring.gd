@@ -138,6 +138,97 @@ func test_it_falls_silent_at_a_stop_once_nobody_is_at_the_wheel() -> void:
 	check(Audio._world._last_start.has(&"engine_fail"), "without gas the starter only turns")
 
 
+func test_a_wheel_that_takes_a_hit_is_heard() -> void:
+	_wire()
+	await seconds(0.1)
+	CleanSlate.silence()
+	sounds.road._thump(place.truck, 0, 0.8)
+	eq(Audio._world.playing(&"susp_thump"), 1, "its spring")
+	eq(Audio._world.playing(&"body_knock"), 1, "and the body over it, when it is hard")
+	var springs := sounds.road._springs[0]
+	springs.aloft = 0.5
+	springs.falls = 4.0
+	sounds.road._lands(springs)
+	eq(Audio._world.playing(&"susp_land"), 1, "it comes down after air")
+	eq(sounds.road.thumps, 1, "counted")
+
+
+func test_a_loose_part_rattles_until_it_goes() -> void:
+	_wire()
+	var parts := place.truck.parts
+	if parts.parts.is_empty():
+		return                               # (a truck with nothing that comes off)
+	var hood := 0
+	for i in parts.parts.size():
+		if parts.parts[i].wheels.is_empty():
+			hood = i
+	var part := parts.parts[hood]
+	place.truck.velocity = Vector3(0.0, 0.0, 9.0)
+	parts.shake(hood, 0.3)
+	sounds.parts.look(0.25)
+	await seconds(0.3)
+	var quiet := sounds.parts.loose[part].level
+	parts.shake(hood, 0.9)
+	sounds.parts.look(0.25)
+	await seconds(0.3)
+	check(sounds.parts.loose[part].level > quiet * 1.5 and quiet > 0.0, "the looser the louder: %.2f, then %.2f" % [quiet, sounds.parts.loose[part].level])
+	CleanSlate.silence()
+	parts.set_on(hood, false)
+	check(sounds.parts.loose.is_empty(), "off, it rattles no more")
+	eq(Audio._world.playing(&"part_tear"), 1, "it tears off")
+	parts.set_on(hood, true)
+	eq(Audio._world.playing(&"part_fit"), 1, "and goes back on with a clunk")
+
+
+func test_the_statue_knocks_and_its_ropes_talk() -> void:
+	_wire()
+	if sounds.cargo.lashings.is_empty():
+		var load := place.get_node(^"Things").call(&"put_out", &"statue_body", place.trailer.global_transform.translated_local(Vector3(0.0, place.trailer.deck_height + 0.2, 0.0))) as Thing
+		Lashing.give(load, place.trailer, 1)
+	await steps(3)
+	check(not sounds.cargo.lashings.is_empty(), "the ropes are found wherever they join")
+	var lashing := sounds.cargo.lashings[0]
+	CleanSlate.silence()
+	lashing.knocked.emit(0.9)
+	eq(Audio._world.playing(&"marble_knock" if sounds.cargo._is_stone(lashing.load) else &"wood_hard"), 1, "the load comes to the end of its slack")
+	lashing.worked.emit(0, 0.5)
+	eq(Audio._world.playing(&"rope_slip"), 1, "a rope slips")
+	lashing.worked.emit(0, 0.0)
+	eq(Audio._world.playing(&"rope_tie"), 1, "and is pulled tight")
+	lashing.let_go.emit(0, null)
+	eq(Audio._world.playing(&"rope_off"), 1, "it lets go")
+
+
+func test_breath_tells_how_spent_he_is() -> void:
+	_wire()
+	if me.get(&"strength") == null:
+		return                               # (people have no strength yet)
+	await seconds(0.3)
+	me.set(&"strength", 1.0)
+	CleanSlate.silence()
+	for i in 20:
+		sounds.people._breathes(me, 0.25)
+	eq(Audio._world.playing(), 0, "fresh, he is not heard")
+	me.set(&"strength", 0.15)
+	sounds.people._strength[me.authority] = 0.15
+	for i in 20:
+		sounds.people._breathes(me, 0.25)
+	check(Audio._world._last_start.has(&"breath_ragged"), "nearly spent, he is ragged")
+
+
+func test_the_air_is_the_hour() -> void:
+	near(WorldSounds.share(&"air_midday", 0.0), 1.0, "midday at midday")
+	near(WorldSounds.share(&"air_midday", 0.9), 0.0, "and none of it at dusk")
+	check(WorldSounds.share(&"air_golden", 0.68) > 0.9, "golden hour")
+	check(WorldSounds.share(&"air_dusk", 0.88) > 0.9, "dusk")
+	check(WorldSounds.share(&"air_night", 1.0) > 0.9, "night")
+	for day: float in [0.0, 0.3, 0.55, 0.7, 0.8, 0.9, 1.0]:
+		var all := 0.0
+		for id: StringName in WorldSounds.HOURS:
+			all += WorldSounds.share(id, day)
+		check(all > 0.6 and all < 1.6, "never silent and never two in full at %.2f: %.2f" % [day, all])
+
+
 func test_hands_at_work_are_heard() -> void:
 	_wire()
 	var hands := Hands.of(me)

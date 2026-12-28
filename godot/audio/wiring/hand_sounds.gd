@@ -1,7 +1,8 @@
 class_name HandSounds
 extends SoundPart
 ## What the crew does with its hands, for as long as it does it: opening and eating, pouring, and the groan of whoever lifts,
-## drags or pushes something heavy. (One grab, one throw, one blow: Hands says those itself.)
+## drags or pushes something heavy, a hand closing on a rail and fingers that slip off it. (One grab, one throw, one blow:
+## Hands says those itself.)
 
 const PUSHES_WITHIN := 14.0                ## metres from the truck's middle: the trailer's end
 
@@ -11,6 +12,7 @@ var _strains: Dictionary[int, float] = {}          ## who heaves -> seconds unti
 var _pours: Dictionary[Thing, SoundLoop] = {}
 var _truck: Truck
 var _groan_in := 0.0
+var _holds: Dictionary[int, bool] = {}             ## who has hold of a rail
 
 
 func setup(truck: Truck) -> void:
@@ -27,6 +29,7 @@ func look(delta: float) -> void:
 		var thing := main.thing if main != null else null
 		_works(player, thing, thing.work() if thing != null and hands.working else ThingDef.Work.NOTHING, delta)
 		_heaves(player, hands, delta)
+		_grips(player, hands)
 	_mind_pouring()
 
 
@@ -60,6 +63,19 @@ func _heaves(player: Player, hands: Hands, delta: float) -> void:
 	if _strains[player.authority] < 0.0 and not player.down:
 		_strains[player.authority] = any(T.strains_every)
 		Audio.play(&"grunt_effort", player.eyes(), T.own_strain if player.is_mine else 1.0)
+
+
+## A hand closes on what he rides (planks) or on a rail of iron; it opens without his wanting to when he is spent.
+func _grips(player: Player, hands: Hands) -> void:
+	var holds := hands.rail != null
+	if holds == _holds.get(player.authority, false):
+		return
+	_holds[player.authority] = holds
+	var at := player.eyes() + Vector3.DOWN * 0.4
+	if holds:
+		Audio.play(&"grip_wood" if hands.rail is Ride else &"grip_iron", at, T.own_strain if player.is_mine else 1.0)
+	elif player.get(&"spent") == true:
+		Audio.play(&"grip_slip", at)
 
 
 ## Who pushes is only known to the host, but not that somebody does: it is whoever walks there.

@@ -1,6 +1,7 @@
 class_name StopSounds
 extends SoundPart
-## One stop, while somebody is near: its rooms and signs, and what is paid and done there.
+## One stop, while somebody is near: its rooms and signs, and what is paid and done there. And its pump going up, which
+## is heard from far.
 
 const LOOPS: Dictionary[StringName, StringName] = {         ## something in the stop's scene by the start of its name -> its loop
 	&"IceBox": &"fridge_hum", &"SodaMachine": &"fridge_hum", &"SignGas": &"neon_buzz", &"SignDiner": &"neon_buzz",
@@ -21,6 +22,7 @@ func setup(stop: Stop, kind: StringName) -> void:
 	_stop = stop
 	_kind = kind
 	_keeper = stop.spot(StopSpot.KEEPER)
+	stop.pump_blew.connect(_on_pump_blew)
 	var signs := stop.find_children("Sign*", "Node3D", true, false)
 	sign_here = signs[0] as Node3D if not signs.is_empty() else null
 	for begins: StringName in LOOPS:
@@ -50,6 +52,17 @@ func look(delta: float) -> void:
 			_scrap_in = any(T.scrap_every)
 			var at := _stop.global_transform * Vector3(randf_range(-14.0, 14.0), 2.0, randf_range(-12.0, 2.0))
 			Audio.play(&"tin_creak" if randf() < 0.6 else &"spanner_chime", at)
+
+
+## The boom, and what burns there afterwards.
+func _on_pump_blew(at: Vector3) -> void:
+	Audio.play(&"pump_explode", at)
+	var place := Node3D.new()
+	place.position = _stop.to_local(at)
+	_stop.add_child(place)
+	var fire := Audio.loop(&"pump_fire", place)
+	fire.to(1.0, 0.6)
+	after(T.pump_burns, func() -> void: fire.to(T.pump_smoulders, T.pump_burns * 0.5), place)
 
 
 ## Money changed hands here.

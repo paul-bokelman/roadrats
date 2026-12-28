@@ -16,6 +16,7 @@ var _quiet_for := 0.0
 var _towed := true
 var _left: Array[String] = []
 var _dead := false
+var _night := false                        ## night fell: the buyer is gone
 
 
 func setup(run: Run, truck: Truck, trailer: Trailer, sounds: TruckSounds, stops: Array[StopSounds], me: String) -> void:
@@ -29,6 +30,10 @@ func setup(run: Run, truck: Truck, trailer: Trailer, sounds: TruckSounds, stops:
 	_gas = run.truck.gas
 	_was_empty = run.truck.is_empty()
 	run.stage_changed.connect(_on_stage_changed)
+	run.night_fell.connect(func() -> void:
+		_night = true
+		if not Audio.hero(&"hero_night"):
+			Audio.hero(&"hero_lost"))
 	run.ended.connect(_on_ended)
 	run.person_changed.connect(_on_person_changed)
 	run.cash_changed.connect(_on_cash_changed)
@@ -44,6 +49,8 @@ func _on_stage_changed(stage: Run.Stage) -> void:
 
 
 func _on_ended(_ending: RunEnding) -> void:
+	if _night:
+		return                             # (night fell: it has had its note)
 	Audio.hero(&"hero_delivered" if _run.stage == Run.Stage.DELIVERED else &"hero_lost")
 
 
