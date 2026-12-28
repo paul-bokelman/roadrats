@@ -264,11 +264,11 @@ position = Vector3(-3.65, 1, -2.4)
 kind = &"lantern"
 
 [node name="Lantern2" parent="Loose" instance=ExtResource("thing")]
-position = Vector3(0.75, 1.05, -2.7)
+position = Vector3(-1.55, 1, -2.1)
 kind = &"lantern"
 
 [node name="TrafficCone" parent="Loose" instance=ExtResource("thing")]
-position = Vector3(7.4, 0.3, -1.4)
+position = Vector3(4.3, 2.3, -4.7)
 kind = &"traffic_cone"
 
 [node name="TrafficCone2" parent="Loose" instance=ExtResource("thing")]
