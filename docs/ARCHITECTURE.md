@@ -14,7 +14,7 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 |---|---|
 | `core/` | `App`, settings, saves, content registry, building blocks |
 | `game/` | Joins the systems into the game: the session, going from place to place, and a whole run (`trip/`) |
-| `rules/` | A run's rules: the way, the crew, the truck, the tiger, money, the score. No scenes |
+| `rules/` | A run's rules: the way, the crew, the truck, the statue, the day, money, what the buyer pays. No scenes |
 | `net/` | Who is connected and how messages travel; voice. `addons/godotsteam/` is the Steam plug-in |
 | `kit/` | Models and ready-made pieces |
 | `look/` | The look: light, sky, haze, materials, palette, and the lab to judge them in |
@@ -23,7 +23,6 @@ How the code is organised and how things get added. The [charter](CHARTER.md) sa
 | `stops/` | The places along the road: the start, four stops, the buyer |
 | `finds/` | The small places beside the road: wrecks, shacks and camps, and where loot lies in them |
 | `truck/` | The truck, the trailer, whatever rides on them, and a test track |
-| `tiger/` | The tiger, its cage and straps, and what joins them to the rules |
 | `characters/` | The players |
 | `things/` | Every loose object: what it is like (a `ThingDef`), what happens to it, sockets it fits into, the lab to try them in |
 | `hands/` | What a player does with his hands, and blows: who is hit, how hard, how long he is out |
@@ -78,7 +77,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 - Opening his game to friends (`Net.host()`) keeps whoever is somewhere already where he is; friends are brought to him.
 
 ## A run, joined up (`game/trip/`)
-`TripPlace` is one run as a place: every machine builds the desert, the six stops, the rig, the cage and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
+`TripPlace` is one run as a place: every machine builds the desert, the stops, the rig, its cargo and the crew from the seed; what has happened since comes from the host, also to somebody who joins late. One small script for each rule stands between `Run` and the world; they know each other only through the place.
 
 | Script | Does |
 |---|---|
@@ -86,46 +85,49 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 | `TripLink` | The host's `Run` and its copies. Ten times a second `advance()` from the real truck, sent on when it changed. At the buyer it counts once the truck stands |
 | `TripJoins` | Where other systems join a run: called once at the end, on every machine. Their owners add their lines there, and nowhere else in `game/` |
 | `TripStart` | What the truck carries when it sets off, put at the marks of its look |
-| `TripEngine` | Empty or boiled, the engine stops. Tells the host of blows |
-| `TripHood` | The filler and the radiator as `Socket`s: part of a can poured is part of a can to the rules. Steam |
+| `TripEngine` | With an empty tank the engine stops |
+| `TripHood` | The filler as a `Socket`: part of a can poured is part of a can to the rules |
 | `TripUses` | `offer(under, thing, does)`: something to use, checked by the host; with a hand out it means the other thing (steal) |
 | `TripShops` | Goods, prices, theft and what is gone from the shelves; what is bought is a `Thing` in his hand. Food is eaten at once; beer and pills count when they are used up. A jug beside each water barrel |
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
-| `TripCargo` | The crew's side of the tiger's `Cargo`: whom it may hunt, what people are told |
+| `TripCargo` | The cargo and the rules: off the rig, back on, what the crew is told. (A bridge: a plain heavy crate, `truck/heavy_box.tscn`, heaved back on by use from near the trailer, until `cargo/` brings `Cargo` and `Statue`) |
 | `TripEnding` | The end: hands over to `RunEnd` (`menu/`); another go |
 | `TripHud`, `TripPrompt`, `TripHeld` | Tells the HUD all of it; what he looks at, in words; what the buttons do with what he holds or at his seat, for a moment |
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
-- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops, feeds and cools as a crew would and prints litres, heat, time and points.
-- **What it comes to** (at up to 25 m/s, a minute at every stop, all three events): seeds 1, 3 and 7 deliver in 14:27, 15:45 and 15:48, each with three fills and one or two rests. `rules/test_run_balance.gd` plays recordings of these drives.
+- **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops and pours as a crew would and prints litres, the day, time and dollars.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`; `FRIENDS=3` before it makes them four (one grabs the wheel, one is left behind).
-- **The edges of a shared run:** `tools/net_smoke.sh edges` (three copies): Invite from the pause menu in the middle of a drive, friends leaving at the wheel, with the meat, knocked out and as a ghost and coming back, the cage loose or on the ground meanwhile, everybody dead, both failed endings, driving again.
+- **The edges of a shared run:** `tools/net_smoke.sh edges` (three copies): Invite from the pause menu in the middle of a drive, friends leaving at the wheel, with a beer, knocked out and as a ghost and coming back, the cargo loose or on the ground meanwhile, everybody dead, two failed endings, driving again.
 - **Who comes in late** stands far behind until his own machine has heard where he belongs: `TripPeople` gives him `arrives_seconds` before he counts as left behind.
-- **Until a copy hears where the cage is** it shows it in its place on the trailer (`TigerCage.load_on`). Once (2026-12-27) a copy had it at the world's origin about 3 s after joining: a state of something at rest is sent once, reliably, and on a bad line that can take seconds. That this was the cause is likely, not proven.
+- **Until a copy hears where the cargo is** it shows it in its place on the trailer (`TripPlace.load_cargo`). Once (2026-12-27) a copy had it at the world's origin about 3 s after joining: a state of something at rest is sent once, reliably, and on a bad line that can take seconds. That this was the cause is likely, not proven.
 
 ## Run rules (`rules/`)
 `Run` holds one delivery and decides everything the charter states. It knows no scene, no physics and no network. `game/trip/` joins it to the world.
 - **Start:** `Run.start(route, ids, seed, RunTuning.standard())`. The road makes the `RunRoute`: a list of `RunRoute.Place.stop(kind, title, metres)` and `.event(...)`, in order, from the start stop at 0 to the buyer.
 - **Only the host changes it**, by its calls. One the rules don't allow returns false and changes nothing. On `changed` the host sends `to_data()`; the others `apply_data()` it. Every signal comes on both: listen there, never compare states yourself.
-- **Read** `stage`, `cash`, `last_stop`, `run.truck` (`gas`, `heat`, `engine_runs()`, `lost_parts()`), `run.tiger` (`mood()`, `door_open`, `straps`, `cage`), `run.person(id)` (`state`, `is_left`, `toughness()`, `drunk()`, `pill`) on any machine. Never change them.
-- **Report**, about ten times a second: `advance(delta, throttle, metres, on_foot)`. `metres` is where the truck is along the route; `on_foot` is {id: metres} for everybody not on the truck. From this come gas, heat, hunger, the stops, who is left behind, and the delivery.
+- **Read** `stage`, `cash`, `last_stop`, `day()` (0 at midday, when the truck sets off, to 1 at nightfall), `run.truck` (`gas`, `engine_runs()`, `coughs()`, `parts_off`), `run.statue` (`roped`, `aboard`, `at`, `pieces_off`, `pieces_along`, `lost`), `run.person(id)` (`state`, `is_left`, `toughness()`, `drunk()`, `pill`) on any machine. Never change them.
+- **Report**, about ten times a second: `advance(delta, throttle, metres, on_foot)`. `metres` is where the truck is along the route; `on_foot` is {id: metres} for everybody not on the truck. From this come gas, the day, the stops, who is left behind, the delivery and nightfall.
 
 | What happened | Call |
 |---|---|
 | Somebody is floored, dies | `knock_down(id, seconds)`, `die(id)` |
 | Somebody comes, goes | `join(id)`, `leave(id)`. The record belongs to the id: the dead come back dead |
-| The truck crashes, is poured into, falls | `hit_truck(speed)`, `pour_can()`, `pour_water()`, `truck_in_ravine()` |
-| Meat lands in the cage | `throw_meat()`: feeds it, or lures it back in through an open door |
-| Hands on the cage | `set_latch(on)`, `open_door()`, `shut_door()`, `undo_strap()`, `fasten_strap()` |
-| The cage is knocked, slides off, is loaded, falls | `hit_cage(speed)`, `drop_cage(metres)`, `load_cage()`, `cage_in_ravine()`; the tiger alone: `tiger_in_ravine()` |
-| Shopping | `buy(stop, item)`, `steal(stop, item)`: `gas` and `repair` work on the truck at once, the rest is a thing to hand over |
+| A part comes off the truck, is put back | `part_lost(id)`, `part_fitted(id)`: the ids are `RunTuning.parts` |
+| Gas is poured in; the truck falls | `pour_can(share)`, `truck_in_ravine()` |
+| The statue's ropes | `statue_roped(count)`: how many hold it now |
+| It falls off, is dragged, is loaded | `statue_fell(metres)` (left out: where the truck is; again while it is off: it lies there now), `statue_loaded()` |
+| A piece snaps off; loose pieces ride along | `statue_broke(piece)`, `statue_carries(pieces)`: which of them are on the rig now |
+| It is gone for good | `statue_lost()` |
+| Shopping, finding | `buy(stop, item)`, `steal(stop, item)`: `gas` goes into the truck at once, the rest is a thing to hand over; `found_cash(amount)` |
 | Something is used up | `drink_beer(id)`, `drink_water(id)`, `swallow_pill(id)`, `eat(id)` |
 
+- **Signals:** `changed`, `stage_changed`, `stop_reached`, `truck_changed` (empty, coughing, a part off or on), `statue_changed`, `cash_changed`, `keeper_angered`, `person_changed`, `turned_up`, `night_fell` (then `ended`), `ended`.
+- **Lost** only by `statue_lost()`, `truck_in_ravine()` or nightfall (`RunEnding.Loss`). A statue left behind loses nothing: it is delivered once it is aboard, or lies within reach of the buyer, and the truck stands there.
 - **Not kept here:** the things people carry. Whoever hands them out makes them, and takes one away when its call returns true.
 - `turned_up(id)`: put his body beside the truck, before the next `advance`. It comes for somebody new, at the next stop, and when the whole crew was dead.
-- `ended(ending)`: `RunEnding` has the `lines` (label, value, points), `total` and `rank`; after a failed run `loss` and lines without points.
+- `ended(ending)`: `RunEnding` has the `lines` (label, value, dollars), `total` and `rank`: the buyer pays for the statue's body, each piece still on, half for one brought along, the daylight left, and the wad counts with it. After a failed run `loss` and lines without dollars.
 - `keeper_angered(stop)` and `is_angry(stop)`: what the keeper does about it is his own system's work. The same goes for what a pill looks like.
-- Numbers: `rules/run_tuning.tres`. `test_run_balance.gd` plays a whole run on them.
+- Numbers: `rules/run_tuning.tres`.
 
 ## The road and the desert (`world/`)
 One seed makes one road, about 11.4 km, and the land round it, the same on every machine: only the seed is sent. `Desert` is the node, `Road` the route (data only, no scene needed).
@@ -266,16 +268,6 @@ At 25 m/s nobody can stand on a moving floor, so nobody does. A **`Ride`** (the 
 3. A truck has `Seats` and a `Hitch`; a trailer an `Eye`, `coupling`, the `Interactable` on its drawbar, and a `NoseWheel` (its middle, let down), which carries the front while it stands alone and is up while towed; its model's wheel comes last in the look's `wheels`, on its `nose_leg`. Keep the drawbar's shape clear of the truck: the two bodies collide, and that is what stops it folding up any further.
 4. `Look` is an instance of the model's scene, with `TruckLook`, `TrailerLook` or `RideLook`: its wheels, doors (in the order of the shapes), steering wheel (its own Z towards the driver), needle, handbrake, hitch pin, what dangles. The film of `track_film.tscn` shows whether look and shapes agree.
 - **Known:** in a sharp bend the driver's arm covers the gas and heat dials; the screen shows both.
-
-## The tiger and its cage (`tiger/`)
-- **`Cargo` joins them to a run:** add a `TigerCage`, a `Tiger.create(cage)` and a `Cargo` on every machine, `cage.load_on(trailer)`, then `cargo.setup(run, rules, cage, tiger, metres)` and `cargo.feeds_on(things)`. On the host what people, the road and the tiger do goes to `Run`; on every machine the cage shows what `RunTiger` says. Any `Thing` of the kind `meat` feeds it in the cage (the hatch is a `Socket`) and lures it anywhere else. `cargo.shut_in()` (host) puts it back in its bolted cage, no longer angry.
-- **`Tiger`** is a `Traveller` measured from its cage, a `Ride` or the ground. The host decides: `TigerCaptive` in the cage (by `RunTiger.mood()`), `TigerHunter` out of it, over spots it has felt out on the still copies (`TigerGround`, so any truck works). Coming out it bowls over whoever stands before the door. It goes for the nearest, sooner for whoever hit it or stands at the cage's door; swipes whoever is in reach; crouches, then leaps on whoever lies there or has nowhere to go, which kills him a moment later. On a wall or a roof he is no safer: it climbs, or rears up and swipes. Its blows are `Hits`; `tiger.hunts` says who may be hunted; `swiped(who)` and `killed(who)` come on the host, `acts(what)` on every machine as it begins something. `put_on(ride, at)`, `put_at(at)` and `put_in_cage()` (host) put it there at once and it goes on from there; where it is: `inside`, `ride`, `in_frame()`.
-- **How it moves is worked out on each machine** from its place, its speed, what it watches and which act it does: `TigerGait` (planted paws, walk and bound), `TigerActs` (lunge, swipe, leap...), `TigerHead`, `TigerTail`. No clips, and no poses in the network.
-- **In the victim's eyes** (`TigerSight`, a `PlayerModifier` on his own machine): from the leap on he sees its face, teeth and paws, wherever he looked; nobody's camera gets inside it.
-- **`TigerCage`** is a `LooseThing` held in place while a strap is done up. On its last strap it shifts and bangs, but stays (`CageSlack`). Loose it creeps back on any slope or while the truck pulls away, and is over the open back in 5 to 10 seconds (`creeps` in its tuning); only a real swerve tips it over a side; a hard stop slams it against the truck's tailgate and its door flies open; from 23 m/s or more it lands on the truck's bed (`vaults_from`). Out of its place, it is heaved back from near it. It holds a crouching player. Door, bolt, hatch and straps are `Interactable`s. The rules count straps; which of its two are done up, and whether the hatch is open, the cage knows (`choose`, `set_hatch`).
-- **An `Interactable` on something that rides** needs `seen_at`: its shapes are on a still copy high above the world, and the reach is measured to that node.
-- Try it: `tiger/viewer.tscn` (`--show=`, `--view=`), `yard/road_trial.tscn` (the cage on the real road), `tools/net_smoke.sh tiger` (`FRIENDS=3`: four copies). A new act is a function in `TigerActs` and its length in `Tiger.LENGTHS`. Cost: about 0.2 ms a frame.
-- **Known, and kept:** meat held close to the cage pokes through its frame, because where it is held is where it is let go.
 
 ## The player (`characters/`)
 - `Players`, a node in a place, gives everybody a `Player` on every machine, late joiners too; `Marker3D`s under it are where they start. `players.me()`, `players.of_id[id]`; `Player.everyone` is who has a body (no ghosts).
@@ -605,11 +597,11 @@ Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`
 - `tools/godot.sh <args>`: **always** start Godot through this. No window, never takes the keyboard, never more than nine at once (three of them drawing pictures; a run that hangs is stopped after three minutes and exits with 124), counted together with the other game on this Mac (`~/.cache/ratz/godot_slots`).
 - `tools/check.sh [--import] [scene]`: prints script errors. Use `--import` after adding a class, a model or any asset. The very first import of a fresh copy complains about files it is about to make: run it twice.
 - `tools/test.sh [--only=part,part]`: runs the tests. `--only` matches file paths.
-- `tools/net_smoke.sh [1-3 clients]`, or `<case>`: real copies of the game play together over ENet. The cases (`truck`, `game`, `edges`, `tiger`, `player`, `things`, `radio`, `effects`, `events`, `sound`, `menu`, `keepers`, over a bad line; `crowd`: four copies) are explained at its top.
+- `tools/net_smoke.sh [1-3 clients]`, or `<case>`: real copies of the game play together over ENet. The cases (`truck`, `game`, `edges`, `player`, `things`, `radio`, `effects`, `events`, `sound`, `menu`, `keepers`, over a bad line; `crowd`: four copies) are explained at its top.
 - `tools/shot.sh /abs/out.png <scene>`: a picture of a scene. One without a camera is framed and lit; `--from=x,y,z --at=x,y,z` places the camera.
 - `tools/film.sh /abs/out.mp4 <scene> [--seconds=4]`: the same as a film, 60 pictures a second of game time, with sound; beside it `/abs/out.png` shows eight moments of it, in order. For a closer look: `ffmpeg -ss 1.5 -i out.mp4 -frames:v 1 frame.png`.
 - `tools/perf.sh [seed] [--basic]`: the game at its heaviest against the budget (Performance).
-- Models: `tools/make_kit.sh`, and from `art/` `tools/make_cast.sh`, `make_truck.sh`, `make_props.sh`, `make_events.sh`, `art/tiger/bring.sh`. Sounds: `audio/tools/build.py`, `audio/music/tracks.py`.
+- Models: `tools/make_kit.sh`, and from `art/` `tools/make_cast.sh`, `make_truck.sh`, `make_props.sh`, `make_events.sh`. Sounds: `audio/tools/build.py`, `audio/music/tracks.py`.
 - `tools/heartbeat.sh`: what every Godot run on this Mac is doing, for whoever watches over several agents.
 - `tools/play_host.sh`, `tools/play_join.sh`: for a person, with a window: see [Playing together](PLAYING_TOGETHER.md).
 - A test is `test_<name>.gd` next to the code it tests and extends `TestSuite` (`check`, `eq`, `near`, `steps`, `seconds`, `until`). Every test starts clean (`CleanSlate`: put back there whatever new global state you add) and with the same random numbers. Wait in steps, never in real time.
