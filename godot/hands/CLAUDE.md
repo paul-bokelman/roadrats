@@ -15,3 +15,4 @@ What a player does with his hands, and blows. Details: `docs/ARCHITECTURE.md` (H
 - He may be put elsewhere, shrunk or floating at any moment: a new hold has to survive all three or let go (`test_hauling.gd`, `test_hands.gd`).
 - On a rail he has the hand of that side (`HandsMotion._rail_hand`), his other hand comes down, and the figure stands wide and low (`figure.holds_on`): friends read "he holds on" from across the bed. A film that looks at this machine's own player from outside sets `hands.motion.from_outside`, or his hands are drawn where his own eyes have them.
 - `hands.ledge` is the edge he pulls himself up on (his own machine sets it from `movement.edge()`, the others hear it): both palms are on it until it is an arm's length under his eyes.
+- `HandsStrength` (host): spent, the hands open; what he eats or drinks up gives strength back (`ThingDef.food`).
