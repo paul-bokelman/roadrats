@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/melon.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://things/pieces/melon_splat.tscn" id="splat"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 1
+stuff = 4
+mass = 5.0
+friction = 0.6
+bounce = 0.1
+worth = 8.0
+work = 3
+rolls = true
+breaks_at = 6.0
+remains = ExtResource("splat")
+holds = &"food"
+amount = 4.0
+gulp = 1.0
+food = 0.2
+id = &"melon"
+title = "Melon"
