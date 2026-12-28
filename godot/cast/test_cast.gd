@@ -411,7 +411,7 @@ func test_he_looks_as_tired_as_he_is() -> void:
 				check(guy.shows(StringName("Head" + end)) == (other == stage), said + " of his head")
 				check(guy.shows(StringName(String(top.mesh) + end)) == (other == stage), said + " of his top")
 				if other > 0:
-					check(guy.shows(StringName("Sweat" + end)) == (other == stage), said + " of his sweat")
+					check(guy.shows(StringName("Sweat" + end)) == (other <= stage), said + " of his sweat, which adds up")
 				if other != 1:
 					check(guy.shows(StringName("Face" + end)) == (other == stage or other == 0 and stage == 1), said + " of his face")
 		guy.queue_free()

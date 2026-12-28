@@ -82,9 +82,10 @@ static func create(wears: Outfit) -> Figure:
 func wear(what: Outfit) -> void:
 	veil.drop(_parts)
 	outfit = what
-	var sweat := StringName("Sweat_%d" % _stage)
-	var on: Array[StringName] = [_staged(&"Head"), &"Body_near" if _own else &"Body", _staged(&"Face"), sweat]
-	var hidden: Array[StringName] = [on[0], on[2], sweat]
+	var on: Array[StringName] = [_staged(&"Head"), &"Body_near" if _own else &"Body", _staged(&"Face")]
+	var hidden: Array[StringName] = [on[0], on[2]]
+	for drops in _stage:                                             # (the sweat on his arms adds up; his own eyes see it)
+		on.append(StringName("Sweat_%d" % (drops + 1)))
 	for place: WearDef.Place in WearDef.Place.values():
 		var def := outfit.worn(place)
 		if def.keepers and def.mesh != &"" and not _parts.has(def.mesh):
