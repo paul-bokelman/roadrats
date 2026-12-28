@@ -32,7 +32,7 @@ enum Work { NOTHING, SWING, DRINK, EAT, SWALLOW, POUR, TAKE }  ## what the punch
 @export var remains: PackedScene          ## lies there for a while, only to look at (ThingRemains)
 
 @export_group("Inside")
-@export var holds := &""                  ## what is in it: gas, water, beer, notes
+@export var holds := &""                  ## what is in it: gas, water, beer, food
 @export var amount := 0.0                 ## litres, or whatever it counts
 @export var pours := 0.0                  ## a second, poured
 @export var gulp := 0.0                   ## of `amount`, that one bite or gulp takes. 0: all of it in one go
