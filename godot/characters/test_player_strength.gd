@@ -64,3 +64,44 @@ func test_a_bump_throws_whoever_holds_nothing() -> void:
 	check(hands.rail == truck and me.on_floor and not me.down, "holding on, he stays")
 	near(before - me.strength, 3.2 * me.tuning.held_through, "and pays for it", 0.01)
 	wants.reach_held = false
+
+
+## The real thing: the truck over the rough strip, and he at its wall.
+func test_a_rough_road_wears_out_whoever_holds_on() -> void:
+	box_away()
+	var does := TruckControls.new()
+	truck.script_controls = does
+	track.lay_rough()
+	var parts: Dictionary[String, Vector2] = {"washboard": TrackRough.WASHBOARD, "ruts": TrackRough.RUTS, "rocks": TrackRough.ROCKS}
+	var cost: Dictionary[String, float] = {}
+	for speed: float in [9.0, 14.0]:
+		for called: String in parts:
+			track.place_rough(parts[called].x - 6.0, speed)
+			var hands := _hold_the_wall()
+			me.refresh(1.0)
+			await seconds(0.5)
+			var tosses: Array[float] = []
+			var toss := func(up: float) -> void: tosses.append(snappedf(up, 0.1))
+			truck.tossed.connect(toss)
+			var thrown := 0.0
+			var up := 0.0
+			var flat := 0.0
+			var gone := 0
+			while truck.global_position.z < track.rough.global_position.z + parts[called].y and gone < 2400:
+				track.along_rough(does, speed)
+				await steps(1)
+				gone += 1
+				thrown += truck.felt.length()
+				up += absf(truck.felt.y)
+				flat += Vector2(truck.felt.x, truck.felt.z).length()
+			truck.tossed.disconnect(toss)
+			var each := (1.0 - me.strength) / (gone / 120.0)
+			cost["%s %d" % [called, speed]] = each
+			print("    strength: %.0f s of %s at %.0f m/s (it throws him %.1f m/s2, up %.1f flat %.1f, kicks %s): %.2f left, so a full one lasts %.0f s; holds on: %s" % [gone / 120.0, called, speed, thrown / gone, up / gone, flat / gone, tosses, me.strength, 1.0 / maxf(each, 0.0001), hands.rail == truck and me.ride == truck])
+			check(me.ride == truck and not me.down, "%s at %.0f: he is still on it" % [called, speed])
+			wants.reach_held = false
+			await steps(2)
+	check(cost["rocks 14"] > cost["washboard 9"], "rocks at speed cost more than washboard slowly")
+	check(cost["rocks 14"] > 1.0 / 60.0, "and nobody holds on through a minute of them: %.0f s" % (1.0 / cost["rocks 14"]))
+	check(cost["washboard 9"] < 1.0 / 45.0, "slowly over washboard he lasts: %.0f s" % (1.0 / maxf(cost["washboard 9"], 0.0001)))
+	truck.script_controls = null

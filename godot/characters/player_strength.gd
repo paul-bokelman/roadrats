@@ -35,13 +35,15 @@ func change(by: float) -> void:
 	_have(_player.strength - by)
 
 
-## Holding on costs what the truck under him throws him about, above what anybody stands: nothing on a smooth road. Hanging
-## by an arm costs a lot.
+## Holding on costs what the truck under him throws him about, above what anybody stands: nothing on a smooth road, little
+## in its bends, a lot on rocks (test_player_strength.gd drives the rough strip and prints it). Hanging by an arm costs a lot.
 func _holding_on(hands: Hands) -> float:
 	if not is_instance_valid(hands.rail):
 		return 0.0
 	var ride := _player.ride
-	var rough := maxf(0.0, ride.felt.length() - _tuning.holds_calm) * _tuning.holding_tires if ride != null and _player.holds_on else 0.0
+	var rough := 0.0
+	if ride != null and _player.holds_on:        # (what shakes him up and down counts whole, a bend or the brakes half)
+		rough = maxf(0.0, absf(ride.felt.y) + Vector2(ride.felt.x, ride.felt.z).length() * 0.5 - _tuning.holds_calm) * _tuning.holding_tires
 	return rough + (_tuning.hanging_tires if not _player.on_floor and not _player.floating else 0.0)
 
 

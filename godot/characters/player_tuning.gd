@@ -59,10 +59,10 @@ extends Resource
 @export var landing_weight := 5.0           ## kilos: coming down hard is a blow of so much for each metre a second
 
 @export_group("Strength")                   ## 1 fresh, 0 spent: his hands open. Each "tires" is what it takes a second
-@export var holds_calm := 3.0               ## holding on, the truck may throw him about this much for nothing (metres per second per second)
-@export var holding_tires := 0.0045         ## for each one above that
+@export var holds_calm := 1.2               ## holding on, the truck may throw him about this much for nothing (metres per second per second)
+@export var holding_tires := 0.012         ## for each one above that
 @export var hanging_tires := 0.13           ## by one arm, with nothing under him
-@export var held_through := 0.02            ## a bump that throws whoever holds nothing: for each metre a second of it
+@export var held_through := 0.008            ## a bump that throws whoever holds nothing: for each metre a second of it
 @export var carries_free := 2.0             ## kilos in his hands that cost nothing
 @export var carrying_tires := 0.0004        ## for each kilo above that, standing
 @export var carried_far_tires := 0.00075    ## and more for each metre he takes it
