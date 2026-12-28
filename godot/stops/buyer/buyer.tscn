@@ -18,6 +18,12 @@
 [ext_resource type="PackedScene" path="res://kit/stops/bulb.tscn" id="bulb"]
 [ext_resource type="PackedScene" path="res://kit/stops/photo_camera.tscn" id="photo_camera"]
 [ext_resource type="Script" path="res://stops/buyer/plane_leaves.gd" id="plane_leaves"]
+[ext_resource type="PackedScene" path="res://kit/stops/container_office.tscn" id="container_office"]
+[ext_resource type="PackedScene" path="res://kit/stops/junk_dish.tscn" id="junk_dish"]
+[ext_resource type="PackedScene" path="res://kit/stops/diner_lamps.tscn" id="diner_lamps"]
+
+[sub_resource type="BoxShape3D" id="rail1"]
+size = Vector3(0.12, 5.9, 0.5)
 
 [node name="Buyer" type="Node3D"]
 script = ExtResource("stop")
@@ -237,3 +243,87 @@ role = &"photo"
 
 [node name="PlaneLeaves" type="Node3D" parent="."]
 script = ExtResource("plane_leaves")
+
+[node name="ContainerOffice" parent="." instance=ExtResource("container_office")]
+position = Vector3(-16.0, 0, -11.7)
+
+[node name="JunkDish" parent="." instance=ExtResource("junk_dish")]
+position = Vector3(-16.0, 2.8, -12.7)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="Stash3" parent="." instance=ExtResource("stash")]
+position = Vector3(-18.1, 0, -11.5)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="FuelDrums2" parent="." instance=ExtResource("fuel_drums")]
+position = Vector3(-15.2, 0, -6.6)
+rotation_degrees = Vector3(0, 130, 0)
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="Rail1" type="StaticBody3D" parent="Rails"]
+position = Vector3(7.08, 2.95, -11.9)
+rotation_degrees = Vector3(0, -8, 0)
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rails/Rail1"]
+shape = SubResource("rail1")
+
+[node name="RoofCrate" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-16.3, 3.3, -10.3)
+rotation_degrees = Vector3(0, 15, 0)
+kind = &"crate"
+
+[node name="RoofLantern" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-15.6, 3.2, -9.8)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"lantern"
+
+[node name="DeckCooler" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(4.72, 5.6, -10.31)
+rotation_degrees = Vector3(0, 10, 0)
+kind = &"cooler"
+
+[node name="DeckCan" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.92, 5.6, -10.37)
+rotation_degrees = Vector3(0, -30, 0)
+kind = &"gas_can"
+
+[node name="WayRock" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-15.5, 0.3, 2.5)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"rock"
+
+[node name="WayPlank" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-16.5, 0.2, -3.6)
+rotation_degrees = Vector3(0, 30, 0)
+kind = &"plank"
+
+[node name="WayTyre" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-18.2, 0.3, -5.5)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"spare_tyre"
+
+[node name="OfficeJug" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-16.6, 1.2, -12.9)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"water_jug"
+
+[node name="OfficeBeer" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-16.7, 1.2, -13.4)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"beer"
+
+[node name="WayRock2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(17.8, 0.3, -7.0)
+rotation_degrees = Vector3(0, 50, 0)
+kind = &"rock"
+
+[node name="LampString" parent="." instance=ExtResource("diner_lamps")]
+position = Vector3(16.5, 10.2, -3.8)
+rotation_degrees = Vector3(0, 146, 0)
+
+[node name="LampString2" parent="." instance=ExtResource("diner_lamps")]
+position = Vector3(5.0, 8.2, -10.6)
+rotation_degrees = Vector3(0, 180, 0)
