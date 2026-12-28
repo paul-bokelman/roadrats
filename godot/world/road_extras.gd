@@ -241,6 +241,13 @@ static func _find(road: Road, metres: float, side: float, off: float, dice: Rand
 		var share := step / 12.0
 		var at := begins.lerp(bends, share).lerp(bends.lerp(middle, share), share)
 		track.append(Vector2(at.x, at.z))
+	# and back onto the road a little after it, so that nobody has to turn a truck and trailer round out there
+	var returns := road.at(minf(metres + lead, road.length - 4.0)).origin
+	var bends_back := road.at(minf(metres + lead * 0.25, road.length - 4.0)).origin + out * minf(off * 0.35, 12.0)
+	for step in range(1, 13):
+		var share := step / 12.0
+		var at := middle.lerp(bends_back, share).lerp(bends_back.lerp(returns, share), share)
+		track.append(Vector2(at.x, at.z))
 	slot.track = track
 	road.tracks.append(track)
 	return true
