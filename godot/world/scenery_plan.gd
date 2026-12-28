@@ -396,7 +396,7 @@ func _sight(at: Vector3, flora: Flora, seat: Vector3) -> void:
 
 # --- The feet of the valley's sides ---
 
-## Fallen rock where a wall meets the floor: heaps, plates and boulders.
+## Fallen rock where a wall meets the floor: heaps, plates and boulders, and the biggest plants.
 func _wall_feet() -> void:
 	var step := maxi(roundi(S.side_apart / Road.STEP), 1)
 	for i in range(step, road.points.size() - step, step):
@@ -410,6 +410,8 @@ func _wall_feet() -> void:
 			_stand(kind, at, _dice.randf_range(0.8, 1.9), 9.5, NAN, i)
 			if _dice.randf() < 0.4:
 				_clump(at + _aside(_dice.randf_range(4.0, 9.0)), _flora(i * Road.STEP), 0.8, i)
+			if _dice.randf() < 0.3:                # (the biggest plants grow here, where the rain runs off the wall)
+				_stand(_one_of_flora(TALL, _flora(i * Road.STEP)), at + _aside(_dice.randf_range(4.0, 10.0)), _dice.randf_range(1.4, 2.0), S.edge_solid, NAN, i)
 
 
 ## Where the valley's side is a drop: a fence along its edge, or posts where there is no room for one.
@@ -444,8 +446,8 @@ func _roadside() -> void:
 		for side: float in [-1.0, 1.0]:
 			var room := _side_room(i, side) - (2.0 if _side_rim(i, side) > 0.0 else 4.0)
 			# (drifts 40 to 130 m long with bare sand between, each side of the road its own: never a hedge)
-			var drift := smoothstep(0.4, 0.6, 0.5 + 0.5 * sin(metres * 0.061 + side * 1.7 + _phase * 3.0) * sin(metres * 0.023 + side * 0.6 + _phase))
-			var thin := sparse * lerpf(0.08, 1.0, drift)
+			var drift := smoothstep(0.36, 0.56, 0.5 + 0.5 * sin(metres * 0.061 + side * 1.7 + _phase * 3.0) * sin(metres * 0.023 + side * 0.6 + _phase))
+			var thin := sparse * lerpf(0.16, 1.0, drift)
 			if _dice.randf() < lerpf(S.edge_chance.x, S.edge_chance.y, lush) * thin:
 				var out := lerpf(S.edge_out.x, S.edge_out.y, pow(_dice.randf(), 1.7))
 				if out < room:
