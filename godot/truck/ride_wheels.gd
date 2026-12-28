@@ -8,7 +8,6 @@ const MOST_LOAD := 6.0              ## a spring never pushes harder than so many
 const WOUND_UP := 0.3               ## metres that a wheel out of use is lifted
 const STANDING := 0.5               ## metres a second: slower than this it can change direction
 const GROUND := &"wheel_ground"     ## a loose thing in this group is ground to a wheel: a plank
-const FIRM := &"firm_ground"        ## a body in this group never lets a wheel sink: a plank laid on the sand
 
 static var softness := Callable()   ## how soft the ground is at a place in the world, 0 firm to 1 axle-deep. None: firm everywhere
 
@@ -87,7 +86,7 @@ func feel(delta: float) -> void:
 			var feels := body.physics_material_override if body != null else null
 			wheel.friction = feels.friction if feels != null else 1.0
 			if looks:
-				wheel.soft = clampf(softness.call(wheel.ground), 0.0, 1.0) if body != null and not body.is_in_group(FIRM) else 0.0
+				wheel.soft = clampf(softness.call(wheel.ground), 0.0, 1.0) if body != null and not body.is_in_group(GROUND) else 0.0
 			bogged += wheel.soft * wheel.share
 		else:
 			wheel.height = move_toward(wheel.height, -_numbers.droop, 2.0 * delta)
