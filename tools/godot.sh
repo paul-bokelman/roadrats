@@ -53,10 +53,13 @@ DYLD_INSERT_LIBRARIES="$Q/quiet.dylib" "$Q/GodotQuiet.app/Contents/MacOS/Godot" 
 child=$!
 # A run that has stopped working (no processor time used for STALL seconds) is ended, so it can't hold a slot
 # for ever: two such runs held half the slots for a quarter of an hour (2026-12-27). It exits with 124.
-( last=""; still=0
+# (A hung run still ticks a hundredth of a second now and then: on 2026-12-27 nine of them held every slot for ten
+# minutes because the count began again at each tick. So it is "less than half a second of work in the whole time".)
+used() { ps -o time= -p "$1" 2>/dev/null | awk -F'[:.]' '{ n = NF; s = $(n-1) + $n / 100; if (n >= 3) s += $(n-2) * 60; if (n >= 4) s += $(n-3) * 3600; printf "%d", s * 100 }'; }
+( last=$(used "$child"); still=0
   while kill -0 "$child" 2>/dev/null; do
-	sleep 10; now=$(ps -o time= -p "$child" 2>/dev/null)
-	if [ "$now" = "$last" ]; then still=$((still + 10)); else still=0; last=$now; fi
+	sleep 10; now=$(used "$child"); [ -z "$now" ] && break
+	if [ $(( now - ${last:-0} )) -lt 50 ]; then still=$((still + 10)); else still=0; last=$now; fi
 	if [ "$still" -ge "${RR_GODOT_STALL:-180}" ]; then
 		echo "tools/godot.sh: this run used no processor time for ${still}s: it hung and was stopped ($*)" >&2
 		kill "$child" 2>/dev/null; sleep 2; kill -9 "$child" 2>/dev/null; exit
