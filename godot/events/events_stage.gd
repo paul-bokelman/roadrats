@@ -1,14 +1,19 @@
 class_name EventsStage
 extends Node3D
-## A run's desert with the rig, somebody to play and the road events, without rules, stops or menus: for the tests, the net
-## test and the films. The rig stands on the road before one of the events; go() lets it drive itself.
+## A run's desert with the rig, its load roped to the trailer, somebody to play and the road events, without rules, stops
+## or menus: for the tests, the net test and the films. The rig stands on the road before one of the events; go() lets it
+## drive itself. load_state() says what is left of the load's ropes.
 
 const AIR := "res://look/desert_air.tscn"
+const STATUE := "res://cargo/statue.tscn"
+const CARGO := "res://cargo/cargo.gd"
+const CRATE := "res://truck/heavy_box.tscn"
 
 var event := &"stampede"
 var before := 100.0                          ## metres that the rig stands before the event's middle
 var with_seed := 1
 var is_seen := false                         ## with light and sky
+var day := 0.0                               ## 0 midday, 0.6 golden hour, 1 night: when it is seen
 
 var desert := Desert.new()
 var truck: Truck
@@ -34,13 +39,26 @@ static func make(of: StringName, metres_before: float, seen := false, a_seed := 
 
 func _ready() -> void:
 	if is_seen:
-		add_child((load(AIR) as PackedScene).instantiate())
+		var air := (load(AIR) as PackedScene).instantiate()
+		add_child(air)
+		if &"day" in air:
+			air.set(&"day", day)
+		else:
+			air.set(&"evening", clampf(day / 0.6, 0.0, 1.0))
 	desert.name = "Desert"
 	add_child(desert)
 	desert.build(with_seed)
 	truck = (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
 	trailer = (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
-	cargo = (load("res://truck/heavy_box.tscn") as PackedScene).instantiate() as LooseThing
+	var has_statue := ResourceLoader.exists(STATUE) and ResourceLoader.exists(CARGO)
+	if has_statue:
+		var made := (load(STATUE) as PackedScene).instantiate()
+		cargo = made as LooseThing
+		if cargo == null:                    # (its script doesn't compile just now: a crate stands in)
+			made.free()
+			has_statue = false
+	if not has_statue:
+		cargo = (load(CRATE) as PackedScene).instantiate() as LooseThing
 	add_child(truck)
 	add_child(trailer)
 	add_child(cargo)
@@ -55,7 +73,14 @@ func _ready() -> void:
 		if thing != null:
 			desert.follow(thing)
 	place(before)
-	cargo.put_on(trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.02, 0.0)))
+	if has_statue:                           # (the statue, roped to the trailer as a run begins: Cargo, with nobody keeping count)
+		var keeps := (load(CARGO) as GDScript).new() as Node
+		keeps.name = "Cargo"
+		add_child(keeps)
+		keeps.call(&"setup", null, cargo, trailer)
+		keeps.call(&"place_roped")
+	else:
+		cargo.put_on(trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.02, 0.0)))
 	if me != null:
 		me.local.input.script_intent = PlayerIntent.new()
 		me.local.view.far = Desert.SIGHT
@@ -75,6 +100,20 @@ func place(metres_before: float) -> void:
 	desert.prepare(there.origin)
 	truck.put_at(Transform3D(Basis.looking_at(Vector3(there.basis.z.x, 0.0, there.basis.z.z)), there.origin + Vector3.UP * 0.15))
 	trailer.put_behind(truck)
+
+
+## What holds the load: "2 ropes (0.0, 0.4)", "loose on the trailer", "off".
+func load_state() -> String:
+	var lashing := cargo.get_node_or_null(^"Lashing")
+	if cargo.ride == null:
+		return "off the rig"
+	if lashing == null or lashing.call(&"count") == 0:
+		return "loose on the %s" % ("trailer" if cargo.ride == trailer else "truck")
+	var loose: Array[String] = []
+	for rope: int in lashing.call(&"room"):
+		if lashing.call(&"looseness", rope) >= 0.0:
+			loose.append("%.1f" % lashing.call(&"looseness", rope))
+	return "%d ropes (%s loose)" % [loose.size(), ", ".join(loose)]
 
 
 ## Somebody on the ground there, so many metres right of the road's middle.

@@ -1,7 +1,7 @@
 extends Node
 ## The road events, to look at: the rig drives itself into one of them.
 ##   tools/film.sh /abs/out.mp4 res://events/events_film.tscn --seconds=20 --event=stampede|dust_devil|ravine
-##     [--race: straight on, however fast] [--view=seat|bed|back|above|side] [--top=12] [--before=230] [--wait=metres before it that the rig stops] [--from=seconds] [--seed=1] [--meet=seconds: somebody the dust devil lifts]
+##     [--race: straight on, however fast] [--view=seat|bed|back|above|side] [--top=12] [--before=230] [--wait=metres before it that the rig stops] [--from=seconds] [--seed=1] [--meet=seconds: somebody the dust devil lifts] [--day=0.6: golden hour; 0 midday to 1 night]
 
 var stage: EventsStage
 var _args: Dictionary[String, String] = {}
@@ -21,6 +21,7 @@ func _ready() -> void:
 		_args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	var event := StringName(_args.get("event", "stampede"))
 	stage = EventsStage.make(event, _number("before", 200.0), true, int(_number("seed", 1.0)))
+	stage.day = _number("day", 0.0)
 	add_child(stage)
 	_view = _args.get("view", "seat")
 	_wait = _number("wait", -1.0)
