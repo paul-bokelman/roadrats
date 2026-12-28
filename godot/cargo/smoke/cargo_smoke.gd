@@ -2,7 +2,9 @@ extends SmokeTest
 ## Two copies and the statue over a bad line: tools/net_smoke.sh cargo. Before the client is there a jolt has worked the ropes
 ## looser and a blow has taken a piece off: he must find it so. Then, in this order: jolts until a rope lets go; he pulls the
 ## other tight and undoes it by using it; a blow throws the statue off the trailer and takes another piece; he heaves it back
-## up; he picks up a rope and ties it down; the truck pulls away and stops. After each the host says what it has (ropes and
+## up; he picks up a rope and ties it down; the truck pulls away and stops; put somewhere at once, roped and untied; roped
+## again, he takes the wheel and drives while both ropes work off and it falls off the moving trailer; he leaves, the host
+## stands it up, ties and loosens a rope meanwhile, and he comes back. After each the host says what it has (ropes and
 ## how loose, where the statue is and which way up, the pieces that are off, where every rope and piece lies) and the client
 ## must come to see the same.
 
@@ -287,8 +289,65 @@ func _host() -> void:
 	check(await until(func() -> bool: return statue.is_resting(), 12.0), "untied and put there it comes to rest")
 	await pause(2.5)
 	await _agree("untied and put behind the trailer", 0.1)
+	await _he_drives()
+	await _he_leaves_and_comes_back()
 	_tell("done")
 	await pause(1.0)
+
+
+## Roped again, the client takes the wheel; while he drives both ropes work off and the statue falls off the moving trailer.
+func _he_drives() -> void:
+	var truck := lab.track.truck
+	_stand_it_up()
+	await pause(1.5)
+	var tied := lashing.tie() and lashing.tie()
+	check(tied and lashing.count() == 2 and statue.solid.freeze, "back in its place, with two ropes over it")
+	await _agree("roped again", CLOSE)
+	truck.set_engine(true)
+	_tell("wheel")
+	check(await until(func() -> bool: return truck.seats.driver() == friend and not truck.synced.is_mine() and not trailer.synced.is_mine(), 20.0), "the client is at the wheel: truck and trailer are his")
+	check(await until(func() -> bool: return truck.forward_speed() > 5.0, 15.0), "he drives off")
+	var jolts := 0
+	while lashing.count() > 0 and jolts < 120:
+		lashing.jolt(0.1)
+		jolts += 1
+		await pause(0.25)
+	check(lashing.count() == 0 and not statue.solid.freeze, "both ropes worked off while he drove (%d jolts)" % jolts)
+	check(truck.forward_speed() > 3.0, "he is still driving: %.1f m/s" % truck.forward_speed())
+	var by_itself := await until(func() -> bool: return statue.ride == null, 8.0)
+	var blows := 0
+	while statue.ride != null and blows < 4:
+		blows += 1
+		Hits.strike(statue, trailer.global_basis * Vector3(-640.0, 0.0, 60.0), me)
+		await until(func() -> bool: return statue.ride == null, 3.0)
+	check(statue.ride == null, "it fell off the moving trailer (%s)" % ("by itself" if by_itself else "after %d blows" % blows))
+	_tell("out")
+	check(await until(func() -> bool: return truck.seats.driver() == null and truck.synced.is_mine(), 40.0), "he stops and gets out: the truck is the host's again")
+	check(await until(func() -> bool: return statue.is_resting() and Thing.all.all(func(thing: Thing) -> bool: return thing.is_resting()), 30.0), "all lies still")
+	await pause(1.5)
+	print("[measured] host: it lies %.1f m behind the trailer, pieces off: %s" % [statue.global_position.distance_to(trailer.global_position), statue.pieces_off])
+	await _agree("it fell off while he drove", 0.1)
+
+
+## He goes; meanwhile the host stands it on the trailer, ties a rope and works it looser; he comes back and must find it so.
+func _he_leaves_and_comes_back() -> void:
+	var readies := _events.count("ready")
+	_tell("leave")
+	check(await until(func() -> bool: return Player.everyone.size() == 1, 20.0), "he has left")
+	_stand_it_up()
+	await pause(1.5)
+	check(lashing.tie() and lashing.count() == 1, "meanwhile it stands on the trailer with one rope over it")
+	lashing.jolt(0.45)
+	check(lashing.looseness(_rope_on()) > 0.0, "worked looser: %.1f" % lashing.looseness(_rope_on()))
+	check(await until(func() -> bool: return _events.count("ready") > readies, FIRST_WAIT), "he is back")
+	friend = _other()
+	await pause(1.0)
+	await _agree("as he comes back", CLOSE)
+
+
+## Host: on the trailer in its place, as a place does it.
+func _stand_it_up() -> void:
+	statue.put_on(trailer, statue.place_on(trailer))
 
 
 # --- The client --------------------------------------------------------------------------------------------------------------------
@@ -330,9 +389,62 @@ func _client() -> void:
 	wants.use = true
 	check(await until(func() -> bool: return lashing.count() == 1 and Hands.of(me).is_empty(), 5.0), "I tied it down, and the rope has left my hand")
 	_stand(Vector3(3.0, 0.05, -1.4))
+	await _i_drive()
+	await _i_leave_and_come_back()
 	check(await _comes("done", 120.0), "the host is done")
 	print("[measured] client: the statue was %.3f m from the host's at most when they agreed; what lay about %.3f m" % [_worst, _worst_lying])
 	await pause(1.5)
+
+
+## At the wheel while the ropes work off and it falls.
+func _i_drive() -> void:
+	check(await _comes("wheel", 120.0), "roped again: my turn at the wheel")
+	var truck := lab.track.truck
+	var seen: Array[int] = [(_seen_loose[0] as Array).size(), (_seen_loose[1] as Array).size()]
+	var went := _let_go.size()
+	wants.use = false
+	me.put_at(truck.now * Transform3D(Basis.IDENTITY, Vector3(1.9, 0.3, 1.7)))
+	me.yaw = truck.global_rotation.y + PI * 0.5
+	await pause(0.8)
+	wants.use = true
+	check(await until(func() -> bool: return me.seat != null, 10.0), "at the wheel")
+	check(await until(func() -> bool: return truck.synced.is_mine() and trailer.synced.is_mine(), 10.0), "truck and trailer are mine")
+	var along := 0
+	for i in lab.track.road.points.size():
+		if lab.track.road.points[i].distance_squared_to(truck.global_position) < lab.track.road.points[along].distance_squared_to(truck.global_position):
+			along = i
+	var driver := lab.track.drive(along)
+	check(await _comes("out", 120.0), "the host says it is off")
+	check((_seen_loose[0] as Array).size() - seen[0] >= 3 and (_seen_loose[1] as Array).size() - seen[1] >= 3, "driving, I saw both ropes work loose step by step: %s" % [_seen_loose])
+	check(_let_go.size() == went + 2 and _let_go[-1][1] == null and _let_go[-2][1] == null, "and let go by themselves: %s" % [_let_go])
+	check(await until(func() -> bool: return statue.ride == null, 5.0), "and the statue leave the trailer")
+	driver.stop_at = 0.0
+	check(await until(func() -> bool: return truck.velocity.length() < 0.3, 25.0), "I stop")
+	driver.let_go()
+	wants.use = true
+	check(await until(func() -> bool: return me.seat == null, 10.0), "and get out")
+
+
+## Away, and in again: everything is built anew here, and the host says how it is.
+func _i_leave_and_come_back() -> void:
+	check(await _comes("leave", 120.0), "time to leave")
+	var old := lab
+	lab = null
+	statue = null
+	cargo = null
+	lashing = null
+	trailer = null
+	me = null
+	wants.use = false
+	Net.leave()
+	old.queue_free()
+	_events.clear()
+	await pause(2.0)
+	Net.join("127.0.0.1:%d" % option("port").to_int())
+	check(await until(func() -> bool: return "started" in _events, FIRST_WAIT), "joined again")
+	check(lab != null and statue != null and old != lab, "the place is built anew")
+	friend = _other()
+	_stand(Vector3(3.0, 0.05, -1.4))
 
 
 ## Beside the trailer, he looks at the middle of that rope's run to its left anchor and uses it.

@@ -13,7 +13,7 @@
 #   tools/net_smoke.sh menu [delay] [jitter] [loss]: two copies sit in the start menu, dress, play and end up in one photo, over the same bad line.
 #   tools/net_smoke.sh keepers [delay] [jitter] [loss]: two copies rob a keeper, one before the other joins, and are chased; the buyer looks at the cargo, over the same bad line.
 #   tools/net_smoke.sh stops [delay] [jitter] [loss]: the host's gas pump goes up before the client comes, who finds it burnt out; both see the buyer's plane leave, over the same bad line.
-#   tools/net_smoke.sh cargo [delay] [jitter] [loss]: two copies and the statue: ropes work loose and are undone and tied, it falls off, a piece snaps, it is heaved back; the client comes late and sees it all as the host has it, over the same bad line.
+#   tools/net_smoke.sh cargo [delay] [jitter] [loss]: two copies and the statue: ropes work loose and are undone and tied, it falls off, a piece snaps, it is heaved back; the client drives while the ropes work off and it falls; he comes late, leaves and comes back, and sees it all as the host has it, over the same bad line.
 #   tools/net_smoke.sh crowd: four copies, over a good line: each holds and throws his own thing, two lift one, all lies the same.
 # With 2 clients it also checks what clients send each other, with 3 being kicked. Prints ALL PASSED, or what failed; exit code 1 then.
 { # (read whole before it runs: an edit to this file while a run is under way can't break that run)
