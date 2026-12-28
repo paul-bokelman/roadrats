@@ -220,7 +220,7 @@ def prospector(m, site):
     site.also("prospector_bits")                            # another piece of the group `finds` (`@bits()`)
 ```
   Then `tools/make_kit.sh prospector` writes the model and piece (`kit/finds/`), the place (`finds/places/prospector.tscn`: a `Find` with `Spots`, `Rails` and `Lamp`) and, the first time, the def (`finds/defs/prospector.tres`); `tools/check.sh --import`, `tools/test.sh --only=finds/`. Never edit what it wrote, except the def.
-- **Budget**, held by the tests: 9,000 triangles a kit piece, 14,000 and three pieces a find, inside 13 x 13 m; its only light is the lantern's (no shadows), and only where it is lit. Small pieces (`@bits()`) cast no shadow and are not drawn past 150 m. Nothing in a find runs.
+- **Budget**, held by the tests: 9,000 triangles a kit piece, 14,000 and three pieces a find, inside 13 x 13 m; its only light is the lantern's (no shadows), and only where it is lit. Small pieces (`@bits()`) cast no shadow and are not drawn past 150 m, the find itself not past 900 m: seven of them far off cost nothing. Nothing in a find runs.
 - **To judge one:** `tools/shot.sh /abs/out.png res://finds/stage.tscn --find=prospector --eye=x,y,z --look=x,y,z [--crew] [--day=0.6] [--lit] [--fov=55]` (flat desert, the truck on the track and two people for size; `--all=wreck` or `--all=` for a row of them; `--walk` for a film: see `stage.gd`). From the road: `--eye=0,1.8,60 --fov=40`. On the real land of a seed, with all its finds: `--desert=3 --place=0`.
 
 ## Settings and saves
