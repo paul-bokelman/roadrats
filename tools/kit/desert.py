@@ -7,15 +7,17 @@ import math
 from mathutils import Vector
 
 from look import piece
-from palette import (CACTUS, CREAM, MINT, ORANGE, PLUM, RED, ROCK, ROCK_PALE, ROCK_RED, SAGE, SAND, SAND_RED, STEEL, STRAW, TEAL, WOOD,
+from palette import (CREAM, MINT, ORANGE, PLUM, RED, ROCK, ROCK_PALE, ROCK_RED, SAND, SAND_RED, STEEL, STRAW, TEAL, WOOD,
                      WOOD_DARK, WOOD_PALE, YELLOW)
 
 ROCKS = [ROCK, (0.76, 0.44, 0.33), (0.84, 0.55, 0.41), ROCK_RED]
 ROCK_DARK = (0.50, 0.27, 0.25)         # deep shade in rock: a hole, a hollow
 TALUS = (0.82, 0.57, 0.42)             # fallen rock, half sand
-CACTUS_DARK = (0.27, 0.49, 0.33)
-CACTUS_PALE = (0.45, 0.62, 0.40)
-JOSHUA = (0.42, 0.52, 0.33)
+CACTUS = (0.40, 0.58, 0.30)             # (olive, as the references have it: the palette's own is for painted things)
+CACTUS_DARK = (0.33, 0.49, 0.30)
+CACTUS_PALE = (0.56, 0.65, 0.36)
+JOSHUA = (0.47, 0.53, 0.30)
+SAGE = (0.62, 0.63, 0.38)
 RUST = (0.62, 0.36, 0.26)
 RUST_PALE = (0.74, 0.47, 0.32)
 BONE = (0.93, 0.87, 0.74)
@@ -587,7 +589,7 @@ def _sage(m, count, reach, tall, colors):
 
 @piece("desert", shadow=False)
 def sage_a(m):
-    _sage(m, 5, 1.5, 0.95, (SAGE, (0.60, 0.66, 0.46), (0.46, 0.57, 0.40)))
+    _sage(m, 5, 1.5, 0.95, (SAGE, (0.66, 0.66, 0.42), (0.52, 0.57, 0.36)))
     m.solid_round(0.1, 0.3)
 
 
@@ -600,7 +602,7 @@ def sage_b(m):
 @piece("desert", shadow=False)
 def sage_c(m):
     """A wide low one gone to straw at one side."""
-    _sage(m, 7, 2.3, 0.8, (SAGE, (0.60, 0.66, 0.46), STRAW, (0.46, 0.57, 0.40)))
+    _sage(m, 7, 2.3, 0.8, (SAGE, (0.66, 0.66, 0.42), (0.70, 0.40, 0.30), (0.52, 0.57, 0.36)))
     m.solid_round(0.1, 0.3)
 
 
@@ -1352,3 +1354,80 @@ def mark_derrick(m):
     m.solid((9.6, 9, 9.6))
     m.solid((5, 3, 3.6), (7.8, 0, 1.0), (0, 12, 0))
     m.solid_round(2.2, 17, (0, 9, 0))
+
+
+PINK = (0.92, 0.62, 0.54)
+
+
+@piece("desert")
+def mark_rat(m):
+    """The giant: a plaster rat as tall as a house, sitting up with a tyre in its paws. Somebody built it to stop traffic;
+    it is patched, sun-bleached and still pleased with itself."""
+    fur, belly = (0.42, 0.72, 0.64), (0.93, 0.88, 0.74)
+    lump(m, 10.5, 12.5, 10.0, (0, -1.6, -0.6), fur, "plaster", sides=10, rows=5, rough=0.04, rot=(-5, 0, 2), smooth=70, foot=0.16)
+    lump(m, 7.0, 8.4, 3.4, (0, 0.6, 3.1), belly, "plaster", sides=9, rows=4, rough=0.04, rot=(-6, 0, 0), smooth=70, foot=0.1)
+    lump(m, 6.6, 5.6, 6.4, (0.2, 9.0, 1.2), fur, "plaster", sides=10, rows=4, rough=0.04, rot=(6, 0, -4), smooth=70, foot=0.14)
+    sweep(m, [(0.2, 11.2, 3.2), (0.25, 10.9, 5.2), (0.3, 10.5, 6.9)], [2.3, 1.6, 0.8], fur, "plaster", sides=8, smooth=70)
+    lump(m, 1.2, 1.1, 1.1, (0.3, 10.1, 6.9), PLUM, "plaster", sides=6, rows=3, smooth=70, foot=0.1)
+    for x in (-1, 1):
+        with m.moved((0.2 + x * 3.1, 12.2, 0.4), (-8, x * 24, x * -16)):
+            lump(m, 4.2, 4.2, 0.9, (0, 0, 0), fur, "plaster", sides=10, rows=3, rough=0.04, smooth=70, foot=0.1)
+            lump(m, 3.0, 3.0, 0.6, (0, 0.6, 0.35), PINK, "plaster", sides=9, rows=3, rough=0.04, smooth=70, foot=0.1)
+        lump(m, 0.85, 0.95, 0.6, (0.25 + x * 1.75, 11.75, 3.75), PLUM, "plaster", sides=6, rows=3, rot=(0, x * 30, 0), smooth=70, foot=0.1)
+        m.box((0.62, 1.0, 0.3), (0.3 + x * 0.36, 8.9, 5.5), CREAM, "plaster", rot=(8, 0, x * 3), bevel=0.08)
+        sweep(m, [(x * 4.4, 7.2, 1.0), (x * 4.0, 5.8, 3.4), (x * 2.3, 5.4, 5.0)], [1.2, 1.0, 0.75], fur, "plaster", sides=7, smooth=70)
+        lump(m, 1.5, 1.2, 1.5, (x * 2.1, 4.9, 5.2), PINK, "plaster", sides=6, rows=3, smooth=70, foot=0.1)
+        lump(m, 3.0, 1.7, 4.6, (x * 3.3, -0.4, 3.6), PINK, "plaster", sides=7, rows=3, rough=0.06, rot=(0, x * -14, 0), smooth=70, foot=0.3)
+        m.solid_round(1.3, 1.2, (x * 3.3, 0, 3.6))
+    m.lathe([(1.2, 0), (2.2, -0.1), (2.5, 0.35), (2.5, 0.85), (2.2, 1.3), (1.2, 1.2)], (0, 4.6, 5.6), PLUM, "rubber", (80, 0, 6), sides=12)
+    sweep(m, [(2.6, 0.9, -4.6), (7.0, 0.5, -6.4), (10.8, 0.6, -3.0), (11.6, 0.7, 2.0), (9.8, 1.5, 5.0)], [1.0, 0.8, 0.6, 0.42, 0.2], PINK, "plaster", sides=7,
+          smooth=70)
+    m.box((2.6, 2.0, 0.25), (-4.3, 4.4, 2.0), belly, "plaster", rot=(-4, -62, 5), bevel=0.06)          # (a patch)
+    m.solid((8.5, 9.0, 8.0), (0, 0, -0.6))
+    m.solid((5.4, 7.0, 5.4), (0.2, 8.6, 1.0))
+
+
+@piece("desert")
+def mark_bus(m):
+    """An old coach standing on its nose in a dune, its tail in the air: nobody knows how."""
+    c = Crag(m, 10, 0.1, 0.2)
+    c.band(c.ring(40, 32, wob=0.06), -1.0, c.ring(22, 16), 3.2, SAND, 0.6, "sand")
+    c.band(c.ring(21, 15, 1.0, 1.5), 2.8, c.ring(9, 7, 1.0, 2.0), 5.0, SAND, 0.5, "sand")
+    with m.moved((0, 1.2, 0), (27, 18, 5)):
+        m.box((2.9, 13.0, 3.1), (0, 0, 0), CREAM, "paint", bevel=0.4, taper=0.97)
+        m.box((2.96, 13.0, 0.7), (0, 0, -0.5), TEAL, "paint", bevel=0.05)
+        m.box((2.5, 0.5, 2.7), (0, 13.0, 0), CREAM, "paint", bevel=0.2, taper=0.8)
+        for k in range(6):
+            for x in (-1, 1):
+                m.box((0.1, 1.25, 0.95), (x * 1.44, 4.6 + k * 1.4, 0.75), PLUM if (k, x) != (3, 1) else TEAL, "paint", bevel=0.05)
+        m.box((2.2, 0.1, 1.0), (0, 12.96, 0.75), PLUM, "paint", bevel=0.03)
+        for x in (-1, 1):
+            m.cyl(0.62, 0.5, (x * 1.35, 10.4, -1.5), PLUM, "rubber", sides=10, lie="x")
+        m.box((3.0, 0.3, 0.3), (0, 12.9, -1.5), STEEL, "steel", rot=(0, 0, 4), bevel=0.06)
+        m.box((2.3, 4.0, 0.14), (0, 7.4, 1.62), RUST, "steel", bevel=0.02)                      # (the roof rack)
+        m.box((1.1, 0.9, 0.7), (0.3, 8.6, 1.7), RED, "cloth", rot=(0, 0, 12), bevel=0.1)
+        m.box((0.9, 0.7, 0.6), (-0.4, 9.9, 1.7), WOOD, "cloth", rot=(0, 0, -8), bevel=0.1)
+    m.solid((24, 3.0, 17))
+    m.solid((3.0, 11.0, 6.0), (0.6, 2.0, 3.0), (0, 18, 0))
+
+
+@piece("desert")
+def mark_pumpjack(m):
+    """A nodding pump over a dry well, stopped half way through a nod."""
+    m.box((4.4, 0.7, 17.0), (0, -0.2, 0), RUST, "steel", rot=(0, 0, 1.5), bevel=0.1)
+    for x in (-1, 1):
+        m.box((0.6, 11.4, 0.6), (x * 2.0, 0.3, 3.4), RUST, "steel", rot=(-14, 0, x * 9), bevel=0.08)
+        m.box((0.5, 11.2, 0.5), (x * 1.8, 0.3, -1.6), RUST_PALE, "steel", rot=(13, 0, x * 8), bevel=0.08)
+        m.box((0.4, 7.2, 0.4), (x * 1.2, 2.2, -5.4), RUST_PALE, "steel", rot=(-6, 0, 0), bevel=0.06)
+        m.cyl(2.5, 0.9, (x * 1.9, 3.0, -5.6), YELLOW if x > 0 else _tint(YELLOW, 0.9), "paint", sides=12, bevel=0.1, lie="x")
+        m.solid_round(0.7, 10, (x * 1.6, 0, 1.0))
+    m.box((2.6, 0.5, 2.0), (0, 10.9, 1.0), RUST, "steel", bevel=0.08)
+    with m.moved((0, 11.4, 1.0), (-13, 0, 2)):
+        m.box((1.1, 1.3, 17.0), (0, 0, -0.5), NAVY_FADED, "paint", bevel=0.14)
+        m.box((1.3, 5.6, 2.6), (0, -3.6, 8.2), NAVY_FADED, "paint", rot=(-10, 0, 0), bevel=0.3, taper=0.7)      # (the horse's head)
+        m.tube([(0, -2.6, 9.4), (0.1, -9.0, 8.2)], 0.09, PLUM, "steel", sides=3)
+    m.cyl(0.5, 2.6, (0, 0.3, 8.0), RUST_PALE, "steel", sides=8)
+    m.box((2.6, 2.4, 3.2), (0.2, 0.4, -7.6), TEAL, "paint", rot=(0, 5, 0), bevel=0.2, taper=0.92)
+    m.cyl(2.4, 4.4, (6.4, -0.2, -3.0), RUST_PALE, "paint", (0, 0, 2), sides=12, bevel=0.1)
+    m.solid((4.4, 6.0, 15.0), (0, 0, -0.5))
+    m.solid_round(2.4, 4.2, (6.4, 0, -3.0))

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/desert/mark_bus.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(24, 3, 17)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(3, 11, 6)
+
+[node name="MarkBus" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0.6, 7.5, 3)
+rotation = Vector3(0, 0.314159, 0)
+shape = SubResource("solid2")
