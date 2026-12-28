@@ -6,7 +6,7 @@ from mathutils import Matrix
 
 from look import piece
 from palette import *  # noqa: F403
-from stops_parts import RUST, ball, bend, board, crooked, made_of, tall_sign, tin, tyre, words
+from stops_parts import RUST, ball, bend, board, crooked, made_of, ring, tall_sign, tin, tyre, words
 
 FLOOR = 0.05
 LANE = 0.55       # the way through the shed runs this far to its back
@@ -82,7 +82,7 @@ def name_scrap(m):
     words(m, "MOSTLY", 0.60, (-1.22, 0.63, 0.04), ORANGE, thick=0.03, wide=2.25, crooked=4)
     words(m, "FIXED", 0.74, (1.25, 0.60, 0.04), PLUM, thick=0.03, wide=2.1, crooked=6)
     for k in range(8):
-        ball(m, 0.07, (-2.3 + k * 0.66, 1.33, 0.03), WARM, "glow", 8, 5)
+        ball(m, 0.1, (-2.3 + k * 0.66, 1.35, 0.03), WARM, "glow", 8, 5)
     m.tube([(-2.4, 1.31, 0.03), (2.4, 1.31, 0.03)], 0.012, PLUM, "wood", sides=5)
     m.solid((4.9, 1.2, 0.08))
 
@@ -112,7 +112,7 @@ def lean_to(m):
         m.rounds = 1
         m.box((w + 0.3, 0.17, 0.13), (0, 2.78, d / 2 - 0.12), WOOD_DARK, "wood", bevel=0.02, sag=0.07)
         m.tube([(0.5, 2.75, d / 2 - 0.14), (0.52, 2.5, d / 2 - 0.1), (0.5, 2.3, d / 2 - 0.12)], 0.012, PLUM, "wood", sides=5)       # (a lamp on its flex)
-        ball(m, 0.11, (0.5, 2.2, d / 2 - 0.12), WARM, "glow", 10, 6)
+        ball(m, 0.17, (0.5, 2.16, d / 2 - 0.12), WARM, "glow", 10, 6)
     m.solid((w, FLOOR, d))
     m.solid((w, 2.5, 0.12), (0, 0, -d / 2 + 0.06))
     m.solid((0.12, 2.4, d), (w / 2 - 0.06, 0, 0))
@@ -176,7 +176,7 @@ def tyre_tower(m):
     cx, cz = _tower_at(y)
     m.tube([(cx, y - 0.3, cz), (cx + 0.12, y + 0.9, cz), (cx + 0.3, y + 1.7, cz)], 0.05, WOOD_DARK, "wood", sides=6)      # (a flag, so planes see it)
     m.extrude([(0, 0), (1.3, -0.3), (0.1, -0.75)], 0.03, (cx + 0.33, y + 1.68, cz), ORANGE, "paint", (0, 0, -8))
-    ball(m, 0.16, (cx + 0.3, y + 1.8, cz), WARM, "glow", 10, 6)
+    ball(m, 0.25, (cx + 0.3, y + 1.85, cz), ORANGE, "glow", 10, 6)
     with m.moved((-2.3, 0, 2.0), (0, 40, 0)):      # (the ladder)
         with m.moved((0, 0, 0), (-19, 0, 0)):
             for x in (-0.3, 0.3):
@@ -213,6 +213,16 @@ def tyre_heap(m):
     m.solid_round(0.46, 0.54)
     m.solid((0.32, 0.7, 0.7), (0.60, 0, 0.1))
     m.solid_round(0.4, 0.24, (-0.25, 0, 0.90))
+
+
+@piece("stops", shadow=False)
+def yard_notice(m):
+    """Nailed to the ladder's foot by whoever fell off it."""
+    with m.crooked((1.5, 1.0, 0.1), lean=(4, 0), twist=5):
+        m.planks((1.5, 0.95, 0.05), (0, 0, 0), CREAM, run="x", count=3, uneven=0.05)
+        words(m, "DO NOT", 0.3, (0, 0.66, 0.03), RED, thick=0.02, wide=1.25, crooked=6)
+        words(m, "CLIMB", 0.36, (0, 0.27, 0.03), RED, thick=0.02, wide=1.25, crooked=7)
+    m.solid((1.5, 0.95, 0.06))
 
 
 # --- Wrecks --------------------------------------------------------------------------------------
@@ -323,10 +333,10 @@ def sign_scrap(m):
         board(m, 5.0, 2.3, 0.62, (0, 0, 0), ORANGE, CREAM, rim=0.13, r=0.18)
 
         def face():
-            words(m, "MOSTLY", 0.78, (0, 0.50, 0.33), CREAM, thick=0.07, wide=4.2, crooked=3)
+            words(m, "MOSTLY", 0.78, (0, 0.50, 0.33), WARM, thick=0.07, wide=4.2, crooked=3, mat="glow")       # (lit; FIXED never was)
             words(m, "FIXED", 0.95, (0, -0.47, 0.33), PLUM, thick=0.07, wide=4.2, crooked=4)
             for k in range(8):
-                ball(m, 0.085, (-2.1 + k * 0.6, 1.24, 0.2), WARM, "glow", 8, 5)
+                ball(m, 0.12, (-2.1 + k * 0.6, 1.26, 0.2), WARM, "glow", 8, 5)
         face()
         with m.moved((0, 0, 0), (0, 180, 0)):
             face()
@@ -342,6 +352,57 @@ def sign_scrap(m):
     m.solid((4.4, 1.6, 1.8), (0, 8.3, 0))
 
 
+# --- In the workshop -----------------------------------------------------------------------------
+
+@piece("stops")
+@crooked(lean=(3, -2), sag=0.06, drop=0.05)
+def workbench(m):
+    m.rounds = 2
+    m.box((2.2, 0.10, 0.72), (0, 0.84, 0), WOOD_PALE, "wood", bevel=0.025)
+    for x in (-0.95, 0.95):
+        for z in (-0.26, 0.26):
+            m.box((0.13, 0.85, 0.13), (x, 0, z), WOOD, "wood", bevel=0.02)
+    m.box((2.0, 0.06, 0.56), (0, 0.24, 0), WOOD, "wood", bevel=0.015)
+    with m.moved((-0.80, 0.94, 0.16)):       # (a vice)
+        m.box((0.18, 0.10, 0.22), (0, 0, 0), TEAL, "paint", bevel=0.03)
+        m.box((0.16, 0.13, 0.07), (0, 0.09, 0.05), TEAL, "paint", bevel=0.02)
+        m.box((0.16, 0.13, 0.07), (0, 0.09, 0.17), TEAL, "paint", bevel=0.02)
+        m.cyl(0.018, 0.26, (0, 0.13, 0.26), STEEL, "steel", sides=8, lie="z")
+        m.cyl(0.010, 0.2, (0, 0.13, 0.37), STEEL, "steel", sides=6, lie="x")
+    m.box((0.46, 0.20, 0.22), (0.72, 0.94, -0.1), RED, "paint", bevel=0.03)      # (a tool box)
+    m.tube([(0.56, 1.14, -0.1), (0.58, 1.21, -0.1), (0.86, 1.21, -0.1), (0.88, 1.14, -0.1)], 0.015, CAGE, "steel", sides=6)
+    m.box((0.62, 0.30, 0.42), (0.4, 0.30, 0), CARD, "wood", bevel=0.02)
+    m.cyl(0.13, 0.28, (-0.45, 0.30, 0), YELLOW, "paint", sides=14)
+    m.solid((2.2, 0.94, 0.72))
+
+
+@piece("stops", shadow=False)
+def car_parts(m):
+    """A row for a shelf board: what is left of other people's cars."""
+    m.rounds = 1
+    m.cyl(0.11, 0.09, (-0.62, 0.13, 0.02), CREAM, "steel", sides=16, lie="z", bevel=0.02)
+    m.cyl(0.085, 0.12, (-0.62, 0.13, 0.02), (1.0, 0.95, 0.80), "eye", sides=16, lie="z", bevel=0.01)
+    with m.moved((-0.28, 0.0, 0)):
+        m.lathe([(0.11, 0), (0.11, 0.05), (0.05, 0.06), (0.05, 0.12), (0.09, 0.13), (0.09, 0.18), (0.03, 0.19), (0.03, 0.24)], (0, 0, 0), STEEL, "steel", sides=16)
+    m.box((0.30, 0.18, 0.18), (0.10, 0, 0), PLUM, "toy", bevel=0.02)
+    for x in (0.02, 0.18):
+        m.cyl(0.022, 0.04, (x, 0.18, 0.03), RED if x < 0.1 else TEAL, "toy", sides=8, bevel=0.005)
+    for k in range(3):
+        ring(m, 0.05, 0.016, (0.45, 0.02 + k * 0.028, 0), STEEL, "steel", sides=12, around=6)
+    m.lathe([(0.06, 0), (0.065, 0.02), (0.065, 0.16), (0.02, 0.21), (0.015, 0.24)], (0.66, 0, 0), YELLOW, "toy", sides=12)
+    m.solid((1.45, 0.2, 0.2))
+
+
+@piece("stops")
+@crooked(lean=(3.5, 2), swell=0.05)
+def drum(m):
+    """An oil drum for rubbish."""
+    m.rounds = 2
+    m.lathe([(0.29, 0), (0.30, 0.02), (0.30, 0.27), (0.315, 0.29), (0.30, 0.31), (0.30, 0.57), (0.315, 0.59), (0.30, 0.61), (0.30, 0.85), (0.312, 0.88), (0.28, 0.88), (0.275, 0.72)],
+            (0, 0, 0), ORANGE, "paint", sides=22)
+    m.solid_round(0.3, 0.88)
+
+
 # --- Light ---------------------------------------------------------------------------------------
 
 @piece("stops", shadow=False)
@@ -353,4 +414,4 @@ def bulb_string(m):
     for k in range(9):
         x = 0.4 + k * 0.775
         m.cyl(0.03, 0.06, (x, at(x) - 0.06, 0), PLUM, "rubber", sides=6, bevel=0)
-        ball(m, 0.075, (x, at(x) - 0.12, 0), WARM, "glow", 8, 5)
+        ball(m, 0.1, (x, at(x) - 0.14, 0), WARM, "glow", 8, 5)

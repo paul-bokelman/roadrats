@@ -6,6 +6,7 @@ from look import piece
 from palette import *  # noqa: F403
 from stops_parts import DARK_GLASS, WHITE, ball, board, crooked, grown, made_of, planks, tall_sign, tyre, wall, words
 
+PINK = (0.93, 0.55, 0.55)
 FADED = ((0.90, 0.42, 0.36), (0.96, 0.86, 0.72), (0.50, 0.68, 0.62), (0.92, 0.76, 0.40))     # what the sun left of four parasols
 
 
@@ -24,10 +25,10 @@ def sign_stall(m):
             for side in (0, 180):
                 with m.moved((-0.3, y, 0), (0, side, -turn if side else turn)):
                     m.planks((w, h, 0.07), (0, 0, 0.2), CREAM, run="x", count=3 if h > 0.8 else 2, uneven=0.035)
-                    words(m, text, h * 0.74, (0, h * 0.5, 0.24), ink, thick=0.03, wide=w * 0.84, crooked=5)
+                    words(m, text, h * 0.74, (0, h * 0.5, 0.24), ink, thick=0.03, wide=w * 0.84, crooked=5, mat="glow" if text == "TOTALLY" else "paint")
                     if text == "TOTALLY":
                         for k in range(7):
-                            ball(m, 0.09, (-1.9 + k * 0.63, h + 0.09, 0.2), WARM, "glow", 8, 5)
+                            ball(m, 0.12, (-1.9 + k * 0.63, h + 0.11, 0.2), WARM, "glow", 8, 5)
         m.rounds = 2
         with m.moved((0.2, 6.5, 0), (0, 0, -5)):      # (the rocket)
             m.cyl(0.8, 3.4, (0, 0, 0), RED, sides=18, bevel=0.05)
@@ -40,7 +41,7 @@ def sign_stall(m):
             for y in (0.9, 2.9):       # (what holds it to its stick)
                 m.cyl(0.84, 0.1, (0, y, 0), WOOD_PALE, "wood", sides=18, bevel=0.01)
             m.tube([(-0.3, 0.0, 0), (-1.1, -0.15, 0), (-2.0, -0.1, 0.05), (-2.7, -0.5, 0.05), (-2.95, -1.0, 0.0)], 0.05, CREAM, "wood", sides=6)
-            ball(m, 0.2, (-2.97, -1.12, 0.0), WARM, "glow", 10, 6)
+            ball(m, 0.3, (-2.97, -1.16, 0.0), ORANGE, "glow", 10, 6)
     m.solid_round(0.2, 7.4, (1.15, 0, 0))
     m.solid_round(0.15, 5.7, (-1.75, 0, 0))
     m.solid((4.4, 3.4, 0.5), (-0.3, 2.6, 0))
@@ -50,7 +51,7 @@ def sign_stall(m):
 
 @piece("stops")
 @crooked(sag=0.13, drop=0.08, lean=(0, 2.5))
-@made_of(steel="paint", toy="eye")
+@made_of(steel="paint", toy="eye", wood="paint")
 def van(m):
     """An old round delivery van, nose to -x, its near side (+z) open: that is where the goods come out. Its back is
     broken: it hangs in the middle and at the tail."""
@@ -70,6 +71,8 @@ def van(m):
     m.box((4.75, 0.20, 1.76), (-0.02, 0.42, 0), CAGE, "steel", bevel=0.05)
     m.box((4.0, 0.05, 1.64), (0.3, 0.62, 0), WOOD, "wood", bevel=0.01)
     m.box((0.08, 1.62, 1.62), (-0.62, 0.62, 0), CREAM, "paint", bevel=0.01)       # (behind the seats)
+    m.sheet(2.9, 1.5, (0.85, 0.7, -0.79), (0.74, 0.54, 0.32), "glow")                 # (a lamp is on in there)
+    m.sheet(2.9, 1.5, (0.85, 2.25, -0.75), (0.74, 0.54, 0.32), "glow", (90, 0, 0))
     for z in (-0.97, 0.97):    # (side windows of the cab)
         s = 1 if z > 0 else -1
         with m.moved((0, 0, z), (0, 0 if s > 0 else 180, 0)):
@@ -216,7 +219,7 @@ def stall_awning(m):
             m.box((w, 0.1, 0.1), (0, 3.08 + z * 0.3, z * (d / 2 - 0.1)), m.tone(WOOD), "wood", (0, 0, 1.6), bevel=0.02)
     with m.moved((0.1, 3.62, d / 2 - 0.02), (-4, 0, 3.5)):      # (the name, stood on the front beam and propped from behind)
         m.planks((4.6, 1.0, 0.06), (0, 0, 0), CREAM, run="x", count=3, uneven=0.035)
-        words(m, "NO QUESTIONS", 0.6, (0, 0.5, 0.035), RED, thick=0.025, wide=4.1, crooked=5)
+        words(m, "NO QUESTIONS", 0.6, (0, 0.5, 0.035), RED, thick=0.025, wide=4.1, crooked=5, mat="glow")
         for x in (-1.7, 1.6):
             m.box((0.08, 1.5, 0.08), (x, -0.4, -0.3), m.tone(WOOD_DARK), "wood", (-24, 0, 0), bevel=0.015)
     m.solid((4.6, 1.0, 0.1), (0.1, 3.62, d / 2 - 0.02))
@@ -240,7 +243,7 @@ def _hoarding(m, lines, w, h, lean, inks):
 def hoarding_fireworks(m):
     _hoarding(m, ["FIREWORKS"], 4.4, 1.2, (3.5, -4), [RED])
     for k in range(6):
-        ball(m, 0.08, (-1.9 + k * 0.76, 3.12, 0.03), WARM, "glow", 8, 5)
+        ball(m, 0.11, (-1.9 + k * 0.76, 3.14, 0.03), WARM, "glow", 8, 5)
 
 
 @piece("stops")
@@ -302,3 +305,114 @@ def bunting(m):
         x = 0.42 + k * 0.48
         m.extrude([(x - 0.17, at(x - 0.17)), (x + 0.17, at(x + 0.17)), (x, at(x) - 0.42)], 0.014, (0, 0, 0), tones[k % 5], "cloth")
     m.solid_round(0.05, 3.1)
+
+
+@piece("stops")
+def cool_box(m):
+    """Open, full of ice: the beers stand in it, on 0.30."""
+    m.rounds = 3
+    body = TEAL
+    wall(m, -0.40, 0.40, 0, 0.42, 0.06, body, (), (0, 0, 0.24), mat="toy", bevel=0.025)
+    wall(m, -0.40, 0.40, 0, 0.42, 0.06, body, (), (0, 0, -0.24), mat="toy", bevel=0.025)
+    for x in (-0.38, 0.38):
+        m.box((0.06, 0.42, 0.48), (x, 0, 0), body, "toy", bevel=0.025)
+    m.rounds = 2
+    for z in (-0.24, 0.24):
+        m.box((0.84, 0.05, 0.075), (0, 0.40, z), WHITE, "toy", bevel=0.02)
+    for x in (-0.38, 0.38):
+        m.box((0.075, 0.05, 0.53), (x, 0.40, 0), WHITE, "toy", bevel=0.02)
+    m.box((0.74, 0.05, 0.46), (0, 0.25, 0), (0.80, 0.92, 0.97), "toy", bevel=0)
+    for k in range(14):
+        m.box((0.085, 0.07, 0.085), (m.rnd.uniform(-0.31, 0.31), 0.27, m.rnd.uniform(-0.17, 0.17)), (0.88, 0.96, 0.99), "eye", (0, m.rnd.uniform(0, 90), m.rnd.uniform(-20, 20)), bevel=0.015)
+    m.box((0.86, 0.07, 0.56), (0, 0.42, -0.40), WHITE, "toy", (-78, 0, 0), bevel=0.03)
+    m.solid((0.82, 0.3, 0.54))
+    for z in (-0.24, 0.24):
+        m.solid((0.82, 0.14, 0.07), (0, 0.29, z))
+
+
+@piece("stops")
+def fireworks(m):
+    """A crate of rockets and a few that got out."""
+    m.rounds = 1
+    for x in (-0.36, 0.36):
+        m.box((0.03, 0.40, 0.50), (x, 0, 0), WOOD, "wood", bevel=0.008)
+    for z in (-0.25, 0.25):
+        for k in range(3):
+            m.box((0.76, 0.115, 0.025), (0, 0.01 + k * 0.13, z), WOOD_PALE, "wood", bevel=0.008)
+    m.box((0.7, 0.03, 0.48), (0, 0.02, 0), WOOD, "wood", bevel=0)
+    tones = ((RED, YELLOW), (TEAL, WHITE), (ORANGE, NAVY), (PINK, RED), (YELLOW, RED), (NAVY, YELLOW))
+    for k in range(9):
+        x, z = -0.24 + (k % 3) * 0.23 + m.rnd.uniform(-0.03, 0.03), -0.14 + (k // 3) * 0.14
+        _rocket(m, (x, 0.18, z), tones[k % 6], (m.rnd.uniform(-9, 9), k * 40, m.rnd.uniform(-9, 9)), m.rnd.uniform(0.85, 1.1))
+    m.solid((0.78, 0.42, 0.54))
+
+
+def _rocket(m, at, tones, rot, size=1.0):
+    with m.moved(at, rot):
+        m.cyl(0.055 * size, 0.40 * size, (0, 0, 0), tones[0], "toy", sides=12, bevel=0.006)
+        m.cyl(0.057 * size, 0.07 * size, (0, 0.14 * size, 0), tones[1], "toy", sides=12, bevel=0)
+        m.lathe([(0.075 * size, 0.40 * size), (0.07 * size, 0.42 * size), (0.01, 0.58 * size)], (0, 0, 0), tones[1], "toy", sides=12)
+
+
+@piece("stops")
+@crooked(lean=(4, 0), twist=5)
+def deckchair(m):
+    """Low and striped; whoever sits in it looks to +z."""
+    for x in (-0.33, 0.33):
+        m.tube([(x, 0.03, 0.45), (x, 0.95, -0.42)], 0.024, WOOD, "wood", sides=8)
+        m.tube([(x * 0.9, 0.03, -0.35), (x * 0.9, 0.46, 0.30)], 0.022, WOOD, "wood", sides=8)
+    for y, z in ((0.93, -0.41), (0.44, 0.30), (0.05, -0.33), (0.06, 0.43)):
+        m.tube([(-0.35, y, z), (0.35, y, z)], 0.02, WOOD, "wood", sides=8)
+    line = [(0.93, -0.41), (0.62, -0.26), (0.36, -0.10), (0.28, 0.06), (0.33, 0.20), (0.44, 0.31)]
+    for k in range(5):
+        tone = (YELLOW, WHITE)[k % 2]
+        x0, x1 = -0.29 + k * 0.116, -0.29 + (k + 1) * 0.116
+        n = len(line)
+        verts = [(x0, y, z) for y, z in line] + [(x1, y, z) for y, z in line]
+        faces = [(i + 1, i, i + n, i + 1 + n) for i in range(n - 1)]
+        low = [(x, y - 0.012, z - 0.004) for x, y, z in verts]
+        m._part(verts + low, faces + [tuple(i + 2 * n for i in reversed(f)) for f in faces], (0, 0, 0), tone, "cloth", (0, 0, 0), 0.0, sharp=math.radians(70))
+    m.solid((0.66, 0.4, 0.7), (0, 0, 0))
+    m.solid((0.66, 0.5, 0.16), (0, 0.4, -0.32))
+
+
+@piece("stops")
+@crooked(lean=(5, 0), twist=4)
+def sandwich_board(m):
+    """FINE FOR YOU, on a folding board."""
+    for s in (0, 180):
+        with m.moved((0, 0, 0), (0, s, 0)):
+            with m.moved((0, 0, 0.24), (-14, 0, 0)):
+                planks(m, 0.74, 1.0, (0, 0.06, 0), CREAM, 3, thick=0.04)
+                words(m, "FINE", 0.24, (0, 0.80, 0.02), RED, thick=0.014, wide=0.6, crooked=5)
+                words(m, "FOR", 0.17, (0, 0.55, 0.02), NAVY, thick=0.014, wide=0.6, crooked=5)
+                words(m, "YOU", 0.24, (0, 0.29, 0.02), RED, thick=0.014, wide=0.6, crooked=5)
+    m.solid((0.74, 1.0, 0.4))
+
+
+@piece("stops", shadow=False)
+def pocket_radio(m):
+    """A little transistor radio with its aerial out: it plays on the stall's table. Its face is +z."""
+    m.rounds = 3
+    m.box((0.24, 0.155, 0.075), (0, 0.006, 0), RED, "paint", bevel=0.022)
+    m.box((0.218, 0.133, 0.012), (0, 0.017, 0.034), CREAM, "toy", bevel=0.012)
+    m.rounds = 2
+    m.cyl(0.050, 0.010, (-0.048, 0.082, 0.040), RED, "toy", sides=20, lie="z", bevel=0.004)
+    m.cyl(0.042, 0.012, (-0.048, 0.082, 0.041), PLUM, "toy", sides=20, lie="z", bevel=0)
+    for k in range(5):
+        y = -0.028 + k * 0.014
+        m.box((2 * math.sqrt(0.040 ** 2 - y ** 2), 0.006, 0.006), (-0.048, 0.079 + y, 0.046), CREAM, "toy", bevel=0.002)
+    m.box((0.078, 0.036, 0.008), (0.056, 0.098, 0.040), PLUM, "eye", bevel=0.004)
+    m.box((0.066, 0.008, 0.004), (0.056, 0.112, 0.043), CREAM, "toy", bevel=0)
+    m.box((0.006, 0.026, 0.005), (0.068, 0.103, 0.043), ORANGE, "toy", bevel=0)
+    for x in (0.034, 0.078):
+        m.cyl(0.017, 0.020, (x, 0.056, 0.047), TEAL, "toy", sides=14, lie="z", bevel=0.005)
+        m.box((0.004, 0.012, 0.004), (x, 0.058, 0.0575), CREAM, "toy", bevel=0)
+    for x in (-0.085, 0.085):
+        m.box((0.035, 0.012, 0.055), (x, 0, 0), PLUM, "toy", bevel=0.004)
+    # a handle folded back, and the aerial, long and a bit bent
+    m.tube([(-0.095, 0.15, -0.012), (-0.088, 0.186, -0.022), (-0.06, 0.196, -0.024), (0.03, 0.196, -0.024), (0.058, 0.186, -0.022), (0.065, 0.15, -0.012)], 0.008, STEEL, "steel", sides=8)
+    m.cyl(0.013, 0.020, (0.100, 0.154, -0.010), STEEL, "steel", sides=12, bevel=0.004)
+    m.tube([(0.100, 0.165, -0.010), (0.150, 0.300, -0.020), (0.188, 0.425, -0.024)], 0.006, STEEL, "steel", sides=8)
+    ball(m, 0.012, (0.188, 0.428, -0.024), STEEL, "steel", 10, 6)
+    m.solid((0.24, 0.16, 0.075))

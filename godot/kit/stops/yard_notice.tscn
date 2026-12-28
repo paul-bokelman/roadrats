@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/yard_notice.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(1.5, 0.95, 0.06)
+
+[node name="YardNotice" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+cast_shadow = 0
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.475, 0)
+shape = SubResource("solid1")
