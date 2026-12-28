@@ -65,9 +65,9 @@ func _drive(with_seed: int, event: StringName, top: float, careful: String) -> v
 			stage.driver.top = top if not is_on else (CRAWLS if careful == "crawl" else 0.0)
 		if along > AFTER or stage.driver.tipped:
 			break
-	print("[drive] seed %d %s%s: %s after %.0f s, slowest %.1f m/s, %.1f at most in its middle; crashes %s; %d knocks, the hardest %.1f: %s; the load: %s; %d planks" % [with_seed, event,
+	print("[drive] seed %d %s%s: %s after %.0f s, slowest %.1f m/s, %.1f at most in its middle; crashes %s; %d knocks, the hardest %.1f: %s; parts off: %s; the load: %s; %d planks" % [with_seed, event,
 			" (%s)" % careful if careful != "" else "",
-			"through" if along > AFTER else ("tipped at %.0f m" % along if stage.driver.tipped else "stuck at %.0f m" % along), time, slowest, fastest, blows, knocks.size(), hardest[0], knocks, stage.load_state(),
+			"through" if along > AFTER else ("tipped at %.0f m" % along if stage.driver.tipped else "stuck at %.0f m" % along), time, slowest, fastest, blows, knocks.size(), hardest[0], knocks, stage.parts_off(), stage.load_state(),
 			stage.events.bridge.broken.size()])
 	stage.queue_free()
 	await get_tree().physics_frame

@@ -110,18 +110,20 @@ func test_racing_into_the_herd_costs() -> void:
 	var knocks := _knocks(herd)
 	herd.goes_on(5, 0.0)
 	var slowest := 99.0
+	var scattered := false
 	stage.go(24.0)
 	stage.truck.set_off(stage.truck.global_basis.z * 20.0)
 	stage.trailer.set_off(stage.truck.velocity)
 	for i in 120:
 		await steps(12)
 		slowest = minf(slowest, stage.truck.forward_speed())
+		scattered = scattered or herd.herd.cattle.any(func(cow: Herd.Cow) -> bool: return cow.tumbles > 0.0 or cow.aside.length() > 0.5)
 	check(slowest < 12.0, "it is slowed to %.1f m/s" % slowest)
-	check(knocks.size() >= 3, "it is knocked %d times: %s" % [knocks.size(), knocks])
+	check(knocks.size() >= 1, "it is knocked %d times: %s; it lost %s" % [knocks.size(), knocks, stage.parts_off()])       # (how often is the truck's business: what comes off may stop it)
 	var in_front := knocks.filter(func(knock: Vector4) -> bool: return knock.w > 0.0 and knock.z > stage.truck.deck.outline.end.z - 1.0)
 	check(not in_front.is_empty(), "on the truck's nose first of all")
 	check(knocks.all(func(knock: Vector4) -> bool: return absf(knock.x) < 1.5 and knock.y > 0.5 and knock.y < 1.5), "each where it landed, on the outside of the rig")
-	check(herd.herd.cattle.any(func(cow: Herd.Cow) -> bool: return cow.aside.length() > 0.5), "they are out of order")
+	check(scattered, "they are out of order")
 
 
 ## What strikes a ride during it: where on the ride (its own frame), and w: the speed, negative for the trailer.

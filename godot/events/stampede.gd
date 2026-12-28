@@ -19,6 +19,7 @@ const BACK_AT := 2.6                        ## metres a second that it goes back
 const SPARED := 2.5                         ## seconds that somebody isn't run over again
 const DRIFTS_FROM := 2.5                    ## metres beside the road's middle: a rig farther out than this draws the herd over
 const DRIFTS_NEAR := 170.0                  ## metres from the herd's middle: farther off it doesn't care
+const LOOKS_EVERY := 0.2                    ## seconds between two looks at where the rig is
 
 var herd: Herd
 var centre := Vector3.ZERO                  ## the middle of the herd, and how fast it runs: for the sound
@@ -28,6 +29,8 @@ var drift := 0.0                            ## metres that the whole herd has co
 var _look: StampedeLook
 var _spared: Dictionary[int, float] = {}         ## seconds, by player
 var _side := 1.0                            ## which of the road's sides its own "beside" is
+var _wants := 0.0                           ## where it drifts to
+var _looks := 0.0
 
 
 ## A ride as something in the way: its frame, half its width, and its ends.
@@ -48,6 +51,8 @@ func _start(with_seed: int) -> void:
 	herd = Herd.new(with_seed, desert.road, metres, T)
 	centre = Vector3.ZERO
 	drift = 0.0
+	_wants = 0.0
+	_looks = 0.0
 	var across := desert.road.at(metres).basis.x
 	_side = signf(herd.beside(herd.length * 0.5).dot(Vector2(across.x, across.z)) + 0.001)       # (in its middle it runs along the road)
 	for i in herd.cattle.size():
@@ -107,13 +112,16 @@ func _process(delta: float) -> void:
 
 ## The herd comes for whoever comes: a rig that leaves the road to drive round it has it in front of it again.
 func _drift(delta: float) -> void:
-	var wants := 0.0
-	if truck != null and centre != Vector3.ZERO and truck.global_position.distance_squared_to(centre) < DRIFTS_NEAR * DRIFTS_NEAR:
-		var road := desert.road.at(desert.road.nearest(truck.global_position))
-		var out := (truck.global_position - road.origin).dot(road.basis.x)
-		if absf(out) > DRIFTS_FROM:
-			wants = clampf(out * _side, -T.herd_drifts.y, T.herd_drifts.y)
-	drift = move_toward(drift, wants, T.herd_drifts.x * delta)
+	_looks -= delta
+	if _looks <= 0.0:
+		_looks = LOOKS_EVERY
+		_wants = 0.0
+		if truck != null and truck.global_position.distance_squared_to(centre) < DRIFTS_NEAR * DRIFTS_NEAR:
+			var road := desert.road.at(desert.road.nearest(truck.global_position))
+			var out := (truck.global_position - road.origin).dot(road.basis.x)
+			if absf(out) > DRIFTS_FROM:
+				_wants = clampf(out * _side, -T.herd_drifts.y, T.herd_drifts.y)
+	drift = move_toward(drift, _wants, T.herd_drifts.x * delta)
 
 
 func _block(ride: Ride) -> Block:

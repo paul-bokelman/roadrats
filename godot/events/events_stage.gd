@@ -2,7 +2,7 @@ class_name EventsStage
 extends Node3D
 ## A run's desert with the rig, its load roped to the trailer, somebody to play and the road events, without rules, stops
 ## or menus: for the tests, the net test and the films. The rig stands on the road before one of the events; go() lets it
-## drive itself. load_state() says what is left of the load's ropes.
+## drive itself. load_state() says what is left of the load's ropes, parts_off() what the rig has lost.
 
 const AIR := "res://look/desert_air.tscn"
 const STATUE := "res://cargo/statue.tscn"
@@ -100,6 +100,16 @@ func place(metres_before: float) -> void:
 	desert.prepare(there.origin)
 	truck.put_at(Transform3D(Basis.looking_at(Vector3(there.basis.z.x, 0.0, there.basis.z.z)), there.origin + Vector3.UP * 0.15))
 	trailer.put_behind(truck)
+
+
+## What has come off the truck and the trailer: the parts' ids.
+func parts_off() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for ride: Ride in [truck, trailer]:
+		var parts: Variant = ride.get(&"parts")
+		if parts != null and (parts as Object).has_method(&"off"):
+			out.append_array((parts as Object).call(&"off"))
+	return out
 
 
 ## What holds the load: "2 ropes (0.0, 0.4)", "loose on the trailer", "off".
