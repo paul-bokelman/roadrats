@@ -27,11 +27,14 @@ const SIDE_ON: Array[StringName] = [&"mark_pumpjack", &"mark_tail", &"mark_ribs"
 const REACH: Dictionary[StringName, float] = {&"boulder_a": 1.7, &"boulder_b": 1.1, &"boulder_c": 2.5, &"boulder_d": 2.2, &"slab_a": 3.0, &"slab_b": 2.4,
 		&"talus_a": 4.6, &"talus_b": 6.8, &"stack_a": 3.6, &"stack_b": 4.6, &"stack_c": 2.8, &"spire_a": 9.6, &"spire_b": 7.0, &"spire_c": 7.8,
 		&"hoodoo_a": 1.8, &"hoodoo_b": 1.5, &"hoodoo_c": 3.6, &"arch_a": 7.4, &"balanced_a": 1.9, &"joshua_a": 1.6, &"joshua_b": 1.2, &"dead_tree": 1.8,
-		&"windmill": 3.6, &"water_tower": 3.0, &"billboard_a": 4.2, &"billboard_b": 3.4, &"wreck": 2.2, &"oil_drums": 1.0, &"tyres": 0.9}
+		&"windmill": 3.6, &"water_tower": 3.0, &"billboard_a": 4.2, &"billboard_b": 3.4, &"wreck": 2.2, &"oil_drums": 1.0, &"tyres": 0.9,
+		&"sign_left": 0.25, &"sign_right": 0.25, &"sign_bumps": 0.25, &"sign_ruts": 0.25, &"sign_rocks": 0.25, &"sign_steep": 0.25, &"sign_sand": 0.25,
+		&"sign_washout": 0.25, &"sign_shot": 0.25, &"mile_post": 0.2, &"edge_post": 0.2, &"cairn": 0.4}     # (a post needs no more room than it is wide)
 ## How far a piece stands into the ground, at size 1. The rest: 6 cm.
 const ON_GROUND := 0.06                   ## what has no height yet (NAN) stands this far into the ground, times its size
 const SUNK: Dictionary[StringName, float] = {&"talus_a": 0.3, &"talus_b": 0.3, &"stack_a": 0.3, &"stack_b": 0.3, &"stack_c": 0.3, &"wreck": 0.12}
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]     ## where a pole's wires hang
+const SIGN_SIZE := 1.4                    ## a warning is read from a moving truck
 const MOST_EMPTY := 420.0                 ## metres of road with nothing big to look at: 28 s at 15 m/s
 
 ## What grows in a stretch of the valley: every run has its saguaro country, its joshua trees, its bare stone.
@@ -551,7 +554,9 @@ func _trouble_signs() -> void:
 ## A sign on the right of the road, facing whoever comes.
 func _sign(kind: StringName, metres: float) -> void:
 	var i := _index(maxf(metres, 20.0))
-	_stand(kind, _on_land(i, 6.3), 1.0, 5.9, road.headings[i] + _dice.randf_range(-0.12, 0.12))
+	var post := _stand(kind, _on_land(i, 6.5), SIGN_SIZE, 5.9, road.headings[i] + _dice.randf_range(-0.12, 0.12))
+	if post != null:
+		_take(post.place.origin, 3.4)              # (nothing grows in front of a sign: it is there to be read)
 
 
 ## A stop is thick with things all round its ground (never on it, nor where the rig turns): a backdrop of rock and
@@ -590,7 +595,7 @@ func _at_finds() -> void:
 		var beacon: StringName = [&"dead_tree", &"saguaro_c", &"hoodoo_a", &"joshua_a"][_dice.randi_range(0, 3)]
 		_stand(beacon, middle + away.normalized() * (half * 1.5 + 3.5) + _aside(3.0), 1.7, 9.0)
 		var side := signf(away.dot(_right(j)))
-		_stand(&"cairn", _on_land(j + 3, side * 6.2), 1.5, 5.8)
+		_stand(&"cairn", _on_land(j + 3, side * 6.6), 1.5, 5.8)
 		_stand(&"tyres" if _dice.randf() < 0.4 else &"edge_post", _on_land(j - 3, side * 6.4), 1.0, 5.8)
 
 
