@@ -131,6 +131,7 @@ func _say(road: Road, kinds: Array[String]) -> void:
 	print("seed %d: %d m, %d tries; stretches %s" % [road.seed_, road.length, road.tries,
 			road.stretches.map(func(s: RoadStretch) -> String: return "%s %d" % [kinds[s.kind], s.from])])
 	print("  troubles: ", road.troubles().map(func(t: RoadTrouble) -> String: return "%s %d-%d" % [t.kind, t.from, t.to]))
+	print("  squeezes: ", Array(road.squeezes).map(func(q: Vector3) -> String: return "%d %s" % [q.x, ["left", "both", "right"][int(q.y) + 1]]))
 	print("  finds: ", road.finds().map(func(f: RoadSlot) -> String: return "%s %d m, %d off" % [f.kind, f.metres, road.distance(f.place.origin)]))
 
 

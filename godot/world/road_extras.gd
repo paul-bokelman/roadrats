@@ -48,8 +48,13 @@ static func _add_troubles(road: Road, dice: RandomNumberGenerator, pitches: Arra
 		if kind == last and dice.randf() < 0.75:
 			continue                           # (rather something else than the same again)
 		if not _is_free(road, list, from, from + long, kind):
-			metres += 30.0
-			continue
+			# (where an event is, a washboard is all the road may have: better that than a kilometre of nothing)
+			if kind != &"washboard" and _is_free(road, list, from, from + 70.0, &"washboard"):
+				kind = &"washboard"
+				long = 70.0
+			else:
+				metres += 30.0
+				continue
 		var one := RoadTrouble.new()
 		one.kind = kind
 		one.from = from
@@ -174,6 +179,9 @@ static func _find(road: Road, metres: float, side: float, off: float, dice: Rand
 			return false
 	for one: RoadTrouble in road.troubles():
 		if one.kind == &"washout" and absf(metres - one.at) < 60.0:
+			return false
+	for squeeze: Vector3 in road.squeezes:
+		if absf(metres - squeeze.x) < 80.0 and squeeze.y * side >= 0.0:
 			return false
 	# room for it: the bend must not bring the road round to it, and the valley's side is moved back if it has to be
 	for k in range(maxi(i - 20, 0), mini(i + 21, road.points.size())):

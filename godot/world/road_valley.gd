@@ -70,6 +70,30 @@ static func shape(road: Road, dice: RandomNumberGenerator) -> void:
 	_keep_apart(road)
 	road.room_left = _smoothed(road.room_left, road.rim_left)
 	road.room_right = _smoothed(road.room_right, road.rim_right)
+	_squeeze(road, dice)
+
+
+## Where the rock comes to the road: about every 350 m a fin of rock runs out from the valley's wall to 12 m from the
+## centre line, from one side, or from both (a gate), so that what was far off is suddenly beside the truck. Not at stops,
+## events, the canyon or the climb, which have their own shape; never from a side that is a drop. Land raises them.
+## road.squeezes says where: x metres, y the side (0 both, -1 left, 1 right), z how far the fin's nose is from the middle.
+static func _squeeze(road: Road, dice: RandomNumberGenerator) -> void:
+	var metres := dice.randf_range(200.0, 300.0)
+	while metres < road.length - 200.0:
+		var i := roundi(metres / Road.STEP)
+		var free := road.kinds[i] in [Kind.FLATS, Kind.HILLS, Kind.RAVINE]
+		for k: int in [i - 40, i + 40]:
+			free = free and road.kinds[clampi(k, 0, road.points.size() - 1)] in [Kind.FLATS, Kind.HILLS, Kind.RAVINE]
+		for event: RoadSlot in road.events:
+			free = free and (metres < event.from - 70.0 or metres > event.to + 70.0)
+		if not free:
+			metres += 40.0
+			continue
+		var side := 0.0 if dice.randf() < 0.5 else (1.0 if dice.randf() < 0.5 else -1.0)
+		if road.rim_left[i] < 0.0 or road.rim_right[i] < 0.0:
+			side = 1.0 if road.rim_left[i] < 0.0 else -1.0       # (beside a drop only the wall can come nearer)
+		road.squeezes.append(Vector3(metres, side, dice.randf_range(12.0, 15.0)))
+		metres += dice.randf_range(300.0, 420.0)
 
 
 ## Rock stays standing between two parts of the road that don't follow on each other.

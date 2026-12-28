@@ -16,6 +16,7 @@ var stops: Array[RoadSlot] = []           ## start, stop_1 to stop_3, buyer
 var events: Array[RoadSlot] = []          ## stampede, dust_devil, ravine: in the order they come
 var gashes: Array[Gash] = []
 var tracks: Array[PackedVector2Array] = []               ## side tracks and shortcuts, on the map: they show in the ground
+var squeezes := PackedVector3Array()     ## where a fin of rock comes to the road: x metres, y the side (0 both, -1 left, 1 right), z its nose's distance from the middle
 var _finds: Array[RoadSlot] = []
 var _troubles: Array[RoadTrouble] = []
 

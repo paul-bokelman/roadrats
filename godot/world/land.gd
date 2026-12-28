@@ -17,6 +17,7 @@ var _pads: Array[RoadSlot] = []           ## flat ground: the stops and the find
 var _tracks: Array[Rect2] = []            ## the room each of the road's tracks takes
 var _plain := PackedByteArray()           ## by the road's samples: 1 where nothing may stand on the valley's floor
 var _clear := PackedVector3Array()        ## the same round places: x, z, how far round
+var _fins: Array[PackedVector2Array] = []  ## fins of rock that run out to the road: [where the road is, the way out from it, (nose, how long)]
 var _sand_mood := PackedColorArray()      ## the colour of the sand and of the rock, on the valley's map of squares
 var _second_mood := PackedColorArray()    ## the sand's second colour there, in patches
 var _rock_mood := PackedColorArray()
@@ -64,7 +65,31 @@ func _init(new_road: Road) -> void:
 			_plain[i] = 1
 	for find: RoadSlot in road.finds():
 		_clear.append(Vector3(find.place.origin.x, find.place.origin.z, road.distance(find.place.origin) + 28.0))
+	for squeeze: Vector3 in road.squeezes:
+		var at := road.at(squeeze.x)
+		var i := roundi(squeeze.x / Road.STEP)
+		for side: float in [-1.0, 1.0]:
+			if squeeze.y == 0.0 or squeeze.y == side:
+				_fins.append(PackedVector2Array([Vector2(at.origin.x, at.origin.z), Vector2(at.basis.x.x, at.basis.x.z).normalized() * side,
+						Vector2(squeeze.z + (1.5 if side > 0.0 else 0.0), (road.room_right[i] if side > 0.0 else road.room_left[i]) + 30.0)]))
 	_paint_moods()
+
+
+## How far inside a fin of rock a place is (below zero: outside all of them). A fin is a blade 14 to 20 m thick from the
+## valley's wall to its nose near the road; the wall's own profile makes a cliff of it.
+func _fin(x: float, z: float) -> float:
+	var most := -1000.0
+	for fin: PackedVector2Array in _fins:
+		var from := Vector2(x, z) - fin[0]
+		var out := from.dot(fin[1])
+		if out < fin[2].x - 20.0 or out > fin[2].y:
+			continue
+		var along := absf(from.dot(Vector2(-fin[1].y, fin[1].x)))
+		var half := 7.0 + 0.035 * (out - fin[2].x) + 2.5 * _dunes.get_noise_2d(x * 6.0 + 40.0, z * 6.0)
+		# (its nose is a step lower than the rest, and here and there a notch is broken out of its top)
+		var notch := 3.0 * smoothstep(0.25, 0.5, _dunes.get_noise_2d(x * 4.0 - 300.0, z * 4.0 + 120.0))
+		most = maxf(most, minf(minf(half - along, (out - fin[2].x) * 0.8), 0.6 + maxf(out - fin[2].x - 9.0, 0.0) * 0.5 - notch))
+	return most
 
 
 ## The height of the ground at one place (under the road: of the ground beneath it). Not from several threads at once.
@@ -166,7 +191,10 @@ func patch(from: Vector2, cell: float, side: int) -> Patch:
 					low = lerpf(1.0 if this_side < 0.0 else 0.0, low, smoothstep(50.0, 110.0, away))
 			# the valley's side: never nearer to the road than a truck's length (the foot of a cliff 9 m from the middle, the lip
 			# of a drop 9.5 m). A mesa wall, or a drop to low land
-			var edge := minf(sides.x + _crooked(x, z, away), away - 9.0)
+			var edge := sides.x + _crooked(x, z, away)
+			if not _fins.is_empty() and edge < 12.0:
+				edge = maxf(edge, _fin(x, z))
+			edge = minf(edge, away - 9.0)
 			var butte := -100.0
 			if edge < -44.0 and away > 46.0 and sides.z >= 0.0 and _plain[int(sides.z)] == 0:
 				# a butte stands alone on the valley's floor, here and there
