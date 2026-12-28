@@ -36,7 +36,7 @@ const SUNK: Dictionary[StringName, float] = {&"talus_a": 0.3, &"talus_b": 0.3, &
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]     ## where a pole's wires hang
 const SIGN_SIZE := 1.4                    ## a warning is read from a moving truck
 const OUTCROP: Array[float] = [0.9, 1.45, 0.6, 0.9]         ## the sizes of an outcrop's pieces, in the order they stand
-const OUTCROPS_APART := Vector2(22.0, 64.0)                ## metres of bare cliff between two outcrops
+const OUTCROPS_APART := Vector2(40.0, 110.0)                ## metres of bare cliff between two outcrops
 const MOST_EMPTY := 420.0                 ## metres of road with nothing big to look at: 28 s at 15 m/s
 
 ## What grows in a stretch of the valley: every run has its saguaro country, its joshua trees, its bare stone.
@@ -128,7 +128,7 @@ func _init(new_land: Land) -> void:
 
 # --- Rock walls ---
 
-## Outcrops at the foot of a canyon's sides: two to four pieces in three sizes, one clearly the tallest, and bare cliff
+## Outcrops at the foot of a canyon's sides: two or three pieces in three sizes, one clearly the tallest, and bare cliff
 ## between one outcrop and the next (a row of blocks all of one size reads as a fence).
 func _walls() -> void:
 	for side: float in [-1.0, 1.0]:
@@ -141,7 +141,7 @@ func _walls() -> void:
 				i += 3
 				continue
 			if left == 0:
-				left = _dice.randi_range(2, 4)
+				left = _dice.randi_range(2, 3)
 				pieces = left
 				i += roundi(_dice.randf_range(OUTCROPS_APART.x, OUTCROPS_APART.y) / Road.STEP)
 				continue
@@ -197,7 +197,10 @@ func _climb_walls() -> void:
 			fall.top = Vector2(FIRST + top * APART, heights[top])
 			falls.append(fall)
 			# (its front stands where the ground begins to rise, so that no sand shows under it)
-			var size := clampf((tall + 1.6) / WALL_HEIGHT, 0.4, 1.35)
+			# (as outcrops, not as a fence: runs of rock in three sizes with the bare cliff showing between them)
+			if sin(i * Road.STEP * 0.07 + _phase * 5.0 + side) < -0.15:
+				continue
+			var size := clampf((tall + 1.6) / WALL_HEIGHT, 0.4, 1.35) * OUTCROP[(i / 3) % 3] / OUTCROP[1]
 			var at := _beside(i, side * (fall.foot.x + 1.0 + 5.0 * size))
 			at.y = heights[foot] - 1.2
 			if at.distance_to(last[side]) < 8.0 * size:
@@ -282,20 +285,24 @@ func _mark(kind: StringName, from: float, span: float) -> bool:
 		best_score = score
 	if best_score < 0.0:
 		return false
-	var foot: float = MARKS[kind] * best_size
-	best.y = _lowest_round(best, foot * 0.7) - 0.4
-	var towards := best_seat - best
-	var thing := _thing(kind, best, atan2(towards.x, towards.z) + (PI * 0.5 if kind in SIDE_ON else 0.0), best_size)
+	_stand_mark(kind, best, best_seat, best_size)
+	return true
+
+
+func _stand_mark(kind: StringName, at: Vector3, seat: Vector3, size: float) -> void:
+	var foot: float = MARKS[kind] * size
+	at.y = _lowest_round(at, foot * 0.7) - 0.4
+	var towards := seat - at
+	var thing := _thing(kind, at, atan2(towards.x, towards.z) + (PI * 0.5 if kind in SIDE_ON else 0.0), size)
 	giants.append(thing)
 	marks.append(thing)
-	_take(best, foot)
+	_take(at, foot)
 	# Round its foot: plants and fallen rock, so that it stands in something
-	var flora := _flora(road.nearest(best))
+	var flora := _flora(road.nearest(at))
 	for one in 9:
-		_clump(best + _aside(foot * _dice.randf_range(1.02, 1.4)), flora, 1.0)
+		_clump(at + _aside(foot * _dice.randf_range(1.02, 1.4)), flora, 1.0)
 	for one in 3:
-		_stand(_one_of(BOULDERS), best + _aside(foot * _dice.randf_range(1.0, 1.3)), _dice.randf_range(0.7, 1.6), 9.0)
-	return true
+		_stand(_one_of(BOULDERS), at + _aside(foot * _dice.randf_range(1.0, 1.3)), _dice.randf_range(0.7, 1.6), 9.0)
 
 
 # --- Far off, and before the valley's sides ---

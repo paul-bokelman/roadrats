@@ -10,7 +10,9 @@ func test_every_run_has_its_landmarks() -> void:
 		var where := PackedStringArray()
 		for mark: SceneryPlan.Placed in plan.marks:
 			kinds[mark.kind] = true
-			where.append("%s %d m" % [String(mark.kind).trim_prefix("mark_"), plan.road.nearest(mark.place.origin)])
+			var metres := plan.road.nearest(mark.place.origin)
+			var up := mark.place.origin.y - plan.road.at(metres).origin.y
+			where.append("%s %d m%s" % [String(mark.kind).trim_prefix("mark_"), metres, " (up on the side, %d m beside)" % plan.road.distance(mark.place.origin) if up > 5.0 else ""])
 			check(plan.road.distance(mark.place.origin) > SceneryPlan.MARKS[mark.kind] * mark.place.basis.x.length() + 10.0, "seed %d: %s stands on the road" % [number, mark.kind])
 		print("    seed %d: %s" % [number, ", ".join(where)])
 		check(plan.marks.size() >= 5, "seed %d: only %d landmarks" % [number, plan.marks.size()])
