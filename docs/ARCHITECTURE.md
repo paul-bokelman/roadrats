@@ -626,7 +626,7 @@ Then `tools/make_kit.sh barrel`, `tools/check.sh --import`, `tools/test.sh --onl
 - **In the picture, not on it:** in play there is no paper at all, only marker with a dark edge, a verb at a time; the start menu's name and choices are painted on a sign that stands in the world (`UiWorldSign`).
 - **Nothing is square or evenly spaced, and it moves like paper:** sheets are slapped on and settle, the choice you land on lifts and leans, a rank is banged on with a rubber stamp.
 
-It is kept in `ui/theme/`: `glove_box.tres` (`UiStyle`: colours, lettering, shapes, movement), `ui_look.gd` (measures, timings), `paint_box.gd` (the shapes: sheet, tape, scrap, receipt, swipe, rule), `ui_theme_maker.gd` (makes the two themes from them: `ui_theme` is ink on paper, `hud_theme` marker on the world). After a change run `tools/godot.sh --headless --path godot --script res://ui/theme/save_theme.gd`.
+It is kept in `ui/theme/`: `glove_box.tres` (`UiStyle`: colours, lettering, shapes, movement), `ui_look.gd` (measures, timings), `paint_box.gd` (the shapes: sheet, tape, scrap, receipt, swipe, rule, a ring round a word), `ui_theme_maker.gd` (makes the two themes from them: `ui_theme` is ink on paper, `hud_theme` marker on the world). After a change run `tools/godot.sh --headless --path godot --script res://ui/theme/save_theme.gd`.
 
 | Part (`ui/kit/`) | For |
 |---|---|
@@ -639,14 +639,14 @@ It is kept in `ui/theme/`: `glove_box.tres` (`UiStyle`: colours, lettering, shap
 | `UiHints`, `UiKey`, `UiKeyList` | What the buttons do, drawn for the device in use |
 | `UiNotice`, `UiFade`, `UiLively`, `UiText` | A message on a strip of tape, showing for a moment, how parts move (`slap`, `askew`, `stamp`, `arrive`), how values are written |
 | `UiWorldSign` | A sign standing in the world: a name on planks, choices on cardboard, `lit`, `rect_of(line, camera)` for the unseen buttons a screen lays over them |
-| `UiRoute` | The run drawn on the back of the map, for the loading cover |
+| `UiRoute` | The run drawn on the back of the map, for the loading cover: the truck bounces along it, two of the crew hop on its bed, one runs after it. It moves only while it is shown |
 
 Names for `theme_type_variation`: labels `CountText`, `TitleText`, `HeadingText`, `QuietText`, `SmallText`, `KeyText`, `GoodText`, `WarningText`, `BadText`, and those that are the same wherever they stand: `TapeText`, `StampText`, `CashText`, `NameText`, `LogoText`, `SkyText`; panels `Shade`, `Cover`, `ScreenPanel` (the map sheet), `Card` (cardboard), `Receipt`, `Photo`, `Tape`, `HudPanel` (nothing), `Row`, `RowLit`, `KeyCap`, `Dot`; buttons `BigButton`, `Tab`, `Unseen`; spacing `TightColumn`, `WideColumn`, `WideLine`, `ScreenEdge`.
 
 - `UiScreen.any_open()` says when the player's movement and looking should wait.
 - **Screens there are:** start, outfit, pause, settings, credits, join, invite, results.
 - **Adding a screen:** a scene in `ui/screens/` that inherits `ui/kit/ui_screen.tscn`, with a script that extends `UiScreen`; kit parts under `Content`; always a way back for the mouse. `tools/test.sh --only=ui` opens it, walks it with the keys and tries every control; its longest words get a line in `ui/test_fit.gd`.
-- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `show_title`, `say`, `set_member`, `remove_member`, `set_talking`. `show_title(words, under)` is the one big moment of a run, lettered across the sky a letter at a time while the game goes on. Of `show_trip` only the cash is shown, for a few seconds when it has changed; a member is listed only while he talks or something is wrong with him. See it all in `hud_sample.tscn` (`--ground=sand|sky|night`). `LoadingCover` hides the game while a place loads.
+- **The HUD** (`ui/hud/`) knows no game rules; the game calls it: `show_prompt`, `hide_prompt`, `name_thing`, `show_held`, `show_carried`, `hide_carried`, `set_power`, `show_countdown`, `hide_countdown`, `show_trip`, `show_title`, `set_aim`, `say`, `set_member`, `remove_member`, `set_talking`. The crosshair says what it can by its shape and not in words: a dot; a ring by itself whenever there is a prompt; `set_aim(UiCrosshair.Aim.HAND)` an open hand (a rail or a friend in reach), `GRIP` a fist (he holds on). `show_title(words, under)` is the one big moment of a run, lettered across the sky a letter at a time while the game goes on. Of `show_trip` only the cash is shown, for a few seconds when it has changed; a member is listed only while he talks or something is wrong with him. See it all in `hud_sample.tscn` (`--ground=sand|sky|night`). `LoadingCover` hides the game while a place loads.
 - **Sounds** are played by id through `Audio`: `ui_move`, `ui_select`, `ui_tick`, `ui_back`, `ui_open`, `ui_close`.
 - What a button does is one verb, a line each (`UiKeyLine.make("Drop", &"throw")`), always under each other.
 
