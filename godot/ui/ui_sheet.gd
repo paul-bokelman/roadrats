@@ -32,6 +32,7 @@ func _ready() -> void:
 	var holds := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	_room("hud_grip", "sand").add_child(holds)
 	holds.set_aim(UiCrosshair.Aim.GRIP)
+	holds.set_power(0.6)                    # (while he winds up a throw, and only then)
 	var cover := (load("res://ui/hud/loading_cover.tscn") as PackedScene).instantiate() as LoadingCover
 	_room("loading", "grey").add_child(cover)
 	cover.cover("The desert is being laid out")

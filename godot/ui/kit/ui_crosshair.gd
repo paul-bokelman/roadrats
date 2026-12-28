@@ -46,7 +46,7 @@ func _draw() -> void:
 	if _there > 0.0 and _painted > LEAST:
 		var look := UiLook.STYLE
 		var full := _painted >= 1.0
-		_stroke(1.0, EDGE, Color(look.under, 0.9 * _there), false)
+		_stroke(_painted, EDGE, Color(look.under, 0.9 * _there), not full)      # (dark round the paint only: nothing to fill up)
 		_stroke(_painted, 0.0, Color(look.grease if full else look.accent, _there), not full)
 	for pass_ in 2:
 		var colour := UiLook.STYLE.text if pass_ else UiLook.STYLE.under

@@ -1,7 +1,8 @@
 extends Node
 ## The start menu to look at, with friends who aren't there.
-##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--sun=130] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
-## --eye, --look: another first view, seen from the truck.
+##   tools/shot.sh /abs/out.png res://menu/menu_film.tscn [--crew=4] [--bare] [--outfit=cowboy_hat,polo [--slot=2]] [--play] [--seed=1] [--sun=130] [--day=0.8] [--hud] [--eye=9,1.5,6 --look=0,1.5,2 --wide=45] --frames=90
+## --eye, --look: another first view, seen from the truck. --day: DesertAir.day (0 midday, 0.6 golden hour, 0.8 sunset, 1 night).
+## --hud: no menu, but everything the HUD can show, over the place.
 
 const NAMES: Array[String] = ["You", "Bartholomew the Third", "Sam", "Wolfeschlegelsteinhausenberger M"]
 
@@ -34,6 +35,11 @@ func _ready() -> void:
 		menu.tuning.at = _point("look")
 		menu.tuning.fov = _args.get("wide", str(menu.tuning.fov)).to_float()
 	var wardrobe := place.get_node(^"Wardrobe") as Wardrobe
+	if _args.has("hud"):
+		menu.screen.hide()
+		menu.board.hide()
+		place.hud.hud.show()
+		HudSample.fill(place.hud.hud)
 	if _args.has("bare"):
 		menu.screen.hide()
 	if _args.has("outfit"):
@@ -55,6 +61,12 @@ func _ready() -> void:
 					player.put_on(place.truck, Transform3D(Basis.IDENTITY, feet))
 				else:
 					player.put_at(Transform3D(Basis.IDENTITY, place.truck.global_transform * feet))
+
+
+## (The run's clock would set it back.)
+func _process(_delta: float) -> void:
+	if _args.has("day") and place != null:
+		(place.get_node(^"Air") as DesertAir).day = _args["day"].to_float()
 
 
 func _point(option: String) -> Vector3:

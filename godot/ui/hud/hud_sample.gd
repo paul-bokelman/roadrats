@@ -15,7 +15,6 @@ static func fill(hud: Hud) -> void:
 	hud.name_thing(null, "Gas can", 0)
 	hud.show_held([UiKeyLine.make("Pour", &"punch"), UiKeyLine.make("Drop", &"throw"), UiKeyLine.make("Throw", &"throw", true)])
 	hud.show_carried("Plank", 0)
-	hud.set_power(0.6)
 	hud.show_countdown(7, "Get on the truck!", true)
 	hud.say("The statue is working loose", INF)
 	hud.set_member(1, "Alex")

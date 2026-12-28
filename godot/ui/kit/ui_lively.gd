@@ -50,8 +50,8 @@ static func slap(control: Control) -> void:
 
 
 ## Banged on with a rubber stamp: there at once, too big, askew.
-static func stamp(control: Control) -> void:
-	askew(control, -4.0)
+static func stamp(control: Control, turns := -4.0) -> void:
+	askew(control, turns)
 	control.modulate.a = 1.0
 	control.offset_transform_scale = Vector2.ONE * 1.9
 	_fresh(control).tween_property(control, ^"offset_transform_scale", Vector2.ONE, UiLook.STYLE.react_seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

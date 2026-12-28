@@ -179,6 +179,18 @@ func test_the_cash_shows_only_when_it_changes_and_no_meter_ever() -> void:
 	hud.queue_free()
 
 
+func test_a_prompt_is_never_more_than_three_lines() -> void:
+	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	add_child(hud)
+	var four: Array[UiKeyLine] = [UiKeyLine.make("Take", &"use"), UiKeyLine.make("Shove", &"punch"), UiKeyLine.make("Throw", &"throw"), UiKeyLine.make("Open", &"ui_accept")]
+	hud.show_prompt(four)
+	var keys := hud.get_node(^"%Prompt/%Keys") as UiKeyList
+	eq(keys.lines.size(), HudPrompt.MOST, "three verbs at most")
+	hud.name_thing(null, "Gas can")
+	eq(keys.lines.size(), HudPrompt.MOST - 1, "and its name is one of the three")
+	hud.queue_free()
+
+
 func test_the_crosshair_says_it_by_its_shape() -> void:
 	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	add_child(hud)

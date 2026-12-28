@@ -7,6 +7,8 @@ extends RefCounted
 const FOLDER := "res://ui/theme/"
 const TINY := 4.0                       ## a scroll bar's half
 const TRACK := 5.0                      ## half of a slider's
+const KNOB := 28                        ## pixels: a slider's knob
+const KNOB_PEN := 2.8
 const PHOTO_EDGE := 12.0                ## the white round a photo
 const PHOTO_FOOT := 4.0                 ## under it, where the words go
 
@@ -181,9 +183,11 @@ static func _button() -> void:
 static func _tab() -> void:
 	_theme.set_type_variation(&"Tab", &"Button")
 	_theme.set_font_size(&"font_size", &"Tab", _look.button_size - 6)
-	var on := _box(PaintBox.Kind.RINGED, _look.grease)               # ringed in grease pencil, as a place on the map
+	var off := _box(PaintBox.Kind.TAPE, _look.tape.darkened(0.1), _look.padding * 2.5, _look.padding * 0.6)      # a strip of tape with a word on it
+	var on := _box(PaintBox.Kind.TAPE, _look.accent, _look.padding * 2.5, _look.padding * 0.6)                   # the open one: the yellow flag
+	on.under = Color(_look.under, 0.45)
 	for state: StringName in [&"normal", &"hover", &"disabled"]:
-		_theme.set_stylebox(state, &"Tab", _nothing(_look.padding))
+		_theme.set_stylebox(state, &"Tab", off)
 	_theme.set_color(&"font_color", &"Tab", _look.pencil)
 	for state: StringName in [&"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		_theme.set_color(state, &"Tab", _look.ink)
@@ -222,8 +226,22 @@ static func _slider() -> void:
 	_theme.set_stylebox(&"slider", &"HSlider", track)
 	_theme.set_stylebox(&"grabber_area", &"HSlider", filled)
 	_theme.set_stylebox(&"grabber_area_highlight", &"HSlider", filled)
+	var knob := _knob()
 	for icon: StringName in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
-		_theme.set_icon(icon, &"HSlider", ImageTexture.new())
+		_theme.set_icon(icon, &"HSlider", knob)
+
+
+## A knob as a hand draws one: not quite round, a pen line about it.
+static func _knob() -> ImageTexture:
+	var picture := Image.create(KNOB, KNOB, false, Image.FORMAT_RGBA8)
+	var middle := Vector2.ONE * (KNOB - 1) * 0.5
+	for y in KNOB:
+		for x in KNOB:
+			var from := Vector2(x, y) - middle
+			var round_ := (KNOB * 0.5 - 2.0) * (1.0 + 0.07 * sin(from.angle() * 3.0 + 1.0))
+			var pen := clampf(from.length() - (round_ - KNOB_PEN) + 0.5, 0.0, 1.0)
+			picture.set_pixel(x, y, Color(_look.paper_lit.lerp(_look.ink, pen), clampf(round_ - from.length() + 0.5, 0.0, 1.0)))
+	return ImageTexture.create_from_image(picture)
 
 
 static func _scroll_bar() -> void:

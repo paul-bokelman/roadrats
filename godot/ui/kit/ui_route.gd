@@ -13,7 +13,7 @@ const TO := 0.9
 const HOPS := 8.0                       ## radians a second
 const HOP := 0.3                        ## how high they hop, in truck halves
 const BEHIND := 0.215                   ## of the road: where the one who fell off runs
-const GUY := 0.17                       ## his radius
+const GUY := 0.2                       ## his radius
 
 var _since := 0.0
 

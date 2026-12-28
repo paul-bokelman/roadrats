@@ -4,7 +4,7 @@ extends Resource
 ## UiLook.STYLE. After a change: tools/godot.sh --headless --path godot --script res://ui/theme/save_theme.gd
 
 @export_group("On the world")
-@export var shade := Color("1a120c8c")       ## over the game, behind a screen
+@export var shade := Color("2b243699")       ## over the game, behind a screen
 @export var text := Color("fff8e6")          ## marker on glass: words with nothing behind them but the game
 @export var quiet := Color("d8cbb0")
 @export var under := Color("241a14")         ## the dark round such words, and the shadow under paper

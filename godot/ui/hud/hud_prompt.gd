@@ -4,12 +4,14 @@ extends PanelContainer
 ## on the windscreen. It stands beside a thing that can be picked up, with its name and price; for anything else, under the
 ## middle of the screen.
 
+const MOST := 3                         ## lines: its name and two verbs, or three verbs. More is a manual
 const UNDER := 0.62                     ## down the screen
 const BESIDE := 0.16                    ## metres to the side of the thing's middle
 const CLEAR := 30.0                     ## pixels it keeps from the crosshair
 const FOLLOW := 22.0                    ## how fast it follows, per second: soft enough that his own walking doesn't shake it
 
 var _thing: Node3D
+var _given: Array[UiKeyLine] = []       ## what the game asked for
 var _middle := Vector3.ZERO             ## of the thing, in its own space
 
 
@@ -22,7 +24,8 @@ func _ready() -> void:
 
 
 func show_lines(lines: Array[UiKeyLine]) -> void:
-	(%Keys as UiKeyList).show_lines(lines)
+	_given = lines
+	_fit()
 	show()
 	reset_size()
 
@@ -33,6 +36,7 @@ func name_thing(thing: Node3D, what := "", worth := 0) -> void:
 	if thing == _thing and (%What as Label).text == what and (%Worth as Label).text == price:
 		return
 	(%Thing as Control).visible = not what.is_empty()
+	_fit()
 	(%What as Label).text = what
 	(%Worth as Label).text = price
 	reset_size()
@@ -41,6 +45,11 @@ func name_thing(thing: Node3D, what := "", worth := 0) -> void:
 		_middle = _middle_of(thing) if thing != null else Vector3.ZERO
 		set_process(thing != null)
 		_place()
+
+
+## Its name is a line too.
+func _fit() -> void:
+	(%Keys as UiKeyList).show_lines(_given.slice(0, MOST - (1 if (%Thing as Control).visible else 0)))
 
 
 func _process(delta: float) -> void:

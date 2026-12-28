@@ -1,7 +1,7 @@
 class_name ResultsScreen
 extends UiScreen
 ## How the run ended, as the buyer's receipt: what he found and what he paid for each, line by line, the sum, what that
-## makes of you, and PAID banged across it in red. After a run that failed there is no money on it, and the stamp says
+## makes of you, and PAID banged across the sum in red. After a run that failed the sum is nothing, and the stamp says
 ## NO SALE. The group photo lands beside it.
 
 signal line_came(last: bool)          ## one more is there to read; last: the sum, or how it was lost
@@ -13,6 +13,7 @@ const NO_SALE := "NO SALE"
 const FIRST := 0.5                    ## seconds until the first line
 const EVERY := 0.32
 const STAMPED := 0.45                 ## after the sum
+const SLANTS := -9.0                  ## degrees
 
 var _rows: Array[Array] = []
 
@@ -27,14 +28,11 @@ func show_ending(ending: RunEnding, decides: bool, host_name := "") -> void:
 	for line: RunEnding.Line in ending.lines.slice(0 if delivered else 1):      # (the title says what was lost)
 		_rows.append([_say(line.label + "  ", &"QuietText"), _say(line.value, &"", true),
 				_say(UiText.money(line.dollars) if line.dollars != 0 else "", &"")])
-	if delivered:
-		_rows.append([%Rule as Control, %Sum as Control, %Rank as Control])
-	(%Rule as Control).visible = delivered
-	(%Sum as Control).visible = delivered
+	_rows.append([%Rule as Control, %Sum as Control, %Rank as Control])
 	(%Rank as Label).visible = delivered
 	(%Rank as Label).text = ending.rank
 	(%Stamp as Label).text = PAID if delivered else NO_SALE
-	(%Total as Label).text = UiText.money(ending.total)
+	(%Total as Label).text = UiText.money(ending.total if delivered else 0)
 	if decides:
 		_menu.items = {&"again": "Drive again", &"leave": "Leave"}
 	(%Waiting as Label).visible = not decides
@@ -67,7 +65,7 @@ func _tell_lines() -> void:
 		line_came.emit(i == _rows.size() - 1)
 		await get_tree().create_timer(EVERY, true, true).timeout
 	await get_tree().create_timer(STAMPED, true, true).timeout
-	UiLively.stamp(%Stamp as Control)
+	UiLively.stamp(%Stamp as Control, SLANTS)
 	Audio.play(&"ui_select")
 
 

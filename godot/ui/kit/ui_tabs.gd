@@ -22,7 +22,8 @@ func set_pages(titles: PackedStringArray) -> void:
 		tab.theme_type_variation = &"Tab"
 		tab.pressed.connect(turn_to.bind(i))
 		add_child(tab)
-		tab.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING       # (as wide as its word: the ring goes round the word)
+		tab.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING       # (as wide as its word)
+		UiLively.askew(tab, [-2.0, 1.2, -0.8][i % 3])
 	UiDevice.watch_pages()
 	turn_to(0)
 

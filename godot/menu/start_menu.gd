@@ -35,6 +35,7 @@ func setup(place: TripPlace, clothes: Wardrobe) -> void:
 	_air = place.get_node("Air") as DesertAir
 	_bend_the_rig()
 	_light(1.0)
+	place.run.changed.connect(_keep_the_light)
 	add_child(crew)
 	crew.setup(place.truck, place.players, tuning)
 	add_child(camera)
@@ -112,6 +113,12 @@ func _light(share: float) -> void:
 	_air.evening = tuning.evening * share
 	var wanted := _place.truck.global_basis.get_euler().y + deg_to_rad(tuning.sun_turned)
 	_air.rotation.y = wrapf(wanted - _air.sun.rotation.y, -PI, PI) * share
+
+
+## The run's clock shows the run's day in the air whenever the run changes: until Play, the menu's own light stays.
+func _keep_the_light() -> void:
+	if is_instance_valid(screen) and screen.is_waiting():
+		_light(1.0)
 
 
 func _on_arrived() -> void:
