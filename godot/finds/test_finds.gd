@@ -196,6 +196,39 @@ func test_finds_lie_on_the_places_of_the_road() -> void:
 		check(slots[i].kind in Find.KINDS, "place %d asks for the kind '%s'" % [i, slots[i].kind])
 
 
+func test_every_find_has_a_tall_board_with_a_solid_post() -> void:
+	for def: FindDef in Content.all(&"find"):
+		check(def.sign != null, "%s has no sign" % def.id)
+		if def.sign == null:
+			continue
+		var board := def.sign.instantiate() as Node3D
+		add_child(board)
+		var top := 0.0
+		for mesh: MeshInstance3D in board.find_children("*", "MeshInstance3D", true, false):
+			top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+		check(top >= 4.0, "%s: its board is %.2f m tall, 4 m is wanted" % [def.id, top])
+		check(not board.find_children("*", "CollisionShape3D", true, false).is_empty(), "%s: its board's post is not solid" % def.id)
+		board.free()
+
+
+func test_a_board_stands_at_the_road_before_each_find() -> void:
+	var road := Road.make(3)
+	var finds := Finds.new()
+	add_child(finds)
+	finds.setup(road, 3)
+	eq(finds.signs().size(), finds.all().size(), "a board for each find")
+	for i: int in mini(finds.signs().size(), finds.all().size()):
+		var board := finds.signs()[i]
+		var find := finds.all()[i]
+		var off := road.distance(board.global_position)
+		check(off >= 6.0 and off <= 11.0, "%s: its board is %.1f m from the middle of the road" % [find.name, off])
+		check(road.nearest(board.global_position) < road.nearest(find.global_position), "%s: its board comes after it (%.0f m, the find at %.0f m)" % [
+				find.name, road.nearest(board.global_position), road.nearest(find.global_position)])
+		var arrow := board.global_basis.x
+		check(road.distance(board.global_position + arrow * 2.0) > off + 1.0, "%s: its board's arrow does not point away from the road" % find.name)
+		check(arrow.dot(find.global_position - board.global_position) > 0.0, "%s: its board's arrow points away from it" % find.name)
+
+
 func _ids(defs: Array[FindDef]) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for def: FindDef in defs:
