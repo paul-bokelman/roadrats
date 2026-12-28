@@ -139,7 +139,7 @@ def boot():
     def paint(p, n):
         k = .78+.30*min(1, p.z/.28)
         if p.z > .17 and (p.x-.012)**2+(p.y-.086)**2 < .056**2: return (1.9*k, 2.3*k, 2.6*k)                   # the lining
-        if p.y < -.105 and p.z < .125: return (.45*k, .42*k, .42*k)                                             # the toe cap
+        if p.y < -.112+.25*abs(p.x) and p.z < .135: return (.24*k, .21*k, .22*k)                                             # the toe cap
         return k
     tint(b, paint)
     def g(Q):
@@ -180,7 +180,7 @@ def flamingo():
     b = sdf(f, (-.13, -.30, .37), (.13, .30, 1.0), .006, 1100, 'toy_flamingo')
     def paint(p, n):
         k = .70+.50*max(0, min(1, (p.z-.40)/.55))                                                              # bleached by the sun from above
-        if abs(p.x) > .086 and .44 < p.z < .60 and -.09 < p.y < .18: return (.50*k, .20*k, .42*k)               # wings
+        if abs(p.x) > .086 and .44 < p.z < .60 and -.09 < p.y < .18: return (.64*k, .27*k, .50*k)               # wings
         if p.y > .19: return (.55*k, .28*k, .48*k)
         return k
     tint(b, paint); bk = tube([(0, -.250, .928), (0, -.305, .918), (0, -.345, .878), (0, -.346, .832)], [.034, .030, .023, .006], 'toy_beak', 8); tint(bk, lambda p, n: (.05, .03, .06) if p.z < .880 else 1.); P = [b, bk]
