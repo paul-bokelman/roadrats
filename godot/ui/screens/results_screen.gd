@@ -40,7 +40,8 @@ func show_ending(ending: RunEnding, decides: bool, host_name := "") -> void:
 static func title_of(ending: RunEnding) -> String:
 	match ending.loss:
 		RunEnding.Loss.NONE: return "Delivered"
-		RunEnding.Loss.TIGER_IN_RAVINE, RunEnding.Loss.TIGER_LEFT: return "Lost the tiger"
+		RunEnding.Loss.STATUE_LOST: return "Lost the statue"
+		RunEnding.Loss.NIGHT: return "The buyer has left"
 	return "Lost the truck"
 
 
