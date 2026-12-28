@@ -104,7 +104,7 @@ def van(m):
     m.solid((1.1, 0.8, 1.7), (-1.05, 1.5, 0))
     m.solid((1.1, 1.7, 0.16), (1.8, 0.6, 0.88))
     m.solid((0.12, 1.7, 1.8), (2.34, 0.6, 0))
-    m.solid((3.0, 0.1, 1.8), (0.7, 2.24, 0))
+    m.solid((2.8, 0.1, 1.7), (0.7, 2.0, 0))
 
 
 def _strip(m, path, wide, thick, color, mat="paint", skip=()):
@@ -236,7 +236,7 @@ def _hoarding(m, lines, w, h, lean, inks):
         for k, text in enumerate(lines):
             words(m, text, each * 0.66, (m.stray(0.1), 1.8 + h - each * (k + 0.5), 0.035), inks[k % len(inks)], (0, 0, m.stray(3)), thick=0.025, wide=w * 0.84, crooked=6)
         m.box((0.1, h + 1.2, 0.1), (0.2, 0, -1.0), m.tone(WOOD), "wood", (19, 0, 0), bevel=0.02)     # (propped from behind)
-    m.solid((w, h, 0.1), (0, 1.8, 0))
+    m.solid((w - 0.7, h - 0.2, 0.1), (0, 1.8, 0))
 
 
 @piece("stops")

@@ -11,7 +11,7 @@ radius = 0.11
 height = 3.7
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(2.6, 2, 0.1)
+size = Vector3(1.9, 1.8, 0.1)
 
 [node name="HoardingPills" type="StaticBody3D"]
 
@@ -26,5 +26,5 @@ position = Vector3(0.95, 1.85, -0.1)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(0, 2.8, 0)
+position = Vector3(0, 2.7, 0)
 shape = SubResource("solid3")
