@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cd02ov5i8put"
-path="res://.godot/imported/name_diner.glb-9a03e1942fdcb74fc596fc4f1d40db7c.scn"
+uid="uid://jw71rul2g1ip"
+path="res://.godot/imported/control_tower.glb-05d8c4edb3f33c57ae68bd81eb86b229.scn"
 
 [deps]
 
-source_file="res://kit/models/stops/name_diner.glb"
-dest_files=["res://.godot/imported/name_diner.glb-9a03e1942fdcb74fc596fc4f1d40db7c.scn"]
+source_file="res://kit/models/stops/control_tower.glb"
+dest_files=["res://.godot/imported/control_tower.glb-05d8c4edb3f33c57ae68bd81eb86b229.scn"]
 
 [params]
 

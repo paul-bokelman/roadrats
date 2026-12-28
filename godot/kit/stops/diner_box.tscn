@@ -6,25 +6,25 @@
 size = Vector3(10.4, 0.05, 6.2)
 
 [sub_resource type="BoxShape3D" id="solid2"]
-size = Vector3(10.4, 3.1, 0.2)
+size = Vector3(10.4, 3.2, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid3"]
-size = Vector3(0.2, 3.1, 6.2)
+size = Vector3(0.2, 3.2, 6.2)
 
 [sub_resource type="BoxShape3D" id="solid4"]
-size = Vector3(0.2, 3.1, 6.2)
+size = Vector3(0.2, 3.2, 6.2)
 
 [sub_resource type="BoxShape3D" id="solid5"]
-size = Vector3(6.7, 3.1, 0.2)
+size = Vector3(6.7, 3.2, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid6"]
-size = Vector3(2.2, 3.1, 0.2)
+size = Vector3(2.2, 3.2, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid7"]
-size = Vector3(1.5, 0.7, 0.2)
+size = Vector3(1.5, 0.8, 0.2)
 
 [sub_resource type="BoxShape3D" id="solid8"]
-size = Vector3(10.4, 0.4, 6.2)
+size = Vector3(11, 0.6, 6.8)
 
 [node name="DinerBox" type="StaticBody3D"]
 
@@ -35,29 +35,29 @@ position = Vector3(0, 0.025, 0)
 shape = SubResource("solid1")
 
 [node name="Solid2" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.55, -3)
+position = Vector3(0, 1.6, -3)
 shape = SubResource("solid2")
 
 [node name="Solid3" type="CollisionShape3D" parent="."]
-position = Vector3(-5.1, 1.55, 0)
+position = Vector3(-5.1, 1.6, 0)
 shape = SubResource("solid3")
 
 [node name="Solid4" type="CollisionShape3D" parent="."]
-position = Vector3(5.1, 1.55, 0)
+position = Vector3(5.1, 1.6, 0)
 shape = SubResource("solid4")
 
 [node name="Solid5" type="CollisionShape3D" parent="."]
-position = Vector3(-1.85, 1.55, 3)
+position = Vector3(-1.85, 1.6, 3)
 shape = SubResource("solid5")
 
 [node name="Solid6" type="CollisionShape3D" parent="."]
-position = Vector3(4.1, 1.55, 3)
+position = Vector3(4.1, 1.6, 3)
 shape = SubResource("solid6")
 
 [node name="Solid7" type="CollisionShape3D" parent="."]
-position = Vector3(2.25, 2.75, 3)
+position = Vector3(2.25, 2.8, 3)
 shape = SubResource("solid7")
 
 [node name="Solid8" type="CollisionShape3D" parent="."]
-position = Vector3(0, 3.3, 0)
+position = Vector3(0, 3.5, 0)
 shape = SubResource("solid8")

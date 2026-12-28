@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://kit/models/stops/name_diner.glb" id="model"]
+[ext_resource type="PackedScene" path="res://kit/models/stops/roof_pan.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="solid1"]
-size = Vector3(3.9, 1.35, 0.5)
+size = Vector3(4.4, 3.6, 2.4)
 
-[node name="NameDiner" type="StaticBody3D"]
+[node name="RoofPan" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Solid1" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.675, 0)
+position = Vector3(0.2, 2.1, 0.3)
 shape = SubResource("solid1")
