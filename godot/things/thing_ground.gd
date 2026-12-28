@@ -1,13 +1,12 @@
 class_name ThingGround
-extends StaticBody3D
+extends RigidBody3D
 ## What a thing that `lays` (a plank) is while it lies still in the world: solid ground for a wheel and a foot, on
-## Layers.WORLD, on every machine. Its own body is out of physics meanwhile; whatever moves the thing lifts this first
-## (Thing._lift), and it is a loose thing again. Put down, it is laid ahead of him, where he faces (before()).
+## Layers.WORLD, on every machine: a body that never moves, in the wheels' group RideWheels.GROUND. Its own body is out of
+## physics meanwhile; whatever moves the thing lifts this first (Thing._lift), and it is a loose thing again. Put down, it is laid ahead of him, where he faces (before()).
 ## Over a gap, a Ride that takes it faster than the def's `snaps_over` breaks it (host). The look-out for that is on
 ## only while a Ride is over it: a plank lying alone does nothing at all. When the Ride has gone, the thing is stirred
 ## once, in case it leaned on it.
 
-const GROUP := &"firm_ground"       ## a wheel that stands on one of these doesn't sink, whatever the sand is like
 const GAP := 0.2                    ## metres of nothing under it: it spans something
 const ROOM := 1.6                   ## metres over it in which a Ride is looked for
 const AHEAD := 0.15                 ## metres from his feet to its near end, put down: at the edge of a ditch, it reaches
@@ -34,7 +33,9 @@ func setup(of: Thing) -> void:
 	collision_mask = 0
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.friction = 1.0
-	add_to_group(GROUP)
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+	add_to_group(RideWheels.GROUND)             # (to a wheel it is firm ground, whatever the sand under it is like)
 	_box = HoldPose.box(thing.solid)
 	for child: Node in thing.solid.get_children():
 		var shape := child as CollisionShape3D

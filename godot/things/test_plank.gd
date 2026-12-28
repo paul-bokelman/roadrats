@@ -51,6 +51,9 @@ func test_two_over_a_gap_carry_the_truck_and_one_snaps_when_rushed() -> void:
 	var broke: Array[Thing] = []
 	lab.things.broke.connect(func(thing: Thing, _by: Player) -> void: broke.append(thing))
 	var grip := 0.0
+	var sinks := 0.0
+	var before := RideWheels.softness
+	RideWheels.softness = func(at: Vector3) -> float: return 1.0 if absf(at.z - gap.z) < 0.9 else 0.0      # (deep sand in the gap)
 	var does := TruckControls.new()
 	truck.script_controls = does
 	truck.handbrake_on = false
@@ -63,13 +66,16 @@ func test_two_over_a_gap_carry_the_truck_and_one_snaps_when_rushed() -> void:
 		var wheel := truck.wheels.wheels[0]
 		if wheel.on_ground and absf(wheel.ground.z - gap.z) < 0.8:
 			grip = wheel.friction
+			sinks = maxf(sinks, wheel.soft)
 		if truck.global_position.z > gap.z + 11.0:
 			break
 		await steps(1)
 	check(truck.global_position.z > gap.z + 11.0, "the truck is across: %.1f m past the gap" % (truck.global_position.z - gap.z))
 	check(lab.track.trailer.global_position.z > gap.z + 1.5, "and its trailer: %.1f" % (lab.track.trailer.global_position.z - gap.z))
 	check(lowest > 0.6, "nothing fell in: lowest %.2f" % lowest)
+	RideWheels.softness = before
 	near(grip, 1.0, "over the gap its wheel stood on the plank, which grips", 0.01)
+	near(sinks, 0.0, "and is firm, however soft the sand under it", 0.001)
 	check(fastest < 4.5, "at a crawl: %.1f m/s" % fastest)
 	check(broke.is_empty(), "the planks held")
 	check(await until(func() -> bool: return planks[0].is_laid() and planks[1].is_laid(), 2.0), "and are ground again once the rig has gone")

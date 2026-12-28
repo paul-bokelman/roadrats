@@ -6,7 +6,7 @@ Every loose object, what happens to it, what lies at a find, and the lab. Detail
 - Only the host puts out, breaks, spills, feeds, pockets and takes away (`Things`). Names are given by the host, so every machine has the same.
 - In somebody's hands a thing is out of physics (`enter_hand`, `leave_hand`); its place comes from him on every machine. States that arrive meanwhile are ignored.
 - Rules don't live here: `used_up` (a bite or a gulp; `def.food`), `cash_found`, `broke`, `Socket.filled` and `Socket.poured` say what happened.
-- A thing that `lays` (the plank) is ground while it lies still (`ThingGround`, `firm_ground`): don't give it a step, don't move it but through `Thing`.
+- A thing that `lays` (the plank) is ground while it lies still (`ThingGround`, in the wheels' group `RideWheels.GROUND`): don't give it a step, don't move it but through `Thing`.
 - What lies at finds is `loot.tres` (ids and how often); a thing's size decides which spots it fits. A new thing that should be found gets a line there.
 - Numbers that all share: `things_tuning.tres`. How hard something is for people: `hands/hands_tuning.tres`.
 - The look: chunky, crooked, few strong colours, colour in the vertices (`art/props/README.md`, `docs/ART.md`). The jar and the pills are approved as they are.
