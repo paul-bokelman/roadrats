@@ -10,6 +10,7 @@ signal broke(piece: StringName)       ## every machine: that piece snapped off
 signal lost                           ## host: it fell where nobody comes (fall_for_good)
 
 const PIECES: Array[StringName] = [&"statue_arm_point", &"statue_arm_hip", &"statue_head"]      ## in the order they go when nothing says which
+const HELPERS_EVERY := 30             ## steps between two looks at who helps heave it
 const PARTS: Dictionary[StringName, String] = {&"statue_arm_point": "ArmPoint", &"statue_arm_hip": "ArmHip", &"statue_head": "Head"}
 
 var numbers: StatueTuning             ## tuning, as what it is
@@ -22,7 +23,9 @@ var _heave: Heave
 var _lifts := false                   ## it is on its way up
 var _pull := 0.0                      ## 1: where it lay, 0: in its place
 var _pulled_from := Transform3D.IDENTITY
-var _lift_seconds := 1.0
+var _heaved_by: Player = null          ## host: who began it
+var _helping: Array[Player] = []      ## host: who heaves now
+var _heave_looks := 0
 var _went := Vector3.ZERO             ## its speed one step ago
 var _hit := Vector3.ZERO             ## speed lost in the blow that is going on
 var _hit_steps := 0
@@ -120,10 +123,8 @@ func heave(by: Player = null) -> bool:
 	if not is_mine or not can_heave():
 		return false
 	var onto := _heave_onto()
-	var helpers := _helpers(by)
-	_lift_seconds = maxf(numbers.heave_seconds_least, numbers.heave_seconds_alone / maxi(helpers.size(), 1))
-	for one: Player in helpers:
-		one.tire(numbers.tires_heaving / helpers.size())
+	_heaved_by = by
+	_helping = _helpers(by)
 	for hands: Hands in holders.duplicate():
 		Net.tell_all(hands, &"has_heavy", [null])
 	solid.freeze = true
@@ -136,18 +137,31 @@ func heave(by: Player = null) -> bool:
 	return true
 
 
+## Who heaves: whoever began it, and everybody on his feet near it. They may come and go while it rises.
 func _helpers(by: Player) -> Array[Player]:
 	var out: Array[Player] = []
 	for one: Player in Player.everyone:
-		if one == by or not one.down and one.seat == null and one.place().origin.distance_to(place().origin) < numbers.helpers_within:
+		if one == by or not one.down and not one.spent and one.seat == null and one.place().origin.distance_to(place().origin) < numbers.helpers_within:
 			out.append(one)
 	return out
+
+
+## How many heave, as the tuning counts them: one at least, four at most.
+func heaving() -> int:
+	return clampi(_helping.size(), 1, numbers.heave_seconds.size())
 
 
 ## Stood up first, lifted, then pushed on: so it clears the side of the deck.
 func _heave_up(delta: float) -> void:
 	begin_step()
-	_pull = move_toward(_pull, 0.0, delta / _lift_seconds)
+	_heave_looks = (_heave_looks + 1) % HELPERS_EVERY
+	if _heave_looks == 0:
+		_helping = _helpers(_heaved_by if is_instance_valid(_heaved_by) else null)
+	var seconds := numbers.heave_seconds[heaving() - 1]
+	for one: Player in _helping:
+		if is_instance_valid(one):
+			one.tire(numbers.tires_heaving[heaving() - 1] * delta / seconds)
+	_pull = move_toward(_pull, 0.0, delta / seconds)
 	var done := 1.0 - _pull
 	var to := place_on(ride)
 	var at := Transform3D(_pulled_from.basis.orthonormalized().slerp(to.basis, smoothstep(0.0, 0.6, done)), _pulled_from.origin.lerp(to.origin, smoothstep(0.3, 1.0, done)))

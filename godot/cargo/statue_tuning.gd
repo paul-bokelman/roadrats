@@ -24,9 +24,8 @@ extends LooseTuning
 @export var flies := 1.8                    ## metres a second a piece leaves it with
 @export_group("Heaved back up")
 @export var heave_within := 5.0             ## metres from its place on the deck
-@export var heave_seconds_alone := 6.0
-@export var heave_seconds_least := 1.6      ## with all four
+@export var heave_seconds: PackedFloat32Array = [6.0, 2.5, 1.8, 1.4]      ## for the whole way, by how many heave: one alone, two, three, four
 @export var heave_high := 0.6               ## metres over the straight way there
 @export var helpers_within := 3.0           ## metres: whoever stands this near lends a hand
 @export_group("What it costs them")
-@export var tires_heaving := 0.35           ## of his strength, for one who heaves it alone; shared among those who help. (Dragging and carrying cost as any heavy thing: PlayerStrength)
+@export var tires_heaving: PackedFloat32Array = [0.35, 0.1, 0.06, 0.04]      ## of his strength, for each of them, for the whole way: with a friend it costs each a third of what it costs alone. (Dragging and carrying cost as any heavy thing: PlayerStrength)
