@@ -27,7 +27,7 @@ extends Resource
 @export var knocks_most := 0.9              ## and as loud as it gets
 @export var knocks_every := 0.3             ## seconds
 @export_group("Look")
-@export var sags := 0.36                    ## metres the run to an anchor hangs through when it is about to go
-@export var bows := 0.16                    ## and how far it swings out
+@export var sags := 0.55                    ## metres the run to an anchor hangs through when it is about to go
+@export var bows := 0.34                    ## and how far it swings out
 @export var eases := 6.0                    ## a second: how fast what is seen follows
 @export var grip_thick := 0.16              ## metres: what of a run can be looked at

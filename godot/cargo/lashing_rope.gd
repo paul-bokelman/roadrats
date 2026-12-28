@@ -95,7 +95,9 @@ func _hangs(anchor: Vector3, top: Vector3) -> PackedVector3Array:
 	var numbers := Lashing.TUNING
 	var out := PackedVector3Array()
 	for along: float in [0.25, 0.5, 0.75]:
-		out.append(anchor.lerp(top, along) + Vector3(signf(anchor.x) * numbers.bows, -numbers.sags, 0.0) * (4.0 * along * (1.0 - along) * _shown))
+		var point := anchor.lerp(top, along) + Vector3(signf(anchor.x) * numbers.bows, -numbers.sags, 0.0) * (4.0 * along * (1.0 - along) * pow(_shown, 0.7))      # (the first slack shows most)
+		point.y = maxf(point.y, minf(anchor.y, top.y) + 0.02)      # (it lies on the deck, not under it)
+		out.append(point)
 	return out
 
 
