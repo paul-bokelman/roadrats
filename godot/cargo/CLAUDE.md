@@ -5,4 +5,4 @@ The marble statue, the ropes that hold it, and what joins them to a run. Details
 - The host decides: what breaks, what a rope does, where the statue is. The others are told (`Net.tell_all`) and a newcomer hears it as it is.
 - Rules don't live here: `Cargo` tells `Run` what happened.
 - Numbers: `statue_tuning.tres`, `lashing_tuning.tres`. Models: `art/cargo` by script (`art/cargo/bring.sh`); never edit `models/`.
-- Check: `tools/test.sh --only=cargo`, film: `cargo/yard/statue_film.tscn` (views in its first lines).
+- Check: `tools/test.sh --only=cargo`, `tools/net_smoke.sh cargo` after any change to what two players share, films: `cargo/yard/statue_film.tscn` (views in its first lines), the ropes on the real road: `cargo/yard/road_trial.tscn`.
