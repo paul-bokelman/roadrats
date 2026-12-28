@@ -1,6 +1,6 @@
 class_name Traveller
 extends Node3D
-## Something that can be on a Ride (the truck, the trailer) or off it: a player, a loose box, later the cage. THIS NODE is
+## Something that can be on a Ride (the truck, the trailer) or off it: a player, a loose box, the cargo. THIS NODE is
 ## where the thing really is, on every machine and wherever it rides: global_position, true_velocity(). Nobody needs to know
 ## more than that.
 ##

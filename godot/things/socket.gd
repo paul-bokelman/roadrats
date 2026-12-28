@@ -1,6 +1,6 @@
 class_name Socket
 extends Node3D
-## A place that something fits into: the cage's hatch, the truck's filler, a bracket for the spare tyre. Put one on whatever
+## A place that something fits into: the truck's filler, a bracket for the spare tyre. Put one on whatever
 ## it belongs to, with the ids of what it takes, and listen (on the host).
 ##   takes: he looks at it with that in his hands and presses use, or throws it there: `filled`. Then the thing is gone,
 ##          or, with `keeps`, sits there until somebody takes it out.
