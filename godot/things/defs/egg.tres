@@ -16,5 +16,6 @@ rolls = true
 hits_like = 0.5
 breaks_at = 2.6
 remains = ExtResource("splat")
+glints = true
 id = &"egg"
 title = "Egg"

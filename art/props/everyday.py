@@ -82,7 +82,7 @@ def jag(prof, n, lo, hi, seed, up=1):
 @prop
 def beer_broken_neck():
     """What stays in the hand. Its origin is where the bottle's was."""
-    o = part('beer_broken_neck', [jag([(.0178, .198), (.0182, .170), (.0215, .154), (.0290, .140), (.0345, .122)], 14, .062, .112, 3, -1), lip(), lathe([(.0228, .1985), (.0248, .1990), (.0244, .2060), (.0208, .2155), (.0140, .2180), (0, .2185)], 14, (0, 0, 0), (0, 0, 1), 'paint_main')], sharp=35); o.data.transform(Matrix.Translation((0, 0, -.062))); grip('grip_r', (0, 0, .105), parent=o); grip('grip_l', (0, 0, .105), parent=o); return o
+    o = part('beer_broken_neck', [jag([(.0178, .198), (.0182, .170), (.0215, .154), (.0290, .140), (.0345, .122)], 14, .062, .112, 3, -1), lip(), lathe([(.0228, .1985), (.0248, .1990), (.0244, .2060), (.0208, .2155), (.0140, .2180), (0, .2185)], 14, (0, 0, 0), (0, 0, 1), 'paint_main'), lathe([(.0352, .1225), (.0330, .1300), (.0308, .1370)], 14, (0, 0, 0), (0, 0, 1), 'cloth_label')], sharp=35); o.data.transform(Matrix.Translation((0, 0, -.062))); grip('grip_r', (0, 0, .105), parent=o); grip('grip_l', (0, 0, .105), parent=o); return o
 @prop
 def beer_broken_base():
     return part('beer_broken_base', [jag([(.0005, .006), (.024, .006), (.030, 0), (.0345, .004), (.0355, .012)], 14, .022, .060, 5)], sharp=35)

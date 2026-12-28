@@ -160,7 +160,7 @@ def grip(name, at, up=(0, 0, 1), parent=None):
 
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 # How far each finished prop is pushed out of true (wonk): nothing stands straight, most have a fat foot.
-WONK = {'crate': dict(lean=(.07, .035), taper=.20, twist=6), 'water_jug': dict(lean=(.05, -.03), taper=.20, fat=(1.05, 1.05, 1)), 'cash_note': dict(fat=(1.3, 1.3, 1.3)),
+WONK = {'bean_can': dict(fat=(1.18, 1.18, 1.18)), 'crate': dict(lean=(.07, .035), taper=.20, twist=6), 'water_jug': dict(lean=(.05, -.03), taper=.20, fat=(1.05, 1.05, 1)), 'cash_note': dict(fat=(1.3, 1.3, 1.3)),
         'cooler': dict(lean=(.07, .05), taper=.22, twist=4), 'lantern': dict(lean=(.09, .05), taper=-.18, fat=(1.14, 1.14, 1)), 'traffic_cone': dict(lean=(.16, .06), fat=(1.16, 1.16, .88), twist=8), 'hay_bale': dict(taper=.10, twist=6, sag=.045, lean=(.05, .02)),
         'egg_crate': dict(lean=(-.09, .05), taper=-.16, twist=-7), 'spare_wheel': dict(fat=(1.0, .985, 1.06), lean=(.02, 0)), 'cattle_skull': dict(fat=(1.12, 1.12, 1.12), lean=(.06, .02), twist=5),
         'beer_bottle': dict(fat=(1.30, 1.30, 1), lean=(.07, .03), taper=.24, twist=10), 'beer_bottle_empty': dict(fat=(1.30, 1.30, 1), lean=(.07, .03), taper=.24, twist=10), 'beer_broken_neck': dict(fat=(1.28, 1.28, 1), lean=(.07, .03)), 'beer_broken_base': dict(fat=(1.36, 1.36, 1)),

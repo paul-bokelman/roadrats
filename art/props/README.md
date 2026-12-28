@@ -49,22 +49,22 @@ Sizes are x, y, z. Triangles are with all parts.
 | `cooler` | 0.82 x 0.43 x 0.50, hollow; a fat foot, the lid askew and taped | 2,800 | `lid` turns about X at its back edge, -95 is open; `inside`: ice and four beers, hide it when empty | two (handles) | 8 full, 3 empty | plastic | box 0.68 x 0.42 x 0.45; open: floor and four walls 0.035 thick, 0.34 high |
 | `gas_can` | 0.30 x 0.49 x 0.43; a fat belly, dents, a riveted cream patch | 1,600 | `cap`; `spout` (crooked), carried on its side. To pour: hide `cap`, put `spout` on `mouth` | one (the handle) | 10 full, 2 empty | metal | box 0.21 x 0.40 x 0.37, box 0.12 x 0.07 x 0.17 on top |
 | `water_jug` | 0.32 x 0.43 x 0.34; fat foot, big orange cap | 1,700 | `cap` | one (handle) or two | 12 full, 1 empty | plastic | cylinder, radius 0.15, height 0.35 |
-| `beer_bottle` | 0.09 x 0.22; a pale band right round and a teal cap, so it shows on warm ground | 1,300 | `cap` | one | 0.6 | glass | cylinder, radius 0.043, height 0.21 |
-| `beer_bottle_empty` | 0.09 x 0.21 | 860 | | one | 0.3 | glass | the same |
-| `beer_broken_neck` | 0.09 x 0.15 | 450 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.041, height 0.15 |
+| `beer_bottle` | 0.10 x 0.22; stubby, a short thick neck, leaning; a pale band right round and a teal cap, so it shows on warm ground | 1,300 | `cap` | one | 0.6 | glass | cylinder, radius 0.047, height 0.21 |
+| `beer_bottle_empty` | 0.10 x 0.21 | 970 | | one | 0.3 | glass | the same |
+| `beer_broken_neck` | 0.09 x 0.16; keeps its cap and a strip of the label | 630 | what stays in the hand | one | 0.15 | glass | cylinder, radius 0.041, height 0.15 |
 | `beer_broken_base`, `beer_shard_1` to `3` | 0.07, 0.05, 0.04, 0.03 | 310, 16 each | | | 0.1, 0.02 | glass | cylinder; none |
 | `spare_wheel` | 1.02 x 0.35 x 1.00, lies flat, hubcap (dented) up; three sewn patches | 2,300 | | two | 22 | rubber | cylinder, radius 0.50, height 0.32 |
 | `rope_coil` | 0.54 x 0.21 x 0.41, lies flat: three fat loops of orange hemp, a loose end with a red whipping | 980 | | one | 3 | cloth | box 0.46 x 0.19 x 0.34 |
 | `plank` | 3.06 x 0.07 x 0.47 (0.13 at its bent nail): the long one that bridges a washout; warped, split at one end, a chipped red stripe | 1,170 | | two (`grip_two_a`, `_b` near its -X end) | 9 | wood | box 3.0 x 0.07 x 0.45 |
 | `shovel` | 1.21 x 0.09 x 0.31, along x, blade at +x; a bent handle | 930 | | two | 2.5 | metal | box 0.90 x 0.05 x 0.05, box 0.34 x 0.06 x 0.30 at x 0.48 |
-| `rock_small` | 0.19 x 0.14 x 0.14 | 550 | | one | 3 | stone | convex |
-| `rock_big` | 0.51 x 0.37 x 0.38 | 1,400 | | two | 35 | stone | convex |
+| `rock_small` | 0.22 x 0.15 x 0.15; three beds shoved out of line, a dark band, a pale top | 550 | | one | 3 | stone | box 0.19 x 0.14 x 0.14 |
+| `rock_big` | 0.50 x 0.39 x 0.38; five beds, two dark bands, a pale top | 1,400 | | two | 35 | stone | convex |
 | `traffic_cone` | 0.49 x 0.46 x 0.49; squashed, its tip bent over | 840 | | one (near the top) | 2 | rubber | box 0.44 x 0.04 x 0.44 and a cone |
-| `cattle_skull` | 0.72 x 0.39 x 0.48 | 2,100 | | two (the horns) | 4 | bone (stone) | box 0.22 x 0.22 x 0.42, box 0.66 x 0.10 x 0.08 at y 0.24 |
-| `cash_roll` | 0.19 x 0.14 x 0.14: big enough to see on the ground | 1,600 | | one | 0.2 | paper | cylinder along x, radius 0.063, length 0.19 |
+| `cattle_skull` | 0.73 x 0.50 x 0.48; big eye holes, one horn long and curling, one broken short, a crack, a tooth missing | 2,000 | | two (the horns) | 4 | bone (stone) | box 0.22 x 0.22 x 0.42, box 0.66 x 0.10 x 0.08 at y 0.24 |
+| `cash_roll` | 0.22 x 0.14 x 0.14; fat and lopsided, a pale note with $50 on it over the top, a thick red band off the middle, one corner come loose, the inner notes sticking out at one end | 2,800 | | one | 0.2 | paper | cylinder along x, radius 0.066, length 0.19 |
 | `cash_note` | 0.20 x 0.02 x 0.09 | 540 | printed on both sides | one | 0.001 | paper | box |
 | `lantern` | 0.24 x 0.35 x 0.17; leans, a big head | 1,700 | `glass`; `flame`: hide it when out; `handle` swings about X | one (the handle) | 1.5 | metal | cylinder, radius 0.085, height 0.28 |
-| `bean_can` (BEANS) | 0.14 x 0.23 x 0.14, lid peeled back | 1,000 | | one | 0.5 | metal | cylinder, radius 0.062, height 0.15 |
+| `bean_can` (BEANS) | 0.18 x 0.27 x 0.16, lid peeled back, its label pale right round | 1,100 | | one | 0.5 | metal | cylinder, radius 0.073, height 0.177 |
 | `sandwich` | 0.28 x 0.20 x 0.26 with its pick | 900 | | one | 0.4 | | box 0.22 x 0.11 x 0.17 |
 | `melon` | 0.41 x 0.30 x 0.30 | 700 | | two (its ends) | 5 | | capsule along x, radius 0.145, length 0.37 |
 | `melon_splat` | 0.70 x 0.16 x 0.58: three pieces, bits, a wet place | 860 | | | | | none (remains) |
