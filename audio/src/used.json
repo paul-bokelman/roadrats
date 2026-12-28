@@ -100,10 +100,10 @@
   "bird_hawk"
  ],
  "R_Animals_Birds_R30_39_Canyon_Wren_Sings.wav": [
-  "air_golden"
+  "bird_evening"
  ],
  "R_Animals_Birds_R30_40_Western_Meadow_Lark_Calls.wav": [
-  "air_golden"
+  "bird_evening"
  ],
  "R_Animals_Horses_1_R13_26_Horse_Muffled_Hooves_on_Dirt.wav": [
   "stampede"
@@ -139,15 +139,15 @@
   "truck_door_close",
   "truck_door_open"
  ],
+ "R_Communications_R20_03_Pull_Paper_Out_of_Typewriter.wav": [
+  "ui_open"
+ ],
  "R_Crashes_R25_09_Big_Sustained_Crash_Wood_and_Metal.wav": [
   "susp_land",
   "truck_crash"
  ],
  "R_Crashes_R28_10_Many_Bottles_Break.wav": [
   "glass_break"
- ],
- "R_Creaks_R27_16_Wood_Splinters_and_Creaks.wav": [
-  "ui_open"
  ],
  "R_Doors_R09_01_Metal_Door_Slam.wav": [
   "part_fit",
@@ -181,6 +181,11 @@
  "R_Fire_R27_25_Large_Fire_Burning.wav": [
   "pump_fire"
  ],
+ "R_Foley_Props_1_R09_64_Pen_or_Tape_Scratches.wav": [
+  "score_sum",
+  "ui_select",
+  "ui_tick"
+ ],
  "R_Foley_Props_1_R15_04_Newspaper_Being_Opened.wav": [
   "photo_land"
  ],
@@ -204,8 +209,15 @@
   "grip_wood",
   "rope_tie"
  ],
+ "R_Foley_Props_2_R17_42_Paper_Rattling.wav": [
+  "score_sum",
+  "ui_close",
+  "ui_open"
+ ],
  "R_Foley_Props_2_R17_54_Turning_Magazine_Pages.wav": [
-  "money"
+  "money",
+  "ui_back",
+  "ui_move"
  ],
  "R_Foley_Props_2_R18_06_Straw_or_Brush_Rattles_and_Crackles.wav": [
   "hay_drop"
@@ -225,12 +237,13 @@
   "rope_slip",
   "score_sum",
   "score_tick",
-  "ui_back",
   "ui_click",
   "ui_close",
   "ui_deny",
   "ui_hover",
   "ui_open",
+  "ui_select",
+  "ui_tick",
   "wood_soft"
  ],
  "R_Foley_Props_3_R15_08_Noisy_Metal_Item_Dropping.wav": [
@@ -244,6 +257,7 @@
   "wood_creak"
  ],
  "R_Foley_Props_3_R23_18_Movement_on_Dirt.wav": [
+  "tyres_sand",
   "tyres_soft"
  ],
  "R_Foley_Props_3_R24_18_Tent_or_Tarp_Whoosh.wav": [
@@ -345,6 +359,7 @@
  "R_Impacts_R28_56_Sand_Bags_Dropped_onto_Wood_Floor.wav": [
   "hay_drop",
   "marble_break",
+  "score_sum",
   "soft_hit",
   "wheel_bounce"
  ],
@@ -398,6 +413,10 @@
   "grip_iron",
   "hitch_clank",
   "metal_hard"
+ ],
+ "R_Trucks_R16_21_Large_Truck_on_Gravel.wav": [
+  "tyres_rock",
+  "wheel_roll"
  ],
  "R_Trucks_R16_56_Loud_Sputtering_Engine_with_Squeaks.wav": [
   "engine_coast",

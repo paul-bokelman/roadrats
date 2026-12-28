@@ -205,7 +205,8 @@ def tyres_dirt():                                  # packed dirt: a low rumble, 
     return x * slow(n, 7, 2.5, 1, 2, 3, 5) + g / rms(g) * .1 * db(-11) + laid(12, ping, [2.9, 7.3, 10.6], 13, -6, .1, .3) * .1
 @sound("road", -37, loop=True, kind=(8, 40, 50, 900))
 def tyres_sand():                                  # firm sand: a soft low hush
-    x = ring_noise(12, 13, -5, (40, -9), (100, -3), (250, 0), (500, -6), (1200, -15), (4000, -26), (9000, -38)); return x * slow(len(x), 9, 2.5, 1, 2, 3)
+    x = ring_noise(12, 13, -5, (40, -9), (100, -3), (250, 0), (500, -6), (1200, -15), (4000, -26), (9000, -38)); n = len(x)
+    d = strewn(held("R23_18", .05, 9.4, 3000, 200, .8), 12, 25); return x * slow(n, 9, 2.5, 1, 2, 3) + d / rms(d) * .1 * db(-13) * slow(n, 5, 3, 1, 2)   # (grains really moving)
 @sound("road", -34, loop=True, kind=(8, 40, 50, 1200))
 def tyres_soft():                                  # soft sand: the tyres dig, and drag it along in slow surges
     x = ring_noise(12, 14, -5, (40, -3), (90, 0), (250, -3), (600, -9), (1500, -15), (5000, -25), (9000, -36)); n = len(x)
@@ -222,7 +223,8 @@ def tyres_rock():                                  # a rock field: stones knock,
     sec = 10; x = ring_noise(sec, 20, -5, (40, -4), (80, 0), (200, -3), (450, -12), (1200, -24), (4000, -36)); n = len(x); r = rng(21)
     rock = [peak(lp(short(q, .25, .15), 5000)) for q in ev("Falling_rock", 0, 1, 2, 5, 9, 12, 13, gate=0)]; nut = [peak(hp(short(q, .12, .08), 400)) for q in ev("R21_39", 0, 5, 7, 9, 17, 18)]
     kn = [thump(f, 52, .12) for f in (78, 92, 104, 118)]
-    return x * slow(n, 8, 3, 1, 2, 3) + (scatter(sec, rock, 5, 22, -14, 0, .2) * .5 + scatter(sec, nut, 3, 23, -16, -3, .25) * .35 + laid(sec, kn, np.sort(r.uniform(0, sec, 26)), 24, -9, .08, 0) * .8) * .25
+    c = strewn(held("R16_21", 4, 58, 4500, 500), sec, 51); x = x + c / rms(c) * .1 * db(-12)
+    return x * slow(n, 8, 3, 1, 2, 3) + (scatter(sec, rock, 5, 22, -14, 0, .2) * .5 + scatter(sec, nut, 3, 23, -16, -3, .25) * .35 + laid(sec, kn, np.sort(r.uniform(0, sec, 26)), 24, -9, .08, 0) * .8) * .42
 @sound("road", -29, loop=True)
 def tyres_planks():                                # the rickety bridge: every plank speaks
     h = [peak(short(lp(pitch(x, .62), 2200), .22, .12)) for x in ev("R22_35", 0, 1, 2, 3, 4, 9, 10, 12)]; r = rng(21); n = 6 * SR; y = np.zeros(n)
@@ -302,7 +304,8 @@ def wheel_bounce():                                # one bounce of a heavy wheel
 @sound("parts", -33, loop=True, kind=(6, 30, 50, 1500))
 def wheel_roll():                                  # rolling away over the dirt, wobbling
     x = ring_noise(8, 45, -5, (40, -8), (90, 0), (220, -2), (500, -12), (1500, -26), (6000, -40)); n = len(x); t = np.arange(n) / SR; g = lp(grit(46, 7), 5000)
-    return x * (1 + .55 * np.sin(2 * np.pi * 2.25 * t + .6 * np.sin(2 * np.pi * .375 * t))) * slow(n, 4, 1.5, 2, 3) + g / rms(g) * .1 * db(-12)
+    wob = 1 + .55 * np.sin(2 * np.pi * 2.25 * t + .6 * np.sin(2 * np.pi * .375 * t)); c = strewn(held("R16_21", 4, 58, 4500, 500), 8, 50)      # a real tyre on real gravel, without its truck
+    return (x + c / rms(c) * .1 * db(-9)) * wob * slow(n, 4, 1.5, 2, 3) + g / rms(g) * .1 * db(-12)
 @sound("parts", -24, loop=True, kind=(6, 30, 80, 3500))
 def axle_drag():                                   # a wheel short: the hub ploughs the dirt and grinds on its stones
     s = np.concatenate([x[int(.25 * SR):-int(.3 * SR)] for x in ev("Sliding_metal", 0, 2, 3, 4, 6, 7, gate=0, tail=0)]); m = strewn(lp(hp(pitch(steady(s, .25), .7), 150), 5000), 9, 47, (.4, .9), .2)
