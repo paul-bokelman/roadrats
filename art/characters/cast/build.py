@@ -1,23 +1,24 @@
 """blender -b -P build.py   the guy and his clothes (shapes.py) -> godot/cast/guy.glb
 Each part is meshed finely from its shape, thinned out, put back exactly onto the shape and given the shape's own normals: few triangles
-that still shade perfectly smooth. Skin that every top hides is left out. Skin is white: the game gives it the player's colour."""
+that still shade perfectly smooth. Skin that every top hides is left out. Skin is painted in greys (paint.py): the game gives it the
+player's colour. A change to paint.py alone meshes nothing again."""
 import bpy, sys, os, hashlib, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 from rig import Rig, S
-import numpy as np, sdf, glb, hand, keepers
+import numpy as np, sdf, glb, hand, keepers, paint
 OUT = os.path.join(H, '..', '..', '..', 'godot', 'cast', 'guy.glb'); CA = os.path.join(H, '.cache'); os.makedirs(CA, exist_ok=True)
 own = open(f'{H}/keepers.py').read()
 src = ''.join(open(f'{H}/{p}.py').read() for p in ('shapes', 'hand', '../concepts/guys', '../concepts/sdf'))
 # triangles for each part (of what is left once the hidden ones are gone)
-COUNT = dict(skin=5500, lap=3000, mouth=420, tongue=150, eye=90, hat=1000, hat_cap=700, hat_bill=460, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
+COUNT = dict(skin=5150, lap=3000, mouth=380, tongue=150, eye=90, hat=1000, hat_cap=600, hat_bill=400, hat_button=40, hat_badge=80, hat_band=280, vest=1600, polo=1000, polo_collar=380, polo_cuffs=320, polo_btn=40,
              shorts=700, shorts_waist=280, jacket=1100, polo_side=150, jacket_side=150, jacket_hem=360, jacket_cuff=160, jacket_collar=360, jacket_zip=320, tag=110, tag_string=60, tag_price=30, bag=330, bag_strap=260, bag_zip=150, bag_pull=50, glasses=620, glasses_lens=160,
-             tash=300, shorts_name=90, shorts_button=60, shorts_flower=140, shorts_patch=260, shorts_patch_flowers=560, shorts_bib=300, shorts_strap=260, shorts_pocket=120, shorts_apron=560, shorts_tie=260, shorts_shirt=260,
+             tash=300, teeth=56, tooth=44, shorts_name=90, shorts_name3=170, shorts_button=60, shorts_flower=140, shorts_patch=260, shorts_patch_flowers=560, shorts_bib=300, shorts_strap=260, shorts_pocket=120, shorts_apron=560, shorts_tie=260, shorts_shirt=260,
              polo_collar_chain=420, polo_collar_coin=80, hat_frame=140, hat_window=60, hat_knob=70)
 NEAR = 15000                        # and the skin as he sees it himself
 MINE = ('Top_attendant', 'Top_overalls', 'Top_apron', 'Top_loud', 'Top_suit', 'Hat_attendant', 'Hat_mask', 'Hat_paper', 'Hat_wide', 'Extra_moustache')       # (keepers.py)
 SUNK = .026                         # metres his skin lies deeper under the undershirt
 COVERS = {'polo': ('polo_collar', 'shorts_waist', 'shorts'), 'shorts': ('shorts_waist',), 'jacket': ('jacket_collar', 'jacket_hem'), 'hat': ('hat_band',)}
-LOOSE = ('tash', 'shorts_name', 'shorts_button', 'shorts_flower', 'polo_collar_', 'eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
+LOOSE = ('tash', 'teeth', 'tooth', 'shorts_name', 'shorts_button', 'shorts_flower', 'polo_collar_', 'eye', 'tongue', 'tag', 'polo_btn', 'jacket_zip', 'bag', 'glasses', 'lap', 'polo_side', 'jacket_side')          # (nothing of these is inside him)
 def count(n): return COUNT[max((c for c in COUNT if n.startswith(c)), key=len)]
 def material(n, look):
     if look is None: return 'toy'
@@ -54,7 +55,7 @@ def build(dressed=None, path=OUT):
     for node, n, f, _, _ in parts:
         if node.startswith('Top_') and not n.startswith(('tag', 'polo_btn', 'jacket_zip', 'polo_side', 'jacket_side')): tops.setdefault(node, []).append(f)
     # what he sees of himself, looking down: his trunk, closed at the top. Only his own eyes get it, instead of the real one
-    parts.append(('Lap', 'lap', sdf.inter(sdf.grow(r.body, -.002), lambda P: P[:, 2] - .16 * P[:, 1] - .90, k=.03), .0085, None))
+    parts.append(('Lap', 'lap', sdf.inter(sdf.grow(r.guy.flesh, -.002), lambda P: P[:, 2] - .16 * P[:, 1] - .90, k=.03), .0085, None))
     # before his own eyes his arms and hands are finer, and the edges of his shirt where he looks down on them
     parts += [('skin_near', 'skin', skin, .0045, None)] + [(p[0] + '_near', p[1], p[2], p[3] * .75, p[4]) for p in parts if p[0].startswith('Top_')]
     if dressed: parts = dressed(r.guy)
@@ -67,27 +68,28 @@ def build(dressed=None, path=OUT):
             for h in r.hands: keep = np.maximum(keep, .8 * S(-.02, .03, (X - h['W']) @ h['d']) * (np.linalg.norm(X - h['W'], axis=1) < .25))
             keep = np.maximum(keep, np.maximum(.75 * (parts[1][2](X) < .035), .6 * (r.weights(n, X)[:, r.index['jaw']] > .02)))
         elif not n.startswith(LOOSE):
-            if n != 'mouth': X, T = drop(X, T, (skin(X) < -.007) | (r.body(X) < -.02))        # (nor what would lie in his mouth)
+            if n != 'mouth': X, T = drop(X, T, (skin(X) < -.007) | (r.guy.flesh(X) < -.02))        # (nor what would lie in his mouth)
             over = [f2 for node2, n2, f2, _, _ in parts if node2 == top and n2.startswith(COVERS.get(n, ('-',))) and n2 != n]
             if over: X, T = drop(X, T, np.min([g(X) for g in over], axis=0) < -.004)
+        if keep is None: keep = paint.fine(r.guy, node, n, X)
         X, T = thin(X, T, int(count(n) * (.88 if dressed else 1)) if not near else NEAR if n == 'skin' else count(n) * (1 if n.startswith(LOOSE) else 5), keep)
         for _ in range(3):
             g = sdf.grad(f, X, res * .35); s = f(X)[:, None] / np.maximum((g * g).sum(1, keepdims=True), .15); X = X - g * np.clip(s, -.004, .004)
         N = sdf.grad(f, X, res * .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
-        deep = SUNK * S(-.004, .014, -r.guy.vest(X))[:, None] * (r.body(X) < .02)[:, None] if n == 'skin' else 0        # (under every shirt, or a moving shoulder would come through it)
-        W = r.weights(n, X) if n != 'lap' else r.field(X, 0, 0); C = np.tile(rgb(look[0]) if look else [255] * 3, (len(X), 1)); m = material(n, look); split = {node: np.ones(len(T), bool)}      # (which triangles go to which mesh)
+        deep = SUNK * S(-.004, .014, -r.guy.vest(X))[:, None] * (r.guy.flesh(X) < .02)[:, None] if n == 'skin' else 0        # (under every shirt, or a moving shoulder would come through it)
+        W = r.weights(n, X) if n != 'lap' else r.field(X, 0, 0); C = paint.colours(r.guy, node, n, X, N, look); m = material(n, look); split = {node: np.ones(len(T), bool)}      # (which triangles go to which mesh)
         if n == 'skin':
             h = (X[T].mean(1)[:, 2] > r.head_from) | (W[:, trunk].sum(1)[T] > .5).all(1)
             sleeve = np.max([np.min([c(X) for c in tops[top]], axis=0) for top in ('Top_polo', 'Top_jacket')], axis=0) < -.004; bare = sleeve[T].all(1) & (~h | (np.min([np.linalg.norm(X[T].mean(1) - a[0], axis=1) for a in r.A], axis=0) < .23)); split = {'Body_near': ~h & ~bare, 'Bare_near': bare} if near else {'Head': h & ~bare, 'Body': ~h & ~bare, 'Bare': bare}
         for where, pick in split.items():
             u, i = np.unique(T[pick], return_inverse=True); out.setdefault(where, {}).setdefault(m, []).append(((X - N * deep)[u], N[u], C[u], W[u], i.reshape(-1, 3))); tris[where] = tris.get(where, 0) + int(pick.sum())
-    for body, sides, rings, h, sd in [] if dressed else [q + z for q in (('Body', 11, 2), ('Body_near', 24, 5)) for z in zip(r.hands, 'LR')]:
+    for body, sides, rings, along, h, sd in [] if dressed else [q + z for q in (('Body', 11, 2, 0), ('Body_near', 24, 5, 4)) for z in zip(r.hands, 'LR')]:
         for n in hand.FINGERS:
             at = hand.digit(n, 'rest'); ra = hand.LINKS[n][2]
             for i, bone in enumerate((f'{n}_{sd}', f'{n}_tip_{sd}')):
-                P, N, T = hand.link_mesh(at[i], at[i + 1], ra[i] * (1 - .005 * i), ra[i + 1], sides, rings); P = h['to'](P); N = N @ h['R']; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+                P, N, T = hand.link_mesh(at[i], at[i + 1], ra[i] * (1 - .005 * i), ra[i + 1], sides, rings, along); C = paint.finger(n, i, P, N, at[i], at[i + 1]); P = h['to'](P); N = N @ h['R']; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
                 if (f * N[T[:, 0]]).sum() < 0: T = T[:, ::-1]
-                out[body]['toy'].append((P, N, np.full((len(P), 3), 255), r.only(P, bone), T)); tris[body] += len(T)
+                out[body]['toy'].append((P, N, C, r.only(P, bone), T)); tris[body] += len(T)
     hand.write_poses(os.path.join(os.path.dirname(OUT), 'hand_poses.tres'))
     for w in out:
         for m, ps in out[w].items():

@@ -7,10 +7,10 @@ from sdf import v, unit
 
 FINGERS = ('index', 'middle', 'last', 'thumb')
 #            knuckle               lengths        radii: knuckle, joint, end
-LINKS = dict(index=((-.053, 0, -.086), (.050, .042), (.0298, .0290, .0282)),
-             middle=((.0, .003, -.092), (.054, .045), (.0302, .0293, .0284)),
-             last=((.052, -.001, -.083), (.045, .037), (.0286, .0278, .0268)),
-             thumb=((-.050, -.014, -.026), (.056, .044), (.0310, .0300, .0292)))
+LINKS = dict(index=((-.053, 0, -.086), (.050, .042), (.0322, .0304, .0282)),
+             middle=((.0, .003, -.092), (.054, .045), (.0328, .0308, .0284)),
+             last=((.052, -.001, -.083), (.045, .037), (.0306, .0288, .0268)),
+             thumb=((-.050, -.014, -.026), (.056, .044), (.0336, .0314, .0292)))          # (fat at the knuckle; the ends are what touches things)
 PALM_AT = (0, -.030, -.066)          # where his palm touches things (thick ones further out: FigureFingers.OUT)
 
 def finger(bend, tip, spread=0): return dict(bend=bend, tip=tip, spread=spread)
@@ -52,10 +52,10 @@ def cone(a, b, ra, rb):
 
 def palm(arm=.044):
     "with the end of the arm, a ball under the thumb and a knuckle for every finger"
-    b = sdf.union(sdf.box((0, 0, -.055), (.063, .030, .046), .0295), sdf.ellipsoid((0, .010, -.050), (.061, .031, .056)), k=.035)
-    b = sdf.union(b, cone((0, 0, .07), (0, 0, -.012), arm, .037), k=.035)
-    heel = sdf.ellipsoid((-.036, -.016, -.036), (.032, .026, .038)); b = sdf.union(b, heel, sdf.ellipsoid((.034, -.014, -.034), (.026, .022, .034)), k=.022)
-    kn = [sdf.ball(np.array(LINKS[n][0]) + np.array((0, .0035, .002)), LINKS[n][2][0]) for n in FINGERS[:3]] + [sdf.ball(LINKS['thumb'][0], LINKS['thumb'][2][0])]
+    b = sdf.union(sdf.box((.002, 0, -.055), (.067, .0325, .047), .031), sdf.ellipsoid((.004, .013, -.048), (.064, .032, .057)), k=.035)
+    b = sdf.union(b, cone((0, 0, .07), (0, 0, -.012), arm, .041), k=.035)
+    heel = sdf.ellipsoid((-.037, -.017, -.036), (.034, .028, .040)); b = sdf.union(b, heel, sdf.ellipsoid((.036, -.015, -.034), (.027, .023, .035)), k=.022)
+    kn = [sdf.ball(np.array(LINKS[n][0]) + np.array((0, .0055, .003)), LINKS[n][2][0] * 1.03) for n in FINGERS[:3]] + [sdf.ball(LINKS['thumb'][0], LINKS['thumb'][2][0])]
     for q in kn: b = sdf.union(b, q, k=.014)
     return b
 
@@ -63,11 +63,12 @@ def links(name, pose):
     a, m, e = digit(name, pose); r = LINKS[name][2]
     return cone(a, m, r[0], r[1]), cone(m, e, r[1] * .995, r[2])
 
-def link_mesh(a, m, ra, rb, sides=14, rings=3):
-    """one link for the game: points, normals, triangles. Open where it starts: the ball before it covers that at every bend"""
+def link_mesh(a, m, ra, rb, sides=14, rings=3, along=0):
+    """one link for the game: points, normals, triangles. Open where it starts: the ball before it covers that at every bend.
+    along: rings between its two ends, for what is painted on it"""
     a, m = np.asarray(a, float), np.asarray(m, float); L = np.linalg.norm(m - a); d = (m - a) / L; x = np.cross(d, (0, 1, 0) if abs(d[1]) < .8 else (1, 0, 0)); x /= np.linalg.norm(x); y = np.cross(d, x)
     t0 = np.arcsin((ra - rb) / L); u = np.arange(sides) * 2 * np.pi / sides; ring = np.cos(u)[:, None] * x + np.sin(u)[:, None] * y; P, N, T = [], [], []
-    for c, r, t in [(a, ra, t0)] + [(m, rb, t0 + (np.pi / 2 - t0) * i / rings) for i in range(rings)]:
+    for c, r, t in [(a + (m - a) * j / (along + 1), ra + (rb - ra) * j / (along + 1), t0) for j in range(along + 1)] + [(m, rb, t0 + (np.pi / 2 - t0) * i / rings) for i in range(rings)]:
         n = ring * np.cos(t) + d * np.sin(t); P.append(c + n * r); N.append(n)
     P.append((m + d * rb)[None]); N.append(d[None]); k = len(P) - 2
     for i in range(k):

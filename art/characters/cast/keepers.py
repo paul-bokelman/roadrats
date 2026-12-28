@@ -1,12 +1,12 @@
 """What the keepers at the stops wear: the guy's clothes in other cuts and colours, and a few things of their own. No player can pick them.
 Parts as in shapes.py. The names begin like the players' clothes that bend the same way (rig.py)."""
 import numpy as np
-from shapes import guys, sdf, unit, v
+from shapes import guys, sdf, unit, v, askew
 
 CREAM, GOLD, OIL = '#EFE3CC', ('#F2C94C', .3, .35, 0), ('#2E2A3A', .6, .1, 0)
 
 def parts(g):
-    b, A, L, lr, ar = g.body, g.A, g.L, g.lr, g.ar; yc = lambda z: float(b.yc(z)); cloth = lambda c: (c, .7, 0, .06); o = []
+    b, A, L, lr, ar = g.flesh, g.A, g.L, g.lr, g.ar; yc = lambda z: float(b.yc(z)); cloth = lambda c: (c, .7, 0, .06); o = []
     tz = lambda P: P[:, 2] - .16 * P[:, 1]; front = lambda P: P[:, 1] - b.yc(P[:, 2])
     def shirt(node, col, trim, trousers, belt, lo=.47, waist=.49, leg=.05, collar=True):
         for n, f, r, l in guys.polo(b, A, ar, lo, .80, col, trim):
@@ -27,9 +27,9 @@ def parts(g):
 
     # the gas station: a peaked cap, a grubby shirt with his name on it
     c = (0, yc(1.3), 0); shirt('Top_attendant', '#9DB4B8', '#A8402F', '#4C5468', '#3A2A2C')
-    p, n = guys.front(b, .15, .625); M = sdf.frame(n); p = p + n * .022
+    p, n = guys.front(b, .15, .625); M = sdf.rot('y', -10) @ sdf.frame(n); p = p + n * .022          # (sewn on crooked, and the name stitched by himself)
     o.append(('Top_attendant', 'shorts_name', sdf.ellipsoid(p, (.062, .012, .036), M), .004, cloth('#A8402F'))); o.append(('Top_attendant', 'shorts_name2', sdf.ellipsoid(p + n * .004, (.051, .012, .026), M), .0035, cloth('#F7F2E6')))
-    o.append(('Top_attendant', 'shorts_name3', sdf.box(p + n * .012, (.032, .006, .005), .004, M), .003, OIL))
+    o.append(('Top_attendant', 'shorts_name3', sdf.tube([p + n * .0125 + M[0] * x + M[2] * z for x, z in ((-.038, -.004), (-.029, .011), (-.020, -.008), (-.011, .009), (-.002, -.007), (.008, .010), (.017, -.006), (.027, .007), (.038, .013))], .0062, 0), .003, OIL))
     spots('Top_attendant', [(-.13, .60, .040), (-.19, .575, .026), (.03, .545, .030)], .026, cloth('#7E8F8F'))
     crown = sdf.lathe([(0, 1.545), (.17, 1.54), (.300, 1.475), (.305, 1.455), (.262, 1.325)], .015, c, 1, .95)
     o.append(('Hat_attendant', 'hat', crown, .006, cloth('#5E7C86'))); o.append(('Hat_attendant', 'hat_band', sdf.lathe([(.264, 1.345), (.264, 1.262)], .016, c, 1, .95), .005, cloth('#A8402F')))
@@ -89,4 +89,5 @@ def parts(g):
     o.append(('Hat_wide', 'hat', guys.xf(sdf.union(brim, crown, k=.03), at, M), .0065, suit)); o.append(('Hat_wide', 'hat_band', guys.xf(sdf.shell(crown, sdf.slab(.030, .085), .010, .006), at, M), .005, cloth('#5C2F4B')))
     half = lambda s: [np.asarray(guys.front(b, s * x, z)[0], float) + v(s * x * .1, -.018, 0) for x, z in ((.008, 1.078), (.07, 1.082), (.14, 1.058), (.195, 1.005), (.205, .955))]
     o.append(('Extra_moustache', 'tash', sdf.union(*[sdf.tube(half(s), [.020, .031, .030, .021, .009], 20) for s in (1, -1)], k=.012), .0045, ('#F7F2E6', .6, .05, .1)))
-    return o
+    hung = {'Hat_attendant': sdf.rot('y', 8) @ sdf.rot('x', -3), 'Hat_paper': sdf.rot('y', -4) @ sdf.rot('x', 5), 'Hat_wide': sdf.rot('y', 5)}     # (no hat sits straight)
+    return [(node, n, askew(f, (0, yc(1.3), 1.30), hung[node]) if node in hung else f, r, l) for node, n, f, r, l in o]

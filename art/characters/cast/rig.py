@@ -22,7 +22,7 @@ def seg(P, a, b):
 
 class Rig:
     def __init__(s):
-        g = shapes.Guy(); s.guy = g; s.body, s.A, s.L, s.ar, s.lr, s.hands = g.body, g.A, g.L, g.ar, g.lr, g.hands
+        g = shapes.Guy(); s.guy = g; s.body, s.A, s.L, s.ar, s.lr, s.hands = g.flesh, g.A, g.L, g.ar, g.lr, g.hands
         s.bones = s._bones(); s.index = {n: i for i, (n, _, _) in enumerate(s.bones)}; s.head_from = (TRUNK[3] + TRUNK[4]) / 2
 
     def _bones(s):
@@ -66,7 +66,8 @@ class Rig:
         if name.startswith('hat'): return s.only(P, 'hat')         # (he can take it off, or have it over his face)
         if name.startswith(('glasses', 'tash')): return s.only(P, 'head')
         if name.startswith('tag'): return s.only(P, 'tag')
-        if name == 'tongue': return s.only(P, 'jaw')
+        if name.startswith('teeth'): return s.only(P, 'head')
+        if name in ('tongue', 'tooth_low'): return s.only(P, 'jaw')
         if name == 'mouth': return s.blend(P, 'head', 'jaw', S(1.0, .91, z))
         if name in ('bag', 'bag_zip', 'bag_pull'): c = np.array([[0, float(s.body.yc(shapes.BAG)), shapes.BAG]]); return np.repeat(s.field(c), len(P), 0)
         arms = 0 if name.startswith(ON_TRUNK) else S(.79, .67, z - .16 * P[:, 1]) if name in ('polo', 'jacket', 'skin') else 1       # (by the collar a shirt stays where it is)
