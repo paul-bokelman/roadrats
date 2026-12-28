@@ -73,3 +73,19 @@ def pump_explode():                                # the pump goes up: a thud in
 @sound("stops", -30, loop=True, kind=(8, 40, 80, 3500))
 def pump_fire():                                   # what burns afterwards: a low roar, and it crackles
     x = raw("R27_25"); return bell(loop(steady(lp(hp(x[int(3 * SR):int(40 * SR)], 50), 5500), 3, .7), 14, 1.5), 120, 4, .7)
+
+# ---------------------------------------------------------------- the winds, darker: under the voices, with only a breath of hush left above them
+def dark_bed(pat, a, b, sec, split, hush, top, xf=2., shape=lambda x: x):
+    """A long loop of a recording: what lies under `split` Hz as it is, the rest `hush` dB down."""
+    x = hp(raw(pat)[int(a * SR):int(b * SR)], 30); return loop(steady(shape(lp(x, split, 3) + db(hush) * bp(x, split, top)), 6, .6), sec, xf)
+@sound("world", -40, loop=True)
+def wind_flats(): return dark_bed("Jim_Cook", 4, 70, 40, 320, -15, 2600)
+@sound("world", -37, loop=True)
+def wind_canyon(): return dark_bed("G55_10", 4, 75, 36, 300, -12, 1500, shape=lambda x: bell(x, 145, -9, 3))            # (its howl stood out as one note)
+@sound("world", -34, loop=True)
+def wind_ledge(): return dark_bed("Whistling_wind_good", 3, 55, 34, 300, -11, 2400)                    # the ravine: some of its whistle stays
+@sound("world", -36, loop=True)
+def wind_ride():                                   # the air at 20 m/s round your ears: it buffets, low; it does not hiss
+    n = 24 * SR; x = ring_noise(24, 31, -4, (40, -14), (80, -4), (140, 0), (260, -3), (450, -15), (1200, -32), (5000, -48))
+    f = lp(rng(7).standard_normal(n + SR), 9, 2)[SR // 2:SR // 2 + n]; f /= np.abs(f).max(); f[-SR:] = f[-SR:] * np.linspace(1, 0, SR) + f[:SR][::-1] * 0 ; flutter = db(4 * f * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / SR))
+    return x * flutter * slow(n, 3, 3.2, 1, 3, 7, 16)
