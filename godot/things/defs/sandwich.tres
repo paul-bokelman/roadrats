@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 piece = ExtResource("2")
-stuff = 4
+stuff = 3
 mass = 0.3
 friction = 0.8
 bounce = 0.0

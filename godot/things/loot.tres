@@ -26,7 +26,7 @@ often = Dictionary[StringName, float]({
 &"skull": 1.0,
 &"shovel": 1.0,
 &"cooler": 1.0,
-&"spare_tyre": 1.0
+&"spare_tyre": 2.0
 })
 nothing = 0.25
 once = Array[StringName]([&"cash", &"fun_pills", &"cooler"])

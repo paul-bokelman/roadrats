@@ -6,6 +6,9 @@ var left := 0.0:
 	set(value):
 		if value < left and _thing.is_node_ready():
 			_thing.rattle()
+			if _thing.held_by != null and _thing.def.food > 0.0:      # (a bite or a gulp: crumbs, drops)
+				ThingBurst.at(_thing, _thing.look.global_transform * HoldPose.box(_thing.solid).get_center(),
+						ThingDef.Stuff.LIQUID if _thing.def.work == ThingDef.Work.DRINK else _thing.def.stuff, 0.15)
 		left = value
 		_thing.parts.show_left(left)
 var running := false                 ## it comes out right now (everybody sees it)

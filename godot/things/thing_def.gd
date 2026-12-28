@@ -7,7 +7,6 @@ enum Size { ONE_HAND, TWO_HANDS, HEAVY }                ## HEAVY: two people lif
 ## What it is made of: how it sounds and what flies off it.
 enum Stuff { WOOD, METAL, GLASS, CLOTH, MEAT, LIQUID, RUBBER, STRAW, PLASTIC, PAPER, STONE, EGG }
 enum Work { NOTHING, SWING, DRINK, EAT, SWALLOW, POUR, TAKE }  ## what the punch button does with it in his hands. NOTHING: it throws it
-enum Food { NOBODY, PEOPLE, TIGER }
 
 @export var piece: PackedScene            ## its shapes, and its model (things/pieces)
 @export var looks: Array[PackedScene]     ## models it may have besides: which one follows from its name, and means nothing
@@ -20,7 +19,6 @@ enum Food { NOBODY, PEOPLE, TIGER }
 @export var rolls := false                ## round: it goes on rolling
 @export var worth := 0.0                  ## dollars, whole: what a keeper asks for it
 @export var money := 0                    ## dollars it IS: picked up, it is gone and the crew has them (Things.cash_found)
-@export var food_for := Food.NOBODY
 @export var burns := false                ## (nothing sets fire to anything yet)
 @export var work := Work.NOTHING
 

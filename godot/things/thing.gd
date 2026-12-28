@@ -365,7 +365,7 @@ func _physics_process(delta: float) -> void:
 		contents.step(delta)
 	_mind_the_people(delta)
 	_speed = solid.linear_velocity
-	if not def.food_for == ThingDef.Food.NOBODY or thrown_by != null:
+	if thrown_by != null:
 		Socket.catch(self)
 
 
