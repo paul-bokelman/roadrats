@@ -155,7 +155,7 @@ class Guy:
         o = [('Top_undershirt', 'vest', sdf.shell(sdf.union(b, sdf.union(*[guys.leg_tube(l, lr) for l in L]), k=.07), vest, .016, .014), .006, ('#F7F2E6', .75, 0, .12))]
         for n, f, r, l in guys.polo(b, A, ar, .47, .80, '#F3E9D2', '#2F6E73'):
             if n == 'polo': f = sdf.inter(f, lambda P: P[:, 2] - .16 * P[:, 1] - .782, k=.006)        # (the shoulders stay under the collar)
-            if n == 'collar': f = askew(sdf.grow(f, .006), (0, float(b.yc(.8)), .80), sdf.rot('z', -10) @ sdf.rot('y', 4))        # (done up in the dark)
+            if n == 'collar': f = askew(sdf.grow(f, .006), (0, float(b.yc(.8)), .80), sdf.rot('z', -10) @ sdf.rot('y', 2))        # (done up in the dark)
             o.append(('Top_polo', 'polo' if n == 'polo' else 'polo_' + n, f, r, l))
         for n, f, r, l in guys.shorts(b, L, lr, .49, '#7A5A48', leg=.05, flare=.028, belt='#3A2A2C'):
             if n == 'waist': f = askew(sdf.grow(f, .007), (0, float(b.yc(.49)), .475), sdf.rot('y', -3.5))

@@ -93,7 +93,7 @@ def parts(g):
     hung['Hat_mask'] = sdf.rot('y', -7) @ sdf.rot('z', 5)
     o = [(node, n, askew(f, (0, yc(1.3), 1.30), hung[node]) if node in hung else f, r, l) for node, n, f, r, l in o]
     # nor is a collar, a belt or a bib ever straight
-    collar = {'Top_attendant': sdf.rot('z', 9) @ sdf.rot('y', -4), 'Top_loud': sdf.rot('z', -12) @ sdf.rot('y', 5)}
+    collar = {'Top_attendant': sdf.rot('z', 9) @ sdf.rot('y', -2), 'Top_loud': sdf.rot('z', -12) @ sdf.rot('y', 2.5)}
     belt = {'Top_attendant': (.49, 3.5), 'Top_loud': (.49, -4), 'Top_suit': (.43, 3), 'Top_overalls': (.56, -3)}
     def bent(node, n, f):
         if n == 'polo_collar' and node in collar: return askew(f, (0, yc(.8), .80), collar[node])
