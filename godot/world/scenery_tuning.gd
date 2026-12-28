@@ -5,14 +5,15 @@ extends Resource
 @export_group("Landmarks", "marks_")
 @export var marks_apart := 560.0          ## one about every so many metres of road
 @export var marks_ahead := Vector2(100.0, 320.0)   ## how far ahead of the driver who first sees one it stands
-@export var marks_clear := 12.0           ## from the road's centre line to its foot, at least
+@export var marks_clear := 20.0           ## from the road's centre line to its foot, at least
 
 @export_group("Along the road's edge", "edge_")
-@export var edge_apart := 8.0             ## a chance of a clump of plants every so many metres, on each side
-@export var edge_chance := Vector2(0.3, 0.95)      ## in a bare stretch, in a lush one
+@export var edge_apart := 5.0             ## a chance of a clump of plants every so many metres, on each side
+@export var edge_chance := Vector2(0.4, 1.0)      ## in a bare stretch, in a lush one
 @export var edge_out := Vector2(5.8, 15.0)         ## from the centre line: nearest, farthest
 @export var edge_solid := 7.4             ## nothing that stops a truck nearer than this
-@export var edge_behind := 0.3            ## the chance of a second clump behind it, out to 42 m
+@export var edge_behind := 0.35           ## the chance of a second clump behind it, out to 42 m
+@export var edge_strewn := 2                ## single plants strewn out to 34 m at every such place, on each side
 @export var edge_flora := 620.0           ## what grows changes every so many metres
 
 @export_group("The open middle", "middle_")

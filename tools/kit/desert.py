@@ -576,13 +576,13 @@ def barrel_cactus(m):
 
 
 def _sage(m, count, reach, tall, colors):
-    """Sagebrush: soft balls of leaf, one against the next."""
+    """Sagebrush: soft round balls of leaf, one against the next, the tallest in the middle."""
     for k in range(count):
         a = k * 2.4
-        out = reach * 0.42 * math.sqrt(k / count)
-        size = reach * (0.8 - 0.4 * k / count) * m.rnd.uniform(0.85, 1.1)
-        lump(m, size, tall * (1.0 - 0.45 * k / count) * m.rnd.uniform(0.85, 1.1), size * 0.92, (math.cos(a) * out, -0.1, math.sin(a) * out),
-             colors[k % len(colors)], "cloth", sides=7, rows=3, rough=0.17, smooth=30, foot=0.3)
+        out = reach * 0.5 * math.sqrt(k / count)
+        size = tall * (1.0 - 0.45 * k / count) * m.rnd.uniform(0.85, 1.1)
+        lump(m, size * 1.15, size, size * 1.05, (math.cos(a) * out, -size * 0.12, math.sin(a) * out), colors[k % len(colors)], "cloth", sides=7, rows=3,
+             rough=0.14, smooth=70, foot=0.22)
 
 
 @piece("desert", shadow=False)
@@ -610,21 +610,20 @@ def _tuft(m, count, reach, tall, colors):
         a = k * TAU / count + m.rnd.uniform(-0.35, 0.35)
         lean = m.rnd.uniform(22, 44) if k < count - 2 else m.rnd.uniform(0, 12)
         h = tall * m.rnd.uniform(0.75, 1.15)
-        w = reach * 0.15
+        w = reach * 0.1
         with m.moved((0, 0, 0), (0, math.degrees(a), 0)):
-            m.lathe([(w * 0.5, 0), (w, h * 0.4), (w * 0.7, h * 0.78), (w * 0.15, h)], (0, -0.03, 0), colors[k % len(colors)],
-                    "cloth", rot=(lean, 0, 0), sides=5)
+            m.lathe([(w * 0.6, 0), (w, h * 0.45), (w * 0.12, h)], (0, -0.03, 0), colors[k % len(colors)], "cloth", rot=(lean, 0, 0), sides=4)
 
 
 @piece("desert", shadow=False)
 def grass_a(m):
-    _tuft(m, 9, 0.9, 0.85, (STRAW, (0.86, 0.70, 0.42), (0.93, 0.80, 0.50)))
+    _tuft(m, 12, 0.9, 0.9, (STRAW, (0.86, 0.70, 0.42), (0.93, 0.80, 0.50)))
     m.solid_round(0.1, 0.3)
 
 
 @piece("desert", shadow=False)
 def grass_b(m):
-    _tuft(m, 6, 0.6, 0.5, ((0.86, 0.70, 0.42), STRAW))
+    _tuft(m, 8, 0.6, 0.55, ((0.86, 0.70, 0.42), STRAW))
     m.solid_round(0.1, 0.25)
 
 

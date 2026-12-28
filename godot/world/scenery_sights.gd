@@ -1,8 +1,6 @@
 class_name ScenerySights
 ## Where a road's views point, and how much there is to look at along it.
 
-const PLAIN: Array[StringName] = [&"pole", &"pole_b", &"edge_post", &"mile_post", &"fence_run", &"fence_broken"]
-const CLOSE := 130.0
 const IN_VIEW := 0.3                      ## radians to either side of straight ahead
 
 
@@ -24,8 +22,7 @@ static func seen_for(road: Road, i: int, place: Vector3) -> int:
 	return count
 
 
-## How far along the road something worth a look stands close by: a landmark, rock, a tall plant, a find, a stop; its two
-## ends too. In order.
+## How far along the road something worth a look stands: a landmark, rock, a tall plant, a stop; its two ends too. In order.
 static func along(plan: SceneryPlan) -> PackedFloat32Array:
 	var road := plan.road
 	var out := PackedFloat32Array([0.0, road.length])
@@ -33,12 +30,6 @@ static func along(plan: SceneryPlan) -> PackedFloat32Array:
 		out.append(stop.metres)
 	for mark: SceneryPlan.Placed in plan.marks:
 		out.append(road.nearest(mark.place.origin))
-	for list: Array in plan.cells.values():
-		for one: SceneryPlan.Placed in list:
-			if one.kind in PLAIN or one.kind in SceneryModels.SMALL or one.place.basis.x.length() < 0.5:      # (or only a stone)
-				continue
-			var metres := road.nearest(one.place.origin)
-			if road.at(metres).origin.distance_to(one.place.origin) < CLOSE:
-				out.append(metres)
+	out.append_array(plan.sights)
 	out.sort()
 	return out

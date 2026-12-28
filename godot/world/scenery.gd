@@ -133,7 +133,7 @@ func _make(job: Vector3i) -> void:
 			for part: SceneryModels.Part in model.parts:
 				if not woven.has(part.material):
 					woven[part.material] = SceneryModels.Part.new()
-				woven[part.material].add(part, origin * thing.place, thing.tint)
+				woven[part.material].add(part, origin * _on_ground(thing.place), thing.tint)
 	var surfaces: Dictionary[Material, Array] = {}
 	for material: Material in woven:
 		surfaces[material] = woven[material].surface()
@@ -170,6 +170,13 @@ static func _wires(spans: Array, corner: Vector3) -> Array:
 	out[Mesh.ARRAY_NORMAL] = normals
 	out[Mesh.ARRAY_INDEX] = indices
 	return out
+
+
+## Small soft things come without a height (the plan would take seconds to ask for them all): here, in a thread.
+func _on_ground(place: Transform3D) -> Transform3D:
+	if is_nan(place.origin.y):
+		place.origin.y = plan.land.patch(Vector2(place.origin.x, place.origin.z), 0.5, 2).heights[0] - SceneryPlan.ON_GROUND * place.basis.y.length()
+	return place
 
 
 func _corner(job: Vector3i) -> Vector3:

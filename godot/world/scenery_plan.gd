@@ -29,6 +29,7 @@ const REACH: Dictionary[StringName, float] = {&"boulder_a": 1.7, &"boulder_b": 1
 		&"hoodoo_a": 1.8, &"hoodoo_b": 1.5, &"hoodoo_c": 3.6, &"arch_a": 7.4, &"balanced_a": 1.9, &"joshua_a": 1.6, &"joshua_b": 1.2, &"dead_tree": 1.8,
 		&"windmill": 3.6, &"water_tower": 3.0, &"billboard_a": 4.2, &"billboard_b": 3.4, &"wreck": 2.2, &"oil_drums": 1.0, &"tyres": 0.9}
 ## How far a piece stands into the ground, at size 1. The rest: 6 cm.
+const ON_GROUND := 0.06                   ## what has no height yet (NAN) stands this far into the ground, times its size
 const SUNK: Dictionary[StringName, float] = {&"talus_a": 0.3, &"talus_b": 0.3, &"stack_a": 0.3, &"stack_b": 0.3, &"stack_c": 0.3, &"wreck": 0.12}
 const ARMS: Array[Vector3] = [Vector3(-1.0, 7.64, 0.14), Vector3(0.0, 8.38, 0.0), Vector3(1.0, 7.64, 0.14)]     ## where a pole's wires hang
 const MOST_EMPTY := 420.0                 ## metres of road with nothing big to look at: 28 s at 15 m/s
@@ -42,10 +43,11 @@ const TALL: Dictionary[Flora, Array] = {
 	Flora.STONE: [&"boulder_a", &"boulder_c", &"boulder_d", &"slab_a", &"hoodoo_b", &"dead_tree", &"stack_c"],
 }
 const LOW: Dictionary[Flora, Array] = {
-	Flora.SAGUARO: [&"sage_a", &"sage_b", &"grass_a", &"grass_b", &"prickly_a", &"prickly_b", &"barrel_cactus", &"sage_c", &"saguaro_young", &"grass_b"],
+	Flora.SAGUARO: [&"sage_a", &"sage_b", &"grass_a", &"grass_b", &"prickly_a", &"prickly_b", &"barrel_cactus", &"sage_c", &"saguaro_young", &"grass_b",
+			&"sage_a", &"grass_a"],
 	Flora.JOSHUA: [&"grass_a", &"grass_a", &"grass_b", &"grass_b", &"sage_b", &"yucca_b", &"yucca_a", &"sage_c", &"tumbleweed"],
-	Flora.OCOTILLO: [&"yucca_a", &"yucca_b", &"sage_a", &"sage_c", &"grass_b", &"barrel_cactus", &"prickly_b", &"grass_a"],
-	Flora.STONE: [&"grass_b", &"sage_b", &"barrel_cactus", &"grass_a", &"grass_b", &"yucca_b"],
+	Flora.OCOTILLO: [&"yucca_a", &"yucca_b", &"sage_a", &"sage_c", &"grass_b", &"barrel_cactus", &"prickly_b", &"grass_a", &"sage_b", &"grass_b"],
+	Flora.STONE: [&"grass_b", &"sage_b", &"barrel_cactus", &"grass_a", &"grass_b", &"yucca_b", &"sage_c", &"grass_a"],
 }
 const GROWS: Array[StringName] = [&"saguaro_a", &"saguaro_b", &"saguaro_c", &"saguaro_young", &"joshua_a", &"joshua_b", &"ocotillo", &"dead_tree",
 		&"yucca_a", &"yucca_b", &"prickly_a", &"prickly_b", &"barrel_cactus", &"sage_a", &"sage_b", &"sage_c", &"grass_a", &"grass_b", &"tumbleweed"]
@@ -77,12 +79,14 @@ var walls: Array[Placed] = []                               ## the rock that sta
 var falls: Array[Fall] = []
 var giants: Array[Placed] = []                              ## buttes, mesas and landmarks: always seen
 var marks: Array[Placed] = []                               ## the landmarks among them, in the order the road meets them
+var sights := PackedFloat32Array()                          ## how far along the road each big thing stands (ScenerySights)
 var _dice := RandomNumberGenerator.new()
 var _floras := PackedInt32Array()
 var _phase := 0.0
 var _taken: Dictionary[Vector2i, PackedVector3Array] = {}  ## (x, reach, z) of what is big, by TAKEN_CELL
 var _tracks: Dictionary[Vector2i, bool] = {}               ## where a side track runs, by TRACK_CELL
 var _finds := PackedVector3Array()                          ## (x, half its ground, z)
+var _pads := PackedVector3Array()                           ## (x, how far round to ask the land about it, z)
 var _once: Dictionary[StringName, int] = {}                ## how many of a rare thing stand already
 
 
@@ -96,7 +100,6 @@ func _init(new_land: Land) -> void:
 	_note_finds_and_tracks()
 	_walls()
 	_climb_walls()
-	_bench_rocks()
 	for gash: Gash in road.gashes:
 		_rims(gash)
 	_marks()
@@ -189,54 +192,6 @@ func _climb_walls() -> void:
 				at += (at - road.points[i]).normalized() * Vector3(1.2, 0.0, 1.2)
 
 
-## Rock along the cliffs in the open land, shoulder to shoulder.
-func _bench_rocks() -> void:
-	const GRID := 4.0
-	const LOOK := 3                            ## first a look at every third place each way
-	var seen: Dictionary[Vector2i, bool] = {}
-	var stand: Dictionary[Vector2i, bool] = {}
-	var reach := ceili(T.bench_rocks / GRID)
-	for i in range(0, road.points.size(), 60):
-		var middle := Vector2i(roundi(road.points[i].x / GRID / LOOK), roundi(road.points[i].z / GRID / LOOK))
-		for x in range(middle.x - reach / LOOK, middle.x + reach / LOOK + 1):
-			for z in range(middle.y - reach / LOOK, middle.y + reach / LOOK + 1):
-				if seen.has(Vector2i(x, z)):
-					continue
-				seen[Vector2i(x, z)] = true
-				if land.is_near_edge(x * GRID * LOOK, z * GRID * LOOK):
-					_rock_edge(Vector2i(x, z) * LOOK, stand)
-
-
-## One stretch of cliff, a few places each way.
-func _rock_edge(middle: Vector2i, stand: Dictionary[Vector2i, bool]) -> void:
-	const GRID := 4.0
-	for x in range(middle.x - 1, middle.x + 2):
-		for z in range(middle.y - 1, middle.y + 2):
-			var at := Vector3(x * GRID, 0.0, z * GRID)
-			var down := land.bench_edge(at.x, at.z)
-			if down.length() < 3.0:
-				continue
-			var size := clampf(down.length() / WALL_HEIGHT, 0.35, 1.3) * _dice.randf_range(0.95, 1.3)
-			if _is_taken(stand, Vector2i(x, z), floori(8.2 * size / GRID)) or road.distance(at) < T.bench_from + 18.0 \
-					or road.gashes.any(func(gash: Gash) -> bool: return gash.outside(Vector2(at.x, at.z)) < 12.0):
-				continue
-			var way := Vector3(down.x, 0.0, down.y).normalized()
-			var foot := at + way * (5.4 * size + 1.5)
-			at.y = land.height(foot.x, foot.z) - _dice.randf_range(0.5, 2.0) * size
-			_standing_wall(at, atan2(down.x, down.y) + _dice.randf_range(-0.2, 0.2), size)
-			stand[Vector2i(x, z)] = true
-			if _dice.randf() < 0.16:
-				_stand(_one_of(BOULDERS), at + way * _dice.randf_range(9.0, 16.0), _dice.randf_range(0.8, 1.6), 12.0)
-
-
-static func _is_taken(stand: Dictionary[Vector2i, bool], here: Vector2i, apart: int) -> bool:
-	for x in range(-apart, apart + 1):
-		for z in range(-apart, apart + 1):
-			if stand.has(here + Vector2i(x, z)) and x * x + z * z <= apart * apart:
-				return true
-	return false
-
-
 ## A cut's edges, two rows of rock down from the rim.
 func _rims(gash: Gash) -> void:
 	for side: float in [-1.0, 1.0]:
@@ -285,11 +240,11 @@ func _mark(kind: StringName, from: float, span: float) -> bool:
 	var best_seat := Vector3.ZERO
 	var best_size := 0.0
 	var best_score := -1.0
-	for attempt in 70:
+	for attempt in 44:
 		var i := _index(from + _dice.randf_range(0.08, 0.92) * span)
 		var at := ScenerySights.ahead(road, i, _dice.randf_range(S.marks_ahead.x, S.marks_ahead.y))
 		var score := float(ScenerySights.seen_for(road, i, at)) + _dice.randf()
-		if attempt >= 50:                          # (no view found it a place: beside the road then)
+		if attempt >= 32:                          # (no view found it a place: beside the road then)
 			var side := 1.0 if _dice.randf() < 0.5 else -1.0
 			at = _beside(i + 40, side * _side_room(i + 40, side) * _dice.randf_range(0.45, 0.7))
 			score = _dice.randf()
@@ -301,7 +256,7 @@ func _mark(kind: StringName, from: float, span: float) -> bool:
 		var reach: float = MARKS[kind] * size
 		if score <= best_score or _side_rim(j, to_side) < 0.0 or off < reach + S.marks_clear or off > room - reach * 0.5:
 			continue
-		if not _is_free(at, reach, true, S.marks_clear) or _steepness(at, reach * 0.7) > reach * 0.45:
+		if not _is_free(at, reach, true, S.marks_clear, j) or _steepness(at, reach * 0.7) > reach * 0.45:
 			continue
 		best = at
 		best_seat = road.points[i]
@@ -427,9 +382,9 @@ func _wall_feet() -> void:
 			var at := _beside(i, side * (room - _dice.randf_range(1.0, 9.0)))
 			var kind: StringName = [&"talus_a", &"talus_b", &"boulder_a", &"boulder_c", &"boulder_d", &"slab_a", &"slab_b", &"stack_b", &"talus_a",
 					&"boulder_c"][_dice.randi_range(0, 9)]
-			_stand(kind, at, _dice.randf_range(0.8, 1.9), 9.5)
+			_stand(kind, at, _dice.randf_range(0.8, 1.9), 9.5, NAN, i)
 			if _dice.randf() < 0.4:
-				_clump(at + _aside(_dice.randf_range(4.0, 9.0)), _flora(i * Road.STEP), 0.8)
+				_clump(at + _aside(_dice.randf_range(4.0, 9.0)), _flora(i * Road.STEP), 0.8, i)
 
 
 ## Where the valley's side is a drop: a fence along its edge, or posts where there is no room for one.
@@ -466,19 +421,24 @@ func _roadside() -> void:
 			if _dice.randf() < lerpf(S.edge_chance.x, S.edge_chance.y, lush) * thin:
 				var out := lerpf(S.edge_out.x, S.edge_out.y, pow(_dice.randf(), 1.7))
 				if out < room:
-					_clump(_beside(i + _dice.randi_range(0, step - 1), side * out), flora, 1.0)
+					_clump(_beside(i + _dice.randi_range(0, step - 1), side * out), flora, 1.0, i)
 			if room > 30.0 and _dice.randf() < S.edge_behind * lerpf(0.5, 1.0, lush) * thin:
-				_clump(_beside(i, side * _dice.randf_range(S.edge_out.y, minf(42.0, room))), flora, 0.8)
+				_clump(_beside(i, side * _dice.randf_range(S.edge_out.y, minf(42.0, room))), flora, 0.8, i)
+			for one in S.edge_strewn:
+				var out := lerpf(S.edge_out.x, 34.0, pow(_dice.randf(), 1.5))
+				if out < room and _dice.randf() < thin:
+					_stand(_one_of_flora(LOW, flora), _beside(i + _dice.randi_range(0, step - 1), side * out), _dice.randf_range(0.8, 1.6), S.edge_out.x - 0.4, NAN, i)
 
 
 ## A few plants of mixed kinds and sizes close together, now and then round a tall one or a rock.
-func _clump(middle: Vector3, flora: Flora, rich: float) -> void:
+func _clump(middle: Vector3, flora: Flora, rich: float, near := -1) -> void:
+	near = _nearest(middle, near)
 	if _dice.randf() < 0.45 * rich:
-		_stand(_one_of_flora(TALL, flora), middle + _aside(_dice.randf_range(0.0, 1.5)), _dice.randf_range(0.75, 1.35), S.edge_solid)
-	for one in roundi(_dice.randf_range(3.0, 7.0) * rich):
-		_stand(_one_of_flora(LOW, flora), middle + _aside(_dice.randf_range(0.5, 4.6)), _dice.randf_range(0.7, 1.45), S.edge_out.x - 0.4)
+		_stand(_one_of_flora(TALL, flora), middle + _aside(_dice.randf_range(0.0, 1.5)), _dice.randf_range(0.75, 1.35), S.edge_solid, NAN, near)
+	for one in roundi(_dice.randf_range(4.0, 9.0) * rich):
+		_stand(_one_of_flora(LOW, flora), middle + _aside(_dice.randf_range(0.5, 5.0)), _dice.randf_range(0.8, 1.6), S.edge_out.x - 0.4, NAN, near)
 	if _dice.randf() < 0.22:
-		_stand(&"boulder_b", middle + _aside(_dice.randf_range(1.0, 4.0)), _dice.randf_range(0.35, 0.8), S.edge_solid)
+		_stand(&"boulder_b", middle + _aside(_dice.randf_range(1.0, 4.0)), _dice.randf_range(0.35, 0.8), S.edge_solid, NAN, near)
 
 
 ## Small things somebody or something left near the road: bones, a tyre, a tumbleweed, a cairn.
@@ -489,7 +449,7 @@ func _litter() -> void:
 		metres += _dice.randf_range(70.0, 170.0)
 		var kind: StringName = [&"skull", &"ribs", &"tumbleweed", &"tyre", &"tumbleweed", &"cairn", &"skull", &"oil_drum"][_dice.randi_range(0, 7)]
 		_stand(kind, _on_land(i, (1.0 if _dice.randf() < 0.5 else -1.0) * _dice.randf_range(6.0, 9.5)), _dice.randf_range(0.9, 1.3),
-				5.7 if kind in SceneryModels.NOT_SOLID else S.edge_solid)
+				5.7 if kind in SceneryModels.NOT_SOLID else S.edge_solid, NAN, i)
 
 
 # --- Bends ---
@@ -653,6 +613,8 @@ func _stack_between(from: float, to: float) -> void:
 # --- Where there is room ---
 
 func _note_finds_and_tracks() -> void:
+	for stop: RoadSlot in road.stops:
+		_pads.append(Vector3(stop.place.origin.x, stop.size.length() * 0.5 + 20.0, stop.place.origin.z))
 	if road.has_method(&"finds"):
 		for find: RoadSlot in road.finds():
 			_finds.append(Vector3(find.place.origin.x, maxf(find.size.x, find.size.y) * 0.5, find.place.origin.z))
@@ -666,11 +628,16 @@ func _note_finds_and_tracks() -> void:
 
 ## Whether something that reaches so far may stand there: off the road, the stops' ground, the finds' ground and their tracks,
 ## the cuts, where the herd crosses, and whatever big stands already.
-func _is_free(at: Vector3, reach: float, solid: bool, off_road: float) -> bool:
-	var metres := road.nearest(at)
-	var on := road.at(metres).origin
-	if Vector2(on.x - at.x, on.z - at.z).length() < off_road + reach or land.is_on_pad(at.x, at.z):
+## near: a sample of the road known to be close by (saves looking for one), or -1.
+func _is_free(at: Vector3, reach: float, solid: bool, off_road: float, near := -1) -> bool:
+	var i := _nearest(at, near)
+	var on := road.points[i]
+	var metres := i * Road.STEP
+	if Vector2(on.x - at.x, on.z - at.z).length() < off_road + reach:
 		return false
+	for pad: Vector3 in _pads:
+		if Vector2(pad.x - at.x, pad.z - at.z).length() < pad.y and land.is_on_pad(at.x, at.z):
+			return false
 	if solid:
 		if _is_by_a_stop(at):
 			return false
@@ -690,6 +657,22 @@ func _is_free(at: Vector3, reach: float, solid: bool, off_road: float) -> bool:
 			if _tracks.has(cell + Vector2i(x, z)):
 				return false
 	return not _is_filled(at, reach)
+
+
+## The sample of the road nearest to a place; from `near`, walking along the road while it gets closer.
+func _nearest(at: Vector3, near := -1) -> int:
+	if near < 0:
+		return _index(road.nearest(at))
+	var i := clampi(near, 0, road.points.size() - 1)
+	var least := Vector2(road.points[i].x - at.x, road.points[i].z - at.z).length_squared()
+	for way: int in [1, -1]:
+		while i + way >= 0 and i + way < road.points.size():
+			var next := Vector2(road.points[i + way].x - at.x, road.points[i + way].z - at.z).length_squared()
+			if next >= least:
+				break
+			least = next
+			i += way
+	return i
 
 
 func _is_filled(at: Vector3, reach: float) -> bool:
@@ -719,23 +702,28 @@ func _is_by_a_stop(at: Vector3) -> bool:
 
 
 ## Stands one thing on the ground, if there is room: turned, sized, tinted and leaning a little, each its own way.
-func _stand(kind: StringName, at: Vector3, size: float, off_road: float, turn := NAN) -> Placed:
+func _stand(kind: StringName, at: Vector3, size: float, off_road: float, turn := NAN, near := -1) -> Placed:
 	var solid := kind not in SceneryModels.NOT_SOLID
 	var reach: float = (REACH.get(kind, 0.5) as float) * size
-	if not _is_free(at, reach if solid else 0.0, solid, off_road):
+	if not _is_free(at, reach if solid else 0.0, solid, off_road, near):
 		return null
-	at.y = land.height(at.x, at.z)
-	if reach > 1.4:
-		var low := _lowest_round(at, reach * 0.75)
-		if at.y - low > 0.5 * reach + 0.5:         # (too steep for it)
-			return null
-		at.y = low
-	at.y -= (SUNK.get(kind, 0.06) as float) * size
+	if not solid and kind in SceneryModels.SMALL:
+		at.y = NAN                                 # (Scenery finds the ground under it when it weaves its square: ON_GROUND)
+	else:
+		at.y = land.height(at.x, at.z)
+		if reach > 2.0:
+			var low := _lowest_round(at, reach * 0.75)
+			if at.y - low > 0.5 * reach + 0.5:     # (too steep for it)
+				return null
+			at.y = low
+		at.y -= (SUNK.get(kind, 0.06) as float) * size
+		if reach > 1.4:
+			sights.append(_nearest(at, near) * Road.STEP)
 	var thing := _put(kind, at, _dice.randf() * TAU if is_nan(turn) else turn, size)
 	var grows := kind in GROWS
 	if grows or kind in SceneryModels.ROCKS:
 		var wide := _dice.randf_range(0.88, 1.14)
-		thing.place.basis = thing.place.basis.scaled_local(Vector3(wide, _dice.randf_range(0.85, 1.2), wide if grows else _dice.randf_range(0.88, 1.14)))
+		thing.place.basis = thing.place.basis.scaled_local(Vector3(wide, _dice.randf_range(0.85, 1.2), wide))    # (the physics wants x and z alike)
 		var over := Vector3(_dice.randf_range(-1.0, 1.0), 0.0, _dice.randf_range(-1.0, 1.0)).normalized()
 		if over.is_normalized():
 			thing.place.basis = Basis(over, _dice.randf_range(0.0, 0.07)) * thing.place.basis
@@ -759,8 +747,8 @@ func _steepness(at: Vector3, reach: float) -> float:
 
 func _lowest_round(at: Vector3, reach: float) -> float:
 	var low := land.height(at.x, at.z)
-	for turn in 6:
-		low = minf(low, land.height(at.x + cos(turn * TAU / 6.0) * reach, at.z + sin(turn * TAU / 6.0) * reach))
+	for turn in 4:
+		low = minf(low, land.height(at.x + cos(turn * TAU / 4.0 + 0.6) * reach, at.z + sin(turn * TAU / 4.0 + 0.6) * reach))
 	return low
 
 
