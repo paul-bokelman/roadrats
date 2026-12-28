@@ -4,7 +4,7 @@ class_name Kit
 
 const ROOT := "res://kit"
 const SEE_THROUGH := &"see_through"  ## group of the solid things eyes go through and hands don't: glass, wire
-const GROUPS: Array[StringName] = [&"desert", &"stops", &"things"]
+const GROUPS: Array[StringName] = [&"desert", &"finds", &"stops", &"things"]
 
 
 static func pieces(group: StringName = &"") -> PackedStringArray:

@@ -6,6 +6,7 @@ class_name Content
 ##   &"stop": "res://stops/defs"   and a class StopDef extending Def.
 const KINDS: Dictionary[StringName, String] = {
 	&"stop": "res://stops/defs",
+	&"find": "res://finds/defs",
 	&"thing": "res://things/defs",
 	&"wear": "res://cast/wear",
 	&"pill": "res://effects/defs",
