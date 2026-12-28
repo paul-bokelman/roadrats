@@ -256,8 +256,7 @@ func test_racing_over_it_costs_planks() -> void:
 	var bridge := stage.events.bridge
 	stage.truck.set_off(stage.truck.global_basis.z * 11.0)
 	stage.trailer.set_off(stage.truck.velocity)
-	stage.truck.script_controls = TruckControls.new()
-	stage.truck.script_controls.go = 0.6
+	stage.go(11.0)                           # (steered: on the rough deck a rig that nobody steers is off its side before it is half over)
 	await seconds(9.0)
 	check(bridge.broken.size() > 8, "%d planks" % bridge.broken.size())
 	check(heard[0] > 5, "and it is heard: %d" % heard[0])

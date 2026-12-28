@@ -134,6 +134,13 @@ func _model(scene: PackedScene) -> MeshInstance3D:
 	return scene.instantiate().find_children("*", "MeshInstance3D")[0] as MeshInstance3D
 
 
+## One of the herd's coats on a far cow's mesh: for the cattle that graze beside the road.
+static func wear(mesh: MeshInstance3D, number: int) -> void:
+	var coat := FAR_COATS[WEARS[number % WEARS.size()]]
+	for surface in mesh.mesh.get_surface_count():
+		mesh.set_surface_override_material(surface, _coat(mesh.mesh.surface_get_material(surface) as ShaderMaterial, coat))
+
+
 static var _coats: Dictionary[String, ShaderMaterial] = {}
 
 static func _coat(plain: ShaderMaterial, picture: Texture2D) -> ShaderMaterial:

@@ -31,6 +31,10 @@ func setup(desert: Desert, truck: Truck, trailer: Trailer) -> void:
 	stampede.setup(desert, truck, trailer, desert.road.slot(&"stampede").metres)
 	devil.setup(desert, truck, trailer, desert.road.slot(&"dust_devil").metres)
 	bridge.setup(desert, truck, trailer)
+	if DisplayServer.get_name() != "headless":       # (only to be seen)
+		var grazers := Grazers.new()
+		add_child(grazers)
+		grazers.setup(desert, stampede.metres)
 	EventsRehearsal.hold(self)
 
 
