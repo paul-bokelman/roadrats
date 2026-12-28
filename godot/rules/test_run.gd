@@ -227,3 +227,12 @@ func test_a_route_must_make_sense() -> void:
 
 func _said(run: Run) -> Array:
 	return run.ending.lines.map(func(line: RunEnding.Line) -> String: return line.value)
+
+
+func test_a_keeper_is_angered_without_a_theft() -> void:
+	var run := RunTestKit.on_road(1)
+	var angered := [-1]
+	run.keeper_angered.connect(func(stop: int) -> void: angered[0] = stop)
+	check(run.anger(1) and run.is_angry(1), "he is angry")
+	eq(angered[0], 1, "and everybody hears of it")
+	check(not run.anger(1) and not run.anger(9), "once, and only where there is a stop")

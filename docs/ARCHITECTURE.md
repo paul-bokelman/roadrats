@@ -123,6 +123,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 | A piece snaps off; loose pieces ride along | `statue_broke(piece)`, `statue_carries(pieces)`: which of them are on the rig now |
 | It is gone for good | `statue_lost()` |
 | Shopping, finding | `buy(stop, item)`, `steal(stop, item)`: `gas` goes into the truck at once, the rest is a thing to hand over; `found_cash(amount)` |
+| A keeper is hit, thrown at, driven into | `anger(stop)`: he is angry from then on, as after a theft |
 | Something is used up | `drink_beer(id)`, `drink_water(id)`, `swallow_pill(id)`, `eat(id)` |
 
 - **Signals:** `changed`, `stage_changed`, `stop_reached`, `truck_changed` (empty, coughing, a part off or on), `statue_changed`, `cash_changed`, `keeper_angered`, `person_changed`, `turned_up`, `night_fell` (then `ended`), `ended`.

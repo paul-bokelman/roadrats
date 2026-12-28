@@ -263,6 +263,14 @@ func found_cash(amount: int) -> bool:
 	return _did(true)
 
 
+## Somebody hit the keeper there, threw something at him or drove into his stop: he is angry from then on, as after a theft.
+func anger(stop: int) -> bool:
+	if is_over() or stop < 0 or stop >= stolen.size() or stolen[stop] > 0:
+		return false
+	stolen[stop] = 1
+	return _did(true)
+
+
 # --- Copies ---
 
 ## The whole run as plain values.
