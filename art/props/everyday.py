@@ -42,8 +42,8 @@ def water_jug():
     j = part('water_jug', P); part('cap', [lathe([(.060, 0), (.066, .004), (.068, .034), (.058, .046), (0, .050)], 14, (0, 0, .376), (0, 0, 1), 'toy_cap')]+[box((.067*math.cos(q), .067*math.sin(q), .396), (.012, .016, .034), 'toy_cap', .004, (0, 0, q), 1.12) for q in (0, 1.0, 2.1, 3.2, 4.2, 5.3)], (0, 0, .376), j); grip('grip_r', (0, .146, .320), parent=j); grip('grip_l', (0, .146, .320), parent=j); grip('grip_two_a', (.14, 0, .15), parent=j); grip('grip_two_b', (-.14, 0, .15), parent=j); return j
 
 # ---------- beer ----------
-BOT = [(0, .006), (.024, .006), (.030, 0), (.0345, .004), (.0355, .012), (.0355, .112), (.0335, .128), (.0245, .150), (.0168, .168), (.0150, .186), (.0150, .198)]
-def lip(): return lathe([(.0150, .196), (.0182, .198), (.0186, .206), (.0176, .213), (.0125, .214), (.0118, .205)], 14, (0, 0, 0), (0, 0, 1), 'eye_amber')
+BOT = [(0, .006), (.024, .006), (.030, 0), (.0345, .004), (.0355, .012), (.0355, .110), (.0345, .122), (.0290, .140), (.0215, .154), (.0185, .164), (.0178, .198)]     # stubby: a low shoulder, a short thick neck
+def lip(): return lathe([(.0178, .196), (.0212, .198), (.0216, .206), (.0206, .213), (.0150, .214), (.0143, .205)], 14, (0, 0, 0), (0, 0, 1), 'eye_amber')
 def beer_label(torn=False):
     F = round_(.0355, .066, 0, 0, 0, .0006); K = lambda a, b, l=0: F(a, b, l+.0004); P = []
     rows = [(-.029, -.042, .042), (-.010, -.042, .042), (.010, -.042, .042), (.029, -.042, .042)] if not torn else [(-.029, -.042, .042), (-.012, -.042, .038), (.002, -.042, .020), (.013, -.041, .009), (.022, -.036, -.006)]
@@ -55,7 +55,7 @@ def beer_label(torn=False):
     P += scrawl('OLD DUST', K, (-.0225, -.0185), .0145, .0046, .0014, .0021, 'toy_red_d', seed=2, wob=.02); return P
 def bottle(full, low=False):
     n = 9 if low else 18; o = lathe(BOT if not low else BOT[3:], n, (0, 0, 0), (0, 0, 1), ['eye_amber', 'eye_amber_l']); tint(o, (lambda p, n: (.90+.25*max(0, 1-p.z/.03)*0 if p.z < .150 else 1.9)) if full else (lambda p, n: 1.75+.3*min(1, p.z/.2))); P = [o]
-    if low: return P+[lathe([(.0205, .198), (.0212, .206), (.0175, .216), (0, .217)], 9, (0, 0, 0), (0, 0, 1), 'paint_main'), sheet([(-.029, -.05, .05), (.029, -.05, .05)], round_(.0355, .066, 0, 0, 0, .001), 'cloth_label', 6)]
+    if low: return P+[lathe([(.0235, .198), (.0242, .206), (.0200, .216), (0, .217)], 9, (0, 0, 0), (0, 0, 1), 'paint_main'), sheet([(-.029, -.05, .05), (.029, -.05, .05)], round_(.0355, .066, 0, 0, 0, .001), 'cloth_label', 6)]
     P.append(lip()); t = bvh(P[:1]); P.append(lathe([(.0357, .026), (.0361, .030), (.0361, .104), (.0357, .108)], n, (0, 0, 0), (0, 0, 1), 'cloth_label'))     # a pale band right round: it shows on warm ground
     def on(a, z, l=0): d = Vector((math.sin(a), -math.cos(a), 0)); h, *_ = t.ray_cast(d*.1+Vector((0, 0, z)), -d); return (h or d*.0355+Vector((0, 0, z)))+d*(.0004+l)
     for pts, w in (([(-.80, .101), (-.80, .122), (-.84, .140), (-.95, .160)], .15), ([(-.80, .012), (-.80, .030)], .13), ([(1.05, .104), (1.05, .124), (1.08, .136)], .08)):   # light on the glass
@@ -66,13 +66,13 @@ def bottle(full, low=False):
 @prop
 def beer_bottle():
     """Old Dust: the sun going down behind nothing. 0.071 wide, 0.215 high."""
-    b = part('beer_bottle', bottle(True)+beer_label()); n = 28; o = lathe([(.0198, .1985), (.0216, .1990), (.0212, .2060), (.0180, .2155), (.0120, .2180), (0, .2185)], n, (0, 0, 0), (0, 0, 1), 'paint_main')
+    b = part('beer_bottle', bottle(True)+beer_label()); n = 28; o = lathe([(.0228, .1985), (.0248, .1990), (.0244, .2060), (.0208, .2155), (.0140, .2180), (0, .2185)], n, (0, 0, 0), (0, 0, 1), 'paint_main')
     for i, v in enumerate(o.data.vertices):
         if v.co.z < .2065: k = 1.10 if (i % n) % 2 else .99; v.co.x *= k; v.co.y *= k
     part('cap', [o], (0, 0, .1985), b); grip('grip_r', (0, 0, .085), parent=b); grip('grip_l', (0, 0, .085), parent=b); return b
 @prop
 def beer_bottle_empty():
-    b = part('beer_bottle_empty', bottle(False)+beer_label(True)+[lathe([(.0125, .2105), (0, .205)], 10, (0, 0, 0), (0, 0, 1), 'eye_amber_d')]); grip('grip_r', (0, 0, .085), parent=b); grip('grip_l', (0, 0, .085), parent=b); return b
+    b = part('beer_bottle_empty', bottle(False)+beer_label(True)+[lathe([(.0150, .2105), (0, .205)], 10, (0, 0, 0), (0, 0, 1), 'eye_amber_d')]); grip('grip_r', (0, 0, .085), parent=b); grip('grip_l', (0, 0, .085), parent=b); return b
 def jag(prof, n, lo, hi, seed, up=1):
     """A piece of the bottle ending in teeth: a thick shell; the broken edge is paler."""
     r = random.Random(seed); e = [r.uniform(lo, hi) if i % 2 else (lo+hi)/2-up*(hi-lo)*.45 for i in range(n)]; rows = []
@@ -82,7 +82,7 @@ def jag(prof, n, lo, hi, seed, up=1):
 @prop
 def beer_broken_neck():
     """What stays in the hand. Its origin is where the bottle's was."""
-    o = part('beer_broken_neck', [jag([(.0150, .198), (.0150, .186), (.0168, .168), (.0245, .150), (.0335, .128)], 14, .062, .118, 3, -1), lip()], sharp=35); o.data.transform(Matrix.Translation((0, 0, -.062))); grip('grip_r', (0, 0, .105), parent=o); grip('grip_l', (0, 0, .105), parent=o); return o
+    o = part('beer_broken_neck', [jag([(.0178, .198), (.0182, .170), (.0215, .154), (.0290, .140), (.0345, .122)], 14, .062, .112, 3, -1), lip(), lathe([(.0228, .1985), (.0248, .1990), (.0244, .2060), (.0208, .2155), (.0140, .2180), (0, .2185)], 14, (0, 0, 0), (0, 0, 1), 'paint_main')], sharp=35); o.data.transform(Matrix.Translation((0, 0, -.062))); grip('grip_r', (0, 0, .105), parent=o); grip('grip_l', (0, 0, .105), parent=o); return o
 @prop
 def beer_broken_base():
     return part('beer_broken_base', [jag([(.0005, .006), (.024, .006), (.030, 0), (.0345, .004), (.0355, .012)], 14, .022, .060, 5)], sharp=35)
@@ -151,7 +151,7 @@ def rock(name, size, layers, seed, tilt, n):
         for i in range(7):
             u, v = cn[i], cn[(i+1) % 7]; base += [u.lerp(v, t) for t in ((.08, .5, .92) if n == 21 else (.07, .93))]
         for li, (h, k, m) in enumerate(layers):
-            h = h/tot*Z; e = [1+r.uniform(-.014, .014) for _ in base]; dx, dy = r.uniform(-.012, .012)*X, r.uniform(-.012, .012)*Y; q = min(h*.16, X*.026); rows = []; last = li == len(layers)-1
+            h = h/tot*Z; e = [1+r.uniform(-.014, .014) for _ in base]; dx, dy = r.uniform(-.05, .05)*X, r.uniform(-.05, .05)*Y; q = min(h*.16, X*.026); rows = []; last = li == len(layers)-1
             def ring(inset, zz):
                 out = []
                 for a in range(n):
@@ -161,7 +161,7 @@ def rock(name, size, layers, seed, tilt, n):
                 return out
             rows = [ring(q*1.3, z-.002), ring(q*.3, z+q*.35), ring(0, z+q), ring(X*.004, z+h-q), ring(q*.35, z+h-q*.3), ring(q*1.3, z+h)]
             top = ring(q*1.3, z+h); mid = sum(top, Vector())/n; rows.append([v.lerp(mid, .5)+Vector((0, 0, r.uniform(-.004, .008)*Z*2)) for v in top]); mid = mid+Vector((0, 0, .012*Z))
-            o = kit.grid(rows, m, wrap=True, cap=mid); tint(o, lambda p, nn, z=z, h=h: (.86+.16*max(0, min(1, (p.z-z)/h)))*(1.07 if nn.z > .8 else 1.0)); P.append(o); z += h*.985
+            o = kit.grid(rows, m, wrap=True, cap=mid); tint(o, lambda p, nn, z=z, h=h: (.76+.26*max(0, min(1, (p.z-z)/h)))*(1.20 if nn.z > .8 else 1.0)); P.append(o); z += h*.985
         T = Matrix.Rotation(R(tilt), 4, 'Y') @ Matrix.Rotation(R(tilt*.5), 4, 'X'); move(P, T)
         lo = min(v.co.z for o in P for v in o.data.vertices); g = lo+Z*.10
         for o in P:                                                                       # it has settled: a flat foot
@@ -171,8 +171,8 @@ def rock(name, size, layers, seed, tilt, n):
         else: grip('grip_two_a', (X*.47, 0, Z*.4), parent=o); grip('grip_two_b', (-X*.47, 0, Z*.4), parent=o)
         return o
     return f
-PROPS['rock_small'] = rock('rock_small', (.175, .150, .120), ((.42, .99, 'plaster_red'), (.13, .955, 'plaster_pale'), (.45, 1.0, 'plaster_rock')), 5, 11, 14)
-PROPS['rock_big'] = rock('rock_big', (.50, .41, .35), ((.36, 1.0, 'plaster_red'), (.08, .965, 'plaster_pale'), (.27, 1.0, 'plaster_rock'), (.07, .955, 'plaster_pale'), (.26, .97, 'plaster_red')), 11, 10, 21)
+PROPS['rock_small'] = rock('rock_small', (.175, .150, .125), ((.40, .95, 'plaster_red'), (.17, .80, 'plaster_rock_d'), (.43, 1.0, 'plaster_rock_l')), 5, 14, 14)
+PROPS['rock_big'] = rock('rock_big', (.50, .41, .35), ((.34, 1.0, 'plaster_red'), (.10, .84, 'plaster_rock_d'), (.26, 1.03, 'plaster_rock'), (.08, .85, 'plaster_rock_d'), (.22, .90, 'plaster_rock_l')), 11, 12, 21)
 
 @prop
 def traffic_cone():
@@ -196,50 +196,67 @@ def cattle_skull():
     def f(P):
         Q = P.copy(); Q[:, 0] = np.abs(Q[:, 0]); d = E((0, .105, .150), (.098, .095, .082))(Q)
         for g, k in ((K((0, .06, .135), (0, -.165, .072), .072, .046), .05), (E((0, -.195, .062), (.056, .050, .040)), .03), (E((.076, .055, .172), (.046, .050, .036)), .025), (K((.075, .02, .110), (.045, -.10, .062), .026, .016), .02), (K((.05, .13, .195), (.125, .125, .205), .040, .032), .03)): d = sm(d, g(Q), k)
-        d = lib.smax(d, -E(eye, (.042, .040, .034))(Q), .012); d = lib.smax(d, -E((.021, -.205, .088), (.013, .050, .024))(Q), .008); d = lib.smax(d, -E((0, -.02, .010), (.042, .13, .050))(Q), .012); return lib.smax(d, .006-P[:, 2], .006)
+        d = lib.smax(d, -E(eye, (.058, .050, .046))(Q), .012); d = lib.smax(d, -E((.021, -.205, .088), (.013, .050, .024))(Q), .008); d = lib.smax(d, -E((0, -.02, .010), (.042, .13, .050))(Q), .012); return lib.smax(d, .006-P[:, 2], .006)
     o = sdf(f, (-.18, -.27, -.02), (.18, .24, .27), .0052, 1150, 'toy_bone')
     def col(p, n):
-        q = Vector((abs(p.x), p.y, p.z)); e = Vector(((q.x-eye[0])/.042, (q.y-eye[1])/.040, (q.z-eye[2])/.034)).length; s = Vector(((q.x-.021)/.013, (q.y+.205)/.050, (q.z-.088)/.024)).length; k = min(e, s)
+        q = Vector((abs(p.x), p.y, p.z)); e = Vector(((q.x-eye[0])/.058, (q.y-eye[1])/.050, (q.z-eye[2])/.046)).length; s = Vector(((q.x-.021)/.013, (q.y+.205)/.050, (q.z-.088)/.024)).length; k = min(e, s)
         return (.34, .22, .28) if k < 1.02 else (.62, .50, .52) if k < 1.12 else tuple(c*(.80+.24*min(1, p.z/.17)) for c in (1, .97, .92))
     tint(o, col); P = [o]; t = bvh(P)
     for s in (-1, 1):
-        pts = smooth_path([(s*.115, .125, .204), (s*.185, .118, .212), (s*.262, .098, .240), (s*.315, .070, .295), (s*.325, .050, .360)], 3); n = len(pts); h = tube(pts, [.033*(1-i/(n-1))**.8+.006 for i in range(n)], 'toy_bone_d', 9); tint(h, lambda p, n: (lambda k: (1.0-.60*k, 1.0-.68*k, 1.0-.52*k))(max(0, min(1, (abs(p.x)-.19)/.12)))); P.append(h); P.append(lathe([(.034, -.010), (.0375, 0), (.034, .010)], 11, (s*.128, .1245, .2045), (1, -.05*s, .03*s), 'toy_bone_d', tint=.86))
-        for i in range(4): P.append(box((s*(.026+.0065*i), -.140+.036*i, .018), (.020, .031, .034), 'toy_bone', .007, tint=.92))
-    P += [ribbon(q, w, lambda a, b, l=0: (lambda h: (h[0]+Vector((0, 0, .0012))) if h[0] else Vector((a, b, .2)))(t.ray_cast(Vector((a, b, .5)), Vector((0, 0, -1)))), 'toy_marrow', 2) for q, w in (([(.012, .155), (-.002, .120), (.010, .085), (.000, .045)], .0052), ([(-.002, .120), (-.024, .100)], .0042))]
+        pts = smooth_path([(s*.115, .125, .204), (s*.190, .118, .214), (s*.275, .098, .250), (s*.335, .066, .320), (s*.318, .040, .420)] if s > 0 else [(s*.115, .125, .204), (s*.180, .122, .196), (s*.240, .110, .206), (s*.282, .092, .236)], 3); n = len(pts)     # one horn long and curling, one broken short
+        h = tube(pts, [(.036 if s > 0 else .034)*(1-i/(n-1))**.8+(.006 if s > 0 else .017) for i in range(n)], 'toy_bone_d', 9); tint(h, lambda p, n: (lambda k: (1.0-.60*k, 1.0-.68*k, 1.0-.52*k))(max(0, min(1, (abs(p.x)-.19)/.12)))); P.append(h); P.append(lathe([(.034, -.010), (.0375, 0), (.034, .010)], 11, (s*.128, .1245, .2045), (1, -.05*s, .03*s), 'toy_bone_d', tint=.86))
+        for i in range(4):
+            if (s, i) != (1, 1): P.append(box((s*(.026+.0065*i), -.140+.036*i, .018 if (s, i) != (-1, 2) else .013), (.020, .031, .034 if i != 0 else .046), 'toy_bone', .007, (0, 0, R(9*s*(i-1))), tint=.92))     # a tooth is missing
+    P += [ribbon(q, w, lambda a, b, l=0: (lambda h: (h[0]+Vector((0, 0, .0012))) if h[0] else Vector((a, b, .2)))(t.ray_cast(Vector((a, b, .5)), Vector((0, 0, -1)))), 'toy_marrow', 2) for q, w in (([(.012, .155), (-.004, .120), (.012, .085), (-.002, .040), (.008, .0)], .0085), ([(-.004, .120), (-.034, .096)], .0065), ([(.012, .085), (.038, .070)], .0055))]
     o = part('cattle_skull', P, sharp=70); grip('grip_two_a', (.20, .115, .215), (1, 0, 0), o); grip('grip_two_b', (-.20, .115, .215), (1, 0, 0), o); return o
 
 # ---------- money ----------
 def note_art(F, W=.150, H=.066, simple=False):
     """Fifty of something: a cactus in an oval. Nobody's real money."""
-    P = [ribbon([(-W/2+.007+(W-.014)*i/9, -H/2+.006) for i in range(10)], .0022, F, 'cloth_note_d', 1, False), ribbon([(-W/2+.007+(W-.014)*i/9, H/2-.006) for i in range(10)], .0022, F, 'cloth_note_d', 1, False), ribbon([(-W/2+.007, -H/2+.006), (-W/2+.007, H/2-.006)], .0022, F, 'cloth_note_d', 1, False), ribbon([(W/2-.007, -H/2+.006), (W/2-.007, H/2-.006)], .0022, F, 'cloth_note_d', 1, False)]
-    P.append(sheet([(b, -.024*math.sqrt(max(0, 1-(b/.0225)**2)), .024*math.sqrt(max(0, 1-(b/.0225)**2))) for b in (-.0225, -.018, -.010, 0, .010, .018, .0225)], F, 'cloth_note_l', 5)); G = lambda a, b, l=0: F(a, b, l+.0005)
-    P += [ribbon([(0, -.018), (0, .015)], .0075, G, 'cloth_note_d', 1), ribbon([(-.0115, .008), (-.0115, -.002), (-.001, -.004)], .0046, G, 'cloth_note_d', 1), ribbon([(.0115, .011), (.0115, .002), (.001, .000)], .0046, G, 'cloth_note_d', 1)]
-    return P+scrawl('50', F, (-.060, -.013), .026, .0105, .004, .0042, 'cloth_note_d', 2, 0, 2)+scrawl('50', F, (.035, -.013), .026, .0105, .004, .0042, 'cloth_note_d', 2, 0, 2)
+    P = [ribbon([(-W/2+.007+(W-.014)*i/9, -H/2+.006) for i in range(10)], .0022, F, 'cloth_cash_d', 1, False), ribbon([(-W/2+.007+(W-.014)*i/9, H/2-.006) for i in range(10)], .0022, F, 'cloth_cash_d', 1, False), ribbon([(-W/2+.007, -H/2+.006), (-W/2+.007, H/2-.006)], .0022, F, 'cloth_cash_d', 1, False), ribbon([(W/2-.007, -H/2+.006), (W/2-.007, H/2-.006)], .0022, F, 'cloth_cash_d', 1, False)]
+    P.append(sheet([(b, -.024*math.sqrt(max(0, 1-(b/.0225)**2)), .024*math.sqrt(max(0, 1-(b/.0225)**2))) for b in (-.0225, -.018, -.010, 0, .010, .018, .0225)], F, 'cloth_cash_l', 5)); G = lambda a, b, l=0: F(a, b, l+.0005)
+    P += [ribbon([(0, -.018), (0, .015)], .0075, G, 'cloth_cash_d', 1), ribbon([(-.0115, .008), (-.0115, -.002), (-.001, -.004)], .0046, G, 'cloth_cash_d', 1), ribbon([(.0115, .011), (.0115, .002), (.001, .000)], .0046, G, 'cloth_cash_d', 1)]
+    return P+scrawl('50', F, (-.060, -.013), .026, .0105, .004, .0042, 'cloth_cash_d', 2, 0, 2)+scrawl('50', F, (.035, -.013), .026, .0105, .004, .0042, 'cloth_cash_d', 2, 0, 2)
 @prop
 def cash_note():
     """One note, caught by the wind. 0.15 x 0.066, curled; both sides."""
     W, H = .150, .066; N = 10; kx = [-W/2+W*i/N for i in range(N+1)]; kz = [.011+.0085*math.sin(a*38+.4) for a in kx]; f = lambda a, b: float(np.interp(a, kx, kz))
-    F = lambda a, b, l=0: Vector((a, b, f(a, b)+.0004+l)); B = lambda a, b, l=0: Vector((-a, b, f(-a, b)-.0004-l)); P = [sheet([(-H/2, -W/2, W/2), (H/2, -W/2, W/2)], g, 'cloth_note', N) for g in (F, B)]
+    F = lambda a, b, l=0: Vector((a, b, f(a, b)+.0004+l)); B = lambda a, b, l=0: Vector((-a, b, f(-a, b)-.0004-l)); P = [sheet([(-H/2, -W/2, W/2), (H/2, -W/2, W/2)], g, 'cloth_cash_edge', N) for g in (F, B)]
     for g in (F, B):
         G = lambda a, b, l=0, g=g: g(a, b, l+.0007); P += note_art(G)
     o = part('cash_note', P, sharp=80); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_r', (0, -.028, .012), (0, 1, 0), o); return o
+COLOURS.update({'cloth_cash': '#5cb85a', 'cloth_cash_d': '#256b41', 'cloth_cash_l': '#eef2c8', 'cloth_cash_edge': '#b9d98f'})
 @prop
 def cash_roll():
-    """Everybody's money, in a rubber band. 0.13 long, 0.085 thick, along x."""
-    rr = .040; L = .126; r = random.Random(2); n = 26; P = []; Z = rr+.001
-    rows = []
-    for x, k in ((-L/2, .97), (-L/2+.003, 1), (-L*.12, 1), (-.010, .90), (.010, .90), (L*.12, 1), (L/2-.003, 1), (L/2, .97)): rows.append([Vector((x, rr*k*(1+.018*math.sin(3*a))*math.cos(a), Z+rr*k*(1+.018*math.sin(3*a))*math.sin(a))) for a in (2*math.pi*i/n for i in range(n))])
-    P.append(shade(kit.grid(rows, 'cloth_note', wrap=True), .80, 1.06))
-    if sum(p.normal.dot(p.center-Vector((p.center.x, 0, Z))) for p in P[0].data.polygons) < 0: P[0].data.flip_normals()
-    for s in (-1, 1):                                                                    # the ends: note upon note
-        c = Vector((s*L/2, 0, Z)); m = 40; P.append(lathe([(rr*.99, 0), (rr*.90, .0012), (.010, -.002), (.006, -.010), (0, -.010)], n, c, (s, 0, 0), ['cloth_note_l', 'cloth_note_d'], [0, 0, 0, 1])); g = lambda a, b, l=0, s=s, c=c: c+Vector((s*(.0010+l+.0014*0), a*s, b))
-        for t in range(4): q0 = .012+.0068*t; P.append(ribbon([((q0+.0068*i/14)*math.cos(2*math.pi*i/14+t), (q0+.0068*i/14)*math.sin(2*math.pi*i/14+t)) for i in range(14)], .0020 if t % 2 else .0026, g, 'cloth_note_d' if t % 2 else 'cloth_note', 1, False))
-    def on(a, b, l=0): t = b/rr; k = (rr*(1+.018*math.sin(3*(t+1.9))))+.0012+l; return Vector((a, -k*math.sin(t+1.9-math.pi/2)*-1*-1 if 0 else k*math.cos(t+R(118)), Z+k*math.sin(t+R(118))))
-    wrap = lambda a, b, l=0: Vector((a, (rr+.0010+l)*math.cos(math.pi-R(50)-b/rr*-1*-1), Z+(rr+.0010+l)*math.sin(math.pi-R(50)-b/rr)))
-    P.append(sheet([(b, -L/2+.002, L/2-.004) for b in np.linspace(-.034, .034, 7)], lambda a, b, l=0: wrap(a, b, l+.0006), 'cloth_note', 1)); art = lambda a, b, l=0: wrap(a*.80, b, l+.0012)
-    P += scrawl('50', art, (-.066, -.013), .028, .0125, .005, .0050, 'cloth_note_d', 2, 0, 2)+scrawl('50', art, (.032, -.013), .028, .0125, .005, .0050, 'cloth_note_d', 2, 0, 2)+[ribbon(q, .0024, art, 'cloth_note_d', 1, False) for q in ([(-.072, -.028), (.072, -.028)], [(-.072, .028), (.072, .028)])]
-    P.append(tube([(.002*math.sin(a*2), (rr*.93+.003)*math.cos(a), Z+(rr*.93+.003)*math.sin(a)) for a in (2*math.pi*i/22 for i in range(22))], .0062, 'rubber_band', 6, True)); P.append(tube([(.010*math.sin(a+.6), (rr*.94+.005)*math.cos(a), Z+(rr*.94+.005)*math.sin(a)) for a in (2*math.pi*i/22 for i in range(22))], .0055, 'rubber_band', 6, True))
-    o = part('cash_roll', P, sharp=55); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_r', (.0, 0, rr), (1, 0, 0), o); grip('grip_l', (0, 0, rr), (1, 0, 0), o); return o
+    """Everybody's money: a fat lopsided roll of big notes in a red rubber band, one corner come loose. 0.20 long, 0.13 thick, along x."""
+    L = .190; n = 22; Z = .068; T = 2*math.pi; band = .028; P = []
+    def rad(x):                                              # fatter at one end, squeezed where the band bites, bulging beside it
+        d = (x-band)/.020; e = (x-band+.055)/.035
+        return (.057+.007*x/(L/2))*(1-.17*math.exp(-d*d))*(1+.07*math.exp(-e*e))
+    def at(x, a, l=0): q = rad(x)*(1+.035*math.sin(3*a+x*18))+l; return Vector((x, q*math.cos(a), Z+q*math.sin(a)))
+    xs = [-L/2, -L/2+.004]+[float(x) for x in np.linspace(-L/2+.016, L/2-.016, 11)]+[L/2-.004, L/2]
+    body = kit.grid([[at(x, T*i/n, -.004 if k in (0, len(xs)-1) else 0) for i in range(n)] for k, x in enumerate(xs)], 'cloth_cash', wrap=True)
+    if sum(q.normal.dot(q.center-Vector((q.center.x, 0, Z))) for q in body.data.polygons) < 0: body.data.flip_normals()
+    tint(body, lambda q, m: (.80+.26*max(0, min(1, (q.z-Z+.06)/.12)))*(1+.05*math.sin(q.x*190))); P.append(body)
+    for s in (-1, 1):                                        # the ends: note upon note, wound by somebody in a hurry
+        k = rad(s*L/2)-.004; c = Vector((s*L/2, 0, Z))
+        P.append(lathe([(k, 0), (k*.86, .0030), (k*.74, .0005), (k*.62, .0040), (k*.50, .0010), (k*.38, .0045), (k*.26, .0015), (.010, .0030), (.007, -.012), (0, -.012)], n, c, (s, 0, 0), ['cloth_cash_edge', 'cloth_cash_d', 'cloth_cash_l'], [0, 1, 2, 1, 0, 1, 2, 1, 1]))
+    P.append(lathe([(.040, 0), (.041, .020), (.036, .023), (.031, .020), (.031, 0)], n, (-L/2, .004, Z-.003), (-1, .12, .08), ['cloth_cash_l', 'cloth_cash_edge'], [0, 1, 1, 0]))     # the inner notes stick out at one end
+    wrap = lambda a, b, l=0: at(a, R(128)-b/.058, .0012+l)                                 # the outer note, over the top and the front
+    P.append(sheet([(float(b), -L/2+.006, L/2-.010) for b in np.linspace(-.052, .052, 9)], lambda a, b, l=0: wrap(a, b, l+.0004), 'cloth_cash_l', 16))
+    art = lambda a, b, l=0: wrap(a, b, l+.0012); line = [float(a) for a in np.linspace(-L/2+.012, L/2-.016, 9)]
+    P += [ribbon([(a, b) for a in line], .0050, art, 'cloth_cash_d', 1, False) for b in (-.044, .044)]+[ribbon([(a, float(b)) for b in np.linspace(-.044, .044, 5)], .0050, art, 'cloth_cash_d', 1, False) for a in (line[0], line[-1])]
+    P += scrawl('$', art, (-.078, -.026), .052, .034, .0, .0100, 'cloth_cash_d', 2, 0, 5)+scrawl('50', art, (-.036, -.024), .046, .022, .006, .0085, 'cloth_cash_d', 5, .03, 5)
+    P.append(ribbon([(.068+.015*math.cos(q), .017*math.sin(q)) for q in np.linspace(0, T, 11)], .0050, art, 'cloth_cash_d', 1, False)); P.append(ribbon([(.064, 0), (.072, 0)], .010, art, 'cloth_cash_d', 1))
+    vs = []; rows = 7; cols = 4; top = R(128)-.052/.058                                    # its corner has come loose and stands up
+    for u in range(rows):
+        a = -L/2+.006+.085*u/(rows-1); far = .060*(1-u/(rows-1))**.8; q = at(a, top, .0016); t = Vector((0, math.sin(top), -math.cos(top))); m = Vector((0, math.cos(top), math.sin(top)))
+        vs += [q+t*(far*v/(cols-1))+m*(7*(far*v/(cols-1))**2+.010*(far*v/(cols-1))/.06) for v in range(cols)]
+    fs = [(u*cols+v, u*cols+v+1, (u+1)*cols+v+1, (u+1)*cols+v) for u in range(rows-1) for v in range(cols-1)]
+    P.append(mesh(vs, fs, 'cloth_cash_l', fix=False)); P.append(mesh([v-Vector((0, 0, .0008)) for v in vs], [f[::-1] for f in fs], 'cloth_cash', fix=False))
+    hoop = lambda x0, sw, ph, k: [(x0+sw*math.sin(a+ph), (rad(x0)*k+.004)*math.cos(a), Z+(rad(x0)*k+.004)*math.sin(a)) for a in (T*i/24 for i in range(24))]
+    P.append(tube(hoop(band, .006, .0, 1.035), .0090, 'rubber_band', 7, True)); P.append(tube(hoop(band-.004, .020, 1.1, 1.05), .0060, 'rubber_band', 6, True))
+    o = part('cash_roll', P, sharp=55); lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo))); grip('grip_r', (.0, 0, Z), (1, 0, 0), o); grip('grip_l', (0, 0, Z), (1, 0, 0), o); return o
 
 @prop
 def lantern():

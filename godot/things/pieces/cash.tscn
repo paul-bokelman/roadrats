@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://things/models/cash_roll.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
-radius = 0.063
+radius = 0.066
 height = 0.19
 
 [node name="Cash" type="Node3D"]
