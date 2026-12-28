@@ -4,7 +4,7 @@ extends Node
 ## one on every machine: Lashing.give(load, mount, ropes). While a rope holds, the load stays where it stood; jolts work each rope
 ## looser, the load shifts and knocks in the slack, and at the end the rope lets go and lies there as a `rope` thing. Anybody
 ## can tighten a loose one or undo it, and tie a `rope` thing over a load that stands on the deck. The host decides.
-##   Anchors: the nodes of the mount's look called strap_* (one to the left and one to the right make a pair); a Ride without
+##   Anchors: the nodes of the mount's look called anchor_* (one to the left and one to the right make a pair); a Ride without
 ##   any gets two pairs on the edges of its deck.
 ##   Where a rope lies on the load: load.lash_points(rope) -> PackedVector3Array, seen from the load, from its left to its
 ##   right; without that, over the top of its box.
@@ -17,7 +17,7 @@ signal let_go(rope: int, by: Node)              ## every machine: it is off. by:
 const TUNING: LashingTuning = preload("res://cargo/lashing_tuning.tres")
 const NONE := -1.0
 const ROPE := &"rope"
-const ANCHORS := "strap_*"
+const ANCHORS: Array[String] = ["anchor_*", "strap_*"]     ## the first of these that the mount has (the second: models from before the rings)
 const LOOKS_EVERY := 30             ## steps
 
 var load: LooseThing
@@ -85,9 +85,14 @@ func _find_anchors() -> void:
 	var into := mount.look.global_transform.affine_inverse()
 	var left: Array[Vector3] = []
 	var right: Array[Vector3] = []
-	for found: Node in mount.look.find_children(ANCHORS, "Node3D", true, false):
-		var at := into * (found as Node3D).global_position
-		(left if at.x > 0.0 else right).append(at)
+	for called: String in ANCHORS:
+		left.clear()
+		right.clear()
+		for found: Node in mount.look.find_children(called, "Node3D", true, false):
+			var at := into * (found as Node3D).global_position
+			(left if at.x > 0.0 else right).append(at)
+		if not left.is_empty() and not right.is_empty():
+			break
 	if left.is_empty() or right.is_empty():
 		var deck := mount.deck.outline
 		for along: float in [1.0 / 6.0, -1.0 / 6.0]:

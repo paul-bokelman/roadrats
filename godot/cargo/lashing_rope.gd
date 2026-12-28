@@ -90,10 +90,13 @@ func _process(delta: float) -> void:
 	_draw()
 
 
-## A run from an anchor to the load hangs through, and swings out, the looser it is.
-func _hangs(anchor: Vector3, top: Vector3) -> Vector3:
+## A run from an anchor to the load hangs through, and swings out, the looser it is: the points between its ends.
+func _hangs(anchor: Vector3, top: Vector3) -> PackedVector3Array:
 	var numbers := Lashing.TUNING
-	return (anchor + top) * 0.5 + Vector3(signf(anchor.x) * numbers.bows, -numbers.sags, 0.0) * _shown
+	var out := PackedVector3Array()
+	for along: float in [0.25, 0.5, 0.75]:
+		out.append(anchor.lerp(top, along) + Vector3(signf(anchor.x) * numbers.bows, -numbers.sags, 0.0) * (4.0 * along * (1.0 - along) * _shown))
+	return out
 
 
 func _draw() -> void:
@@ -101,10 +104,13 @@ func _draw() -> void:
 	_drawn_at = at
 	var first := at * _over[0]
 	var last := at * _over[-1]
-	var points := PackedVector3Array([_left, _hangs(_left, first)])
+	var points := PackedVector3Array([_left])
+	points.append_array(_hangs(_left, first))
 	for point: Vector3 in _over:
 		points.append(at * point)
-	points.append(_hangs(_right, last))
+	var down := _hangs(_right, last)
+	down.reverse()
+	points.append_array(down)
 	points.append(_right)
 	while _spans.size() < points.size() - 1:
 		var span := _span.duplicate() as Node3D

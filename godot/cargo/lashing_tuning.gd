@@ -3,7 +3,7 @@ extends Resource
 ## How ropes hold a load, work loose and look: lashing_tuning.tres.
 
 @export_group("Tying")
-@export var reaches := 1.6                  ## metres along the deck from the load to a pair of anchors that a rope still spans
+@export var reaches := 2.6                  ## metres along the deck from the load to a pair of anchors that a rope still spans
 @export var upright := 0.94                 ## how far over it may lean and still be tied (the cosine)
 @export var still := 0.5                    ## metres a second over the deck: slower, it can be tied
 @export var holds_fully := 2                ## so many tight ropes and it doesn't move at all
@@ -23,7 +23,7 @@ extends Resource
 @export var knocks_most := 0.9              ## and as loud as it gets
 @export var knocks_every := 0.3             ## seconds
 @export_group("Look")
-@export var sags := 0.22                    ## metres the run to an anchor hangs through when it is about to go
-@export var bows := 0.12                    ## and how far it swings out
+@export var sags := 0.36                    ## metres the run to an anchor hangs through when it is about to go
+@export var bows := 0.16                    ## and how far it swings out
 @export var eases := 6.0                    ## a second: how fast what is seen follows
 @export var grip_thick := 0.16              ## metres: what of a run can be looked at
