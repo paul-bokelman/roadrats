@@ -198,7 +198,7 @@ The small places off the road that are worth stopping for: wrecks, shacks and ca
 
 | To | Use |
 |---|---|
-| Put a run's finds out | A `Finds` node in the place, on every machine: `finds.put_out(places, kinds, seed)`, one find on each place (the middle of its ground), of the kind asked for there (`&"wreck"`, `&"shack"`, `&"camp"`: `Find.KINDS`) |
+| Put a run's finds out | A `Finds` node in the place, on every machine: `finds.setup(road, seed)`, one find on each of `road.finds()` (the middle of its ground), of the kind asked for there (`&"wreck"`, `&"shack"`, `&"camp"`: `Find.KINDS`). Without a road: `finds.put_out(places, kinds, seed)` |
 | Go through them | `finds.all()`: `Find`s, each with its `id` and `kind` |
 | Know where loot may lie | `find.spots()`: four to eight `FindSpot`s. Put a thing down with its foot on the mark, turned as the mark is. `suits` is the biggest thing that fits (`FindSpot.SMALL`, `TWO_HANDS`, `HEAVY`); `high`: it takes a climb or a friend's boost, so the better loot goes there |
 | Know which are found in the dark | `find.lit`: a lantern was left burning there (one or two a run, chosen by `Finds`) |
