@@ -84,7 +84,7 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 - **What sings against it:** the cool colours: `TEAL`, `TURQUOISE`, `MINT`, `AQUA`; then `RED`, `YELLOW`, `PINK` as accents. Whitewash is `WHITE`, tin is `TIN`, rust is `RUST`.
 - **The statue is `MARBLE`**, the palest thing in the valley, with `MARBLE_SHADE` in its folds: it must read from the far end of the truck at night.
 - Blue, red, green and yellow all over belong to the players.
-- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet. Shade is brick at midday, toffee and plum at golden hour, wine at sunset, lilac at dusk and blue at night: never grey, never bright pink.
+- **Nothing is black or grey.** The darkest is `PLUM`; white is cream; metal leans violet. Shade is a dusky brown of the sand's own family by day and at golden hour, a few tones under the lit sand and never purple (squint: an orange and gold desert with cool shadows); wine-brown at sunset, lilac at dusk, blue at night. Tarmac in shade is grey-violet.
 
 ## 5. Light: the day
 `DesertAir.day` runs with the run's clock. The moods are `look/*.tres`; the air blends from each to the next.
@@ -92,7 +92,8 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 | `day` | Mood | Sun | Shade | Sky and air |
 |---|---|---|---|---|
 | 0 | **Midday** | High, white | Short, brick | Soft blue, white clouds, cream haze |
-| 0.6 | **Golden hour** | Low, amber | Long: toffee on sand, plum on tarmac | Pale gold at the horizon, dust in the light, the haze glows toward the sun |
+| 0.6 | **Golden hour** | Low, amber | Long: dusky brown on sand, grey-violet on tarmac | Pale gold at the horizon, dust in the light, the haze glows toward the sun |
+| 0.7 | *(late, on the way)* | Lower, orange | Longer | Peach all over: it keeps the sky from passing through mauve |
 | 0.8 | **Sunset** | On the horizon, huge, red-orange | Very long, wine | On fire: gold below, orange, deep red above; burning clouds. No pink, no violet |
 | 0.85 | *(afterglow, on the way)* | Just gone: the last red on the walls | Violet | An orange horizon under a dusky blue: it keeps the sky from passing through pink |
 | 0.9 | **Dusk** | Gone; a peach afterglow where it set | None: even lilac light | Deep blue above, lilac, one muted rose band on the horizon; the first stars, the moon |

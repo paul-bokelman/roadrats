@@ -8,11 +8,12 @@ extends Node3D
 const MIDDAY: AirMood = preload("res://look/midday.tres")
 const GOLDEN: AirMood = preload("res://look/golden.tres")
 const SUNSET: AirMood = preload("res://look/sunset.tres")
+const LATE: AirMood = preload("res://look/late.tres")             ## (between golden hour and sunset: without it the sky passes through mauve)
 const AFTERGLOW: AirMood = preload("res://look/afterglow.tres")   ## (between sunset and dusk: without it the sky passes through pink)
 const DUSK: AirMood = preload("res://look/dusk.tres")
 const NIGHT: AirMood = preload("res://look/night.tres")
-const MOODS: Array[AirMood] = [MIDDAY, GOLDEN, SUNSET, AFTERGLOW, DUSK, NIGHT]
-const TIMES: PackedFloat32Array = [0.0, 0.6, 0.8, 0.85, 0.9, 1.0]      ## when each mood is whole
+const MOODS: Array[AirMood] = [MIDDAY, GOLDEN, LATE, SUNSET, AFTERGLOW, DUSK, NIGHT]
+const TIMES: PackedFloat32Array = [0.0, 0.6, 0.7, 0.8, 0.85, 0.9, 1.0]      ## when each mood is whole
 const GOLDEN_AT := 0.6
 const DUSK_AT := 0.9                      ## the sun's light is out; after it the moon's comes up
 const STEPS := 400.0                      ## a change of light redraws the fill light: only this fine
