@@ -149,7 +149,12 @@ func test_troubles_and_finds() -> void:
 			check(off > 18.0 and off < 122.0, "%s: %s lies %d m off the road" % [name, find.id, off])
 			check(find.kind in RoadExtras.FIND_KINDS, "%s: %s is a %s" % [name, find.id, find.kind])
 			check(find.place.basis.z.dot(road.at(find.metres).origin - find.place.origin) > 0.0, "%s: %s looks at the road" % [name, find.id])
-		eq(road.tracks.size(), finds.size(), "%s: a track to each find" % name)
+		var rounds := troubles.filter(func(one: RoadTrouble) -> bool: return not one.track.is_empty()).size()
+		eq(road.tracks.size(), finds.size() + rounds, "%s: a track to each find, and round each washout that is right across" % name)
+		for one: RoadTrouble in troubles:
+			if one.kind == &"washout" and absf(one.way[0].y) > 5.3:
+				check(not one.track.is_empty() and road.kind_at(one.at) != RoadStretch.Kind.CANYON and road.kind_at(one.at) != RoadStretch.Kind.CLIMB,
+						"%s: the way round the washout at %d m leaves the road where there is no room" % [name, one.at])
 
 
 func test_rough_road_is_rough_only_where_it_says() -> void:

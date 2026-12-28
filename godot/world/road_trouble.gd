@@ -19,6 +19,7 @@ var across := Vector2.ZERO
 var rocks := PackedVector3Array()
 ## The way past, for a script driver: metres along (x) and metres across to steer for (y), in order.
 var way := PackedVector2Array()
+var track := PackedVector2Array() ## a washout right across the road: the way round it on the map, worn by others (it is in road.tracks too)
 
 
 ## How fast to take it.

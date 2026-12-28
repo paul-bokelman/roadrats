@@ -62,7 +62,7 @@ static func _add_troubles(road: Road, dice: RandomNumberGenerator, pitches: Arra
 		one.hard = lerpf(0.35, 1.0, from / road.length)
 		one.phase = dice.randf() * TAU
 		match kind:
-			&"washout": _washout(one, dice)
+			&"washout": _washout(road, one, dice)
 			&"rocks": _rocks(one, dice)
 		list.append(one)
 		last = kind
@@ -98,15 +98,30 @@ static func _is_free(road: Road, list: Array[RoadTrouble], from: float, to: floa
 
 
 ## A ditch across part of the road, or across all of it and well beyond on one side.
-static func _washout(one: RoadTrouble, dice: RandomNumberGenerator) -> void:
+static func _washout(road: Road, one: RoadTrouble, dice: RandomNumberGenerator) -> void:
 	one.at = (one.from + one.to) * 0.5
 	one.gap = lerpf(T.trouble_gap.x, T.trouble_gap.y, one.hard) * dice.randf_range(0.85, 1.0)
 	var side := 1.0 if dice.randf() < 0.5 else -1.0
 	var whole := one.hard > 0.55 and dice.randf() < 0.6
+	# (right across the road only where there is a way round it: open floor on that side, no drop, no canyon)
+	var i := roundi(one.at / Road.STEP)
+	var room := INF
+	for k in range(maxi(i - 20, 0), mini(i + 21, road.points.size())):
+		room = minf(room, (road.room_right[k] if side > 0.0 else road.room_left[k]) if (road.rim_right[k] if side > 0.0 else road.rim_left[k]) > 0.0 else 0.0)
+	whole = whole and room > 36.0 and road.kinds[i] in [Kind.FLATS, Kind.HILLS]
 	var ends := 8.6 if whole else dice.randf_range(0.2, 1.0)
 	one.across = Vector2(-40.0, ends) if side > 0.0 else Vector2(-ends, 40.0)
 	var past := (ends + (3.4 if whole else 2.5)) * side
 	one.way = PackedVector2Array([Vector2(one.at - 13.0, past), Vector2(one.at + 13.0, past)])
+	if whole:
+		# others have gone round it before: their wheels show, and nothing stands in the way
+		var track := PackedVector2Array()
+		for step in 21:
+			var metres := one.at - 34.0 + step * 3.4
+			var out := past * smoothstep(34.0, 13.0, absf(metres - one.at))
+			var at := road.at(metres) * Vector3(out, 0.0, 0.0)
+			track.append(Vector2(at.x, at.z))
+		one.track = track
 
 
 ## Rocks fallen on the road, with a way to wind between them.
@@ -161,6 +176,9 @@ static func _add_finds(road: Road, dice: RandomNumberGenerator) -> void:
 	for n in road._finds.size():
 		road._finds[n].id = StringName("find_%d" % (n + 1))
 		road.tracks.append(road._finds[n].track)
+	for one: RoadTrouble in road.troubles():
+		if not one.track.is_empty():
+			road.tracks.append(one.track)
 
 
 static func _find(road: Road, metres: float, side: float, off: float, dice: RandomNumberGenerator) -> bool:
