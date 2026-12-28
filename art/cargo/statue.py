@@ -153,7 +153,7 @@ def marble(o, cuts=(), gilt=None, deep=None):
             v = me.vertices[me.loops[li].vertex_index].co; t = vein(v)
             col = mixc(RAW, (.40, .36, .42), min(1, 1.6*noise.noise(Vector(v)*11)**2)) if raw else mixc(mixc(mixc(CREAM, GILT, .62 if gold else 0), VIOLET, t*(.3 if gold else .8)), SHADE, .75 if deep is not None and deep(v) else 0)
             a.data[li].color = (*[min(1, x*(kr if raw else k)) for x in col], 1)
-    me.color_attributes.active_color = a; me.materials.append(mat('plaster')); return o
+    me.color_attributes.active_color = a; me.materials.append(mat('marble')); return o
 def flat_colour(o, col, kind, wob=.04):
     me = o.data; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); r = random.Random(o.name)
     for p in me.polygons:

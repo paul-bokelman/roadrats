@@ -7,7 +7,7 @@ The cargo: the game's guy in marble, larger than life and very pleased with hims
 | `statue.py` | Everything: his shapes, the carving, the marble, the export. `blender -b --factory-startup -P statue.py -- [look] [rough]` writes `out/*.glb`; `look` also draws `renders/`; `rough` is coarse and quick. It needs no other folder |
 | `bring.sh` | `out/*.glb` into `godot/cargo/models/`, imported with `look/dress.gd` |
 
-**Conventions** (as in Godot: metres, +Y up, the front faces +Z, his left is +X). Colour is in the corners (sRGB, alpha 1); the materials are the library's by name: `plaster` for the marble (also the dark eyes and the gilding on the wreath), `chrome` for the brass plaque, `cloth` for the rope. No part is skinned or animated.
+**Conventions** (as in Godot: metres, +Y up, the front faces +Z, his left is +X). Colour is in the corners (sRGB, alpha 1); the materials are the library's by name: `marble` for the marble (also the dark eyes and the gilding on the wreath), `chrome` for the brass plaque, `cloth` for the rope. No part is skinned or animated.
 
 **How he is made:** smooth shapes joined (`head`, `body`, `arm_point`, `arm_hip`, `plinth`), meshed, cut down to a few triangles, and whatever is nearly flat made one flat (`carve`): the marks of a chisel. Nothing is mirrored: the plinth's two blocks are turned against each other, one corner is knocked off, one brow is raised, the plaque hangs askew. He leans back from the belly up (`LEAN`): chin up. Where a piece breaks off, both sides are cut by the same plane 3 mm apart (`HEAD_CUT`, `ARM_POINT_CUT`, `ARM_HIP_CUT`) and the faces on it are raw, darker stone.
 
@@ -36,4 +36,4 @@ Hide a node and the break shows on `Body`. Put the loose piece where the node wa
 | `rope_span.glb` | 0.05 x 0.05 x 1.00 | 128 | One metre of rope from the origin along +Z, twisted, in two shades of hemp: scale it along Z between two points |
 | `rope_knot.glb` | 0.13 x 0.09 x 0.13 | 180 | A knot, origin in its middle |
 
-**Weak:** the marble uses `plaster`, which is matt; a `marble` material from `look` (a little sheen, veins that the shader could add between the vertices) would do more for it. The veins are only as fine as the triangles. The plaque's writing is dashes.
+**Weak:** The veins are only as fine as the triangles. The plaque's writing is dashes.
