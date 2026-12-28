@@ -8,17 +8,19 @@ extends Resource
 @export var wakes_at := 110.0               ## metres from the bridge's middle: farther off it hangs still and costs nothing
 
 @export_group("Stampede")
-@export var cattle := 28                    ## the mass; the strays before it and the calf behind it come on top
+@export var cattle := 50                    ## the mass; the strays before it and the calf behind it come on top
 @export var strays := 3
 @export var herd_pace := 8.0                ## metres a second: what the gallop is drawn for
-@export var herd_long := 54.0               ## metres from the first of the mass to the last
-@export var herd_wide := 3.3                ## metres to each side of its way
+@export var herd_long := 62.0               ## metres from the first of the mass to the last
+@export var herd_wide := 6.2                ## metres to each side of its way: wider than what can be driven on
 @export var cow_mass := 500.0
-@export var cow_slows := 3.0                ## metres a second that one of them takes from the rig at most
-@export var steps_aside := 3.4              ## metres a second, when something is in its way
-@export var sees_ahead := 6.5               ## metres
+@export var cow_slows := 4.5                ## metres a second that one of them takes from the rig at most
+@export var steps_aside := 4.2              ## metres a second, when something is in its way
+@export var sees_ahead := 9.0               ## metres
+@export var minds_to := 3.5                 ## metres a second: a rig no faster than this is run round by every one of them, and never hit
+@export var blind_from := 9.0               ## and from this on none gets out of its way in time
 @export var stubborn := 0.2                 ## the part of them that hardly steps aside
-@export var tramples := 95.0                ## a blow (Hits): over a punch, under the tiger
+@export var tramples := 95.0                ## a blow (Hits): over a punch
 
 @export_group("Dust devil")
 @export var devil_seconds := 32.0

@@ -13,7 +13,7 @@ var is_seen := false                         ## with light and sky
 var desert := Desert.new()
 var truck: Truck
 var trailer: Trailer
-var cage: TigerCage
+var cargo: LooseThing
 var players := Players.new()
 var things := Things.new()
 var events := RoadEvents.new()
@@ -40,10 +40,10 @@ func _ready() -> void:
 	desert.build(with_seed)
 	truck = (load("res://truck/truck.tscn") as PackedScene).instantiate() as Truck
 	trailer = (load("res://truck/trailer.tscn") as PackedScene).instantiate() as Trailer
-	cage = (load("res://tiger/tiger_cage.tscn") as PackedScene).instantiate() as TigerCage
+	cargo = (load("res://truck/heavy_box.tscn") as PackedScene).instantiate() as LooseThing
 	add_child(truck)
 	add_child(trailer)
-	add_child(cage)
+	add_child(cargo)
 	things.name = "Things"
 	add_child(things)
 	players.name = "Players"
@@ -51,11 +51,11 @@ func _ready() -> void:
 	players.add_child(mark)
 	add_child(players)
 	Hands.give_all(players)
-	for thing: Node3D in [truck, trailer, cage, me]:
+	for thing: Node3D in [truck, trailer, cargo, me]:
 		if thing != null:
 			desert.follow(thing)
 	place(before)
-	cage.load_on(trailer)
+	cargo.put_on(trailer, Transform3D(Basis.IDENTITY, Vector3(0.0, trailer.deck_height + 0.02, 0.0)))
 	if me != null:
 		me.local.input.script_intent = PlayerIntent.new()
 		me.local.view.far = Desert.SIGHT

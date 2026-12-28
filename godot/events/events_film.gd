@@ -38,7 +38,7 @@ func _ready() -> void:
 		_racing = TruckControls.new()
 		stage.truck.script_controls = _racing
 	for i in 4:
-		stage.things.put_out(&"beer" if i != 2 else &"meat", Transform3D(Basis.IDENTITY, Vector3(-0.6 + i * 0.4, stage.truck.deck_height + 0.1, -1.2)), Vector3.ZERO, stage.truck)
+		stage.things.put_out(&"beer" if i != 2 else &"water_jug", Transform3D(Basis.IDENTITY, Vector3(-0.6 + i * 0.4, stage.truck.deck_height + 0.1, -1.2)), Vector3.ZERO, stage.truck)
 	match event:
 		&"stampede" when not _args.has("nothing"): stage.events.stampede.goes_on(int(_number("dice", 5.0)), _number("from", 0.0))
 		&"dust_devil": stage.events.devil.goes_on(int(_number("dice", 4.0)), _number("from", 0.0))
