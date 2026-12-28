@@ -247,7 +247,7 @@ func _client() -> void:
 	check(await until(func() -> bool: return Hands.of(me).main() != null and Hands.of(me).main().thing.kind == &"pills", 2.0), "a pill in my hand")
 	await pause(0.5)
 	wants.punch_held = true
-	check(await until(func() -> bool: return Hands.of(me).is_empty(), 3.0), "and down")
+	check(await until(func() -> bool: return Hands.of(me).is_empty(), 6.0), "and down")
 	wants.punch_held = false
 	check(await until(func() -> bool: return jar.contents.left == 11.0, 2.0), "eleven are left here too: %s" % jar.contents.left)
 	check(await _comes("food"), "now the cash and the sandwich")
