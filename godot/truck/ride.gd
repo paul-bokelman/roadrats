@@ -304,6 +304,8 @@ func _seconds() -> float:
 
 func crash(speed: float) -> void:
 	crashed.emit(speed)
+	if speed >= numbers.crash_tosses_from:            # (a hard one throws whoever holds on to nothing, and the load)
+		_throw(minf(speed * numbers.crash_tosses, numbers.tosses_most))
 
 
 ## What moves when people walk against the end of one of these: [] while nobody can push it. (RidePush)
@@ -329,9 +331,14 @@ func _feel(speeding: Vector3, deck_speeding: Vector3, delta: float) -> void:
 ## tosses_from, and what holds on to nothing goes on upwards.
 func _toss() -> void:
 	if -felt.y > numbers.tosses_from and Engine.get_physics_frames() - tossed_step > numbers.tosses_wait * Engine.physics_ticks_per_second:
-		tossed_step = Engine.get_physics_frames()
-		tossed_speed = minf(-felt.y * numbers.tosses, numbers.tosses_most)
-		tossed.emit(tossed_speed)
+		_throw(minf(-felt.y * numbers.tosses, numbers.tosses_most))
+
+
+## What holds on to nothing on it goes up at this speed, in this step (or the next, told between two).
+func _throw(speed: float) -> void:
+	tossed_step = Engine.get_physics_frames() + (0 if Engine.is_in_physics_frame() else 1)
+	tossed_speed = speed
+	tossed.emit(speed)
 
 
 func _follow(delta: float) -> void:

@@ -41,6 +41,8 @@ extends Resource
 @export var crash_from := 2.5               ## metres a second lost at once, more than any brake can
 @export var crash_window := 0.1             ## at once: within so many seconds
 @export var crash_wait := 0.6               ## seconds until the next blow counts
+@export var crash_tosses_from := 6.0        ## a blow this hard throws who holds on to nothing (tossed)
+@export var crash_tosses := 0.3             ## metres a second upwards for each of the blow's
 
 @export_group("Parts that come off")
 @export var part_reach := 3.2               ## metres from a blow, or a jolted wheel, that still feel it

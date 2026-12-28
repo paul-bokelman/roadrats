@@ -29,12 +29,17 @@ func _things_of(kind: StringName) -> Array:
 func test_a_crash_takes_off_what_was_nearest() -> void:
 	var gone: Array[StringName] = []
 	truck.parts.lost.connect(func(id: StringName) -> void: gone.append(id))
+	var thrown: Array[float] = []
+	var throws := func(up: float) -> void: thrown.append(snappedf(up, 0.1))
+	truck.tossed.connect(throws)
 	truck.put_at(track.road.spot(40.0, 0.02))
 	_wall(14.0)
 	truck.set_off(truck.global_basis.z * 16.0)
 	await seconds(3.0)
 	print("    into a wall at 16 m/s: off %s, loose %s" % [gone, truck.parts.parts.filter(func(part: RidePart) -> bool: return part.loose > 0.0).map(func(part: RidePart) -> String: return "%s %.1f" % [part.name, part.loose])])
 	check(&"bumper" in gone and &"hood" in gone, "the bumper and the hood are off: %s" % [gone])
+	truck.tossed.disconnect(throws)
+	check(not thrown.is_empty() and thrown.max() >= 4.0, "and who holds on to nothing is thrown: %s" % [thrown])
 	check(not &"tailgate" in gone and truck.parts.is_on(&"wheel_rl"), "what is at the back stays")
 	check((truck.get_node(^"Bumper") as CollisionShape3D).disabled and not (truck.get_node(^"Tailgate") as CollisionShape3D).disabled, "the bumper is no longer solid, the tailgate is")
 	eq(_things_of(&"part_bumper").size(), 1, "a bumper lies there")
