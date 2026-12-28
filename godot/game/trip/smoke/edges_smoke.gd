@@ -1,14 +1,14 @@
 extends "res://game/trip/smoke/trip_smoke.gd"
 ## Three copies at the edges of a shared run, over a bad line: tools/net_smoke.sh edges. The host drives alone, opens his game from
 ## the pause menu, and his friends come onto the moving truck. Then they leave and come back: from behind the wheel, with the
-## meat in hand, knocked out, as a ghost; while the cage is loose on the road, and while it lies on the ground. All die at once.
-## The tiger is lost, they drive again, the truck is lost, they drive again.
+## beer in hand, knocked out, as a ghost; while the cargo is loose on the road, and while it lies on the ground. All die at once.
+## The statue is lost, they drive again, the truck is lost, they drive again.
 
 const MOVING := "moving: "            ## before a part's name: what is seen from the world isn't compared
 
 var _orders: Array[String] = []       ## client: still to do
-var _cage_was: Array[Array] = []      ## host: on which ride, and where on it, since shortly before the last question
-var _cage_on := 0                     ## client: where the host has the cage: on the ride of this number
+var _cargo_was: Array[Array] = []      ## host: on which ride, and where on it, since shortly before the last question
+var _cargo_on := 0                     ## client: where the host has the cargo: on the ride of this number
 var _came := {}                       ## host: number: how often he has come in
 var _driver: RoadDriver = null
 
@@ -20,7 +20,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if _role == "host" and is_instance_valid(place) and place.is_node_ready() and place.cargo != null:
-		_cage_was.append([place.cargo.ride.number if place.cargo.ride != null else 0, place.cargo.in_frame().origin])
+		_cargo_was.append([place.cargo.ride.number if place.cargo.ride != null else 0, place.cargo.in_frame().origin])
 
 
 # --- The host ----------------------------------------------------------------------------------------------------------
@@ -45,11 +45,11 @@ func _host() -> void:
 	await _stop()
 	await _both("standing")
 	await _leaves_the_wheel()
-	await _leaves_with_the_meat()
-	await _leaves_while_the_cage_slides()
+	await _leaves_with_a_beer()
+	await _leaves_while_the_cargo_is_loose()
 	await _leaves_down_and_dead()
 	await _all_die()
-	await _loses_the_tiger()
+	await _loses_the_statue()
 	await _loses_the_truck()
 
 
@@ -87,31 +87,28 @@ func _leaves_the_wheel() -> void:
 	await _both("he came back")
 
 
-func _leaves_with_the_meat() -> void:
+func _leaves_with_a_beer() -> void:
 	_put_rig(1)
 	await pause(1.5)
 	var friend := _friend(2)
-	var meat := place.things.put_out(&"meat", Transform3D(Basis.IDENTITY, friend.eyes() + friend.facing() * 0.5), Vector3.ZERO)
-	Hands.of(friend).perform(&"pick_up", meat)
-	check(await until(func() -> bool: return _held(friend) == [&"meat"]), "he has the meat")
+	var beer := place.things.put_out(&"beer", Transform3D(Basis.IDENTITY, friend.eyes() + friend.facing() * 0.5), Vector3.ZERO)
+	Hands.of(friend).perform(&"pick_up", beer)
+	check(await until(func() -> bool: return _held(friend) == [&"beer"]), "he has the beer")
 	await pause(1.0)
 	_order(2, "leave")
 	check(await until(func() -> bool: return Net.players.size() == 2, 30.0), "and is gone with it")
 	await pause(1.0)
-	check(is_instance_valid(meat) and meat.held_by == null and meat.visible and meat.is_free(), "it lies where he stood")
-	check(meat.global_position.distance_to(place.truck.global_position) < 25.0, "within reach: %s" % meat.global_position)
-	while place.run.undo_strap():
-		pass
+	check(is_instance_valid(beer) and beer.held_by == null and beer.visible and beer.is_free(), "it lies where he stood")
+	check(beer.global_position.distance_to(place.truck.global_position) < 25.0, "within reach: %s" % beer.global_position)
 	place.cargo.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
-	check(await until(func() -> bool: return place.run.tiger.cage == RunTiger.Cage.OFF, 5.0), "the cage lies on the ground")
+	check(await until(func() -> bool: return not place.run.statue.aboard, 5.0), "the cargo lies on the ground")
 	await _back(2)
-	await _both("he finds the cage on the ground")
+	await _both("he finds the cargo on the ground")
 
 
-func _leaves_while_the_cage_slides() -> void:
-	place.cargo.put_on(place.trailer, place.cargo.stands())
-	_shut_it_in()
-	check(await until(func() -> bool: return place.run.tiger.cage == RunTiger.Cage.ABOARD, 5.0), "it is back on, and loose")
+func _leaves_while_the_cargo_is_loose() -> void:
+	place.load_cargo()
+	check(await until(func() -> bool: return place.run.statue.aboard and place.run.statue.is_loose(), 5.0), "it is back on, and loose")
 	await _sit(0)
 	_friend(2).move_to(place.truck, Vector3(0.0, place.truck.deck_height + 0.05, -0.5))
 	_order(1, "leave")
@@ -123,20 +120,11 @@ func _leaves_while_the_cage_slides() -> void:
 	await _both(MOVING + "loose")
 	await _stop()
 	place.truck.seats.empty(me)
-	place.cargo.put_on(place.trailer, place.cargo.stands())
-	_shut_it_in()
+	place.load_cargo()
 	await pause(0.5)
-	while place.run.fasten_strap():
-		pass
+	place.run.statue_loaded()
+	place.run.statue_roped(RunTuning.standard().ropes)
 	await _both("tied down again")
-
-
-## However it got out: a fall flings the door open.
-func _shut_it_in() -> void:
-	place.load_._cargo.shut_in()
-	place.run.shut_door()
-	place.run.set_latch(true)
-	place.run.tiger.hunger = 0.0
 
 
 func _leaves_down_and_dead() -> void:
@@ -171,15 +159,10 @@ func _all_die() -> void:
 	await _both("all back")
 
 
-func _loses_the_tiger() -> void:
-	while place.run.undo_strap():
-		pass
-	place.cargo.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
-	check(await until(func() -> bool: return place.run.tiger.cage == RunTiger.Cage.OFF, 5.0), "the cage is off")
-	place.put_rig(place.run.truck.metres + 400.0)
-	check(await until(func() -> bool: return place.run.is_over(), 5.0), "and they drove away from it")
-	eq_loss(RunEnding.Loss.TIGER_LEFT)
-	await _ended("lost the tiger")
+func _loses_the_statue() -> void:
+	check(place.run.statue_lost() and place.run.is_over(), "the statue is gone for good")
+	eq_loss(RunEnding.Loss.STATUE_LOST)
+	await _ended("lost the statue")
 
 
 func _loses_the_truck() -> void:
@@ -212,10 +195,10 @@ func _ended(part: String) -> void:
 	await _both("again after: " + part)
 
 
-## On the bad line word of the cage may take seconds: they wait for it, and say how long.
+## On the bad line word of the cargo may take seconds: they wait for it, and say how long.
 func _tell(part: String) -> void:
-	_cage_was = _cage_was.slice(-40)                   # (half a second: what they are shown is that old)
-	Net.tell_all(self, &"expect_cage", [place.cargo.ride.number if place.cargo.ride != null else 0])
+	_cargo_was = _cargo_was.slice(-40)                   # (half a second: what they are shown is that old)
+	Net.tell_all(self, &"expect_cargo", [place.cargo.ride.number if place.cargo.ride != null else 0])
 	super(part)
 
 
@@ -272,29 +255,29 @@ func _compare(part: String, theirs: Dictionary) -> void:
 	var mine := _state()
 	var seen := theirs.duplicate()
 	if part.begins_with(MOVING):
-		for what: String in ["truck", "trailer", "cargo", "tiger", "gas", "damage", "people", "hands"]:
+		for what: String in ["truck", "trailer", "cargo", "gas", "people", "hands"]:
 			seen[what] = mine[what]
-	var off := (mine["cage_in"] as Vector3).distance_to(theirs["cage_in"] as Vector3)
+	var off := (mine["cargo_in"] as Vector3).distance_to(theirs["cargo_in"] as Vector3)
 	if part.begins_with(MOVING):
 		# (it may slide, or fall off, while their word is on its way: they saw it where it was a moment ago)
 		off = INF
-		for was: Array in _cage_was:
-			if was[0] == theirs["cage_on"]:
-				off = minf(off, (was[1] as Vector3).distance_to(theirs["cage_in"] as Vector3))
-		seen["cage_on"] = mine["cage_on"]
-	print("[measured] %s: the cage is %.1f cm apart, seen from what it is on" % [part, off * 100.0])
-	check(off < (0.3 if part.begins_with(MOVING) else 0.01), "%s: the cage is in the same place" % part)
-	seen["cage_in"] = mine["cage_in"]
+		for was: Array in _cargo_was:
+			if was[0] == theirs["cargo_on"]:
+				off = minf(off, (was[1] as Vector3).distance_to(theirs["cargo_in"] as Vector3))
+		seen["cargo_on"] = mine["cargo_on"]
+	print("[measured] %s: the cargo is %.1f cm apart, seen from what it is on" % [part, off * 100.0])
+	check(off < (0.3 if part.begins_with(MOVING) else 0.01), "%s: the cargo is in the same place" % part)
+	seen["cargo_in"] = mine["cargo_in"]
 	super(part, seen)
 
 
 func _state() -> Dictionary:
 	var out := super()
-	out["cage_on"] = place.cargo.ride.number if place.cargo.ride != null else 0
-	out["cage_in"] = place.cargo.in_frame().origin
+	out["cargo_on"] = place.cargo.ride.number if place.cargo.ride != null else 0
+	out["cargo_in"] = place.cargo.in_frame().origin
 	out["ghosts"] = place.run.crew.map(func(each: RunPerson) -> bool: return place.player_of(each.who) != null and place.player_of(each.who).ghost)
 	out["down"] = place.run.crew.map(func(each: RunPerson) -> bool: return place.player_of(each.who) != null and place.player_of(each.who).down)
-	out["meat"] = Thing.all.filter(func(each: Thing) -> bool: return each.kind == &"meat" and place.is_ancestor_of(each)).size()
+	out["beer"] = Thing.all.filter(func(each: Thing) -> bool: return each.kind == &"beer" and place.is_ancestor_of(each)).size()
 	out["driver"] = place.truck.seats.driver().slot if place.truck.seats.driver() != null else -1
 	out["board"] = (place.ending.board.get_node(^"%Title") as Label).text if place.ending.board != null else ""
 	return out
@@ -307,16 +290,16 @@ func begin(part: String) -> void:
 	if _role != "client" or place == null:
 		return
 	var from := Time.get_ticks_msec()
-	await until(func() -> bool: return (place.cargo.ride.number if place.cargo.ride != null else 0) == _cage_on, 20.0)
+	await until(func() -> bool: return (place.cargo.ride.number if place.cargo.ride != null else 0) == _cargo_on, 20.0)
 	if Time.get_ticks_msec() - from > 100:
-		print("[measured] client %d, %s: %.1f s more until it heard of the cage" % [_number, part, (Time.get_ticks_msec() - from) / 1000.0])
+		print("[measured] client %d, %s: %.1f s more until it heard of the cargo" % [_number, part, (Time.get_ticks_msec() - from) / 1000.0])
 	if part.contains("lost the") and part.begins_with(MOVING):
 		await until(func() -> bool: return place.ending.board != null)
 	Net.ask_host(self, &"ask_note", [part, _number, _state()])
 
 
-func expect_cage(on: int) -> void:
-	_cage_on = on
+func expect_cargo(on: int) -> void:
+	_cargo_on = on
 
 
 func order(what: String) -> void:
@@ -329,8 +312,8 @@ func _join() -> void:
 	check(await until(func() -> bool: return Net.is_online() and _here() and place.players.me() != null, FIRST_WAIT), "joined over the bad line")
 	_begin()
 	Net.ask_host(self, &"ask_count_me", [_number])
-	check(await until(func() -> bool: return place.cargo._known), "it hears where the cage is")
-	print("[measured] client %d: from asking to come in to hearing of the cage %.1f s" % [_number, (Time.get_ticks_msec() - from) / 1000.0])
+	check(await until(func() -> bool: return place.cargo._known), "it hears where the cargo is")
+	print("[measured] client %d: from asking to come in to hearing of the cargo %.1f s" % [_number, (Time.get_ticks_msec() - from) / 1000.0])
 
 
 func _friend_on_board() -> void:

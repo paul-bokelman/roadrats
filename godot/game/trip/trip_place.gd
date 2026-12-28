@@ -1,12 +1,13 @@
 class_name TripPlace
 extends Node3D
-## One run as a place: the desert of its seed, the six stops on it, the rig, the crew, the rules (TripLink) and what makes
+## One run as a place: the desert of its seed, the stops on it, the rig and its cargo, the crew, the rules (TripLink) and what makes
 ## each rule real (the other nodes). Every machine builds the same from the seed; what has happened since comes from the host.
 ## The rig is these three scenes: the real ones go here.
 
 const TRUCK := "res://truck/truck.tscn"
 const TRAILER := "res://truck/trailer.tscn"
-const CAGE := "res://tiger/tiger_cage.tscn"
+const CARGO := "res://truck/heavy_box.tscn"        ## (A bridge: a plain heavy crate, until cargo/ brings the statue)
+const CARGO_STANDS := Vector3(0.0, 0.02, -0.8)     ## on the trailer, from the middle of its deck
 
 var the_seed := 1                    ## set it before the place enters the tree
 var tuning := TripTuning.standard()
@@ -14,8 +15,7 @@ var way: TripWay
 var stops: Array[Stop] = []          ## as the rules count them
 var truck: Truck
 var trailer: Trailer
-var cargo: TigerCage
-var tiger: Tiger
+var cargo: LooseThing
 var players: Players
 var run: Run:
 	get: return link.run
@@ -87,7 +87,7 @@ func put_rig(along: float) -> void:
 
 ## Host: the cargo stands in its place on the trailer again. For tests and films.
 func load_cargo() -> void:
-	cargo.load_on(trailer)
+	cargo.put_on(trailer, Transform3D(Basis.IDENTITY, CARGO_STANDS + Vector3(0.0, trailer.deck_height, 0.0)))
 
 
 func _stand_the_stops() -> void:
@@ -102,21 +102,18 @@ func _stand_the_stops() -> void:
 func _park_the_rig() -> void:
 	truck = (load(TRUCK) as PackedScene).instantiate() as Truck
 	trailer = (load(TRAILER) as PackedScene).instantiate() as Trailer
-	cargo = (load(CAGE) as PackedScene).instantiate() as TigerCage
+	cargo = (load(CARGO) as PackedScene).instantiate() as LooseThing
 	truck.name = "Truck"
 	trailer.name = "Trailer"
-	cargo.name = "Cage"
+	cargo.name = "Cargo"
 	add_child(truck)
 	add_child(trailer)
 	add_child(cargo)
 	truck.put_at(stops[0].parked(RigWay.nose_of(truck)).translated_local(Vector3.UP * 0.05))
 	truck.handbrake_on = true
 	trailer.put_behind(truck)
-	cargo.load_on(trailer)
-	tiger = Tiger.create(cargo)
-	tiger.name = "Tiger"
-	add_child(tiger)
-	for thing: Node3D in [truck, trailer, cargo, tiger]:
+	load_cargo()
+	for thing: Node3D in [truck, trailer, cargo]:
 		desert.follow(thing)
 
 

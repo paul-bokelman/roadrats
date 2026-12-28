@@ -1,73 +1,54 @@
 class_name TripCargo
 extends Node
-## The cage and the tiger in a run: Cargo joins them to the rules and to the meat; here is the crew's side of it: whom it may hunt
-## and kill, and what the crew is told. Its blows are its own (Hits): the rules hear of whoever lies there from TripPeople.
+## The cargo in a run: tells the rules when it has left the rig and when it is back on, and the crew what has happened to it.
+## (A bridge: until cargo/ brings Cargo and Statue, the cargo is a plain heavy crate that slides off by itself, and is heaved back
+## on from near the trailer by looking at it and pressing use.)
 
-var hatch: Socket:
-	get:
-		return _cargo.hatch
+const LOOKS_EVERY := 12              ## steps
+const HEAVES_WITHIN := 7.0           ## metres from the trailer
 
 var _place: TripPlace
-var _cargo := Cargo.new()
-var _off := false
-var _straps := 0
-var _was_out := false
-var _all_dead := false               ## host
+var _steps := 0
+var _aboard := true                  ## host: as of the last look
+var _told_off := false
+var _heave: Interactable
 
 
 func setup(place: TripPlace) -> void:
 	_place = place
-	_cargo.name = "Cargo"
-	add_child(_cargo)
-	_cargo.setup(place.run, RunTuning.standard(), place.cargo, place.tiger, place.way.metres)
-	_cargo.feeds_on(place.things)
-	place.run.mood_changed.connect(_on_mood)
-	place.run.cage_changed.connect(_on_cage)
-	_off = _lies_off()
-	_straps = place.run.tiger.straps
-	place.tiger.hunts = _may_hunt
-	if Net.is_host():
-		place.tiger.killed.connect(place.people.kill)
-		place.run.person_changed.connect(func(_who: String) -> void:
-			_all_dead = _all_dead or not place.run.crew.any(func(each: RunPerson) -> bool: return each.here and each.is_alive()))
-		place.run.turned_up.connect(_on_turned_up)
+	_heave = place.uses.offer(place.cargo.solid, place.cargo, _on_heave)
+	_heave.prompt = "Heave it on"
+	place.run.statue_changed.connect(_on_statue)
+	_on_statue()
 
 
-func _on_mood(mood: RunTiger.Mood) -> void:
-	match mood:
-		RunTiger.Mood.RESTLESS: _place.hud.say("The tiger is getting hungry. It wants meat.")
-		RunTiger.Mood.ANGRY: _place.hud.say("The tiger is shaking the cage! Feed it.")
-		RunTiger.Mood.OUT: _place.hud.say("The tiger is out! Meat in the cage lures it back.")
-		RunTiger.Mood.CALM: pass
-	if _was_out and mood != RunTiger.Mood.OUT and _place.run.tiger.door_open:
-		_place.hud.say("The tiger is back in. Shut the door!")
-	_was_out = mood == RunTiger.Mood.OUT
+func _physics_process(_delta: float) -> void:
+	_steps += 1
+	if _place == null or not Net.is_host() or _steps % LOOKS_EVERY != 0 or _place.run.is_over():
+		return
+	var crate := _place.cargo
+	var aboard := crate.ride != null
+	if aboard and not _aboard:
+		_place.run.statue_loaded()
+	elif not aboard and (_aboard or crate.is_resting()):
+		_place.run.statue_fell(_place.way.metres(crate.global_position))
+	_aboard = aboard
 
 
-## (A strap that comes off is only heard, a friend may have done it; but the last one lets the cage slide.)
-func _on_cage() -> void:
-	var tiger := _place.run.tiger
-	if _lies_off() and not _off:
-		_place.hud.say("The cage slid off! Go back and heave it on." if tiger.in_cage else "The cage slid off!")
-	elif tiger.straps == 0 and _straps > 0 and tiger.cage == RunTiger.Cage.ABOARD:
-		_place.hud.say("The cage is loose! Tie it down.")
-	_off = _lies_off()
-	_straps = tiger.straps
+func _on_statue() -> void:
+	var off := not _place.run.statue.aboard
+	_heave.enabled = off
+	if off and not _told_off:
+		_place.hud.say("The cargo fell off! Go back and heave it on.")
+	_told_off = off
 
 
-func _lies_off() -> bool:
-	return _place.run.tiger.cage == RunTiger.Cage.OFF
-
-
-## Everybody was dead: they start anew with the tiger in its cage, or it would kill them all again. Not in one that lies far
-## behind: the run would be lost at once.
-func _on_turned_up(_who: String) -> void:
-	var tiger := _place.run.tiger
-	if _all_dead and tiger.cage == RunTiger.Cage.ABOARD and not tiger.in_cage:
-		_cargo.shut_in()
-	_all_dead = false
-
-
-func _may_hunt(who: Player) -> bool:
-	var person := _place.person(who)
-	return person != null and person.is_alive() and not _place.run.is_over()
+## Host.
+func _on_heave(by: Player) -> void:
+	var crate := _place.cargo
+	if crate.ride != null:
+		return
+	if _place.trailer.truck == null or crate.global_position.distance_to(_place.trailer.global_position) > HEAVES_WITHIN:
+		_place.hud.tell(by, "Bring the trailer nearer.")
+		return
+	_place.load_cargo()

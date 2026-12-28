@@ -1,6 +1,6 @@
 extends Node
 ## Plays a whole run by itself, on the real road and by the real rules: the scripted driver at the wheel, stops where the crew
-## shops, meat and gas and water used as a sensible crew would. It writes down how it went and quits.
+## shops and gas is used as a sensible crew would. It writes down how it went and quits.
 ##   tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=3
 ##   --top=25   how fast it drives where it can        --floor   the pedal down wherever nothing is in the way
 ##   --until=2000   only so many metres                --tuning=res://...   other numbers than the rules' own
@@ -26,8 +26,6 @@ var _began := 0
 var _load_sum := 0.0
 var _load_time := 0.0
 var _clock := Time.get_ticks_usec()
-var _heat_most := 0.0
-var _meat := 0                       ## pieces the crew has with it
 var _can := false                    ## a full one is on the truck
 var _gas_used: Array[float] = []
 var _gas_before := 100.0
@@ -47,18 +45,18 @@ func _ready() -> void:
 	if _args.has("tuning"):
 		_run._tuning = load(_args["tuning"]) as RunTuning
 		_run.truck._tuning = _run._tuning
-		_run.tiger._tuning = _run._tuning
+		_run.statue._tuning = _run._tuning
 	_me = _place.players.me()
 	_me.local.input.script_intent = PlayerIntent.new()
 	_run.ended.connect(_on_ended)
-	_run.mood_changed.connect(func(mood: RunTiger.Mood) -> void: _note("mood %s" % RunTiger.Mood.keys()[mood]))
-	_run.truck_changed.connect(func() -> void: _note("truck: empty %s, steams %s, boiled %s, damage %.2f" % [_run.truck.is_empty(), _run.truck.is_steaming(), _run.truck.boiled, _run.truck.damage]))
+	_run.night_fell.connect(func() -> void: _note("night has fallen"))
+	_run.truck_changed.connect(func() -> void: _note("truck: empty %s, coughs %s, parts off %s" % [_run.truck.is_empty(), _run.truck.coughs(), _run.truck.parts_off]))
 	_run.person_changed.connect(func(who: String) -> void: _note("he: %s, left behind %s, in a seat %s, %.0f m from the truck" % [
 			RunPerson.State.keys()[_run.person(who).state], _run.person(who).is_left, _me.seat != null, _me.global_position.distance_to(_place.truck.global_position)]))
-	(_place.get_node(^"Events") as RoadEvents).cargo_battered.connect(func(speed: float) -> void: _note("the trailer is battered: %.1f m/s" % speed))
 	_place.trailer.crashed.connect(func(speed: float) -> void: _note("the trailer crashes: %.1f m/s" % speed))
 	_place.truck.crashed.connect(func(speed: float) -> void: _note("the truck crashes: %.1f m/s" % speed))
-	_run.cage_changed.connect(func() -> void: _note("cage: straps %d, %s, damage %.2f" % [_run.tiger.straps, RunTiger.Cage.keys()[_run.tiger.cage], _run.tiger.damage]))
+	_run.statue_changed.connect(func() -> void: _note("statue: ropes %d, %s, pieces off %s, along %s" % [
+			_run.statue.roped, "aboard" if _run.statue.aboard else "off at %.0f m" % _run.statue.at, _run.statue.pieces_off, _run.statue.pieces_along]))
 	await get_tree().create_timer(2.0, false, true).timeout
 	_driver.process_physics_priority = -2      # (then this script, then the engine's)
 	process_physics_priority = -1
@@ -83,10 +81,9 @@ func _physics_process(delta: float) -> void:
 	_clock = clock
 	_load_sum += _place.truck.load * delta
 	_load_time += delta
-	_heat_most = maxf(_heat_most, _run.truck.heat)
 	if metres > _next_line:
 		_next_line += SAMPLE
-		_note("gas %.0f heat %.2f hunger %.2f cash %d load %.2f" % [_run.truck.gas, _run.truck.heat, _run.tiger.hunger, _run.cash, _place.truck.load])
+		_note("gas %.0f day %.2f cash %d load %.2f" % [_run.truck.gas, _run.day(), _run.cash, _place.truck.load])
 	if metres > _args.get("until", "1e9").to_float() or _run.now > 3600.0 or _driver.tipped:
 		_finish("tipped over" if _driver.tipped else "stopped")
 		return
@@ -119,17 +116,11 @@ func _process(delta: float) -> void:
 		_pictures.append(delta * 1000.0)
 
 
-## On the way: water or a rest when it steams, meat when it is angry, straps that came off.
+## On the way: the spare can when the tank is low, ropes that came off.
 func _care() -> void:
-	if not _busy and (_run.truck.boiled or _run.truck.heat > 0.92):
-		_rest()
 	_pour(POURS_AT)
-	if _run.tiger.mood() == RunTiger.Mood.ANGRY and _meat > 0 and _run.throw_meat():
-		_meat -= 1
-		_count("meals")
-	if _run.tiger.straps < _run._tuning.straps and _run.tiger.mood() < RunTiger.Mood.ANGRY and _run.tiger.cage == RunTiger.Cage.ABOARD:
-		_run.fasten_strap()
-		_count("straps fastened")
+	if _run.statue.aboard and _run.statue.roped < _run._tuning.ropes and _run.statue_roped(_run._tuning.ropes):
+		_count("ropes tied")
 
 
 func _pour(below: float) -> void:
@@ -137,16 +128,6 @@ func _pour(below: float) -> void:
 		_can = false
 		_count("fills")
 		_gas_before += 50.0
-
-
-func _rest() -> void:
-	_busy = true
-	_count("rests")
-	var from := _run.now
-	while _run.truck.heat > 0.35 and not _run.is_over():
-		await get_tree().physics_frame
-	_note("rested %.0f s" % (_run.now - from))
-	_busy = false
 
 
 func _shop(stop: int) -> void:
@@ -160,10 +141,6 @@ func _shop(stop: int) -> void:
 	_count("fills", int(filled > 0))
 	_pour(LOW)
 	_can = _can or _run.buy(stop, &"can")
-	while _meat < 2 and _run.buy(stop, &"meat"):
-		_meat += 1
-		_count("meat bought")
-	_run.pour_water()
 	_gas_before = _run.truck.gas
 	await get_tree().create_timer(_args.get("shops", "60").to_float(), false, true).timeout
 	_busy = false
@@ -171,17 +148,17 @@ func _shop(stop: int) -> void:
 
 func _on_ended(ending: RunEnding) -> void:
 	for line: RunEnding.Line in ending.lines:
-		print("[run]   %s: %s (%d)" % [line.label, line.value, line.points])
-	_finish("%s, %d points: %s" % ["delivered" if ending.is_delivered() else "lost", ending.total, ending.rank])
+		print("[run]   %s: %s ($%d)" % [line.label, line.value, line.dollars])
+	_finish("%s, $%d: %s" % ["delivered" if ending.is_delivered() else "lost", ending.total, ending.rank])
 
 
 func _finish(how: String) -> void:
 	_gas_used.append(_gas_before - _run.truck.gas)
 	_steps.sort()
 	_pictures.sort()
-	print("[run] seed %d %s at %.0f m of %.0f; %s on the road; %s; load %.2f on average; most heat %.2f; gas %s; strayed %.1f m" % [
+	print("[run] seed %d %s at %.0f m of %.0f; %s on the road; %s; load %.2f on average; day %.2f; gas %s; strayed %.1f m" % [
 			_place.the_seed, how, _run.truck.metres, _run.route.buyer().metres, RunEnding.clock(_run.road_seconds()), _counts,
-			_load_sum / maxf(_load_time, 0.01), _heat_most, _gas_used.map(func(litres: float) -> int: return roundi(litres)), _driver.strayed])
+			_load_sum / maxf(_load_time, 0.01), _run.day(), _gas_used.map(func(litres: float) -> int: return roundi(litres)), _driver.strayed])
 	print("[run] stops at %s" % [_run.route.stops.map(func(stop: RunRoute.Place) -> int: return roundi(stop.metres))])
 	print("[run] ms from one step to the next: %s; pictures ms: %s; it took %d s" % [_spread(_steps), _spread(_pictures), (Time.get_ticks_msec() - _began) / 1000])
 	get_tree().quit()

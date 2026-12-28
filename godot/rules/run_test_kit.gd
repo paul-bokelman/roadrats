@@ -16,54 +16,26 @@ static func tuning() -> RunTuning:
 	out.gas_per_second = 1.0
 	out.can_litres = 40.0
 	out.pump_litres = 10.0
-	out.heat_per_second = 0.02
-	out.day_heat = 1.0
+	out.coughs_below = 0.1
 	out.day_seconds = 1000.0
-	out.cool_driving = 0.0
-	out.cool_resting = 0.01
-	out.steams_at = 0.7
-	out.restarts_at = 0.5
-	out.water_cools = 0.6
-	out.hit_free = 5.0
-	out.hit_damage = 0.02
-	out.repair_share = 0.25
-	out.parts = [&"mirror", &"door", &"hood"]
-	out.hunger_at_start = 0.0
-	out.hunger_per_second = 0.01
-	out.meat_feeds = 0.5
-	out.restless_at = 0.4
-	out.angry_at = 0.7
-	out.stays_seconds = 10.0
-	out.notices_seconds = 4.0
-	out.straps = 2
-	out.strap_seconds = 5.0
-	out.strap_crash = 6.0
-	out.strap_batter = 3.0
-	out.strap_spared = 3.0
-	out.blow_angers = 0.1
-	out.cage_hit_free = 2.0
-	out.cage_hit_damage = 0.1
-	out.break_damage = 0.4
-	out.damage_weakens = 0.2
-	out.cargo_left_metres = 200.0
+	out.parts = [&"wheel_fl", &"door_l", &"hood"]
+	out.ropes = 2
+	out.ropes_most = 4
+	out.statue_pieces = [&"statue_arm_point", &"statue_arm_hip", &"statue_head"]
 	out.cash = 100
-	out.prices = {&"gas": 5, &"can": 20, &"meat": 10, &"beer": 5, &"pills": 5, &"food": 10, &"repair": 30}
+	out.prices = {&"gas": 5, &"can": 20, &"beer": 5, &"pills": 5, &"food": 10}
 	out.sells = {
-		&"diner": PackedStringArray(["meat", "food", "beer", "pills"]),
-		&"gas_station": PackedStringArray(["gas", "can", "repair"]),
+		&"diner": PackedStringArray(["food", "beer", "pills"]),
+		&"gas_station": PackedStringArray(["gas", "can"]),
 	}
 	out.beers_most = 3
 	out.beer_seconds = 20.0
 	out.beer_tough = 0.5
 	out.pill_seconds = 30.0
 	out.pills = [&"huge_head", &"upside_down", &"moon_jumps"]
-	out.points_mood = [400, 300, 200, 100]
-	out.points_cage = 200
-	out.points_crew = 300
-	out.points_truck = 100
-	out.points_time = 100
-	out.fast_seconds = 100.0
-	out.slow_seconds = 300.0
+	out.pay_body = 400
+	out.pay_piece = 100
+	out.pay_daylight = 200
 	out.ranks = [0, 300, 600, 900, 1100]
 	return out
 

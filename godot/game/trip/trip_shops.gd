@@ -6,7 +6,7 @@ extends Node
 ## What somebody drinks or swallows goes to the rules from here.
 
 ## What the goods are once somebody has them in his hand.
-const KINDS: Dictionary[StringName, StringName] = {&"can": &"gas_can", &"meat": &"meat", &"beer": &"beer", &"pills": &"pills"}
+const KINDS: Dictionary[StringName, StringName] = {&"can": &"gas_can", &"beer": &"beer", &"pills": &"pills"}
 const FOOD := &"food"
 const JUG := &"water_jug"
 const JUG_BESIDE := 0.75             ## metres from the barrel's middle, towards the road
@@ -38,7 +38,9 @@ func goods_of(use: Interactable) -> GoodsSpot:
 
 
 func _lay_out(stop: int, goods: GoodsSpot) -> void:
-	if goods.item == GoodsSpot.WATER:
+	if goods.item != GoodsSpot.WATER and not _place.run.sells(stop, goods.item):       # (what nothing sells any more lies there no longer)
+		_put_away(goods)
+	elif goods.item == GoodsSpot.WATER:
 		var barrel := _barrel(_place.stops[stop], goods)
 		_barrels[stop] = barrel
 		_offers_water[stop] = _offer(barrel, barrel, "Water", _draw_water)
@@ -47,6 +49,11 @@ func _lay_out(stop: int, goods: GoodsSpot) -> void:
 		_goods[_offer(model, goods, "Buy", _sell.bind(stop, goods))] = goods
 		if goods.item not in Run.SERVICES:
 			_shelves.append(goods)
+
+
+func _put_away(goods: GoodsSpot) -> void:
+	goods.visible = false
+	goods.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _offer(under: Node, thing: Node3D, prompt: String, does: Callable) -> Interactable:
@@ -83,7 +90,7 @@ func _draw_water(by: Player) -> void:
 		if hold.thing != null and hold.thing.kind == JUG:
 			hold.thing.contents.left = hold.thing.def.amount
 			return
-	_place.hud.tell(by, "That clears the head a little." if _place.run.drink_water(str(by.slot)) else "For the truck, bring the jug.")
+	_place.hud.tell(by, "That clears the head a little." if _place.run.drink_water(str(by.slot)) else "Cool and wet.")
 
 
 func _sell(by: Player, stop: int, goods: GoodsSpot) -> void:
@@ -131,7 +138,7 @@ func _why_not(stop: int, goods: GoodsSpot, steals: bool) -> String:
 		return "Nobody works for free."
 	if not steals and goods.price() > run.cash:
 		return "Not enough cash."
-	return "The tank is full." if goods.item == &"gas" else "Nothing to mend."
+	return "The tank is full." if goods.item == &"gas" else "Not for sale."
 
 
 # --- On every machine --------------------------------------------------------------------------------------------------

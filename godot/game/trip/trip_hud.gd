@@ -1,6 +1,6 @@
 class_name TripHud
 extends Node
-## Tells the HUD what the run is like: gas, heat, cash, where to, who is in trouble, and what the buttons do to the thing he
+## Tells the HUD what the run is like: gas, cash, where to, who is in trouble, and what the buttons do to the thing he
 ## looks at (TripPrompt) and with what he holds (TripHeld). It asks nothing of anybody; Esc opens the pause menu.
 
 const HUD := preload("res://ui/hud/hud.tscn")
@@ -20,6 +20,7 @@ var _since := 0.0                    ## seconds since he sat down, or took what 
 var _has: Object = null              ## that seat, or thing
 var _greeted := false
 var _set_off := false
+var _was_empty := false
 
 
 func setup(place: TripPlace) -> void:
@@ -38,7 +39,7 @@ func setup(place: TripPlace) -> void:
 	Net.voice.talking_changed.connect(hud.set_talking)
 	Net.voice.muted_changed.connect(_on_muted)
 	place.run.stage_changed.connect(_on_stage)
-	place.run.cage_changed.connect(_show_run)
+	place.run.statue_changed.connect(_show_run)
 	_show_run()
 	_show_crew()
 	hud.visibility_changed.connect(_greet)               # (the start menu hides it until he is on his feet)
@@ -49,13 +50,13 @@ func setup(place: TripPlace) -> void:
 func _greet() -> void:
 	if not _greeted and hud.visible and _place.run.stage == Run.Stage.START:
 		_greeted = true
-		hud.say("Take the tiger to the buyer. Get in and drive!", GREETS)
+		hud.say("Take the statue to the buyer before dark. Get in and drive!", GREETS)
 
 
 func _on_stage(stage: Run.Stage) -> void:
 	if stage == Run.Stage.ROAD and _place.run.last_stop == 0 and _greeted and not _set_off:
 		_set_off = true
-		hud.say("Keep the tiger fed and its cage tied down.", GREETS)
+		hud.say("Keep it roped down, and keep the truck together.", GREETS)
 
 
 ## For everybody on this machine.
@@ -71,15 +72,15 @@ func tell(player: Player, words: String) -> void:
 func _show_run() -> void:
 	var run := _place.run
 	var way := _where_to(run)
-	hud.show_trip(run.truck.gas / RunTuning.standard().tank, run.truck.heat, run.truck.is_steaming(), run.cash, way[0] as String, way[1] as float)
+	hud.show_trip(run.truck.gas / RunTuning.standard().tank, 0.0, false, run.cash, way[0] as String, way[1] as float)
 
 
-## Where to, in words, and how far. A cage that lies on the road comes before any stop: without it the run is lost.
+## Where to, in words, and how far. A statue that lies on the road comes before any stop: nothing is delivered without it.
 static func _where_to(run: Run) -> Array:
 	var reach := RunTuning.standard().stop_reach
 	var buyer := run.route.buyer()
-	if run.tiger.cage == RunTiger.Cage.OFF and run.tiger.in_cage:
-		return ["Go back for the cage", absf(run.truck.metres - run.tiger.cage_at)]
+	if not run.statue.aboard and not run.statue.lost:
+		return ["Go back for the statue", absf(run.truck.metres - run.statue.at)]
 	if run.truck.metres >= buyer.metres - reach:
 		return ["Stop here: the buyer", -1.0]
 	for stop: RunRoute.Place in run.route.stops:
@@ -123,10 +124,9 @@ func _on_muted() -> void:
 
 func _on_truck_changed() -> void:
 	var truck := _place.run.truck
-	if truck.is_empty():
-		hud.say("Out of gas. Push!")
-	elif truck.boiled:
-		hud.say("The engine boils. It needs water, or time.")
+	if truck.is_empty() and not _was_empty:
+		hud.say("Out of gas. Bring a can, or push!")
+	_was_empty = truck.is_empty()
 
 
 # --- What he looks at, and holds ----------------------------------------------------------------------------------------

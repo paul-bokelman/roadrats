@@ -4,7 +4,7 @@ extends Node
 ## and all go with him.
 
 const WAIT := 1.5                    ## seconds to see it happen first
-const LOOKS := 10.0                  ## at most, for the buyer to look at the tiger: somebody may floor him on the way
+const LOOKS := 10.0                  ## at most, for the buyer to look at the statue: somebody may floor him on the way
 
 var board: ResultsScreen = null
 

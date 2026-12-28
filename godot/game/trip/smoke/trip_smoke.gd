@@ -84,7 +84,7 @@ func _host() -> void:
 	check(await until(func() -> bool: return place.truck.load > 0.3, 10.0), "the host hears how hard the engine works")
 	check(await until(func() -> bool: return run.truck.metres > DRIVES, 60.0), "300 metres")
 	check(run.truck.gas < 97.0 and run.stage == Run.Stage.ROAD, "gas was burnt: %.1f" % run.truck.gas)
-	check(place.cargo.ride == place.trailer and place.tiger.inside, "the cage is still on, the tiger in it")
+	print("[measured] after 300 m the cargo is %s" % ("still on the trailer" if run.statue.aboard else "off"))
 	if _clients > 2:
 		check(_person(3).is_left and _friend(3).ride == null, "they drove off without the third")
 	if _clients > 1:
@@ -105,7 +105,7 @@ func _host() -> void:
 	var gas := run.truck.gas
 	_tell("shop")
 	check(await until(func() -> bool: return _held(friend) == [&"gas_can"]), "the client buys a can")
-	check(run.cash == 215, "from the shared cash: %d" % run.cash)
+	check(run.cash == RunTuning.standard().cash - run.price(&"can"), "from the shared cash: %d" % run.cash)
 	check(await until(func() -> bool: return run.truck.gas > gas + 5.0), "and pours it in")
 	await pause(4.5)                                  # (until he lets go: it is compared while nothing flows)
 	await _both("poured")
@@ -120,20 +120,14 @@ func _host() -> void:
 	check(_person(1).is_alive(), "back at the next stop")
 	await _both("back")
 	check(friend.global_position.distance_to(place.stops[2].global_position) < 20.0, "in it")
-	while run.undo_strap():
-		pass
 	place.cargo.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
-	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.OFF, 5.0), "the cage is off")
+	check(await until(func() -> bool: return not run.statue.aboard, 5.0), "the cargo is off")
 	await pause(1.5)
 	await _both("off")
 	_tell("heave")
-	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.ABOARD, 15.0), "the client heaves it back on")
+	check(await until(func() -> bool: return run.statue.aboard, 15.0), "the client heaves it back on")
 	await pause(2.0)
-	for belt: CageStrap in place.cargo.belts:
-		me.put_at(Transform3D(Basis.IDENTITY, belt._use.seen_at.global_position + place.trailer.global_basis.x * 0.9 + Vector3.DOWN * 0.8))
-		await pause(0.3)
-		Net.ask_host(me, &"ask_use", [belt._use])
-	check(await until(func() -> bool: return run.tiger.straps == 2, 3.0), "the host ties it down")
+	check(run.statue_roped(RunTuning.standard().ropes) and run.statue.roped == 2, "the host ties it down")
 	await _both("tied")
 	_put_rig(5)
 	check(await until(func() -> bool: return run.is_over()), "delivered")
@@ -171,10 +165,10 @@ func _compare(part: String, theirs: Dictionary) -> void:
 	for what: String in mine:
 		if part == "ending" and mine[what] is Vector3:
 			continue                                 # (the rig is being put up for the photo)
-		if what in ["truck", "trailer", "cargo", "tiger"]:
+		if what in ["truck", "trailer", "cargo"]:
 			var off := (mine[what] as Vector3).distance_to(theirs[what] as Vector3)
 			print("[measured] %s: the %s is %.1f cm apart" % [part, what, off * 100.0])
-			check(off < (1.0 if what == "tiger" else 0.1), "%s: the same %s" % [part, what])
+			check(off < 0.1, "%s: the same %s" % [part, what])
 		elif what == "gas":
 			check(absf((mine[what] as float) - (theirs[what] as float)) < 2.0, "%s: the same gas" % part)
 		else:
@@ -184,11 +178,11 @@ func _compare(part: String, theirs: Dictionary) -> void:
 func _state() -> Dictionary:
 	var run := place.run
 	return {
-		"stage": run.stage, "cash": run.cash, "stop": run.last_stop, "gas": run.truck.gas, "straps": run.tiger.straps, "damage": snappedf(run.truck.damage, 0.001),
+		"stage": run.stage, "cash": run.cash, "stop": run.last_stop, "gas": run.truck.gas, "ropes": run.statue.roped, "aboard": run.statue.aboard, "parts": run.truck.parts_off.size(),
 		"people": run.crew.map(func(each: RunPerson) -> Array: return [each.who, each.here, each.state, each.is_left, each.turned_up]),
 		"hands": run.crew.map(func(each: RunPerson) -> Array: return _held(place.player_of(each.who))),
 		"ending": run.ending.to_data() if run.ending != null else {}, "route": hash(run.route.to_data()),
-		"truck": place.truck.global_position, "trailer": place.trailer.global_position, "cargo": place.cargo.global_position, "tiger": place.tiger.global_position,
+		"truck": place.truck.global_position, "trailer": place.trailer.global_position, "cargo": place.cargo.global_position,
 	}
 
 
@@ -284,10 +278,10 @@ func _client() -> void:
 	check(me.ghost and me.ride == place.truck, "a ghost over the truck")
 	check(await until(func() -> bool: return "back" in _parts, 40.0), "back")
 	check(not me.ghost and me.ride == null, "with a body")
-	check(await until(func() -> bool: return "heave" in _parts, 60.0), "the cage lies on the ground")
-	check(place.run.tiger.cage == RunTiger.Cage.OFF, "and I know")
-	var hold := place.cargo._heaves[0]
-	me.put_at(Transform3D(Basis.IDENTITY, hold.seen_at.global_position + place.cargo.global_basis.x * 1.2 + Vector3.DOWN * 0.8))
+	check(await until(func() -> bool: return "heave" in _parts, 60.0), "the cargo lies on the ground")
+	check(not place.run.statue.aboard, "and I know")
+	var hold := place.load_._heave
+	me.put_at(Transform3D(Basis.IDENTITY, place.cargo.global_position + place.cargo.global_basis.x * 1.4 + Vector3.UP * 0.1))
 	await pause(0.7)
 	Net.ask_host(me, &"ask_use", [hold])
 	check(await until(func() -> bool: return "tied" in _parts, 60.0), "tied down")

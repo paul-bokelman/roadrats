@@ -1,5 +1,5 @@
 extends TestSuite
-## The way, the crew, money and the ends of a run. The truck and the tiger: test_run_truck.gd, test_run_tiger.gd.
+## The way, the crew, money and the ends of a run. The truck and the statue: test_run_truck.gd, test_run_statue.gd.
 
 const Stage := Run.Stage
 const State := RunPerson.State
@@ -9,7 +9,7 @@ func test_a_run_starts_at_the_start_stop() -> void:
 	var run := RunTestKit.start(3)
 	eq([run.stage, run.cash, run.crew.size(), run.last_stop, run.stop_here()], [Stage.START, 100, 3, 0, 0], "stage, cash, crew, stops")
 	RunTestKit.wait(run, 30.0)
-	eq([run.stage, run.road_seconds(), run.tiger.hunger], [Stage.START, 0.0, 0.0], "nothing presses before setting off")
+	eq([run.stage, run.road_seconds(), run.day()], [Stage.START, 0.0, 0.0], "nothing presses before setting off")
 	run.advance(0.1, 0.5, 50.0)
 	eq(run.stage, Stage.ROAD, "set off")
 	RunTestKit.wait(run, 10.0)
@@ -107,24 +107,22 @@ func test_when_only_ghosts_stay_they_are_brought_back() -> void:
 
 func test_buying() -> void:
 	var run := RunTestKit.on_road(1)
-	check(run.buy(1, &"meat"), "on foot, wherever the truck is")
+	check(run.buy(1, &"food"), "on foot, wherever the truck is")
 	eq(run.cash, 90, "paid")
-	check(not run.buy(2, &"meat") and not run.buy(1, &"can") and not run.buy(9, &"meat") and not run.buy(-1, &"meat"), "only what is sold there")
+	check(not run.buy(2, &"food") and not run.buy(1, &"can") and not run.buy(9, &"food") and not run.buy(-1, &"food"), "only what is sold there")
 	run.cash = 9
-	check(not run.buy(1, &"meat"), "a dollar short")
+	check(not run.buy(1, &"food"), "a dollar short")
 	eq(run.cash, 9, "nothing was taken")
 
 
-func test_the_pump_and_the_mechanic_need_the_truck() -> void:
+func test_the_pump_needs_the_truck() -> void:
 	var run := RunTestKit.on_road(1)
 	run.truck.gas = 85.0
-	run.hit_truck(25.0)
-	check(not run.buy(2, &"gas") and not run.buy(2, &"repair") and not run.steal(2, &"gas"), "it isn't there")
+	check(not run.buy(2, &"gas") and not run.steal(2, &"gas"), "it isn't there")
 	RunTestKit.jump(run, 2000.0)
 	check(run.buy(2, &"gas") and run.buy(2, &"gas") and not run.buy(2, &"gas"), "until the tank is full")
 	near(run.truck.gas, 100.0, "gas")
-	check(run.buy(2, &"repair") and run.buy(2, &"repair") and not run.buy(2, &"repair"), "until it is whole")
-	eq([run.cash, run.truck.damage], [30, 0.0], "cash, damage")
+	eq(run.cash, 90, "cash")
 
 
 func test_stealing_angers_that_keeper() -> void:
@@ -132,9 +130,7 @@ func test_stealing_angers_that_keeper() -> void:
 	RunTestKit.jump(run, 2000.0)
 	var angry: Array[int] = []
 	run.keeper_angered.connect(func(stop: int) -> void: angry.append(stop))
-	run.hit_truck(20.0)
-	check(run.steal(1, &"meat") and not run.steal(1, &"can"), "only what is there")
-	check(not run.steal(2, &"repair"), "nobody mends for nothing")
+	check(run.steal(1, &"food") and not run.steal(1, &"can"), "only what is there")
 	run.truck.gas = 50.0
 	check(run.steal(2, &"gas"), "gas")
 	eq([run.cash, run.stolen, angry], [100, [0, 10, 5, 0] as Array[int], [1, 2] as Array[int]], "cash, stolen, angry")
@@ -199,66 +195,23 @@ func test_water_takes_one_beer_away() -> void:
 	eq(run.person("a").beers, 1, "one less")
 
 
-func test_a_good_delivery() -> void:
+func test_a_delivery_ends_the_run() -> void:
 	var run := RunTestKit.on_road(2)
 	var ends: Array[RunEnding] = []
 	run.ended.connect(func(ending: RunEnding) -> void: ends.append(ending))
 	RunTestKit.wait(run, 20.0)
 	RunTestKit.jump(run, 2995.0)
 	eq([run.stage, ends.size(), run.ending.is_delivered()], [Stage.DELIVERED, 1, true], "delivered")
-	eq(_points(run), [400, 200, 300, 100, 100], "tiger, cage, crew, truck, time")
-	eq([run.ending.total, run.ending.rank], [1100, RunEnding.RANKS[4]], "total, rank")
-	check(not run.advance(1.0, 1.0, 0.0) and not run.throw_meat() and not run.die("a") and not run.join("c") \
-			and not run.buy(1, &"meat") and not run.truck_in_ravine() and not run.leave("a"), "nothing happens after the end")
+	check(not run.advance(1.0, 1.0, 0.0) and not run.statue_fell() and not run.die("a") and not run.join("c") \
+			and not run.buy(1, &"food") and not run.truck_in_ravine() and not run.leave("a"), "nothing happens after the end")
 
 
-func test_a_poor_delivery() -> void:
-	var run := RunTestKit.on_road(4)
-	run.cash = 5000
-	run.set_latch(false)
-	run.open_door()
-	run.hit_truck(30.0)
-	RunTestKit.wait(run, 200.0)
-	run.die("a")
-	run.advance(0.1, 0.0, 3000.0, {"b": 1000.0})
-	eq(_points(run), [100, 0, 150, 50, 50], "tiger out, no use for the cage, two of four, half a truck, late; not a cent for cash")
-	eq(run.ending.lines[2].value, "2 of 4 made it", "crew")
-
-
-func test_no_delivery_without_the_cargo() -> void:
-	var run := RunTestKit.on_road(1)
-	run.drop_cage(2900.0)
-	RunTestKit.jump(run, 2900.0)
-	RunTestKit.jump(run, 3000.0)
-	eq([run.stage, run.last_stop], [Stage.STOP, 3], "at the buyer with nothing")
-	run.drop_cage(2992.0)
-	RunTestKit.jump(run, 3000.0)
-	eq(run.stage, Stage.DELIVERED, "dragged to him is delivered")
-
-
-func test_each_way_to_fail() -> void:
-	var ravine := RunTestKit.on_road(1)
-	RunTestKit.jump(ravine, 2520.0)
-	check(ravine.cage_in_ravine(), "the cage goes")
-	eq(_said(ravine), ["The tiger", "Into the ravine", "Rickety bridge", "0:00", "100% of a truck"], "the tiger in the ravine")
-	var left := RunTestKit.on_road(1)
-	left.drop_cage(100.0)
-	RunTestKit.jump(left, 290.0)
-	eq(left.stage, Stage.ROAD, "still time to go back")
-	RunTestKit.jump(left, 310.0)
-	eq(_said(left), ["The tiger", "Nobody went back for it", "690 m before Diner", "0:00", "100% of a truck"], "left behind")
-	var wreck := RunTestKit.on_road(1)
-	RunTestKit.wait(wreck, 65.0)
-	check(wreck.hit_truck(30.0) and wreck.stage == Stage.ROAD and wreck.hit_truck(30.0), "two big ones")
-	eq(_said(wreck), ["The truck", "Driven to pieces", "900 m before Diner", "1:05", "A tiger, no truck"], "wrecked")
+func test_the_truck_in_the_ravine_loses_the_run() -> void:
 	var fell := RunTestKit.on_road(1)
+	RunTestKit.wait(fell, 65.0)
 	check(fell.truck_in_ravine() and not fell.truck_in_ravine(), "once")
-	eq([fell.ending.loss, fell.ending.total, fell.ending.rank], [RunEnding.Loss.TRUCK_IN_RAVINE, 0, ""], "no score")
-	var out := RunTestKit.on_road(1)
-	check(not out.tiger_in_ravine(), "not while it is caged")
-	out.tiger.in_cage = false
-	check(out.cage_in_ravine() and out.stage == Stage.ROAD, "an empty cage is only a pity")
-	check(out.tiger_in_ravine() and out.stage == Stage.FAILED, "the tiger alone")
+	eq([fell.ending.loss, fell.ending.total, fell.ending.rank], [RunEnding.Loss.TRUCK_IN_RAVINE, 0, ""], "nothing paid")
+	eq(_said(fell), ["The truck", "Into the ravine", "900 m before Diner", "1:05"], "what the screen says")
 
 
 func test_a_route_must_make_sense() -> void:
@@ -270,10 +223,6 @@ func test_a_route_must_make_sense() -> void:
 		var places: Array[RunRoute.Place] = []
 		places.assign(bad)
 		check(not RunRoute.new(places).is_sound(), "%d places" % bad.size())
-
-
-func _points(run: Run) -> Array:
-	return run.ending.lines.map(func(line: RunEnding.Line) -> int: return line.points)
 
 
 func _said(run: Run) -> Array:

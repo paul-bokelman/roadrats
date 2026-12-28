@@ -4,8 +4,8 @@ class_name TripJoins
 ## It is called once, on every machine, when all of the place stands and nothing has moved yet. What it offers:
 ##   place.desert            Desert: the ground, the road (place.way.road), the seed (place.the_seed)
 ##   place.way               TripWay: metres(position) along the route, spot(metres)
-##   place.stops             Array[Stop], as the rules count them: 0 the start, 5 the buyer
-##   place.truck, .trailer   the rig;  place.cargo: the TigerCage;  place.tiger
+##   place.stops             Array[Stop], as the rules count them: 0 the start, the last the buyer
+##   place.truck, .trailer   the rig;  place.cargo: what is delivered, a LooseThing (a crate until cargo/ brings the statue)
 ##   place.run               Run: listen to its signals, never change it on a client;  place.link: how it is sent
 ##   place.players, .things  Players, Things
 ##   place.people            TripPeople: knock_down(player, seconds, push), kill(player), on the host
@@ -31,7 +31,6 @@ static func join(place: TripPlace) -> void:
 	events.name = "Events"
 	place.add_child(events)
 	events.setup(place.desert, place.truck, place.trailer)
-	events.cargo_battered.connect(place.run.hit_cage)
 	# menu: what everybody wears
 	Wardrobe.open(place.players)
 	# keepers (player)

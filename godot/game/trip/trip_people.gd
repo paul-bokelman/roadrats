@@ -1,7 +1,7 @@
 class_name TripPeople
 extends Node
 ## The crew's fates: knocked down, dead and a ghost, left behind, back on their feet. knock_down() and kill() are the doors for
-## whatever hurts people (the tiger, cattle, the ravine). The rules decide; the host moves the bodies.
+## whatever hurts people (cattle, the ravine, a friend). The rules decide; the host moves the bodies.
 
 var _place: TripPlace
 var _tuning: TripTuning
@@ -77,9 +77,7 @@ func _on_fallen(body: Node3D) -> void:
 	elif body == _place.truck:
 		run.truck_in_ravine()
 	elif body == _place.trailer and _place.cargo.ride == _place.trailer or LooseThing.of(body) == _place.cargo:
-		run.cage_in_ravine()
-	elif body == _place.tiger.body:
-		run.tiger_in_ravine()
+		run.statue_lost()
 
 
 func _on_person_changed(who: String) -> void:

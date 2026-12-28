@@ -13,7 +13,7 @@ func test_the_start_stands() -> void:
 	check(not place.truck.is_tipped() and place.truck.velocity.length() < 0.05, "and it stands still")
 	check(me.global_position.distance_to(place.truck.global_position) < 10.0, "he is beside it: %.1f m" % me.global_position.distance_to(place.truck.global_position))
 	check(absf(me.global_position.y - place.stops[0].global_position.y) < 0.2, "on the ground")
-	eq(run.truck.damage, 0.0, "nothing has knocked it")
+	eq([run.truck.parts_off.size(), run.statue.aboard, run.statue.roped], [0, true, RunTuning.standard().ropes], "whole, and the cargo roped down")
 	eq(run.crew.size(), 1, "crew")
 
 
@@ -25,7 +25,7 @@ func test_getting_in_and_driving_off_begins_it() -> void:
 	await seconds(2.0)
 	check(place.truck.forward_speed() > 3.0, "it goes: %.1f" % place.truck.forward_speed())
 	check(place.truck.load > 0.3, "the engine works: %.2f" % place.truck.load)
-	check(run.truck.gas < 100.0 and run.truck.heat > 0.0, "gas and heat")
+	check(run.truck.gas < 100.0 and run.day() > 0.0, "gas burns and the day runs")
 
 
 func test_an_empty_tank_stops_it_and_people_push_it() -> void:
@@ -55,11 +55,9 @@ func test_an_empty_tank_stops_it_and_people_push_it() -> void:
 	check(place.truck.velocity.length() < 0.1, "and so does it")
 
 
-func test_a_can_and_water_go_in() -> void:
+func test_a_can_goes_in_and_the_jug_is_filled() -> void:
 	await rig_to(1)
 	run.truck.gas = 10.0
-	run.truck.heat = 1.0
-	run.truck.boiled = true
 	var cash := run.cash
 	await use(goods(1, &"can"))
 	eq(held(), [&"gas_can"], "he has it")
@@ -77,8 +75,13 @@ func test_a_can_and_water_go_in() -> void:
 	eq(held(), [&"water_jug"], "he takes it")
 	await use(place.shops._offers_water[1])
 	eq((jug[0] as Thing).contents.left, 10.0, "filled")
-	await _pour(place.hood.radiator, 8.0)
-	check(run.truck.engine_runs() and run.truck.heat < 0.45, "cool enough: %.2f" % run.truck.heat)
+
+
+func test_it_coughs_before_it_is_empty() -> void:
+	var tank := RunTuning.standard().tank
+	run.truck.gas = tank * RunTuning.standard().coughs_below * 0.5
+	run.advance(0.1, 0.0, run.truck.metres)
+	check(run.truck.coughs() and run.truck.engine_runs(), "nearly dry, and it still runs")
 
 
 ## He stands before it, looks at it and holds the button.
@@ -114,12 +117,13 @@ func test_paying_stealing_and_no_more_than_there_is() -> void:
 	await use(goods(1, &"can"))
 	eq(run.cash, cash, "his hands are full, so nothing is paid")
 	empty_hands()
-	var meat := goods(1, &"meat")
-	await use(meat, true)
+	var beer := goods(1, &"beer")
+	await use(beer, true)
 	eq(run.cash, cash, "stolen")
 	check(run.is_angry(1), "and the keeper knows")
-	check(goods(1, &"meat") != meat, "it is gone from the shelf")
-	eq(held(), [&"meat"], "in his hand")
+	check(goods(1, &"beer") != beer, "it is gone from the shelf")
+	eq(held(), [&"beer"], "in his hand")
+	check(goods(1, &"meat") == null, "what nothing sells any more lies there no longer")
 	empty_hands()
 	await use(goods(1, &"can"))
 	eq(run.cash, cash, "he sells nothing now")
@@ -141,8 +145,8 @@ func test_food_beer_and_pills_reach_the_rules() -> void:
 
 func test_the_button_itself_buys() -> void:
 	await rig_to(1)
-	var meat := goods(1, &"meat")
-	var at := place.shops.goods_of(meat).global_position
+	var beer := goods(1, &"beer")
+	var at := place.shops.goods_of(beer).global_position
 	var front := -place.stops[1].global_basis.z        # (the shop's side of it)
 	me.put_at(Transform3D(Basis.IDENTITY, Vector3(at.x, place.stops[1].global_position.y + 0.1, at.z) + front * 0.95))
 	await seconds(0.3)
@@ -150,10 +154,10 @@ func test_the_button_itself_buys() -> void:
 	me.yaw = atan2(-to.x, -to.z)
 	me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
 	await steps(3)
-	check(place.uses.looked_at != null and place.shops.goods_of(place.uses.looked_at).item == &"meat", "he looks at it: %s of %s" % [me.local.reach.hit, me.local.reach.hit.get_parent() if me.local.reach.hit != null else null])
+	check(place.uses.looked_at != null and place.shops.goods_of(place.uses.looked_at).item == &"beer", "he looks at it: %s of %s" % [me.local.reach.hit, me.local.reach.hit.get_parent() if me.local.reach.hit != null else null])
 	wants.use = true
 	await steps(3)
-	eq(held(), [&"meat"], "and has it")
+	eq(held(), [&"beer"], "and has it")
 
 
 func test_dead_until_the_next_stop() -> void:
@@ -196,86 +200,35 @@ func test_left_behind_and_down() -> void:
 	check(me.global_position.distance_to(place.stops[1].global_position) < 16.0, "really")
 
 
-func test_the_cage_holds_comes_loose_and_is_put_back() -> void:
+func test_the_cargo_falls_off_and_is_heaved_back_on() -> void:
 	place.put_rig(300.0)
 	place.truck.handbrake_on = true
 	await seconds(1.0)
-	var cage := place.cargo
-	check(cage.is_held() and cage.ride == place.trailer and place.tiger.inside, "strapped down, the tiger in it")
-	while run.undo_strap():
-		pass
-	eq(run.tiger.straps, 0, "all undone")
-	check(not cage.is_held(), "loose")
-	cage.put_at(Transform3D(Basis.IDENTITY, place.trailer.global_transform * Vector3(2.6, 0.6, 0.0)))
-	await seconds(2.0)
-	eq(run.tiger.cage, RunTiger.Cage.OFF, "it lies on the road")
-	cage.handled.emit(&"heave", me)
-	await seconds(2.0)
-	eq(run.tiger.cage, RunTiger.Cage.ABOARD, "back on")
-	cage.handled.emit(&"strap", me)
-	check(cage.is_held(), "and a strap holds it")
+	var crate := place.cargo
+	check(crate.ride == place.trailer and run.statue.aboard, "on the trailer")
+	crate.put_at(Transform3D(Basis.IDENTITY, place.trailer.global_transform * Vector3(2.6, 0.6, 0.0)))
+	check(await until(func() -> bool: return not run.statue.aboard, 3.0), "it lies on the road, and the rules know")
+	eq(run.statue.roped, 0, "no rope holds it there")
+	near(run.statue.at, 300.0, "where it lies", 15.0)
+	check(place.hud.hud._notice._words.text.begins_with("The cargo fell off!"), "the crew is told")
+	eq(TripHud._where_to(run)[0], "Go back for the statue", "before any stop")
+	place.load_._on_heave(me)
+	check(await until(func() -> bool: return run.statue.aboard, 3.0), "heaved back on")
+	check(crate.ride == place.trailer, "it stands on the trailer")
 
 
-func test_meat_through_the_hatch() -> void:
-	place.put_rig(300.0)
-	place.truck.handbrake_on = true
-	await seconds(0.5)
-	run.tiger.hunger = 0.65
-	give(&"meat")
-	eq(held(), [&"meat"], "he has some")
-	check(not place.load_.hatch.fits(Hands.of(me).main().thing), "the hatch is shut")
-	place.cargo.set_hatch(true)
-	await seconds(0.2)
-	place.load_.hatch.fill(Hands.of(me).main().thing, me)
-	await seconds(0.1)
-	eq(held(), [], "in it goes")
-	check(await until(func() -> bool: return run.tiger.hunger < 0.3, 4.0), "and is eaten: %.2f" % run.tiger.hunger)
-	check(await until(func() -> bool: return not Thing.all.any(func(each: Thing) -> bool: return each.kind == &"meat"), 15.0), "all of it")
+func test_a_part_lost_and_fitted_reaches_the_rules() -> void:
+	var told := [0]
+	run.truck_changed.connect(func() -> void: told[0] += 1)
+	check(run.part_lost(&"hood") and run.part_fitted(&"hood"), "off and on")
+	eq([told[0], run.truck.parts_off.size(), run.truck.engine_runs()], [2, 0, true], "told twice, whole again, and it runs")
 
 
-func test_the_tiger_put_elsewhere_is_out() -> void:
-	place.put_rig(300.0)
-	place.truck.handbrake_on = true
-	await seconds(0.5)
-	place.tiger.change_cage(false)
-	place.tiger.put_at(place.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(6.0, 0.3, 0.0)))
-	await seconds(0.3)
-	check(not run.tiger.in_cage and not run.tiger.door_open, "the rules know, and the door is still shut")
-	eq(run.tiger.mood(), RunTiger.Mood.OUT, "it rampages")
-	place.tiger.put_in_cage()
-	await seconds(0.3)
-	check(run.tiger.in_cage, "and back")
-
-
-func test_it_kills_and_only_whom_the_rules_let_it() -> void:
-	check(place.tiger.hunts.call(me) as bool, "alive: prey")
-	place.tiger.knock.call(me, 2.0, Vector3.RIGHT)
-	await steps(3)
-	check(me.down, "swiped")
-	check(await until(func() -> bool: return run.person("0").state == RunPerson.State.DOWN, 1.0), "and the rules know")
-	place.tiger.killed.emit(me)
-	eq(run.person("0").state, RunPerson.State.DEAD, "killed")
-	check(not (place.tiger.hunts.call(me) as bool), "a ghost isn't")
-
-
-func test_a_crash_hurts_it() -> void:
-	place.put_rig(300.0)
-	await seconds(1.0)
-	eq(run.truck.damage, 0.0, "whole")
-	place.truck.handbrake_on = false
-	_set_off(12.0)
-	await seconds(0.5)
-	eq(run.truck.damage, 0.0, "setting off isn't a crash")
-	var wall := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = Vector3(8.0, 6.0, 1.0)
-	wall.add_child(shape)
-	place.add_child(wall)
-	wall.global_transform = place.truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 8.0))
-	_set_off(12.0)
-	await seconds(1.5)
-	check(run.truck.damage > 0.05, "a wall is: %.2f" % run.truck.damage)
+func test_at_nightfall_the_run_is_lost() -> void:
+	run.advance(0.1, 0.0, 200.0)
+	run.advance(RunTuning.standard().day_seconds, 0.0, 200.0)
+	eq([run.stage, run.ending.loss], [Run.Stage.FAILED, RunEnding.Loss.NIGHT], "the buyer has left")
+	check(await until(func() -> bool: return place.ending.board != null, 5.0), "the board")
 
 
 ## The trailer with it: alone, the one would jerk the other.
@@ -288,7 +241,7 @@ func test_delivered_then_again() -> void:
 	await rig_to(5)
 	check(await until(func() -> bool: return run.is_over(), 3.0), "it is over once it stands there")
 	check(run.ending != null and run.ending.is_delivered(), "delivered")
-	check(await until(func() -> bool: return place.ending.board != null, 13.0), "the board, once the buyer has looked at the tiger")
+	check(await until(func() -> bool: return place.ending.board != null, 13.0), "the board, once the buyer has looked at the statue")
 	check(UiScreen.any_open(), "is open")
 	App.drive_again()
 	check(App.game.here != place and App.run != run and App.run.stage == Run.Stage.START, "and off again")
@@ -307,34 +260,12 @@ func test_the_truck_in_the_ravine_is_the_end() -> void:
 
 func test_what_is_sent_makes_the_same_run() -> void:
 	run.advance(0.1, 0.5, 200.0)
-	run.steal(1, &"meat")
+	run.steal(1, &"beer")
+	run.part_lost(&"door_l")
+	run.statue_broke(&"statue_head")
 	var copy := Run.start(place.way.route(), [], 1, RunTuning.standard())
 	check(copy.apply_data(bytes_to_var(var_to_bytes(run.to_data()))), "it arrives")
 	eq(copy.to_data(), run.to_data(), "the same")
-
-
-func test_a_hard_crash_tears_a_strap() -> void:
-	place.put_rig(300.0)
-	await seconds(0.5)
-	place.trailer.crashed.emit(3.0)
-	eq(run.tiger.straps, 2, "a bump doesn't")
-	place.trailer.crashed.emit(9.0)
-	place.truck.crashed.emit(9.0)
-	eq(run.tiger.straps, 1, "one, for the truck and the trailer together")
-	check(place.cargo.is_held(), "the other one holds")
-
-
-func test_a_crew_that_was_all_dead_finds_the_tiger_caged() -> void:
-	place.put_rig(300.0)
-	place.truck.handbrake_on = true
-	await seconds(0.5)
-	run.set_latch(false)
-	run.open_door()
-	run.move_tiger(false)
-	place.people.kill(me)
-	check(not run.tiger.in_cage, "it is out")
-	check(await until(func() -> bool: return run.person("0").is_alive(), 12.0), "he is back")
-	check(run.tiger.in_cage and run.tiger.latched and place.tiger.inside, "and it is shut in")
 
 
 func test_water_without_a_jug_sobers() -> void:
@@ -348,48 +279,29 @@ func test_water_without_a_jug_sobers() -> void:
 
 func test_a_friend_isnt_called_what_was_looked_at_before() -> void:
 	var prompt := TripPrompt.new(place)
-	prompt._use(goods(1, &"meat"), false)
+	prompt._use(goods(1, &"beer"), false)
 	check(prompt.title != "" and prompt.worth > 0, "goods have a name and a price")
 	me.pitch = 1.4
 	prompt.look(me)
 	check(prompt.names == null and prompt.title == "" and prompt.worth == 0, "nothing of it is left")
 
 
-## The whole of it on the real road: up the climb with no strap on, stop, back up, heave, tie down, and on to the buyer.
-func test_a_loose_cage_slides_off_on_the_climb_and_the_run_goes_on() -> void:
-	var road := place.way.road
-	var from := 60.0
-	while not (road.kind_at(from) == RoadStretch.Kind.CLIMB and road.at(from + 10.0).origin.y - road.at(from).origin.y > 0.8):
-		from += 10.0
-	place.put_rig(place.way.metres(road.at(from).origin))
+## The whole of it on the real road: the cargo lies on the road, the truck goes back, it is heaved on, and on to the buyer.
+func test_cargo_left_on_the_road_is_fetched_and_the_run_goes_on() -> void:
+	place.put_rig(400.0)
 	await seconds(0.5)
-	while run.undo_strap():
-		pass
-	var driver := RoadDriver.new()
-	add_child(driver)
-	driver.setup(place.truck, place.trailer, road, from)
-	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.OFF, 25.0), "it slides off by itself")
-	check(place.hud.hud._notice._words.text.begins_with("The cage slid off!"), "the crew is told")
-	print("    off after %.0f m, at %.1f m/s" % [road.nearest(place.truck.global_position) - from, place.truck.forward_speed()])
-	driver.queue_free()
-	var controls := TruckControls.new()
-	controls.handbrake = true
-	place.truck.script_controls = controls
-	await until(func() -> bool: return place.truck.velocity.length() < 0.3, 8.0)
-	controls.handbrake = place.cargo.can_heave()
-	controls.go = 0.0 if place.cargo.can_heave() else -0.6
-	check(await until(place.cargo.can_heave, 20.0), "near enough again: %.1f m" % place.cargo.global_position.distance_to(place.trailer.global_position))
-	controls.go = 0.0
-	controls.handbrake = true
-	place.cargo.handled.emit(&"heave", me, -1)
-	check(await until(func() -> bool: return run.tiger.cage == RunTiger.Cage.ABOARD, 4.0), "heaved back on")
-	await seconds(2.0)
-	place.cargo.handled.emit(&"strap", me, 0)
-	place.cargo.handled.emit(&"strap", me, 1)
-	eq(run.tiger.straps, 2, "tied down")
+	place.cargo.put_at(place.way.spot(380.0).translated(Vector3(0.0, 0.5, 0.0)))
+	check(await until(func() -> bool: return not run.statue.aboard, 3.0), "off")
+	await rig_to(5)
+	await seconds(1.0)
+	eq(run.stage, Run.Stage.STOP, "at the buyer with nothing: nothing is delivered, and nothing is lost")
+	place.put_rig(385.0)
+	await seconds(0.5)
+	place.load_._on_heave(me)
+	check(await until(func() -> bool: return run.statue.aboard, 4.0), "heaved back on")
 	await rig_to(5)
 	check(await until(func() -> bool: return run.stage == Run.Stage.DELIVERED, 3.0), "and delivered")
-	check(run.tiger.in_cage and place.cargo.ride == place.trailer, "with the tiger on the trailer")
+	check(place.cargo.ride == place.trailer, "with the cargo on the trailer")
 
 
 func test_the_mute_key_switches_the_microphone_and_the_screen_says_so() -> void:
@@ -430,9 +342,9 @@ func test_the_screen_says_where_to_and_what_the_buttons_do() -> void:
 	give(&"beer")
 	eq(says.call(), ["Drink", "Put down"], "with a beer")
 	eq(TripHeld.lines(place, me, 60.0).size(), 0, "not for ever")
-	run.tiger.cage = RunTiger.Cage.OFF
-	eq(TripHud._where_to(run)[0], "Go back for the cage", "before any stop")
-	run.tiger.cage = RunTiger.Cage.ABOARD
+	run.statue.aboard = false
+	eq(TripHud._where_to(run)[0], "Go back for the statue", "before any stop")
+	run.statue.aboard = true
 	run.truck.metres = run.route.buyer().metres - 5.0
 	eq(TripHud._where_to(run)[0], "Stop here: the buyer", "there")
 	run.truck.metres = run.route.buyer().metres - 500.0

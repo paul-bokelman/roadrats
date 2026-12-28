@@ -1,5 +1,5 @@
 extends TestSuite
-## Gas, heat and damage.
+## Gas and parts.
 
 
 func test_gas_burns_with_the_way_and_the_pedal() -> void:
@@ -32,51 +32,35 @@ func test_part_of_a_can_is_part_of_the_litres() -> void:
 	run.truck.gas = 10.0
 	check(run.pour_can(0.25), "a quarter")
 	near(run.truck.gas, 20.0, "gas")
-	run.advance(60.0, 1.0, 100.0)
-	var hot := run.truck.heat
-	check(run.pour_water(0.5), "half a jug")
-	near(run.truck.heat, hot - 0.3, "heat")
-	check(not run.pour_water(0.0), "nothing is nothing")
+	check(not run.pour_can(0.0), "nothing is nothing")
 
 
-func test_hard_driving_boils_it() -> void:
+func test_it_coughs_before_it_runs_dry() -> void:
 	var run := RunTestKit.on_road(1)
-	run.advance(36.0, 1.0, 100.0)
-	check(run.truck.is_steaming() and run.truck.engine_runs(), "steam first")
-	run.advance(20.0, 1.0, 100.0)
-	check(run.truck.boiled and not run.truck.engine_runs(), "then the engine cuts out")
-	RunTestKit.wait(run, 30.0)
-	check(run.truck.boiled, "a short rest is not enough")
-	RunTestKit.wait(run, 25.0)
-	check(run.truck.engine_runs(), "a longer one is")
+	var told := [0]
+	run.truck_changed.connect(func() -> void: told[0] += 1)
+	run.truck.gas = 12.0
+	run.advance(1.0, 1.0, 110.0)
+	check(not run.truck.coughs(), "not yet: %.1f" % run.truck.gas)
+	run.advance(1.0, 1.0, 120.0)
+	check(run.truck.coughs() and run.truck.engine_runs(), "it coughs and still runs: %.1f" % run.truck.gas)
+	eq(told[0], 1, "told once")
+	run.truck.gas = 0.5
+	run.advance(1.0, 1.0, 130.0)
+	check(run.truck.is_empty() and not run.truck.coughs(), "empty: no cough")
+	eq(told[0], 2, "and told")
 
 
-func test_water_cools_at_once() -> void:
+func test_parts_come_off_and_go_back_on() -> void:
 	var run := RunTestKit.on_road(1)
-	check(not run.pour_water(), "a cold engine needs none")
-	run.advance(60.0, 1.0, 100.0)
-	check(run.truck.boiled and run.pour_water() and run.truck.engine_runs(), "back at once")
-	near(run.truck.heat, 0.4, "heat")
-
-
-func test_the_day_grows_hotter() -> void:
-	var run := RunTestKit.on_road(1)
-	var truck := RunTruck.new(run._tuning)
-	run._tuning.day_heat = 2.0
-	truck.step(10.0, 1.0, 0.0, 0.0)
-	near(truck.heat, 0.2, "morning")
-	truck.step(10.0, 1.0, 0.0, 1.0)
-	near(truck.heat, 0.6, "at its hottest")
-
-
-func test_blows_cost_parts() -> void:
-	var run := RunTestKit.on_road(1)
-	check(not run.hit_truck(5.0), "a bump is nothing")
-	check(run.hit_truck(20.0), "a crash")
-	near(run.truck.damage, 0.3, "damage")
-	eq(run.truck.lost_parts(), [&"mirror"] as Array[StringName], "the first part")
-	run.hit_truck(30.0)
-	eq(run.truck.lost_parts(), [&"mirror", &"door", &"hood"] as Array[StringName], "all of them")
-	RunTestKit.jump(run, 2000.0)
-	run.buy(2, &"repair")
-	eq(run.truck.lost_parts(), [&"mirror", &"door"] as Array[StringName], "one is back on")
+	var told := [0]
+	run.truck_changed.connect(func() -> void: told[0] += 1)
+	check(run.part_lost(&"door_l") and not run.part_lost(&"door_l"), "off, once")
+	check(not run.part_lost(&"chimney"), "only what it has")
+	check(run.part_lost(&"hood"), "another")
+	eq(run.truck.parts_off, [&"door_l", &"hood"] as Array[StringName], "off, in order")
+	check(not run.part_fitted(&"wheel_fl"), "what is on can't be fitted")
+	check(run.part_fitted(&"door_l"), "back on")
+	eq(run.truck.parts_off, [&"hood"] as Array[StringName], "the rest")
+	eq(told[0], 3, "told each time")
+	check(run.truck.engine_runs(), "and it still runs")

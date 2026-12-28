@@ -39,10 +39,8 @@ func tell() -> void:
 		run.stop_reached.emit(stop)
 	if things[&"truck"] != was[&"truck"]:
 		run.truck_changed.emit()
-	if things[&"mood"] != was[&"mood"]:
-		run.mood_changed.emit(things[&"mood"])
-	if things[&"cage"] != was[&"cage"]:
-		run.cage_changed.emit()
+	if things[&"statue"] != was[&"statue"]:
+		run.statue_changed.emit()
 	if things[&"cash"] != was[&"cash"]:
 		run.cash_changed.emit(things[&"cash"])
 	for stop: int in (things[&"stolen"] as Array).size():
@@ -54,16 +52,18 @@ func tell() -> void:
 		if arrivals[who] > int(had.get(who, 0)):
 			run.turned_up.emit(who)
 	if things[&"over"] and not was[&"over"]:
+		if run.ending.loss == RunEnding.Loss.NIGHT:
+			run.night_fell.emit()
 		run.ended.emit(run.ending)
 
 
 static func _things(run: Run) -> Dictionary[StringName, Variant]:
 	var truck := run.truck
-	var tiger := run.tiger
+	var statue := run.statue
 	return {
 		&"stage": run.stage, &"over": run.is_over(), &"last_stop": run.last_stop, &"cash": run.cash, &"stolen": run.stolen.duplicate(),
-		&"truck": [truck.is_empty(), truck.is_steaming(), truck.boiled, truck.damage], &"mood": tiger.mood(),
-		&"cage": [tiger.door_open, tiger.latched, tiger.straps, tiger.damage, tiger.cage, tiger.cage_at],
+		&"truck": [truck.is_empty(), truck.coughs(), truck.parts_off.duplicate()],
+		&"statue": [statue.roped, statue.aboard, statue.at, statue.pieces_off.duplicate(), statue.pieces_along.duplicate(), statue.lost],
 	}
 
 

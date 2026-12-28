@@ -25,6 +25,9 @@ func test_an_ending_travels() -> void:
 	var done := RunTestKit.on_road(2)
 	RunTestKit.jump(done, 3000.0)
 	eq(Run.from_data(done.to_data(), RunTestKit.tuning()).ending.to_data(), done.ending.to_data(), "delivered")
+	var night := RunTestKit.on_road(2)
+	RunTestKit.wait(night, 1001.0)
+	eq(Run.from_data(night.to_data(), RunTestKit.tuning()).ending.loss, RunEnding.Loss.NIGHT, "night")
 
 
 func test_bad_data_changes_nothing() -> void:
@@ -32,7 +35,7 @@ func test_bad_data_changes_nothing() -> void:
 	var good := run.to_data()
 	var bad: Array = [null, [], {}, "run"]
 	for change: Array in [["stage", 9], ["stage", 3], ["now", "late"], ["now", NAN], ["cash", -1], ["cash", 1.5], ["last_stop", 4],
-			["stolen", [1]], ["crew", [{}]], ["crew", null], ["truck", {}], ["tiger", null], ["route", []], ["route", [3]], ["seed", null]]:
+			["stolen", [1]], ["crew", [{}]], ["crew", null], ["truck", {}], ["statue", null], ["statue", {"roped": 2, "aboard": true, "at": 0.0, "off": ["statue_nose"], "along": [], "lost": false}], ["route", []], ["route", [3]], ["seed", null]]:
 		var data := good.duplicate(true)
 		data[change[0]] = change[1]
 		bad.append(data)
@@ -47,17 +50,18 @@ func test_a_copy_gives_the_same_signals() -> void:
 	var on_host := _listen(host)
 	var on_copy := _listen(copy)
 	host.changed.connect(func() -> void: copy.apply_data(host.to_data()))
-	host.set_latch(false)
+	host.statue_roped(1)
+	host.part_lost(&"hood")
 	host.drink_beer("a")
 	host.die("b")
-	host.buy(1, &"meat")
-	host.steal(1, &"meat")
-	host.advance(36.0, 1.0, 150.0)
+	host.buy(1, &"food")
+	host.steal(1, &"food")
+	host.statue_fell()
 	RunTestKit.jump(host, 1000.0)
 	RunTestKit.wait(host, 10.0)
 	host.truck_in_ravine()
 	eq(on_copy, on_host, "the same, in the same order")
-	for name: String in ["stage", "stop", "truck", "mood", "cage", "cash", "keeper", "person", "turned_up", "ended"]:
+	for name: String in ["stage", "stop", "truck", "statue", "cash", "keeper", "person", "turned_up", "ended"]:
 		check(name in on_host, "%s was told" % name)
 	eq(on_host.count("ended"), 1, "ended once")
 
@@ -75,8 +79,8 @@ func _listen(run: Run) -> Array[String]:
 	run.stage_changed.connect(func(_stage: Run.Stage) -> void: heard.append("stage"))
 	run.stop_reached.connect(func(_stop: int) -> void: heard.append("stop"))
 	run.truck_changed.connect(func() -> void: heard.append("truck"))
-	run.mood_changed.connect(func(_mood: RunTiger.Mood) -> void: heard.append("mood"))
-	run.cage_changed.connect(func() -> void: heard.append("cage"))
+	run.statue_changed.connect(func() -> void: heard.append("statue"))
+	run.night_fell.connect(func() -> void: heard.append("night"))
 	run.cash_changed.connect(func(_cash: int) -> void: heard.append("cash"))
 	run.keeper_angered.connect(func(_stop: int) -> void: heard.append("keeper"))
 	run.person_changed.connect(func(_who: String) -> void: heard.append("person"))
@@ -94,10 +98,14 @@ func _busy_run() -> Run:
 	run.die("b")
 	run.knock_down("c", 3.3)
 	run.leave("d")
-	run.steal(1, &"meat")
+	run.steal(1, &"food")
 	run.buy(1, &"beer")
-	run.hit_truck(17.7)
-	run.hit_cage(3.1)
-	run.drop_cage(1000.1)
+	run.found_cash(17)
+	run.part_lost(&"door_l")
+	run.part_lost(&"hood")
+	run.statue_broke(&"statue_head")
+	run.statue_broke(&"statue_arm_hip")
+	run.statue_carries([&"statue_head"])
+	run.statue_fell(1000.1)
 	run.advance(0.3, 0.4, 1093.3, {"a": 950.0})
 	return run

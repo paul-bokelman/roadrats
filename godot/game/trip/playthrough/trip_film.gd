@@ -1,6 +1,6 @@
 extends Node
 ## The run's stations one after the other, to look at: getting in at the start, driving off, coming into a stop, buying gas and
-## stealing meat, the buyer and the results. A script plays him; what is on the screen is what a player sees, but for the
+## stealing a beer, the buyer and the results. A script plays him; what is on the screen is what a player sees, but for the
 ## views from outside.
 ##   tools/film.sh /abs/out.mp4 res://game/trip/playthrough/trip_film.tscn --seconds=62 [--seed=1] [--only=start|stop|shop|buyer]
 
@@ -78,7 +78,7 @@ func _shop() -> void:
 	place.run.truck.gas = minf(place.run.truck.gas, 38.0)
 	place.truck.seats.empty(me)
 	await _seconds(0.5)
-	for item: StringName in [&"gas", &"meat"]:
+	for item: StringName in [&"gas", &"beer"]:
 		var goods := _goods(item)
 		var spot := place.shops.goods_of(goods)
 		var to := _before(spot, item)
@@ -87,7 +87,7 @@ func _shop() -> void:
 		await _walk(to)
 		_look(spot.global_position + Vector3.UP * 0.1)
 		await _seconds(1.0)
-		wants.reach_held = item == &"meat"
+		wants.reach_held = item == &"beer"
 		await _seconds(0.8)
 		for i in (3 if item == &"gas" else 1):
 			wants.use = true
@@ -138,7 +138,7 @@ func _drive(stop: Stop, out: bool) -> void:
 ## Where a customer stands: on the side of it from which nothing is in the way.
 func _before(spot: GoodsSpot, item: StringName) -> Vector3:
 	var stop := place.stops[STOP]
-	var way := -stop.global_basis.z if item == &"meat" else me.global_position - spot.global_position
+	var way := -stop.global_basis.z if item == &"beer" else me.global_position - spot.global_position
 	way.y = 0.0
 	var at := spot.global_position + way.normalized() * 1.0
 	return Vector3(at.x, stop.global_position.y + 0.1, at.z)

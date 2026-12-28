@@ -81,7 +81,7 @@ func _look_around() -> void:
 
 
 func _is_crisis() -> bool:
-	if not _place.tiger.inside or _place.trailer.truck == null or _place.truck.is_tipped():
+	if not _place.run.statue.aboard or _place.trailer.truck == null or _place.truck.is_tipped():
 		return true
 	return _place.run.crew.any(func(each: RunPerson) -> bool:
 		return each.here and (each.state != RunPerson.State.UP or each.is_left))

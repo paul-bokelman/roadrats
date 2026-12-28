@@ -2,24 +2,24 @@ class_name Run
 ## One delivery from setting off to the buyer or to disaster: the charter's rules, with no scenes and no physics. The host
 ## owns it and calls what changes it; the others hold a copy, kept up to date with to_data() and apply_data(), and every
 ## signal comes on both. A call the rules don't allow returns false and changes nothing.
-## Things people carry (meat, cans, bottles) are not kept here: buying says yes, using one is a call of its own.
+## Things people carry (cans, bottles, ropes) are not kept here: buying says yes, using one is a call of its own.
 
-signal changed                                ## anything at all, also what only creeps (gas, heat, hunger, the way)
+signal changed                                ## anything at all, also what only creeps (gas, the day, the way)
 signal stage_changed(stage: Stage)
 signal stop_reached(stop: int)                ## for the first time
-signal truck_changed                          ## empty, steaming, boiled, damaged, repaired
-signal mood_changed(mood: RunTiger.Mood)
-signal cage_changed                           ## door, latch, straps, damage, off the truck
+signal truck_changed                          ## empty, coughing, a part off or on
+signal statue_changed                         ## its ropes, off the rig or on, a piece off, a piece brought along
 signal cash_changed(cash: int)
 signal keeper_angered(stop: int)              ## something was stolen there
 signal person_changed(who: String)            ## his state, his being here, what he drank or swallowed
 signal turned_up(who: String)                 ## put his body beside the truck, on his feet
+signal night_fell                             ## the buyer has left: the run is lost, and ended comes next
 signal ended(ending: RunEnding)
 
 enum Stage { START, ROAD, STOP, DELIVERED, FAILED }
 
-const SERVICES: Array[StringName] = [&"gas", &"repair"]     ## done to the truck, so it must be there; the rest is carried
-const NOT_STOLEN: Array[StringName] = [&"repair"]           ## nobody mends a truck unpaid
+const SERVICES: Array[StringName] = [&"gas"]                ## done to the truck, so it must be there; the rest is carried
+const NOT_STOLEN: Array[StringName] = []                    ## what nobody gets unpaid
 
 var route: RunRoute
 var stage := Stage.START
@@ -30,7 +30,7 @@ var cash := 0
 var stolen: Array[int] = []          ## by stop: what the things taken there would have cost
 var crew: Array[RunPerson] = []      ## in the order they came, the absent included
 var truck: RunTruck
-var tiger: RunTiger
+var statue: RunStatue
 var ending: RunEnding                ## null until it is over
 
 var _tuning: RunTuning
@@ -51,7 +51,7 @@ static func start(the_route: RunRoute, whose: Array[String], chance: int, tuning
 	run.cash = tuning.cash
 	run.stolen.resize(the_route.stops.size())
 	run.truck = RunTruck.new(tuning)
-	run.tiger = RunTiger.new(tuning)
+	run.statue = RunStatue.new(tuning)
 	for who: String in whose:
 		run.crew.append(RunPerson.new(who, tuning))
 	run._news = RunNews.new(run)
@@ -74,6 +74,11 @@ func is_over() -> bool:
 ## Since setting off; 0 before.
 func road_seconds() -> float:
 	return 0.0 if stage == Stage.START else now - set_off_at
+
+
+## How far the day has got: 0 at midday, when the truck sets off, 1 at nightfall, when the buyer leaves.
+func day() -> float:
+	return clampf(road_seconds() / _tuning.day_seconds, 0.0, 1.0)
 
 
 ## The stop the truck stands at, or -1.
@@ -102,13 +107,12 @@ func advance(delta: float, throttle: float, metres: float, on_foot: Dictionary[S
 	if is_over() or delta <= 0.0:
 		return false
 	now += delta
-	truck.step(delta, throttle, metres, clampf(road_seconds() / _tuning.day_seconds, 0.0, 1.0))
-	if stage != Stage.START:
-		tiger.step(now, delta)
+	truck.step(delta, throttle, metres)
 	for each: RunPerson in crew:
 		each.step(now)
 		_judge_left(each, on_foot)
 	_judge_way()
+	_judge_night()
 	_judge_nobody()
 	if _news.is_due() or now - _told_at >= _tuning.tell_seconds:
 		_tell()
@@ -185,89 +189,57 @@ func pour_can(share := 1.0) -> bool:
 	return not is_over() and _did(truck.fill(_tuning.can_litres * share))
 
 
-func pour_water(share := 1.0) -> bool:
-	return not is_over() and _did(truck.pour_water(share))
+## It came off, in a crash or over a jolt. part: one of RunTuning.parts.
+func part_lost(part: StringName) -> bool:
+	return not is_over() and _did(truck.lose(part))
 
 
-## A crash or a hard landing. speed: the metres a second it took off the truck.
-func hit_truck(speed: float) -> bool:
-	if is_over() or not truck.hit(speed):
-		return false
-	if truck.is_wreck():
-		_fail(RunEnding.Loss.TRUCK_WRECKED)
-	return _did(true)
+## Somebody put it back on.
+func part_fitted(part: StringName) -> bool:
+	return not is_over() and _did(truck.fit(part))
 
 
+## The truck is at the bottom of it, for good.
 func truck_in_ravine() -> bool:
 	return not is_over() and _fail(RunEnding.Loss.TRUCK_IN_RAVINE) and _did(true)
 
 
-# --- The tiger and its cage: anybody may do any of it at any time ---
+# --- The statue: anybody may do any of it at any time ---
 
-func throw_meat() -> bool:
-	return not is_over() and _did(tiger.feed(now))
-
-
-func open_door() -> bool:
-	return not is_over() and _did(tiger.open_door(now))
+## count: the ropes that hold it now. Jolts work them loose, anybody can undo or tie one.
+func statue_roped(count: int) -> bool:
+	return not is_over() and _did(statue.rope(count))
 
 
-func shut_door() -> bool:
-	return not is_over() and _did(tiger.shut_door())
+## It is off the rig, and its ropes with it. metres: where it lies along the route; left out: where the truck is. Said again
+## while it is off, it has been dragged there.
+func statue_fell(metres := -1.0) -> bool:
+	return not is_over() and _did(statue.fall(truck.metres if metres < 0.0 else metres))
 
 
-func set_latch(on: bool) -> bool:
-	return not is_over() and _did(tiger.set_latch(on))
+## It stands on the rig again.
+func statue_loaded() -> bool:
+	return not is_over() and _did(statue.load_up())
 
 
-func undo_strap() -> bool:
-	return not is_over() and _did(tiger.undo_strap())
+## piece: one of RunTuning.statue_pieces has snapped off.
+func statue_broke(piece: StringName) -> bool:
+	return not is_over() and _did(statue.snap(piece))
 
 
-func fasten_strap() -> bool:
-	return not is_over() and _did(tiger.fasten_strap())
+## Which of the pieces that are off ride on the rig now: the buyer pays half for those.
+func statue_carries(pieces: Array[StringName]) -> bool:
+	return not is_over() and _did(statue.carry(pieces))
 
 
-func hit_cage(speed: float) -> bool:
-	return not is_over() and _did(tiger.hit_cage(speed, now))
-
-
-## The truck or the trailer ran into something, or fell: a hard one tears a strap.
-func jolt_cage(speed: float) -> bool:
-	return not is_over() and _did(tiger.crash(speed, now))
-
-
-## It fell off, or was moved along the road. The straps are off then.
-func drop_cage(metres: float) -> bool:
-	return not is_over() and _did(tiger.drop_cage(metres))
-
-
-func load_cage() -> bool:
-	return not is_over() and _did(tiger.load_cage())
-
-
-## Something has put it out of the cage, or into it, without the door: a pill that swaps places.
-func move_tiger(into_cage: bool) -> bool:
-	return not is_over() and _did(tiger.put(into_cage, now))
-
-
-## An empty one is only a pity.
-func cage_in_ravine() -> bool:
-	if is_over() or not tiger.lose_cage():
-		return false
-	if tiger.in_cage:
-		_fail(RunEnding.Loss.TIGER_IN_RAVINE)
-	return _did(true)
-
-
-## While it was out.
-func tiger_in_ravine() -> bool:
-	return not is_over() and not tiger.in_cage and _fail(RunEnding.Loss.TIGER_IN_RAVINE) and _did(true)
+## Gone for good: at the bottom of the ravine.
+func statue_lost() -> bool:
+	return not is_over() and statue.lose() and _fail(RunEnding.Loss.STATUE_LOST) and _did(true)
 
 
 # --- Money ---
 
-## One of something, from whoever keeps that stop. Gas goes into the tank and a repair onto the truck, which must be there.
+## One of something, from whoever keeps that stop. Gas goes into the tank of the truck, which must be there.
 func buy(stop: int, item: StringName) -> bool:
 	if is_over() or not sells(stop, item) or price(item) > cash or not _serve(stop, item):
 		return false
@@ -283,6 +255,14 @@ func steal(stop: int, item: StringName) -> bool:
 	return _did(true)
 
 
+## A roll of notes from beside the road goes on the wad.
+func found_cash(amount: int) -> bool:
+	if is_over() or amount <= 0:
+		return false
+	cash += amount
+	return _did(true)
+
+
 # --- Copies ---
 
 ## The whole run as plain values.
@@ -290,7 +270,7 @@ func to_data() -> Dictionary:
 	return {
 		"route": route.to_data(), "stage": stage, "now": now, "set_off_at": set_off_at, "last_stop": last_stop,
 		"cash": cash, "stolen": stolen.duplicate(), "crew": crew.map(func(each: RunPerson) -> Dictionary: return each.to_data()),
-		"truck": truck.to_data(), "tiger": tiger.to_data(), "ending": ending.to_data() if ending != null else {},
+		"truck": truck.to_data(), "statue": statue.to_data(), "ending": ending.to_data() if ending != null else {},
 		"seed": _seed, "swallowed": _swallowed, "nobody_until": _nobody_until,
 	}
 
@@ -307,11 +287,11 @@ func apply_data(data: Variant) -> bool:
 	var reader := PlainReader.new(data)
 	var new_route := RunRoute.from_data(reader.list("route"))
 	var new_truck := RunTruck.from_data(reader.dictionary("truck"), _tuning)
-	var new_tiger := RunTiger.from_data(reader.dictionary("tiger"), _tuning)
+	var new_statue := RunStatue.from_data(reader.dictionary("statue"), _tuning)
 	var new_stage := reader.whole("stage", 0, Stage.size() - 1) as Stage
 	var over := new_stage == Stage.DELIVERED or new_stage == Stage.FAILED
 	var new_ending := RunEnding.from_data(reader.dictionary("ending")) if over else null
-	if not reader.ok or new_route == null or new_truck == null or new_tiger == null or (over and new_ending == null):
+	if not reader.ok or new_route == null or new_truck == null or new_statue == null or (over and new_ending == null):
 		return false
 	var new_crew: Array[RunPerson] = []
 	for each: Variant in reader.list("crew"):
@@ -327,7 +307,7 @@ func apply_data(data: Variant) -> bool:
 		return false
 	route = new_route
 	truck = new_truck
-	tiger = new_tiger
+	statue = new_statue
 	stage = new_stage
 	ending = new_ending
 	crew = new_crew
@@ -369,10 +349,7 @@ func _can_act(who: String) -> bool:
 func _serve(stop: int, item: StringName) -> bool:
 	if item in SERVICES and stop_here() != stop:
 		return false
-	match item:
-		&"gas": return truck.fill(_tuning.pump_litres)
-		&"repair": return truck.repair()
-	return true
+	return truck.fill(_tuning.pump_litres) if item == &"gas" else true
 
 
 func _judge_left(each: RunPerson, on_foot: Dictionary[String, float]) -> void:
@@ -392,13 +369,10 @@ func _judge_way() -> void:
 			return
 		set_off_at = now
 	stage = Stage.ROAD if here < 0 else Stage.STOP
-	if here == route.stops.size() - 1 and _cargo_is_here():
+	if here == route.stops.size() - 1 and _statue_is_here():
 		last_stop = here
 		stage = Stage.DELIVERED
 		ending = RunEnding.delivered(self, _tuning)
-		return
-	if tiger.in_cage and tiger.cage == RunTiger.Cage.OFF and absf(truck.metres - tiger.cage_at) > _tuning.cargo_left_metres:
-		_fail(RunEnding.Loss.TIGER_LEFT)
 		return
 	while last_stop + 1 < route.stops.size() and truck.metres >= route.stops[last_stop + 1].metres - _tuning.stop_reach:
 		last_stop += 1
@@ -407,13 +381,18 @@ func _judge_way() -> void:
 				each.turn_up()
 
 
-## At the buyer: a cage lying on the road must be near enough.
-func _cargo_is_here() -> bool:
-	return not tiger.in_cage or tiger.cage == RunTiger.Cage.ABOARD \
-			or absf(tiger.cage_at - route.buyer().metres) <= _tuning.stop_reach
+## At the buyer: a statue lying on the ground must be near enough. Left behind, it only waits to be fetched.
+func _statue_is_here() -> bool:
+	return statue.aboard or absf(statue.at - route.buyer().metres) <= _tuning.stop_reach
 
 
-## Only the truck or the tiger can lose a run, so a crew that is dead to the last man gets another go.
+## The buyer's plane leaves at nightfall.
+func _judge_night() -> void:
+	if not is_over() and day() >= 1.0:
+		_fail(RunEnding.Loss.NIGHT)
+
+
+## Only the statue, the truck or the night can lose a run, so a crew that is dead to the last man gets another go.
 func _judge_nobody() -> void:
 	if is_over() or crew.any(func(each: RunPerson) -> bool: return each.here and each.is_alive()):
 		_nobody_until = -1.0
