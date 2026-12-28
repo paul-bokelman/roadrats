@@ -427,6 +427,8 @@ func _sound(delta: float) -> void:
 	_was = velocity
 	if jolt < TUNING.heard_from or _unheard > 0.0:
 		return
+	if is_mine and thrown_by == null:            # (what a thrown thing sends flying is its thrower's doing, too)
+		thrown_by = Things.here(self).culprit(self)
 	if is_mine and def.breaks_at > 0.0 and jolt > def.breaks_at:
 		Things.here(self).break_up(self)
 	if _heard > 0.0:

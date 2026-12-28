@@ -91,7 +91,7 @@ func pocket(thing: Thing, by: Player) -> void:
 func break_up(thing: Thing) -> void:
 	if thing.is_queued_for_deletion() or not thing.def.breaks_at > 0.0:
 		return
-	broke.emit(thing, _culprit(thing))
+	broke.emit(thing, culprit(thing))
 	Net.tell_all(self, &"burst", [thing.middle(), int(thing.def.stuff), thing])
 	var many := thing.def.breaks_into.size()
 	for i in many:
@@ -104,7 +104,7 @@ func break_up(thing: Thing) -> void:
 
 
 ## Who threw it, or threw what hit it: a rock that breaks a bottle is its thrower's doing. Null: nobody.
-func _culprit(thing: Thing) -> Player:
+func culprit(thing: Thing) -> Player:
 	if thing.thrown_by != null:
 		return thing.thrown_by
 	var at := thing.middle()
