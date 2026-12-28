@@ -2,7 +2,7 @@ class_name Hits
 ## The one call for anything that hits anything: Hits.strike(target, impulse, by). On the host.
 ## A blow is kilos times metres a second. What it does to a person depends only on how hard it is: a little one makes him
 ## stagger, from HandsTuning.hit_floors on he is out, and the harder it is the longer.
-## To compare: a full punch is 62, a rock thrown hard 35, a hay bale 100, a tiger 150 or more.
+## To compare: a full punch is 62, a rock thrown hard 35, a hay bale 100.
 
 const TUNING: HandsTuning = preload("res://hands/hands_tuning.tres")
 

@@ -78,7 +78,7 @@ func fits(feet: Vector3, size: float, stands := false, wide := SLIM, also := 0) 
 
 ## Puts him on the nearest free spot, if he doesn't fit where he is. False: there is none. He grows where he can crouch, and is
 ## never pushed through a wall. Whoever has just been put there needs room to stand, and walls don't matter; under a low roof
-## with room around him (the cage; not the cab, between bench and dashboard) he crouches.
+## with room around him (not the cab, between bench and dashboard) he crouches.
 func make_room(size: float, was_put := false) -> bool:
 	var feet := _player.mover.global_position
 	if fits(feet, size, was_put):

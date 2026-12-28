@@ -1,10 +1,9 @@
 extends Node
 ## The little things a player does every minute, through his own eyes and with what the game says, in a real run:
-##   tools/film.sh /abs/out.mp4 res://hands/film/play_film.tscn --seconds=12 --do=out|cab|bed|cage|edge|meat|beer|cash|hit|fall
+##   tools/film.sh /abs/out.mp4 res://hands/film/play_film.tscn --seconds=12 --do=out|cab|bed|edge|beer|cash|hit|fall
 ## out: he looks at a friend who is out, picks him up, carries him and throws him on the truck. cab: at the wheel with a beer in his
-## hand he puts it down, and drives. bed: what lies on the truck as it sets off, bends and brakes (from behind). cage: he puts a
-## friend who is out in the tiger's open cage. edge: he throws him from right behind the trailer. meat: he
-## throws it to the tiger. beer: he drinks it and throws the bottle away. cash: he picks it up. hit: a friend throws a rock at him,
+## hand he puts it down, and drives. bed: what lies on the truck as it sets off, bends and brakes (from behind). edge: he throws
+## him from right behind the trailer. beer: he drinks it and throws the bottle away. cash: he picks it up. hit: a friend throws a rock at him,
 ## and punches him. fall: he is knocked over against a friend, who stands there, and onto him as he lies. --outside: seen from beside.
 
 const ALONG := 250.0
@@ -36,8 +35,6 @@ func _ready() -> void:
 	match SmokeTest.option("do"):
 		"cab": await _cab()
 		"bed": await _bed()
-		"cage": await _cage()
-		"meat": await _meat()
 		"beer": await _beer()
 		"cash": await _cash()
 		"hit": await _hit()
@@ -154,34 +151,6 @@ func _aboard() -> int:
 	return Thing.all.filter(func(thing: Thing) -> bool: return thing.ride == place.truck).size()
 
 
-func _cage() -> void:
-	var cage := place.cargo
-	place.tiger.hunts = func(_who: Player) -> bool: return false
-	place.run.set_latch(false)
-	place.run.open_door()
-	place.tiger.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(30.0, 0.0)))
-	var trailer := place.trailer
-	var door := cage.global_transform * Vector3(0.0, 0.0, TigerCage.DOOR_AT + 1.4)
-	_friend(door)
-	him.put_on(trailer, trailer.global_transform.affine_inverse() * Transform3D(Basis.IDENTITY, cage.global_transform * Vector3(0.0, 0.1, TigerCage.DOOR_AT + 0.9)))
-	me.put_on(trailer, trailer.global_transform.affine_inverse() * Transform3D(Basis.IDENTITY, cage.global_transform * Vector3(0.0, 0.1, TigerCage.DOOR_AT + 1.9)))
-	_towards(func() -> Vector3: return him.global_position + Vector3.UP * 0.4)
-	await _wait(0.4)
-	him.knock_down(8.0)
-	_watch(me)
-	await _wait(1.0)
-	wants.reach_held = true
-	await _wait(0.8)
-	_towards(func() -> Vector3: return cage.global_transform * Vector3(0.0, 0.6, 0.0))
-	await _wait(0.4)
-	wants.move = Vector2(0, -1)
-	await _wait(1.8)
-	wants.move = Vector2.ZERO
-	wants.reach_held = false
-	await _wait(0.8)
-	print("he is %s of the cage; in it: %s" % [(cage.global_transform.affine_inverse() * him.global_position).snappedf(0.01), cage.holds(him.global_position + Vector3.UP * 0.3)])
-
-
 func _take(kind: StringName, ahead := 0.9) -> Thing:
 	var thing := place.things.put_out(kind, Transform3D(Basis.IDENTITY, me.global_position + place.truck.global_basis.z * ahead + Vector3.UP * 0.1))
 	_towards(func() -> Vector3: return thing.middle())
@@ -189,23 +158,6 @@ func _take(kind: StringName, ahead := 0.9) -> Thing:
 	wants.use = true
 	await _wait(1.0)
 	return thing
-
-
-func _meat() -> void:
-	me.put_at(Transform3D(Basis.IDENTITY, _by_the_truck(-0.2, -11.4)))
-	_watch(me)
-	place.run.tiger.hunger = 0.8
-	await _take(&"meat")
-	var cage := place.cargo
-	_towards(func() -> Vector3: return cage.global_transform * Vector3(0.0, 0.8, 0.0))
-	wants.move = Vector2(0, -1)
-	await _wait(1.2)
-	wants.move = Vector2.ZERO
-	await _wait(0.4)
-	wants.throw_held = true
-	await _wait(0.6)
-	wants.throw_held = false
-	await _wait(4.0)
 
 
 func _beer() -> void:

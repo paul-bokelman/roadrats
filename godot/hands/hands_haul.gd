@@ -120,13 +120,13 @@ func _come_along(delta: float) -> void:
 	friend.pull((want - goes).limit_length(_tuning.haul_force * delta))
 
 
-## Where he holds one who is out: lower if there is no room for him so high (in at the door of the cage).
+## Where he holds one who is out: lower if there is no room for him so high (in under something low).
 func _held_up() -> Vector3:
 	var back := friend.frame().basis.inverse()
 	for lift: float in [_tuning.haul_lift, _tuning.haul_under]:
 		var to := _before_him() + Vector3.UP * lift
 		var feet := friend.mover.global_position + back * (to - friend.place().origin)
-		if friend.local.sizing.fits(feet, friend.size, false, 1.0, Layers.THINGS):      # (the cage is a loose thing)
+		if friend.local.sizing.fits(feet, friend.size, false, 1.0, Layers.THINGS):      # (a loose thing may be in the way)
 			return to
 	return _before_him() + Vector3.UP * _tuning.haul_lift
 
