@@ -91,7 +91,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 | `TripLoot` | The host lays a find's loot on its `FindSpot`s when the truck or somebody first comes within `loot_within` (the ground is solid only round them), by the seed, from `Things.LOOT`; `lay(number)`; found cash goes to the wad (`Things.cash_found` -> `run.found_cash`) |
 | `TripHood` | The filler as a `Socket`: part of a can poured is part of a can to the rules |
 | `TripUses` | `offer(under, thing, does)`: something to use, checked by the host; with a hand out it means the other thing (steal) |
-| `TripShops` | Goods, prices, theft and what is gone from the shelves; what is bought is a `Thing` in his hand. Food is eaten at once; beer and pills count when they are used up. A jug beside each water barrel |
+| `TripShops` | Goods, prices, theft and what is gone from the shelves; what is bought is a `Thing` in his hand (food is a sandwich). Beer, pills, food and water reach the rules when they are used up (`Things.used_up`); the strength they give back is the player's own. A jug beside each water barrel |
 | `TripPeople` | `knock_down(player, seconds, push)`, `kill(player)`: the doors for whatever hurts people. Ghosts, being left behind, turning up |
 | `TripCargo` | The statue in a run: `rig` is cargo's `Cargo` (set up with the run, the statue and the trailer, roped as the rules say), which tells the rules of ropes, falling off, being heaved back, pieces and the ravine; here only what the crew is told |
 | `TripEnding` | The end: hands over to `RunEnd` (`menu/`); another go |
@@ -99,6 +99,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 
 - **The rig** is the scenes named at the top of `trip_place.gd`: another truck is one line. It parks by its own nose (`RigWay.nose_of`).
 - **A whole run by script**, without a window: `tools/godot.sh --headless --path godot --fixed-fps 120 res://game/trip/playthrough/playthrough.tscn -- --seed=1 [--top=25] [--floor] [--until=1500] [--tuning=res://..]`. It shops, pours and ties ropes as a crew would, and prints the bad ground it met (`road.troubles()`), the hardest knock on each, parts and pieces off, litres, the day, time and the buyer's dollars.
+- **What it comes to** (seed 1, 2026-12-27, top 25 m/s, a minute at each stop): delivered after 12:23 on the road at day 0.69 (between golden hour and sunset), $667; about 30 litres a kilometre driven gently, so a tank lasts 3 km; the statue fell off once and lost an arm and the head; nine parts refitted; the script had to lift the rig past a hang five times between 2380 and 2650 m.
 - **Its stations as a film:** `playthrough/trip_film.tscn`. **Two copies over a bad line:** `tools/net_smoke.sh game`; `FRIENDS=3` before it makes them four (one grabs the wheel, one is left behind).
 - **The edges of a shared run:** `tools/net_smoke.sh edges` (three copies): Invite from the pause menu in the middle of a drive, friends leaving at the wheel, with a beer, knocked out and as a ghost and coming back, the cargo loose or on the ground meanwhile, everybody dead, two failed endings, driving again.
 - **Who comes in late** stands far behind until his own machine has heard where he belongs: `TripPeople` gives him `arrives_seconds` before he counts as left behind.
@@ -130,7 +131,7 @@ They only describe: `characters/` and `hands/` do the looking, using and hitting
 - `turned_up(id)`: put his body beside the truck, before the next `advance`. It comes for somebody new, at the next stop, and when the whole crew was dead.
 - `ended(ending)`: `RunEnding` has the `lines` (label, value, dollars), `total` and `rank`: the buyer pays for the statue's body, each piece still on, half for one brought along, the daylight left, and the wad counts with it. After a failed run `loss` and lines without dollars.
 - `keeper_angered(stop)` and `is_angry(stop)`: what the keeper does about it is his own system's work. The same goes for what a pill looks like.
-- Numbers: `rules/run_tuning.tres`.
+- Numbers: `rules/run_tuning.tres`. The day lasts `day_seconds` (1080) from setting off to nightfall. Gas: `gas_per_metre` for every metre under power and `gas_per_second` times the pedal squared, so a tank lasts about 3 km driven gently and 2 km with the foot down, and nothing while it rolls; `coughs_below` 8% of a tank; a can is 40 litres. The buyer: `pay_body`, `pay_piece` each, `pay_daylight` for a whole day left; `cash` 60 at the start.
 
 ## The road and the desert (`world/`)
 One seed makes one road, about 11.4 km, and the land round it, the same on every machine: only the seed is sent. `Desert` is the node, `Road` the route (data only, no scene needed).
