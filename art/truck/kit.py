@@ -5,6 +5,7 @@ from mathutils import Vector, Matrix, noise
 from mathutils.bvhtree import BVHTree
 
 MATS, SIDE, COUNT = {}, {}, {}
+DUST, DUSTY = .50, (.63, .41, .22)                       # how much road dust lies on what is near the ground, and its colour (linear)
 
 def srgb(h):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
@@ -300,12 +301,12 @@ def fade(o):
     me = o.data; src = [tuple(d.color)[:3] for d in me.color_attributes['Col'].data]
     me.color_attributes.remove(me.color_attributes['Col']); wear = [x.value for x in me.attributes['Wear'].data]; me.attributes.remove(me.attributes['Wear'])
     a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = a
-    side = {i: SIDE[m.name.split('.')[0]] for i, m in enumerate(me.materials) if m and m.name.split('.')[0] in SIDE}
+    side = {i: SIDE[m.name.split('.')[0]] for i, m in enumerate(me.materials) if m and m.name.split('.')[0] in SIDE}; base = [tuple(m.diffuse_color)[:3] if m else (1, 1, 1) for m in me.materials]
     for p in me.polygons:
         sd = side.get(p.material_index)
         for li in p.loop_indices:
             v = me.vertices[me.loops[li].vertex_index]; c = src[v.index]
             if sd:
                 k = max(0., min(1., v.normal.z*1.05)); k = k*k*(3-2*k); c = [c[i]*(sd[i]*(1-k)+k) for i in range(3)]
-            d = max(0, min(1, (.80-v.co.z)/.55)); c = [c[i]*(1-d*(1-q)) for i, q in enumerate((.97, .88, .76))]
+            d = max(0, min(1, (1.05-v.co.z)/.85))**1.6*DUST; c = [c[k]*(1-d)+min(4., DUSTY[k]/max(base[p.material_index][k], .02))*d for k in range(3)]      # a skirt of road dust, thicker lower down
             a.data[li].color = (*c, wear[li])

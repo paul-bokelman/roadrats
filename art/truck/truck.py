@@ -138,16 +138,18 @@ def build(palette='turquoise'):
     for s in (1, -1):
         B.append(box((s*.90, -1.62, .60), (.12, 1.30, .14), 'paint_dark', .02)); B.append(box((s*1.055, -1.42, .52), (.34, 1.00, .07), 'paint_dark', .028, seg=2))
         for i in range(4): B.append(box((s*(.95+.07*i), -1.42, .559), (.032, .84, .018), 'rubber', 0))
-    # roped on to the roof: a rolled mattress on a bent rack
-    rk = [(-.66, -1.74), (.66, -1.72), (.68, -1.12), (-.64, -1.14)]; B.append(tube([(x, y, 2.575+.014*i) for i, (x, y) in enumerate(rk)], .020, 'steel_rust', 6, True))
+    # roped on to the left half of the roof: a rolled mattress on a bent rack, a shovel, a bucket; the right half is for riding
+    rk = [(.03, -1.86), (.70, -1.84), (.72, -1.12), (.05, -1.14)]; B.append(tube([(x, y, 2.575+.014*i) for i, (x, y) in enumerate(rk)], .020, 'steel_rust', 6, True))
     for x, y in rk: B.append(tube([(x, y, 2.58), (x*.96, y, 2.40)], .018, 'steel_rust', 6))
-    mc = Vector((.02, -1.36, 2.715)); n = 13; B.append(lathe([(0, -.56)]+[(.142+.006*(i % 2), -.55+1.10*i/n) for i in range(n+1)]+[(0, .56)], 14, mc, (1, .05, .02), ['toy_cream', 'toy_red'], [0]+[i % 2 for i in range(n)]+[0]))
-    for x in (-.34, .30): B.append(tube([mc+Vector((x, .165*math.cos(t), .165*math.sin(t)-.02)) for t in [i*math.pi/7 for i in range(14)]], .016, 'cloth_rope', 5, True))
-    B.append(tube(smooth_path([(-.66, -1.45, 2.58), (-.50, -1.40, 2.78), (-.10, -1.36, 2.878), (.40, -1.33, 2.875), (.67, -1.42, 2.59)], 3), .014, 'cloth_rope', 5))
-    B += [tube([(-.60, -1.64, 2.60), (.55, -1.60, 2.615)], .019, 'wood_new', 6), tube([(.52, -1.602, 2.615), (.66, -1.598, 2.615)], .026, 'steel', 6), box((.80, -1.59, 2.60), (.27, .23, .022), 'steel_rust', .008, (0, .12, .05), taper=(.8, .9))]      # a shovel along the rack, for the sand
-    bk = Vector((.70, -1.10, 2.40)); B += [lathe([(0, -.13), (.085, -.13), (.115, .10), (.122, .11)], 12, bk, (-.06, .10, 1), 'paint_second'), tube([bk+Vector((.11*math.cos(t), .02, .10+.17*abs(math.sin(t)))) for t in [i*math.pi/6 for i in range(7)]], .009, 'steel', 4)]      # a bucket hangs off its back corner
+    mc = Vector((.36, -1.50, 2.715)); n = 11; B.append(lathe([(0, -.44)]+[(.142+.006*(i % 2), -.43+.86*i/n) for i in range(n+1)]+[(0, .44)], 12, mc, (.05, 1, .02), ['toy_cream', 'toy_red'], [0]+[i % 2 for i in range(n)]+[0]))
+    for y in (-.27, .24): B.append(tube([mc+Vector((.165*math.cos(t), y, .165*math.sin(t)-.02)) for t in [i*math.pi/6 for i in range(12)]], .016, 'cloth_rope', 4, True))
+    B.append(tube(smooth_path([(.72, -1.52, 2.58), (.62, -1.50, 2.78), (.36, -1.49, 2.878), (.12, -1.47, 2.80), (.04, -1.50, 2.59)], 3), .014, 'cloth_rope', 4))
+    B += [tube([(.63, -1.02, 2.615), (.645, -1.93, 2.60)], .019, 'wood_new', 6), tube([(.645, -1.90, 2.60), (.647, -2.02, 2.60)], .026, 'steel', 6), box((.65, -2.14, 2.585), (.23, .27, .022), 'steel_rust', .008, (.10, 0, .06), taper=(.9, .8))]      # a shovel along the rack, for the sand
+    bk = Vector((.76, -1.09, 2.38)); B += [lathe([(0, -.13), (.085, -.13), (.115, .10), (.122, .11)], 12, bk, (-.06, .10, 1), 'paint_second'), tube([bk+Vector((.11*math.cos(t), .02, .10+.17*abs(math.sin(t)))) for t in [i*math.pi/6 for i in range(7)]], .009, 'steel', 4)]      # a bucket hangs off its back corner
+    for x, zz, sh, m, sd in ((.66, 1.90, blob(.062, .062, 41, 14, .04), 'toy_mustard', 0), (.66, 1.90, blob(.028, .028, 42, 10, .04), 'toy_red', 1), (.655, 1.755, rrect(.075, .038, .012, 3), 'toy_sky', 0), (-.665, 1.775, rrect(.07, .045, .012, 3), 'toy_red', 0), (-.665, 1.775, rrect(.045, .014, .005, 2), 'toy_cream', 1)):      # stickers on the cab's back, where the riders look all day
+        B.append(decal(bvh([B[0]]), cab.big((x, .5, zz)), (0, -1, 0), (1, .12 if x < .66 else -.06, 0) if not sd else (1, 0, 0), sh, m, 2, .005+.004*sd))
     for s in (1, -1):                                                                  # hinge pins, for when a door is gone
-        for z in (.90, 1.28): B += [tube([cab.big((s*.893, -1.70, z-.06)), cab.big((s*.893, -1.70, z+.07))], .013, 'steel', 6), box(cab.big((s*.875, -1.69, z-.052)), (.06, .06, .03), 'steel_frame', .008)]
+        for z in (.90, 1.28): B += [tube([cab.big((s*.893, -1.70, z-.06)), cab.big((s*.893, -1.70, z+.07))], .013, 'steel', 6), box(cab.big((s*.875, -1.69, z-.052)), (.06, .06, .03), 'steel_frame', .008), box(cab.big((s*.900, -1.745, z+.005)), (.012, .075, .085), 'steel', .004, (0, 0, s*.5))]      # and a leaf of each hinge, bent out
     move(B, LEAN); move(panes, LEAN)                                                   # all of the cab sags to the left; what follows stands straight
     # chassis
     for s in (1, -1):
@@ -158,6 +160,7 @@ def build(palette='turquoise'):
         B.append(box((s*.42, -3.52, .60), (.08, .30, .07), 'steel_frame', .015))        # what the bumper hangs on
         for y, x0, x1 in ((AXLE_F, .76, .955), (AXLE_R, .58, .97)):                    # bare hubs, for when a wheel is gone
             B.append(lathe([(0, 0), (.15, 0), (.165, .02), (.165, x1-x0-.03), (.10, x1-x0), (0, x1-x0)], 12, (s*x0, y, R_WHEEL), (s, 0, 0), 'steel_rust'))
+            B.append(lathe([(.165, x1-x0-.030), (.168, x1-x0-.012), (.105, x1-x0+.004)], 12, (s*x0, y, R_WHEEL), (s, 0, 0), 'steel'))      # scraped bright where it has dragged
             for i in range(5): t = i*2*math.pi/5+.3; B.append(tube([(s*(x1-.01), y+.07*math.cos(t), R_WHEEL+.07*math.sin(t)), (s*(x1+.035), y+.07*math.cos(t), R_WHEEL+.07*math.sin(t))], .013, 'steel', 4))
     # a fat stack behind the door, leaning out and back
     B += [tube(smooth_path([(-.35, -2.1, .60), (-.55, -1.1, .60), (-1.02, -.86, .66), (-1.12, -.86, .86), (-1.13, -.87, 1.5), (-1.17, -.84, 2.25), (-1.235, -.76, 2.61), (-1.295, -.645, 2.785)], 2), .052, 'steel_rust', 8), tube([(-1.128, -.87, 1.22), (-1.166, -.843, 2.12)], .094, 'chrome', 10)]
@@ -180,10 +183,13 @@ def build(palette='turquoise'):
     hc = crest[0]+Vector((0, -.05, -.012)); H += [box(hc, (.20, .13, .12), 'cloth_seat', .045, seg=2), box(hc+Vector((0, 0, -.045)), (.26, .15, .03), 'steel_rust', .012)]
     for sd, pts in ((1, [(.04, 0, 0), (.32, .02, -.05), (.60, .0, -.06), (.87, -.07, -.01), (1.05, -.17, .17)]), (-1, [(.04, 0, 0), (.28, .03, -.06), (.50, .03, -.07), (.60, .01, -.04)])):      # a steer's horns; the right one snapped
         q = smooth_path([hc+Vector((sd*x, y, z)) for x, y, z in pts], 3); n = len(q)-1; H.append(tube(q, [.072*(1-i/n)**.8+.007 if sd > 0 else .072-.026*i/n for i in range(n+1)], 'toy_bone', 8))
-    for s in (1, -1):
-        for i in range(3):
-            y = -2.92+i*.13; h, n, _, _ = ht.ray_cast(Vector((s*1.4, y, 1.44)), Vector((-s, 0, 0)))
-            if h: H.append(box(h+n*.004, (.022, .064, .15), 'paint_second', .010, (0, -s*.10, 0)))
+    for i in range(3):
+        y = -2.92+i*.13; h, n, _, _ = ht.ray_cast(Vector((-1.4, y, 1.44)), Vector((1, 0, 0)))
+        if h: H.append(box(h+n*.004, (.022, .064, .15), 'paint_second', .010, (0, .10, 0)))
+    for text, y, z, sz, cross in (('7', -3.02, 1.47, .16, 1), ('12', -2.83, 1.455, .15, 1), ('3', -2.63, 1.47, .19, 0)):
+        H.append(words(text, sz, 'toy_sign', (1.4, y, z), (0, 1, .05), (0, -.05, 1), ht, .006, .96, .003, 1.0, 0, 9))
+        if cross:
+            for k in (.38, -.30): H.append(decal(ht, (2, y, z), (-1, 0, 0), (0, 1, k), rrect(.095 if text == '12' else .07, .013, .005, 2), 'paint_red', 2, .012))
     for x, y, w, h, sd in ((.30, -2.72, .15, .09, 4), (.42, -2.98, .055, .04, 9), (-.34, -2.62, .10, .13, 14)): H.append(decal(ht, (x, y, 3), (0, 0, -1), (0, 1, 0), blob(w, h, sd), 'cloth_primer'))
     add('hood', H, (0, -2.42, 1.66), lean=True)
     # ---- front wings with their lamps, a lid over each eye
@@ -215,7 +221,7 @@ def build(palette='turquoise'):
     pts = smooth_path([(-1.20, -3.46, .455), (-1.10, -3.62, .46), (-.64, -3.70, .485), (0, -3.725, .525), (.64, -3.70, .56), (1.10, -3.62, .58), (1.20, -3.46, .585)], 2); P = [tube(pts, .118, 'chrome', 8, flat=.36, up=(0, 1, 0))]
     for s in (1, -1): P.append(box((s*.46, -3.728, .525+s*.03), (.10, .10, .32), 'chrome', .038, seg=2))
     for i in range(3): P.append(tube(smooth_path([(-.80+i*.036, -3.745, .50), (-.795+i*.036, -3.69, .615), (-.79+i*.036, -3.60, .51), (-.795+i*.036, -3.69, .39)], 2, True), .018, 'cloth_rope', 5, True))
-    add('bumper_front', P)
+    add('bumper_front', P, (-.80, -3.69, .50))
     # ---- doors, with the farm's name; a mirror on each
     for s, nm in ((1, 'L'), (-1, 'R')):
         t = []; D = cab.door_parts(s, 'paint_door' if s > 0 else 'paint_main', t); move(D, cab.GROW); dt = bvh([D[0]]); rt = (0, s, 0); mid = Vector((s*1.05, -1.645, 1.20)); up = Vector((0, 0, 1))
@@ -226,7 +232,7 @@ def build(palette='turquoise'):
         else:
             for text, size, dz, m, arc in (('LITTLE HOPE', .160, .120, 'toy_sign', .028), ('FARM', .200, -.045, 'toy_sign', 0), ('HAY  EGGS  ADVICE', .080, -.205, 'toy_sign', 0)):
                 D.append(words(text, size, m, mid+up*dz, rt, up, dt, .006, .97, .003, 1.0, arc, 3+s))
-            D.append(decal(dt, (s*2, -1.955, .995), (-s, 0, 0), (0, 1, -.05), rrect(.185, .055, .02), 'paint_second', 3, .009))     # "ADVICE" painted out
+            D.append(decal(dt, (s*2, -1.925, .995), (-s, 0, 0), (0, 1, -.05), rrect(.155, .052, .02), 'paint_second', 3, .009))     # "ADVICE" painted out
         base = cab.big((s*.90, -1.63, 1.45)); c = Vector((s*1.27, -2.23, 1.93)); arm = smooth_path([base, base+Vector((s*.15, -.06, .06)), c+Vector((0, .02, -.17)), c+Vector((0, .02, -.02))], 3)
         a = Vector((-s*.18, 1, 0)).normalized(); sx = Vector((0, 0, 1)).cross(a).normalized(); bk = [c+sx*x+Vector((0, 0, z)) for x, z in rrect(.095, .155, .06, 5)]
         def slab(o0, o1, k, m): vs = [p*1 for p in [c+(q-c)*k+a*o0 for q in bk]+[c+(q-c)*k+a*o1 for q in bk]]; n = len(bk); return mesh(vs, [tuple(range(n)), tuple(range(2*n-1, n-1, -1))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], m)
@@ -283,8 +289,11 @@ def build(palette='turquoise'):
         K.append(board((rnd.uniform(-.02, .02), yf, z), (2*IN-.01+rnd.uniform(-.03, .02), .046, .182), 'wood_cream' if i == 1 else 'wood_old', (0, rnd.uniform(-.016, .016), 0), rnd.uniform(.86, 1.06), 1, .006))
         for x in (-1.10, -.62, .58, 1.10): K.append(nail((x, yf+.022, z), (0, 1, 0)))
     R['rail_F'] = [pipe([(-xp, BED0+.04, top), (0, yf-.05, top), (xp, BED0+.04, top)])]
-    hy = BED0+.045; R['rail_cab'] = [tube(smooth_path([(.97, hy, DECK-.15), (.965, hy, DECK+.6), (.95, hy, 2.18), (.84, hy, 2.305), (0, hy-.01, 2.325), (-.82, hy, 2.345), (-.935, hy, 2.24), (-.95, hy, DECK+.6), (-.96, hy, DECK-.15)], 3), .040, 'paint_hold', 8)]      # a hoop behind the cab, higher on one side
+    hy = BED0+.045; R['rail_cab'] = [tube(smooth_path([(.97, hy, DECK-.15), (.965, hy, DECK+.6), (.95, hy, 2.18), (.84, hy, 2.305), (.30, hy-.01, 2.330), (-.20, hy, 2.345), (-.345, hy, 2.25), (-.42, hy, 2.02), (-.45, hy, top+.01)], 3), .040, 'paint_hold', 8)]      # a hoop behind the cab that comes down on the front rail: the right is open, the way up to the roof
+    for x in (-1.02, -.60): K.append(tube([(x, BED0-.055, 1.98), (x, BED0-.04, 2.17), (x, BED0+.14, 2.185)], .017, 'steel_rust', 5))
+    K += [board((-.81, BED0+.065, 2.212), (.54, .27, .056), 'wood_new', (0, .02, .03), .98, 1, .006, .016), box((-.81, BED0+.19, 2.21), (.50, .03, .07), 'paint_hold', .012)]      # the step from the bales to the roof
     add('bed', K)
+    rr = [tube(smooth_path([(-.74, -1.90, 2.40), (-.755, -1.86, 2.64), (-.77, -1.50, 2.70), (-.755, -1.15, 2.66), (-.74, -1.11, 2.40)], 3), .034, 'paint_hold', 8)]; add('rail_roof', rr, (-.76, -1.50, 2.55), lean=True)
     for nm, P in R.items():
         v = [q.co for o in P for q in o.data.vertices]; c = sum(v, Vector())/len(v); add(nm, P, (c.x, c.y, DECK if 'post' in nm else c.z))
     # ---- the tailgate, down; its chains, tight
@@ -309,13 +318,14 @@ def build(palette='turquoise'):
     for s, nm in ((1, 'L'), (-1, 'R')): P, at = cab.visor(s); move(P, cab.GROW); add('visor_'+nm, P, cab.big(at), lean=True)
     P, at = cab.dice(); move(P, cab.GROW); add('dice', P, cab.big(at), lean=True)
     at, _, _, _ = dash.ray_cast(cab.big((-.47, -1.72, 1.9)), Vector((0, 0, -1))); P = cab.hen((0, 0, 0)); move(P, Matrix.Translation(at-Vector((0, 0, .002))) @ Matrix.Scale(1.25, 4)); add('dash_hen', P, at)
+    hb = Vector((1.01, -2.20, 1.66)); hd = Vector((.16, -1, .10)).normalized(); add('hooter', [lathe([(0, -.058), (.040, -.045), (.056, -.010), (.050, .030), (.022, .058)], 10, hb, hd, 'paint_red'), lathe([(.020, .05), (.018, .16), (.030, .24), (.062, .30), (.082, .325), (.078, .330)], 12, hb, hd, 'toy_mustard'), tube([hb+Vector((-.01, .02, -.02)), hb+Vector((-.09, .03, -.07))], .012, 'toy_ink', 5)], hb, lean=True)      # a bicycle hooter by the driver's window: its bulb is the origin, squeeze it
     fa = Vector((-.175, 0, .04)).normalized(); fc = Vector((-1.222, .06, .764)); add('fuel_cap', [lathe([(.112, 0), (.124, .014), (.124, .052), (.100, .070), (0, .074)], 18, fc, fa, 'paint_red'), box(fc+fa*.086, (.036, .175, .044), 'paint_red', .012, (0, math.atan2(-.175, .04), 0), seg=2)], fc)
     h = HITCH; add('hitch_pin', [lathe([(0, -.13), (.026, -.12), (.030, -.10), (.030, .10), (.050, .105), (.050, .130), (0, .135)], 12, h, (0, 0, 1), 'chrome'), tube([h+Vector((.060*math.cos(t), 0, .185+.060*math.sin(t))) for t in [i*math.pi/6 for i in range(12)]], .015, 'paint_red', 6, True)], h)
     for nm, x, y, tw in (('wheel_FL', X_F, AXLE_F, 0), ('wheel_FR', -X_F, AXLE_F, 0), ('wheel_RL', X_R, AXLE_R, .325), ('wheel_RR', -X_R, AXLE_R, .325)):
         parts[nm] = wheel(nm, (x, y, R_WHEEL), 1 if x > 0 else -1, root, w=W_WHEEL if not tw else .29, twin=tw, rim='paint_odd' if nm == 'wheel_RR' else 'paint_main', cap=None if tw else 'chrome', wall='paint_second' if nm != 'wheel_RR' else None)
     # ---- places
     E = {'seat_driver': cab.big((.375, -1.02, 1.035)), 'seat_passenger': cab.big((-.375, -1.02, 1.035)), 'hitch': HITCH, 'exhaust': (-1.31, -.61, 2.855), 'bed_floor': (0, mid, DECK), 'cab_roof': (0, -1.60, 2.54), 'steam': LEAN @ Vector(rc), 'dash_light': LEAN @ cab.big(cab.POD+cab.AXG*.14), 'headlight': LEAN @ Vector((.865, -3.63, 1.0)),
-         'spot_hay_1': (-.89, -.39, DECK), 'spot_hay_2': (-.88, -.37, DECK+.42), 'spot_hay_3': (-.35, -.42, DECK), 'spot_hay_4': (.89, -.42, DECK), 'spot_hay_5': (.48, 1.78, DECK), 'spot_crate': (-.86, 1.64, DECK), 'spot_cooler': (.36, -.60, DECK), 'spot_gas_cans': (-1.00, 2.16, DECK), 'spot_meat': (-.30, 3.05, DECK), 'spot_pills': pills+Vector((0, 0, .005)), 'fuel_filler': fc, 'spot_spare': (.90, 2.32, DECK), 'spot_rope': (-1.13, 2.2, DECK+.62)}
+         'spot_hay_1': (-.83, -.40, DECK), 'spot_hay_2': (-.82, -.40, DECK+.42), 'spot_hay_3': (-.35, -.42, DECK), 'spot_hay_4': (.89, -.42, DECK), 'spot_hay_5': (.48, 1.78, DECK), 'spot_crate': (-.86, 1.64, DECK), 'spot_cooler': (.36, -.60, DECK), 'spot_gas_cans': (-1.00, 2.16, DECK), 'spot_meat': (-.30, 3.05, DECK), 'spot_pills': pills+Vector((0, 0, .005)), 'fuel_filler': fc, 'spot_spare': (.90, 2.32, DECK), 'spot_rope': (-1.13, 2.2, DECK+.62)}
     for nm, at in E.items(): empty(nm, at, root)
     return root, parts
 

@@ -1,6 +1,6 @@
 # The farm truck and its trailer
 
-An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the roof, one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
+An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the left half of the roof (the right half is for riding), its number on the hood painted out twice, stickers on the cab's back, road dust up to the knees, a bicycle hooter by the driver's window, one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
 
 | File | What |
 |---|---|
@@ -14,25 +14,25 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 44,800 triangles, 66 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 45,800 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |
 | Bed floor | Top at y 1.10; 2.36 wide between the walls, 4.60 long: z 0.94 to -3.66 |
 | Walls | Waist-high: three boards and a fat yellow rail, its top **0.75 above the floor (y 1.85)**. They are part of `body`. The front wall: x ±1.18 at z 0.91. Each side wall is two pieces at x ±1.21: z 0.94 to -0.50 and z -1.30 to -2.86. Nothing at the back |
 | Openings | Two a side, 0.80 between the posts: z -0.50 to -1.30 (behind the cab) and z -2.86 to -3.66 (the back corner) |
-| To hold (yellow) | `rail_F`, `rail_L1`, `rail_L2`, `rail_R1`, `rail_R2`: the walls' rails, 0.08 thick, top at y 1.85. `rail_cab`: a hoop behind the cab at z 0.90, x ±0.97, its bar across at y 2.30 to 2.37. `rail_post_L1` to `L4`, `rail_post_R1` to `R4`: a tall post with a knob each side of every opening, x ±1.26, z -0.46, -1.34, -2.82, -3.62, top at y 2.27 (origin at the floor). The chains hang from the last ones |
+| To hold (yellow) | `rail_F`, `rail_L1`, `rail_L2`, `rail_R1`, `rail_R2`: the walls' rails, 0.08 thick, top at y 1.85. `rail_cab`: a hoop behind the cab at z 0.90: up at x +0.97, its bar across at y 2.30 to 2.38 as far as x -0.30, then down on to the front rail at x -0.45; **right of that it is open: the way up to the roof**. `rail_roof`: along the right edge of the cab roof, x -0.76, z 1.11 to 1.90, top y 2.73. `rail_post_L1` to `L4`, `rail_post_R1` to `R4`: a tall post with a knob each side of every opening, x ±1.26, z -0.46, -1.34, -2.82, -3.62, top at y 2.27 (origin at the floor). The chains hang from the last ones |
 | Tailgate down | On a level with the floor, on to z -4.21 |
 | Cab | Floor 0.72, cushion 1.12, back window (no glass) x ±0.55, y 1.64 to 2.20 |
 | Wheels | Radius 0.50. Front (±0.99, 0.50, 2.78), rear (±1.00, 0.50, -2.00), two tyres a side at the back |
 | Hitch | (0, 0.55, -3.80) |
-| Steps | Under each opening two wooden treads 0.70 long with a yellow edge: tops at 0.38 (x ±1.30 to ±1.58) and 0.74 (x ±1.22 to ±1.44). Running boards 0.52 and 0.60 (the cab sags); one each side of the hitch at 0.53 |
+| Steps | Under each opening two wooden treads 0.70 long with a yellow edge: tops at 0.38 (x ±1.30 to ±1.58) and 0.74 (x ±1.22 to ±1.44). Running boards 0.52 and 0.60 (the cab sags); one each side of the hitch at 0.53. **To the roof:** two bales (1.52, 1.94), then a wooden step on the cab's back above them, 0.54 x 0.27, top at y 2.24 at (-0.81, 2.24, 0.875), then the roof 2.54 |
 
 | Part | Turns or moves |
 |---|---|
 | `wheel_FL FR RL RR` | About X; the front two steer about Y |
 | `steering_wheel` | `rotation.z`, plus = left. Its own Y is up, Z is the column. Rim 0.25 from the middle |
-| `door_L`, `door_R` | About Y: -70 and +70 (the mirror is part of it). Gone: two hinge pins stay |
+| `door_L`, `door_R` | About Y: -70 and +70 (the mirror is part of it). Gone: two hinge pins and their bent leaves stay |
 | `hood` | About X: -50; the horns are on it. Gone: the engine shows |
 | `headlight_L`, `headlight_R` | **The left one (the driver's) works.** The right one is dead and hangs from its origin (the wire's top, in the empty socket): let it swing |
 | `tailgate` | Modelled **down** (0). Shut: +90 about X (0.54 high, lower than the walls); its outside then says "IF YOU CAN READ THIS I LOST MY TRAILER" |
@@ -46,7 +46,8 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 | `dice`, `dash_hen` | Hang from and stand on their own origins: let them swing and nod, a few degrees about X and Z |
 | `fuel_cap` | On the truck's **right**, 0.76 above the ground, 0.25 across, facing outwards. Off: move away and hide |
 | `hitch_pin` | Up 0.25 to uncouple |
-| `wheel_*`, `bumper_front` | Come off: a bare hub with its studs, two brackets stay |
+| `wheel_*`, `bumper_front` | Come off: a bare hub with its studs and a scraped bright face, two brackets stay. The bumper's origin is its rope-tied right end (-0.80, 0.50, 3.69): loose, it droops from there |
+| `hooter` | A bicycle hooter outside the driver's window, (1.05, 1.62, 2.20); its origin is the rubber bulb: squeeze it (scale) when the horn sounds |
 | `body` (with the bed, its walls and steps, and both wings), `windscreen` | Fixed |
 
 **Places (empty nodes):** `seat_driver`, `seat_passenger` (on the cushion), `bed_floor`, `cab_roof`, `hitch`, `exhaust`, `steam`, `fuel_filler`, `dash_light` (0.14 in front of the gas dial: a small light there makes it readable at night), `headlight` (on the glass of the lamp that works, the left one, (0.88, 0.97, 3.63), +Z ahead: the spot light goes here). Where loose things start (they are not in this file; moved so that no opening is blocked): `spot_hay_1` to `spot_hay_5` (`2` lies on `1`; `1`, `3`, `4` and the cooler stand along the front wall, `5` and the spare by the left wall between the openings), `spot_crate`, `spot_cooler`, `spot_gas_cans` (the middle of a pair, one behind the other), `spot_meat` (clear floor by the tailgate), `spot_spare`, `spot_rope` (under the right rail). `spot_pills`: in the tin lid on the dash, for a jar up to 0.12 across.
@@ -73,7 +74,7 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 
 ## Loose things
 The game's are in `art/props/out`. The ones here (`things.py`) are only for the pictures.
-`hay_bale` (1.0 x 0.52 x 0.42), `crate` (0.58 x 0.46 x 0.40), `cooler` (0.68 x 0.46 x 0.42), `gas_can` (0.18 x 0.36 x 0.46), `spare_wheel` (radius 0.46), `rope_coil` (hangs from its origin). Each stands on its origin and has no parent. Five bales start on the truck: two stacked by the front wall on the right are the way up to the cab roof (floor 1.10, 1.52, 1.94, roof 2.54; the hoop's bar is in the way at 2.30).
+`hay_bale` (1.0 x 0.52 x 0.42), `crate` (0.58 x 0.46 x 0.40), `cooler` (0.68 x 0.46 x 0.42), `gas_can` (0.18 x 0.36 x 0.46), `spare_wheel` (radius 0.46), `rope_coil` (hangs from its origin). Each stands on its origin and has no parent. Five bales start on the truck: two stacked by the front wall on the right (`spot_hay_1`, `2`: x -0.83, z 0.40) are the way up to the cab roof.
 
 ## Solid shapes (boxes are enough)
-Floor 2.42 x 0.15 x 4.60; each side wall in two pieces 0.11 x 0.75 at x ±1.24 (z 0.94 to -0.50 and -1.30 to -2.86); front wall 2.42 x 0.75; tailgate 2.34 x 0.10 x 0.54; side steps 0.28 x 0.06 x 0.70 at y 0.35 and 0.22 x 0.06 x 0.70 at y 0.71; cab roof 1.80 x 0.12 x 1.20 at y 2.48, the mattress on its back half 1.12 x 0.30 x 0.30 at (0, 2.72, 1.36); cab back, bonnet and front wings as on the first truck; trailer deck 2.30 x 0.10 x 3.70, box 0.76 x 0.27 x 0.54.
+Floor 2.42 x 0.15 x 4.60; each side wall in two pieces 0.11 x 0.75 at x ±1.24 (z 0.94 to -0.50 and -1.30 to -2.86); front wall 2.42 x 0.75; tailgate 2.34 x 0.10 x 0.54; side steps 0.28 x 0.06 x 0.70 at y 0.35 and 0.22 x 0.06 x 0.70 at y 0.71; cab roof 1.80 x 0.12 x 1.20 at y 2.48, clear on its right half; the mattress on its left half 0.30 x 0.30 x 0.88 at (0.36, 2.72, 1.50); the step to the roof 0.54 x 0.06 x 0.27 at (-0.81, 2.21, 0.875); cab back, bonnet and front wings as on the first truck; trailer deck 2.30 x 0.10 x 3.70, box 0.76 x 0.27 x 0.54.
