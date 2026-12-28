@@ -1,6 +1,6 @@
 # The farm truck and its trailer
 
-An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the left half of the roof (the right half is for riding), its number on the hood painted out twice, stickers on the cab's back, road dust up to the knees, a bicycle hooter by the driver's window, a dream-catcher on the passenger's visor (part of `visor_R`), one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
+An old 1960s stake truck from "Little Hope Farm" and the flat trailer it tows, falling apart. **Its face:** a gap-toothed grin for a grille (one gold tooth), a steer's horns on the hood (the right one snapped), the right headlight hanging out of its socket by the wire, a red door off an ice lorry, a fender in primer, a rolled mattress, a shovel and a bucket roped to the left half of the roof (the right half is for riding), its number on the hood painted out twice, stickers on the cab's back, road dust up to the knees, a bicycle hooter by the driver's window, a dream-catcher on the passenger's visor (part of `visor_R`), inside the cab a stained cream headliner, bare worn metal round the windows, teal below them and a small cracked mirror hung crooked, one brow raised over the good eye, a fat leaning stack; the cab sags 2 degrees to the driver's side. `out/` is what the game takes; the first, smaller truck is in `old/`.
 
 | File | What |
 |---|---|
@@ -14,7 +14,7 @@ The pictures use the game's guy (`godot/cast/guy.glb`) and the statue from `art/
 
 All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahead. Import with `look/dress.gd`: the materials are the library's own (`paint`, `wood`, `steel`...), white, the colour is in the vertices (sRGB, alpha 0 = worn edge), wood has its UVs in metres.
 
-## Truck (`out/truck.glb`, 46,100 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
+## Truck (`out/truck.glb`, 47,300 triangles, 68 surfaces). Origin: on the ground, 3.8 ahead of the hitch
 | | |
 |---|---|
 | Length, width, height | 8.0 with the tailgate down (z 3.78 to -4.21), 2.6 (2.74 at the mirrors, 3.18 at the side steps), cab roof 2.54, the mattress on it and the stack 2.92 |
@@ -54,12 +54,12 @@ All numbers below are as in Godot: metres, +X to the truck's left, +Y up, +Z ahe
 
 **Colour:** faded turquoise (chosen by the owner) with cream; red for the odd door and what is turned; **yellow is what hands hold**. The other two are still in `truck.py` (`PALETTES`) for pictures.
 
-## Trailer (`out/trailer.glb`, 10,400 triangles, 20 surfaces). Origin: on the ground under the middle of the deck
+## Trailer (`out/trailer.glb`, 11,100 triangles, 20 surfaces). Origin: on the ground under the middle of the deck
 | | |
 |---|---|
 | Hitched | Its origin is 7.00 behind the truck's; the whole rig is 12.7 long |
 | Deck | Top at 1.00, 2.30 wide, 3.70 long (z ±1.85). Open in front and behind |
-| Sides | None: empty stake pockets along the edge (to x ±1.24), two broken stubs to 1.27 |
+| Sides | None: empty stake pockets along the edge (to x ±1.24), two broken stubs to 1.27. The painted beam on the left is bent out and down behind the wheels (to x 1.27 at the back corner, 0.04 lower); the planks are of 17 widths and lengths, their tops within 0.01 of 1.00 |
 | `anchor_1` to `anchor_4` | An iron ring at each corner for the ropes, (±0.95, 1.06, ±1.55): 1 front-left, 2 front-right, 3 back-left, 4 back-right |
 | Wheels | Radius 0.42 at (±0.98, 0.42, 0.10) and (±0.98, 0.42, -0.80) |
 | `nose_wheel` | Radius 0.15; its origin is its middle. Up (towed, as modelled): (0.57, 0.45, 2.13). Down (standing): (0.57, 0.15, 2.13). Rolls about X; it sits crooked on its hub, so it wobbles |

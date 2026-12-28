@@ -9,14 +9,23 @@ NOSE = Vector((.57, -(L/2+.28), .45)); NOSE_R, NOSE_DROP = .15, .30     # the no
 def build():
     rnd = random.Random(11); parts = {}; root = link(bpy.data.objects.new('trailer', None)); bpy.context.view_layer.update()
     def add(name, objs, pivot=(0, 0, 0), parent=root, basis=None): parts[name] = join(name, objs, pivot, parent, basis); return parts[name]
-    K = []; n = 18; pw = L/n
-    for i in range(n):                                                                 # boards across, their ends uneven
-        y = -L/2+pw*(i+.5); m = 'wood_new' if i == 6 else 'wood_paint' if i == 13 else 'wood_old'; w = 2*W+rnd.uniform(-.05, .02)
-        if i == 16: K.append(board((-.20, y, DECK-.035), (2*W-.40, pw-.014, .07), m, seg=1, wob=.004, tint=.92)); continue
-        K.append(board((rnd.uniform(-.012, .012), y, DECK-.035), (w, pw-.014, .07), m, (0, 0, rnd.uniform(-.004, .004)), rnd.uniform(.84, 1.08), seg=1, wob=.004))
-        for s in (1, -1): K.append(nail((s*.62, y, DECK-.001), (0, 0, 1), .016, .005))
+    def rail(s):                                                                       # the painted beam down each side: the left one took a knock and is bent out and down behind the wheels; chips to the primer and to rust
+        if s < 0: P = [box((s*(W-.01), 0, DECK-.10), (.075, L+.03, .13), 'paint_main', .02, (0, 0, s*.004), seg=2)]
+        else: P = [box((W-.012, -.62, DECK-.10), (.075, L-1.20, .13), 'paint_main', .02, (0, 0, -.006), seg=2), box((W+.028, 1.235, DECK-.118), (.075, 1.30, .13), 'paint_main', .02, (-.030, 0, -.062), seg=2), box((W-.005, .60, DECK-.10), (.085, .07, .14), 'steel_rust', .012, (0, 0, -.03))]
+        t = bvh(P)
+        for i in range(7):
+            y = rnd.uniform(-L/2+.1, L/2-.1); P.append(decal(t, (s*3, y, DECK-.10+rnd.uniform(-.035, .035)), (-s, 0, 0), (0, 1, 0), blob(rnd.uniform(.03, .11), rnd.uniform(.015, .04), 70+i+int(s)), 'cloth_rust' if i % 3 else 'cloth_primer', 2))
+        return [p for p in P if p]
+    K = []; ws = [rnd.uniform(.13, .29) for _ in range(17)]; k = L/sum(ws); ws = [w*k for w in ws]; y = -L/2
+    for i, pw in enumerate(ws):                                                        # boards across: no two as wide, their ends where the saw happened to fall, one short, one sprung
+        y += pw; yc = y-pw/2; m = 'wood_new' if i == 6 else 'wood_paint' if i in (2, 12) else 'wood_old'; w = 2*W+rnd.uniform(-.17, .07); x = rnd.uniform(-.045, .045)
+        if i == 14: K.append(board((-.24, yc, DECK-.035), (2*W-.52, pw-.014, .07), m, (0, 0, .012), .92, seg=1, wob=.004)); continue
+        lift = (0, .016, rnd.uniform(-.008, .008)) if i == 9 else (0, rnd.uniform(-.004, .004), rnd.uniform(-.009, .009))
+        K.append(board((x+(.012 if i == 9 else 0), yc, DECK-.035+(.010 if i == 9 else 0)), (w, pw-.014, .07), m, lift, rnd.uniform(.80, 1.10), seg=1, wob=.005))
+        for s in (1, -1):
+            if not (i == 9 and s > 0): K.append(nail((s*.62+rnd.uniform(-.02, .02), yc+rnd.uniform(-.02, .02), DECK-.001), (0, 0, 1), .016, .005))
     for s in (1, -1):
-        K += [box((s*.62, 0, DECK-.13), (.10, L-.04, .12), 'steel_rust', .014), box((s*(W-.01), 0, DECK-.10), (.075, L+.03, .13), 'paint_main', .02, (0, 0, s*.004), seg=2)]
+        K += [box((s*.62, 0, DECK-.13), (.10, L-.04, .12), 'steel_rust', .014), ]+rail(s)
         K.append(box((s*.62, .35, .60), (.09, 1.15, .07), 'steel_frame', .02)); K.append(box((s*.62, .35, .74), (.07, .14, .24), 'steel_frame', .01))
         K.append(lathe([(.062, 0), (.062, .018), (.046, .038), (0, .048)], 14, (s*.92, L/2+.012, DECK-.20), (0, 1, 0), ['eye_red' if s > 0 else 'eye_amber', 'steel'], [1, 0, 0])); K.append(box((s*.92, L/2-.04, DECK-.20), (.16, .09, .16), 'steel_frame', .016))
     for y in (-L/2+.03, -.9, .35, 1.2, L/2-.03): K.append(box((0, y, DECK-.12), (2.2, .07, .09), 'steel_rust', .012))
