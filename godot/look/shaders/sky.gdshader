@@ -47,7 +47,8 @@ void sky() {
 		vec3 colour = mix(low, middle, smoothstep(0.0, 0.26, at));
 		colour = mix(colour, high, smoothstep(0.12, 0.85, at));
 		float toward = max(dot(EYEDIR, sun_way), 0.0);
-		colour += glow * (pow(toward, glow_size) * 0.45 + pow(toward, glow_size * 14.0) * 0.5) * smoothstep(-0.30, 0.05, sun_way.y);
+		float set = smoothstep(0.04, -0.10, sun_way.y);                       // the sun is down: its glow lies along the horizon
+		colour += glow * (pow(toward, glow_size) * 0.45 + pow(toward, glow_size * 14.0) * 0.5) * mix(1.0, 1.6 * (1.0 - smoothstep(0.0, 0.42, up)), set) * smoothstep(-0.30, -0.05, sun_way.y);
 		colour += vec3(0.80, 0.88, 1.0) * starlight(EYEDIR) * stars * smoothstep(0.02, 0.30, up);
 		float by_moon = dot(EYEDIR, moon_way);
 		float face = smoothstep(cos(0.042), cos(0.038), by_moon);

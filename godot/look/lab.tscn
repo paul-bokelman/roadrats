@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://truck/look/trailer.glb" id="trailer"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/boulder_c.glb" id="boulders"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/stack_b.glb" id="outcrop"]
-[ext_resource type="PackedScene" path="res://kit/models/desert/cactus_a.glb" id="cactus"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/saguaro_a.glb" id="cactus"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/butte_a.glb" id="mesa_a"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/butte_b.glb" id="mesa_b"]
 [ext_resource type="PackedScene" path="res://kit/models/desert/pole.glb" id="pole"]
@@ -20,6 +20,13 @@
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_shack.glb" id="wonk_shack"]
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_straight_drum.glb" id="wonk_straight_drum"]
 [ext_resource type="PackedScene" path="res://look/lab_models/wonk_drum.glb" id="wonk_drum"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/arch_a.glb" id="arch"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/hoodoo_b.glb" id="hoodoo"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/joshua_a.glb" id="joshua"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/sage_a.glb" id="sage_a"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/sage_b.glb" id="sage_b"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/spire_a.glb" id="spire"]
+[ext_resource type="PackedScene" path="res://kit/models/desert/mark_needle.glb" id="mark"]
 
 [node name="LookLab" type="Node3D"]
 script = ExtResource("script")
@@ -157,3 +164,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0.02, -1)
 
 [node name="WonkShack" parent="." instance=ExtResource("wonk_shack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.02, -1)
+
+[node name="ArchA" parent="." instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -0.3, -75)
+
+[node name="HoodooB" parent="." instance=ExtResource("hoodoo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, -0.3, -18)
+
+[node name="JoshuaA" parent="." instance=ExtResource("joshua")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 15)
+
+[node name="SageA" parent="." instance=ExtResource("sage_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 2.5)
+
+[node name="SageB" parent="." instance=ExtResource("sage_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 9.5)
+
+[node name="SpireA" parent="." instance=ExtResource("spire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -0.3, -110)
+
+[node name="MarkNeedle" parent="." instance=ExtResource("mark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, -1, -260)
