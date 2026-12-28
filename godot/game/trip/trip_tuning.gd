@@ -16,7 +16,7 @@ extends Resource
 @export var arrived_within := 20.0          ## metres from the truck: he is there
 
 @export_group("The day")
-@export var lights_from := 0.85             ## of the day: the truck's light is on from here
+@export var lights_from := 0.8              ## of the day: the truck's light is on from here
 @export var day_says: Dictionary[float, String] = {    ## of the day: what the crew reads then, in this order
 	0.6: "The sun is getting low.", 0.85: "It is getting dark. The buyer leaves at nightfall.",
 }
