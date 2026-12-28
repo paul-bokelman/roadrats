@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://things/models/flamingo.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.24, 0.19, 0.44)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.42, 0.08, 0.22)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.42, 0.03, 0.03)
+
+[node name="Flamingo" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.105, -0.04)
+shape = SubResource("s1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0.28, 0.105, 0.2)
+shape = SubResource("s2")
+
+[node name="Solid3" type="CollisionShape3D" parent="."]
+position = Vector3(-0.29, 0.105, 0)
+shape = SubResource("s3")

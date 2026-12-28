@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/hubcap.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 0
+stuff = 1
+mass = 1.0
+friction = 0.4
+bounce = 0.3
+rolls = true
+worth = 2.0
+hits_like = 2.0
+id = &"hubcap"
+title = "Hubcap"

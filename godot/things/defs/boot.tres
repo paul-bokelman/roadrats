@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/boot.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 0
+stuff = 3
+mass = 1.2
+friction = 0.8
+bounce = 0.15
+worth = 1.0
+hold_hands = 1
+hold_at = Vector3(0.03, 0.2, -0.09)
+id = &"boot"
+title = "Old boot"

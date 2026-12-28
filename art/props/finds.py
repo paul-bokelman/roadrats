@@ -6,9 +6,9 @@ PROPS = {}
 def prop(f): PROPS[f.__name__] = f; return f
 COLOURS.update({
     'paint_bean': '#d2452f', 'paint_bean_d': '#a83228', 'toy_sauce': '#e0702c', 'toy_bean': '#f2a252', 'toy_bread': '#f6dfb0', 'toy_toast': '#d99a55', 'toy_leaf': '#8fc93e', 'toy_ham': '#f28d94', 'toy_cheese': '#ffc233', 'toy_tomato': '#e23b2e', 'toy_olive': '#7d9a35',
-    'toy_melon': '#63b548', 'toy_melon_in': '#ef4a55', 'toy_rind': '#e9f0b4', 'toy_melon_wet': '#f58f8a', 'toy_seed': '#3a2a36',
+    'toy_melon': '#58ad42', 'toy_melon_in': '#ef4a55', 'toy_rind': '#e9f0b4', 'toy_melon_wet': '#f58f8a', 'toy_seed': '#3a2a36',
     'cloth_boot': '#a8643a', 'cloth_boot_d': '#7a4530', 'cloth_boot_in': '#e9c58d', 'rubber_sole': '#4a3a44', 'cloth_lace': '#f1e2bd',
-    'chrome_cap': '#d8d2c6', 'steel_cap_d': '#8d8894', 'paint_cap': '#c8483b',
+    'chrome_cap': '#cfcbd8', 'steel_cap_d': '#5a4f60', 'paint_cap': '#c8483b',
     'toy_flamingo': '#f76c9c', 'toy_flamingo_d': '#e04a80', 'toy_flamingo_l': '#ffa4c0', 'toy_beak': '#ffc233', 'steel_wire': '#6c6470',
     'paint_gold': '#f2b632', 'paint_gold_d': '#c98a22', 'paint_gold_l': '#ffd866', 'wood_base': '#6d4638', 'cloth_plate': '#f1e2bd',
     'paint_radio': '#d5483a', 'paint_radio_d': '#a83630', 'toy_radio_face': '#f3e4c2', 'toy_radio_dial': '#f2b632', 'steel_grille': '#5d5262', 'toy_crack': '#3b2b3c',
@@ -26,7 +26,7 @@ def lean(objs, kx=0., ky=0., z0=0.):
     """Nothing stands straight: everything above z0 goes over by so much a metre."""
     for o in objs:
         if o:
-            for v in o.data.vertices: v.co.x += kx*(v.co.z-z0); v.co.y += ky*(v.co.z-z0)
+            for v in o.data.vertices: k = max(0, v.co.z-z0); v.co.x += kx*k; v.co.y += ky*k
     return objs
 def turn(objs, M): return [o for o in move(objs, M) if o]
 def frill(c, rx, ry, mat, wave, seed, th=.005, seg=18, t=1.):
@@ -80,10 +80,10 @@ def sandwich():
 def rind(o, cx=0., cz=0., ax=0):
     """Fat crooked stripes round its long axis, and a pale place where it lay."""
     def f(p, n):
-        a = math.atan2(p.z-cz, p.y); s = math.sin(a*5+1.4*math.sin(p.x*14)+.5); k = max(0, min(1, (s-.05)/.5)); d = [1-k*(1-c) for c in (.40, .62, .50)]
+        a = math.atan2(p.z-cz, p.y); s = math.sin(a*5+1.4*math.sin(p.x*14)+.5); k = max(0, min(1, (s-.05)/.5)); d = [1-k*(1-c) for c in (.10, .26, .13)]
         g = max(0, min(1, (-n.z-.62)/.3)); return [d[i]*(1-g)+g*c for i, c in enumerate((1.9, 1.32, 1.5))]
     return tint(o, f)
-def melon_body(L=.37, r=.150, n=9, seg=20):
+def melon_body(L=.37, r=.150, n=12, seg=28):
     pr = []
     for i in range(n+1): t = math.pi*i/n; pr.append((0 if i in (0, n) else r*math.sin(t)**.72*(1+.10*math.cos(t)), -L/2*math.cos(t)))
     return lathe(pr, seg, (0, 0, 0), (1, 0, 0), 'toy_melon')
@@ -125,3 +125,97 @@ def plank_half():
     P += [chip(t, (x, y, .2), (0, 0, -1), a, b, i+4, 'wood_split', (1, .05, 0), .0010, .5) for i, (x, y, a, b) in enumerate(((-.60, -.20, .11, .016), (-.20, .205, .09, .013), (.16, -.208, .07, .012)))]
     P += [nail((x, y, .074), (0, 0, 1), .017) for x, y in ((-.63, .13), (-.61, -.12))]+[tube([(.12, .12, .04), (.12, .12, .100), (.135, .125, .120), (.170, .140, .128)], .009, 'steel_rust', 6), lathe([(.019, -.004), (.019, .004)], 7, (.172, .141, .129), (.9, .4, .3), 'steel_rust')]
     o = part('plank_half', P); grip('grip_two_a', (.05, 0, .035), (1, 0, 0), o); grip('grip_two_b', (-.45, 0, .035), (1, 0, 0), o); return o
+
+# ---------- junk: only funny ----------
+@prop
+def boot():
+    """One fat work boot with its tongue out, slumped. 0.17 x 0.34 x 0.35, toe forward. One hand."""
+    E, K, sm = lib.ell, lib.cone, lib.smin
+    def f(Q):
+        d = sm(E((0, -.035, .062), (.062, .125, .052))(Q), E((0, -.118, .070), (.072, .078, .068))(Q), .03)       # the foot, and a toe like a potato
+        d = sm(d, K((0, .055, .07), (.012, .085, .27), .064, .076)(Q), .035); d = sm(d, E((0, .11, .05), (.058, .05, .05))(Q), .02)
+        d = lib.smax(d, -K((.010, .082, .19), (.014, .09, .36), .052, .064)(Q), .012); return lib.smax(d, .022-Q[:, 2], .008)
+    b = sdf(f, (-.10, -.22, .0), (.11, .19, .32), .0045, 900, 'cloth_boot')
+    def paint(p, n):
+        k = .78+.30*min(1, p.z/.28)
+        if p.z > .17 and (p.x-.012)**2+(p.y-.086)**2 < .056**2: return (1.9*k, 2.3*k, 2.6*k)                   # the lining
+        if p.y < -.105 and p.z < .125: return (.45*k, .42*k, .42*k)                                             # the toe cap
+        return k
+    tint(b, paint)
+    def g(Q):
+        d = sm(sm(E((0, -.04, .012), (.074, .15, .03))(Q), E((0, .105, .012), (.066, .064, .036))(Q), .02), E((0, -.125, .014), (.082, .086, .03))(Q), .02)
+        return lib.smax(lib.smax(d, Q[:, 2]-.027, .006), .001-Q[:, 2], .003)
+    P = [b, sdf(g, (-.10, -.23, -.01), (.10, .19, .04), .0045, 260, 'rubber_sole')]
+    for i, z in enumerate((.125, .16, .195, .23)):
+        y = .055+.15*(z-.07)-(.064+.06*(z-.07))-.004; s = (1, -1)[i % 2]; P.append(tube([(-.040, y+.012, z-s*.008), (0, y-.006, z), (.040, y+.012, z+s*.008)], .0075, 'cloth_lace', 6))
+    P.append(tube(smooth_path([(.012, .050, .235), (.014, .022, .300), (.018, -.030, .338), (.022, -.080, .318)], 3), .038, 'cloth_boot_in', 6, flat=.24, up=(0, .6, .8)))
+    P.append(tube(smooth_path([(.012, .150, .250), (.012, .192, .272), (.012, .162, .300)], 3), .009, 'cloth_boot_d', 6))
+    P.append(tube(smooth_path([(.040, -.004, .236), (.088, -.020, .215), (.094, -.034, .13), (.105, -.060, .055)], 3), .0075, 'cloth_lace', 5))
+    lean(P, .20, .10, .09); o = part('boot', P, sharp=55); rest(o); grip('grip_r', (.03, .09, .2), parent=o); grip('grip_l', (.03, .09, .2), parent=o); return o
+
+@prop
+def hubcap():
+    """Off somebody's car, dented, one edge bent up. 0.38 across; lies with its good side up. It rolls, and flies. One hand."""
+    r = .19; pr = [(0, .050, 1), (.026, .049, 1), (.038, .042, 2), (.046, .030, 0), (.064, .036, 0), (.074, .028, 0), (.095, .031, 0), (.150, .023, 0), (.180, .013, 0), (r, .004, 0), (r*.985, 0, 2), (.150, .010, 2), (.06, .016, 2), (0, .018, 2)]
+    c = lathe([q[:2] for q in pr], 20, (0, 0, 0), (0, 0, 1), ['chrome_cap', 'paint_cap', 'steel_cap_d'], [q[2] for q in pr[:-1]])
+    kit.move_near(c, (.12, .06, .03), .085, (0, 0, -.017)); kit.move_near(c, (-.05, -.13, .03), .06, (0, 0, -.010))
+    for v in c.data.vertices: v.co.z += max(0, -v.co.x-.10)**1.5*1.9; v.co.x *= 1.04
+    tint(c, lambda p, n: (.74+.34*min(1, (p.x*p.x+p.y*p.y)**.5/r))*(1.1 if int((math.atan2(p.y, p.x)+3.2)*2.5) % 2 else .96) if n.z > 0 else .6); P = [c]; t = bvh([c])
+    for i in range(8):
+        if i == 5: continue
+        a = i*math.pi/4+.2+.07*math.sin(i*3); P.append(chip(t, (.122*math.cos(a), .122*math.sin(a), .2), (0, 0, -1), .036, .015, i, 'steel_cap_d', (math.cos(a), math.sin(a), 0), .0012, .10))
+    P += [chip(t, (x, y, .2), (0, 0, -1), a, b, i, m, (1, .4, 0), .0014, .45) for i, (x, y, a, b, m) in enumerate(((.07, -.15, .030, .014, 'steel_rust'), (-.13, .08, .020, .012, 'steel_rust'), (.01, .0, .012, .008, 'chrome_cap')))]
+    o = part('hubcap', P, sharp=40); rest(o); grip('grip_r', (.165, 0, .014), (0, 1, 0), o); grip('grip_l', (.165, 0, .014), (0, 1, 0), o); return o
+
+@prop
+def flamingo():
+    """A pink lawn flamingo on what is left of its wire legs, lying on its side: 1.0 long (the leg at -x), 0.62 from tail to beak, 0.21 thick. One hand, by the leg."""
+    E, K, sm = lib.ell, lib.cone, lib.smin
+    def f(Q):
+        d = sm(E((0, .02, .50), (.088, .160, .108))(Q), K((0, .10, .53), (0, .275, .505), .060, .012)(Q), .05)
+        for a, b, ra, rb in (((0, -.10, .560), (0, -.215, .665), .038, .026), ((0, -.215, .665), (0, -.115, .800), .026, .022), ((0, -.115, .800), (0, -.195, .900), .022, .027)): d = sm(d, K(a, b, ra, rb)(Q), .028)
+        d = sm(d, E((0, -.215, .925), (.046, .064, .052))(Q), .02)
+        for s in (-1, 1): d = sm(d, E((s*.082, .045, .515), (.022, .120, .066))(Q), .010)
+        return d
+    b = sdf(f, (-.13, -.30, .37), (.13, .30, 1.0), .006, 1100, 'toy_flamingo')
+    def paint(p, n):
+        k = .70+.50*max(0, min(1, (p.z-.40)/.55))                                                              # bleached by the sun from above
+        if abs(p.x) > .086 and .44 < p.z < .60 and -.09 < p.y < .18: return (.50*k, .20*k, .42*k)               # wings
+        if p.y > .19: return (.55*k, .28*k, .48*k)
+        return k
+    tint(b, paint); bk = tube([(0, -.250, .928), (0, -.305, .918), (0, -.345, .878), (0, -.346, .832)], [.034, .030, .023, .006], 'toy_beak', 8); tint(bk, lambda p, n: (.05, .03, .06) if p.z < .880 else 1.); P = [b, bk]
+    for s in (-1, 1): P += [ball((s*.040, -.232, .944), .021, 'toy_white', 8, 5), ball((s*.056, -.240, .944), .0105, 'toy_ink', 6, 4)]
+    P += [tube(smooth_path([(.012, .010, .415), (.0, .0, .26), (.034, -.022, .215), (.018, .004, .0)], 3), .010, 'steel_wire', 6), tube([(-.022, .045, .415), (-.034, .070, .325)], .010, 'steel_wire', 6)]
+    move(P, Matrix.Translation((-.50, -.01, 0)) @ Matrix.Rotation(R(90), 4, 'Y') @ Matrix.Rotation(R(4), 4, 'X')); o = part('flamingo', P, sharp=60); lo = rest(o)
+    grip('grip_r', (-.33, 0, -lo-.005), (1, 0, 0), o); grip('grip_l', (-.33, 0, -lo-.005), (1, 0, 0), o); return o
+
+@prop
+def trophy():
+    """For coming last: a dented gold cup with one good ear and a tiny man on top, on a wooden foot. 0.26 x 0.43 x 0.15. One hand."""
+    P = [box((0, 0, .028), (.150, .120, .056), 'wood_base', .010, (0, 0, R(4)), seg=2, taper=(.84, .90), wob=.006), box((.004, -.0585, .027), (.084, .006, .032), 'cloth_plate', .002, (0, R(-3), 0))]
+    P += scrawl('LAST', flat((.004, -.0625, .027), (1, 0, -.05), (0, 0, 1)), (-.033, -.011), .021, .0125, .004, .0040, 'toy_ink', seed=2)
+    pr = [(0, .056, 0), (.050, .056, 1), (.052, .064, 0), (.030, .072, 0), (.020, .100, 1), (.031, .110, 1), (.031, .121, 0), (.018, .131, 0), (.022, .150, 0), (.052, .170, 0), (.080, .215, 0), (.090, .262, 1), (.094, .270, 1), (.082, .273, 0), (.066, .280, 0), (.036, .296, 0), (.012, .302, 0), (0, .302, 0)]
+    c = lathe([q[:2] for q in pr], 14, (0, 0, 0), (0, 0, 1), ['paint_gold', 'paint_gold_d'], [q[2] for q in pr[:-1]]); kit.move_near(c, (.085, -.04, .225), .075, (-.022, .010, 0)); kit.move_near(c, (-.05, .07, .19), .05, (.010, -.012, 0))
+    tint(c, lambda p, n: .78+.34*min(1, max(0, (p.z-.05)/.25))); G = [c]
+    G.append(tube(smooth_path([(.082, 0, .252), (.136, 0, .264), (.152, 0, .215), (.120, 0, .180), (.064, 0, .190)], 3), .0115, 'paint_gold', 6))
+    G.append(tube(smooth_path([(-.082, 0, .250), (-.128, .010, .232), (-.150, .024, .178), (-.138, .030, .140)], 3), [.0115]*9+[.009], 'paint_gold_d', 6))       # the other one came off at the bottom
+    M = [ball((0, 0, .334), .031, 'paint_gold_l', 8, 5, (1.05, .85, 1.12)), ball((.003, -.004, .381), .025, 'paint_gold_l', 8, 5), tube([(.024, 0, .348), (.052, 0, .378), (.060, -.004, .414)], .0095, 'paint_gold_l', 5), tube([(-.024, 0, .348), (-.054, 0, .372), (-.070, -.004, .402)], .0095, 'paint_gold_l', 5)]
+    M += [tube([(s*.014, 0, .296), (s*.016, 0, .318)], .011, 'paint_gold_l', 5) for s in (-1, 1)]+[lathe([(.027, 0), (.027, .008), (.020, .020), (0, .024)], 8, (.003, -.004, .396), (0, -.25, 1), 'paint_gold'), box((.003, -.034, .399), (.040, .030, .006), 'paint_gold', .002, (R(-12), 0, 0))]
+    lean(M, .16, -.05, .30); P += G+M; lean(P, .07, .02, .05); o = part('trophy', P, sharp=50); grip('grip_r', (.003, 0, .10), parent=o); grip('grip_l', (.003, 0, .10), parent=o); return o
+
+@prop
+def radio():
+    """A portable radio that fell off something: cracked face, bent aerial, a foot missing. 0.32 x 0.50 x 0.12 with the aerial. One hand, by its handle."""
+    w, d, h = .30, .095, .175; z = h/2+.012; yf = -d/2
+    b = box((0, 0, z), (w, d, h), 'paint_radio', .028, (0, R(2.5), 0), seg=3, taper=(.93, .88), wob=.008); tint(b, lambda p, n: .86+.2*min(1, p.z/h)); P = [b]; t = bvh([b])
+    P += [chip(t, (x, 0, zz), (-s, 0, -.2), a, c, i, 'paint_radio_d', (0, 1, 0), .0012, .4) for i, (s, x, zz, a, c) in enumerate(((1, .3, .05, .02, .03), (-1, -.3, .15, .016, .02)))]
+    P.append(box((-.004, yf-.001, z+.002), (w-.052, .014, h-.052), 'toy_radio_face', .006, (R(-2), 0, R(0)), seg=2, wob=.004)); f = yf-.0085
+    P.append(lathe([(0, 0), (.056, 0), (.059, .004), (0, .005)], 14, (-.068, f, z+.004), (0, -1, 0), 'steel_grille'))
+    for dz in (-.034, -.012, .010, .032): l = 2*math.sqrt(.053**2-dz*dz); P.append(box((-.068, f-.006, z+.004+dz), (l, .006, .009), 'toy_radio_face', .002, (0, R(2), 0), tint=.9))
+    P.append(lathe([(0, 0), (.047, 0), (.047, .013), (.037, .024), (0, .026)], 12, (.082, f, z+.022), (0, -1, 0), 'toy_radio_dial')); P.append(box((.092, f-.027, z+.036), (.008, .004, .034), 'toy_crack', .0015, (0, R(35), 0)))
+    P += [lathe([(0, 0), (.014, 0), (.012, .014), (0, .016)], 8, (x, f, z-.045), (0, -1, 0), m) for x, m in ((.052, 'paint_radio'), (.105, 'steel_grille'))]
+    F = flat((0, f-.0012, z+.002), (1, 0, 0), (0, 0, 1)); P.append(ribbon([(-.122, .058), (-.094, .030), (-.104, .008), (-.066, -.020), (-.078, -.052)], .0055, F, 'toy_crack', 2)); P.append(ribbon([(-.094, .030), (-.060, .040), (-.040, .028)], .004, F, 'toy_crack', 2))
+    P.append(tube(smooth_path([(-.098, 0, h+.004), (-.092, 0, h+.052), (0, .006, h+.066), (.086, 0, h+.048), (.094, 0, h+.002)], 3), .0115, 'toy_radio_face', 6, tint=.92))
+    P += [tube([(.118, .028, h), (.134, .034, h+.130), (.200, .022, h+.215), (.188, .0, h+.300)], [.010, .009, .008, .008], 'chrome', 6), ball((.187, -.002, h+.306), .015, 'paint_radio_d', 7, 4)]
+    P += [box((x, y, .008), (.030, .022, .016), 'rubber_sole', .004) for x, y in ((-.11, -.02), (-.11, .025), (.11, .025))]
+    move(P, Matrix.Rotation(R(3.5), 4, 'Y')); o = part('radio', P, sharp=48); rest(o); grip('grip_r', (0, .006, h+.066), (1, 0, 0), o); grip('grip_l', (0, .006, h+.066), (1, 0, 0), o); return o

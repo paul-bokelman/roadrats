@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="Script" path="res://things/thing_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://things/pieces/flamingo.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+piece = ExtResource("2")
+size = 0
+stuff = 8
+mass = 0.9
+friction = 0.6
+bounce = 0.3
+worth = 3.0
+work = 1
+swings = 22.0
+hold_hands = 1
+hold_at = Vector3(-0.33, 0.105, 0)
+hold_up = Vector3(1, 0, 0)
+id = &"flamingo"
+title = "Lawn flamingo"
