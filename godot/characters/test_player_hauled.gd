@@ -122,3 +122,31 @@ func test_a_small_friend_is_carried() -> void:
 	wants.move = Vector2.ZERO
 	print("    carried %.2f m, he is %.2f m from me" % [_wide(me.global_position, from), _wide(other.global_position, me.global_position)])
 	check(_wide(other.global_position, me.global_position) < 1.2, "and comes along")
+
+
+## (Below its wall he cannot see him: there a friend jumps and gets up by himself.)
+func test_from_the_deck_he_pulls_up_a_friend_who_stands_below() -> void:
+	lab.track.place(35.0)
+	truck.handbrake_on = true
+	if lab.track.trailer != null:                # (out of the way of the tailgate)
+		lab.track.trailer.coupling.use(me)
+		lab.track.trailer.put_at(Transform3D(Basis.IDENTITY, Vector3(-40, 1, 0)))
+	await seconds(0.3)
+	var deck := truck.deck_height
+	for spot: Array in [["the opening in its wall", Vector3(0.9, deck, -0.9), Vector3(2.1, 0.05, -0.9)], ["its tailgate", Vector3(0.0, deck, -3.8), Vector3(0.0, 0.05, -5.0)]]:
+		me.put_on(truck, Transform3D(Basis.IDENTITY, spot[1] as Vector3 + Vector3.UP * 0.01))
+		var other := friend(truck.global_transform * (spot[2] as Vector3))
+		await seconds(0.4)
+		look_at_it(me, other.eyes())
+		wants.reach_held = true
+		await seconds(0.3)
+		check(hands.haul.friend == other, "at %s I have his hand" % spot[0])
+		wants.move = Vector2(0, 1)                   # (and step back)
+		var up := await until(func() -> bool: return other.ride == truck and other.on_floor and other.in_frame().origin.y > deck - 0.1, 3.0)
+		wants.move = Vector2.ZERO
+		wants.reach_held = false
+		print("    pulled up at %s: he is at %s" % [spot[0], (truck.global_transform.affine_inverse() * other.global_position).snappedf(0.01)])
+		check(up, "and he stands on the deck")
+		await seconds(0.3)
+		other.become_ghost()
+		await seconds(0.2)
