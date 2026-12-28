@@ -18,13 +18,13 @@ func test_holding_on_costs_only_when_it_is_rough() -> void:
 	check(hands.rail == truck and me.holds_on, "he has hold of the wall")
 	await seconds(5.0)
 	check(me.strength > 0.999, "standing still it costs nothing: %.3f" % me.strength)
-	for rough: float in [6.0, 12.0]:
+	for rough: float in [4.0, 8.0]:
 		me.refresh(1.0)
 		await steps(2)
 		for i in 120 * 10:
-			truck.felt = Vector3(rough, 0.0, 0.0)
+			truck.felt = Vector3(0.0, rough, 0.0)
 			await steps(1)
-		print("    strength: 10 s holding on while it throws him %.0f m/s2: %.2f left" % [rough, me.strength])
+		print("    strength: 10 s holding on while it shakes him %.0f m/s2 up and down: %.2f left" % [rough, me.strength])
 		check(me.strength < 0.95, "it costs: %.2f" % me.strength)
 	wants.reach_held = false
 

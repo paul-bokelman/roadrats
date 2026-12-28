@@ -7,6 +7,7 @@ const LEAN_SECONDS := 0.12          ## his head takes the ride's tilt this fast
 const DOWN_EYES := 0.35             ## metres over the ground, on his back
 const DOWN_ROLL := 0.9              ## radians
 const PANTS := Vector2(0.018, 0.022)        ## metres and radians his eyes go up and down with each breath, with nothing left
+const CLIMB_NODS := 0.38            ## radians his eyes go down to the edge he pulls himself up on
 
 var _player: Player
 var _tuning: PlayerTuning
@@ -16,6 +17,7 @@ var _ahead := Vector3.ZERO          ## leaning over the wheel, seen from what he
 var _low := 0.0                     ## 1: on his back
 var _steps := 0.0
 var _dip := 0.0
+var _climbs := 0.0                  ## 0 to 1: he pulls himself up on an edge, and looks down at his hands on it
 var _wide := 0.0                    ## degrees, from running
 var _dip_speed := 0.0
 var _sight := PlayerModifier.Sight.new()
@@ -69,7 +71,9 @@ func _process(delta: float) -> void:
 	_breath += delta
 	var pants := sin(TAU * minf(_breath / _breath_takes, 1.0)) * _player.tired() * (1.0 - lies)
 	global_position += up * pants * PANTS.x
-	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch + pants * PANTS.y, _player.yaw, DOWN_ROLL * lies))
+	_climbs = lerpf(_climbs, 1.0 if _player.local.movement.edge().is_finite() else 0.0, 1.0 - exp(-(16.0 if _climbs < 0.5 else 7.0) * delta))
+	var nod := -CLIMB_NODS * _climbs * clampf((_player.pitch + 1.0) / 1.0, 0.0, 1.0)       # (down at his hands on the edge; looking down already, no further)
+	global_basis = Basis(Vector3.UP, heading) * Basis(level) * Basis.from_euler(Vector3(_player.pitch + pants * PANTS.y + nod, _player.yaw, DOWN_ROLL * lies))
 	var fast := clampf((speed - _tuning.walk_speed) / (_tuning.run_speed - _tuning.walk_speed), 0.0, 1.0)
 	_wide = lerpf(_wide, _tuning.fov_run * fast, 1.0 - exp(-8.0 * delta))
 	_sight.clear()

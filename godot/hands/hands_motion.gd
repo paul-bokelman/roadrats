@@ -25,6 +25,7 @@ const SPRING := 150.0
 const DAMP := 16.0
 const SWAY_MOST := 0.05             ## metres what he holds stays behind his view
 const SHAKE := 0.006
+const LEDGE_BELOW := 0.75           ## metres an edge is under his eyes when his hands leave it
 const LEDGE_APART := 0.2            ## metres from the middle to each hand, on an edge he pulls himself over
 const RAIL_CHANGES := 0.14          ## metres a rail is to one side of him before the hand of that side takes it
 const TIRED_SHAKE := 0.015          ## metres his hands shake with nothing left in him
@@ -120,8 +121,8 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 			closed = 0.35
 			thick = hold.grip.thick * (1.0 + slips * SLIP_OPENS) + slips * 0.02
 	var edge := _hands.player.local.movement.edge() if _hands.player.local != null else Vector3.INF
-	if doing == &"" and edge.is_finite():          # (he pulls himself up: both hands on the edge, and they stay there)
-		var frame := _hands.player.ride.shown_transform() if _hands.player.ride != null else Transform3D.IDENTITY
+	var frame := _hands.player.ride.shown_transform() if _hands.player.ride != null else Transform3D.IDENTITY
+	if doing == &"" and edge.is_finite() and view.origin.y - (frame * edge).y < LEDGE_BELOW * _hands.player.size:     # (he pulls himself up: both hands on the edge, and they stay there as far as his arms go)
 		var ahead := (view.basis * Vector3.FORWARD).slide(frame.basis.y).normalized()
 		palm = HoldPose.Palm.new(frame * edge + ahead.cross(frame.basis.y) * out * LEDGE_APART * _hands.player.size, ahead - frame.basis.y * 0.3, frame.basis.y)
 		doing = &"ledge"
@@ -138,8 +139,8 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		if _hands.haul.friend.floating:
 			thick = HandsHaul.ANKLE
 	if doing == &"" and is_instance_valid(_hands.rail) and side == _rail_hand():
-		var frame := HandRail.shown(_hands.rail)
-		palm = HoldPose.Palm.new(frame * _hands.rail_at + (view.basis.z * 0.1 - frame.basis.y * 0.07) * slips, view.basis * Vector3(-0.2 * out, -0.1 + 0.9 * slips, -1.0), frame.basis.y)
+		var on := HandRail.shown(_hands.rail)
+		palm = HoldPose.Palm.new(on * _hands.rail_at + (view.basis.z * 0.1 - on.basis.y * 0.07) * slips, view.basis * Vector3(-0.2 * out, -0.1 + 0.9 * slips, -1.0), on.basis.y)
 		doing = &"rail"
 		closed = lerpf(0.7, 0.05, slips)
 	if palm != null:
@@ -162,7 +163,8 @@ func _place(body: Figure, side: int, view: Transform3D, shown: Dictionary[HandsH
 		_doing[side] = doing
 		_doing_for[side] = 0.0
 	_doing_for[side] += delta
-	_now[side] = to if _doing_for[side] >= TAKES else _was[side].interpolate_with(to, smoothstep(0.0, 1.0, _doing_for[side] / TAKES))
+	var takes := TAKES * (0.5 if doing == &"ledge" else 1.0)
+	_now[side] = to if _doing_for[side] >= takes else _was[side].interpolate_with(to, smoothstep(0.0, 1.0, _doing_for[side] / takes))
 	body.reach(side as Figure.Hand, view * _now[side], doing == &"ledge" or doing == &"rail" and not _hands.player.on_floor)
 	if thick >= 0.0:
 		body.grip(side as Figure.Hand, thick)

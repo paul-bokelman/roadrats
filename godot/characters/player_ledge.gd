@@ -58,7 +58,7 @@ func edge() -> Vector3:
 ## Up, over, and down onto what lies behind it.
 func step(delta: float) -> void:
 	_part = minf(1.0, _part + delta / _seconds)
-	var up := ease(clampf(_part / 0.6, 0.0, 1.0), 0.6)
+	var up := smoothstep(0.0, 0.64, _part)       # (gently at first: his hands are on the edge before he goes up)
 	var over := smoothstep(0.4, 0.92, _part)
 	var down := smoothstep(0.78, 1.0, _part)
 	_mover.global_position = Vector3(lerpf(_from.x, _to.x, over), lerpf(_from.y, _top_at, up) + (_to.y - _top_at) * down, lerpf(_from.z, _to.z, over))
