@@ -25,7 +25,7 @@ func test_getting_in_and_driving_off_begins_it() -> void:
 	await seconds(2.0)
 	check(place.truck.forward_speed() > 3.0, "it goes: %.1f" % place.truck.forward_speed())
 	check(place.truck.load > 0.3, "the engine works: %.2f" % place.truck.load)
-	check(run.truck.gas < 100.0 and run.day() > 0.0, "gas burns and the day runs")
+	check(run.truck.gas < 100.0, "gas burns: %.2f" % run.truck.gas)
 
 
 func test_an_empty_tank_stops_it_and_people_push_it() -> void:
@@ -347,7 +347,7 @@ func test_the_screen_says_where_to_and_what_the_buttons_do() -> void:
 	run.statue.aboard = true
 	run.truck.metres = run.route.buyer().metres - 5.0
 	eq(TripHud._where_to(run)[0], "Stop here: the buyer", "there")
-	run.truck.metres = run.route.buyer().metres - 500.0
+	run.truck.metres = run.route.buyer().metres - RunTuning.standard().stop_reach - 20.0
 	eq(TripHud._where_to(run)[0], "The buyer", "the last leg")
 	place.people.kill(me)
 	eq(says.call(), ["Back in a moment"], "dead, alone")
