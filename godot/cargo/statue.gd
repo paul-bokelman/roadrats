@@ -30,6 +30,9 @@ var _went := Vector3.ZERO             ## its speed one step ago
 var _hit := Vector3.ZERO             ## speed lost in the blow that is going on
 var _hit_steps := 0
 var _hit_at: Array[Vector3] = []     ## where it touched as that began, seen from itself
+var _tumble := 0.0                    ## the blows of the fall that is going on, added up (metres a second)
+var _tumble_left := 0.0               ## seconds until the next blow is another fall
+var _tumble_took := 0                 ## pieces this fall has taken
 var _quiet := 0.2                     ## seconds until a blow counts again
 var _rode: Ride = null                ## what it was on a step ago
 var _fall_speed := 0.0                ## how fast it went as it came off
@@ -116,6 +119,30 @@ func _heave_onto() -> Ride:
 	return best
 
 
+## Tall as it is, it has left as soon as its weight is past the edge, though its foot is still on: its body is where the
+## deck has no ground beside it, and would hang down through the road.
+func has_left(margin: float) -> bool:
+	if super(margin):
+		return true
+	return not _lifts and not solid.freeze and not _weight_is_over(ride, _body_at() * numbers.mass_middle, margin)
+
+
+## at: seen from that Ride.
+func _weight_is_over(one: Ride, at: Vector3, margin: float) -> bool:
+	if one.deck.holds(at, margin):
+		return true
+	for other: Deck in one.deck.beside:
+		if not other.ride.is_tipped() and other.holds(at, margin):
+			return true
+	return false
+
+
+## Leaning on a Ride from beside it, it is not on it.
+func change_to(onto: Ride) -> void:
+	if onto == null or _lifts or _weight_is_over(onto, onto.global_transform.affine_inverse() * (place() * numbers.mass_middle), 0.0):
+		super(onto)
+
+
 # --- Heaved back up (host) -----------------------------------------------------------------------------------------------------
 
 ## by: who began it. Whoever stands near lends a hand, and it goes the faster. False: it can't be done from here.
@@ -128,10 +155,10 @@ func heave(by: Player = null) -> bool:
 	for hands: Hands in holders.duplicate():
 		Net.tell_all(hands, &"has_heavy", [null])
 	solid.freeze = true
+	_lifts = true
 	change_to(onto)
 	_pulled_from = _body_at()
 	_pull = 1.0
-	_lifts = true
 	_fall_left = 0.0
 	stir()
 	return true
@@ -207,11 +234,11 @@ func fly(velocity: Vector3, turning: Vector3, by: Player) -> void:
 ## Off what it rode on, and not by anybody's hands: a moment later it lands, as hard as the rig went. (What its body feels
 ## in that moment says nothing: it is measured from something else, and lies half on the deck still.)
 func _feel_falls(delta: float) -> void:
-	var fell := _rode != null and ride == null and holders.is_empty()
+	var was := _rode
 	_rode = ride
-	if fell:
-		_fall_speed = true_velocity().length()
-		_fall_left = numbers.fall_seconds
+	if was != null and ride == null and holders.is_empty() and is_instance_valid(was):
+		_fall_speed = was.velocity_at(place().origin).length()      # (the rig's: its own foot kicks out as it goes over, and says nothing)
+		_fall_left = numbers.fall_seconds if _fall_speed >= numbers.cracks_from else 0.0      # (off a rig that stands, the ground says how hard)
 	if _fall_left <= 0.0:
 		return
 	_fall_left -= delta
@@ -238,10 +265,15 @@ func _lowest_piece() -> StringName:
 	return best
 
 
-## One blow is spread over several steps: it counts as a whole. In somebody's hands only what he doesn't do himself counts:
+## One blow is spread over several steps: it counts as a whole; and one fall is several blows (its foot, then the length of
+## it): they add up. In somebody's hands only what he doesn't do himself counts:
 ## dragged, a drop; carried, nothing.
 func _feel_blows(delta: float) -> void:
 	_quiet -= delta
+	_tumble_left -= delta
+	if _tumble_left <= 0.0:
+		_tumble = 0.0
+		_tumble_took = 0
 	var now_speed := solid.linear_velocity
 	var lost := now_speed - _went
 	_went = now_speed
@@ -264,12 +296,13 @@ func _feel_blows(delta: float) -> void:
 	_hit_steps = 0
 	if knock < numbers.cracks_from:
 		return
-	last_blow = knock
-	_quiet = numbers.knock_every
-	Net.tell_all(self, &"crack", [clampf(inverse_lerp(numbers.cracks_from, numbers.breaks_two_from, knock), 0.05, 1.0)])
-	if knock >= numbers.breaks_from:
-		_snap(_piece_near(_hit_at))
-	if knock >= numbers.breaks_two_from:
+	_tumble += knock
+	_tumble_left = numbers.tumbles
+	last_blow = _tumble
+	_quiet = numbers.blow_gap
+	Net.tell_all(self, &"crack", [clampf(inverse_lerp(numbers.cracks_from, numbers.breaks_two_from, _tumble), 0.05, 1.0)])
+	while _tumble_took < 2 and _tumble >= (numbers.breaks_from if _tumble_took == 0 else numbers.breaks_two_from):
+		_tumble_took += 1
 		_snap(_piece_near(_hit_at))
 
 

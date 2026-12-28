@@ -69,6 +69,7 @@ func test_a_fall_at_a_standstill_cracks_it() -> void:
 	await seconds(0.5)
 	await _lean_on(7.0, 1.2)
 	await seconds(3.0)
+	print("    off the standing trailer: a blow of %.1f m/s, cracks %s, off: %s" % [statue.last_blow, cracks, statue.pieces_off])
 	check(statue.ride == null and not cracks.is_empty(), "it fell and cracked: %s" % [cracks])
 	check(statue.pieces_off.size() <= 1, "and lost one piece at most, if it landed on it: %s" % [statue.pieces_off])
 
@@ -123,3 +124,34 @@ func test_one_alone_drags_it_slowly() -> void:
 	print("    one alone drags it %.2f m in 4 s; his strength is %.2f; it stands: %s; he holds it: %s" % [went, me.strength, statue.stands(), hands.heavy.thing == statue])
 	check(went > 0.8 and went < 4.0, "it comes along, slowly: %.2f m" % went)
 	check(statue.is_whole(), "and nothing breaks")
+
+
+## A block of rock beside the trailer, so high, with the statue on its edge; it is shoved over, towards the trailer.
+func _over_a_ledge(high: float) -> void:
+	var ledge := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.0, 2.0, 3.0)
+	shape.shape = box
+	ledge.add_child(shape)
+	ledge.collision_layer = Layers.WORLD
+	add_child(ledge)
+	ledge.global_transform = trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(6.6, high - 1.0, -1.0))
+	statue.put_at((trailer.global_transform * Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(5.95, high + 0.02, -1.0))).orthonormalized())
+	await seconds(0.5)
+	statue.fly(trailer.global_basis * Vector3(-1.3, 0.0, 0.0), trailer.global_basis * Vector3(0.0, 0.0, 1.2), null)
+	await seconds(3.5)
+
+
+func test_a_ledge_of_two_metres_takes_a_piece_and_a_step_only_cracks_it() -> void:
+	var cracks: Array[float] = []
+	statue.cracked.connect(func(strength: float) -> void: cracks.append(strength))
+	await _over_a_ledge(0.5)
+	print("    off a step of 0.5 m: a blow of %.1f m/s, cracks %s, off: %s" % [statue.last_blow, cracks, statue.pieces_off])
+	check(not cracks.is_empty() and statue.is_whole(), "a step: it cracks and stays whole")
+	cracks.clear()
+	await _over_a_ledge(2.0)
+	print("    off a ledge of 2 m: a blow of %.1f m/s, cracks %s, off: %s; it lies %.1f m from its place" % [statue.last_blow, cracks, statue.pieces_off, statue.global_position.distance_to(trailer.global_transform * statue.place_on(trailer).origin)])
+	check(statue.pieces_off.size() >= 1 and statue.pieces_off.size() <= 2, "a ledge: a piece or two")
+	check(statue.heave(me), "and it can be heaved back up from there")
+	check(await until(func() -> bool: return statue.ride == trailer and statue.stands() and not statue.is_heaved(), 8.0), "onto the trailer")

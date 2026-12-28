@@ -11,10 +11,12 @@ extends LooseTuning
 @export_group("Blows")
 @export var blow_from := 0.3                ## metres a second lost in one step: a blow, or still the same one
 @export var blow_steps := 6                 ## at most
+@export var blow_gap := 0.06                ## seconds after a blow before the next can begin
+@export var tumbles := 0.5                  ## seconds: blows that follow each other this closely are one fall, and add up
 @export var knock_every := 0.4              ## seconds between two blows that count
 @export var cracks_from := 1.6              ## a change of speed that is heard and seen (metres a second)
-@export var breaks_from := 4.2              ## that snaps a piece off
-@export var breaks_two_from := 8.0          ## and two
+@export var breaks_from := 8.0              ## that snaps a piece off, the blows of one fall added up: a ledge of 2 m (9.5), not a step of half a metre (4.2) or toppling where it stands
+@export var breaks_two_from := 13.0         ## and two: from 3 m or more
 @export var struck_from := 110.0            ## hit by something (Hits: kilos times metres a second), it cracks
 @export var struck_breaks := 190.0          ## and a piece comes off: a boulder thrown hard, a truck's corner
 @export var fall_seconds := 0.3             ## off the rig, it lands so much later
@@ -23,7 +25,7 @@ extends LooseTuning
 @export var reaches := 0.75                 ## metres from a blow to the piece it takes; further, the next in order goes
 @export var flies := 1.8                    ## metres a second a piece leaves it with
 @export_group("Heaved back up")
-@export var heave_within := 5.0             ## metres from its place on the deck
+@export var heave_within := 6.0             ## metres from its place on the deck
 @export var heave_seconds: PackedFloat32Array = [6.0, 2.5, 1.8, 1.4]      ## for the whole way, by how many heave: one alone, two, three, four
 @export var heave_high := 0.6               ## metres over the straight way there
 @export var helpers_within := 3.0           ## metres: whoever stands this near lends a hand

@@ -5,6 +5,8 @@ extends Node3D
 ##   --show=heave    it lies beside the trailer and one heaves it back up (--friends=1..3: with help)
 ##   --show=rerope   it stands on the deck and two ropes are tied over it, then one undone
 ##   --show=drag     one drags it over the ground                    --show=stand   only standing there, roped: to look at it
+##   --show=carry    two lift it, carry it to the trailer, set it down and heave it up together
+##   --show=ledge    it goes over a ledge of 2 m (--high=0.5: a step), lands, and is heaved back up
 ##   --view=beside   from beside the trailer        --view=bed    from the truck's bed, back at it        --view=yard   from further off
 ## --along=<metres along the track>, --speed=<metres a second>.
 
@@ -19,8 +21,10 @@ var _wants := PlayerIntent.new()
 var _time := 0.0
 var _done := 0                      ## how far its script has come
 var _level := INF
+var _friend: Player
 
 @onready var track: TestTrack = $Track
+@onready var ledge: StaticBody3D = $Ledge
 
 
 static func _option(called: String, otherwise: String) -> String:
@@ -57,16 +61,35 @@ func _ready() -> void:
 		"heave":
 			_lay_beside()
 			for i in _option("friends", "0").to_int():
-				var friend := Player.create(i + 1, i + 2)
-				track.add_child(friend)
-				friend.local.input.script_intent = PlayerIntent.new()
-				_stand(friend, Vector3(2.9 + 0.5 * i, 0.05, 0.4 - 0.9 * i), -1.2)
+				_add_friend(i + 1, Vector3(3.3 + 0.3 * i, 0.05, 0.5 - 1.6 * i), -1.9 + 0.9 * i)
 		"drag":
 			_stand_beside()
 			Hands.give(me)
+		"carry":
+			statue.put_at((track.trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(3.2, 0.05, -6.5))).orthonormalized())
+			Hands.give(me)
+			_stand(me, Vector3(3.2, 0.05, -5.4), 0.0)
+			_friend = _add_friend(1, Vector3(3.2, 0.05, -7.6), PI)
+		"ledge":
+			var high := _option("high", "2").to_float()
+			ledge.global_position = track.trailer.global_transform * Vector3(6.6, high - 1.0, -1.0)      # (2 m of it; what is too much is in the ground)
+			ledge.global_rotation.y = track.trailer.global_rotation.y
+			statue.put_at((track.trailer.global_transform * Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(5.95, high + 0.02, -1.0))).orthonormalized())
+			Hands.give(me)
+			_stand(me, Vector3(3.0, 0.05, 1.2), -2.0)
 	add_child(_camera)
 	_camera.fov = 55.0
 	_camera.make_current()
+
+
+func _add_friend(slot: int, from: Vector3, yaw: float) -> Player:
+	var friend := Player.create(slot, slot + 1)
+	friend.name = "Friend%d" % slot
+	track.add_child(friend)
+	friend.local.input.script_intent = PlayerIntent.new()
+	Hands.give(friend)
+	_stand(friend, from, yaw)
+	return friend
 
 
 ## from: seen from the trailer.
@@ -115,6 +138,15 @@ func _physics_process(delta: float) -> void:
 			elif _time > 5.5 and _done == 2:
 				_done = 3
 				lashing.undo(0, me)
+		"carry":
+			_carry(me)
+		"ledge":
+			if _time > 0.8 and _done == 0:
+				_done = 1
+				statue.fly(track.trailer.global_basis * Vector3(-1.3, 0.0, 0.0), track.trailer.global_basis * Vector3(0.0, 0.0, 1.2), null)      # (a shove from behind: over it goes)
+			elif _time > 4.0 and _done == 1:
+				_done = 2
+				statue.heave(me)
 		"drag":
 			if _time > 0.8 and _done == 0:
 				_done = 1
@@ -123,6 +155,31 @@ func _physics_process(delta: float) -> void:
 				_wants.reach_held = true
 			elif _time > 1.5:
 				_wants.move = Vector2(0.0, 1.0)
+
+
+## Both take hold, lift, walk it to beside the trailer, set it down, and heave together.
+func _carry(me: Player) -> void:
+	var his := _friend.local.input.script_intent
+	if _time > 0.6 and _done == 0:
+		_done = 1
+		Net.tell_all(Hands.of(me), &"has_heavy", [statue])
+		Net.tell_all(Hands.of(_friend), &"has_heavy", [statue])
+		_wants.reach_held = true
+		his.reach_held = true
+	elif _time > 1.6 and _done == 1:
+		_done = 2
+		_wants.move = Vector2(0.0, 1.0)             # (he walks backwards, his friend after him)
+		his.move = Vector2(0.0, -1.0)
+	elif _done == 2 and (track.trailer.global_transform.affine_inverse() * statue.global_position).z > -1.6:
+		_done = 3
+		_wants.move = Vector2.ZERO
+		his.move = Vector2.ZERO
+		_wants.reach_held = false
+		his.reach_held = false
+		_time = 10.0
+	elif _time > 11.0 and _done == 3:
+		_done = 4
+		statue.heave(me)
 
 
 func _process(_delta: float) -> void:
