@@ -1,8 +1,9 @@
 extends SmokeTest
 ## Two copies use their hands on the same things over a bad line: tools/net_smoke.sh things. In this order: the client picks
 ## up a rock and hands it to the host; the host throws it at him and he is out; the host drags him, and throws him by letting go of both buttons at once; both lift the spare
-## tyre; a crate rides on the truck; he takes a pill out of the jar and swallows it; he floats, and the host has him by the
-## legs; at the end everything lies in the same place in both copies.
+## tyre; a crate rides on the truck; he takes a pill out of the jar and swallows it; he picks up
+## the cash and eats a sandwich; he floats, and the host has him by the
+## legs; at the end everything lies in the same place in both copies, and the plank is ground in both.
 
 const CLOSE := 0.05                 ## metres: what lies still lies in the same place
 
@@ -99,6 +100,7 @@ func _host() -> void:
 	Net.go_to(&"lab", {}, true)
 	await pause(1.0)
 	var rock := lab.things.put_out(&"rock", Transform3D(Basis.IDENTITY, Vector3(6, 0.05, 18.9)))     # (before he is here)
+	lab.things.put_out(&"plank", Transform3D(Basis.IDENTITY, Vector3(15, 0.3, 24)))
 	check(await until(func() -> bool: return "ready" in _events, FIRST_WAIT), "the client is here")
 	friend = _other()
 	_stand(Vector3(6, 0.03, 17.6), PI, -0.1)
@@ -165,6 +167,15 @@ func _host() -> void:
 	_tell("pill")
 	check(await until(func() -> bool: return swallowed == [friend], 8.0), "he swallowed one")
 	check(jar.contents.left == 11.0, "eleven are left: %s" % jar.contents.left)
+	lab.things.put_out(&"cash", Transform3D(Basis.IDENTITY, Vector3(13.5, 0.03, 20)))
+	lab.things.put_out(&"sandwich", Transform3D(Basis.IDENTITY, Vector3(14.5, 0.03, 20)))
+	var found: Array = []
+	lab.things.cash_found.connect(func(amount: int, by: Player) -> void: found.append([amount, by]))
+	await pause(1.0)
+	_tell("food")
+	check(await until(func() -> bool: return found == [[40, friend]], 8.0), "he picked up the cash, and it is money: %s" % [found])
+	check(await until(func() -> bool: return swallowed.size() == 3 and _one(&"sandwich") == null, 10.0), "he ate the sandwich in two bites: %d" % (swallowed.size() - 1))
+	await pause(1.0)
 	_stand(Vector3(12, 0.03, 19.6), PI, 0.0)
 	friend.lift(1.4, 6.0)
 	await pause(1.0)
@@ -177,13 +188,13 @@ func _host() -> void:
 	wants.reach_held = false
 	await pause(6.0)
 	for thing: Thing in Thing.all:
-		if not thing.solid.sleeping:
+		if not thing.is_resting():
 			print("[measured] host: %s still goes at %.2f m/s after 6 s" % [thing.name, thing.solid.linear_velocity.length()])
-	check(await until(func() -> bool: return Thing.all.all(func(thing: Thing) -> bool: return thing.solid.sleeping), 25.0), "all is still")
+	check(await until(func() -> bool: return Thing.all.all(func(thing: Thing) -> bool: return thing.is_resting()), 25.0), "all is still")
 	await pause(1.0)                    # (and the last of it has got there)
 	var all: Array = []
 	for thing: Thing in Thing.all:
-		all.append([thing, thing.in_frame().origin, thing.ride.number if thing.ride != null else 0])
+		all.append([thing, thing.in_frame().origin, thing.ride.number if thing.ride != null else 0, thing.is_laid()])
 	Net.tell(friend.authority, self, &"compare", [all])
 	check(await until(func() -> bool: return "compared" in _events), "he has compared")
 
@@ -239,6 +250,25 @@ func _client() -> void:
 	check(await until(func() -> bool: return Hands.of(me).is_empty(), 3.0), "and down")
 	wants.punch_held = false
 	check(await until(func() -> bool: return jar.contents.left == 11.0, 2.0), "eleven are left here too: %s" % jar.contents.left)
+	check(await _comes("food"), "now the cash and the sandwich")
+	_stand(Vector3(13.5, 0.03, 20.8), 0.0, -0.8)
+	await pause(0.3)
+	_look_at(_one(&"cash").middle())
+	await pause(0.2)
+	wants.use = true
+	check(await until(func() -> bool: return _one(&"cash") == null, 3.0), "the cash is gone here too")
+	check(Hands.of(me).is_empty(), "and isn't in my hand")
+	var sandwich := _one(&"sandwich")
+	_stand(Vector3(14.5, 0.03, 20.8), 0.0, -0.8)
+	await pause(0.3)
+	_look_at(sandwich.middle())
+	await pause(0.2)
+	wants.use = true
+	check(await until(func() -> bool: return _has(me, sandwich), 2.0), "the sandwich in my hand")
+	wants.punch_held = true
+	check(await until(func() -> bool: return Hands.of(me).is_empty(), 6.0), "two bites and it is gone")
+	wants.punch_held = false
+	_stand(Vector3(12, 0.03, 20.8), 0.0, -0.8)
 	check(await until(func() -> bool: return Hands.of(friend).haul.friend == me, 6.0), "up I go, and he has me")
 	check(await until(func() -> bool: return "compared" in _events, 30.0), "everything compared")
 	print("[measured] client: went down %d times; the rock in a hand: %.3f m from it at most" % [_floored, Array(_off).max() if not _off.is_empty() else 0.0])
@@ -253,6 +283,7 @@ func compare(all: Array) -> void:
 		check(thing != null, "what he has is here")
 		var ride := thing.ride.number if thing.ride != null else 0
 		eq_ride(thing, ride, one[2] as int)
+		check(thing.is_laid() == (one[3] as bool), "%s is ground here as it is there: %s" % [thing.name, one[3]])
 		var off := thing.in_frame().origin.distance_to(one[1] as Vector3)
 		if off >= CLOSE:
 			print("[measured] client: %s is %.2f m off, asleep: %s" % [thing.name, off, thing.solid.sleeping])
