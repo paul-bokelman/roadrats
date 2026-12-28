@@ -157,8 +157,10 @@ static func _add_finds(road: Road, dice: RandomNumberGenerator) -> void:
 		if road._finds.all(func(find: RoadSlot) -> bool: return absf(find.metres - metres) > 170.0):
 			_find(road, metres, 1.0 if dice.randf() < 0.5 else -1.0, dice.randf_range(20.0, 120.0), dice)
 	road._finds.sort_custom(func(a: RoadSlot, b: RoadSlot) -> bool: return a.metres < b.metres)
+	road.tracks.clear()
 	for n in road._finds.size():
 		road._finds[n].id = StringName("find_%d" % (n + 1))
+		road.tracks.append(road._finds[n].track)
 
 
 static func _find(road: Road, metres: float, side: float, off: float, dice: RandomNumberGenerator) -> bool:
@@ -221,5 +223,6 @@ static func _find(road: Road, metres: float, side: float, off: float, dice: Rand
 		var share := step / 12.0
 		var at := begins.lerp(bends, share).lerp(bends.lerp(middle, share), share)
 		track.append(Vector2(at.x, at.z))
+	slot.track = track
 	road.tracks.append(track)
 	return true

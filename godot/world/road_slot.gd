@@ -12,3 +12,4 @@ var size: Vector2                ## a stop or a find: along the road, away from 
 var side := 1.0                  ## a find: which side of the road it lies on (1 right, -1 left)
 var junction: Transform3D        ## a find: where its track leaves the road, on the verge 6.5 m from the centre line on its side, -Z ahead along the road (a sign stands here)
 var junction_metres: float       ## and how far along the road that is
+var track := PackedVector2Array() ## a find: its wheel track on the map, from the road to its ground
