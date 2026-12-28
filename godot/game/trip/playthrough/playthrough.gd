@@ -312,7 +312,7 @@ func _shop(stop: int) -> void:
 	_gas_used.append(_gas_before - _run.truck.gas)
 	_note("at %s, %.1f l used since the last" % [_run.route.stops[stop].title, _gas_used[-1]])
 	var filled := 0
-	while _run.buy(stop, &"gas"):
+	while not _place.stops[stop].gas_gone and _run.buy(stop, &"gas"):      # (a pump that blew up sells nothing)
 		filled += 1
 	_count("fills", int(filled > 0))
 	_pour(LOW)
