@@ -50,6 +50,7 @@ func _ready() -> void:
 		_place.things.broke.connect(_on_broke)
 		for stop: int in of_stop:
 			_place.stops[stop].pump_blew.connect(_on_pump_blew.bind(stop))
+			_place.stops[stop].wreck_fell.connect(_on_wreck_fell.bind(stop))
 			_place.stops[stop].bell_rang.connect(func(_at: Vector3) -> void: of_stop[stop].mind.hears())
 
 
@@ -145,6 +146,12 @@ func _on_pump_blew(_at: Vector3, stop: int) -> void:
 	mind.fury = Keeper.TUNING.fury_most
 	var driver := _place.truck.seats.driver() if _place.truck != null else null
 	anger(stop, driver if driver != null else mind.nearest(Keeper.TUNING.wakes))
+
+
+## The wreck is off his sign: at whoever drove into the pole, or whoever is nearest.
+func _on_wreck_fell(_at: Vector3, stop: int) -> void:
+	var driver := _place.truck.seats.driver() if _place.truck != null else null
+	anger(stop, driver if driver != null else of_stop[stop].mind.nearest(Keeper.TUNING.wakes))
 
 
 func _on_stage(stage: Run.Stage) -> void:

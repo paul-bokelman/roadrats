@@ -250,6 +250,28 @@ func test_the_planes_way_out_clears_the_land() -> void:
 	stop.free()
 
 
+## The wreck on the scrapyard's pole comes down once, lands beside the pole and lies there, solid.
+func test_the_wreck_comes_down_off_its_pole() -> void:
+	var stop := (Content.find(&"stop", &"scrapyard") as StopDef).scene.instantiate() as Stop
+	add_child(stop)
+	await steps(2)
+	var wreck := stop.get_node(^"PoleWreck") as PoleWreck
+	var car := stop.get_node(^"PoleCar") as Node3D
+	var fell: Array[Vector3] = []
+	stop.wreck_fell.connect(func(at: Vector3) -> void: fell.append(at))
+	check(car.position.y > 8.0 and not wreck.fallen, "it is up on its pole")
+	wreck.knock_off()
+	await seconds(Pump.TUNING.wreck_falls_for + 0.4)
+	check(wreck.fallen and car.position.y < 0.5 and fell.size() == 1, "it came down: %s, heard %d" % [car.position, fell.size()])
+	check(car.position.distance_to(wreck.position) > 2.0 and absf(car.position.x) < Stop.PAD.x * 0.5, "beside the pole, on the stop's ground")
+	var solid := car.find_children("*", "CollisionShape3D", true, false)
+	check(not solid.is_empty() and solid.all(func(shape: CollisionShape3D) -> bool: return not shape.disabled), "and is solid where it lies")
+	wreck.knock_off()
+	await seconds(0.3)
+	eq(fell.size(), 1, "only once")
+	stop.free()
+
+
 ## The bell on a counter rings for the whole stop, and not twice in one breath.
 func test_a_struck_bell_rings() -> void:
 	var stop := Stop.new()

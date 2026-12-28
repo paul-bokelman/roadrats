@@ -8,6 +8,7 @@ signal pump_blew(at: Vector3)        ## on every machine: the gas pump went up, 
 signal plane_leaving(plane: Node3D)  ## on every machine: the buyer's plane starts to roll; it is this node that flies off
 signal plane_left                    ## on every machine: it is out of sight
 signal bell_rang(at: Vector3)        ## on every machine: somebody rang the bell on the counter (StopBell)
+signal wreck_fell(at: Vector3)       ## on every machine: the scrapyard's wreck came down off its pole and landed there (PoleWreck)
 
 const PAD := Vector2(40.0, 30.0)
 const FLOOR := 0.02                  ## metres under the ground: the top of the stop's own floor

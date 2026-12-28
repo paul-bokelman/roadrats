@@ -23,3 +23,10 @@ extends Resource
 @export var plane_climbs := 0.45            ## metres up for each metre on
 @export var plane_drifts := 0.15            ## metres towards the road (+) or away from it for each metre on
 @export var plane_gone := 300.0             ## metres away: too small to see, it is hidden
+
+@export_group("The wreck on the pole comes down")
+@export var wreck_falls_from := 3.0         ## the truck or its trailer hits the scrapyard's sign pole this fast
+@export var wreck_falls_for := 1.2          ## seconds from the pole to the ground
+@export var wreck_reach := 2.6              ## metres round where it lands: whoever stands there is floored
+@export var wreck_blow := 150.0             ## see Hits
+@export var wreck_shoves := 5.0             ## metres a second: how he is thrown clear

@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://kit/stops/pole_car.tscn" id="pole_car"]
 [ext_resource type="PackedScene" path="res://kit/stops/yard_office.tscn" id="yard_office"]
 [ext_resource type="PackedScene" path="res://kit/stops/yard_crane.tscn" id="yard_crane"]
+[ext_resource type="PackedScene" path="res://stops/scrapyard/pole_wreck.tscn" id="pole_wreck"]
 
 [sub_resource type="BoxShape3D" id="rail1"]
 size = Vector3(0.12, 3, 0.6)
@@ -348,3 +349,5 @@ collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Rails/Rail1"]
 shape = SubResource("rail1")
+
+[node name="PoleWreck" parent="." instance=ExtResource("pole_wreck")]
