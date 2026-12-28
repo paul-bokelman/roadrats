@@ -7,12 +7,12 @@ What plays, where, when, and why. Files: `godot/audio/music/`. How they are made
 ## Rules
 From measuring a two-hour PEAK run: music 13% of the time, in spells of 20 to 80 seconds, with 2 to 24 minutes between, no louder than the wind. It comes up by about 8 dB over 5 to 10 seconds and leaves over 15 to 20. Minecraft waits 10 to 20 minutes between pieces (its wiki). Over an hour of The Long Drive had almost none.
 
-1. **Silence is the normal state.** With the radio off, less than a tenth of a run has music.
+1. **Silence is the normal state.** With the radio off, about a tenth of a run has music: two pieces at most, and one of them is the sunset's.
 2. **Music from a thing beats music from nowhere.** A radio or jukebox playing within earshot: nothing else may start.
-3. **A rare piece waits 8 to 16 minutes** after the last music of any kind, and never plays twice in a run.
+3. **A rare piece waits 4 to 7 minutes** after the last music of any kind (a run is 15 to 20 minutes), and a run has one at most. **The sunset has a piece of its own**, which comes once whatever the wait says.
 4. **It comes in under the wind and leaves unnoticed:** 8 seconds in, 15 out. Nobody should be able to say when it began.
 5. **Quiet:** a rare piece sits level with the wind, 10 dB under a voice. The radio in the cab is 6 dB over the engine at cruise (turned down, just under it), never over a friend. The files are louder than that on purpose: rare pieces are at -24 LUFS and play at about -27, the rest at -18. The world's bed is at -36 to -30, big hits at about -14 (sound effects).
-6. **Never over a crisis.** The tiger loose, someone down or left behind, the trailer off, the truck on its side: a rare piece leaves within 4 seconds and its wait starts again. The radio does not stop: a cheerful tune over a disaster is the joke, and somebody has to reach over and turn it off.
+6. **Never over a crisis.** Someone down or left behind, the trailer off, the truck on its side: a rare piece leaves within 4 seconds and its wait starts again; the sunset's waits for as long as the sun is there. The radio does not stop: a cheerful tune over a disaster is the joke, and somebody has to reach over and turn it off.
 7. **Voices win.** When anybody near you speaks, music drops 9 dB in 0.2 s and comes back over 2 s. Not further: pumping is worse than music.
 8. **Never a sting.** Big moments belong to the sound effects' hero sounds. For 20 seconds around one, no rare piece starts, and one that is playing leaves within 4 seconds: the hero sounds are on A and E, most of the rare pieces are not.
 9. **Not in every place.** Two of the six places have music. That is why you notice it.
@@ -49,10 +49,12 @@ Two knobs on the dash. Whoever sits in the cab turns them: look at one and press
 - **Walking up:** full at 4.5 m. Beyond that it falls by about 5 dB each time the distance doubles, more gently than real sound, so that it can be followed from the road. Behind walls it also loses 2 dB, its bass and everything over 900 Hz; the doorway gives them back over the last 3 m. Gone at 45 m.
 
 ## The rare pieces
-Six, 38 to 67 seconds: one electric or acoustic guitar each, with a lot of air. In stereo, from nowhere.
-- **When:** driving calmly for a minute or more, over 8 m/s, late in the day (past half of the way doubles the chance, in the first fifth none; `DesertAir.evening` counts too, but nothing moves it during a run yet), radio off, nobody speaking for 10 seconds, no place within 300 m. Then one chance in three, asked once a minute.
+Six, 38 to 67 seconds: one electric or acoustic guitar each, with a lot of air. In stereo, from nowhere. Five are ordinary; one is the sunset's.
+- **An ordinary one, once a run:** driving for half a minute or more, over 5 m/s (the road is rough: faster is rare), between a fifth and 0.7 of the day (past half the chance doubles), radio off, nobody speaking for 10 seconds, no place within 300 m. Then one chance in three, asked every half minute. Many runs have none.
+- **The sunset's (`rare_4`, the longest, and it comes in slowly):** it begins when the day reaches 0.78, wherever the truck is, whether it drives or stands and whoever talks: the day's end is everybody's. Only a crisis, a radio or jukebox within earshot, or a hero sound in the last 20 seconds make it wait, and at 0.83 it is too late: it must be over before the note of dusk (0.9; `hero_dusk`, SOUND.md). From 0.7 on no ordinary piece starts, so the quiet before it is real.
+- **At night, none.** The night is the wide quiet, and the buyer is leaving.
 - Every player hears the same piece at the same moment: the host decides.
-- After dark or on a long walk alone would suit them too. Not now.
+- The day is what `TripMusic` tells `RarePieces` (`moment.day`: 0 midday, 1 night).
 
 ## Not decided yet
 - Whether a passenger on the deck should be able to reach the radio through the cab's back window.
