@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/stops/can_gallery.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(3.3, 1.07, 0.5)
+
+[sub_resource type="BoxShape3D" id="solid2"]
+size = Vector3(3.5, 1.9, 0.1)
+
+[node name="CanGallery" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.535, 0)
+shape = SubResource("solid1")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.9, -0.6)
+shape = SubResource("solid2")

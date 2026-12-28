@@ -24,6 +24,13 @@
 [ext_resource type="PackedScene" path="res://kit/stops/beer.tscn" id="beer"]
 [ext_resource type="PackedScene" path="res://kit/stops/meat.tscn" id="meat"]
 [ext_resource type="PackedScene" path="res://kit/stops/gas_can.tscn" id="gas_can"]
+[ext_resource type="PackedScene" path="res://kit/stops/fireworks_hut.tscn" id="fireworks_hut"]
+[ext_resource type="PackedScene" path="res://kit/stops/stall_caravan.tscn" id="stall_caravan"]
+[ext_resource type="PackedScene" path="res://kit/stops/can_gallery.tscn" id="can_gallery"]
+[ext_resource type="PackedScene" path="res://kit/stops/lean_ladder.tscn" id="lean_ladder"]
+
+[sub_resource type="BoxShape3D" id="rail1"]
+size = Vector3(0.12, 2.8, 0.6)
 
 [node name="Stall" type="Node3D"]
 script = ExtResource("stop")
@@ -288,3 +295,119 @@ kind = &"hay_bale"
 [node name="Rock" parent="Loose" instance=ExtResource("thing")]
 position = Vector3(8.4, 0.3, -6)
 kind = &"rock"
+
+[node name="FireworksHut" parent="." instance=ExtResource("fireworks_hut")]
+position = Vector3(8.6, 0, -9.8)
+rotation_degrees = Vector3(0, -12, 0)
+
+[node name="StallCaravan" parent="." instance=ExtResource("stall_caravan")]
+position = Vector3(-4.6, 0, -10.2)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="CanGallery" parent="." instance=ExtResource("can_gallery")]
+position = Vector3(-12.6, 0, -11.4)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="LeanLadder" parent="." instance=ExtResource("lean_ladder")]
+position = Vector3(5.54, 0, -4.81)
+rotation_degrees = Vector3(0, 94, 0)
+
+[node name="GalleryBeer1" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-13.57, 1.12, -11.14)
+kind = &"beer"
+
+[node name="GalleryBeer2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-13.08, 1.12, -11.27)
+rotation_degrees = Vector3(0, 50, 0)
+kind = &"beer"
+
+[node name="GalleryBeer3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-12.6, 1.12, -11.4)
+rotation_degrees = Vector3(0, 100, 0)
+kind = &"beer"
+
+[node name="GalleryBeer4" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-12.12, 1.12, -11.53)
+rotation_degrees = Vector3(0, 150, 0)
+kind = &"beer"
+
+[node name="GalleryBeer5" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-11.63, 1.12, -11.66)
+rotation_degrees = Vector3(0, 200, 0)
+kind = &"beer"
+
+[node name="GalleryRock" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-12.3, 0.3, -9.4)
+kind = &"rock"
+
+[node name="GalleryRock2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-11.6, 0.3, -9.2)
+kind = &"rock"
+
+[node name="GalleryRock3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-13, 0.3, -9.1)
+kind = &"rock"
+
+[node name="RoofCan" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.9, 2.55, -5.05)
+rotation_degrees = Vector3(0, 30, 0)
+kind = &"gas_can"
+
+[node name="RoofBeer" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(3.45, 2.5, -4.9)
+kind = &"beer"
+
+[node name="HutCrate" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(8.9, 0.4, -10.3)
+rotation_degrees = Vector3(0, 20, 0)
+kind = &"crate"
+
+[node name="HutEggs" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(9.5, 0.3, -9.7)
+rotation_degrees = Vector3(0, -20, 0)
+kind = &"egg_crate"
+
+[node name="HutLantern" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(7.51, 1.2, -8.75)
+kind = &"lantern"
+
+[node name="WayCone" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(13.7, 0.3, 7.4)
+kind = &"traffic_cone"
+
+[node name="WayCone2" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(10.9, 0.3, 6.5)
+kind = &"traffic_cone"
+
+[node name="WayTyre" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(16.4, 0.25, 2.2)
+rotation_degrees = Vector3(0, 20, 0)
+kind = &"spare_tyre"
+
+[node name="WayCone3" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-6.9, 0.3, 7.4)
+kind = &"traffic_cone"
+
+[node name="WayCone4" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-4.1, 0.3, 6.5)
+kind = &"traffic_cone"
+
+[node name="WayRock" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-9.8, 0.3, 2)
+kind = &"rock"
+
+[node name="VanPlank" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(6.6, 0.2, -6.4)
+rotation_degrees = Vector3(0, 60, 0)
+kind = &"plank"
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="Rail1" type="StaticBody3D" parent="Rails"]
+position = Vector3(5.36, 1.4, -4.8)
+rotation_degrees = Vector3(0, 4, 0)
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rails/Rail1"]
+shape = SubResource("rail1")

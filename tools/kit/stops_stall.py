@@ -7,6 +7,7 @@ from palette import *  # noqa: F403
 from stops_parts import DARK_GLASS, WHITE, ball, board, crooked, grown, made_of, planks, tall_sign, tyre, wall, words
 
 PINK = (0.93, 0.55, 0.55)
+RUST_PIPE = (0.68, 0.36, 0.24)
 FADED = ((0.90, 0.42, 0.36), (0.96, 0.86, 0.72), (0.50, 0.68, 0.62), (0.92, 0.76, 0.40))     # what the sun left of four parasols
 
 
@@ -195,10 +196,10 @@ def stall_awning(m):
     w, d = 6.4, 4.2
     tall = {(-1, 1): 3.35, (1, 1): 3.55, (-1, -1): 2.75, (1, -1): 2.95}
     for (x, z), h in tall.items():
-        m.box((0.2, h + 0.25, 0.2), (x * (w / 2 - 0.1), 0, z * (d / 2 - 0.1)), m.tone(WOOD_DARK), "wood", bevel=0.035, taper=0.75, lean=(m.stray(3) - x * 1.5, m.stray(2.5)))
+        m.box((0.24, h + 0.25, 0.24), (x * (w / 2 - 0.1), 0, z * (d / 2 - 0.1)), m.tone(WOOD_DARK), "wood", bevel=0.035, taper=0.75, lean=(m.stray(2) + x * 4.5, m.stray(2) + z * 2.5))
         m.solid_round(0.12, h, (x * (w / 2 - 0.1), 0, z * (d / 2 - 0.1)))
     slope = math.degrees(math.atan2(0.6, d))
-    with m.crooked((w, 0.6, d), (0, 2.9, 0), sag=0.42):
+    with m.crooked((w, 0.6, d), (0, 2.9, 0), sag=0.6):
         with m.moved((0, 3.12, 0), (slope, 0, 1.6)):
             x = -w / 2 - 0.2
             for k, share in enumerate((0.3, 0.18, 0.27, 0.25)):
@@ -416,3 +417,91 @@ def pocket_radio(m):
     m.tube([(0.100, 0.165, -0.010), (0.150, 0.300, -0.020), (0.188, 0.425, -0.024)], 0.006, STEEL, "steel", sides=8)
     ball(m, 0.012, (0.188, 0.428, -0.024), STEEL, "steel", 10, 6)
     m.solid((0.24, 0.16, 0.075))
+
+
+# --- Round the back ------------------------------------------------------------------------------
+
+@piece("stops")
+@made_of(steel="wood")
+def fireworks_hut(m):
+    """Where the big ones are kept: a plank hut open at its front (+z) with a way out at the back, and through its roof the
+    rockets that were too long to go in. BANG is lit."""
+    w, d, h = 3.4, 2.8, 2.5
+    tones = ((RED, YELLOW), (TEAL, WHITE), (ORANGE, NAVY), (PINK, RED), (YELLOW, RED), (NAVY, YELLOW))
+    with m.crooked((w, h + 0.8, d), lean=(4.5, -3.0), twist=4):
+        for x in (-1, 1):
+            m.planks((d, h + (0.3 if x > 0 else 0), 0.06), (x * w / 2, 0, 0), PINK if x < 0 else FADED[1], rot=(0, 90 * x, 0), uneven=0.1)
+        m.planks((1.5, h + 0.2, 0.06), (-w / 2 + 0.75, 0, -d / 2), FADED[2], rot=(0, 180, 0), uneven=0.1)
+        m.planks((0.7, h + 0.2, 0.06), (w / 2 - 0.35, 0, -d / 2), FADED[3], rot=(0, 180, 0), uneven=0.1)
+        m.planks((1.5, 0.95, 0.06), (-w / 2 + 0.8, 0, d / 2 - 0.1), FADED[0], run="x", count=3, uneven=0.05)       # (the counter)
+        m.box((1.7, 0.07, 0.5), (-w / 2 + 0.85, 0.95, d / 2 - 0.15), m.tone(WOOD_PALE), "wood", bevel=0.02, sag=0.04)
+        for x, z in ((-1, 1), (1, 1), (-1, -1), (1, -1)):
+            m.box((0.2, h + 0.5 + m.stray(0.2), 0.2), (x * w / 2, 0, z * d / 2), m.tone(WOOD_DARK), "wood", bevel=0.03, taper=0.75, lean=(m.stray(3), m.stray(3)))
+        with m.crooked((w + 0.6, 0.6, d + 0.6), (0, h, 0), sag=0.3):
+            with m.moved((0, h + 0.62, d / 2 + 0.3), (-90 + 10, 0, 0)):
+                x = -w / 2 - 0.3
+                for k, share in enumerate((0.28, 0.2, 0.3, 0.22)):
+                    wide = (w + 0.6) * share
+                    m.box((wide + 0.05, d + 0.6 + m.stray(0.25), 0.05), (x + wide / 2, 0, 0.012 * (k % 2)), m.tone(FADED[(k + 1) % 4], 0.06), "cloth", (0, 0, m.stray(2)), bevel=0.015)
+                    x += wide
+        for k, (x, z, tilt, size) in enumerate(((0.5, -0.3, (-6, 0, -9), 10.5), (-0.4, 0.2, (5, 40, 7), 8.0), (1.1, 0.4, (9, 80, -16), 6.5), (-1.0, -0.6, (-11, 10, 12), 5.5))):
+            _rocket(m, (x, 1.0, z), tones[k], tilt, size)
+        with m.moved((0.1, h + 0.75, d / 2 + 0.34), (-6, 0, 4)):
+            m.planks((2.6, 0.9, 0.06), (0, 0, 0), CREAM, run="x", count=3, uneven=0.05)
+            words(m, "BANG", 0.62, (0, 0.46, 0.035), WARM, thick=0.03, wide=2.2, crooked=7, mat="glow")
+            for k in range(6):
+                ball(m, 0.14, (-1.15 + k * 0.46, 1.0, 0.03), WARM, "glow", 8, 5)
+    for x in (-1, 1):
+        m.solid((0.1, h, d), (x * w / 2, 0, 0))
+    m.solid((1.5, h, 0.1), (-w / 2 + 0.75, 0, -d / 2))
+    m.solid((0.7, h, 0.1), (w / 2 - 0.35, 0, -d / 2))
+    m.solid((1.7, 1.0, 0.5), (-w / 2 + 0.85, 0, d / 2 - 0.15))
+    m.solid((w + 0.4, 0.1, d + 0.4), (0, h + 0.3, 0))
+
+
+@piece("stops")
+@crooked(lean=(0, -3), drop=0.14, sag=0.05)
+@made_of(steel="paint", toy="eye", wood="paint")
+def stall_caravan(m):
+    """Where he sleeps: an egg of a caravan on blocks, its door (+z) open and a light on. Its drawbar is to -x."""
+    m.rounds = 3
+    side = [(-2.0, 0.62), (-2.12, 1.3), (-1.85, 2.1), (-1.1, 2.5), (1.0, 2.52), (1.8, 2.14), (2.1, 1.3), (2.0, 0.62)]
+    m.extrude(side, 2.0, (0, 0, 0), CREAM, "paint", bevel=0.14)
+    m.extrude([(-2.03, 0.6), (-2.14, 1.22), (2.12, 1.22), (2.03, 0.6)], 2.05, (0, 0, 0), PINK, "paint", bevel=0.06)
+    m.rounds = 2
+    m.box((0.78, 1.7, 0.05), (0.7, 0.66, 1.02), PLUM, "eye", bevel=0)                                   # (the doorway)
+    m.box((0.78, 1.7, 0.05), (1.15, 0.66, 1.4), m.tone(PINK), "paint", (0, 70, 0), bevel=0.02)             # (and its door)
+    m.box((1.0, 0.7, 0.06), (-0.8, 1.42, 1.0), m.tone(TEAL), "paint", bevel=0.02)
+    m.box((0.84, 0.54, 0.07), (-0.8, 1.5, 1.01), WARM, "glow", bevel=0)
+    m.box((0.06, 0.6, 0.9), (-2.1, 1.45, 0), WARM, "glow", bevel=0)
+    m.patch(0.8, 0.8, (1.5, 2.05, -1.03), YELLOW, "paint", (0, 180, 0))
+    m.patch(0.7, 0.5, (-1.3, 2.2, 1.03), FADED[2], "paint")
+    m.cyl(0.07, 0.7, (0.2, 2.45, -0.4), RUST_PIPE, "paint", sides=8, lean=(4, 5))
+    for z in (-1, 1):
+        with m.moved((0.1, 0.42, z * 0.95), (90 * z, 0, 0)):
+            tyre(m, (0, -0.1, 0), r=0.4, wide=0.22, hub=CREAM, sides=12)
+    m.tube([(-2.0, 0.7, 0.4), (-3.0, 0.55, 0), (-2.0, 0.7, -0.4)], 0.05, CAGE, "paint", sides=6)
+    m.box((0.4, 0.5, 0.4), (-2.9, 0, 0), CONCRETE, "paint", bevel=0.04)
+    m.box((0.6, 0.22, 0.7), (0.7, 0, 1.45), m.tone(WOOD_PALE), "wood", bevel=0.02)                          # (a step)
+    m.solid((4.2, 2.0, 2.0), (0, 0.5, 0))
+    m.solid((0.6, 0.22, 0.7), (0.7, 0, 1.45))
+
+
+@piece("stops")
+@crooked(lean=(-3, -4), twist=3)
+def can_gallery(m):
+    """3 THROWS: a plank on two drums and a board painted with rings behind it. What stands on the plank (1.07 high) is real."""
+    for x in (-1.2, 1.2):
+        m.lathe([(0.29, 0), (0.30, 0.02), (0.30, 0.3), (0.315, 0.32), (0.30, 0.34), (0.30, 0.62), (0.315, 0.64), (0.30, 0.66), (0.30, 0.98), (0.28, 1.0)],
+                (x, 0, 0), m.tone(FADED[0 if x < 0 else 2]), "paint", sides=14, lean=(m.stray(3), m.stray(3)))
+    m.box((3.3, 0.07, 0.36), (0, 1.0, 0), m.tone(WOOD_PALE), "wood", bevel=0.02, sag=0.05)
+    for x in (-1.5, 1.45):
+        m.box((0.16, 2.9 + m.stray(0.2), 0.16), (x, 0, -0.7), m.tone(WOOD_DARK), "wood", bevel=0.03, taper=0.78, lean=(m.stray(3), m.stray(2)))
+    m.planks((3.5, 1.7, 0.06), (0, 1.0, -0.6), CREAM, run="x", count=5, uneven=0.05)
+    for k, (r, tone) in enumerate(((0.62, RED), (0.42, CREAM), (0.22, RED))):
+        m.cyl(r, 0.012, (-0.7, 1.85, -0.56 + k * 0.012), tone, "paint", sides=20, lie="z", bevel=0)
+    words(m, "3", 0.7, (0.55, 2.2, -0.56), NAVY, thick=0.02, crooked=5)
+    words(m, "THROWS", 0.36, (1.0, 1.72, -0.56), NAVY, thick=0.02, wide=1.3, crooked=6)
+    words(m, "NO PRIZES", 0.2, (0.95, 1.3, -0.56), RED, thick=0.015, wide=1.4, crooked=6)
+    m.solid((3.3, 1.07, 0.5))
+    m.solid((3.5, 1.9, 0.1), (0, 0.95, -0.6))
