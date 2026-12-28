@@ -78,7 +78,9 @@ func turn_engine(on: bool) -> void:
 ## Every machine: the headlight on or off.
 func lights(on: bool) -> void:
 	lit = on
-	(look as TruckLook).light(on)
+	look.light(on)
+	if trailer != null:
+		trailer.look.light(on)
 
 
 ## Host: the tank is nearly dry, or filled again.

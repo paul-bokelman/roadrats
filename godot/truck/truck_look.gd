@@ -46,6 +46,7 @@ func _ready() -> void:
 
 
 func light(on: bool) -> void:
+	super(on)
 	if lamp != null:
 		lamp.visible = on
 	if dash_lamp != null:

@@ -105,6 +105,7 @@ func _ready() -> void:
 			_meet(other)
 			other._meet(self)
 	look.top_level = true
+	look.light(false)
 	synced = Synced.make()
 	add_child(synced)
 	add_child(_righting)

@@ -23,6 +23,15 @@ func test_it_stands_behind_the_truck() -> void:
 	check(trailer.velocity.length() < 0.02, "still: %.3f" % trailer.velocity.length())
 
 
+func test_its_tail_lights_glow_with_the_trucks() -> void:
+	var glows: Array[Node] = trailer.look.find_children("*_glow", "Node3D", true, false)
+	check(not glows.is_empty() and not glows.any(func(glow: Node3D) -> bool: return glow.visible), "by day none glows: %d of them" % glows.size())
+	truck.lights(true)
+	check(glows.all(func(glow: Node3D) -> bool: return glow.visible), "they glow when the truck's lights are on")
+	truck.lights(false)
+	check(not glows.any(func(glow: Node3D) -> bool: return glow.visible), "and are dark with them")
+
+
 func test_it_runs_straight_at_top_speed() -> void:
 	var does := TruckControls.new()
 	truck.script_controls = does

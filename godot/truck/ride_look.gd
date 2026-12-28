@@ -14,6 +14,12 @@ var _rattle := 0.0                          ## 0 to 1: how hard all of it shakes
 var _rattling := 0.0                        ## seconds of it
 
 
+## Its lamps are on or off: every node of the model whose name ends in _glow is a lit lens, shown only then.
+func light(on: bool) -> void:
+	for glow: Node3D in find_children("*_glow", "Node3D", true, false):
+		glow.visible = on
+
+
 func show_parts(ride: Ride, delta: float) -> void:
 	for i in wheels.size():
 		var wheel := ride.wheels.wheels[i]

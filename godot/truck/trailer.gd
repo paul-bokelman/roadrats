@@ -99,6 +99,7 @@ func couple() -> void:
 	truck = Truck.here(self)
 	truck.trailer = self
 	wheels.towed_by = truck.wheels
+	look.light(truck.lit)
 	_apart = global_transform.affine_inverse() * (truck.global_transform * truck.hitch.position) - eye.position
 	_pull = 1.0
 	synced.hand_over(truck.synced.owned_by())
@@ -113,6 +114,7 @@ func uncouple() -> void:
 	truck.trailer = null
 	truck = null
 	wheels.towed_by = null
+	look.light(false)
 	synced.hand_over(Net.HOST)
 	coupled.emit(false)
 

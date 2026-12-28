@@ -90,10 +90,14 @@ func test_it_coughs_when_told_and_its_light_goes_on() -> void:
 	var before := coughs[0]
 	await seconds(3.0)
 	eq(coughs[0], before, "and no longer once it has gas")
+	var glows: Array[Node] = truck.look.find_children("*_glow", "Node3D", true, false)
+	check(glows.size() >= 2 and not glows.any(func(glow: Node3D) -> bool: return glow.visible), "by day no lens glows: %d of them" % glows.size())
 	truck.lights(true)
 	check((truck.look as TruckLook).lamp.visible, "the headlight is on")
+	check(glows.all(func(glow: Node3D) -> bool: return glow.visible), "and its lenses glow")
 	truck.lights(false)
 	check(not (truck.look as TruckLook).lamp.visible, "and off")
+	check(not glows.any(func(glow: Node3D) -> bool: return glow.visible), "and they are dark again")
 
 
 func test_a_knock_counts_like_a_crash_there() -> void:
