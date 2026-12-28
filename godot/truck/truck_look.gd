@@ -24,7 +24,8 @@ const DANGLES_CALM := 1.6
 @export var dash_lamp: OmniLight3D          ## on with it: the gas dial can be read at night
 @export var dash_lamp_at: Node3D
 
-var gas := 1.0                              ## what the needle shows, 0 to 1: whoever knows sets it
+var gas := 1.0                              ## what the needle shows, 0 to 1
+var gas_from := Callable()                  ## whoever knows how full the tank is: asked as it is drawn
 
 var _pin_at := 0.0
 var _hangs := Vector2.ZERO
@@ -55,6 +56,8 @@ func show_parts(ride: Ride, delta: float) -> void:
 		steering_wheel.rotation.z = -ride.wheels.steer * WHEEL_TURNS
 	if speed_needle != null:
 		speed_needle.rotation_degrees.z = -NEEDLE_TURNS * clampf(absf(ride.forward_speed()) / truck.tuning.top_speed, 0.0, 1.0)
+	if gas_from.is_valid():
+		gas = gas_from.call()
 	if gas_needle != null:
 		gas_needle.rotation_degrees.z = move_toward(gas_needle.rotation_degrees.z, -gas_turns * clampf(gas, 0.0, 1.0), 60.0 * delta)
 	if handbrake != null:
