@@ -137,7 +137,7 @@ func _view() -> Array:
 		names.append(String(thing.name))
 		rides.append(thing.ride.number if thing.ride != null else 0)
 		places.append(thing.in_frame().origin if thing.held_by == null else Vector3.INF)
-	return [lashing.count(), loose, statue.ride.number if statue.ride != null else 0, statue.in_frame().origin, statue.in_frame().basis.y.normalized(), off, names, rides, places]
+	return [lashing.count(), loose, statue.ride.number if statue.ride != null else 0, statue.in_frame().origin, statue.in_frame().basis.y.normalized(), off, names, rides, places, statue.global_position]
 
 
 ## "" if this copy sees what the other has; else what differs. close: metres for the statue.
@@ -153,6 +153,8 @@ func _differs(his: Array, close: float) -> String:
 	var apart := (mine[3] as Vector3).distance_to(his[3] as Vector3)
 	if apart > close:
 		return "the statue is %.3f m from where it is there" % apart
+	if statue.ride == null and (mine[9] as Vector3).distance_to(his[9] as Vector3) > close:      # (the node itself: what everybody else asks)
+		return "the statue's node is %.3f m from where it is there (its body %.3f m; awake: %s)" % [(mine[9] as Vector3).distance_to(his[9] as Vector3), apart, statue.is_physics_processing()]
 	if (mine[4] as Vector3).dot(his[4] as Vector3) < 0.995:
 		return "the statue leans another way: up is %s here, %s there" % [mine[4], his[4]]
 	if mine[5] != his[5]:
@@ -274,6 +276,12 @@ func _host() -> void:
 	check(statue.ride == trailer and lashing.count() == 1 and statue.stands(), "the statue came along on its one rope")
 	await pause(1.5)
 	await _agree("after the truck moved", CLOSE)
+	# Put on the ground behind the trailer, at once (a place does that with what fell off): it lies there for everybody.
+	lashing.undo(_rope_on(), null)
+	statue.put_at(trailer.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, -4.5)))
+	check(await until(func() -> bool: return statue.ride == null and statue.is_resting(), 12.0), "put behind the trailer it comes to rest")
+	await pause(2.5)
+	await _agree("put behind the trailer", 0.1)
 	_tell("done")
 	await pause(1.0)
 
