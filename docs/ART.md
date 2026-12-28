@@ -94,6 +94,7 @@ From `tools/kit/palette.py` (in the game: `Palette`). Warm, strong, few.
 | 0 | **Midday** | High, white | Short, brick | Soft blue, white clouds, cream haze |
 | 0.6 | **Golden hour** | Low, amber | Long: toffee on sand, plum on tarmac | Pale gold at the horizon, dust in the light, the haze glows toward the sun |
 | 0.8 | **Sunset** | On the horizon, huge, red-orange | Very long, wine | On fire: gold below, orange, deep red above; burning clouds. No pink, no violet |
+| 0.85 | *(afterglow, on the way)* | Just gone: the last red on the walls | Violet | An orange horizon under a dusky blue: it keeps the sky from passing through pink |
 | 0.9 | **Dusk** | Gone; a peach afterglow where it set | None: even lilac light | Deep blue above, lilac, one muted rose band on the horizon; the first stars, the moon |
 | 1 | **Night** | The moon: a little cold light from the other side | Soft, blue | Stars, a crescent, an ember on the horizon, dark blue haze. A lamp or the truck's headlight is what you see by |
 

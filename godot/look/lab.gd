@@ -2,7 +2,7 @@ extends Node3D
 ## The place to judge the look in: a stretch of road, with the game's own gas station, rig and crew, and the worked examples of
 ## the crooked style (tools/look/wonk_examples.py: each straight piece beside the same piece made crooked), under the real air.
 ##   tools/shot.sh /abs/out.png res://look/lab.tscn [--time=0.8 | --golden] [--graphics=0|1|2] [--from=x,y,z --at=x,y,z]
-## --time is DesertAir.day: 0 midday (the default), 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night.
+## --time is DesertAir.day: 0 midday (the default), 0.6 golden hour, 0.8 sunset, 0.85 afterglow, 0.9 dusk, 1 night.
 ## `--day` runs through a whole day (for tools/film.sh). `--drive` moves the camera up the road.
 ## `--costs` prints what each graphics level and effect takes on the graphics card, in milliseconds.
 
@@ -23,7 +23,7 @@ const TOUR: Dictionary[String, Array] = {
 	"west": [Vector3(4, 1.7, 16), Vector3(-30, 6, -10)],
 	"sun": [Vector3(-6, 1.7, 10), Vector3(20, 5.5, 2)],
 }
-const TOUR_TIMES: Dictionary[String, float] = {"midday": 0.0, "golden": 0.6, "sunset": 0.8, "dusk": 0.9, "night": 1.0}
+const TOUR_TIMES: Dictionary[String, float] = {"midday": 0.0, "golden": 0.6, "sunset": 0.8, "afterglow": 0.85, "dusk": 0.9, "night": 1.0}
 const CREW_AT: Array[Vector3] = [Vector3(4.6, 0.04, 4.4), Vector3(5.5, 0.04, 3.6), Vector3(6.4, 0.04, 4.2), Vector3(7.3, 0.04, 5.2)]
 const CREW_TURN: Array[float] = [3.58, 2.97, 2.62, 2.27]
 

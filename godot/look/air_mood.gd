@@ -1,6 +1,6 @@
 class_name AirMood
 extends Resource
-## The desert's light at one time of day: midday, golden, sunset, dusk and night (.tres). DesertAir blends from each to the next.
+## The desert's light at one time of day: midday, golden, sunset, afterglow, dusk and night (.tres). DesertAir blends from each to the next.
 
 @export_group("Sun")                      ## (at night: the moon's light)
 @export var sun_colour := Color.WHITE
