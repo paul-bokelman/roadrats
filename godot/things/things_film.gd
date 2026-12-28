@@ -8,6 +8,7 @@ extends Node3D
 ##   --view=cab     the jar on the dashboard: he takes a pill at the wheel (--eyes=me)
 ##   --view=all      one of everything in his hands, a moment each (--kind=beer: only that)
 ##   --view=plank    he lays two planks over the ditch and the truck crawls across    --view=snap   it rushes them: one snaps
+##   --view=sand     the rig sticks in deep sand; he lays a plank under each front wheel (--planks=4: the rear ones have theirs)
 ##   --view=eat      he eats a sandwich (--kind=beans) bite by bite, then drinks from the jug
 ##   --view=shelf    he throws a rock into a shelf of bottles and jars
 ## --eyes=me: through his own eyes (else from beside; brake is always from beside).
@@ -65,6 +66,7 @@ func _ready() -> void:
 		"cab": await _cab()
 		"plank": await _plank()
 		"snap": await _snap()
+		"sand": await _sand()
 		"eat": await _eat()
 		"shelf": await _shelf()
 
@@ -325,6 +327,39 @@ func _plank() -> void:
 		does.go = clampf((3.0 - truck.forward_speed()) * 0.6, -1.0, 1.0)
 		await get_tree().physics_frame
 	does.go = -1.0
+
+
+func _sand() -> void:
+	var truck := lab.track.truck
+	_middle = lab.into_sand(262.0, 3.0)
+	_follows = false
+	_from = Vector3(7.5, 2.6, 6.5) if not _mine else _from
+	_at = Vector3(0.0, 0.5, 1.5)
+	_stand(me, _middle + Vector3(-3.5, 0.3, 14.0), 0.0)
+	var does := TruckControls.new()
+	truck.script_controls = does
+	does.go = 1.0
+	await _wait(4.0)
+	_middle = (truck.wheels.wheels[0].ground + truck.wheels.wheels[1].ground) * 0.5
+	does.go = 0.0
+	_look = Vector2(0.0, -0.5)
+	for i in 2:
+		_stand(me, truck.wheels.wheels[i].ground + Vector3(0.0, 0.2, 3.0), 0.0)
+		var plank := _put(&"plank", 0.5, 1.0)
+		Net.tell_all(hands, &"took", [plank, hands.hand_for(plank)])
+		await _wait(1.2)
+		await _press("throw", 0.05)
+		await _wait(1.0)
+	if _option("planks", "2") == "4":
+		for i in [2, 3]:
+			lab.things.put_out(&"plank", Transform3D(Basis(Vector3.UP, PI * 0.5), truck.wheels.wheels[i].ground + Vector3(0.0, 0.25, 1.2)))
+	_wants.move = Vector2(-1, 0)
+	await _wait(1.6)
+	_wants.move = Vector2.ZERO
+	_look.x = -PI * 0.5
+	does.go = 1.0
+	await _wait(5.0)
+	does.go = 0.0
 
 
 func _snap() -> void:
