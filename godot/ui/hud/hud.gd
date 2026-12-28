@@ -11,6 +11,11 @@ extends CanvasLayer
 @onready var _trip: HudTrip = %Trip
 @onready var _title: HudTitle = %Title
 
+const TEACHES := 3                    ## tapes that teach, in one sitting
+const TEACH_TIME := 6.0
+
+static var _taught: Dictionary[StringName, bool] = {}       ## what this player has been told since he started the game
+
 var _aim := UiCrosshair.Aim.DOT
 
 
@@ -67,6 +72,16 @@ func hide_carried() -> void:
 ## One line at the top that goes away by itself: "There is a sandstorm ahead".
 func say(message: String, time := UiLook.NOTICE_TIME) -> void:
 	_notice.say(message, time)
+
+
+## Teaching, by the world and once: a tape at the moment it matters ("get in" with its key as he first comes to the truck).
+## Each `id` is said once since the game was started, and no more than TEACHES of them altogether. True: it was said.
+func teach(id: StringName, words: String, key := &"") -> bool:
+	if _taught.has(id) or _taught.size() >= TEACHES:
+		return false
+	_taught[id] = true
+	_notice.say(words, TEACH_TIME, key)
+	return true
 
 
 ## The one big moment of a run ("Dead Horse Valley", "Night has fallen"): a few words lettered across the sky a letter at a

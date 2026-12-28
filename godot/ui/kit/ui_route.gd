@@ -3,6 +3,8 @@ extends Control
 ## The run as somebody drew it on the back of the map: a dotted road through the valley to a cross, the sun over it, and
 ## the truck bouncing along it with the statue rocking on its trailer, three of the crew hopping on it and one who fell
 ## off running after it. Only a drawing, and it moves only while it is looked at: a place is loading.
+## Without the story (`story` off) it is the map itself: the stops along the road by name, and a red cross where the truck
+## is now. That is the pause.
 
 const STEPS := 44
 const PEN := 4.5                        ## pixels wide
@@ -13,7 +15,21 @@ const TO := 0.9
 const HOPS := 8.0                       ## radians a second
 const HOP := 0.3                        ## how high they hop, in truck halves
 const BEHIND := 0.215                   ## of the road: where the one who fell off runs
+const NAMES := 16                       ## pixels: the size the stops' names are written at
+const RING := 7.0                       ## pixels: a stop on the map
 const GUY := 0.2                       ## his radius
+
+@export var story := true               ## the truck and its crew, on their way
+@export var least := Vector2.ZERO       ## the room it asks for
+
+var marks: Dictionary[float, String] = {}:     ## the map: what lies along the road (0 to 1) and what it is called
+	set(now):
+		marks = now
+		queue_redraw()
+var here := -1.0:                       ## the map: where the truck is; less than 0: not said
+	set(share):
+		here = share
+		queue_redraw()
 
 var _since := 0.0
 
@@ -30,7 +46,11 @@ func _init() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_READY:
-		set_process(is_visible_in_tree())
+		set_process(story and is_visible_in_tree())
+
+
+func _get_minimum_size() -> Vector2:
+	return least
 
 
 func _process(delta: float) -> void:
@@ -42,7 +62,7 @@ func _draw() -> void:
 	var look := UiLook.STYLE
 	var pencil := Color(look.pencil, 0.55)
 	for butte: Vector2 in [Vector2(0.2, 0.5), Vector2(0.47, 0.44), Vector2(0.74, 0.43)]:
-		_butte(butte * size, size.y * 0.085 * (1.0 + butte.x), pencil)
+		_butte(butte * size - Vector2(size.x * (0.0 if story else 0.08), 0.0 if story else size.y * 0.1), size.y * 0.085 * (1.0 + butte.x), pencil)
 	var sun := size * Vector2(0.86, 0.17)
 	draw_arc(sun, size.y * 0.045, 0.0, TAU, 24, pencil, PEN * 0.75, true)
 	for ray in 9:
@@ -51,10 +71,12 @@ func _draw() -> void:
 	for i in range(0, STEPS, 2):
 		draw_line(_at(float(i) / STEPS), _at((i + 0.9) / STEPS), look.ink, PEN, true)
 	var home := _at(0.0)
-	draw_polyline(PackedVector2Array([home + Vector2(-16, 0), home + Vector2(-16, -20), home + Vector2(0, -34), home + Vector2(16, -20), home + Vector2(16, 0)]), look.ink, PEN, true)
-	var cross := _at(1.0) + Vector2(22.0, -4.0)
-	for arm: Vector2 in [Vector2(15, 17), Vector2(16, -15)]:
-		draw_line(cross - arm, cross + arm, look.grease, PEN * 1.6, true)
+	if story:                              # (on the map the start is a stop like the others)
+		draw_polyline(PackedVector2Array([home + Vector2(-16, 0), home + Vector2(-16, -20), home + Vector2(0, -34), home + Vector2(16, -20), home + Vector2(16, 0)]), look.ink, PEN, true)
+	if not story:
+		_map(look)
+		return
+	_cross(_at(1.0) + Vector2(22.0, -4.0), 1.0, look)
 	var late := _at(along - BEHIND)
 	for puff in 3:                          # (the dust he runs in)
 		draw_arc(late + Vector2(-TRUCK * (0.5 + puff * 0.28), -4.0 - puff * 3.0), 5.0 - puff, PI * 0.9, TAU * 1.05, 8, pencil, PEN * 0.6, true)
@@ -64,6 +86,8 @@ func _draw() -> void:
 
 ## The road, from its start (0) to the buyer (1).
 func _at(share: float) -> Vector2:
+	if not story:                          # (the map alone has the sheet's room to wind in)
+		return Vector2(lerpf(size.x * 0.07, size.x * 0.92, share), size.y * (0.56 - share * 0.06) + sin(share * TAU * 1.2) * size.y * 0.11)
 	return Vector2(lerpf(size.x * 0.13, size.x * 0.84, share), size.y * (0.7 - share * 0.1) + sin(share * TAU * 1.2) * size.y * 0.07)
 
 
@@ -71,6 +95,36 @@ func _butte(foot: Vector2, high: float, pen: Color) -> void:
 	draw_polyline(PackedVector2Array([foot + Vector2(-high * 1.5, 0), foot + Vector2(-high * 0.8, -high * 0.35), foot + Vector2(-high * 0.62, -high),
 			foot + Vector2(high * 0.5, -high * 1.06), foot + Vector2(high * 0.7, -high * 0.3), foot + Vector2(high * 1.4, 0)]), pen, PEN * 0.75, true)
 	draw_line(foot + Vector2(-high * 0.5, -high * 0.62), foot + Vector2(high * 0.45, -high * 0.66), pen, PEN * 0.5, true)
+
+
+func _cross(at: Vector2, big: float, look: UiStyle) -> void:
+	for arm: Vector2 in [Vector2(15, 17), Vector2(16, -15)]:
+		draw_line(at - arm * big, at + arm * big, look.grease, PEN * 1.6, true)
+
+
+## The stops ringed in pen with their names, by turns over and under the road; the last one has the buyer's flag; and the
+## cross in grease pencil: you are here.
+func _map(look: UiStyle) -> void:
+	var count := 0
+	for share: float in marks:
+		var at := _at(share)
+		draw_circle(at, RING, look.paper_lit, true, -1.0, true)
+		draw_arc(at, RING, 0.0, TAU, 14, look.ink, PEN * 0.7, true)
+		var wide := look.font.get_string_size(marks[share], HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAMES).x
+		var from := clampf(at.x - wide * 0.5, 2.0, maxf(size.x - wide - 2.0, 2.0))
+		var under := RING + NAMES + 4.0 + (NAMES + 16.0) * (count % 2)        # (under the road, by turns nearer and further)
+		draw_line(at + Vector2(0.0, RING + 2.0), at + Vector2(0.0, under - NAMES), Color(look.pencil, 0.5), 1.5, true)
+		draw_string(look.font, Vector2(from, at.y + under), marks[share], HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAMES, look.pencil)
+		count += 1
+	var last := _at(1.0)
+	draw_line(last, last + Vector2(3.0, -34.0), look.ink, PEN * 0.8, true)
+	draw_colored_polygon(PackedVector2Array([last + Vector2(3.0, -34.0), last + Vector2(26.0, -27.0), last + Vector2(2.0, -19.0)]), look.accent)
+	if here >= 0.0:
+		var truck := _at(clampf(here, 0.0, 1.0)) + Vector2(0.0, -2.0)
+		_cross(truck, 0.62, look)
+		var words := "you are here"
+		var room := look.big_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, look.small_size + 3).x
+		draw_string(look.big_font, Vector2(clampf(truck.x - room * 0.5, 2.0, maxf(size.x - room - 2.0, 2.0)), truck.y - 22.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, look.small_size + 3, look.grease)
 
 
 ## One of the crew, as a child would draw him: round, two legs, two arms that go up when he is in the air.

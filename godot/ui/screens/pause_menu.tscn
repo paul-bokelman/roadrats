@@ -3,12 +3,31 @@
 [ext_resource type="PackedScene" path="res://ui/kit/ui_screen.tscn" id="1"]
 [ext_resource type="Script" path="res://ui/screens/pause_menu.gd" id="2"]
 [ext_resource type="PackedScene" path="res://ui/kit/ui_menu.tscn" id="3"]
+[ext_resource type="Script" path="res://ui/kit/ui_route.gd" id="4"]
 
 [node name="PauseMenu" instance=ExtResource("1")]
 script = ExtResource("2")
 title = "Paused"
+width = 1
 
-[node name="Menu" parent="Root/Edge/Panel/Column/Content" instance=ExtResource("3")]
+[node name="Side" type="HBoxContainer" parent="Root/Edge/Panel/Column/Content"]
+theme_type_variation = &"WideLine"
+
+[node name="Map" type="Control" parent="Root/Edge/Panel/Column/Content/Side"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+mouse_filter = 2
+script = ExtResource("4")
+story = false
+least = Vector2(380, 290)
+
+[node name="Scrap" type="PanelContainer" parent="Root/Edge/Panel/Column/Content/Side"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"Card"
+
+[node name="Menu" parent="Root/Edge/Panel/Column/Content/Side/Scrap" instance=ExtResource("3")]
 unique_name_in_owner = true
 items = Dictionary[StringName, String]({&"resume": "Resume", &"invite": "Invite", &"settings": "Settings", &"leave": "Leave"})
 wraps = true

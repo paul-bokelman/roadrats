@@ -179,6 +179,39 @@ func test_the_cash_shows_only_when_it_changes_and_no_meter_ever() -> void:
 	hud.queue_free()
 
 
+func test_the_pause_is_the_map_with_a_cross_where_the_truck_is() -> void:
+	var before := App.run
+	var route := RunRoute.new([RunRoute.Place.stop(&"start", "Little Hope", 0.0), RunRoute.Place.stop(&"gas", "Mostly Fixed", 4000.0), RunRoute.Place.stop(&"buyer", "The buyer", 8000.0)])
+	App.run = Run.start(route, ["a"], 7, RunTuning.standard())
+	App.run.truck.metres = 2000.0
+	var pause := (load("res://ui/screens/pause_menu.tscn") as PackedScene).instantiate() as PauseMenu
+	add_child(pause)
+	var map := pause.get_node(^"%Map") as UiRoute
+	eq(map.marks.size(), 3, "every stop is on it")
+	check(is_equal_approx(map.here, 0.25) and map.marks.has(0.5), "the cross is a quarter of the way, the middle stop half way")
+	pause.queue_free()
+	App.run = before
+	var alone := (load("res://ui/screens/pause_menu.tscn") as PackedScene).instantiate() as PauseMenu
+	add_child(alone)
+	check((alone.get_node(^"%Map") as UiRoute).here < 0.0, "outside a run the map is only a road")
+	alone.queue_free()
+
+
+func test_he_is_taught_three_things_once_and_never_again() -> void:
+	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
+	add_child(hud)
+	var before := Hud._taught.duplicate()
+	Hud._taught.clear()
+	check(hud.teach(&"get_in", "get in", &"use"), "the first time he is told")
+	check((hud.get_node(^"%Notice/%Key") as UiKey).visible and (hud.get_node(^"%Notice") as Control).visible, "on tape, with its key")
+	check(not hud.teach(&"get_in", "get in", &"use"), "never twice")
+	check(hud.teach(&"ropes", "the ropes are working loose: stop and tighten") and hud.teach(&"dry", "nearly dry: the spare can is on the bed"), "three things")
+	check(not (hud.get_node(^"%Notice/%Key") as UiKey).visible, "a tape without a key has none")
+	check(not hud.teach(&"more", "and another thing"), "and no fourth")
+	Hud._taught = before
+	hud.queue_free()
+
+
 func test_a_prompt_is_never_more_than_three_lines() -> void:
 	var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	add_child(hud)

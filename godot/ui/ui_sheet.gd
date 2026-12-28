@@ -26,6 +26,10 @@ func _ready() -> void:
 		_room(SCREENS[i], "sand" if i % 2 == 0 else "night").add_child(screen)
 		if screen is ResultsScreen:
 			_end(screen as ResultsScreen)
+		if screen is PauseMenu:                # (half way down a road with five stops on it)
+			var map := screen.get_node(^"%Map") as UiRoute
+			map.marks = {0.0: "Little Hope", 0.22: "Totally Legal", 0.47: "Mostly Fixed", 0.71: "Nothing To See Here", 1.0: "The buyer"}
+			map.here = 0.56
 	for ground: String in ["sand", "night"]:
 		var hud := (load("res://ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 		_room("hud_" + ground, ground).add_child(hud)

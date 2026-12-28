@@ -88,6 +88,8 @@ func test_the_hud_at_its_fullest() -> void:
 	await get_tree().create_timer(3.0).timeout
 	hud.show_countdown(30, "Waiting for %s" % _name)
 	hud.say("%s is driving off: get on the truck!" % _name)
+	Hud._taught.clear()                    # (the longest teaching tape, with its key, takes the notice's place)
+	hud.teach(&"fit", "The ropes are working loose: stop and tighten", &"use")
 	for id in 3:
 		hud.set_member(id, _name)
 		hud.set_talking(id, true)
