@@ -7,7 +7,7 @@ The cargo: the game's guy in marble, larger than life and very pleased with hims
 | `statue.py` | Everything: his shapes, the carving, the marble, the export. `blender -b --factory-startup -P statue.py -- [look] [rough]` writes `out/*.glb`; `look` also draws `renders/`; `rough` is coarse and quick. It needs no other folder |
 | `bring.sh` | `out/*.glb` into `godot/cargo/models/`, imported with `look/dress.gd` |
 
-**Conventions** (as in Godot: metres, +Y up, the front faces +Z, his left is +X). Colour is in the corners (sRGB, alpha 1); the materials are the library's by name: `marble` for the marble (also the dark eyes and the gilding on the wreath), `chrome` for the brass plaque, `cloth` for the rope. No part is skinned or animated.
+**Conventions** (as in Godot: metres, +Y up, the front faces +Z, his left is +X). Colour is in the corners (sRGB, alpha 1); the materials are the library's by name: `marble` for the marble and the gilding on the wreath, `plaster` for the dark eyes, `chrome` for the brass plaque, `cloth` for the rope. No part is skinned or animated.
 
 **How he is made:** smooth shapes joined (`head`, `body`, `arm_point`, `arm_hip`, `plinth`), meshed, cut down to a few triangles, and whatever is nearly flat made one flat (`carve`): the marks of a chisel. Nothing is mirrored: the plinth's two blocks are turned against each other, one corner is knocked off, one brow is raised, the plaque hangs askew. He leans back from the belly up (`LEAN`): chin up. Where a piece breaks off, both sides are cut by the same plane 3 mm apart (`HEAD_CUT`, `ARM_POINT_CUT`, `ARM_HIP_CUT`) and the faces on it are raw, darker stone.
 
