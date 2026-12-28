@@ -19,6 +19,9 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	($Air as DesertAir).day = args.get("day", str(args.get("evening", "0").to_float() * 0.6)).to_float()
+	var things := Things.new()              # (what lies loose in a stop, and the statue, belong to one)
+	things.name = "Things"
+	add_child(things)
 	var def := Content.find(&"stop", StringName(args.get("stop", "gas_station"))) as StopDef
 	var stop := def.scene.instantiate() as Stop
 	_place.add_child(stop)
@@ -86,9 +89,12 @@ func _person(slot: int, at: Transform3D) -> void:
 	_people[figure] = at
 
 
-## The cargo where it stands on the trailer: a plain heavy crate until the statue is there.
+## The statue where it stands on the trailer, held still: nothing falls here.
 func _load(trailer: Transform3D, deck: float) -> void:
-	_look_of((load("res://truck/heavy_box.tscn") as PackedScene).instantiate() as Node3D, trailer.translated_local(Vector3(0.0, deck, 0.0)))
+	var statue := (load("res://cargo/statue.tscn") as PackedScene).instantiate() as Statue
+	(statue.get_node(^"Body") as RigidBody3D).freeze = true
+	$Crew.add_child(statue)
+	statue.put_at(trailer.translated_local(statue.numbers.stands_at + Vector3.UP * (deck + 0.01)))
 
 
 func _breathe(delta: float) -> void:
