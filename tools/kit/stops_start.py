@@ -13,10 +13,24 @@ from stops_parts import (DARK_GLASS, RUST, WHITE, awning, ball, bend, board, bot
 TIN = (0.62, 0.66, 0.62)
 
 
+def _larger(size):
+    """Drawn at a handy size, built larger, what is solid too."""
+    def wrap(build):
+        def bigger(m):
+            with grown(m, size):
+                build(m)
+        bigger.__name__ = build.__name__
+        bigger.__doc__ = build.__doc__
+        return bigger
+    return wrap
+
+
 @piece("stops")
+@_larger(1.2)
+@made_of(plaster="paint")
 def tank_tower(m):
     """What a run sets out from, and what is seen of the place from far off: a wooden tank on four legs that don't agree,
-    SCENIC VIEW painted round it (read from the road, +z), and a big arrow hanging off it by one corner, pointing at nothing."""
+    SCENIC VIEW painted round it (read from the road and from the lot: +z and -x), and a big arrow hanging off it by one corner, pointing at nothing."""
     foot, head, deck = 1.9, 1.35, 6.3
     m.rounds = 2
     for sx in (-1, 1):
@@ -48,7 +62,7 @@ def tank_tower(m):
     for row, (text, tall_of, y) in enumerate((("SCENIC", 0.80, 2.05), ("VIEW", 0.80, 1.0))):
         each = 15.0
         for k, letter in enumerate(text):
-            a = math.radians((k - (len(text) - 1) / 2) * each + (-4 if row else 3))
+            a = math.radians((k - (len(text) - 1) / 2) * each + (-4 if row else 3) - 30)      # (turned to where a run begins, between the road and the lot)
             words(m, letter, tall_of, (math.sin(a) * (r + 0.065), low + y, math.cos(a) * (r + 0.065)), CREAM if row == 0 else YELLOW, (0, math.degrees(a), m.rnd.uniform(-5, 5)), thick=0.03)
     patch(m, 0.9, 0.7, (math.sin(2.2) * (r + 0.08), low + 1.3, math.cos(2.2) * (r + 0.08)), TIN, (0, math.degrees(2.2), 9), mat="steel")
     patch(m, 0.7, 0.9, (math.sin(-1.9) * (r + 0.08), low + 2.0, math.cos(-1.9) * (r + 0.08)), RUST, (0, math.degrees(-1.9), -6), mat="steel")
@@ -74,12 +88,12 @@ def tank_tower(m):
             ball(m, 0.10, (-0.55 - k * 0.55, 0.06, 0.0), WARM, "glow", 8, 5)
         ball(m, 0.09, (0.05, -0.5, 0.1), CAGE, "steel", 8, 5)
     m.tube([(-0.2, deck, 2.1), (-0.6, deck - 0.5, 2.14), (-0.75, deck - 1.4, 2.16)], 0.025, CAGE, "steel", sides=5)      # (the chain that let go)
-    bend(m, lean=(3.5, -1.5), twist=7)
+    bend(m, lean=(4.5, -2.0), twist=7)
     for sx in (-1, 1):
         for sz in (-1, 1):
             m.solid((0.34, deck, 0.34), (sx * (foot + head) / 2, 0, sz * (foot + head) / 2), (sz * 5, 0, -sx * 5))
-    m.solid((4.0, 0.15, 4.0), (0.35, deck, -0.15))
-    m.solid_round(2.0, tall, (0.42, low, -0.2))
+    m.solid((4.0, 0.15, 4.0), (0.5, deck, -0.22))
+    m.solid_round(2.0, tall, (0.62, low, -0.28))
     m.solid((4.6, 2.2, 0.2), (-3.4, deck - 2.9, 2.12))
 
 
@@ -142,6 +156,10 @@ def view_rail(m):
     m.box((2.75, 0.14, 0.07), (1.2, 0.93, 0.09), WOOD_PALE, "wood", (0, 0, -3), bevel=0.015)
     m.box((2.7, 0.14, 0.07), (-1.35, 0.5, 0.09), WOOD_PALE, "wood", (0, 0, -2), bevel=0.015)
     m.box((2.4, 0.14, 0.07), (1.5, 0.22, 0.12), WOOD, "wood", (0, 0, -13), bevel=0.015)      # (one end has come off)
+    with m.moved((1.25, 0.52, 0.14), (0, 0, -4)):       # (somebody's idea of a joke)
+        planks(m, 1.7, 0.62, (0, 0, 0), CREAM, 2, ragged=0.1, thick=0.04)
+        words(m, "DO NOT FEED", 0.17, (0, 0.44, 0.022), RED, thick=0.012, wide=1.5, crooked=3)
+        words(m, "THE VIEW", 0.19, (0, 0.16, 0.022), PLUM, thick=0.012, wide=1.5, crooked=4)
     m.solid((5.4, 1.0, 0.16), (0, 0.1, 0.05))
 
 

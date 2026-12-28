@@ -123,6 +123,17 @@ rotation_degrees = Vector3(0, 20, 0)
 position = Vector3(2.75, 4.42, 3.95)
 rotation_degrees = Vector3(0, -7, -2)
 
+[node name="TyreStack2" parent="." instance=ExtResource("tyre_stack")]
+position = Vector3(11.2, 0, -5.6)
+rotation_degrees = Vector3(0, 50, 0)
+
+[node name="Drum2" parent="." instance=ExtResource("drum")]
+position = Vector3(-6.4, 0, -4.7)
+
+[node name="Drum3" parent="." instance=ExtResource("drum")]
+position = Vector3(-7.1, 0, -4.3)
+rotation_degrees = Vector3(0, 40, 0)
+
 [node name="Loose" type="Node3D" parent="."]
 
 [node name="Cone" parent="Loose" instance=ExtResource("thing")]
@@ -215,6 +226,26 @@ position = Vector3(-1.45, 1.07, -8.45)
 rotation_degrees = Vector3(0, 0, 0)
 kind = &"lantern"
 
+[node name="Bird" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(0.2, 0.01, -4.2)
+rotation_degrees = Vector3(0, 200, 0)
+kind = &"flamingo"
+
+[node name="Prize" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-2.0, 1.07, -8.5)
+rotation_degrees = Vector3(0, 20, 0)
+kind = &"trophy"
+
+[node name="Cap" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(6.6, 0.01, -5.0)
+rotation_degrees = Vector3(0, 0, 0)
+kind = &"hubcap"
+
+[node name="Boot" parent="Loose" instance=ExtResource("thing")]
+position = Vector3(-6.0, 0.01, -2.2)
+rotation_degrees = Vector3(0, 70, 0)
+kind = &"boot"
+
 [node name="ParkingSpot" type="Marker3D" parent="Spots"]
 position = Vector3(-2.7, 0, 3.1)
 rotation_degrees = Vector3(0, 90, 0)
@@ -294,7 +325,7 @@ item = &"can"
 position = Vector3(-2.3, 0.68, -5.75)
 rotation_degrees = Vector3(0, 70, 0)
 script = ExtResource("goods")
-item = &"meat"
+item = &"food"
 
 [node name="Model" parent="Goods/Meat" instance=ExtResource("meat")]
 
@@ -302,7 +333,7 @@ item = &"meat"
 position = Vector3(-1.82, 0.68, -5.67)
 rotation_degrees = Vector3(0, 95, 0)
 script = ExtResource("goods")
-item = &"meat"
+item = &"food"
 
 [node name="Model" parent="Goods/Meat2" instance=ExtResource("meat")]
 
@@ -310,7 +341,7 @@ item = &"meat"
 position = Vector3(-1.34, 0.68, -5.75)
 rotation_degrees = Vector3(0, 120, 0)
 script = ExtResource("goods")
-item = &"meat"
+item = &"food"
 
 [node name="Model" parent="Goods/Meat3" instance=ExtResource("meat")]
 

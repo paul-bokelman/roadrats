@@ -16,6 +16,7 @@ GOLD = (0.98, 0.70, 0.16)
 
 
 @piece("stops")
+@made_of(steel="paint")
 def gas_shop(m):
     w, d, h = 8.4, 5.4, 3.0
     door = (1.0, 2.5, 0, 2.4)
@@ -29,7 +30,7 @@ def gas_shop(m):
         words(m, text, 0.62, (w / 2 - 0.005, 2.42 - k * 0.78, 0), ink, (0, 90, 0), thick=0.02, gap=1.06, crooked=5)
     wall(m, door[0] - 0.12, door[1] + 0.12, 0, door[3] + 0.12, 0.28, RED, [(door[0], door[1], -1, door[3])], (0, 0, d / 2 - 0.1), mat="paint", bevel=0.02)
     _open_door(m, door[1] + 0.12, d / 2 + 0.06, 2.35, RED, 1.35)
-    words(m, "NO REFUNDS", 0.36, (-2.3, 2.55, -d / 2 + T + 0.03), RED, thick=0.02, gap=1.05, crooked=4)
+    words(m, "NO REFUNDS", 0.36, (-2.3, 2.5, -d / 2 + T + 0.10), RED, thick=0.02, gap=1.05, crooked=4)
     # (lit in the window, day and night)
     with m.moved((-1.6, 1.62, d / 2 - 0.22), (0, 0, -5)):
         m.box((1.5, 0.62, 0.05), (0, 0, 0), PLUM, "paint", bevel=0.02)
@@ -54,7 +55,7 @@ def _false_front(m, x, y, z):
             planks(m, wide, tall, (0, low, 0), (0.93, 0.86, 0.72), count, ragged=0.24, thick=0.09)
             m.box((wide + 0.3, 0.14, 0.24), (m.rnd.uniform(-0.1, 0.1), low + tall - 0.03, 0), YELLOW, "paint", (0, 0, m.rnd.uniform(-2.5, 2.5)), bevel=0.03)
         words(m, "LAST DROP", 0.88, (0, 1.76, 0.05), RED, thick=0.05, wide=5.3, crooked=4, gap=1.04)
-        words(m, "LAST GAS FOR A WHILE", 0.42, (-0.25, 0.52, 0.05), PLUM, thick=0.03, wide=6.3, crooked=4, gap=1.06)
+        words(m, "LAST GAS FOR A WHILE", 0.42, (-0.25, 0.52, 0.05), PLUM, thick=0.03, wide=6.3, crooked=1.5, gap=1.08)
         drop = [(math.cos(a) * 0.24, math.sin(a) * 0.24 - 0.08) for a in (math.radians(-215 + 250 * k / 10) for k in range(11))] + [(0.10, 0.22), (0.0, 0.46), (-0.10, 0.22)]
         m.extrude(drop, 0.06, (0, 2.84, 0.06), RED, "paint", bevel=0.02)
         patch(m, 0.62, 0.7, (3.5, 0.62, 0.06), RUST, (0, 0, 7))
@@ -80,6 +81,7 @@ def _fascia(m, long, at, rot, y=0.2):
 
 
 @piece("stops")
+@made_of(steel="paint")
 def gas_canopy(m):
     """Over the pumps and one lane, far too big for its two posts: it sags, and its +x end hangs on a timber somebody
     wedged under it. Its back edge rests on the shop; along its front edge stands a false front of boards with the name."""
@@ -112,6 +114,7 @@ def gas_canopy(m):
 
 
 @piece("stops")
+@made_of(steel="toy", eye="toy")
 def giant_can(m):
     """A fibreglass gas can as big as a car, fallen over on the canopy, one fat drop hanging from its spout. 0 is the edge it
     fell over, on the roof: it lies to +x from there, its face with the X to +z."""
@@ -177,11 +180,13 @@ def _pump(m, body, trim, ink, works, lean):
 
 
 @piece("stops")
+@made_of(steel="paint")
 def gas_pump(m):
     _pump(m, RED, WHITE, RED, True, (0.0, 2.5))      # (the nozzle's place must stay where it is: it leans to the front only)
 
 
 @piece("stops")
+@made_of(steel="paint", wood="paint")
 def gas_pump_dead(m):
     """Its hose is gone and there is a note on it."""
     _pump(m, (0.86, 0.80, 0.70), RUST, RUST, False, (-5.0, -2.0))
@@ -225,6 +230,7 @@ def pump_nozzle(m):
 
 
 @piece("stops")
+@made_of(steel="paint", plaster="paint")
 def sign_gas(m):
     """Taller than anything for miles: G, A and S each on a panel of its own, the last hanging by one bolt, a fat drop on
     top, bulbs along the beam. Its faces look up and down the road (+z and -z here); from behind the G is the one that hangs."""
