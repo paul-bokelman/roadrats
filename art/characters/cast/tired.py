@@ -11,9 +11,9 @@ from guys import unit
 from shapes import ramp
 from paint import blob, times
 
-HOT, SPENT, WET, TIDE, DROP = (1.0, .55, .55), (.74, .68, .78), (.50, .54, .64), (.78, .76, .72), (226, 240, 255)
-RED = ((.22, .55, .55), (.34, .50, .50), (.58, .36, .42))          # a stage: (how red all over, from where a blotch begins, how much redder it is)
-REACH = (.75, 1.05, 1.4)                                           # how far the wet has spread
+HOT, SPENT, WET, TIDE, DROP = (1.0, .62, .62), (.80, .74, .82), (.64, .61, .60), (.80, .77, .72), (226, 240, 255)        # (wet cloth stays warm: grey, he is a rock when he lies down)
+RED = ((.22, .55, .55), (.30, .50, .50), (.40, .38, .45))          # a stage: (how red all over, from where a blotch begins, how much redder it is)
+REACH = (.75, 1.0, 1.25)                                           # how far the wet has spread
 TONGUE = ((.045, .008), (.088, .085))                             # stages 2 and 3: how far out, how far it hangs
 # drops on his head: ('front', across, height) or ('round', height, degrees from his front), how big, from which stage
 BROW = [(('front', .07, 1.285), .012, 1), (('front', -.12, 1.25), .011, 1), (('front', .21, 1.235), .010, 1),
@@ -30,7 +30,7 @@ def face(g, X, C, k):
     x, y, z = X.T; base, start, more = RED[k - 1]; head = ramp(.80 - .06 * k, .95, z)
     n = .5 + .25 * (np.sin(31 * x + 1.3 + 2 * np.sin(13 * z)) * np.sin(27 * z + .4) + np.sin(29 * y + 2) * np.sin(17 * z + 9 * x))
     C = times(C, HOT, head * (base + more * ramp(start, start + .07, n)))
-    return np.clip(times(C, SPENT, head * (0, .15, .55)[k - 1]), 0, 255)
+    return np.clip(times(C, SPENT, head * (0, .1, .25)[k - 1]), 0, 255)
 
 def reach(g, X, k):
     "how wet his shirt is there: under his arms, down his chest, down his back (wet from about .3)"

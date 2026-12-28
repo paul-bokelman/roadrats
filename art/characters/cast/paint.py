@@ -77,7 +77,7 @@ def fine(g, node, n, X):
 
 def undershirt(g, X, N, C):
     z = X[:, 2]; front = ramp(.05, -.1, X[:, 1])
-    C = mix(C, (232, 220, 186), .3 + .5 * ramp(.8, .32, z))                                          # dingier the lower it gets
+    C = mix(C, (236, 226, 198), .15 + .4 * ramp(.8, .32, z))                                         # dingier the lower it gets (but pale enough to be seen by moonlight)
     sweat = np.max([blob(X, a[0] + np.array((0, 0, -.17)), (.11, .2, .13)) for a in g.A] + [front * blob(X, (.02, -.3, .63), (.1, .3, .13)), (1 - front) * blob(X, (0, .3, .55), (.13, .3, .17))], axis=0)
     C = mix(C, (186, 176, 128), .7 * sweat)
     C = mix(C, (171, 84, 52), .85 * front * np.max([blob(X, c, r) for c, r in SAUCE], axis=0))    # yesterday's sauce
@@ -104,6 +104,7 @@ def colours(g, node, n, X, N, look):
     if n.startswith('eye') or n in ('glasses_lens', 'mouth', 'tongue'): return C
     if n == 'vest': return np.clip(undershirt(g, X, N, C), 0, 255)
     if node == 'Hat_cap' and n in ('hat_cap', 'hat_button', 'hat_bill'): return np.clip(cap(g, X, N, C, n == 'hat_bill'), 0, 255)
+    if node == 'Hat_cap' and n == 'hat_badge': return np.tile(np.array((246, 234, 204.)), (len(X), 1))          # (cream: the one thing on his cap that the moon finds)
     if n.startswith(('teeth', 'tooth')): return mix(C, (206, 176, 112), .7 * ramp(.3, .9, np.abs(N[:, 2])))      # (yellow where they meet the gum)
     if n in ('polo', 'polo_side'): C = sweaty(g, X, C)
     if n.startswith('jacket') and not n.startswith('jacket_zip') and node == 'Top_jacket': C = leather(g, X, N, C)

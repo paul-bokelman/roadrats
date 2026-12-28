@@ -78,6 +78,9 @@ def build(dressed=None, path=OUT):
         for _ in range(3):
             g = sdf.grad(f, X, res * .35); s = f(X)[:, None] / np.maximum((g * g).sum(1, keepdims=True), .15); X = X - g * np.clip(s, -.004, .004)
         N = sdf.grad(f, X, res * .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
+        if n == 'skin':             # (his head and trunk are few triangles: there the light goes by how he turns two centimetres round, and their edges don't show. Not his lips)
+            wide = sdf.grad(f, X, .02); wide /= np.maximum(np.linalg.norm(wide, axis=1, keepdims=True), 1e-6); w = (paint.ramp(.05, .02, r.guy.flesh(X)) * paint.ramp(.02, .05, np.abs(r.guy.paper(X))))[:, None]
+            N = N * (1 - w) + wide * w; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
         deep = SUNK * S(-.004, .014, -r.guy.vest(X))[:, None] * (r.guy.flesh(X) < .02)[:, None] if n == 'skin' else 0        # (under every shirt, or a moving shoulder would come through it)
         W = r.weights(n, X) if n != 'lap' else r.field(X, 0, 0); C = paint.colours(r.guy, node, n, X, N, look); m = material(n, look); split = {node: np.ones(len(T), bool)}      # (which triangles go to which mesh)
         if n == 'skin':
