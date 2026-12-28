@@ -19,10 +19,10 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	var air := $Air as DesertAir
-	if "day" in air:                        # (0 midday, 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night)
-		air.set(&"day", args.get("day", str(args.get("evening", "0").to_float() * 0.6)).to_float())
+	if "day" in air:                        # (0 midday, 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night: `look` is building it)
+		air.set("day", args.get("day", str(args.get("evening", "0").to_float() * 0.6)).to_float())
 	else:
-		air.set(&"evening", args.get("evening", "0").to_float())
+		air.set("evening", args.get("evening", "0").to_float())
 	var def := Content.find(&"stop", StringName(args.get("stop", "gas_station"))) as StopDef
 	var stop := def.scene.instantiate() as Stop
 	_place.add_child(stop)

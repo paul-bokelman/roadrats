@@ -10,6 +10,7 @@ const TUNING: StopsTuning = preload("res://stops/stops_tuning.tres")
 const FIRE: PackedScene = preload("res://stops/gas_station/pump_fire.tscn")
 const BURNT := "res://kit/stops/gas_pump_burnt.tscn"
 const HIGH := 1.0                    ## metres above its foot: where the blast comes from
+const OVERHANG := 1.0                ## metres a ride reaches beyond its wheels
 
 var blown := false
 
@@ -77,18 +78,31 @@ func set_off() -> void:
 		var weighs := TUNING.blast_blow if thing == null else thing.def.mass * TUNING.blast_throws
 		Hits.strike(whom, _away(from, body.global_position + Vector3.UP * 0.4, 0.5) * weighs)
 	for ride: Ride in Ride.all:
-		var much := _away(from, ride.global_position, 0.0).length()
+		var much := _left(from.distance_to(_nearest_of(ride, from)))
 		if much > 0.0:
 			ride.knock(TUNING.blast_knock * much, from)
 
 
 ## Which way the blast throws what is there, and how much of it is left at that distance (1 at the pump, 0 out of reach).
 func _away(from: Vector3, to: Vector3, lift: float) -> Vector3:
-	var way := to - from
-	var left := clampf(1.0 - way.length() / TUNING.blast_reach, 0.0, 1.0)
-	way.y = 0.0
+	var way := (to - from) * Vector3(1.0, 0.0, 1.0)
 	way = way.normalized() if way.length() > 0.05 else Vector3.BACK
-	return (way + Vector3.UP * lift).normalized() * left
+	return (way + Vector3.UP * lift).normalized() * _left(from.distance_to(to))
+
+
+func _left(metres: float) -> float:
+	return clampf(1.0 - metres / TUNING.blast_reach, 0.0, 1.0)
+
+
+## The point of a ride that is nearest to a place: of the box round its wheels, with what hangs over them.
+func _nearest_of(ride: Ride, to: Vector3) -> Vector3:
+	if ride.wheel_middles.is_empty():
+		return ride.global_position
+	var box := AABB(ride.wheel_middles[0], Vector3.ZERO)
+	for middle: Vector3 in ride.wheel_middles:
+		box = box.expand(middle)
+	box = box.grow(OVERHANG)
+	return ride.global_transform * (ride.global_transform.affine_inverse() * to).clamp(box.position, box.end)
 
 
 # --- On every machine ---------------------------------------------------------------------------------------------------
@@ -99,9 +113,10 @@ func blow() -> void:
 	burnt_out()
 	var from := global_position + Vector3.UP * HIGH
 	for ride: Ride in Ride.all:           # (whoever moves a ride is the one who may push it)
-		var push := _away(from, ride.global_position, 0.15)
+		var hit := _nearest_of(ride, from)
+		var push := _away(from, ride.global_position, 0.2).normalized() * _left(from.distance_to(hit))
 		if ride.synced != null and ride.synced.is_mine() and not push.is_zero_approx():
-			ride.apply_impulse(push * ride.mass * TUNING.blast_push, (from - ride.global_position) * 0.5)
+			ride.apply_impulse(push * ride.mass * TUNING.blast_push, (hit - ride.global_position) * 0.5)
 	if DisplayServer.get_name() != "headless":
 		var fire := FIRE.instantiate() as PumpFire
 		add_child(fire)
