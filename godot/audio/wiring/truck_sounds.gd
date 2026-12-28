@@ -53,7 +53,9 @@ func setup(truck: Truck) -> void:
 		_exhaust.loops[i].near(T.pipe_near)
 	_coast = Audio.loop(&"engine_coast", pipe, 0.0, &"Bed")
 	_horn = Audio.loop(&"horn", place)
-	truck.coughed.connect(coughs)
+	truck.coughed.connect(func() -> void:
+		if _runs():
+			coughs())
 	truck.crashed.connect(_on_crashed)
 	truck.engine_turned.connect(_turned)
 	truck.horn.connect(_on_horn)
@@ -144,8 +146,6 @@ func _tick(gone: float) -> void:
 
 ## Running dry, or nearly: it misses, and catches again (Truck.coughed, on every machine).
 func coughs() -> void:
-	if not _runs():
-		return
 	Audio.play(&"engine_cough", at_engine())
 	_dips = T.cough_seconds
 

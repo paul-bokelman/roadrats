@@ -12,8 +12,9 @@ What the game sounds like, every sound it has and when it plays. What we learned
 - **Bumps are real.** A thump is a wheel that hit something, as loud as it hit. Only on smooth road do a few come by chance.
 - **One bright thing at a time.** The highs are kept for what just happened: marble cracking, a bolt shearing, a pen on paper.
 - **Hero sounds are rare.** A soft thud, then a held steel note arriving after it. Notes A and E only, so they fit the music. Never two at once, at least 20 seconds apart, except `hero_wrong`, `hero_delivered` and `hero_night`. Each one tells the music, which makes way (MUSIC.md, rule 8).
-- **Voices keep 300 Hz to 3 kHz.** A bed that is loud there is wrong.
+- **Voices keep 300 Hz to 3 kHz.** A bed that is loud there is wrong. While somebody near talks, what goes on and on makes way within 0.2 s and comes back over 2 s: `Bed` 6 dB (the truck's own noise: tyres, rattles, the coasting engine, the ride's wind), `World` and `Ambience` 4, `Music` 9 (`audio_tuning.tres`, `ducks`).
 - **Beds are wide, things are narrow.** The winds, the air of each hour and the ride's wind are saved in stereo (above 250 Hz the right side runs half a loop behind the left); everything else is a point in the world.
+- **The truck is wide because it is long and has two sides.** Tyres and the trailer's rattle are heard from the wheels of each side, as two sounds that start at different places and whose levels wander apart; the engine is in front, and its firing comes again, in step, out of the pipe's end under the bed. What rolls and rattles is put 1.7 times further to its side than a thing that happens once (`wiring_tuning.tres`, `spread`; `audio_tuning.tres`, `panning`), which stays a point: a rope that lets go behind is behind.
 
 ## What was wrong (27 December 2026) and what changed
 The first version was measured, never listened to. Films of it showed: driving was a flat line (-30 dBFS, 1 dB either way for 18 seconds, nothing 10 dB over the bed); more than half the energy lay in the voices' band, because tyres and ride wind were shaped noise and read as hiss; the engine's firing stood as one steady line (89 Hz, 15 dB out) over an even wash, so it droned and did not fire (the four higher lines seen at first, 221 to 877 Hz, were the opening hero sound's held notes, which is as it should be); nothing at all sounded above 6 kHz; the mix was nearly mono; bumps and creaks were dice, not what the wheels did; and strength, looseness and the hour were not heard because they did not exist. So the engine, tyres and ride wind were remade (dark, uneven, no steady tone), bumps come from the wheels, and parts, marble, rope, breath, the hours of the day and a paper interface were added. Tiger, cage and radiator are gone.
@@ -44,10 +45,10 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Truck
 | Id | When | Takes |
 |---|---|---|
-| **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them and wanders by 2%; up to 1.4 times as loud under full load. The idle lopes; the top gasps four times a second between 200 and 700 Hz (5 dB up and down there: `engine_high` against `engine_mid`) | loop |
-| engine_coast | Fades in as the foot comes off: burble and popping; the pulling loops drop 9 dB | loop |
+| **engine_idle, engine_low, engine_mid, engine_high** | Crossfaded by revs; made at 33, 70, 105, 140 firings a second (660 to 2800 rpm), pitch follows revs between them and wanders by 2%; up to 1.4 times as loud under full load. The idle lopes; the top gasps four times a second between 200 and 700 Hz (5 dB up and down there: `engine_high` against `engine_mid`). From under the hood and, in step, from the exhaust's end (there as loud as recorded only within 2.5 m: for whoever rides the bed); 1.6 times as loud with the hood off (`truck.engine_loud()`) | loop |
+| engine_coast | Fades in as the foot comes off: burble and popping, out of the pipe's end; the pulling loops drop 9 dB | loop |
 | **engine_backfire** | The foot comes off after a hard pull: one time in three, at most once in 8 s | 4 |
-| **engine_cough** | Nearly dry (`truck.coughs`): it spits three times around 750 Hz, misses (a hole of a quarter to half a second) and catches; the engine dips under it | 4 |
+| **engine_cough** | Nearly dry, each time it stumbles (`truck.coughed`): it spits three times around 750 Hz, misses (a hole of a quarter to half a second) and catches; the engine dips under it | 4 |
 | **engine_start** | The key, when it catches: on Play, and when somebody takes the wheel of a truck left standing | 3 |
 | engine_fail | The key, no gas: every 4.5 s while he keeps his foot down (only he hears it) | 3 |
 | engine_stop | Switched off, also 2.5 s after the driver has got out at a stop, so that a stop is quiet enough to hear | 1 |
@@ -57,7 +58,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | **horn_tap**, horn | A tap under 0.3 s; held. It carries 150 m: it is how the crew finds each other | 3, loop |
 | **truck_door_close**, truck_door_open | A door | 3, 3 |
 | **susp_thump** | A wheel takes a hit: as loud as it was hard | 7 |
-| **susp_land** | The truck comes down after air | 4 |
+| **susp_land** | The truck comes down after air; or its deck threw whoever rides it (`ride.tossed`) and no wheel was heard to take the blow: then what lies on the deck jumps too (`load_slide`, `chain_swing`) | 4 |
 | frame_groan | The frame twists on uneven ground | 6 |
 | wood_creak | The body works: turning, leaning, climbing | 7 |
 | body_knock | A small bump goes through the wooden body; on smooth road a few come by chance | 8 |
@@ -69,7 +70,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### Parts (wheels, doors, hood, tailgate, bumper)
 | Id | When | Takes |
 |---|---|---|
-| **rattle_wheel, rattle_door, rattle_hood, rattle_tailgate, rattle_bumper** | One for each loose part, heard from where the part is: louder and higher the looser it is and the faster the truck goes; silent when it is tight or off. Each is single knocks with air between them (bodies under 1 kHz, the bright part a click): the wheel knocks twice and ticks once a turn, the door bangs twice in its latch, the hood flutters and slaps, the tailgate claps in twos, the bumper clanks low and buzzes | loop |
+| **rattle_wheel, rattle_door, rattle_hood, rattle_tailgate, rattle_bumper** | One for each loose part, heard from where the part is: louder and higher the looser it is and the faster the truck goes; silent when it is tight or off; on `Bed`, so it makes way for a voice. Each is single knocks with air between them (bodies under 1 kHz, the bright part a click): the wheel knocks twice and ticks once a turn, the door bangs twice in its latch, the hood flutters and slaps, the tailgate claps in twos, the bumper clanks low and buzzes | loop |
 | **part_tear** | A part tears off | 4 |
 | wheel_off | With it, when the part is a wheel | 3 |
 | part_clang, part_wood | The part hits the ground and tumbles: iron; the tailgate's planks | 5, 3 |
@@ -82,13 +83,13 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 |---|---|---|
 | **hitch_clank** | Slack taken up: pulling off, braking, bumps | 5 |
 | hitch_off, hitch_on | It comes loose; hooked up | 2, 1 |
-| trailer_rattle | Rolling; level by speed. The box's low drum, a board's knock, the hitch's clunk; nothing in the voices' band but clicks | loop |
+| trailer_rattle | Rolling; level by speed; from the wheels of each side. The box's low drum, a board's knock, the hitch's clunk; nothing in the voices' band but clicks | loop |
 | trailer_creak, chain_swing | Leaning; after a jolt | 5, 5 |
 
 ### Road (loops: level and pitch by speed, made at 15 m/s)
 | Id | When | Takes |
 |---|---|---|
-| **tyres_road, tyres_dirt**, tyres_sand, tyres_rock | By what is under the wheels (`desert.surface`): tar, dirt, sand, rock | loop |
+| **tyres_road, tyres_dirt**, tyres_sand, tyres_rock | By what is under the wheels (`desert.surface`): tar, dirt, sand, rock; from the wheels of each side, each only while one of its wheels is on the ground | loop |
 | **tyres_washboard** | On a stretch of washboard: the judder | loop |
 | tyres_soft | In soft sand, by how soft | loop |
 | tyres_planks, bridge_groan | On the bridge; when the load on the bridge shifts | loop, 3 |
