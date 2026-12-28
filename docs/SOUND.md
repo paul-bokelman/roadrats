@@ -108,7 +108,7 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 ### People
 | Id | When | Takes |
 |---|---|---|
-| **breath_easy, breath_hard, breath_ragged** | By strength, for everybody near: over 0.6 only for a while after effort; 0.6 to 0.3 hard; under 0.3 ragged; the less strength, the quicker. Your own 4 dB down | 5, 6, 6 |
+| **breath_easy, breath_hard, breath_ragged** | By strength, for everybody near: none over 0.75; easy down to 0.6; hard to 0.3; ragged under it. The rate is the meter: one every 3.4 s at first, every 0.75 s with nothing left. Your own 4 dB down | 5, 6, 6 |
 | **breath_gasp**, breath_relief | Spent: his hands open. Strength comes back at once (food, water) | 3, 3 |
 | **step_ground, step_wood**, step_sand, step_rock, step_tar, step_floor | By what is underfoot; your own 4 dB down | 8, 7, 6, 6, 5, 4 |
 | land, land_wood, jump | A jump ends; he pushes off | 3, 3, 4 |
@@ -138,20 +138,21 @@ Friends' voices sit at about -18. The driving bed as a whole sits at about -31 d
 | jerry_slosh | A gas can or a water jug with something in it, picked up or pouring | 3 |
 
 ### The land, by the hour (`DesertAir.day`: 0 midday, 0.6 golden hour, 0.8 sunset, 0.9 dusk, 1 night)
-One bed at a time, crossfading over minutes; the whole bed rises and falls by 6 to 10 dB over 20 to 30 seconds.
+Each hour has a bed of its own; they cross over a tenth of the day or more, and the whole of it rises and falls slowly: it never sits still. At night the wind drops too.
 
 | Id | When | Takes |
 |---|---|---|
-| **air_midday** | To 0.55: heat, cicadas high up | loop |
-| wire_hum | By day, in a gust: the wind in the telegraph wire | loop |
-| air_golden | 0.5 to 0.8: the cicadas thin out, evening birds far off | loop |
-| **air_dusk** | 0.75 to 0.95: crickets coming in | loop |
-| **air_night** | From 0.9: a wide quiet, a few far crickets | loop |
+| **air_midday** | Full to 0.45, gone by 0.62: heat, cicadas high up | loop |
+| wire_hum | By day, for 7 s after a gust, not in the cab: the wind in the telegraph wire | loop |
+| air_golden | In from 0.45, full 0.6 to 0.76, gone by 0.86: the cicadas thin out | loop |
+| **air_dusk** | In from 0.74, full 0.84 to 0.93: crickets coming in | loop |
+| **air_night** | In from 0.88, full from 0.97: a wide quiet, a few far crickets | loop |
 | **wind_flats**, wind_canyon, wind_ledge | One of the three, by the kind of road (the ledge's is the ravine's); 6 s crossfade; up to 1.6 times as loud for whoever stands still. In the canyon everything outside echoes | loop |
 | **wind_ride** | Air round your ears by speed; louder on the bed, almost none in the cab | loop |
 | wind_gust | Every 20 to 60 s in the open | 3 |
 | thunder_far, bird_hawk, bird_raven | By day, far off: one of them every 60 to 180 s | 3, 2, 3 |
-| owl, coyote_far | The same at night | 3, 3 |
+| bird_evening | The same in the golden hour: a wren, a lark | 3 |
+| owl, coyote_far | The same from sunset on (0.78: the raven or the owl) and at night (0.92: the owl or a coyote) | 3, 3 |
 | dust_devil, stampede, cattle_moo | The events | loop, loop, 4 |
 | flies | Round meat and the scrapyard | loop |
 
