@@ -185,8 +185,8 @@ def _billboard(m):
         post(m, 0.38, 7.0, (x, 0, -2.25), WOOD_DARK, lean, taper=0.8)
         m.tube([(x, 4.6, -2.4), (x * 1.06, 0.0, -4.4)], 0.09, m.tone(WOOD), "wood", sides=5)
     with m.moved((0, 2.85, -1.95), (4, 0, -2.2)):
-        boards(m, 3.7, 3.4, (-1.8, 0, 0), BOARD_RED, 6, upright=False, thick=0.07, ragged=0.16, lean=1.2)
-        boards(m, 3.5, 3.4, (1.85, 0, 0), BOARD_RED, 6, upright=False, thick=0.07, ragged=0.2, lean=1.6, missing=(5,))
+        m.planks((3.7, 3.4, 0.07), (-1.8, 0, 0), BOARD_RED, run="x", count=6, uneven=0.043, wonk=0.43)
+        m.planks((3.5, 3.4, 0.07), (1.85, 0, 0), BOARD_RED, run="x", count=6, uneven=0.057, wonk=0.57, skip=0.12)
         m.box((3.3, 0.5, 0.07), (2.5, 2.25, 0.12), m.tone(BOARD_RED, 0.12), "wood", (0, 0, -38), bevel=0.014)      # (one hangs by a nail)
         for y in (0.3, 3.0):
             m.box((7.0, 0.2, 0.14), (0, y, -0.12), m.tone(WOOD), "wood", bevel=0.03)
@@ -211,7 +211,7 @@ def hermit(m, site):
     m.rounds = 1
     _billboard(m)
     # The catwalk, his bed on it, and the ladder up.
-    boards(m, 6.7, 1.15, (0, 2.74, -0.85), WOOD_PALE, 15, rot=(-90, 0, 0), thick=0.07, ragged=0.1, lean=1.5)
+    m.planks((6.7, 1.15, 0.07), (0, 2.74, -0.85), WOOD_PALE, rot=(-90, 0, 0), count=15, uneven=0.087, wonk=0.54)
     for x in (-2.6, 0.0, 2.6):
         m.box((0.12, 0.14, 1.3), (x, 2.60, -1.45), m.tone(WOOD), "wood", bevel=0.02)
         m.tube([(x, 2.62, -0.95), (x, 1.9, -2.05)], 0.05, WOOD_DARK, "wood", sides=5)
@@ -234,7 +234,7 @@ def hermit(m, site):
     for k, color in enumerate((YELLOW, WOOD)):
         door(m, (-2.9 + k * 0.98, 0, 1.3), color)
     tin_sheet(m, 3.3, 2.15, (0.7, 0, -0.3), RUST, (0, 90, 2))
-    boards(m, 4.2, 2.7, (-1.35, 0, -1.9), WOOD_DARK, 12, ragged=0.1)
+    m.planks((4.2, 2.7, 0.06), (-1.35, 0, -1.9), WOOD_DARK, count=12, uneven=0.037)
     post(m, 0.16, 2.2, (-3.4, 0, 1.36), WOOD, (-2, 3))
     post(m, 0.16, 2.25, (-1.35, 0, 1.36), WOOD_DARK, (3, 2))
     post(m, 0.16, 2.2, (0.7, 0, 1.36), WOOD, (4, -2))
@@ -357,7 +357,7 @@ def _listening_tower(m, site):
     for foot in feet:
         solid_here(m, (0.34, 1.2, 0.34), (foot[0] * 0.82, 0.6, foot[2] * 0.82), middle=True)
     # The look-out and the ladder up to it.
-    boards(m, 1.4, 1.25, (-1.1, 3.0, 1.3), WOOD_PALE, 6, rot=(-90, 0, 0), thick=0.07, ragged=0.1, lean=2.5)
+    m.planks((1.4, 1.25, 0.07), (-1.1, 3.0, 1.3), WOOD_PALE, rot=(-90, 0, 0), count=6, uneven=0.08, wonk=0.89)
     for z in (0.2, 1.15):
         m.box((1.5, 0.12, 0.12), (-1.05, 2.86, z), m.tone(WOOD), "wood", (0, 0, 2), bevel=0.02)
         m.tube([(-1.7, 2.9, z), (-0.2, 1.75, z * 0.3)], 0.06, WOOD_DARK, "wood", sides=5)
@@ -500,9 +500,9 @@ def _chuck_wagon(m, site):
     body = TEAL
     m.box((3.5, 0.12, 1.34), (0, 0.88, 0), m.tone(WOOD), "wood", bevel=0.02)
     for side in (-1, 1):
-        boards(m, 3.5, 0.66, (0, 0.98, side * 0.66), body, 3, upright=False, thick=0.07, ragged=0.08, lean=1.0)
+        m.planks((3.5, 0.66, 0.07), (0, 0.98, side * 0.66), body, run="x", count=3, uneven=0.023, wonk=0.36)
         m.box((3.3, 0.14, 0.14), (0, 0.72, side * 0.5), m.tone(WOOD_DARK), "wood", bevel=0.02)
-    boards(m, 1.3, 0.66, (1.72, 0.98, 0), body, 3, rot=(0, 90, 0), upright=False, thick=0.07, ragged=0.04, lean=1.0)
+    m.planks((1.3, 0.66, 0.07), (1.72, 0.98, 0), body, rot=(0, 90, 0), run="x", count=3, uneven=0.031, wonk=0.36)
     for x, r in ((-1.15, 0.78), (1.2, 0.62)):                                                   # (axles and wheels: one has gone)
         m.cyl(0.07, 1.9, (x, r, 0), WOOD_DARK, "wood", sides=6, lie="z")
         wagon_wheel(m, (x, 0, -0.9), r)

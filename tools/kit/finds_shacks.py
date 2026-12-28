@@ -28,13 +28,13 @@ def miners_shack(m, site):
     """A board shack that leans, its porch down at one end; a hole in a mound with a hoist over it."""
     w, d = MW, MD
     with m.moved((MX, 0, MZ)), scaled(m, BIG), m.moved((0, 0, 0), (0, 0, 2.5)):
-        boards(m, w - 0.1, d - 0.1, (0, 0.06, d / 2 - 0.05), WOOD_DARK, 10, rot=(-90, 0, 0), ragged=0.0, lean=0.4)
-        boards(m, 0.7, 2.5, (-1.85, 0, d / 2), WOOD_PALE, 3)
-        boards(m, 2.3, 2.5, (1.05, 0, d / 2), WOOD_PALE, 8, missing=(5,))
-        boards(m, 1.6, 0.5, (-0.8, 2.05, d / 2), WOOD, 2, upright=False, ragged=0.08)
-        boards(m, w, 2.1, (0, 0, -d / 2), WOOD, 14, rot=(0, 180, 0))
-        boards(m, d, 2.3, (-w / 2, 0, 0), WOOD, 10, rot=(0, -90, 0))
-        boards(m, d, 2.3, (w / 2, 0, 0), WOOD, 10, rot=(0, 90, 0), missing=(3,))
+        m.planks((w - 0.1, d - 0.1, 0.06), (0, 0.06, d / 2 - 0.05), WOOD_DARK, rot=(-90, 0, 0), count=10, uneven=0.0, wonk=0.14)
+        m.planks((0.7, 2.5, 0.06), (-1.85, 0, d / 2), WOOD_PALE, count=3, uneven=0.048)
+        m.planks((2.3, 2.5, 0.06), (1.05, 0, d / 2), WOOD_PALE, count=8, uneven=0.048, skip=0.12)
+        m.planks((1.6, 0.5, 0.06), (-0.8, 2.05, d / 2), WOOD, run="x", count=2, uneven=0.05)
+        m.planks((w, 2.1, 0.06), (0, 0, -d / 2), WOOD, rot=(0, 180, 0), count=14, uneven=0.057)
+        m.planks((d, 2.3, 0.06), (-w / 2, 0, 0), WOOD, rot=(0, -90, 0), count=10, uneven=0.052)
+        m.planks((d, 2.3, 0.06), (w / 2, 0, 0), WOOD, rot=(0, 90, 0), count=10, uneven=0.052, skip=0.12)
         for x in (-w / 2, w / 2):
             post(m, 0.20, 2.62, (x, 0, d / 2), WOOD_DARK, lean=(0, 1))
             post(m, 0.20, 2.2, (x, 0, -d / 2), WOOD_DARK, lean=(0, -1))
@@ -80,9 +80,9 @@ def miners_shack(m, site):
         post(m, 0.22, 1.95, (-0.78, 0, 0.05), WOOD_DARK, lean=(3, 0), taper=0.9)
         post(m, 0.22, 1.85, (0.78, 0, 0.05), WOOD, lean=(-4, 0), taper=0.9)
         m.box((2.1, 0.24, 0.26), (0, 1.84, 0.05), m.tone(WOOD_DARK), "wood", (0, 0, 4), bevel=0.03, wob=0.02)
-        boards(m, 1.4, 1.9, (-0.72, 0, -0.65), WOOD, 5, rot=(0, -90, 0))
-        boards(m, 1.4, 1.9, (0.72, 0, -0.65), WOOD, 5, rot=(0, 90, 0))
-        boards(m, 1.7, 1.5, (0, 1.9, 0.1), WOOD_PALE, 6, rot=(-86, 0, 0))
+        m.planks((1.4, 1.9, 0.06), (-0.72, 0, -0.65), WOOD, rot=(0, -90, 0), count=5, uneven=0.063)
+        m.planks((1.4, 1.9, 0.06), (0.72, 0, -0.65), WOOD, rot=(0, 90, 0), count=5, uneven=0.063)
+        m.planks((1.7, 1.5, 0.06), (0, 1.9, 0.1), WOOD_PALE, rot=(-86, 0, 0), count=6, uneven=0.08)
     top = (gx + 0.1, 5.4, gz + 1.4)
     for foot in ((gx - 1.9, 0, gz + 2.7), (gx + 2.2, 0, gz + 2.5), (gx + 0.3, 1.9, gz - 1.6)):
         pole(m, foot, tuple(t + (t - f) * 0.07 for t, f in zip(top, foot)), 0.09, WOOD_DARK)
@@ -168,7 +168,7 @@ def leaky_tank(m, site):
     pole(m, (2.0, 2.9, TZ + 2.0), (0.4, 0.9, TZ + 2.5), 0.07, WOOD)
     for z in (-1.9, 1.9):
         m.box((5.3, 0.22, 0.24), (0, deck - 0.3, TZ + z), m.tone(WOOD_DARK), "wood", (0, 0, m.rnd.uniform(-1.5, 1.5)), bevel=0.03)
-    boards(m, 5.0, 5.0, (0, deck - 0.03, TZ + 2.5), WOOD_PALE, 12, rot=(-90, 0, 0), ragged=0.18, lean=0.7, thick=0.06)
+    m.planks((5.0, 5.0, 0.06), (0, deck - 0.03, TZ + 2.5), WOOD_PALE, rot=(-90, 0, 0), count=12, uneven=0.036, wonk=0.25)
     # (the tank: staves, hoops, a lid that no longer fits)
     with m.moved((0, deck, TZ)):
         n = 19
@@ -208,7 +208,7 @@ def leaky_tank(m, site):
     # (below: a trough, a pump, a crate in the shade)
     with m.moved((-2.9, 0, TZ + 4.3), (0, 8, 0)):
         for z, lean in ((-0.36, -7), (0.36, 7)):
-            boards(m, 2.4, 0.5, (0, 0.1, z), WOOD, 3, rot=(lean, 0, 0), upright=False, ragged=0.1, thick=0.06)
+            m.planks((2.4, 0.5, 0.06), (0, 0.1, z), WOOD, rot=(lean, 0, 0), run="x", count=3, uneven=0.042)
         for x in (-1.15, 1.15):
             m.box((0.07, 0.56, 0.84), (x, 0.06, 0), m.tone(WOOD_DARK), "wood", bevel=0.015, taper=1.15)
         m.box((2.3, 0.3, 0.6), (0, 0.08, 0), WATER, "toy", bevel=0.0, wob=0.0)
@@ -377,7 +377,7 @@ def flamingo_lawn(m):
     with m.moved((1.9, 0.04, -0.4), (0, 20, 0)):      # (the cool box)
         m.box((0.7, 0.42, 0.45), (0, 0, 0), TEAL, "toy", bevel=0.04)
         m.box((0.74, 0.1, 0.49), (0, 0.42, 0), WHITE, "toy", (0, 0, 0), bevel=0.03)
-    boards(m, 2.6, 0.75, (1.2, 0, 3.5), WHITE, 9, rot=(0, 4, 0), ragged=0.08, lean=6, missing=(5,), gap=0.1)
+    m.planks((2.6, 0.75, 0.06), (1.2, 0, 3.5), WHITE, rot=(0, 4, 0), count=9, gap=0.1, uneven=0.11, wonk=2.1, skip=0.12)
     m.box((2.7, 0.07, 0.04), (1.2, 0.4, 3.46), WHITE, "wood", (0, 4, -2), bevel=0.01)
     for x, z in ((-1.4, -2.2), (-0.6, -2.9)):         # (tyres on the roof, to keep it there)
         tyre(m, (FX + x + 0.5, TOP + 0.07, FZ + z + 2.4), (0, 0, 0), r=0.38, wide=0.22)
@@ -410,7 +410,7 @@ def wind_pump(m, site):
     for y in (0.9, 1.3, 1.7, 2.4, 2.8):      # (rungs up the front, to the platform)
         m.box((2 * (foot + (head - foot) * y / tall) + 0.1, 0.06, 0.07), (0, y, leg(1, 1, y)[2]), m.tone(WOOD_PALE), "wood", (0, 0, m.rnd.uniform(-4, 4)), bevel=0.015)
     site.rail((1.2, 3.45, 0.1), (0, 0, 1.2), (-9, 0, 0))
-    boards(m, 2.1, 2.0, (0, 3.3, 1.0), WOOD_PALE, 7, rot=(-90, 0, 0), ragged=0.15, lean=1.0, thick=0.06)
+    m.planks((2.1, 2.0, 0.06), (0, 3.3, 1.0), WOOD_PALE, rot=(-90, 0, 0), count=7, uneven=0.075, wonk=0.36)
     m.solid((2.0, 0.1, 2.0), (0, 3.23, 0))
     # (the head: a wheel with blades gone, a tail that took a knock)
     with m.moved((0, tall, 0), (0, 58, 0)):

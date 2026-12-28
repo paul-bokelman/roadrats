@@ -230,21 +230,6 @@ def post(m, thick, h, at, color, lean=(0, 0), mat="wood", taper=0.8, turn=0.0):
     m.box((thick, h, thick), at, m.tone(color), mat, (lean[1], turn, -lean[0]), bevel=thick * 0.14, taper=taper, wob=thick * 0.08)
 
 
-def boards(m, w, h, at, color, count, rot=(0, 0, 0), thick=0.05, ragged=0.12, lean=2.0, upright=True, gap=0.015, missing=()):
-    """A wall or a deck of boards, none the same length, none quite straight, standing on `at` and facing +z.
-    upright=False: they lie across. missing: the numbers of those that have gone."""
-    with m.moved(at, rot):
-        each = (w if upright else h) / count
-        for k in range(count):
-            if k in missing:
-                continue
-            crooked = m.rnd.uniform(-lean, lean)
-            if upright:
-                m.box((each - gap, h + m.rnd.uniform(-ragged, ragged), thick), (-w / 2 + each * (k + 0.5), 0, 0), m.tone(color), "wood", (0, 0, crooked), bevel=0.014)
-            else:
-                m.box((w + m.rnd.uniform(-ragged, ragged), each - gap, thick), (m.rnd.uniform(-ragged, ragged) / 2, each * k, 0), m.tone(color), "wood", (0, 0, crooked * 0.5), bevel=0.014)
-
-
 def tin_sheet(m, w, h, at, color, rot=(0, 0, 0), wave=0.28, deep=0.04, mat="paint"):
     """A corrugated sheet standing on `at`, its waves running up it: a roof when laid over (rot x near -90)."""
     n = max(2, round(w / wave)) * 2

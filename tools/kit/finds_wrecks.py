@@ -131,12 +131,12 @@ def _pickup(m, body, second):
     m.cyl(0.05, 2.0, (-1.75, 0.48, 0), CAGE, "paint", sides=6, lie="z")
     m.cyl(0.18, 0.3, (-1.75, 0.48, 0), CAGE, "paint", sides=8, lie="z")
     m.cyl(0.05, 3.2, (-0.1, 0.48, 0), CAGE, "paint", sides=6, lie="x")
-    boards(m, 1.9, 2.3, (-0.62, 0.66, 0), WOOD, 7, rot=(-90, 90, 0), thick=0.1, ragged=0.05, lean=0.6)
+    m.planks((1.9, 2.3, 0.1), (-0.62, 0.66, 0), WOOD, rot=(-90, 90, 0), count=7, uneven=0.022, wonk=0.21)
     for z in (-1, 1):
-        boards(m, 2.3, 0.62, (-1.76, 0.74, z * 0.93), WOOD_PALE, 3, ragged=0.1, lean=1.5, upright=False, thick=0.07, missing=(1,) if z > 0 else ())
+        m.planks((2.3, 0.62, 0.07), (-1.76, 0.74, z * 0.93), WOOD_PALE, run="x", count=3, uneven=0.043, wonk=0.54, skip=0.12)
         for x in (-2.8, -1.76, -0.72):
             post(m, 0.10, 0.9, (x, 0.70, z * 0.99), WOOD_DARK, lean=(m.rnd.uniform(-3, 3), 0), taper=0.9)
-    boards(m, 1.8, 0.62, (-0.66, 0.74, 0), WOOD_PALE, 3, rot=(0, 90, 0), ragged=0.06, upright=False, thick=0.07)
+    m.planks((1.8, 0.62, 0.07), (-0.66, 0.74, 0), WOOD_PALE, rot=(0, 90, 0), run="x", count=3, uneven=0.033)
     with m.moved((-2.92, 0.70, 0.9), (0, 0, 0)):
         m.box((0.08, 0.56, 1.8), (-0.04, 0, -0.9), m.tone(WOOD), "wood", (0, -38, 12), bevel=0.02)
     patch(m, 0.6, 0.36, (0.2, 1.0, 0.93), RUST)
