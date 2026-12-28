@@ -194,7 +194,7 @@ One seed makes one road, about 4.5 km, and the valley it runs through, the same 
 - **Solid:** rock, poles, cacti, signs. Soft (`SceneryModels.NOT_SOLID`): sage, grass, yucca, prickly pear, ocotillo, bones, fences.
 - **Small soft things have no height in the plan** (asking the land for 10,000 of them took seconds): `Scenery` finds the ground under each when it weaves their square, in a thread.
 - **A piece the kit doesn't have** gets a stone as a stand-in and one warning: it can never stop the world from being built. Add pieces first, switch the plan to them, remove old ones last.
-- **Cost** (seed 1, 500 to 900 m, 1280x720): the whole world 208 to 219 draw calls and 630 to 730 thousand triangles; about 6,400 things a run; the plan is made in about 1.1 s beside other runs.
+- **Cost** (seeds 1 and 2, 500 to 950 m, 1280x720): the whole world 190 to 290 draw calls and 360 to 700 thousand triangles, a frame in 8.3 ms; about 6,400 things a run; the plan is made in about 1.1 s beside other runs.
 - **Look at it:** `tools/shot.sh /abs/out.png res://kit/desert_show.tscn --only=mark_,sign_` (pieces beside a truck-sized box and a person-high post); the world with `world_view.tscn`.
 
 ## Road events (`events/`)
