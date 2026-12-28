@@ -7,6 +7,7 @@ extends Node3D
 ##   --view=pills   the jar: one out, down it goes; then the jar breaks    --view=float   a friend floats off, and is caught by the legs
 ##   --view=cab     the jar on the dashboard: he takes a pill at the wheel (--eyes=me)
 ##   --view=all      one of everything in his hands, a moment each (--kind=beer: only that)
+##   --view=eat      he eats a sandwich (--kind=beans) bite by bite, then drinks from the jug
 ## --eyes=me: through his own eyes (else from beside; brake is always from beside).
 
 var _view := _option("view", "carry")
@@ -59,6 +60,7 @@ func _ready() -> void:
 		"pills": await _pills()
 		"float": await _float()
 		"cab": await _cab()
+		"eat": await _eat()
 
 
 func _stand(player: Player, at: Vector3, yaw: float) -> void:
@@ -288,6 +290,21 @@ func _all() -> void:
 		Net.tell_all(hands, &"took", [thing, Hands.RIGHT])
 		await _wait(1.0 if only == "" else 60.0)
 		lab.things.take_away(thing)
+
+
+## He eats what he has (--kind=sandwich) bite by bite, then drinks from the jug.
+func _eat() -> void:
+	_from = Vector3(1.3, 1.5, -1.9)
+	_at = Vector3(0, 1.0, -0.2)
+	_look.y = -0.2
+	for kind: StringName in [StringName(_option("kind", "sandwich")), &"water_jug"]:
+		var food := _put(kind, 0.5, 1.0)
+		Net.tell_all(hands, &"took", [food, hands.hand_for(food)])
+		await _wait(0.6)
+		await _press("punch", 3.4)
+		await _wait(0.3)
+		if is_instance_valid(food):
+			lab.things.take_away(food)
 
 
 # --- The camera -----------------------------------------------------------------------------------------------------------------------
