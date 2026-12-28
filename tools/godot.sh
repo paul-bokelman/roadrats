@@ -5,7 +5,7 @@
 # without --headless): the rest wait their turn. It crashed at 8-10 when the limit was unknown; 4 was the first limit,
 # raised to 7 and then 9 on 2026-12-27 when runs queued while the Mac sat idle (32 GB, 10 cores; a headless run takes about 300 MB). The slots (and the quiet copy
 # of Godot) are shared with the other game on this Mac, in ~/.cache/ratz: keep that path.
-# A run that hangs (no processor time for RR_GODOT_STALL seconds, 180 by default) is stopped and exits with 124.
+# A run that hangs (no processor time for RR_GODOT_STALL seconds, 70 by default) is stopped and exits with 124.
 # Everything that starts Godot for a check, a test, a picture or a measurement goes through here.
 # A person who wants to see and play the game starts `godot` directly instead.
 { # (read whole before it runs: an edit to this file while a run is under way can't break that run)
@@ -60,7 +60,7 @@ used() { ps -o time= -p "$1" 2>/dev/null | awk -F'[:.]' '{ n = NF; s = $(n-1) + 
   while kill -0 "$child" 2>/dev/null; do
 	sleep 10; now=$(used "$child"); [ -z "$now" ] && break
 	if [ $(( now - ${last:-0} )) -lt 50 ]; then still=$((still + 10)); else still=0; last=$now; fi
-	if [ "$still" -ge "${RR_GODOT_STALL:-180}" ]; then
+	if [ "$still" -ge "${RR_GODOT_STALL:-70}" ]; then
 		echo "tools/godot.sh: this run used no processor time for ${still}s: it hung and was stopped ($*)" >&2
 		kill "$child" 2>/dev/null; sleep 2; kill -9 "$child" 2>/dev/null; exit
 	fi
