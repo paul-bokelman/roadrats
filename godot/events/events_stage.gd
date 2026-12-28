@@ -38,12 +38,9 @@ static func make(of: StringName, metres_before: float, seen := false, a_seed := 
 
 func _ready() -> void:
 	if is_seen:
-		var air := (load(AIR) as PackedScene).instantiate()
+		var air := (load(AIR) as PackedScene).instantiate() as DesertAir
 		add_child(air)
-		if &"day" in air:
-			air.set(&"day", day)
-		else:
-			air.set(&"evening", clampf(day / 0.6, 0.0, 1.0))
+		air.day = day
 	desert.name = "Desert"
 	add_child(desert)
 	desert.build(with_seed)
