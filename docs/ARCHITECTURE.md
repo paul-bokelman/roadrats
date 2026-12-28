@@ -239,7 +239,7 @@ Six places, each a `StopDef` (`Content.find(&"stop", id)`: `title`, `kind`, `sce
 - **Not proven:** the plane's way out on the real road (it flies a straight line and may pass through a mesa); how the blast feels to whoever drives.
 
 ## Finds (`finds/`)
-The small places off the road that are worth stopping for: wrecks, shacks and camps, each a `FindDef` (`Content.all(&"find")`: `title`, `kind`, `scene`) on 14 x 14 m of flat ground, +Z towards its track. A find runs nothing; what lies there is the run's business.
+The small places off the road that are worth stopping for: wrecks, shacks and camps, each a `FindDef` (`Content.all(&"find")`: `title`, `kind`, `scene`, `sign`) on 14 x 14 m of flat ground, +Z towards its track. A find runs nothing; what lies there is the run's business.
 
 | To | Use |
 |---|---|
@@ -247,7 +247,8 @@ The small places off the road that are worth stopping for: wrecks, shacks and ca
 | Go through them | `finds.all()`: `Find`s, each with its `id` and `kind` |
 | Know where loot may lie | `find.spots()`: four to eight `FindSpot`s. Put a thing down with its foot on the mark, turned as the mark is. `suits` is the biggest thing that fits (`FindSpot.SMALL`, `TWO_HANDS`, `HEAVY`): where it is not `SMALL` a plank has room to lie along the mark's x, and every find has such a place on the sand; `high`: it takes a climb or a friend's boost, so the better loot goes there |
 | Know which are found in the dark | `find.lit`: a lantern was left burning there (one or two a run, chosen by `Finds`) |
-| Hold on and climb | A find's ladders and ropes are `HandRail`s (the bodies under its `Rails`) |
+| Know where its board is | `finds.signs()`: `setup` stands each find's board (`FindDef.sign`, a kit piece) beside the road a few metres before its track leaves it (`road.tracks`), its arrow away from the road |
+| Hold on | A find's ladders and ropes are `HandRail`s (the bodies under its `Rails`). A rail is only held, never climbed: the way up is beside it (crates, a ledge he pulls himself onto, 2.2 m at most) |
 
 - **The seed decides:** `Finds.choose(kinds, seed)` gives the same finds on every machine, of the kind each place asks for, and none twice while there are others; `Finds.lit(count, seed)` says whose lamp is on. Nothing is sent.
 - **To add one:** a function in `tools/kit/finds_wrecks.py`, `finds_shacks.py` or `finds_camps.py`, built with the tools in `finds.py`:
@@ -260,10 +261,15 @@ def prospector(m, site):
     site.rail((0.5, 2.6, 0.1), (1.8, 0, 0.3))               # a ladder to hold on to
     site.lamp((0, 0, 2.0))                                  # where the lantern stands if this one is lit
     site.also("prospector_bits")                            # another piece of the group `finds` (`@bits()`)
+
+@sign()
+def prospector_sign(m):                                     # its board at the road: without one it does not build
+    top = arrow_board(m, ["BACK SOON", "DIGGING"], YELLOW)  # two lines, one or two short words; on the post's top, the find's own mark
 ```
-  Then `tools/make_kit.sh prospector` writes the model and piece (`kit/finds/`), the place (`finds/places/prospector.tscn`: a `Find` with `Spots`, `Rails` and `Lamp`) and, the first time, the def (`finds/defs/prospector.tres`); `tools/check.sh --import`, `tools/test.sh --only=finds/`. Never edit what it wrote, except the def.
+  Then `tools/make_kit.sh prospector` writes the model and piece (`kit/finds/`), the place (`finds/places/prospector.tscn`: a `Find` with `Spots`, `Rails` and `Lamp`) and the def (`finds/defs/prospector.tres`); `tools/check.sh --import`, `tools/test.sh --only=finds/`. Never edit what it wrote.
 - **Budget**, held by the tests: 9,000 triangles a kit piece, 14,000 and three pieces a find, inside its 14 x 14 m of ground; its only light is the lantern's (no shadows), and only where it is lit. Small pieces (`@bits()`) cast no shadow and are not drawn past 150 m, the find itself not past 900 m: seven of them far off cost nothing. Nothing in a find runs.
-- **To judge one:** `tools/shot.sh /abs/out.png res://finds/stage.tscn --find=prospector --eye=x,y,z --look=x,y,z [--crew] [--day=0.6] [--lit] [--fov=55]` (flat desert, the truck on the track and two people for size; `--all=wreck` or `--all=` for a row of them; `--walk` for a film: see `stage.gd`). From the road: `--eye=0,1.8,60 --fov=40`. On the real land of a seed, with all its finds: `--desert=3 --place=0`.
+- **A person gets everywhere,** held by `finds/test_finds_walk.gd`: from the track a body of a player's size floods each find (stepping up, pulling himself onto edges), every spot is within reach of where he stands, the rooms are entered by their doorways, and a scripted `Player` walks three of those ways.
+- **To judge one:** `tools/shot.sh /abs/out.png res://finds/stage.tscn --find=prospector --eye=x,y,z --look=x,y,z [--crew] [--day=0.6] [--lit] [--fov=55]` (flat desert, the truck on the track and two people for size; `--all=wreck` or `--all=` for a row of them; `--walk` for a film: see `stage.gd`). From the road: `--eye=0,1.8,60 --fov=40`. On the real land of a seed, with all its finds: `--desert=3 --place=0`; from the driver's seat 60 m before that find's board: `--road=60`.
 
 ## Settings and saves
 - `Settings` holds typed values that apply when they change. To add one: a variable with a setter, its name in `KEYS`, how it applies in `_apply`, and a row in the settings screen whose `key` is that name.
