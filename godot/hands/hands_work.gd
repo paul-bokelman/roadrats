@@ -45,11 +45,7 @@ func step(delta: float) -> void:
 			_pour(thing, delta)
 	elif _for >= seconds_of(does):
 		_for = 0.0
-		Things.here(_hands).used_up.emit(thing, _hands.player)
-		if does == ThingDef.Work.DRINK:
-			thing.contents.left = 0.0       # (the bottle stays in his hand)
-		else:
-			Things.here(_hands).take_away(thing)
+		Things.here(_hands).consume(thing, _hands.player)      # (one bite or gulp; a bottle stays in his hand, empty)
 
 
 func _pour(thing: Thing, delta: float) -> void:
