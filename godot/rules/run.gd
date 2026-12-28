@@ -236,7 +236,11 @@ func statue_carries(pieces: Array[StringName]) -> bool:
 
 ## Gone for good: at the bottom of the ravine.
 func statue_lost() -> bool:
-	return not is_over() and statue.lose() and _fail(RunEnding.Loss.STATUE_LOST) and _did(true)
+	if is_over() or statue.lost:
+		return false
+	if statue.aboard:
+		statue.at = truck.metres                     # (it went with the rig, there)
+	return statue.lose() and _fail(RunEnding.Loss.STATUE_LOST) and _did(true)
 
 
 # --- Money ---
